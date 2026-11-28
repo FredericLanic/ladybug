@@ -80,3 +80,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 27/11/2026 — I20 : 20.5.3, règle C57 (manette perdue en partie)
 - 28/11/2026 — I20 : bilan, démo du bot, PR #40 fusionnée
 - 28/11/2026 — Étape 6 PR A : tests de vitesse (6.0), stratégies de déplacement (6.1), PR #44 fusionnée
+- 28/11/2026 — Étape 6 PR B : politique de vitesse (6.2a), PR #46 fusionnée
