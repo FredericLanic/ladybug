@@ -6,6 +6,7 @@ Le skill `ladybug-modernisation` donne l'état du chantier et où trouver le dé
 ## Règles de travail
 - **Discuter avant d'agir** : aucune branche, build, modification ou commit sans un feu vert explicite (« vas-y »). La lecture reste permise.
 - Une branche par étape (`etape-N-sujet`, depuis `develop` à jour), un commit par sous-étape, diff montré avant chaque commit, PR vers `develop` en merge commit.
+- **Méthode du boy-scout** : laisser les fichiers touchés plus propres qu'on ne les a trouvés (renommage obscur, code mort, Javadoc manquante), en petits commits `[Nettoyage]` séparés des changements de jeu, sans changement de comportement, limités aux fichiers de la tâche. Les gros chantiers sont signalés, pas faits en douce.
 - Répondre **en français**, vocabulaire accessible. Code en anglais, commentaires et Javadoc en français.
 - Ne jamais toucher à `~/.m2/settings.xml` ni lire les clés privées.
 
