@@ -62,6 +62,9 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 	@Setter
 	@Getter
 	private GhostSensitiveBehaviour sensitiveBehaviour;
+	/** Réglage de la vitesse (étape 6.2), choisi dans le XML. */
+	@Setter
+	private GhostSpeedPolicy speedPolicy;
 	@Getter
 	@Setter
 	private GhostStatus status = GhostStatus.NORMAL;
@@ -304,11 +307,14 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 		}
 	}
 
-	public abstract void setInitSpeed(int numLevel);
+	public void setInitSpeed(int numLevel) {
+		initSpeedIndex(speedPolicy.startIndex(getSpeedFunction(), numLevel));
+	}
 
 	public void setNumLevel(int numLevel) {
 		// initialise le comportement du fantôme en fonction du niveau
 		getSensitiveBehaviour().setNumLevel(numLevel);
+		speedPolicy.setNumLevel(numLevel);
 	}
 
 	public void setSettingAfterBeEaten(int numLevel) {
@@ -317,5 +323,11 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 		setSpeedIndex(getSpeedFunction().getRealIndexSpeedPlus(numLevel));
 	}
 
-	public abstract void setSpeed(int numLevel, int perCent);
+	public void setSpeed(int numLevel, int perCent) {
+		// la vitesse ne change qu'une fois le fantôme exactement sur une case
+		if (!isPerfectOnABlock()) {
+			return;
+		}
+		setSpeedIndex(speedPolicy.currentIndex(getStartSpeedIndex(), getStatus() == GhostStatus.SCARED, isComputed(), perCent));
+	}
 }
