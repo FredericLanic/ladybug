@@ -38,8 +38,9 @@ import java.util.List;
 public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky, Pinky {
 	private static final Logger logger = LoggerFactory.getLogger(Ghost.class);
 	@Getter
-	@Setter
 	private GhostBehaviour behaviour;
+	/** Façon de choisir où aller ; déduite de {@link #behaviour} (raccourci XML). */
+	private GhostMoveStrategy moveStrategy = new WanderStrategy();
 	@Getter
 	@Setter
 	private GhostColor color;
@@ -91,7 +92,7 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 
 	// FIXME : c'est une fonction un peu alambiquée en fait; un refacto me semble
 	// nécessaire
-	private void defaultMoving(Maze maze) {
+	void defaultMoving(Maze maze) {
 		List<Position> lstDirections = new ArrayList<>();
 		if (isPerfectOnABlock()) {
 			var currentScreenBlock = maze.getScreenBlock(getPositionBlock());
@@ -153,12 +154,9 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 		return camouflage;
 	}
 
-	private void moveByBehaviour(Ladybug ladybug, Maze maze) {
-		switch (behaviour) {
-			case SMART -> smartMoving(ladybug, maze);
-			case AGGRESSIVE -> moveTo(ladybug.getPositionBlock(), maze);
-			default -> defaultMoving(maze);
-		}
+	public void setBehaviour(GhostBehaviour behaviour) {
+		this.behaviour = behaviour;
+		this.moveStrategy = GhostMoveStrategy.of(behaviour);
 	}
 
 	public void moveComputedGhost(Ladybug ladybug, Maze maze) {
@@ -215,7 +213,7 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 		}
 	}
 
-	private void moveTo(Position ladybugPosBlock, Maze maze) {
+	void moveTo(Position ladybugPosBlock, Maze maze) {
 		target = ladybugPosBlock;
 		if (isPerfectOnABlock()) {
 			var ptCurrentBlockGhost = getPositionBlock();
@@ -236,7 +234,7 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 		if (getPosition().distance(ladybug.getPosition()) < getMaximumAttackDist() && ladybug.isAllowedToDoActions()) {
 			moveTo(ladybug.getPositionBlock(), maze);
 		} else if (sensitiveBehaviour.isActive() && ladybug.isAllowedToDoActions()) {
-			moveByBehaviour(ladybug, maze);
+			moveStrategy.move(this, ladybug, maze);
 		} else {
 			defaultMoving(maze);
 		}
@@ -320,8 +318,4 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 	}
 
 	public abstract void setSpeed(int numLevel, int perCent);
-
-	private void smartMoving(Ladybug ladybug, Maze maze) {
-		moveTo(ladybug.getFrontPositionBlock(maze), maze);
-	}
 }
