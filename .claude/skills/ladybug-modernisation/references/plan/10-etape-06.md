@@ -25,3 +25,12 @@
 - **Bug latent à corriger** : indices bornés à 6 (au niveau 30, `a×30 + b` vaut 7, hors liste ; la rage peut aussi dépasser). Paramètres XML de `RageSpeed` : `Tmin` (65) et référence Ladybug. Idée de simplification : remplacer NORMAL/MINUS par un décalage entier (−1, 0, +1), qui couvrirait aussi le `Plus` de `setSettingAfterBeEaten`.
 - Ordre : tests unitaires de la vitesse **avant** le déplacement du code (6.2).
 - Voir aussi **I24** (nombre de niveaux réglable), qui fournit `maxDifficultyLevel` aux courbes.
+
+**Perception (6.3 et 6.4) : décisions du 28/11/2026** (discussion, rien codé)
+- État actuel : l'IA d'un fantôme fonce sur Ladybug à moins de `maximumAttackDist` (96 ou 120 px, XML), distance en ligne droite à travers les murs. La vue (`CentralView`, mode lampe seulement) dessine le labyrinthe à **3,5 cases** de Ladybug ou d'un fantôme humain, et un fantôme à **4 cases** de Ladybug (ou s'il est humain, ou à 4 cases d'un fantôme humain). Le mode lampe est un booléen tiré au hasard par niveau (`LitLampMode`), basculable avec F6.
+- `Perception`, portée par chaque personnage (fantôme ou Ladybug), lue en XML : `lightRadius` (labyrinthe visible, **3,5 cases**), `detectRadius` (voir ou détecter l'adversaire ; **4 cases** pour Ladybug, ex-`maximumAttackDist` pour les fantômes), `seesOpponentAlways` (**`false` par défaut**, activable par personnage en XML, sans effet tant que personne ne l'active).
+- Chaque joueur ne voit que ce qu'il perçoit lui-même ; en écran partagé la vue unique montre l'**union** de ce que perçoivent les joueurs locaux (comportement actuel conservé). Le mode lampe reste un **interrupteur aléatoire par niveau**. Les murs ne bloquent pas la vue (pas de ligne de vue).
+- Méthode : **refactoring pur d'abord** (`Perception` et `VisibilityRule` reproduisent exactement les règles actuelles, tests à l'appui), puis changements de valeurs dans un commit séparé.
+- **À vérifier en codant** : un fantôme humain voit aujourd'hui à 4 cases alors que l'IA détecte à 96 ou 120 px ; si ces valeurs diffèrent, garder le comportement exigera un paramètre de plus (signaler avant d'avancer).
+- Réseau (étape 9) : si l'hôte envoie tout le snapshot et que le client calcule sa visibilité, un client pourrait tricher ; accepté pour un réseau local.
+- Découpage de l'étape 6 retenu en PR : A (6.0 tests de vitesse + 6.1), B (6.2a), C (I24 puis 6.2b), D (6.3 + 6.4), E (6.5 + 6.6) ; refactoring séparé des changements de jeu.
