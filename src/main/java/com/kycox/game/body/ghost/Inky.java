@@ -16,24 +16,6 @@
  */
 package com.kycox.game.body.ghost;
 
-import com.kycox.game.constant.ghost.GhostStatus;
-
+/** Fantôme dont la vitesse vient de sa politique {@link GhostSpeedPolicy} (XML). */
 public final class Inky extends Ghost {
-	@Override
-	public void setInitSpeed(int numLevel) {
-		initSpeedIndex(getSpeedFunction().getRealIndexSpeedMinus(numLevel));
-	}
-
-	@Override
-	public void setSpeed(int numLevel, int perCent) {
-		if (!isPerfectOnABlock()) {
-			return;
-		}
-		if (getStatus() == GhostStatus.SCARED) {
-			setSpeedIndex(getStartSpeedIndex() - 1);
-		} else {
-			// isComputed or !isComputed
-			setSpeedIndex(getStartSpeedIndex());
-		}
-	}
 }

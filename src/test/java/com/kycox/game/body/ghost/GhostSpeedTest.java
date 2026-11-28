@@ -59,13 +59,16 @@ class GhostSpeedTest {
 		var blinky = new Blinky();
 		var rage = new BlinkySpeedIndex();
 		rage.setNumLevel();
-		blinky.setBlinkySpeedIndex(rage);
+		blinky.setSpeedPolicy(new RageSpeed(new StandardSpeed(StandardSpeed.Mode.MINUS), rage));
 		withSpeed(blinky);
 		blinky.setInitSpeed(numLevel);
 		return blinky;
 	}
 
+	/** Même réglage que le XML : Clyde à la base du niveau, les autres un cran dessous. */
 	private Ghost standard(Ghost ghost, int numLevel) {
+		var mode = ghost instanceof Clyde ? StandardSpeed.Mode.NORMAL : StandardSpeed.Mode.MINUS;
+		ghost.setSpeedPolicy(new StandardSpeed(mode));
 		withSpeed(ghost);
 		ghost.setInitSpeed(numLevel);
 		return ghost;

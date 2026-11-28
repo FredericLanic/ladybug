@@ -16,39 +16,6 @@
  */
 package com.kycox.game.body.ghost;
 
-import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.tools.maths.BlinkySpeedIndex;
-
-import lombok.Setter;
-
-@Setter
+/** Fantôme dont la vitesse vient de sa politique {@link GhostSpeedPolicy} (XML). */
 public final class Blinky extends Ghost {
-	private BlinkySpeedIndex blinkySpeedIndex;
-
-	@Override
-	public void setInitSpeed(int numLevel) {
-		initSpeedIndex(getSpeedFunction().getRealIndexSpeedMinus(numLevel));
-	}
-
-	@Override
-	public void setNumLevel(int numLevel) {
-		super.setNumLevel(numLevel);
-		blinkySpeedIndex.setNumLevel();
-	}
-
-	@Override
-	public void setSpeed(int numLevel, int perCent) {
-		if (!isPerfectOnABlock()) {
-			return;
-		}
-		if (getStatus() == GhostStatus.SCARED) {
-			setSpeedIndex(getStartSpeedIndex() - 1);
-		} else if (!isComputed()) {
-			setSpeedIndex(getStartSpeedIndex());
-		} else {
-			// Calcul de la vitesse de Blinky en fonction du nombre de point restant dans la
-			// map
-			setSpeedIndex(getStartSpeedIndex() + blinkySpeedIndex.getIncrementSpeedIndex(perCent));
-		}
-	}
 }
