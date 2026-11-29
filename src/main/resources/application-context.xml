@@ -43,8 +43,9 @@
 	</bean>
 
 	<bean id="Clyde"
-		  class="com.kycox.game.body.ghost.Clyde"
+		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
+		<property name="name" value="Clyde" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="NORMAL" />
@@ -58,8 +59,9 @@
 	</bean>
 
 	<bean id="Blinky"
-		  class="com.kycox.game.body.ghost.Blinky"
+		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
+		<property name="name" value="Blinky" />
 		<property name="color" value="RED" />
 		<property name="behaviour" value="AGGRESSIVE" />
 		<property name="speedFunction" ref="SpeedFunctionGhost" />
@@ -78,8 +80,9 @@
 	</bean>
 
 	<bean id="Inky"
-		  class="com.kycox.game.body.ghost.Inky"
+		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
+		<property name="name" value="Inky" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="MINUS" />
@@ -93,8 +96,9 @@
 	</bean>
 
 	<bean id="Pinky"
-		  class="com.kycox.game.body.ghost.Pinky"
+		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
+		<property name="name" value="Pinky" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="MINUS" />
