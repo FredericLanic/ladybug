@@ -26,6 +26,8 @@ public class SpeedFunction {
 	private final double highLimit = GameMainConstants.VALID_SPEEDS.size();
 	@Setter
 	private double lowLimit;
+	@Setter
+	private DifficultyScale difficultyScale = DifficultyScale.DEFAULT;
 
 	public int getRealIndexSpeed(int numLevel) {
 		// calcul de l'index de la vitesse
@@ -51,7 +53,7 @@ public class SpeedFunction {
 	}
 
 	public void init() {
-		a = (highLimit - lowLimit) / (GameMainConstants.NBR_LEVELS - 1);
+		a = (highLimit - lowLimit) / (difficultyScale.maxDifficultyLevel() - 1);
 		b = lowLimit - a;
 	}
 }

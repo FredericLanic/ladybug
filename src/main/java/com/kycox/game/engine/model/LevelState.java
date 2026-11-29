@@ -17,8 +17,10 @@
 package com.kycox.game.engine.model;
 
 import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.tools.maths.DifficultyScale;
 import com.kycox.game.tools.maths.LitLampMode;
 import lombok.Getter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -33,6 +35,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class LevelState {
+	/** Réglée dans le XML ; l'échelle historique si le jeu n'est pas démarré par Spring. */
+	@Autowired
+	private DifficultyScale difficultyScale = DifficultyScale.DEFAULT;
 	@Getter
 	private boolean litLampMode = false;
 	@Getter
@@ -43,7 +48,7 @@ public class LevelState {
 	 * avancés).
 	 */
 	public void drawLitLampMode(int numLevel) {
-		litLampMode = LitLampMode.isLitLampMode(numLevel);
+		litLampMode = LitLampMode.isLitLampMode(numLevel, difficultyScale);
 	}
 
 	/** Touche F6 : allume ou éteint la lampe. */
