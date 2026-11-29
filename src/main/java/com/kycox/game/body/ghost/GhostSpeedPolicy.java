@@ -30,15 +30,11 @@ public interface GhostSpeedPolicy {
 	/**
 	 * Indice de vitesse à utiliser maintenant.
 	 *
+	 * @param numLevel   numéro du niveau en cours
 	 * @param startIndex indice de départ du niveau
 	 * @param scared     le fantôme est effrayé
 	 * @param computed   le fantôme est joué par l'ordinateur
 	 * @param perCent    pourcentage de gommes déjà mangées
 	 */
-	int currentIndex(int startIndex, boolean scared, boolean computed, int perCent);
-
-	/** Prévient la politique d'un nouveau niveau (inutile pour la plupart). */
-	default void setNumLevel(int numLevel) {
-		// rien par défaut
-	}
+	int currentIndex(int numLevel, int startIndex, boolean scared, boolean computed, int perCent);
 }

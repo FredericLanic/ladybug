@@ -42,7 +42,7 @@ public final class StandardSpeed implements GhostSpeedPolicy {
 	}
 
 	@Override
-	public int currentIndex(int startIndex, boolean scared, boolean computed, int perCent) {
+	public int currentIndex(int numLevel, int startIndex, boolean scared, boolean computed, int perCent) {
 		return scared ? startIndex - 1 : startIndex;
 	}
 }

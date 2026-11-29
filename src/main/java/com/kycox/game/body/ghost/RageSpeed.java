@@ -22,15 +22,19 @@ import com.kycox.game.tools.maths.SpeedFunction;
 /**
  * Décorateur de {@link StandardSpeed} : ajoute la rage de Blinky. Quand le
  * fantôme est à l'ordinateur et pas effrayé, il accélère selon le pourcentage de
- * gommes mangées ; sinon la vitesse est celle du décoré.
+ * gommes mangées ; sinon la vitesse est celle du décoré. Son maximum est la
+ * vitesse de base de Ladybug au niveau (les effets temporaires de Ladybug sont
+ * ignorés) : Blinky peut égaler Ladybug, jamais la dépasser.
  */
 public final class RageSpeed implements GhostSpeedPolicy {
 	private final GhostSpeedPolicy decorated;
 	private final BlinkySpeedIndex rage;
+	private final SpeedFunction ladybugSpeedFunction;
 
-	public RageSpeed(GhostSpeedPolicy decorated, BlinkySpeedIndex rage) {
+	public RageSpeed(GhostSpeedPolicy decorated, BlinkySpeedIndex rage, SpeedFunction ladybugSpeedFunction) {
 		this.decorated = decorated;
 		this.rage = rage;
+		this.ladybugSpeedFunction = ladybugSpeedFunction;
 	}
 
 	@Override
@@ -39,17 +43,12 @@ public final class RageSpeed implements GhostSpeedPolicy {
 	}
 
 	@Override
-	public int currentIndex(int startIndex, boolean scared, boolean computed, int perCent) {
-		var standard = decorated.currentIndex(startIndex, scared, computed, perCent);
+	public int currentIndex(int numLevel, int startIndex, boolean scared, boolean computed, int perCent) {
+		var standard = decorated.currentIndex(numLevel, startIndex, scared, computed, perCent);
 		if (scared || !computed) {
 			return standard;
 		}
-		return standard + rage.getIncrementSpeedIndex(perCent);
-	}
-
-	@Override
-	public void setNumLevel(int numLevel) {
-		decorated.setNumLevel(numLevel);
-		rage.setNumLevel();
+		var maxBonus = Math.max(0, ladybugSpeedFunction.getRealIndexSpeed(numLevel) - startIndex);
+		return standard + Math.min(rage.getIncrementSpeedIndex(numLevel, perCent), maxBonus);
 	}
 }
