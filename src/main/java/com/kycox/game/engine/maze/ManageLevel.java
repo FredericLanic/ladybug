@@ -21,6 +21,13 @@ import com.kycox.game.tools.Utils;
 
 import java.util.List;
 
+/**
+ * Donne au jeu le niveau à jouer selon son numéro (à partir de 1).
+ *
+ * <p>Les niveaux viennent de {@code LevelsConfiguration}, qui les lit dans les
+ * fichiers {@code levels/level-N.txt}. Au-delà du dernier numéro (la partie
+ * continue après le dernier niveau), on tire un niveau au hasard.
+ */
 public final class ManageLevel {
 	private final List<LevelStructure> levels;
 
@@ -28,6 +35,10 @@ public final class ManageLevel {
 		this.levels = levels;
 	}
 
+	/**
+	 * @param i numéro du niveau, à partir de 1 ; au-delà du dernier niveau, un niveau
+	 *          est tiré au hasard
+	 */
 	public LevelStructure getLevel(int i) {
 		var num = i;
 		if (num > levels.size()) {
