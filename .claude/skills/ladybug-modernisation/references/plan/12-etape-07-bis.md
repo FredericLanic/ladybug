@@ -17,6 +17,12 @@ Les variantes ne diffèrent que par **qui décide** du changement, sur le même 
 7 bis.1 **A. Portes** : décrites dans le fichier du niveau (`door: 12,5 period=20s`). Premier palier : il installe et montre le socle.
 7 bis.2 **B. Murs mobiles** : une `MazeMutationStrategy` (planifiée ou aléatoire), réglable en XML.
 7 bis.3 **D. Labyrinthe généré** : un `MazeGenerator` (**Builder**) produit un niveau, validé par le même `ReachabilityChecker` et chargé comme les fichiers de l'étape 7.
-**C. Murs déclenchés par les joueurs** : traitée en 6.7 (pouvoir configurable) puis en 9.6 (réseau), une fois les capacités et les entrées par personnage en place.
+**C. Murs déclenchés par les joueurs** : traitée en 6.7 (pouvoir « glisser un mur », conçu le 29/11/2026, voir `plan/10-etape-06.md`) puis en 9.6 (réseau), une fois les capacités et les entrées par personnage en place.
+
+**Ce que le pouvoir demande au socle** :
+- `MazeChange` décrit le cycle d'un mur glissant : ouvrir maintenant, rester ouvert un certain temps, refermer ; le passage n'est plus possible à mi-fermeture.
+- `OccupancyRule` : un mur ne se referme pas sur un personnage qui le traverse (il attend que la case soit libre).
+- `ReachabilityChecker` : ne vérifie que les gommes **normales** (les gommes d'un couloir caché sont un bonus) ; il vérifie aussi qu'un mur glissant s'ouvre des deux côtés.
+- `Dijkstra` reçoit les capacités du personnage qui calcule (coût de 2 cases pour un mur glissant).
 
 **Vérification** : une porte s'ouvre et se ferme, les fantômes changent de chemin, aucune gomme ne devient inaccessible ; capture avant/après.
