@@ -1,6 +1,8 @@
 package com.kycox.game.engine.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 
@@ -8,6 +10,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
 
@@ -81,5 +86,46 @@ class VisibilityRuleTest {
 		assertThat(farSighted.isBlockVisible(east(LADYBUG, 6))).isTrue();
 		assertThat(farSighted.isGhostVisible(east(LADYBUG, 8), false)).isTrue();
 		assertThat(farSighted.isGhostVisible(east(LADYBUG, 9), false)).isFalse();
+	}
+
+	private static GhostSnapshot ghost(Position position, boolean computed) {
+		var ghost = mock(GhostSnapshot.class);
+		when(ghost.position()).thenReturn(position);
+		when(ghost.computed()).thenReturn(computed);
+		return ghost;
+	}
+
+	private static GameSnapshot snapshot(boolean inGame, boolean litLampMode, GhostSnapshot... ghosts) {
+		var ladybug = mock(LadybugSnapshot.class);
+		when(ladybug.position()).thenReturn(LADYBUG);
+		var snapshot = mock(GameSnapshot.class);
+		when(snapshot.ladybug()).thenReturn(ladybug);
+		when(snapshot.ghosts()).thenReturn(List.of(ghosts));
+		when(snapshot.isInGame()).thenReturn(inGame);
+		when(snapshot.litLampMode()).thenReturn(litLampMode);
+		return snapshot;
+	}
+
+	@Test
+	@DisplayName("Depuis un battement : Ladybug et les fantômes humains sont les observateurs, pas ceux de l'ordinateur")
+	void ruleFromSnapshotObservesLadybugAndHumanGhosts() {
+		var humanGhost = east(LADYBUG, 20);
+		var computedGhost = east(LADYBUG, 40);
+		var rule = VisibilityRule.of(snapshot(true, true, ghost(humanGhost, false), ghost(computedGhost, true)),
+		        Perception.STANDARD);
+
+		assertThat(rule.isBlockVisible(east(LADYBUG, 3))).isTrue();
+		assertThat(rule.isBlockVisible(east(humanGhost, 3))).isTrue();
+		assertThat(rule.isBlockVisible(east(computedGhost, 3))).isFalse();
+	}
+
+	@Test
+	@DisplayName("Depuis un battement : tout est visible hors partie, ou sans mode lampe")
+	void ruleFromSnapshotShowsEverythingOutsideTheLampMode() {
+		var far = east(LADYBUG, 30);
+
+		assertThat(VisibilityRule.of(snapshot(false, true), Perception.STANDARD).isBlockVisible(far)).isTrue();
+		assertThat(VisibilityRule.of(snapshot(true, false), Perception.STANDARD).isBlockVisible(far)).isTrue();
+		assertThat(VisibilityRule.of(snapshot(true, true), Perception.STANDARD).isBlockVisible(far)).isFalse();
 	}
 }
