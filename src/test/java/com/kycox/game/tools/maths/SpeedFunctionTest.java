@@ -37,12 +37,11 @@ class SpeedFunctionTest {
 	}
 
 	@Test
-	@DisplayName("Au dernier niveau, l'index sort de la liste des vitesses (Body.getSpeed le ramène à la dernière)")
-	void lastLevelIndexIsOutOfValidSpeeds() {
-		// Comportement actuel documenté : 7 alors que VALID_SPEEDS va de 0 à 6.
-		// Body.getSpeed() borne l'index, le jeu ne plante donc pas.
-		assertThat(speedFunction.getRealIndexSpeed(GameMainConstants.NBR_LEVELS))
-		        .isEqualTo(GameMainConstants.VALID_SPEEDS.size());
+	@DisplayName("Au dernier niveau et au-delà, l'index reste dans la liste des vitesses (bug corrigé : il valait 7)")
+	void lastLevelIndexStaysInValidSpeeds() {
+		var lastValidIndex = GameMainConstants.VALID_SPEEDS.size() - 1;
+		assertThat(speedFunction.getRealIndexSpeed(GameMainConstants.NBR_LEVELS)).isEqualTo(lastValidIndex);
+		assertThat(speedFunction.getRealIndexSpeed(GameMainConstants.NBR_LEVELS + 20)).isEqualTo(lastValidIndex);
 	}
 
 	@Test

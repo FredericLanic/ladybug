@@ -16,8 +16,8 @@
  */
 package com.kycox.game.tools.maths;
 
-import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.tools.Utils;
+import lombok.Setter;
 
 /**
  * Probabilité de comportement
@@ -31,6 +31,8 @@ public class GhostSensitiveBehaviour {
 	private static final double LOW_LIMIT = 20;
 	private static final int SCALE = 100;
 	private double y = 0;
+	@Setter
+	private DifficultyScale difficultyScale = DifficultyScale.DEFAULT;
 
 	public boolean isActive() {
 		return (Utils.generateRandomInt(SCALE) + 1) < y;
@@ -39,8 +41,8 @@ public class GhostSensitiveBehaviour {
 	public void setNumLevel(int numLevel) {
 		double a;
 		double b;
-		a = (HIGH_LIMIT - LOW_LIMIT) / (GameMainConstants.NBR_LEVELS - 1);
+		a = (HIGH_LIMIT - LOW_LIMIT) / (difficultyScale.maxDifficultyLevel() - 1);
 		b = LOW_LIMIT - a;
-		y = (a * numLevel + b);
+		y = (a * difficultyScale.capped(numLevel) + b);
 	}
 }

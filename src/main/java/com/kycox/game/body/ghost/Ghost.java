@@ -314,7 +314,6 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 	public void setNumLevel(int numLevel) {
 		// initialise le comportement du fantôme en fonction du niveau
 		getSensitiveBehaviour().setNumLevel(numLevel);
-		speedPolicy.setNumLevel(numLevel);
 	}
 
 	public void setSettingAfterBeEaten(int numLevel) {
@@ -328,6 +327,6 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 		if (!isPerfectOnABlock()) {
 			return;
 		}
-		setSpeedIndex(speedPolicy.currentIndex(getStartSpeedIndex(), getStatus() == GhostStatus.SCARED, isComputed(), perCent));
+		setSpeedIndex(speedPolicy.currentIndex(numLevel, getStartSpeedIndex(), getStatus() == GhostStatus.SCARED, isComputed(), perCent));
 	}
 }

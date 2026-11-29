@@ -57,9 +57,9 @@ class GhostSpeedTest {
 
 	private Blinky blinky(int numLevel) {
 		var blinky = new Blinky();
-		var rage = new BlinkySpeedIndex();
-		rage.setNumLevel();
-		blinky.setSpeedPolicy(new RageSpeed(new StandardSpeed(StandardSpeed.Mode.MINUS), rage));
+		var rage = new RageSpeed(new StandardSpeed(StandardSpeed.Mode.MINUS), new BlinkySpeedIndex(),
+		        speedFunction(LADYBUG_LOW_LIMIT));
+		blinky.setSpeedPolicy(rage);
 		withSpeed(blinky);
 		blinky.setInitSpeed(numLevel);
 		return blinky;
@@ -164,14 +164,44 @@ class GhostSpeedTest {
 
 	@ParameterizedTest(name = "{0} % mangé -> départ + {1}")
 	@CsvSource({ "0, 0", "79, 0", "80, 1", "99, 2", "100, 3" })
-	@DisplayName("Blinky à l'ordinateur : la rage ajoute +1 à 80 % et +3 à 100 %")
+	@DisplayName("Blinky à l'ordinateur, niveau 1 : la rage ajoute +1 à 80 % et +3 à 100 %")
 	void blinkyRageFollowsEatenPercentage(int perCent, int expectedBonus) {
-		var blinky = blinky(10);
+		var blinky = blinky(1);
 		blinky.setStatus(GhostStatus.NORMAL);
 
-		blinky.setSpeed(10, perCent);
+		blinky.setSpeed(1, perCent);
 
 		assertThat(blinky.getSpeedIndex()).isEqualTo(blinky.getStartSpeedIndex() + expectedBonus);
+	}
+
+	@Test
+	@DisplayName("Au dernier niveau, la rage est à fond dès 65 % mangé, et plafonnée à la vitesse de Ladybug")
+	void blinkyRageIsEarlierAndCappedByLadybugAtTheLastLevel() {
+		var blinky = blinky(GameMainConstants.NBR_LEVELS);
+		blinky.setStatus(GhostStatus.NORMAL);
+		var ladybugIndex = speedFunction(LADYBUG_LOW_LIMIT).getRealIndexSpeed(GameMainConstants.NBR_LEVELS);
+
+		blinky.setSpeed(GameMainConstants.NBR_LEVELS, 40);
+		assertThat(blinky.getSpeedIndex()).isEqualTo(blinky.getStartSpeedIndex());
+
+		blinky.setSpeed(GameMainConstants.NBR_LEVELS, 65);
+		assertThat(blinky.getSpeedIndex()).isEqualTo(ladybugIndex);
+
+		blinky.setSpeed(GameMainConstants.NBR_LEVELS, 100);
+		assertThat(blinky.getSpeedIndex()).isEqualTo(ladybugIndex);
+	}
+
+	@ParameterizedTest(name = "niveau {0}")
+	@ValueSource(ints = { 1, 5, 10, 20, 25, 30 })
+	@DisplayName("Règle 3 : la rage de Blinky ne dépasse jamais la vitesse de base de Ladybug")
+	void blinkyNeverOutrunsLadybug(int numLevel) {
+		var blinky = blinky(numLevel);
+		blinky.setStatus(GhostStatus.NORMAL);
+		var ladybugIndex = speedFunction(LADYBUG_LOW_LIMIT).getRealIndexSpeed(numLevel);
+
+		blinky.setSpeed(numLevel, 100);
+
+		assertThat(blinky.getSpeedIndex()).isLessThanOrEqualTo(ladybugIndex);
 	}
 
 	@Test

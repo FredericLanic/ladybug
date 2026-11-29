@@ -26,10 +26,15 @@ public class SpeedFunction {
 	private final double highLimit = GameMainConstants.VALID_SPEEDS.size();
 	@Setter
 	private double lowLimit;
+	@Setter
+	private DifficultyScale difficultyScale = DifficultyScale.DEFAULT;
 
 	public int getRealIndexSpeed(int numLevel) {
 		// calcul de l'index de la vitesse
-		return (int) (a * numLevel + b);
+		// plafonné : au-delà du dernier niveau de l'échelle, la vitesse ne monte plus, et
+		// l'indice reste dans la liste des vitesses (avant, il pouvait la dépasser)
+		var id = (int) (a * difficultyScale.capped(numLevel) + b);
+		return Math.min(id, GameMainConstants.VALID_SPEEDS.size() - 1);
 	}
 
 	public int getRealIndexSpeedMinus(int numLevel) {
@@ -51,7 +56,7 @@ public class SpeedFunction {
 	}
 
 	public void init() {
-		a = (highLimit - lowLimit) / (GameMainConstants.NBR_LEVELS - 1);
+		a = (highLimit - lowLimit) / (difficultyScale.maxDifficultyLevel() - 1);
 		b = lowLimit - a;
 	}
 }
