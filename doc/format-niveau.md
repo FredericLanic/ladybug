@@ -1,0 +1,67 @@
+# Format d'un fichier de niveau
+
+Un niveau est un fichier texte `levels/<nom>.txt` (étape 7). Il se lit et se modifie à la main.
+Le jeu cherche d'abord dans `levels/` à côté du jar, puis dans le jar (classpath) : un fichier déposé
+à côté du jar remplace celui du jar sans recompiler.
+
+Le fichier a **deux parties** séparées par une ligne `---` : un en-tête, puis la grille.
+
+```
+name: Niveau d'exemple
+start: 1,1
+regen: 7,1
+teleport: 0,3 <-> 8,3
+slide: 4,3|4,4
+hidden: 4,4-4,4
+---
+#########
+#...o...#
+#.#####.#
+.........
+####.####
+#########
+```
+
+## En-tête
+
+Une ligne `clé: valeur` par information. Les lignes vides sont ignorées.
+
+| Clé | Rôle | Obligatoire | Répétable |
+|---|---|---|---|
+| `name` | Nom du niveau (sinon : nom du fichier) | non | non |
+| `start` | Case de départ de Ladybug, `x,y` | oui | non |
+| `regen` | Case de régénération des fantômes, `x,y` | oui | non |
+| `teleport` | Paire de téléporteurs, `x,y <-> x,y` (écrite une fois, valable dans les deux sens) | non | oui |
+| `slide` | Mur glissant : l'arête entre deux cases voisines, `x,y\|x,y` | non | oui |
+| `hidden` | Zone cachée : un couloir, du coin au coin, `x,y-x,y` | non | oui |
+
+Les coordonnées commencent à **0** (case en haut à gauche = `0,0`), `x` vers la droite, `y` vers le bas.
+
+## Grille
+
+Une ligne de texte par rangée, toutes de la **même longueur**.
+
+| Caractère | Sens |
+|---|---|
+| `#` | mur |
+| `.` | case libre avec une gomme |
+| `o` | case libre avec une méga-gomme |
+| espace | case libre sans gomme |
+
+## Règles de jeu (contrôlées par `LevelValidator`)
+
+- Les départs sont sur une case libre, hors zone cachée.
+- Chaque extrémité de téléporteur est au bord de la grille, sur une case libre, et n'est utilisée qu'une fois.
+- Une zone cachée est un couloir (une case de large) sans mur à l'intérieur.
+- Un mur glissant sépare deux cases libres, dont l'une au moins est dans une zone cachée.
+- Il y a au moins une gomme hors zone cachée, et toutes celles-là sont atteignables depuis le départ
+  **murs glissants fermés** : un mur glissant n'est jamais obligatoire pour finir le niveau
+  (les gommes cachées sont un bonus).
+- Les fantômes rejoignent Ladybug depuis leur régénération, murs fermés.
+- Une case cachée n'est jamais atteignable murs fermés, et l'est toujours murs ouverts.
+
+## Dans le code
+
+`LevelParser` lit le texte, `LevelValidator` vérifie les règles, `LevelLoader` cherche le fichier
+(dossier courant puis classpath) et enchaîne les deux ; le résultat est un `LevelFile`
+(`com.kycox.game.constant.level.file`). Les messages d'erreur sont en français, avec la ligne fautive.
