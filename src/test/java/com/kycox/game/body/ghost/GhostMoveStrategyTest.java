@@ -1,5 +1,6 @@
 package com.kycox.game.body.ghost;
 
+import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -46,7 +47,7 @@ class GhostMoveStrategyTest {
 	}
 
 	private Ghost ghost() {
-		var ghost = new Pinky();
+		var ghost = Ghosts.named("Pinky");
 		ghost.setPosition(Utils.convertBlockPointToGraphicPoint(ghostBlock));
 		ghost.setSpeedIndex(3);
 		return ghost;

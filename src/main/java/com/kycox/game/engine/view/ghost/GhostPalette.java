@@ -29,7 +29,11 @@ public final class GhostPalette {
 	private GhostPalette() {
 	}
 
+	/** Couleur du fantôme dans le debug ; blanc si elle n'est pas connue (étape 6.6). */
 	public static Color of(GhostColor color) {
+		if (color == null) {
+			return Color.WHITE;
+		}
 		return switch (color) {
 			case RED -> Color.RED;
 			case PINK -> Color.PINK;

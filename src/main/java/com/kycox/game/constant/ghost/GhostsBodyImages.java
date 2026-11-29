@@ -27,6 +27,9 @@ public enum GhostsBodyImages {
 	CYAN(GhostsColorImages.GHOST_CYAN_COLOR), ORANGE(GhostsColorImages.GHOST_ORANGE_COLOR),
 	PINK(GhostsColorImages.GHOST_PINK_COLOR), RED(GhostsColorImages.GHOST_RED_COLOR);
 
+	/** Image de repli pour une couleur sans image. */
+	private static final GhostsBodyImages DEFAULT = CYAN;
+
 	private final GhostsColorImages ghostColorBody;
 
 	GhostsBodyImages(GhostsColorImages colorImage) {
@@ -39,7 +42,15 @@ public enum GhostsBodyImages {
 	 * par le fantôme lui-même.
 	 */
 	public static GhostsBodyImages of(GhostColor color) {
-		return valueOf(color.name());
+		if (color == null) {
+			return DEFAULT;
+		}
+		try {
+			return valueOf(color.name());
+		} catch (IllegalArgumentException unknownColor) {
+			// couleur sans image (étape 6.6) : image par défaut plutôt qu'un plantage de la vue
+			return DEFAULT;
+		}
 	}
 
 	public Image getImage() {

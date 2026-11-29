@@ -35,7 +35,11 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky, Pinky {
+/**
+ * Un fantôme. Classe concrète depuis l'étape 6.5 : ce qui distinguait Blinky,
+ * Pinky, Inky et Clyde (nom, couleur, comportement, vitesse) se règle dans le XML.
+ */
+public class Ghost extends UserBody {
 	private static final Logger logger = LoggerFactory.getLogger(Ghost.class);
 	@Getter
 	private GhostBehaviour behaviour;
@@ -44,6 +48,9 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 	@Getter
 	@Setter
 	private GhostColor color;
+	/** Nom affiché (Blinky, Pinky…), réglé dans le XML. */
+	@Setter
+	private String name;
 	/**
 	 * Joué par l'ordinateur (vrai) ou par le deuxième joueur (faux). Porté par le
 	 * fantôme depuis l'étape 4.2 ; avant, il vivait dans l'énumération des images,
@@ -135,6 +142,11 @@ public abstract sealed class Ghost extends UserBody permits Blinky, Clyde, Inky,
 	@Override
 	protected boolean isAllowedToDoActions() {
 		return getStatus() != GhostStatus.DYING && getStatus() != GhostStatus.REGENERATED;
+	}
+
+	@Override
+	public String getName() {
+		return name != null ? name : super.getName();
 	}
 
 	public boolean isDying() {

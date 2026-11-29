@@ -1,5 +1,7 @@
 package com.kycox.game.input;
 
+import com.kycox.game.body.ghost.Ghost;
+import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -10,9 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
-import com.kycox.game.body.ghost.Blinky;
 import com.kycox.game.body.ghost.GhostColor;
-import com.kycox.game.body.ghost.Pinky;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.game.GameMainConstants;
 
@@ -21,8 +21,8 @@ import com.kycox.game.constant.game.GameMainConstants;
  * fantôme humain n'existe qu'en mode 2 joueurs, et repart vide.
  */
 class PlayerInputsTest {
-	private final Blinky blinky = new Blinky();
-	private final Pinky pinky = new Pinky();
+	private final Ghost blinky = Ghosts.named("Blinky");
+	private final Ghost pinky = Ghosts.named("Pinky");
 	private final GhostsGroup ghosts = new GhostsGroup();
 	private PlayerInputs inputs;
 

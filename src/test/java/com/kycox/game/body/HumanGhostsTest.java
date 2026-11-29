@@ -1,5 +1,7 @@
 package com.kycox.game.body;
 
+import com.kycox.game.body.ghost.Ghost;
+import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -9,10 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.body.ghost.Blinky;
 import com.kycox.game.body.ghost.GhostColor;
-import com.kycox.game.body.ghost.Inky;
-import com.kycox.game.body.ghost.Pinky;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.input.PlayerInputs;
 
@@ -22,9 +21,9 @@ import com.kycox.game.input.PlayerInputs;
  * s'arrête quand tous les fantômes humains sont éliminés.
  */
 class HumanGhostsTest {
-	private final Blinky blinky = new Blinky();
-	private final Pinky pinky = new Pinky();
-	private final Inky inky = new Inky();
+	private final Ghost blinky = Ghosts.named("Blinky");
+	private final Ghost pinky = Ghosts.named("Pinky");
+	private final Ghost inky = Ghosts.named("Inky");
 	private final GhostsGroup ghosts = new GhostsGroup();
 
 	@BeforeEach
@@ -92,7 +91,7 @@ class HumanGhostsTest {
 	@Test
 	@DisplayName("le tirage d'une couleur désigne le premier fantôme de cette couleur, et lui seul (5.4)")
 	void theDrawnColorDesignatesOneGhost() {
-		var secondRed = new Blinky();
+		var secondRed = Ghosts.named("Blinky");
 		secondRed.setColor(GhostColor.RED);
 		ghosts.setGhosts(List.of(blinky, pinky, inky, secondRed));
 		ghosts.setAllComputed();
