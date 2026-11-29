@@ -149,4 +149,22 @@ class LevelParserTest {
 	void emptyGrid() {
 		assertError("start: 1,1\nregen: 2,1\n---\n\n", "grille est vide");
 	}
+
+	@Test
+	@DisplayName("megagums donne le nombre de méga-gommes tirées au hasard ; 0 par défaut")
+	void randomMegaGums() {
+		var level = LevelParser.parse("t", "start: 1,1\nregen: 2,1\nmegagums: 2\n---\n####\n#..#\n####");
+		assertThat(level.randomMegaGums()).isEqualTo(2);
+		assertThat(level.totalMegaGums()).isEqualTo(2);
+		assertThat(LevelParser.parse("t", FULL).randomMegaGums()).isZero();
+		assertThat(LevelParser.parse("t", FULL).totalMegaGums()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("megagums : nombre illisible ou donné deux fois")
+	void badMegaGums() {
+		assertError("start: 1,1\nregen: 2,1\nmegagums: deux\n---\n####", "ligne 3", "nombre illisible");
+		assertError("start: 1,1\nregen: 2,1\nmegagums: -1\n---\n####", "ligne 3", "nombre illisible");
+		assertError("start: 1,1\nregen: 2,1\nmegagums: 1\nmegagums: 2\n---\n####", "ligne 4", "deux fois");
+	}
 }

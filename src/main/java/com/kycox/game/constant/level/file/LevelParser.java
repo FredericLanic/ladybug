@@ -26,6 +26,9 @@ import com.kycox.game.tools.Position;
  * <ul>
  * <li>{@code start} et {@code regen} sont obligatoires, une seule fois ;</li>
  * <li>{@code name} est facultatif (sinon on garde le nom de la source) ;</li>
+ * <li>{@code megagums: N} (facultatif, une seule fois) donne le nombre de
+ * méga-gommes tirées au hasard à chaque partie, en plus des {@code o} de la
+ * grille ;</li>
  * <li>{@code teleport}, {@code slide} et {@code hidden} se répètent, une
  * ligne par élément ;</li>
  * <li>les lignes vides de l'en-tête sont ignorées, ainsi que celles qui suivent
@@ -110,6 +113,7 @@ public final class LevelParser {
 		private String name;
 		private Position start;
 		private Position regen;
+		private Integer megaGums;
 		private final List<TeleportPair> teleports = new ArrayList<>();
 		private final List<SlidingWall> slidingWalls = new ArrayList<>();
 		private final List<HiddenZone> hiddenZones = new ArrayList<>();
@@ -132,13 +136,14 @@ public final class LevelParser {
 				case "name" -> name = value;
 				case "start" -> start = single(lineNumber, key, start, value);
 				case "regen" -> regen = single(lineNumber, key, regen, value);
+				case "megagums" -> megaGums = count(lineNumber, value);
 				case "teleport" -> teleports.add(new TeleportPair(position(lineNumber, firstPart(lineNumber, value, "<->")),
 				        position(lineNumber, secondPart(lineNumber, value, "<->"))));
 				case "slide" -> slidingWalls.add(slide(lineNumber, value));
 				case "hidden" -> hiddenZones.add(new HiddenZone(position(lineNumber, firstPart(lineNumber, value, "-")),
 				        position(lineNumber, secondPart(lineNumber, value, "-"))));
 				default -> throw new LevelFormatException(sourceName, lineNumber, "clé inconnue « " + key
-				        + " » (permises : name, start, regen, teleport, slide, hidden)");
+				        + " » (permises : name, start, regen, megagums, teleport, slide, hidden)");
 			}
 		}
 
@@ -150,7 +155,7 @@ public final class LevelParser {
 				throw new LevelFormatException(sourceName, "il manque « regen: x,y » (régénération des fantômes)");
 			}
 			return new LevelFile(name == null ? sourceName : name, rows, start, regen, teleports, slidingWalls,
-			        hiddenZones);
+			        hiddenZones, megaGums == null ? 0 : megaGums);
 		}
 
 		private Position single(int lineNumber, String key, Position already, String value) {
@@ -158,6 +163,17 @@ public final class LevelParser {
 				throw new LevelFormatException(sourceName, lineNumber, "« " + key + " » est donné deux fois");
 			}
 			return position(lineNumber, value);
+		}
+
+		private int count(int lineNumber, String value) {
+			if (megaGums != null) {
+				throw new LevelFormatException(sourceName, lineNumber, "« megagums » est donné deux fois");
+			}
+			if (!value.matches("\\d+")) {
+				throw new LevelFormatException(sourceName, lineNumber,
+				        "nombre illisible « " + value + " » (attendu : un entier positif ou nul)");
+			}
+			return Integer.parseInt(value);
 		}
 
 		private Position position(int lineNumber, String text) {

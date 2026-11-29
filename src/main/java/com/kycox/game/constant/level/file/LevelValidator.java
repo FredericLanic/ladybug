@@ -30,6 +30,8 @@ import com.kycox.game.tools.Position;
  * celles-là sont atteignables depuis le départ <b>murs glissants fermés</b>,
  * donc un mur glissant n'est jamais obligatoire pour finir le niveau (les
  * gommes cachées sont un bonus) ;</li>
+ * <li><b>méga-gommes au hasard</b> : il y a assez de cases à gomme simple, hors
+ * zone cachée, pour les placer ;</li>
  * <li><b>fantômes</b> : ils rejoignent Ladybug depuis leur point de
  * régénération, murs fermés ;</li>
  * <li><b>cachettes</b> : aucune case cachée n'est atteignable murs fermés (sinon
@@ -160,12 +162,16 @@ public final class LevelValidator {
 			        + level.ghostRegen() + " (murs glissants fermés)");
 		}
 		var visibleGums = 0;
+		var freeGumCells = 0;
 		var unreachable = new ArrayList<Position>();
 		for (var y = 0; y < level.height(); y++) {
 			for (var x = 0; x < level.width(); x++) {
 				var p = new Position(x, y);
 				if (isGum(p) && !hiddenCells.contains(p)) {
 					visibleGums++;
+					if (level.cellAt(p) == LevelFile.GUM) {
+						freeGumCells++;
+					}
 					if (!closed.contains(p)) {
 						unreachable.add(p);
 					}
@@ -174,6 +180,10 @@ public final class LevelValidator {
 		}
 		if (visibleGums == 0) {
 			error("aucune gomme hors zone cachée : le niveau serait fini avant d'avoir commencé");
+		}
+		if (level.randomMegaGums() > freeGumCells) {
+			error(level.randomMegaGums() + " méga-gommes au hasard demandées, mais seulement " + freeGumCells
+			        + " cases à gomme simple hors zone cachée pour les placer");
 		}
 		if (!unreachable.isEmpty()) {
 			error("gommes inatteignables depuis le départ de Ladybug, murs glissants fermés : " + unreachable);

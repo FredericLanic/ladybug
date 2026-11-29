@@ -139,4 +139,18 @@ class LevelValidatorTest {
 		var errors = validate(BASE.replace("start: 1,1", "start: 0,0").replace("regen: 7,1", "regen: 0,1"));
 		assertThat(errors).hasSizeGreaterThanOrEqualTo(2).allMatch(e -> e.startsWith("Niveau base"));
 	}
+
+	@Test
+	@DisplayName("autant de méga-gommes au hasard que de cases à gomme simple libres est accepté, une de plus est refusé")
+	void randomMegaGumsNeedRoom() {
+		var level = "start: 1,1\nregen: 2,1\nmegagums: %d\n---\n####\n#..#\n####";
+		assertThat(validate(level.formatted(2))).isEmpty();
+		assertError(level.formatted(3), "méga-gommes au hasard", "2 cases");
+	}
+
+	@Test
+	@DisplayName("les cases cachées ne comptent pas comme places pour les méga-gommes au hasard")
+	void hiddenCellsAreNotRoomForRandomMegaGums() {
+		assertError(BASE.replace("name: base", "name: base\nmegagums: 18"), "méga-gommes au hasard");
+	}
 }

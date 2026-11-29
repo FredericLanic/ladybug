@@ -27,9 +27,13 @@ import com.kycox.game.tools.Position;
  * @param teleports    paires de téléporteurs (écrites une seule fois)
  * @param slidingWalls murs glissants, par arête entre deux cases
  * @param hiddenZones  zones cachées (couloirs)
+ * @param randomMegaGums nombre de méga-gommes tirées au hasard à chaque partie, en plus
+ *                     de celles écrites {@code o} dans la grille (0 si la clé
+ *                     {@code megagums} est absente)
  */
 public record LevelFile(String name, List<String> rows, Position ladybugStart, Position ghostRegen,
-        List<TeleportPair> teleports, List<SlidingWall> slidingWalls, List<HiddenZone> hiddenZones) {
+        List<TeleportPair> teleports, List<SlidingWall> slidingWalls, List<HiddenZone> hiddenZones,
+        int randomMegaGums) {
 	public static final char WALL = '#';
 	public static final char GUM = '.';
 	public static final char MEGA_GUM = 'o';
@@ -40,6 +44,10 @@ public record LevelFile(String name, List<String> rows, Position ladybugStart, P
 		teleports = List.copyOf(teleports);
 		slidingWalls = List.copyOf(slidingWalls);
 		hiddenZones = List.copyOf(hiddenZones);
+		if (randomMegaGums < 0) {
+			throw new IllegalArgumentException("Le niveau " + name + " ne peut pas avoir " + randomMegaGums
+			        + " méga-gommes au hasard");
+		}
 		if (rows.isEmpty()) {
 			throw new IllegalArgumentException("Le niveau " + name + " n'a pas de grille");
 		}
@@ -88,6 +96,11 @@ public record LevelFile(String name, List<String> rows, Position ladybugStart, P
 			}
 		}
 		return result;
+	}
+
+	/** Nombre total de méga-gommes d'une partie : celles de la grille plus celles tirées au hasard. */
+	public int totalMegaGums() {
+		return megaGums().size() + randomMegaGums;
 	}
 
 	/**
