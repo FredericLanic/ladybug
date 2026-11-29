@@ -1,9 +1,8 @@
 package com.kycox.game.testutil;
 
-import com.kycox.game.tools.Position;
-import java.util.ArrayList;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +13,7 @@ import com.kycox.game.constant.level.file.LevelLoader;
 import com.kycox.game.engine.maze.ManageLevel;
 import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.tools.Position;
 
 /**
  * Outils partagés par les tests qui ont besoin d'un vrai labyrinthe.
@@ -28,17 +28,27 @@ public final class LevelFixtures {
 	/**
 	 * Les niveaux du jeu, lus dans {@code levels/level-N.txt} du classpath (sans
 	 * dossier externe, pour que les tests ne dépendent pas du dossier courant).
+	 * Ils ne changent jamais pendant les tests : on les lit une seule fois.
 	 */
 	public static List<LevelStructure> activeLevels() {
-		var levels = new ArrayList<LevelStructure>();
-		new LevelLoader(Path.of("target", "no-external-levels")).loadAll()
-		        .forEach(file -> levels.add(new FileLevel(file)));
-		return levels;
+		return LevelsHolder.LEVELS;
 	}
 
 	/** Le niveau numéro {@code number} du jeu, en comptant à partir de 1. */
 	public static LevelStructure level(int number) {
 		return activeLevels().get(number - 1);
+	}
+
+	/** Chargement paresseux et unique des niveaux (initialisation de classe, sûre entre threads). */
+	private static final class LevelsHolder {
+		static final List<LevelStructure> LEVELS = load();
+
+		private static List<LevelStructure> load() {
+			var levels = new ArrayList<LevelStructure>();
+			new LevelLoader(Path.of("target", "no-external-levels")).loadAll()
+			        .forEach(file -> levels.add(new FileLevel(file)));
+			return List.copyOf(levels);
+		}
 	}
 
 	/** Labyrinthe chargé comme au début d'une partie, sans l'aléatoire (méga-gommes, rendu). */
