@@ -30,6 +30,11 @@ public record DifficultyScale(int maxDifficultyLevel) {
 	/** Valeur historique : 30 niveaux. */
 	public static final DifficultyScale DEFAULT = new DifficultyScale(GameMainConstants.NBR_LEVELS);
 
+	/** Niveau pris en compte par les courbes : la difficulté ne monte plus au-delà du plafond. */
+	public int capped(int numLevel) {
+		return Math.min(numLevel, maxDifficultyLevel);
+	}
+
 	public DifficultyScale {
 		if (maxDifficultyLevel < 2) {
 			throw new IllegalArgumentException("maxDifficultyLevel doit valoir au moins 2 : " + maxDifficultyLevel);

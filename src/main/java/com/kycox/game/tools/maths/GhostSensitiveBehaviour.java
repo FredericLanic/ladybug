@@ -43,6 +43,6 @@ public class GhostSensitiveBehaviour {
 		double b;
 		a = (HIGH_LIMIT - LOW_LIMIT) / (difficultyScale.maxDifficultyLevel() - 1);
 		b = LOW_LIMIT - a;
-		y = (a * numLevel + b);
+		y = (a * difficultyScale.capped(numLevel) + b);
 	}
 }

@@ -8,7 +8,7 @@ public final class LitLampMode {
 		double max = scale.maxDifficultyLevel();
 		var a = 40.0 / (max - 1.0);
 		var b = (50.0 * max - 90.0) / (max - 1.0);
-		var min = a * currentLevel + b;
+		var min = a * scale.capped(currentLevel) + b;
 		return GameRandom.nextDouble() * 100 > min;
 	}
 

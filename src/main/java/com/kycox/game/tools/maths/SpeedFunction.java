@@ -31,7 +31,10 @@ public class SpeedFunction {
 
 	public int getRealIndexSpeed(int numLevel) {
 		// calcul de l'index de la vitesse
-		return (int) (a * numLevel + b);
+		// plafonné : au-delà du dernier niveau de l'échelle, la vitesse ne monte plus, et
+		// l'indice reste dans la liste des vitesses (avant, il pouvait la dépasser)
+		var id = (int) (a * difficultyScale.capped(numLevel) + b);
+		return Math.min(id, GameMainConstants.VALID_SPEEDS.size() - 1);
 	}
 
 	public int getRealIndexSpeedMinus(int numLevel) {
