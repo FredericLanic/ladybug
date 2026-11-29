@@ -24,6 +24,18 @@
 		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 
+	<!-- Rage de Blinky : Tmin = seuil de la rage (en % de gommes mangées) au dernier niveau -->
+	<bean id="BlinkySpeedIndex" class="com.kycox.game.tools.maths.BlinkySpeedIndex">
+		<property name="minimumThreshold" value="65" />
+		<property name="difficultyScale" ref="DifficultyScale" />
+	</bean>
+
+	<!-- Vitesse de base de Ladybug : référence du maximum de la rage de Blinky -->
+	<bean id="SpeedFunctionLadybug" class="com.kycox.game.tools.maths.SpeedFunction" init-method="init">
+		<property name="lowLimit" value="4" />
+		<property name="difficultyScale" ref="DifficultyScale" />
+	</bean>
+
 	<bean id="GhostSensitiveBehaviour"
 		class="com.kycox.game.tools.maths.GhostSensitiveBehaviour"
 		scope="prototype">
@@ -60,6 +72,7 @@
 					</bean>
 				</constructor-arg>
 				<constructor-arg ref="BlinkySpeedIndex" />
+				<constructor-arg ref="SpeedFunctionLadybug" />
 			</bean>
 		</property>
 	</bean>
@@ -107,12 +120,7 @@
 	<bean id="Ladybug"
 		  class="com.kycox.game.body.ladybug.Ladybug"
 		  scope="singleton">
-		<property name="speedFunction">
-			<bean class="com.kycox.game.tools.maths.SpeedFunction" init-method="init">
-				<property name="lowLimit" value="4" />
-				<property name="difficultyScale" ref="DifficultyScale" />
-			</bean>
-		</property>
+		<property name="speedFunction" ref="SpeedFunctionLadybug" />
 	</bean>
 
 </beans>
