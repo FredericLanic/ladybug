@@ -12,15 +12,23 @@
 	<context:annotation-config />
 	<context:component-scan base-package="com.kycox" />
 
+	<!-- Idée I24 : niveau à partir duquel la difficulté ne monte plus -->
+	<bean id="DifficultyScale" class="com.kycox.game.tools.maths.DifficultyScale">
+		<constructor-arg value="30" />
+	</bean>
+
 	<bean id="SpeedFunctionGhost"
           class="com.kycox.game.tools.maths.SpeedFunction" scope="prototype"
           init-method="init">
 		<property name="lowLimit" value="2" />
+		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 
 	<bean id="GhostSensitiveBehaviour"
 		class="com.kycox.game.tools.maths.GhostSensitiveBehaviour"
-		scope="prototype" />
+		scope="prototype">
+		<property name="difficultyScale" ref="DifficultyScale" />
+	</bean>
 
 	<bean id="Clyde"
 		  class="com.kycox.game.body.ghost.Clyde"
@@ -102,6 +110,7 @@
 		<property name="speedFunction">
 			<bean class="com.kycox.game.tools.maths.SpeedFunction" init-method="init">
 				<property name="lowLimit" value="4" />
+				<property name="difficultyScale" ref="DifficultyScale" />
 			</bean>
 		</property>
 	</bean>
