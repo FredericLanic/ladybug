@@ -33,4 +33,5 @@
 - Méthode : **refactoring pur d'abord** (`Perception` et `VisibilityRule` reproduisent exactement les règles actuelles, tests à l'appui), puis changements de valeurs dans un commit séparé.
 - **À vérifier en codant** : un fantôme humain voit aujourd'hui à 4 cases alors que l'IA détecte à 96 ou 120 px ; si ces valeurs diffèrent, garder le comportement exigera un paramètre de plus (signaler avant d'avancer).
 - Réseau (étape 9) : si l'hôte envoie tout le snapshot et que le client calcule sa visibilité, un client pourrait tricher ; accepté pour un réseau local.
+- **Décision du 29/11/2026 (PR D)** : refactoring pur seulement. Les rayons de l'IA (`maximumAttackDist` : Clyde 2 cases, Inky 2,5, Blinky et Pinky aucune détection par la distance) et de la vue (4 cases) **ne sont pas unifiés** ; `Perception` n'est pas lue en XML par personnage. À reprendre si on veut des valeurs différentes.
 - Découpage de l'étape 6 retenu en PR : A (6.0 tests de vitesse + 6.1), B (6.2a), C (I24 puis 6.2b), D (6.3 + 6.4), E (6.5 + 6.6) ; refactoring séparé des changements de jeu.
