@@ -81,6 +81,7 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 28/11/2026 — I20 : bilan, démo du bot, PR #40 fusionnée
 - 28/11/2026 — Étape 6 PR A : tests de vitesse (6.0), stratégies de déplacement (6.1), PR #44 fusionnée
 - 28/11/2026 — Étape 6 PR B : politique de vitesse (6.2a), PR #46 fusionnée
-- 29/11/2026 — Étape 6 PR C : I24 (maxDifficultyLevel), rage 6.2b, dette D30, PR #48 fusionnée
-- 29/11/2026 — Dette D30 résolue : sensibilité des fantômes par niveau (20 → 70 %), PR #50 fusionnée
+- 29/11/2026 — Étape 6 PR C : I24 (maxDifficultyLevel), rage 6.2b, dette D34, PR #48 fusionnée
+- 29/11/2026 — Dette D34 résolue : sensibilité des fantômes par niveau (20 → 70 %), PR #50 fusionnée
 - 29/11/2026 — Étape 6 PR D : Perception et VisibilityRule (6.3 + 6.4), rayons non unifiés, PR #52 fusionnée
+- 29/11/2026 — Étape 6 PR E (fantômes en XML) : étape 6 terminée, fiches de patterns Strategy, Decorator, Composition, Specification, Null Object
