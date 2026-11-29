@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Trouve, lit et contrôle un niveau (étape 7.2).
@@ -27,6 +29,8 @@ public final class LevelLoader {
 	public static final String LEVELS_DIRECTORY = "levels";
 	/** Extension des fichiers de niveau. */
 	public static final String EXTENSION = ".txt";
+	/** Début du nom des niveaux du jeu : {@code level-1}, {@code level-2}, etc. */
+	public static final String LEVEL_PREFIX = "level-";
 
 	private final Path workingDirectory;
 
@@ -51,6 +55,35 @@ public final class LevelLoader {
 			throw new LevelFormatException(name, "le niveau n'est pas jouable :\n- " + String.join("\n- ", errors));
 		}
 		return level;
+	}
+
+	/**
+	 * Charge tous les niveaux du jeu, {@code level-1}, {@code level-2}, etc.,
+	 * <b>jusqu'au premier numéro absent</b>. Déposer un {@code level-9.txt} dans
+	 * le dossier {@code levels/} à côté du jar ajoute donc un niveau, sans
+	 * recompiler. L'ordre des numéros est l'ordre des niveaux dans le jeu.
+	 *
+	 * @throws LevelFormatException si {@code level-1} est introuvable, ou si un des
+	 *                              fichiers est mal écrit ou injouable
+	 */
+	public List<LevelFile> loadAll() {
+		var levels = new ArrayList<LevelFile>();
+		for (var number = 1; exists(LEVEL_PREFIX + number); number++) {
+			levels.add(load(LEVEL_PREFIX + number));
+		}
+		if (levels.isEmpty()) {
+			throw new LevelFormatException(LEVEL_PREFIX + 1, "aucun niveau trouvé : " + LEVEL_PREFIX + "1" + EXTENSION
+			        + " est introuvable (cherché dans " + workingDirectory.resolve(LEVELS_DIRECTORY).toAbsolutePath()
+			        + " puis dans le classpath)");
+		}
+		return levels;
+	}
+
+	/** Vrai si un fichier de ce niveau existe dans le dossier courant ou dans le classpath. */
+	public boolean exists(String name) {
+		var fileName = name + EXTENSION;
+		return Files.isRegularFile(workingDirectory.resolve(LEVELS_DIRECTORY).resolve(fileName))
+		        || LevelLoader.class.getResource("/" + LEVELS_DIRECTORY + "/" + fileName) != null;
 	}
 
 	private String readText(String name) {

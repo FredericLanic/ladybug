@@ -62,4 +62,39 @@ class LevelLoaderTest {
 		        .isInstanceOf(LevelFormatException.class).hasMessageContaining("pas jouable")
 		        .hasMessageContaining("départ de Ladybug").hasMessageContaining("régénération");
 	}
+
+	private static final String SIMPLE = "start: 1,1\nregen: 2,1\n---\n####\n#..#\n####\n";
+
+	@Test
+	@DisplayName("exists voit un fichier du dossier courant et un fichier du classpath, pas un absent")
+	void existsLooksInBothPlaces() throws IOException {
+		writeExternal("only-here.txt", SIMPLE);
+		var loader = new LevelLoader(workingDirectory);
+		assertThat(loader.exists("only-here")).isTrue();
+		assertThat(loader.exists("sample")).isTrue();
+		assertThat(loader.exists("absent")).isFalse();
+	}
+
+	@Test
+	@DisplayName("loadAll charge level-1, level-2, ... dans l'ordre jusqu'au premier numéro absent ; un fichier externe remplace ou ajoute")
+	void loadAllStopsAtFirstGap() throws IOException {
+		// le classpath de test contient les 8 niveaux du jeu
+		writeExternal("level-1.txt", "name: Un remplacé\n" + SIMPLE);
+		writeExternal("level-9.txt", "name: Neuf ajouté\n" + SIMPLE);
+		writeExternal("level-11.txt", "name: Onze ignoré\n" + SIMPLE);
+		var names = new LevelLoader(workingDirectory).loadAll().stream().map(LevelFile::name).toList();
+		assertThat(names).hasSize(9);
+		assertThat(names.get(0)).isEqualTo("Un remplacé");
+		assertThat(names.get(1)).isEqualTo("Niveau 2");
+		assertThat(names.get(8)).isEqualTo("Neuf ajouté");
+		assertThat(names).doesNotContain("Onze ignoré");
+	}
+
+	@Test
+	@DisplayName("un niveau injouable dans la série est signalé, pas ignoré")
+	void loadAllReportsBadLevel() throws IOException {
+		writeExternal("level-1.txt", "start: 0,0\nregen: 0,1\n---\n####\n#..#\n####\n");
+		assertThatThrownBy(() -> new LevelLoader(workingDirectory).loadAll()).isInstanceOf(LevelFormatException.class)
+		        .hasMessageContaining("pas jouable");
+	}
 }

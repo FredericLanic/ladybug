@@ -18,11 +18,9 @@ package com.kycox.game.engine.maze;
 
 import com.kycox.game.constant.contract.LevelStructure;
 import com.kycox.game.tools.Utils;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-@Component
 public final class ManageLevel {
 	private final List<LevelStructure> levels;
 
