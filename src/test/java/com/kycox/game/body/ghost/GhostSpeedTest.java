@@ -1,5 +1,6 @@
 package com.kycox.game.body.ghost;
 
+import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.Stream;
@@ -55,8 +56,8 @@ class GhostSpeedTest {
 		return ghost;
 	}
 
-	private Blinky blinky(int numLevel) {
-		var blinky = new Blinky();
+	private Ghost blinky(int numLevel) {
+		var blinky = Ghosts.named("Blinky");
 		var rage = new RageSpeed(new StandardSpeed(StandardSpeed.Mode.MINUS), new BlinkySpeedIndex(),
 		        speedFunction(LADYBUG_LOW_LIMIT));
 		blinky.setSpeedPolicy(rage);
@@ -67,7 +68,7 @@ class GhostSpeedTest {
 
 	/** Même réglage que le XML : Clyde à la base du niveau, les autres un cran dessous. */
 	private Ghost standard(Ghost ghost, int numLevel) {
-		var mode = ghost instanceof Clyde ? StandardSpeed.Mode.NORMAL : StandardSpeed.Mode.MINUS;
+		var mode = "Clyde".equals(ghost.getName()) ? StandardSpeed.Mode.NORMAL : StandardSpeed.Mode.MINUS;
 		ghost.setSpeedPolicy(new StandardSpeed(mode));
 		withSpeed(ghost);
 		ghost.setInitSpeed(numLevel);
@@ -81,20 +82,20 @@ class GhostSpeedTest {
 		var base = ghostSpeedFunction.getRealIndexSpeed(numLevel);
 
 		assertThat(blinky(numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
-		assertThat(standard(new Pinky(), numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
-		assertThat(standard(new Inky(), numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
-		assertThat(standard(new Clyde(), numLevel).getStartSpeedIndex()).isEqualTo(base);
+		assertThat(standard(Ghosts.named("Pinky"), numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
+		assertThat(standard(Ghosts.named("Inky"), numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
+		assertThat(standard(Ghosts.named("Clyde"), numLevel).getStartSpeedIndex()).isEqualTo(base);
 	}
 
 	@Test
 	@DisplayName("Au niveau 1, la base des fantômes est l'indice 2 : départ 1 (MINUS) ou 2 (Clyde)")
 	void levelOneAbsoluteValues() {
-		assertThat(standard(new Pinky(), 1).getStartSpeedIndex()).isEqualTo(1);
-		assertThat(standard(new Clyde(), 1).getStartSpeedIndex()).isEqualTo(2);
+		assertThat(standard(Ghosts.named("Pinky"), 1).getStartSpeedIndex()).isEqualTo(1);
+		assertThat(standard(Ghosts.named("Clyde"), 1).getStartSpeedIndex()).isEqualTo(2);
 	}
 
 	static Stream<Ghost> standardGhosts() {
-		return Stream.of(new Pinky(), new Inky(), new Clyde());
+		return Stream.of(Ghosts.named("Pinky"), Ghosts.named("Inky"), Ghosts.named("Clyde"));
 	}
 
 	@ParameterizedTest
@@ -207,7 +208,7 @@ class GhostSpeedTest {
 	@Test
 	@DisplayName("Fantôme mangé : un cran de plus que la base du niveau")
 	void eatenGhostRunsHomeFaster() {
-		var pinky = standard(new Pinky(), 10);
+		var pinky = standard(Ghosts.named("Pinky"), 10);
 
 		pinky.setSettingAfterBeEaten(10);
 
@@ -226,9 +227,9 @@ class GhostSpeedTest {
 		ladybug.setSpeedIndex(ladybug.getSpeedFunction().getRealIndexSpeed(numLevel));
 
 		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(blinky(numLevel)));
-		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(new Pinky(), numLevel)));
-		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(new Inky(), numLevel)));
-		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(new Clyde(), numLevel)));
+		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Pinky"), numLevel)));
+		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Inky"), numLevel)));
+		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Clyde"), numLevel)));
 	}
 
 	private static int speedAtStart(Ghost ghost) {

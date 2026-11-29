@@ -1,5 +1,6 @@
 package com.kycox.game.body.ghost;
 
+import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -41,7 +42,7 @@ class GhostTargetTest {
 
 	private Ghost ghostNextToLadybug(GhostStatus status) {
 		var path = LevelFixtures.openNeighbours(ladybugBlock, maze);
-		var ghost = new Pinky();
+		var ghost = Ghosts.named("Pinky");
 		ghost.setPosition(Utils.convertBlockPointToGraphicPoint(path.get(0)));
 		ghost.setStatus(status);
 		ghost.setSpeedIndex(3);

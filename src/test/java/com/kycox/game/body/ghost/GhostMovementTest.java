@@ -1,5 +1,6 @@
 package com.kycox.game.body.ghost;
 
+import com.kycox.game.testutil.Ghosts;
 import com.kycox.game.tools.Position;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -56,7 +57,7 @@ class GhostMovementTest {
 	}
 
 	private static Ghost ghostAt(Position block, GhostStatus status) {
-		var ghost = new Pinky();
+		var ghost = Ghosts.named("Pinky");
 		// toujours un nouveau Position : move() modifie la position sur place
 		ghost.setPosition(Utils.convertBlockPointToGraphicPoint(block));
 		ghost.setStatus(status);

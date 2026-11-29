@@ -1,5 +1,6 @@
 package com.kycox.game.engine.controller;
 
+import com.kycox.game.body.ghost.Ghost;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -14,7 +15,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
-import com.kycox.game.body.ghost.Blinky;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.contract.GameModelForController;
 import com.kycox.game.constant.game.GameMainConstants;
@@ -59,7 +59,7 @@ class XboxOneControllerTest {
 	@BeforeEach
 	void setUp() {
 		when(ladybug.getPlayerInput()).thenReturn(ladybugInput);
-		var humanGhost = mock(Blinky.class);
+		var humanGhost = mock(Ghost.class);
 		when(humanGhost.getPlayerInput()).thenReturn(ghostInput);
 		when(humanGhost.getName()).thenReturn("Blinky"); // la table du salon trouve les fantômes par leur nom (20.4)
 		when(ghostsGroup.getHumanGhosts()).thenReturn(List.of(humanGhost));
