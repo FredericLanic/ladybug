@@ -1,0 +1,7 @@
+name: Exemple du classpath
+start: 1,1
+regen: 2,1
+---
+####
+#..#
+####
