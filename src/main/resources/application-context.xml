@@ -37,6 +37,8 @@
 	<bean id="GhostSensitiveBehaviour"
 		class="com.kycox.game.tools.maths.GhostSensitiveBehaviour"
 		scope="prototype">
+		<property name="lowLimit" value="20" />
+		<property name="highLimit" value="70" />
 		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 

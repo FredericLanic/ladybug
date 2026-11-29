@@ -187,6 +187,8 @@ public class GhostsGroup {
 
 	public void setStartLevel(int numLevel, Maze maze) {
 		setStatus(GhostStatus.NORMAL);
+		// la sensibilité suit le niveau en cours (dette D30 : elle restait figée au niveau de la présentation)
+		setNumLevel(numLevel);
 		setInitSpeedsComputedGhost(numLevel);
 		setPositionToRevivorGhostPoint(maze);
 	}
