@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
 import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.constant.font.GameFont;
@@ -249,13 +250,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawGhosts(Graphics2D g2d) {
-		var ladybugPosition = snapshot.ladybug().position();
 		var ghosts = snapshot.ghosts();
-		ghosts.stream()
-		        .filter(ghost -> ghost.position().distance(ladybugPosition) <= 4 * GameMainConstants.BLOCK_SIZE || !ghost.computed()
-		                || ghosts.stream().anyMatch(gc -> !gc.computed() && ghost.position().distance(gc.position()) <= 4 * GameMainConstants.BLOCK_SIZE)
-		                || !snapshot.isInGame()
-		                || !snapshot.litLampMode())
+		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		ghosts.stream().filter(ghost -> visibility.isGhostVisible(ghost.position(), !ghost.computed()))
 		        .forEach(g -> g2d.drawImage(ghostView.getImage(g), g.position().x() + 1, g.position().y() + 1, this));
 
 		if (localPreferences.isDebugMode()) {
@@ -305,17 +302,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawMaze(Graphics2D g2d) {
-		var ladybugPosition = snapshot.ladybug().position();
+		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
 		for (var y = 0; y < heightInPixels(); y += GameMainConstants.BLOCK_SIZE) {
 			for (var x = 0; x < snapshot.maze().nbrBlocksByLine()
 			        * GameMainConstants.BLOCK_SIZE; x += GameMainConstants.BLOCK_SIZE) {
-				var positionScreenBlock = new Position(x, y);
-
-				if ((ladybugPosition.distance(positionScreenBlock) <= 3.5 * GameMainConstants.BLOCK_SIZE)
-				        || snapshot.ghosts().stream().filter(g -> !g.computed()).anyMatch(
-				                g -> g.position().distance(positionScreenBlock) <= 3.5 * GameMainConstants.BLOCK_SIZE)
-				        || !snapshot.isInGame()
-				        || !snapshot.litLampMode()) {
+				if (visibility.isBlockVisible(new Position(x, y))) {
 					screenBlockView.display(g2d, snapshot.maze(), snapshot.levelRendering(), x, y, isWallHighlightOn());
 				}
 
