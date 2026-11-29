@@ -22,15 +22,21 @@ import lombok.Setter;
 /**
  * Probabilité de comportement
  * Fonction y = ax + b où x est le niveau
- * Qui résoud : (1, 20); (nbrMaxNiveau, 90)
+ * Qui résoud : (1, lowLimit); (maxDifficultyLevel, highLimit)
  * Retourne vrai si le nombre aléatoire (0-100) est en dessous de y
- *
+ * <p>
+ * Bornes réglables dans le XML (dette D30, 29/11/2026) : de 20 % au niveau 1 à
+ * 70 % au dernier niveau de l'échelle de difficulté.
  */
 public class GhostSensitiveBehaviour {
-	private static final double HIGH_LIMIT = 90;
-	private static final double LOW_LIMIT = 20;
 	private static final int SCALE = 100;
 	private double y = 0;
+	/** Probabilité (en %) au niveau 1. */
+	@Setter
+	private double lowLimit = 20;
+	/** Probabilité (en %) au dernier niveau de l'échelle de difficulté. */
+	@Setter
+	private double highLimit = 70;
 	@Setter
 	private DifficultyScale difficultyScale = DifficultyScale.DEFAULT;
 
@@ -41,8 +47,8 @@ public class GhostSensitiveBehaviour {
 	public void setNumLevel(int numLevel) {
 		double a;
 		double b;
-		a = (HIGH_LIMIT - LOW_LIMIT) / (difficultyScale.maxDifficultyLevel() - 1);
-		b = LOW_LIMIT - a;
+		a = (highLimit - lowLimit) / (difficultyScale.maxDifficultyLevel() - 1);
+		b = lowLimit - a;
 		y = (a * difficultyScale.capped(numLevel) + b);
 	}
 }

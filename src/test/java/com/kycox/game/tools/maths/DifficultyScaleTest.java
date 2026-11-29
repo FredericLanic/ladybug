@@ -57,7 +57,7 @@ class DifficultyScaleTest {
 	}
 
 	@Test
-	@DisplayName("La sensibilité des fantômes suit l'échelle : 90 % au dernier niveau")
+	@DisplayName("La sensibilité des fantômes suit l'échelle : 70 % au dernier niveau")
 	void sensitivityFollowsTheScale() {
 		var behaviour = new GhostSensitiveBehaviour();
 		behaviour.setDifficultyScale(new DifficultyScale(10));
@@ -69,6 +69,6 @@ class DifficultyScaleTest {
 				active++;
 			}
 		}
-		assertThat(active / 10_000.0).isBetween(0.85, 0.93);
+		assertThat(active / 10_000.0).isBetween(0.64, 0.74);
 	}
 }

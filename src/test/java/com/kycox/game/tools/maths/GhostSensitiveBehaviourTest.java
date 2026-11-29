@@ -41,10 +41,22 @@ class GhostSensitiveBehaviourTest {
 	}
 
 	@Test
-	@DisplayName("Dernier niveau : environ 89 % (tirage de 1 à 100 strictement sous 90)")
-	void about89PercentAtLastLevel() {
+	@DisplayName("Dernier niveau : environ 69 % (tirage de 1 à 100 strictement sous 70)")
+	void about69PercentAtLastLevel() {
 		var behaviour = new GhostSensitiveBehaviour();
 		behaviour.setNumLevel(GameMainConstants.NBR_LEVELS);
-		assertThat(activeRate(behaviour)).isCloseTo(0.89, within(0.03));
+		assertThat(activeRate(behaviour)).isCloseTo(0.69, within(0.03));
+	}
+
+	@Test
+	@DisplayName("Les bornes se règlent : de 10 % à 50 %")
+	void limitsAreConfigurable() {
+		var behaviour = new GhostSensitiveBehaviour();
+		behaviour.setLowLimit(10);
+		behaviour.setHighLimit(50);
+		behaviour.setNumLevel(1);
+		assertThat(activeRate(behaviour)).isCloseTo(0.09, within(0.03));
+		behaviour.setNumLevel(GameMainConstants.NBR_LEVELS);
+		assertThat(activeRate(behaviour)).isCloseTo(0.49, within(0.03));
 	}
 }
