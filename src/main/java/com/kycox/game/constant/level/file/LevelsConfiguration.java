@@ -11,7 +11,7 @@ import com.kycox.game.engine.maze.ManageLevel;
 
 /**
  * Fournit au jeu ses niveaux, lus dans les fichiers {@code levels/level-N.txt}
- * (étape 7B), à la place des anciennes classes {@code SecondGenerationLevelN}.
+ * (étape 7B), à la place des anciens niveaux écrits en Java.
  *
  * <p>Le dossier {@code levels/} à côté du jar gagne sur celui du jar
  * ({@link LevelLoader}), comme pour les autres fichiers de réglage.

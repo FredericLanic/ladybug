@@ -15,8 +15,8 @@ import com.kycox.game.tools.Position;
  * <p>Ainsi {@code ManageLevel} et {@code Maze} ne changent pas : ils reçoivent
  * un {@code FileLevel} là où ils recevaient une classe écrite à la main.
  *
- * <p>Le calcul des bordures de chaque case est recopié tel quel de l'ancienne
- * classe {@code SecondGenerationLevel} : l'étape 7C le refera, ici on ne
+ * <p>Le calcul des bordures de chaque case est recopié tel quel de l'ancien
+ * code des niveaux écrits en Java (supprimé en 7B) : l'étape 7C le refera, ici on ne
  * change aucun comportement. Il garde ses particularités : toute case qui n'est
  * pas un mur compte comme « accessible » ; seules les cases {@code .} et
  * {@code o} portent une gomme.
