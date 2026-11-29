@@ -85,3 +85,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 29/11/2026 — Dette D34 résolue : sensibilité des fantômes par niveau (20 → 70 %), PR #50 fusionnée
 - 29/11/2026 — Étape 6 PR D : Perception et VisibilityRule (6.3 + 6.4), rayons non unifiés, PR #52 fusionnée
 - 29/11/2026 — Étape 6 PR E (fantômes en XML) : étape 6 terminée, fiches de patterns Strategy, Decorator, Composition, Specification, Null Object
+- 29/11/2026 — Conception du pouvoir « glisser un mur » (6.7) : cycle, coût de 2 cases, couloirs cachés, debug
