@@ -13,7 +13,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.kycox.game.constant.contract.LevelStructure;
-import com.kycox.game.constant.level.data.SecondGenerationLevel1;
 import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.testutil.LevelFixtures;
 
@@ -55,7 +54,7 @@ class DijkstraTest {
 	@Test
 	@DisplayName("Vers la case de départ : un chemin d'une seule case")
 	void pathToItselfIsSingleBlock() {
-		var level = new SecondGenerationLevel1();
+		var level = LevelFixtures.level(1);
 		var maze = LevelFixtures.mazeOf(level);
 		var start = level.getInitLadybugBlockPos();
 
@@ -65,8 +64,8 @@ class DijkstraTest {
 	@Test
 	@DisplayName("Les téléporteurs ne sont pas des raccourcis pour Dijkstra")
 	void teleportsAreIgnored() {
-		// SecondGenerationLevel1 : téléporteurs en (0, 7) et (14, 7)
-		var level = new SecondGenerationLevel1();
+		// Niveau 1 : téléporteurs en (0, 7) et (14, 7)
+		var level = LevelFixtures.level(1);
 		var maze = LevelFixtures.mazeOf(level);
 		var left = new Position(0, 7);
 		var right = new Position(14, 7);
@@ -81,7 +80,7 @@ class DijkstraTest {
 	@Test
 	@DisplayName("Limite connue : une case inaccessible comme cible fait planter le calcul")
 	void unreachableTargetThrows() {
-		var level = new SecondGenerationLevel1();
+		var level = LevelFixtures.level(1);
 		var maze = LevelFixtures.mazeOf(level);
 		var wall = level.getLstBlocks().stream().map(ScreenBlock::getCoordinate)
 		        .filter(p -> maze.getScreenBlock(p).isNotAccessible()).findFirst().orElseThrow();

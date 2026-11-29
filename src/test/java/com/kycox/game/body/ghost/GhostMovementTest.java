@@ -1,5 +1,6 @@
 package com.kycox.game.body.ghost;
 
+import com.kycox.game.constant.contract.LevelStructure;
 import com.kycox.game.testutil.Ghosts;
 import com.kycox.game.tools.Position;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -14,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.constant.level.data.SecondGenerationLevel1;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Utils;
@@ -28,21 +28,21 @@ import com.kycox.game.tools.dijkstra.Dijkstra;
  * poursuivent tous Ladybug elle-même et ne diffèrent que par leur vitesse. On
  * teste donc ce comportement commun avec un seul d'entre eux (Pinky).
  * <p>
- * Niveau utilisé : {@link SecondGenerationLevel1}. Ladybug est un mock immobile.
+ * Niveau utilisé : le niveau 1 ({@code levels/level-1.txt}). Ladybug est un mock immobile.
  */
 class GhostMovementTest {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 	/** Index 3 de VALID_SPEEDS : 4 pixels par battement, donc 12 battements par case. */
 	private static final int SPEED_INDEX = 3;
 
-	private SecondGenerationLevel1 level;
+	private LevelStructure level;
 	private Maze maze;
 	private Ladybug ladybug;
 	private Position ladybugBlock;
 
 	@BeforeEach
 	void setUp() {
-		level = new SecondGenerationLevel1();
+		level = LevelFixtures.level(1);
 		maze = LevelFixtures.mazeOf(level);
 		ladybugBlock = level.getInitLadybugBlockPos();
 		ladybug = ladybugAt(ladybugBlock);

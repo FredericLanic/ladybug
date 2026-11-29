@@ -1,5 +1,6 @@
 package com.kycox.game.engine.view.map;
 
+import com.kycox.game.constant.contract.LevelStructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.Stream;
@@ -10,7 +11,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.kycox.game.constant.level.data.SecondGenerationLevel1;
 import com.kycox.game.engine.model.GameSnapshotFactory;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Position;
@@ -61,7 +61,7 @@ class MazeOutlineTest {
 	@Test
 	@DisplayName("hors du labyrinthe, il n'y a pas de case")
 	void noBlockOutsideTheMaze() {
-		var outline = new MazeOutline().of(GameSnapshotFactory.mazeOf(LevelFixtures.mazeOf(new SecondGenerationLevel1())));
+		var outline = new MazeOutline().of(GameSnapshotFactory.mazeOf(LevelFixtures.mazeOf(LevelFixtures.level(1))));
 
 		assertThat(outline.getBlock(new Position(-1, 0))).isNull();
 		assertThat(outline.getBlock(new Position(0, outline.getNbrLines()))).isNull();
@@ -70,7 +70,7 @@ class MazeOutlineTest {
 	@Test
 	@DisplayName("manger une gomme ne reconstruit pas le contour ; un nouveau niveau, si")
 	void theOutlineIsRebuiltOnlyWhenTheLayoutChanges() {
-		var maze = LevelFixtures.mazeOf(new SecondGenerationLevel1());
+		var maze = LevelFixtures.mazeOf(LevelFixtures.level(1));
 		var outline = new MazeOutline();
 		var origin = new Position(0, 0);
 		OutlineBlock before = outline.of(GameSnapshotFactory.mazeOf(maze)).getBlock(origin);

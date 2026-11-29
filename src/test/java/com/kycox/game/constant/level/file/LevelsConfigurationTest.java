@@ -5,17 +5,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.testutil.LevelFixtures;
+import com.kycox.game.tools.Position;
 
 class LevelsConfigurationTest {
 	@Test
-	@DisplayName("ManageLevel donne les 8 niveaux du jeu, dans l'ordre, identiques aux anciens niveaux Java")
-	void manageLevelServesTheEightLevelsInOrder() {
+	@DisplayName("ManageLevel sert les niveaux lus dans les fichiers ; le niveau 1 garde ses départs d'origine")
+	void manageLevelServesFileLevels() {
 		var manageLevel = new LevelsConfiguration().manageLevel();
-		var legacyLevels = LevelFixtures.activeLevels();
-		for (var number = 1; number <= legacyLevels.size(); number++) {
-			FileLevelTest.assertSameLevel(legacyLevels.get(number - 1), manageLevel.getLevel(number));
-		}
-		assertThat(manageLevel.getLevel(1)).isInstanceOf(FileLevel.class);
+		var first = manageLevel.getLevel(1);
+		assertThat(first).isInstanceOf(FileLevel.class);
+		assertThat(first.getInitLadybugBlockPos()).isEqualTo(new Position(7, 11));
+		assertThat(first.getGhostRegenerateBlockPoint()).isEqualTo(new Position(7, 2));
+		assertThat(first.getTeleportPoints()).containsEntry(new Position(0, 7), new Position(14, 7))
+		        .containsEntry(new Position(14, 7), new Position(0, 7));
+		assertThat(first.getNbrMegaPoints()).isEqualTo(2);
 	}
 }
