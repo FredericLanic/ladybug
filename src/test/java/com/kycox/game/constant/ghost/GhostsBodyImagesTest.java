@@ -1,0 +1,39 @@
+package com.kycox.game.constant.ghost;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.awt.Color;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.engine.view.ghost.GhostPalette;
+
+/**
+ * Couleurs des fantômes dans la vue (étape 6.6) : chaque couleur connue a son
+ * image, et une couleur absente ne fait pas planter l'affichage.
+ */
+class GhostsBodyImagesTest {
+
+	@ParameterizedTest
+	@EnumSource(GhostColor.class)
+	@DisplayName("Chaque couleur connue a l'image de même nom")
+	void everyColorHasItsImage(GhostColor color) {
+		assertThat(GhostsBodyImages.of(color).name()).isEqualTo(color.name());
+	}
+
+	@Test
+	@DisplayName("Sans couleur, l'image par défaut est utilisée")
+	void missingColorFallsBackToDefaultImage() {
+		assertThat(GhostsBodyImages.of(null)).isNotNull();
+	}
+
+	@Test
+	@DisplayName("Sans couleur, le debug dessine en blanc")
+	void missingColorIsWhiteInDebug() {
+		assertThat(GhostPalette.of(null)).isEqualTo(Color.WHITE);
+	}
+}
