@@ -24,7 +24,11 @@ class FileLevelTest {
 	@DisplayName("Un FileLevel donne exactement les mêmes cases, départs et téléportations que l'ancien niveau")
 	void sameAsLegacyLevel(String name, LevelStructure legacy) {
 		var converted = new FileLevel(LegacyLevelConverter.toLevelFile(name, legacy));
+		assertSameLevel(legacy, converted);
+	}
 
+	/** Compare deux niveaux : taille, départs, téléportations, méga-gommes et chaque case. */
+	static void assertSameLevel(LevelStructure legacy, LevelStructure converted) {
 		assertThat(converted.getNbrBlocksByLine()).isEqualTo(legacy.getNbrBlocksByLine());
 		assertThat(converted.getNbrLines()).isEqualTo(legacy.getNbrLines());
 		assertThat(converted.getInitLadybugBlockPos()).isEqualTo(legacy.getInitLadybugBlockPos());
