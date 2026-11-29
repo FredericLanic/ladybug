@@ -38,8 +38,22 @@ class DifficultyScaleTest {
 		defaultScale.setLowLimit(2);
 		defaultScale.init();
 
-		assertThat(shortScale.getRealIndexSpeed(10)).isEqualTo(GameMainConstants.VALID_SPEEDS.size());
+		assertThat(shortScale.getRealIndexSpeed(10)).isEqualTo(GameMainConstants.VALID_SPEEDS.size() - 1);
 		assertThat(shortScale.getRealIndexSpeed(10)).isGreaterThan(defaultScale.getRealIndexSpeed(10));
+	}
+
+	@Test
+	@DisplayName("Au-delà du plafond, la difficulté ne monte plus")
+	void difficultyStopsRisingAboveTheCeiling() {
+		var scale = new DifficultyScale(10);
+		var function = new SpeedFunction();
+		function.setLowLimit(2);
+		function.setDifficultyScale(scale);
+		function.init();
+
+		assertThat(function.getRealIndexSpeed(50)).isEqualTo(function.getRealIndexSpeed(10));
+		assertThat(scale.capped(50)).isEqualTo(10);
+		assertThat(scale.capped(4)).isEqualTo(4);
 	}
 
 	@Test
