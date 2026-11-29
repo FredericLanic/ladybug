@@ -11,7 +11,7 @@ Les règles de travail sont dans `CLAUDE.md`. Ce fichier ne donne que l'état et
 ≈140 classes, `com.kycox.game`. Écrit par Frédéric pour se perfectionner en Java ; niveau qu'il estime « moyen ». Objectif : un code qu'un développeur extérieur (Jeff) comprend vite, avec des patterns que Frédéric comprend lui-même.
 
 ## État (à tenir à jour en une ligne)
-- Étapes 0 à 6 et idée I20 terminées (étape 6 : PR A #44, B #46, C #48, D34 #50, D #52, E #54, 29/11/2026). Documentation de fin d'étape 6 à jour (fiches de patterns, tableau de bord, pages, robot, sauvegarde ; mutation 74 %, 403 tests). **Prochaine : étape 7 (niveaux en fichiers)** → `references/plan/11-etape-07.md`, avec un découpage en PR à proposer. Conception du pouvoir « glisser un mur » consignée (6.7, `decisions.md`), rien codé. Ouverts : I24 partie A (`lastLevel`), rayons IA et vue non unifiés, test Windows D27, D35 (robot dépendant du hasard).
+- Étapes 0 à 6 et idée I20 terminées (étape 6 : PR A #44, B #46, C #48, D34 #50, D #52, E #54, 29/11/2026). Documentation de fin d'étape 6 à jour (fiches de patterns, tableau de bord, pages, robot, sauvegarde ; mutation 74 %, 403 tests). **Prochaine : étape 7 (niveaux en fichiers)** → `references/plan/11-etape-07.md`, découpée en 7A à 7F (7F = générateur + validateur de niveaux) ; format de fichier à trancher avant 7A. Conception du pouvoir « glisser un mur » consignée (6.7, `decisions.md`), rien codé. Ouverts : I24 partie A (`lastLevel`), rayons IA et vue non unifiés, test Windows D27, D35 (robot dépendant du hasard).
 - SonarQube Cloud actif (secret `SONAR_TOKEN` créé le 21/11/2026), Quality Gate : couverture du nouveau code ≥ 80 %.
 
 ## Pédagogie (à chaque refactoring)

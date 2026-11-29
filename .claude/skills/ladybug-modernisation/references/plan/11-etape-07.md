@@ -19,3 +19,10 @@ Principe : **le style actuel est conservé à l'identique** (contours fins, coin
 - **Murs glissants et zones cachées (6.7)** : `MazeTheme` porte une **couleur légèrement différente** pour le mur glissant ; le rendu distingue ces murs, et le masque (`clip`) du mode lampe sait aussi cacher une zone cachée.
 - **Thème** : couleurs (murs, gommes, méga-gommes, régénération, téléportation) et épaisseur du trait sont sorties dans un objet `MazeTheme` configurable en XML. C'est la base des skins (CTEC27). Plusieurs styles de labyrinthe deviennent possibles plus tard.
 - **Vérification** : capture du rendu avant/après sur chaque niveau. Les images doivent être identiques.
+
+7F **Moteur de création de niveau** (décidé le 29/11/2026) : générateur + validateur, avec les règles du format de 7.1.
+- **`LevelValidator`** (écrit dès 7A, car il découle du format) : grille rectangulaire, cases connexes depuis le départ, départs de Ladybug et des fantômes valides, zone de régénération présente, méga-gommes et téléportations bien placées (téléportations par paires), murs glissants qui ne coupent pas le niveau sans issue, zones cachées = couloirs. Renvoie la liste des erreurs en français. Sert aussi aux niveaux écrits à la main.
+- **`LevelGenerator`** (PR 7F) : à partir d'une graine (`seed`), labyrinthe connexe symétrique avec boucles ; place départs, méga-gommes, téléportations, murs glissants et zones cachées ; passe par le validateur et recommence si refusé ; écrit un fichier au format de 7A relu par `LevelLoader`.
+- Paramètres (taille, nombre de téléportations, densité de murs glissants) dans un objet, pas en dur.
+- Test : 1000 niveaux avec des graines différentes, tous valides.
+- Modèle : Opus à proposer pour l'algorithme de génération.
