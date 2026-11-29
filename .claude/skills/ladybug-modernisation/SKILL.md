@@ -11,7 +11,7 @@ Les règles de travail sont dans `CLAUDE.md`. Ce fichier ne donne que l'état et
 ≈140 classes, `com.kycox.game`. Écrit par Frédéric pour se perfectionner en Java ; niveau qu'il estime « moyen ». Objectif : un code qu'un développeur extérieur (Jeff) comprend vite, avec des patterns que Frédéric comprend lui-même.
 
 ## État (à tenir à jour en une ligne)
-- Étapes 0 à 5 bis et idée I20 terminées ; **étape 6 en cours** : PR A (#44), B (#46), C (#48), correction D30 (#50) et PR D (#52, perception et vue 6.3 + 6.4, refactoring pur) fusionnées le 29/11/2026. **Prochaine : PR E (6.5 + 6.6, `Ghost` concrète et fantômes en XML)** → `references/plan/10-etape-06.md`. Ouverts : I24 partie A (`lastLevel`), rayons IA et vue non unifiés (décision du 29/11), test Windows D27.
+- Étapes 0 à 6 et idée I20 terminées (étape 6 : PR A #44, B #46, C #48, D34 #50, D #52, E #54, 29/11/2026). **Prochaine : étape 7 (niveaux en fichiers)** → `references/plan/11-etape-07.md`. Ouverts : I24 partie A (`lastLevel`), rayons IA et vue non unifiés (décision du 29/11), test Windows D27.
 - SonarQube Cloud actif (secret `SONAR_TOKEN` créé le 21/11/2026), Quality Gate : couverture du nouveau code ≥ 80 %.
 
 ## Pédagogie (à chaque refactoring)

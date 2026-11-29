@@ -114,8 +114,11 @@ public class LadybugRobot {
 		robot.keyRelease(KeyEvent.VK_F1);
 		pause(400);
 		capture("aide-f1-relachee");
+		// Depuis I20 (étape 5), la touche 2 ouvre le salon : Échap en sort, 1 n'y fait rien
 		press(KeyEvent.VK_2);
 		capture("choix-2-joueurs");
+		press(KeyEvent.VK_ESCAPE);
+		pause(400);
 		press(KeyEvent.VK_1);
 		capture("choix-1-joueur");
 	}
@@ -199,8 +202,7 @@ public class LadybugRobot {
 	/** 4.1 : mode 2 joueurs, le fantôme se dirige avec Z, Q, S et D. */
 	private void checkTwoPlayers() throws Exception {
 		section("4.1 Mode 2 joueurs");
-		press(KeyEvent.VK_2);
-		launchGameFromPresentation();
+		launchTwoPlayersGameFromLobby();
 		capture("2-joueurs-depart");
 		// En jeu, S déplace le fantôme vers le bas (ce n'est plus « Start »)
 		for (var key : new int[] { KeyEvent.VK_Q, KeyEvent.VK_Z, KeyEvent.VK_D, KeyEvent.VK_S }) {
@@ -226,6 +228,27 @@ public class LadybugRobot {
 	// ------------------------------------------------------------------
 
 	/** Depuis la présentation : S, puis attente de IN_GAME (réponse N si le jeu propose de reprendre le niveau). */
+	private void launchTwoPlayersGameFromLobby() throws Exception {
+		var from = statuses.size();
+		press(KeyEvent.VK_2);
+		capture("salon");
+		// Entrée lance la partie si le salon est prêt ; sinon Espace valide une étape (personnage, commandes)
+		for (var attempt = 1; attempt <= 6; attempt++) {
+			press(KeyEvent.VK_ENTER);
+			var deadline = System.currentTimeMillis() + 3_000;
+			while (System.currentTimeMillis() < deadline) {
+				if (statuses.subList(from, statuses.size()).contains("IN_GAME")) {
+					pause(300);
+					return;
+				}
+				pause(100);
+			}
+			note("Salon pas encore prêt (essai " + attempt + ") : Espace pour valider l'étape");
+			press(KeyEvent.VK_SPACE);
+		}
+		throw new IllegalStateException("IN_GAME non atteint depuis le salon (dernier statut : " + lastStatus() + ")");
+	}
+
 	private void launchGameFromPresentation() throws Exception {
 		var from = statuses.size();
 		press(KeyEvent.VK_S);

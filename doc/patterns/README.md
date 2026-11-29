@@ -19,3 +19,8 @@ Les outils qui surveillent le code (ArchUnit, JaCoCo, SonarQube Cloud, CI, robot
 | [Value Object](value-object.md) | Une position immuable (`record Position`) : se déplacer, c'est prendre une nouvelle position ; le modèle n'utilise plus rien d'AWT. | 4 (4.3) |
 | [Extract Class](extract-class.md) | Couper une classe qui fait deux métiers : `ScreenData` devient `Maze` (le jeu) et `MazeOutline` (le contour des murs, côté vue), une seule liste de cases à tenir à jour ; puis `LevelState` (état partagé) et `LocalPreferences` (réglages du poste). | 4 (4.4, 4.5) |
 | [Snapshot](snapshot.md) | À chaque battement, le jeu envoie une photo figée de la partie (`GameSnapshot`) : vues, sons, manette et journal des tests ne lisent qu'elle. | 4 (4.6) |
+| [Strategy](strategy.md) | Une interface, plusieurs façons de choisir où aller : `ChaseStrategy`, `AmbushStrategy`, `WanderStrategy` remplacent un `switch` de `Ghost` ; la vitesse a ses politiques. | 6 (6.1, 6.2a) |
+| [Decorator](decorator.md) | La rage de Blinky (`RageSpeed`) emballe la vitesse standard au lieu de la recopier : même interface, un pouvoir en plus, assemblé dans le XML. | 6 (6.2a, 6.2b) |
+| [Composition plutôt qu'héritage](composition-plutot-qu-heritage.md) | `Blinky`, `Pinky`, `Inky`, `Clyde` ne sont plus des classes : un seul `Ghost`, assemblé par le XML (nom, couleur, stratégie, vitesse). | 6 (6.5) |
+| [Specification](specification.md) | La règle « que voit-on en mode lampe ? » sort du code de dessin : `VisibilityRule` et `Perception`, testables sans fenêtre. | 6 (6.3, 6.4) |
+| [Null Object](null-object.md) | Une valeur de repli (image, stratégie, échelle de difficulté) plutôt qu'un plantage, et le danger d'un repli qui masque une erreur. | 6 (6.1, 6.6, I24) |
