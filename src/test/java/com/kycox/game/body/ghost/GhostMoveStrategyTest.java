@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.ghost.GhostBehaviour;
 import com.kycox.game.engine.maze.Maze;
-import com.kycox.game.constant.level.data.SecondGenerationLevel1;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;
@@ -30,7 +29,7 @@ class GhostMoveStrategyTest {
 
 	@BeforeEach
 	void setUp() {
-		var level = new SecondGenerationLevel1();
+		var level = LevelFixtures.level(1);
 		maze = LevelFixtures.mazeOf(level);
 		ghostBlock = level.getInitLadybugBlockPos();
 		var distances = LevelFixtures.distancesFrom(ghostBlock, maze);

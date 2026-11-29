@@ -1,5 +1,6 @@
 package com.kycox.game.body.ghost;
 
+import com.kycox.game.constant.contract.LevelStructure;
 import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.constant.level.data.SecondGenerationLevel1;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Position;
@@ -24,14 +24,14 @@ import com.kycox.game.tools.Utils;
  * humain. Elle ne change rien au déplacement (golden master identique).
  */
 class GhostTargetTest {
-	private SecondGenerationLevel1 level;
+	private LevelStructure level;
 	private Maze maze;
 	private Ladybug ladybug;
 	private Position ladybugBlock;
 
 	@BeforeEach
 	void setUp() {
-		level = new SecondGenerationLevel1();
+		level = LevelFixtures.level(1);
 		maze = LevelFixtures.mazeOf(level);
 		ladybugBlock = level.getInitLadybugBlockPos();
 		ladybug = mock(Ladybug.class);

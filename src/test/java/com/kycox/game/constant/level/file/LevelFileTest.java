@@ -13,7 +13,7 @@ import com.kycox.game.tools.Position;
 class LevelFileTest {
 	private static LevelFile level(List<String> rows, List<TeleportPair> teleports) {
 		return new LevelFile("test", rows, new Position(1, 1), new Position(2, 1), teleports, List.of(),
-		        List.of());
+		        List.of(), 0);
 	}
 
 	private static LevelFile small() {

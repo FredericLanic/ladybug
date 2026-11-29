@@ -1,23 +1,19 @@
 package com.kycox.game.testutil;
 
-import com.kycox.game.tools.Position;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.kycox.game.constant.contract.LevelStructure;
-import com.kycox.game.constant.level.data.SecondGenerationLevel1;
-import com.kycox.game.constant.level.data.SecondGenerationLevel2;
-import com.kycox.game.constant.level.data.SecondGenerationLevel3;
-import com.kycox.game.constant.level.data.SecondGenerationLevel4;
-import com.kycox.game.constant.level.data.SecondGenerationLevel5;
-import com.kycox.game.constant.level.data.SecondGenerationLevel6;
-import com.kycox.game.constant.level.data.SecondGenerationLevel7;
-import com.kycox.game.constant.level.data.SecondGenerationLevel8;
+import com.kycox.game.constant.level.file.FileLevel;
+import com.kycox.game.constant.level.file.LevelLoader;
 import com.kycox.game.engine.maze.ManageLevel;
 import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.tools.Position;
 
 /**
  * Outils partagés par les tests qui ont besoin d'un vrai labyrinthe.
@@ -29,11 +25,30 @@ public final class LevelFixtures {
 	private LevelFixtures() {
 	}
 
-	/** Les niveaux actifs du jeu (ceux annotés {@code @Component}). */
+	/**
+	 * Les niveaux du jeu, lus dans {@code levels/level-N.txt} du classpath (sans
+	 * dossier externe, pour que les tests ne dépendent pas du dossier courant).
+	 * Ils ne changent jamais pendant les tests : on les lit une seule fois.
+	 */
 	public static List<LevelStructure> activeLevels() {
-		return List.of(new SecondGenerationLevel1(), new SecondGenerationLevel2(), new SecondGenerationLevel3(),
-		        new SecondGenerationLevel4(), new SecondGenerationLevel5(), new SecondGenerationLevel6(),
-		        new SecondGenerationLevel7(), new SecondGenerationLevel8());
+		return LevelsHolder.LEVELS;
+	}
+
+	/** Le niveau numéro {@code number} du jeu, en comptant à partir de 1. */
+	public static LevelStructure level(int number) {
+		return activeLevels().get(number - 1);
+	}
+
+	/** Chargement paresseux et unique des niveaux (initialisation de classe, sûre entre threads). */
+	private static final class LevelsHolder {
+		static final List<LevelStructure> LEVELS = load();
+
+		private static List<LevelStructure> load() {
+			var levels = new ArrayList<LevelStructure>();
+			new LevelLoader(Path.of("target", "no-external-levels")).loadAll()
+			        .forEach(file -> levels.add(new FileLevel(file)));
+			return List.copyOf(levels);
+		}
 	}
 
 	/** Labyrinthe chargé comme au début d'une partie, sans l'aléatoire (méga-gommes, rendu). */
@@ -86,6 +101,6 @@ public final class LevelFixtures {
 
 	/** Nom court du niveau, pour l'affichage des tests paramétrés. */
 	public static String nameOf(LevelStructure level) {
-		return level.getClass().getSimpleName();
+		return level instanceof FileLevel fileLevel ? fileLevel.file().name() : level.getClass().getSimpleName();
 	}
 }

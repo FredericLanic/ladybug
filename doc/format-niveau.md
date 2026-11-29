@@ -31,6 +31,7 @@ Une ligne `clé: valeur` par information. Les lignes vides sont ignorées.
 | `name` | Nom du niveau (sinon : nom du fichier) | non | non |
 | `start` | Case de départ de Ladybug, `x,y` | oui | non |
 | `regen` | Case de régénération des fantômes, `x,y` | oui | non |
+| `megagums` | Nombre de méga-gommes tirées au hasard à chaque partie, en plus des `o` de la grille (0 si absent) | non | non |
 | `teleport` | Paire de téléporteurs, `x,y <-> x,y` (écrite une fois, valable dans les deux sens) | non | oui |
 | `slide` | Mur glissant : l'arête entre deux cases voisines, `x,y\|x,y` | non | oui |
 | `hidden` | Zone cachée : un couloir, du coin au coin, `x,y-x,y` | non | oui |
@@ -51,6 +52,7 @@ Une ligne de texte par rangée, toutes de la **même longueur**.
 ## Règles de jeu (contrôlées par `LevelValidator`)
 
 - Les départs sont sur une case libre, hors zone cachée.
+- Il y a assez de cases à gomme simple (`.`), hors zone cachée, pour placer les `megagums` tirées au hasard.
 - Chaque extrémité de téléporteur est au bord de la grille, sur une case libre, et n'est utilisée qu'une fois.
 - Une zone cachée est un couloir (une case de large) sans mur à l'intérieur.
 - Un mur glissant sépare deux cases libres, dont l'une au moins est dans une zone cachée.
