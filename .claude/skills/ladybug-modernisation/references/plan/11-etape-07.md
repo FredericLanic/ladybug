@@ -27,4 +27,4 @@ Principe : **le style actuel est conservé à l'identique** (contours fins, coin
 - Test : 1000 niveaux avec des graines différentes, tous valides.
 - Modèle : Opus à proposer pour l'algorithme de génération.
 
-**Avancement (29/11/2026)** : 7.1, 7.2 et 7.3 faites (7A, PR #58, et 7B, PR #61 ; `megagums: N` ajouté au format). Format décrit dans `doc/format-niveau.md`. Reste : 7.4 (7C bordures, 7D autotiling, 7E thème et image pré-rendue) et 7F (générateur).
+**Avancement (29/11/2026)** : 7.1, 7.2 et 7.3 faites (7A, PR #58, et 7B, PR #61 ; `megagums: N` ajouté au format). Format décrit dans `doc/format-niveau.md`. **7C faite le 30/11/2026** (PR #63 : `EnumSet<Border>`, `MazeBorderCalculator`, `CheckScreenBlockBorders` supprimée). Reste : 7D autotiling, 7E thème et image pré-rendue, 7F (générateur).
