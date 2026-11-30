@@ -16,8 +16,12 @@
  */
 package com.kycox.game.engine.maze;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 import com.kycox.game.tools.Position;
 import com.kycox.game.constant.game.GameMainConstants;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
@@ -25,22 +29,24 @@ import org.slf4j.LoggerFactory;
 
 
 /**
- * Class ScreenBlock correspond à une case dans le Maze
+ * Une case du labyrinthe : ses bordures ({@link Border}), ses indicateurs
+ * (gomme, méga-gomme, téléportation, régénération des fantômes…) et sa position.
  *
+ * <p>Les bordures sont un {@code EnumSet} ; les autres indicateurs restent des
+ * bits dans {@code content}.</p>
  */
 @Getter
 public class ScreenBlock implements Cloneable {
-	private static final int DOWN = 8;
 	private static final int EATEN_POINT = 512;
 	private static final int GHOST_REVIVER = 64;
-	private static final int LEFT = 1;
 	private static final Logger logger = LoggerFactory.getLogger(ScreenBlock.class);
 	private static final int MEGA_POINT = 32;
 	private static final int NOT_ACCESSIBLE = 128;
 	private static final int POINT = 16;
-	private static final int RIGHT = 4;
 	private static final int TELEPORTATION = 256;
-	private static final int UP = 2;
+	/** Les bordures de la case (étape 7C : un ensemble typé, plus des bits). */
+	@Getter(AccessLevel.NONE)
+	private EnumSet<Border> borders;
 	@Setter
 	private int content;
 	@Setter
@@ -48,25 +54,30 @@ public class ScreenBlock implements Cloneable {
 	private Position destinationPoint;
 	private int idRefFruit;
 
-	public ScreenBlock(int content) {
+	/**
+	 * @param content les indicateurs de la case (point, accessibilité…), sans les bordures
+	 * @param borders les bordures de la case, copiées
+	 */
+	public ScreenBlock(int content, Set<Border> borders) {
 		this.content = content;
+		this.borders = borders.isEmpty() ? EnumSet.noneOf(Border.class) : EnumSet.copyOf(borders);
 		resetIdRefFruit();
 	}
 
 	public void addBorderDown() {
-		content |= DOWN;
+		borders.add(Border.DOWN);
 	}
 
 	public void addBorderLeft() {
-		content |= LEFT;
+		borders.add(Border.LEFT);
 	}
 
 	public void addBorderRight() {
-		content |= RIGHT;
+		borders.add(Border.RIGHT);
 	}
 
 	public void addBorderUp() {
-		content |= UP;
+		borders.add(Border.UP);
 	}
 
 	public void addEatenPoint() {
@@ -91,6 +102,7 @@ public class ScreenBlock implements Cloneable {
 		ScreenBlock o = null;
 		try {
 			o = (ScreenBlock) super.clone();
+			o.borders = EnumSet.copyOf(borders);
 		} catch (CloneNotSupportedException cnse) {
 			logger.error(cnse.getMessage());
 		}
@@ -118,19 +130,19 @@ public class ScreenBlock implements Cloneable {
 	}
 
 	public boolean isBorderDown() {
-		return (content & DOWN) != 0;
+		return borders.contains(Border.DOWN);
 	}
 
 	public boolean isBorderLeft() {
-		return (content & LEFT) != 0;
+		return borders.contains(Border.LEFT);
 	}
 
 	public boolean isBorderRight() {
-		return (content & RIGHT) != 0;
+		return borders.contains(Border.RIGHT);
 	}
 
 	public boolean isBorderUp() {
-		return (content & UP) != 0;
+		return borders.contains(Border.UP);
 	}
 
 	public boolean isDeadEnd() {
@@ -175,19 +187,19 @@ public class ScreenBlock implements Cloneable {
 	}
 
 	public void removeBorderDown() {
-		content &= ~(DOWN);
+		borders.remove(Border.DOWN);
 	}
 
 	public void removeBorderLeft() {
-		content &= ~(LEFT);
+		borders.remove(Border.LEFT);
 	}
 
 	public void removeBorderRight() {
-		content &= ~(RIGHT);
+		borders.remove(Border.RIGHT);
 	}
 
 	public void removeBorderUp() {
-		content &= ~(UP);
+		borders.remove(Border.UP);
 	}
 
 	public void removePoint() {

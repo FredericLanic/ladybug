@@ -19,7 +19,6 @@ package com.kycox.game.engine.maze;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.contract.LevelStructure;
-import com.kycox.game.engine.maze.utils.CheckScreenBlockBorders;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.dijkstra.UnitDijkstra;
 import lombok.Getter;
@@ -144,9 +143,6 @@ public final class Maze {
 		currentLevel = manageLevel.getLevel(numLevel);
 		// Création des blocks
 		dataScreenBlocks = currentLevel.getLstBlocks();
-		// vérification des bordures des blocks
-		var checkScreenBlockBorders = new CheckScreenBlockBorders(this);
-		checkScreenBlockBorders.checkDataBlockBorder();
 		dataScreenBlocks.stream()
 				.filter(b -> b.getCoordinate().equals(currentLevel.getGhostRegenerateBlockPoint()))
 		        .forEach(ScreenBlock::addGhostReviver);
