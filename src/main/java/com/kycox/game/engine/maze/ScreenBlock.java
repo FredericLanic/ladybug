@@ -29,8 +29,11 @@ import org.slf4j.LoggerFactory;
 
 
 /**
- * Class ScreenBlock correspond à une case dans le Maze
+ * Une case du labyrinthe : ses bordures ({@link Border}), ses indicateurs
+ * (gomme, méga-gomme, téléportation, régénération des fantômes…) et sa position.
  *
+ * <p>Les bordures sont un {@code EnumSet} ; les autres indicateurs restent des
+ * bits dans {@code content}.</p>
  */
 @Getter
 public class ScreenBlock implements Cloneable {
