@@ -87,3 +87,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 29/11/2026 — Étape 6 PR E (fantômes en XML) : étape 6 terminée, fiches de patterns Strategy, Decorator, Composition, Specification, Null Object
 - 29/11/2026 — Conception du pouvoir « glisser un mur » (6.7) : cycle, coût de 2 cases, couloirs cachés, debug
 - 29/11/2026 — Derniers ajustements de la documentation : mutation 74 %, robot 177 statuts, tableau de bord et pages à jour
+- 01/12/2026 — Tour guidé du code, mesure des tests (499 tests, mutation 78 %) et PR #65 : tests de Score et GhostsGroup, CheckLevelMap supprimée ; décision : 4 documents à jour à chaque PR
