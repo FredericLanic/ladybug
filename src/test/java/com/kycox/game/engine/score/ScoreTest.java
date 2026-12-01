@@ -2,16 +2,24 @@ package com.kycox.game.engine.score;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.fruits.Fruits;
 import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.engine.bodyaction.ghost.GhostActions;
+import com.kycox.game.tools.Position;
 
 /**
  * Tests de {@link Score}.
@@ -115,5 +123,87 @@ class ScoreTest {
 
 		assertThat(score.getIncrementScore()).isZero();
 		assertThat(score.getScore()).isEqualTo(210);
+	}
+
+	@Test
+	@DisplayName("init() remet le score et le compteur de vie supplémentaire à zéro")
+	void initResetsScoreAndIncrement() {
+		score.addScore(100);
+
+		score.init();
+
+		assertThat(score.getScore()).isZero();
+		assertThat(score.getIncrementScore()).isZero();
+	}
+
+	@Test
+	@DisplayName("Rien de spécial : aucun message n'est affiché")
+	void noMessageWhenNothingHappens() {
+		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+
+		verifyNoInteractions(groupMessages);
+	}
+
+	@Test
+	@DisplayName("Une méga-gomme affiche ses points à la position de Ladybug")
+	void megaPointMessage() {
+		var position = new Position(40, 50);
+		when(ladybug.isEatenAMegaPoint()).thenReturn(true);
+		when(ladybug.getPosition()).thenReturn(position);
+
+		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+
+		verify(groupMessages).add(position, Integer.toString(GameMainConstants.SCORE_MEGA_POINT), MessageType.POINT);
+	}
+
+	@Test
+	@DisplayName("Une téléportation affiche ses points à la position de Ladybug")
+	void teleportMessage() {
+		var position = new Position(60, 70);
+		when(ladybug.isToBeTeleported()).thenReturn(true);
+		when(ladybug.getPosition()).thenReturn(position);
+
+		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+
+		verify(groupMessages).add(position, Integer.toString(GameMainConstants.SCORE_TELEPORT_POINT),
+		        MessageType.POINT);
+	}
+
+	@Test
+	@DisplayName("Un fruit affiche son score à la position de Ladybug")
+	void fruitMessage() {
+		var position = new Position(80, 90);
+		when(ladybug.hasEatenAFruit()).thenReturn(true);
+		when(ladybug.getEatenAIdRefFruit()).thenReturn(1);
+		when(ladybug.getPosition()).thenReturn(position);
+
+		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+
+		verify(groupMessages).add(position, "5", MessageType.POINT);
+	}
+
+	@Test
+	@DisplayName("Seul le fantôme mangé affiche ses points, à sa propre position")
+	void eatenGhostMessage() {
+		var eatenPosition = new Position(100, 110);
+		var eaten = ghostWith(true, eatenPosition);
+		var safe = ghostWith(false, new Position(120, 130));
+		when(ghostsGroup.getGhosts()).thenReturn(List.of(safe, eaten));
+
+		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+
+		verify(groupMessages).add(eatenPosition, Integer.toString(GameMainConstants.SCORE_EATEN_GHOST),
+		        MessageType.POINT);
+		verifyNoMoreInteractions(groupMessages);
+	}
+
+	/** Un faux fantôme, mangé ou non, à une position donnée. */
+	private static Ghost ghostWith(boolean eatenByLadybug, Position position) {
+		var actions = mock(GhostActions.class);
+		when(actions.isEatenByLadybug()).thenReturn(eatenByLadybug);
+		var ghost = mock(Ghost.class);
+		when(ghost.getGhostActions()).thenReturn(actions);
+		when(ghost.getPosition()).thenReturn(position);
+		return ghost;
 	}
 }
