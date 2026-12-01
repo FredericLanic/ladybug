@@ -17,7 +17,7 @@ Lancé par Frédéric avec `/ladybug-cloture` (éventuellement suivi de `complet
 
 C'est tout. Pas de dashboard, pas de PDF, pas de sauvegarde.
 
-## Clôture complète (`/ladybug-cloture complete`, en fin d'étape seulement)
+## Clôture complète (`/ladybug-cloture complete`)
 Faites d'abord la clôture légère, puis :
 
 1. Mettez à jour le dashboard (voir « Dashboard » plus bas) : statuts, mesures, idées, plan en détail et nouvelle entrée de journal. Frédéric veut que **toutes les idées et tout le plan** y soient lisibles.
