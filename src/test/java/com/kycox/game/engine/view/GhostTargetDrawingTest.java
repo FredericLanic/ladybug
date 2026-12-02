@@ -1,5 +1,6 @@
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.engine.view.map.MazeTheme;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -35,7 +36,8 @@ class GhostTargetDrawingTest {
 
 	private final CentralView view = new CentralView(mock(GhostView.class), mock(KeyboardController.class),
 	        mock(LadybugDyingView.class), mock(LadybugView.class), mock(ScreenBlockView.class),
-	        mock(LadybugMessagesBundle.class), new LocalPreferences(), MazeTheme.defaults());
+	        mock(LadybugMessagesBundle.class), new LocalPreferences(), MazeTheme.defaults(),
+	        mock(LampVeil.class));
 
 	private static GhostSnapshot redGhostAtOrigin(Position target) {
 		var origin = new Position(0, 0);

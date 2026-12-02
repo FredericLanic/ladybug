@@ -30,6 +30,7 @@ import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugCommun;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.engine.view.map.ScreenBlockView;
 import jakarta.annotation.PostConstruct;
 import lombok.Setter;
@@ -93,6 +94,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient LocalPreferences localPreferences;
 	/** Couleurs du labyrinthe, réglables dans le XML (7E). */
 	private final transient MazeTheme mazeTheme;
+	/** Voile du mode lampe (7E-3). */
+	private final transient LampVeil lampVeil;
 
 	public CentralView(GhostView ghostView,
 					   KeyboardController keyboardController,
@@ -101,7 +104,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 					   ScreenBlockView screenBlockView,
 					   LadybugMessagesBundle ladybugMessagesBundle,
 					   LocalPreferences localPreferences,
-					   MazeTheme mazeTheme)  {
+					   MazeTheme mazeTheme,
+					   LampVeil lampVeil)  {
+		this.lampVeil = lampVeil;
 		this.localPreferences = localPreferences;
 		this.mazeTheme = mazeTheme;
 		this.ghostView = ghostView;
@@ -306,20 +311,22 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawMaze(Graphics2D g2d) {
-		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
-		// tout visible et pas d'effet doré : image des murs gardée d'un battement à l'autre (7E-2)
-		if (visibility.isEverythingVisible() && !isWallHighlightOn()) {
-			screenBlockView.displayWholeMaze(g2d, snapshot.maze(), snapshot.levelRendering());
-			return;
-		}
-		for (var y = 0; y < heightInPixels(); y += GameMainConstants.BLOCK_SIZE) {
-			for (var x = 0; x < snapshot.maze().nbrBlocksByLine()
-			        * GameMainConstants.BLOCK_SIZE; x += GameMainConstants.BLOCK_SIZE) {
-				if (visibility.isBlockVisible(new Position(x, y))) {
-					screenBlockView.display(g2d, snapshot.maze(), snapshot.levelRendering(), x, y, isWallHighlightOn());
+		if (isWallHighlightOn()) {
+			// effet doré : murs dessinés case par case, teintés d'or
+			for (var y = 0; y < heightInPixels(); y += GameMainConstants.BLOCK_SIZE) {
+				for (var x = 0; x < widthInPixels(); x += GameMainConstants.BLOCK_SIZE) {
+					screenBlockView.display(g2d, snapshot.maze(), snapshot.levelRendering(), x, y, true);
 				}
-
 			}
+		} else {
+			// image des murs gardée d'un battement à l'autre (7E-2)
+			screenBlockView.displayWholeMaze(g2d, snapshot.maze(), snapshot.levelRendering());
+		}
+		// mode lampe : voile noir percé d'un cercle en dégradé autour de chaque observateur (7E-3)
+		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		if (!visibility.isEverythingVisible()) {
+			lampVeil.draw(g2d, widthInPixels(), heightInPixels(), visibility.observers(),
+			        visibility.lightRadiusInPixels());
 		}
 	}
 

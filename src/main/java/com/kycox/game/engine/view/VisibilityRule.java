@@ -62,6 +62,20 @@ public final class VisibilityRule {
 		return everythingVisible;
 	}
 
+	/** Positions (en pixels) des observateurs : Ladybug et les fantômes humains. */
+	public List<Position> observers() {
+		return observers;
+	}
+
+	/**
+	 * Rayon de lumière autour de chaque observateur, en pixels : {@code lightRadius}
+	 * cases, plus une demi-case pour partir du centre du personnage et non de son
+	 * coin haut gauche.
+	 */
+	public double lightRadiusInPixels() {
+		return (perception.lightRadius() + 0.5) * GameMainConstants.BLOCK_SIZE;
+	}
+
 	/** La case dont le coin haut gauche est à cette position (en pixels) est-elle dessinée ? */
 	public boolean isBlockVisible(Position blockPosition) {
 		return everythingVisible || isNearAnObserver(blockPosition, perception.lightRadius());

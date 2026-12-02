@@ -17,12 +17,17 @@ import java.awt.Color;
  * @param ghostReviver   couleur du point de régénération des fantômes
  * @param teleportation  couleur du point des téléporteurs
  * @param strokeWidth    épaisseur du trait des murs en traits fins, en pixels
+ * @param lampSoftness   part du rayon de la lampe qui s'estompe en dégradé, de 0 (bord net) à 1 (dégradé sur tout le rayon)
  */
-public record MazeTheme(Color wall, Color newLifeGold, Color ghostReviver, Color teleportation, int strokeWidth) {
+public record MazeTheme(Color wall, Color newLifeGold, Color ghostReviver, Color teleportation, int strokeWidth,
+        double lampSoftness) {
 
 	public MazeTheme {
 		if (strokeWidth <= 0) {
 			throw new IllegalArgumentException("L'épaisseur du trait doit être positive : " + strokeWidth);
+		}
+		if (lampSoftness < 0 || lampSoftness > 1) {
+			throw new IllegalArgumentException("L'adoucissement de la lampe doit être entre 0 et 1 : " + lampSoftness);
 		}
 	}
 
@@ -32,7 +37,7 @@ public record MazeTheme(Color wall, Color newLifeGold, Color ghostReviver, Color
 	 */
 	public static MazeTheme defaults() {
 		return new MazeTheme(new Color(33, 33, 255), new Color(255, 196, 36), new Color(128, 255, 255),
-		        new Color(255, 255, 255), 2);
+		        new Color(255, 255, 255), 2, 0.4);
 	}
 
 	/**
@@ -41,9 +46,9 @@ public record MazeTheme(Color wall, Color newLifeGold, Color ghostReviver, Color
 	 * avec un message clair.
 	 */
 	public static MazeTheme fromHex(String wall, String newLifeGold, String ghostReviver, String teleportation,
-	        int strokeWidth) {
+	        int strokeWidth, double lampSoftness) {
 		return new MazeTheme(color("wall", wall), color("newLifeGold", newLifeGold),
-		        color("ghostReviver", ghostReviver), color("teleportation", teleportation), strokeWidth);
+		        color("ghostReviver", ghostReviver), color("teleportation", teleportation), strokeWidth, lampSoftness);
 	}
 
 	private static Color color(String name, String hex) {
