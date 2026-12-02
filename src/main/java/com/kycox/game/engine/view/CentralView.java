@@ -123,6 +123,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	 */
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
+		// la zone de jeu est faite pour le labyrinthe le plus large (7F) : un plus étroit y est centré
+		g2d.translate(Math.max(0, (getWidth() - widthInPixels()) / 2), 0);
 		drawMaze(g2d);
 
 		if (snapshot.is(GameStatus.PROGRAM_STARTING)) {

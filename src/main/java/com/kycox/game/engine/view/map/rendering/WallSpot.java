@@ -16,13 +16,6 @@ import com.kycox.game.tools.Utils;
  * ({@code x}, {@code y}) pour ses quatre coins, dessinés à part.</p>
  */
 final class WallSpot {
-	/**
-	 * Dernier indice (de 0 à 14) d'une rangée ou d'une colonne : les coins du
-	 * labyrinthe sont reconnus pour un labyrinthe de 15 × 15 cases (comportement
-	 * historique conservé).
-	 */
-	private static final int LAST_INDEX = 14;
-
 	private final MazeOutline outline;
 	private final OutlineBlock block;
 	private final Position coordinate;
@@ -127,7 +120,7 @@ final class WallSpot {
 	}
 
 	boolean isPixelRight() {
-		return x == LAST_INDEX * GameMainConstants.BLOCK_SIZE;
+		return x == (outline.getNbrBlocksByLine() - 1) * GameMainConstants.BLOCK_SIZE;
 	}
 
 	boolean isPixelTop() {
@@ -135,7 +128,7 @@ final class WallSpot {
 	}
 
 	boolean isPixelBottom() {
-		return y == LAST_INDEX * GameMainConstants.BLOCK_SIZE;
+		return y == (outline.getNbrLines() - 1) * GameMainConstants.BLOCK_SIZE;
 	}
 
 	// ----- voisines -----

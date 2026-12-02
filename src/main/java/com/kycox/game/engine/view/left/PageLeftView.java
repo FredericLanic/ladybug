@@ -23,6 +23,7 @@ import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
+import com.kycox.game.tools.Position;
 import org.springframework.context.ApplicationListener;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;
@@ -69,8 +70,8 @@ public class PageLeftView extends JPanel implements ApplicationListener<EventGam
 
 				g2d.drawString(ghost.name(), 10  , y.getAndAdd(20));
 				g2d.setColor(Color.WHITE);
-				g2d.drawString("position: " + ghost.position() + "", 50  , y.getAndAdd(20));
-				g2d.drawString("status: " + ghost.status() + "", 50  , y.getAndAdd(20));
+				g2d.drawString("pos: " + shortPosition(ghost.position()), 20, y.getAndAdd(20));
+				g2d.drawString("status: " + ghost.status(), 20, y.getAndAdd(20));
 
 				if (ghost.speedIndex() >= ladybug.speedIndex()) {
 					g2d.setColor(Color.RED);
@@ -79,13 +80,13 @@ public class PageLeftView extends JPanel implements ApplicationListener<EventGam
 				} else if (ghost.speedIndex() == ladybug.speedIndex() - 2) {
 					g2d.setColor(Color.YELLOW);
 				}
-				g2d.drawString("speed index: " + ghost.speedIndex() + "", 50  , y.getAndAdd(20));
+				g2d.drawString("speed index: " + ghost.speedIndex(), 20, y.getAndAdd(20));
 
 				g2d.setColor(Color.WHITE);
 				if (ghost.moveStyle() == Ghost.MoveStyle.MOVE_TO) {
 					g2d.setColor(Color.RED);
 				}
-				g2d.drawString("move style: " + ghost.moveStyle() + "", 50  , y.getAndAdd(20));
+				g2d.drawString("style: " + ghost.moveStyle(), 20, y.getAndAdd(20));
 			}
 		);
 	}
@@ -95,10 +96,19 @@ public class PageLeftView extends JPanel implements ApplicationListener<EventGam
 
 		g2d.setColor(Color.WHITE);
 		g2d.drawString(ladybug.name(), 10, y+=20);
-		g2d.drawString("position: " + ladybug.position() + "", 50, y+=20);
-		g2d.drawString("view direction: " + ladybug.viewDirection() + "", 50, y+=20);
-		g2d.drawString("status: " + ladybug.status() + "", 50, y+=20);
-		g2d.drawString("speed index: " + ladybug.speedIndex() + "",50, y+=20);
+		g2d.drawString("pos: " + shortPosition(ladybug.position()), 20, y+=20);
+		g2d.drawString("view: " + ladybug.viewDirection(), 20, y+=20);
+		g2d.drawString("status: " + ladybug.status(), 20, y+=20);
+		g2d.drawString("speed index: " + ladybug.speedIndex(), 20, y+=20);
+	}
+
+	/**
+	 * Position en pixels sous la forme « x,y » : la forme complète
+	 * {@code Position[x=…, y=…]} dépassait de la bande gauche, qui est plus
+	 * étroite depuis la zone de jeu de 21 cases (7F-0).
+	 */
+	private static String shortPosition(Position position) {
+		return position.x() + "," + position.y();
 	}
 
 	@Override

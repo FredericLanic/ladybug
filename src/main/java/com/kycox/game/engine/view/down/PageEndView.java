@@ -66,7 +66,7 @@ public class PageEndView extends JPanel implements ApplicationListener<EventGame
 		addPanel(jPanelLadybugKinematique, dimension, BorderLayout.PAGE_END);
 		//
 		var preferredSize = new Dimension();
-		preferredSize.setSize(screen.getEdgeGameSide(), dimension.getHeight());
+		preferredSize.setSize(screen.getGameZoneWidth(), dimension.getHeight());
 		statusGameView.setPreferredSize(preferredSize);
 		jPanelMainScore.add(statusGameView, BorderLayout.CENTER);
 		//
