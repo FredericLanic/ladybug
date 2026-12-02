@@ -24,6 +24,8 @@ import com.kycox.game.tools.Utils;
 import com.kycox.game.input.PlayerInput;
 import lombok.Getter;
 
+import java.util.List;
+
 
 public abstract class UserBody extends Body {
 	/**
@@ -75,9 +77,9 @@ public abstract class UserBody extends Body {
 	 * d'arrivée (téléporteurs de coin) : le personnage sortait du labyrinthe et
 	 * n'y revenait plus.
 	 *
-	 * <p>Si le pas vers l'extérieur est impossible, le personnage fait demi-tour et
-	 * entre dans le labyrinthe ; il ne reste sur la case d'arrivée que si les deux
-	 * côtés sont fermés. Rester sur place ne suffisait pas : avec des demi-tours
+	 * <p>Si le pas vers l'extérieur est impossible, le personnage tourne (de côté, sinon
+	 * demi-tour) pour entrer dans le labyrinthe ; il ne reste sur la case d'arrivée
+	 * que si aucune direction n'entre dans le labyrinthe. Rester sur place ne suffisait pas : avec des demi-tours
 	 * alternés (le bot de la démo, 22/11/2026), il repartait aussitôt par le même
 	 * téléporteur, en ping-pong sans fin entre les deux bouts d'un tunnel.
 	 */
@@ -87,14 +89,38 @@ public abstract class UserBody extends Body {
 			var arrival = currentScreenBlock.getDestinationPoint();
 			setPosition(Utils.convertBlockPointToGraphicPoint(arrival));
 			if (!entersTheMaze(maze, arrival, getDirection())) {
-				var backwards = new Position(-getDirection().x(), -getDirection().y());
-				if (!entersTheMaze(maze, arrival, backwards)) {
+				var exit = exitDirection(maze, arrival, getDirection());
+				if (exit == null) {
 					return;
 				}
-				setDirection(backwards);
+				setDirection(exit);
 			}
 			setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
 		}
+	}
+
+	/**
+	 * La direction à prendre quand la direction actuelle ne mène pas dans le
+	 * labyrinthe depuis la case d'arrivée : d'abord un virage (de côté), puis, en
+	 * dernier recours, le demi-tour.
+	 *
+	 * <p>Le virage passe avant le demi-tour pour les téléporteurs de coin : avec
+	 * le demi-tour, une touche maintenue dans le sens de la descente renvoyait
+	 * aussitôt le personnage sur le téléporteur, en boucle sans fin (niveau 9 du 02/12/2026).
+	 *
+	 * @return la direction de sortie, ou {@code null} si aucune ne mène dans le labyrinthe
+	 */
+	private static Position exitDirection(Maze maze, Position arrival, Position direction) {
+		var sideways = direction.x() == 0
+		        ? List.of(GameMainConstants.POINT_RIGHT, GameMainConstants.POINT_LEFT)
+		        : List.of(GameMainConstants.POINT_UP, GameMainConstants.POINT_DOWN);
+		for (var turn : sideways) {
+			if (entersTheMaze(maze, arrival, turn)) {
+				return turn;
+			}
+		}
+		var backwards = new Position(-direction.x(), -direction.y());
+		return entersTheMaze(maze, arrival, backwards) ? backwards : null;
 	}
 
 	/** Vrai si un pas dans cette direction mène à une case accessible du labyrinthe. */

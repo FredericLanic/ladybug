@@ -3,6 +3,7 @@ package com.kycox.game.constant.level.generator;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -90,6 +91,27 @@ class LevelGeneratorTest {
 		        .as("graine %d", seed).isLessThanOrEqualTo(settings.maxDeadEnds()));
 	}
 
+	@ParameterizedTest
+	@ValueSource(ints = { 15, 17, 19, 21 })
+	@DisplayName("500 graines : chaque téléporteur est au bout d'un tunnel horizontal (murs au-dessus et au-dessous)")
+	void teleportersAreAtTheEndOfAHorizontalTunnel(int width) {
+		var settings = new GeneratorSettings(width, 4, 3, 0.15, 2, 4);
+		IntStream.range(0, SEEDS).forEach(seed -> {
+			var level = LevelGenerator.generate(seed, settings);
+			assertThat(level.teleports()).as("graine %d", seed).hasSize(2);
+			level.teleports().forEach(pair -> {
+				for (var end : List.of(pair.first(), pair.second())) {
+					var inside = end.x() == 0 ? 1 : -1;
+					assertThat(isOpen(level, end.x(), end.y())).as("graine %d, %s", seed, end).isTrue();
+					assertThat(isOpen(level, end.x() + inside, end.y())).as("graine %d, %s vers l'intérieur", seed, end)
+					        .isTrue();
+					assertThat(isOpen(level, end.x(), end.y() - 1)).as("graine %d, %s au-dessus", seed, end).isFalse();
+					assertThat(isOpen(level, end.x(), end.y() + 1)).as("graine %d, %s au-dessous", seed, end).isFalse();
+				}
+			});
+		});
+	}
+
 	@Test
 	@DisplayName("avec maxDeadEnds = 0, aucun cul-de-sac")
 	void noDeadEndsWhenZero() {
@@ -122,22 +144,22 @@ class LevelGeneratorTest {
 		        start: 7,12
 		        regen: 7,2
 		        megagums: 4
-		        teleport: 0,8 <-> 14,8
+		        teleport: 0,10 <-> 14,10
 		        ---
 		        .......#.......
-		        .###.#.#.#.###.
-		        .###.......###.
-		        .#####.#.#####.
+		        .#.#.#.#.#.#.#.
+		        ...#.......#...
+		        .###.#####.###.
 		        .......#.......
 		        ##.#.#.#.#.#.##
+		        ...#.#.#.#.#...
+		        .###.#.#.#.###.
 		        .....#.#.#.....
-		        .#.###.#.###.#.
-		        ...............
 		        ##.###.#.###.##
-		        .......#.......
-		        .#.#.#####.#.#.
-		        ...#.......#...
-		        .#.###.#.###.#.
+		        .....#.#.#.....
+		        ##.#.#.#.#.#.##
+		        ...#.#...#.#...
+		        .#.#.#.#.#.#.#.
 		        .......#.......
 		        """;
 		assertThat(LevelWriter.toText(LevelGenerator.generate(42, GeneratorSettings.defaults())))

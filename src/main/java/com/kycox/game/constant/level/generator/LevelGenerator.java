@@ -58,6 +58,8 @@ public final class LevelGenerator {
 
 	private final Set<Crossing> blocked = new LinkedHashSet<>();
 	private final Set<Link> links = new LinkedHashSet<>();
+	/** Lignes de carrefours (0, 1, 2…) qui portent un téléporteur à chaque bord. */
+	private final Set<Integer> teleportRows = new TreeSet<>();
 
 	private LevelGenerator(GeneratorSettings settings, long seed) {
 		this.settings = settings;
@@ -98,6 +100,7 @@ public final class LevelGenerator {
 	private LevelFile attempt(long seed) {
 		blocked.clear();
 		links.clear();
+		chooseTeleportRows();
 		chooseBlockedCrossings();
 		if (!buildLeftHalf()) {
 			return null;
@@ -108,6 +111,36 @@ public final class LevelGenerator {
 			return null;
 		}
 		return toLevel(seed);
+	}
+
+	// ---------------------------------------------------------------- téléporteurs
+
+	/**
+	 * Tire les lignes des téléporteurs. Chacun est au <b>bout d'un tunnel
+	 * horizontal</b> : le carrefour du bord n'a de couloir que vers l'intérieur, comme
+	 * aux niveaux faits main. Avec un couloir vertical, une touche maintenue dans le
+	 * sens de la descente renvoyait Ladybug sur le téléporteur, en boucle (niveau 9, 02/12/2026).
+	 */
+	private void chooseTeleportRows() {
+		teleportRows.clear();
+		var rowChoices = new ArrayList<Integer>();
+		for (var j = 0; j < rows; j++) {
+			rowChoices.add(j);
+		}
+		for (var n = 0; n < Math.min(settings.teleportPairs(), rows); n++) {
+			teleportRows.add(removeRandom(rowChoices));
+		}
+	}
+
+	/** Vrai pour le carrefour d'un bord qui porte un téléporteur : il ne se relie qu'à l'intérieur. */
+	private boolean isTunnelEnd(Crossing c) {
+		return (c.i() == 0 || c.i() == columns - 1) && teleportRows.contains(c.j());
+	}
+
+	/** Un couloir est permis sauf s'il est vertical et touche le bout d'un tunnel. */
+	private boolean isAllowed(Crossing a, Crossing b) {
+		var vertical = a.i() == b.i();
+		return !(vertical && (isTunnelEnd(a) || isTunnelEnd(b)));
 	}
 
 	// ---------------------------------------------------------------- carrefours bouchés
@@ -130,6 +163,9 @@ public final class LevelGenerator {
 			return false;
 		}
 		if (c.i() == halfColumns - 1 && (c.j() == regenRow || c.j() == startRow)) {
+			return false;
+		}
+		if (c.i() == 1 && teleportRows.contains(c.j())) {
 			return false;
 		}
 		for (var other : blocked) {
@@ -168,7 +204,7 @@ public final class LevelGenerator {
 
 	private void addToFrontier(Crossing from, Set<Crossing> visited, List<Link> frontier) {
 		for (var n : neighbours(from)) {
-			if (isLeft(n) && !blocked.contains(n) && !visited.contains(n)) {
+			if (isLeft(n) && !blocked.contains(n) && !visited.contains(n) && isAllowed(from, n)) {
 				frontier.add(Link.of(from, n));
 			}
 		}
@@ -184,7 +220,7 @@ public final class LevelGenerator {
 				for (var n : neighbours(c)) {
 					var candidate = Link.of(c, n);
 					var rightOrDown = n.i() > c.i() || n.j() > c.j();
-					if (rightOrDown && isLeft(n) && !blocked.contains(n) && !links.contains(candidate)
+					if (rightOrDown && isLeft(n) && !blocked.contains(n) && isAllowed(c, n) && !links.contains(candidate)
 					        && random.nextDouble() < settings.loopDensity()) {
 						links.add(candidate);
 					}
@@ -271,7 +307,7 @@ public final class LevelGenerator {
 		for (var i = 0; i < halfColumns; i++) {
 			for (var j = 0; j < rows; j++) {
 				var c = new Crossing(i, j);
-				if (blocked.contains(c) || degree(c) != 1) {
+				if (blocked.contains(c) || isTunnelEnd(c) || degree(c) != 1) {
 					continue;
 				}
 				orbits.add(mirror(c).equals(c) ? List.of(c) : List.of(c, mirror(c)));
@@ -295,7 +331,7 @@ public final class LevelGenerator {
 		var candidates = new ArrayList<Link>();
 		for (var n : neighbours(c)) {
 			var link = Link.of(c, n);
-			if (!blocked.contains(n) && !links.contains(link) && !isAxisLink(link)) {
+			if (!blocked.contains(n) && !links.contains(link) && !isAxisLink(link) && isAllowed(c, n)) {
 				candidates.add(link);
 			}
 		}
@@ -335,16 +371,11 @@ public final class LevelGenerator {
 		        new Position(axisX, 2 * regenRow), teleports(), List.of(), List.of(), settings.randomMegaGums());
 	}
 
-	/** Des paires de téléporteurs sur les bords gauche et droit, à des lignes paires distinctes. */
+	/** Une paire de téléporteurs par ligne tirée, sur les bords gauche et droit. */
 	private List<TeleportPair> teleports() {
-		var rowChoices = new ArrayList<Integer>();
-		for (var j = 0; j < rows; j++) {
-			rowChoices.add(j);
-		}
 		var pairs = new ArrayList<TeleportPair>();
-		for (var n = 0; n < Math.min(settings.teleportPairs(), rows); n++) {
-			var y = 2 * removeRandom(rowChoices);
-			pairs.add(new TeleportPair(new Position(0, y), new Position(settings.width() - 1, y)));
+		for (var j : teleportRows) {
+			pairs.add(new TeleportPair(new Position(0, 2 * j), new Position(settings.width() - 1, 2 * j)));
 		}
 		return pairs;
 	}

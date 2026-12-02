@@ -19,31 +19,54 @@ package com.kycox.game.engine.maze;
 import com.kycox.game.constant.contract.LevelStructure;
 import com.kycox.game.tools.Utils;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.IntFunction;
 
 /**
  * Donne au jeu le niveau à jouer selon son numéro (à partir de 1).
  *
  * <p>Les niveaux viennent de {@code LevelsConfiguration}, qui les lit dans les
  * fichiers {@code levels/level-N.txt}. Au-delà du dernier numéro (la partie
- * continue après le dernier niveau), on tire un niveau au hasard.
+ * continue après le dernier niveau), deux cas :
+ * <ul>
+ * <li>si un « inventeur » de niveaux est fourni (étape 7F-3), il fabrique le
+ * niveau à partir de son numéro, donc toujours le même pour un numéro donné ;
+ * le résultat est gardé pour ne pas être recalculé à chaque vie perdue ;</li>
+ * <li>sinon, on tire au hasard un des niveaux déjà connus.</li>
+ * </ul>
  */
 public final class ManageLevel {
 	private final List<LevelStructure> levels;
+	private final IntFunction<LevelStructure> inventor;
+	private final Map<Integer, LevelStructure> inventedLevels = new HashMap<>();
 
+	/** Sans inventeur : après le dernier niveau, on rejoue un niveau au hasard. */
 	public ManageLevel(List<LevelStructure> levels) {
+		this(levels, null);
+	}
+
+	/**
+	 * @param levels   les niveaux des fichiers, dans l'ordre
+	 * @param inventor fabrique le niveau d'un numéro au-delà du dernier fichier ; {@code null} pour rejouer au hasard
+	 */
+	public ManageLevel(List<LevelStructure> levels, IntFunction<LevelStructure> inventor) {
 		this.levels = levels;
+		this.inventor = inventor;
 	}
 
 	/**
 	 * @param i numéro du niveau, à partir de 1 ; au-delà du dernier niveau, un niveau
-	 *          est tiré au hasard
+	 *          inventé (ou tiré au hasard sans inventeur)
 	 */
 	public LevelStructure getLevel(int i) {
-		var num = i;
-		if (num > levels.size()) {
-			num = 1 + Utils.generateRandomInt(levels.size());
+		if (i <= levels.size()) {
+			return levels.get(i - 1);
 		}
-		return levels.get(num - 1);
+		if (inventor != null) {
+			return inventedLevels.computeIfAbsent(i, inventor::apply);
+		}
+		return levels.get(Utils.generateRandomInt(levels.size()));
 	}
 }

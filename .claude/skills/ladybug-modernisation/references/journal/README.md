@@ -97,3 +97,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 02/12/2026 — Clôture : PR #81 (7F-0) et #82 (volume des personnages et des murs) fusionnées
 - 02/12/2026 — Rendu des sprites : lumière fixe, fruits et gommes en volume (PR #84)
 - 02/12/2026 — Étape 7F-1 : générateur de niveaux en treillis (PR #87)
+- 03/12/2026 — 7F-3 : niveaux inventés, téléporteurs, bug des fantômes au niveau 16 (à reprendre)
