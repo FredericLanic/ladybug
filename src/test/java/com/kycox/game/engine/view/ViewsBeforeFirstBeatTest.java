@@ -1,5 +1,6 @@
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.engine.view.map.MazeTheme;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -30,7 +31,8 @@ class ViewsBeforeFirstBeatTest {
 	void theCentralViewPaintsABlackBackgroundBeforeTheFirstBeat() {
 		var view = new CentralView(mock(GhostView.class), mock(KeyboardController.class),
 		        mock(LadybugDyingView.class), mock(LadybugView.class), mock(ScreenBlockView.class),
-		        mock(LadybugMessagesBundle.class), new LocalPreferences(), MazeTheme.defaults());
+		        mock(LadybugMessagesBundle.class), new LocalPreferences(), MazeTheme.defaults(),
+	        mock(LampVeil.class));
 		view.setBackground(Color.BLACK);
 		view.setSize(100, 100);
 		var image = new BufferedImage(100, 100, BufferedImage.TYPE_INT_RGB);

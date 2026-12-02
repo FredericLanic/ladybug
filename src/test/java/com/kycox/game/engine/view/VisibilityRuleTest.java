@@ -33,12 +33,9 @@ class VisibilityRuleTest {
 	}
 
 	@Test
-	@DisplayName("Labyrinthe : une case est visible jusqu'à 3,5 cases de Ladybug, pas au-delà")
-	void blockIsVisibleUpToLightRadius() {
-		var rule = lampOn(LADYBUG);
-
-		assertThat(rule.isBlockVisible(east(LADYBUG, 3.5))).isTrue();
-		assertThat(rule.isBlockVisible(new Position(LADYBUG.x() + (int) (3.5 * BLOCK) + 1, LADYBUG.y()))).isFalse();
+	@DisplayName("Labyrinthe : le rayon éclairé est de 3,5 cases, plus une demi-case pour partir du centre")
+	void lightRadiusIsInPixels() {
+		assertThat(lampOn(LADYBUG).lightRadiusInPixels()).isEqualTo(4.0 * BLOCK);
 	}
 
 	@Test
@@ -64,7 +61,7 @@ class VisibilityRuleTest {
 		var humanGhost = east(LADYBUG, 20);
 		var rule = lampOn(LADYBUG, humanGhost);
 
-		assertThat(rule.isBlockVisible(east(humanGhost, 3))).isTrue();
+		assertThat(rule.observers()).containsExactly(LADYBUG, humanGhost);
 		assertThat(rule.isGhostVisible(east(humanGhost, 4), false)).isTrue();
 		assertThat(rule.isGhostVisible(east(humanGhost, 6), false)).isFalse();
 	}
@@ -74,7 +71,7 @@ class VisibilityRuleTest {
 	void everythingIsVisibleWithoutLampMode() {
 		var rule = new VisibilityRule(true, List.of(LADYBUG), Perception.STANDARD);
 
-		assertThat(rule.isBlockVisible(east(LADYBUG, 30))).isTrue();
+		assertThat(rule.isEverythingVisible()).isTrue();
 		assertThat(rule.isGhostVisible(east(LADYBUG, 30), false)).isTrue();
 	}
 
@@ -83,7 +80,7 @@ class VisibilityRuleTest {
 	void perceptionIsConfigurable() {
 		var farSighted = new VisibilityRule(false, List.of(LADYBUG), new Perception(6.0, 8.0, false));
 
-		assertThat(farSighted.isBlockVisible(east(LADYBUG, 6))).isTrue();
+		assertThat(farSighted.lightRadiusInPixels()).isEqualTo(6.5 * BLOCK);
 		assertThat(farSighted.isGhostVisible(east(LADYBUG, 8), false)).isTrue();
 		assertThat(farSighted.isGhostVisible(east(LADYBUG, 9), false)).isFalse();
 	}
@@ -114,18 +111,15 @@ class VisibilityRuleTest {
 		var rule = VisibilityRule.of(snapshot(true, true, ghost(humanGhost, false), ghost(computedGhost, true)),
 		        Perception.STANDARD);
 
-		assertThat(rule.isBlockVisible(east(LADYBUG, 3))).isTrue();
-		assertThat(rule.isBlockVisible(east(humanGhost, 3))).isTrue();
-		assertThat(rule.isBlockVisible(east(computedGhost, 3))).isFalse();
+		assertThat(rule.observers()).containsExactly(LADYBUG, humanGhost);
+		assertThat(rule.observers()).doesNotContain(computedGhost);
 	}
 
 	@Test
 	@DisplayName("Depuis un battement : tout est visible hors partie, ou sans mode lampe")
 	void ruleFromSnapshotShowsEverythingOutsideTheLampMode() {
-		var far = east(LADYBUG, 30);
-
-		assertThat(VisibilityRule.of(snapshot(false, true), Perception.STANDARD).isBlockVisible(far)).isTrue();
-		assertThat(VisibilityRule.of(snapshot(true, false), Perception.STANDARD).isBlockVisible(far)).isTrue();
-		assertThat(VisibilityRule.of(snapshot(true, true), Perception.STANDARD).isBlockVisible(far)).isFalse();
+		assertThat(VisibilityRule.of(snapshot(false, true), Perception.STANDARD).isEverythingVisible()).isTrue();
+		assertThat(VisibilityRule.of(snapshot(true, false), Perception.STANDARD).isEverythingVisible()).isTrue();
+		assertThat(VisibilityRule.of(snapshot(true, true), Perception.STANDARD).isEverythingVisible()).isFalse();
 	}
 }

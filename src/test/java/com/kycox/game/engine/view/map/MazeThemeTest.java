@@ -31,7 +31,7 @@ class MazeThemeTest {
 	@Test
 	@DisplayName("les couleurs s'écrivent en #RRGGBB")
 	void coloursAreReadFromHexadecimal() {
-		var theme = MazeTheme.fromHex("#112233", "#445566", "#778899", "#AABBCC", 5);
+		var theme = MazeTheme.fromHex("#112233", "#445566", "#778899", "#AABBCC", 5, 0.25);
 
 		assertThat(theme.wall()).isEqualTo(new Color(0x11, 0x22, 0x33));
 		assertThat(theme.newLifeGold()).isEqualTo(new Color(0x44, 0x55, 0x66));
@@ -43,7 +43,7 @@ class MazeThemeTest {
 	@Test
 	@DisplayName("une couleur illisible est refusée avec un message qui dit laquelle")
 	void unreadableColourIsRefused() {
-		assertThatThrownBy(() -> MazeTheme.fromHex("#2121FF", "or", "#80FFFF", "#FFFFFF", 2))
+		assertThatThrownBy(() -> MazeTheme.fromHex("#2121FF", "or", "#80FFFF", "#FFFFFF", 2, 0.4))
 		        .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("newLifeGold")
 		        .hasMessageContaining("or");
 	}
@@ -51,7 +51,7 @@ class MazeThemeTest {
 	@Test
 	@DisplayName("une épaisseur nulle ou négative est refusée")
 	void nonPositiveStrokeIsRefused() {
-		assertThatThrownBy(() -> MazeTheme.fromHex("#2121FF", "#FFC424", "#80FFFF", "#FFFFFF", 0))
+		assertThatThrownBy(() -> MazeTheme.fromHex("#2121FF", "#FFC424", "#80FFFF", "#FFFFFF", 0, 0.4))
 		        .isInstanceOf(IllegalArgumentException.class);
 	}
 

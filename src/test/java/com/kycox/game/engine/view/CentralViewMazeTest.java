@@ -1,0 +1,104 @@
+package com.kycox.game.engine.view;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+import java.awt.image.BufferedImage;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.engine.controller.KeyboardController;
+import com.kycox.game.engine.message.LadybugMessagesBundle;
+import com.kycox.game.engine.model.EventGameModel;
+import com.kycox.game.engine.view.ghost.GhostView;
+import com.kycox.game.engine.view.ladybug.LadybugDyingView;
+import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.engine.view.map.LampVeil;
+import com.kycox.game.engine.view.map.MazeTheme;
+import com.kycox.game.engine.view.map.ScreenBlockView;
+import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
+import com.kycox.game.snapshot.MazeSnapshot;
+import com.kycox.game.testutil.Snapshots;
+import com.kycox.game.tools.Position;
+
+/**
+ * Le dessin du labyrinthe par {@link CentralView} (7E-2 et 7E-3) : l'image des
+ * murs en temps normal, le dessin case par case doré pendant l'effet « vie
+ * gagnée », et le voile du mode lampe seulement quand la lampe est allumée.
+ */
+class CentralViewMazeTest {
+	private ScreenBlockView screenBlockView;
+	private LampVeil lampVeil;
+	private CentralView view;
+
+	@BeforeEach
+	void createView() {
+		screenBlockView = mock(ScreenBlockView.class);
+		lampVeil = mock(LampVeil.class);
+		view = new CentralView(mock(GhostView.class), mock(KeyboardController.class), mock(LadybugDyingView.class),
+		        mock(LadybugView.class), screenBlockView, mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
+		        new LocalPreferences(),
+		        MazeTheme.defaults(), lampVeil);
+		view.setSize(200, 200);
+	}
+
+	/** Un labyrinthe de 2 × 2 cases. */
+	private static MazeSnapshot maze() {
+		var cell = new CellSnapshot(new Position(0, 0), false, false, false, false, false, false, false, false,
+		        false, -1);
+		return new MazeSnapshot(1, 2, 2, List.of(cell, cell, cell, cell));
+	}
+
+	private void paint(LadybugSnapshot ladybug, boolean lamp) {
+		var base = Snapshots.inGame(ladybug, List.of());
+		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), ladybug,
+		        base.ghosts(), maze(), lamp, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds(),
+		        base.lobby());
+		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
+		var graphics = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB).createGraphics();
+		view.paintComponent(graphics);
+		graphics.dispose();
+	}
+
+	@Test
+	@DisplayName("sans lampe, le labyrinthe est dessiné d'un coup et sans voile")
+	void noLampMeansNoVeil() {
+		paint(Snapshots.ladybugWithNewLife(false), false);
+
+		verify(screenBlockView).displayWholeMaze(any(), any(), eq(LevelRendering.LINES_RENDERING));
+		verify(lampVeil, never()).draw(any(), anyInt(), anyInt(), any(), anyDouble());
+	}
+
+	@Test
+	@DisplayName("avec la lampe, le labyrinthe est dessiné puis couvert du voile, centré sur Ladybug")
+	void lampDrawsTheVeil() {
+		paint(Snapshots.ladybugWithNewLife(false), true);
+
+		verify(screenBlockView).displayWholeMaze(any(), any(), eq(LevelRendering.LINES_RENDERING));
+		verify(lampVeil).draw(any(), eq(96), eq(96), eq(List.of(new Position(0, 0))), eq(192.0));
+	}
+
+	@Test
+	@DisplayName("pendant l'effet doré, les murs sont dessinés case par case en or, sans image")
+	void goldenEffectDrawsCellByCell() {
+		paint(Snapshots.ladybugWithNewLife(true), false);
+
+		verify(screenBlockView, times(4)).display(any(), any(), any(), anyInt(), anyInt(), eq(true));
+		verify(screenBlockView, never()).displayWholeMaze(any(), any(), any());
+		verify(screenBlockView, never()).display(any(), any(), any(), anyInt(), anyInt(), eq(false));
+	}
+}
