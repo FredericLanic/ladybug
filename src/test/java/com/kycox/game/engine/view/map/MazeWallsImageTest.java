@@ -1,11 +1,14 @@
 package com.kycox.game.engine.view.map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 
 import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -76,7 +79,7 @@ class MazeWallsImageTest {
 	}
 
 	/** Un fond noir (comme l'écran de jeu), avec la même marge de chaque côté. */
-	private static BufferedImage paint(MazeSnapshot maze, java.util.function.Consumer<java.awt.Graphics2D> drawing) {
+	private static BufferedImage paint(MazeSnapshot maze, Consumer<Graphics2D> drawing) {
 		var size = GameMainConstants.BLOCK_SIZE;
 		var margin = MazeWallsImage.MARGIN;
 		var image = new BufferedImage(maze.nbrBlocksByLine() * size + 2 * margin, maze.nbrLines() * size + 2 * margin,
@@ -88,9 +91,5 @@ class MazeWallsImageTest {
 		drawing.accept(g);
 		g.dispose();
 		return image;
-	}
-
-	private static void assertNotSame(Object a, Object b) {
-		org.junit.jupiter.api.Assertions.assertNotSame(a, b);
 	}
 }
