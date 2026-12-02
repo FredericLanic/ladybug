@@ -15,7 +15,7 @@ Principe : **le style actuel est conservé à l'identique** (contours fins, coin
 - **Image pré-rendue** :
   - les murs sont dessinés une seule fois par niveau dans une `BufferedImage` ;
   - à chaque tick, on ne dessine plus que les gommes, les fruits, les téléporteurs et les personnages ;
-  - le mode lampe devient un masque circulaire (`clip`) appliqué à cette image.
+  - le mode lampe devient un masque circulaire (`clip`) appliqué à cette image : **cercle lisse**, choisi par Frédéric le 02/12/2026 (seul changement visible de 7E, en 7E-3).
 - **Murs glissants et zones cachées (6.7)** : `MazeTheme` porte une **couleur légèrement différente** pour le mur glissant ; le rendu distingue ces murs, et le masque (`clip`) du mode lampe sait aussi cacher une zone cachée.
 - **Thème** : couleurs (murs, gommes, méga-gommes, régénération, téléportation) et épaisseur du trait sont sorties dans un objet `MazeTheme` configurable en XML. C'est la base des skins (CTEC27). Plusieurs styles de labyrinthe deviennent possibles plus tard.
 - **Vérification** : capture du rendu avant/après sur chaque niveau. Les images doivent être identiques.
@@ -27,4 +27,4 @@ Principe : **le style actuel est conservé à l'identique** (contours fins, coin
 - Test : 1000 niveaux avec des graines différentes, tous valides.
 - Modèle : Opus à proposer pour l'algorithme de génération.
 
-**Avancement (29/11/2026)** : 7.1, 7.2 et 7.3 faites (7A, PR #58, et 7B, PR #61 ; `megagums: N` ajouté au format). Format décrit dans `doc/format-niveau.md`. **7C faite le 30/11/2026** (PR #63 : `EnumSet<Border>`, `MazeBorderCalculator`, `CheckScreenBlockBorders` supprimée). **7D faite le 02/12/2026** (PR #69 : `LinesRendering` en table de règles `WallSpot`/`WallStroke`, golden des 4 rendus, 22 tests). Reste : 7E thème et image pré-rendue, 7F (générateur).
+**Avancement (29/11/2026)** : 7.1, 7.2 et 7.3 faites (7A, PR #58, et 7B, PR #61 ; `megagums: N` ajouté au format). Format décrit dans `doc/format-niveau.md`. **7C faite le 30/11/2026** (PR #63 : `EnumSet<Border>`, `MazeBorderCalculator`, `CheckScreenBlockBorders` supprimée). **7D faite le 02/12/2026** (PR #69 : `LinesRendering` en table de règles `WallSpot`/`WallStroke`, golden des 4 rendus, 22 tests). **7E-1 faite le 02/12/2026** (PR #71 : `MazeTheme` réglable en XML ; gommes hors thème car ce sont des images). Reste : 7E-2 image pré-rendue (identique au pixel près), 7E-3 lampe en cercle lisse, 7F (générateur).
