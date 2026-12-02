@@ -101,4 +101,32 @@ class CentralViewMazeTest {
 		verify(screenBlockView, never()).displayWholeMaze(any(), any(), any());
 		verify(screenBlockView, never()).display(any(), any(), any(), anyInt(), anyInt(), eq(false));
 	}
+
+	/** Décalage horizontal appliqué au dessin pour une zone de jeu de la largeur donnée. */
+	private double translationFor(int viewWidth) {
+		view.setSize(viewWidth, 200);
+		var base = Snapshots.inGame(Snapshots.ladybugWithNewLife(false), List.of());
+		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(),
+		        base.ladybug(), base.ghosts(), maze(), false, LevelRendering.LINES_RENDERING, base.scoreMessages(),
+		        base.sounds(), base.lobby());
+		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
+		var graphics = new BufferedImage(viewWidth, 200, BufferedImage.TYPE_INT_RGB).createGraphics();
+		view.paintComponent(graphics);
+		var translation = graphics.getTransform().getTranslateX();
+		graphics.dispose();
+		return translation;
+	}
+
+	@Test
+	@DisplayName("7F-0 : un labyrinthe plus étroit que la zone de jeu est centré")
+	void narrowerMazeIsCentered() {
+		// labyrinthe de 2 cases (96 px) dans une zone de 200 px : (200 - 96) / 2
+		org.assertj.core.api.Assertions.assertThat(translationFor(200)).isEqualTo(52.0);
+	}
+
+	@Test
+	@DisplayName("7F-0 : un labyrinthe plus large que la zone n'est jamais décalé vers la gauche")
+	void wideMazeIsNotShifted() {
+		org.assertj.core.api.Assertions.assertThat(translationFor(50)).isZero();
+	}
 }
