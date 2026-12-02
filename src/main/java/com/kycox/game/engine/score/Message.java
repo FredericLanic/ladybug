@@ -33,6 +33,8 @@ import lombok.Getter;
 public class Message {
 	/** Durée d'affichage d'un message, en millisecondes. */
 	static final long DISPLAY_MILLISECONDS = 1000;
+	/** Nombre de battements d'affichage au départ. */
+	private static final int TOTAL_TICKS = TickCountdown.ticksFor(DISPLAY_MILLISECONDS);
 
 	@Getter
 	private boolean dying;
@@ -53,6 +55,11 @@ public class Message {
 		this.messageType = messageType;
 		dying = false;
 		displayCountdown.start(DISPLAY_MILLISECONDS);
+	}
+
+	/** Avancement de l'affichage : 0 au départ, 1 quand le message disparaît. */
+	public double getProgress() {
+		return 1.0 - (double) displayCountdown.getRemainingTicks() / TOTAL_TICKS;
 	}
 
 	/** Avance d'un battement ; le message meurt à la fin de son affichage. */
