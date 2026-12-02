@@ -76,11 +76,6 @@ public final class VisibilityRule {
 		return (perception.lightRadius() + 0.5) * GameMainConstants.BLOCK_SIZE;
 	}
 
-	/** La case dont le coin haut gauche est à cette position (en pixels) est-elle dessinée ? */
-	public boolean isBlockVisible(Position blockPosition) {
-		return everythingVisible || isNearAnObserver(blockPosition, perception.lightRadius());
-	}
-
 	/** Ce fantôme est-il dessiné ? Un fantôme humain l'est toujours. */
 	public boolean isGhostVisible(Position ghostPosition, boolean humanGhost) {
 		return everythingVisible || humanGhost || isNearAnObserver(ghostPosition, perception.detectRadius());
