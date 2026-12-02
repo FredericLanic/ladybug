@@ -311,7 +311,10 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawMaze(Graphics2D g2d) {
-		if (isWallHighlightOn()) {
+		if (isWallHighlightOn() && screenBlockView.usesTubeWalls(snapshot.levelRendering())) {
+			// effet doré, murs en tube : l'image des murs est dorée d'un seul bloc
+			screenBlockView.displayWholeMazeGolden(g2d, snapshot.maze(), snapshot.levelRendering());
+		} else if (isWallHighlightOn()) {
 			// effet doré : murs dessinés case par case, teintés d'or
 			for (var y = 0; y < heightInPixels(); y += GameMainConstants.BLOCK_SIZE) {
 				for (var x = 0; x < widthInPixels(); x += GameMainConstants.BLOCK_SIZE) {

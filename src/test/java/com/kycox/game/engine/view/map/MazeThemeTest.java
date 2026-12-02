@@ -56,12 +56,45 @@ class MazeThemeTest {
 	}
 
 	@Test
-	@DisplayName("le bean du XML du jeu reproduit le thème d'origine")
+	@DisplayName("le bean du XML du jeu reproduit le thème d'origine, avec les murs en tube")
 	void xmlBeanMatchesTheDefaults() {
 		// seules les définitions sont lues : le thème est créé à la demande, le reste du jeu n'est pas démarré
 		var beans = new DefaultListableBeanFactory();
 		new XmlBeanDefinitionReader(beans).loadBeanDefinitions(new ClassPathResource("application-context.xml"));
 
-		assertThat(beans.getBean("MazeTheme", MazeTheme.class)).isEqualTo(MazeTheme.defaults());
+		assertThat(beans.getBean("MazeTheme", MazeTheme.class)).isEqualTo(MazeTheme.defaults().withTubeWalls(true));
+	}
+
+	@Test
+	@DisplayName("le thème par défaut garde le trait plat d'origine")
+	void defaultsAreFlat() {
+		assertThat(MazeTheme.defaults().tubeWalls()).isFalse();
+		assertThat(MazeTheme.fromHex("#2121FF", "#FFC424", "#80FFFF", "#FFFFFF", 2, 0.4).tubeWalls()).isFalse();
+		assertThat(MazeTheme.fromHex("#2121FF", "#FFC424", "#80FFFF", "#FFFFFF", 2, 0.4, true).tubeWalls()).isTrue();
+	}
+
+	@Test
+	@DisplayName("le tube a quatre couches : bord sombre, cœur, bande claire, liseré décalé")
+	void tubeHasFourLayers() {
+		var layers = MazeTheme.defaults().tubeLayers();
+
+		assertThat(layers).extracting(MazeTheme.TubeLayer::width).containsExactly(8, 6, 3, 1);
+		assertThat(layers).extracting(MazeTheme.TubeLayer::offset).containsExactly(0, 0, 0, 1);
+		assertThat(layers.get(1).color()).isEqualTo(MazeTheme.defaults().wall());
+		assertThat(brightness(layers.get(0).color())).isLessThan(brightness(layers.get(1).color()));
+		assertThat(brightness(layers.get(2).color())).isGreaterThan(brightness(layers.get(1).color()));
+		assertThat(brightness(layers.get(3).color())).isGreaterThan(brightness(layers.get(2).color()));
+	}
+
+	@Test
+	@DisplayName("le tube suit l'épaisseur du trait")
+	void tubeFollowsTheStrokeWidth() {
+		var theme = new MazeTheme(Color.BLUE, Color.YELLOW, Color.CYAN, Color.WHITE, 1, 0.4, true);
+
+		assertThat(theme.tubeLayers()).extracting(MazeTheme.TubeLayer::width).containsExactly(4, 3, 2, 1);
+	}
+
+	private static int brightness(Color color) {
+		return color.getRed() + color.getGreen() + color.getBlue();
 	}
 }

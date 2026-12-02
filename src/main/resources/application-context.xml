@@ -11,7 +11,7 @@
 	<context:component-scan base-package="com.kycox" />
 
 	<!-- Étape 7E : thème du labyrinthe (couleurs en #RRGGBB, épaisseur du trait en pixels, adoucissement de la lampe).
-	     Les valeurs ci-dessous sont celles d'origine ; un skin se règle ici, sans recompiler. -->
+	     Les couleurs et l'épaisseur sont celles d'origine, les murs en tube sont un ajout ; un skin se règle ici, sans recompiler. -->
 	<bean id="MazeTheme" class="com.kycox.game.engine.view.map.MazeTheme" factory-method="fromHex">
 		<constructor-arg index="0" value="#2121FF" />  <!-- murs -->
 		<constructor-arg index="1" value="#FFC424" />  <!-- or de la vie gagnée -->
@@ -19,6 +19,7 @@
 		<constructor-arg index="3" value="#FFFFFF" />  <!-- point de téléportation -->
 		<constructor-arg index="4" value="2" />        <!-- épaisseur du trait des murs -->
 		<constructor-arg index="5" value="0.4" />      <!-- lampe : part du rayon qui s'estompe en dégradé (0 = bord net, 1 = tout le rayon) -->
+		<constructor-arg index="6" value="true" />     <!-- murs en tube (bord sombre, cœur, liseré clair) ; false = trait plat d'origine -->
 	</bean>
 
 	<!-- Idée I24 : niveau à partir duquel la difficulté ne monte plus -->
