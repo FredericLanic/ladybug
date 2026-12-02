@@ -1,14 +1,17 @@
 package com.kycox.game.engine.view.map.rendering;
 
 import com.kycox.game.constant.level.LevelRendering;
-import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.view.map.MazeOutline;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.launcher.GuiComponent;
 
-import java.awt.*;
+import java.awt.Graphics2D;
 import java.util.EnumMap;
 
+/**
+ * Choisit, selon le style du niveau, la façon de dessiner les murs d'une case
+ * ({@link Rendering}), puis lui confie le dessin.
+ */
 @GuiComponent
 public class DisplayRendering {
 
@@ -24,6 +27,14 @@ public class DisplayRendering {
 		renderings.put(LevelRendering.TILES_RENDERING_REDLINES, tilesRenderingRedLines);
 	}
 
+	/**
+	 * Dessine les murs d'une case dans le style du niveau.
+	 *
+	 * @param maze           labyrinthe à dessiner
+	 * @param levelRendering style de dessin des murs
+	 * @param x              abscisse du coin haut-gauche de la case, en pixels
+	 * @param y              ordonnée du coin haut-gauche de la case, en pixels
+	 */
 	public void display(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering, int x, int y) {
 		renderings.get(levelRendering).displayScreenBlockBorders(g2d, mazeOutline.of(maze), x, y);
 	}

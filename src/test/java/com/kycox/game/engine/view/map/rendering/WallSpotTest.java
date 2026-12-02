@@ -1,0 +1,94 @@
+package com.kycox.game.engine.view.map.rendering;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.kycox.game.constant.game.GameMainConstants;
+
+/**
+ * Tests de {@link WallSpot}, la configuration d'une case à dessiner (étape 7D).
+ */
+class WallSpotTest {
+	private static final int B = GameMainConstants.BLOCK_SIZE;
+
+	private static WallSpot spotAt(OutlineFixture fixture, int column, int row) {
+		return new WallSpot(fixture.outline(), column * B, row * B);
+	}
+
+	@Test
+	@DisplayName("les bordures de la case sont celles du contour")
+	void bordersComeFromTheOutline() {
+		var spot = spotAt(new OutlineFixture().with(5, 5, "LD"), 5, 5);
+
+		assertThat(spot.left()).isTrue();
+		assertThat(spot.down()).isTrue();
+		assertThat(spot.up()).isFalse();
+		assertThat(spot.right()).isFalse();
+	}
+
+	@Test
+	@DisplayName("la place de la case est lue en cases et en pixels")
+	void positionIsReadInBlocksAndPixels() {
+		var spot = spotAt(new OutlineFixture(), 3, 7);
+
+		assertThat(spot.column()).isEqualTo(3);
+		assertThat(spot.row()).isEqualTo(7);
+		assertThat(spot.x()).isEqualTo(3 * B);
+		assertThat(spot.y()).isEqualTo(7 * B);
+	}
+
+	@Test
+	@DisplayName("une case du milieu a quatre voisines et n'est sur aucun bord")
+	void middleBlockHasFourNeighbours() {
+		var spot = spotAt(new OutlineFixture(), 5, 5);
+
+		assertThat(spot.hasWest()).isTrue();
+		assertThat(spot.hasEast()).isTrue();
+		assertThat(spot.hasNorth()).isTrue();
+		assertThat(spot.hasSouth()).isTrue();
+		assertThat(spot.isLeftColumn()).isFalse();
+		assertThat(spot.isRightColumn()).isFalse();
+		assertThat(spot.isTopRow()).isFalse();
+		assertThat(spot.isBottomRow()).isFalse();
+	}
+
+	@Test
+	@DisplayName("le coin haut-gauche n'a ni voisine à gauche ni au-dessus, et se reconnaît en pixels")
+	void topLeftCorner() {
+		var spot = spotAt(new OutlineFixture(), 0, 0);
+
+		assertThat(spot.hasWest()).isFalse();
+		assertThat(spot.hasNorth()).isFalse();
+		assertThat(spot.isLeftColumn()).isTrue();
+		assertThat(spot.isTopRow()).isTrue();
+		assertThat(spot.isPixelLeft()).isTrue();
+		assertThat(spot.isPixelTop()).isTrue();
+		assertThat(spot.isPixelRight()).isFalse();
+		assertThat(spot.isPixelBottom()).isFalse();
+	}
+
+	@Test
+	@DisplayName("le coin bas-droit n'a ni voisine à droite ni en dessous, et se reconnaît en pixels")
+	void bottomRightCorner() {
+		var spot = spotAt(new OutlineFixture(), 14, 14);
+
+		assertThat(spot.hasEast()).isFalse();
+		assertThat(spot.hasSouth()).isFalse();
+		assertThat(spot.isRightColumn()).isTrue();
+		assertThat(spot.isBottomRow()).isTrue();
+		assertThat(spot.isPixelRight()).isTrue();
+		assertThat(spot.isPixelBottom()).isTrue();
+	}
+
+	@Test
+	@DisplayName("la voisine décalée est lue dans le contour")
+	void neighbourIsReadFromTheOutline() {
+		var fixture = new OutlineFixture().with(6, 4, "R");
+		var spot = spotAt(fixture, 5, 5);
+
+		assertThat(spot.neighbour(1, -1).isBorderRight()).isTrue();
+		assertThat(spot.neighbour(-1, 1).isBorderRight()).isFalse();
+	}
+}
