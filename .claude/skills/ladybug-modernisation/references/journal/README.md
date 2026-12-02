@@ -94,3 +94,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 02/12/2026 — Étape 7E-3 : lampe en cercle lisse avec dégradé (PR #75) ; 7E terminée, reste 7F
 - 02/12/2026 — Étape 7F : conception du générateur (treillis, 21 × 15, outil + niveaux en partie) ; affichage du mur glissant pour 6.7
 - 02/12/2026 — CI : build rapide pour les PR de documentation (PR #78 et #79)
+- 02/12/2026 — Clôture : PR #81 (7F-0) et #82 (volume des personnages et des murs) fusionnées
