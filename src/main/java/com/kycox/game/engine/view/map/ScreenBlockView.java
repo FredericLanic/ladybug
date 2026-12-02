@@ -21,6 +21,7 @@ import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.constant.game.GameImages;
 import com.kycox.game.constant.level.LevelImages492;
 import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.tools.FruitSway;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
@@ -237,7 +238,7 @@ public class ScreenBlockView {
 
 	private void displayFruit(Graphics2D g2d, CellSnapshot screenBlock, int x, int y) {
 		if (screenBlock.idRefFruit() != GameMainConstants.NOFRUITID) {
-			g2d.drawImage(fruits.getFruitImgById(screenBlock.idRefFruit()), x, y, null);
+			FruitSway.draw(g2d, fruits.getFruitImgById(screenBlock.idRefFruit()), x, y, fruits.isSwaying());
 		}
 	}
 }

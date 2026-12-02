@@ -42,6 +42,11 @@ public class Fruits {
 		init();
 	}
 
+	/** Vrai si les fruits sont en volume (sprites.volume) : ils se balancent alors à leur tige. */
+	public boolean isSwaying() {
+		return gameProperties != null && gameProperties.hasSpritesVolume();
+	}
+
 	public int getActivationPercent() {
 		return currentFruit.getActivationPercent();
 	}
