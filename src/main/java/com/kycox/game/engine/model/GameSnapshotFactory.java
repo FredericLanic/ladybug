@@ -50,7 +50,8 @@ public final class GameSnapshotFactory {
 		        model.getGroupGhosts().getGhosts().stream().map(GameSnapshotFactory::ghostOf).toList(),
 		        mazeOf(model.getMaze()), levelState.isLitLampMode(), levelState.getLevelRendering(),
 		        model.getGroupMessages().getMessages().stream()
-		                .map(m -> new ScoreMessageSnapshot(m.getPosition(), m.getValue(), m.getMessageType()))
+		                .map(m -> new ScoreMessageSnapshot(m.getPosition(), m.getValue(), m.getMessageType(),
+		                        m.getProgress()))
 		                .toList(),
 		        Arrays.stream(Sounds.values()).filter(model.getNewSounds()::hasSound).toList(),
 		        lobbyOf(model.getLobby()));

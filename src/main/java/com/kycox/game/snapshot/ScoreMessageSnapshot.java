@@ -26,6 +26,8 @@ import com.kycox.game.tools.Position;
  * @param position    position en pixels
  * @param value       texte affiché
  * @param messageType type de message (donne la fin du texte)
+ * @param progress    avancement de l'affichage : 0 à l'apparition, 1 à la disparition (le message
+ *                    monte et s'efface pendant ce temps)
  */
-public record ScoreMessageSnapshot(Position position, String value, MessageType messageType) {
+public record ScoreMessageSnapshot(Position position, String value, MessageType messageType, double progress) {
 }

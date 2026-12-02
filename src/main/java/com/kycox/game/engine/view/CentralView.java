@@ -79,6 +79,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private static final float TARGET_GHOST_OPACITY = 0.75f;
 	/** Le texte « +1 VIE » monte de ce nombre de pixels par battement. */
 	private static final int NEW_LIFE_TEXT_RISE = 1;
+	/** Un message de points monte de ce nombre de pixels pendant son affichage, puis a disparu. */
+	private static final int SCORE_MESSAGE_RISE = 24;
 	/**
 	 * La photo du dernier battement (4.6) : la vue ne voit jamais le modèle
 	 * vivant. {@code null} avant le premier battement.
@@ -360,12 +362,15 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		g2d.setColor(Color.WHITE);
 		g2d.setFont(scoreFont);
 		var metr = getFontMetrics(scoreFont);
-		// Affichage des scores incréments
+		// Affichage des scores incréments : ils montent et s'effacent, comme « +1 VIE »
+		var previous = g2d.getComposite();
 		for (ScoreMessageSnapshot message : snapshot.scoreMessages()) {
 			var x = message.position().x() + GameMainConstants.BLOCK_SIZE / 2 - metr.stringWidth(message.value()) / 2;
-			var y = message.position().y() + GameMainConstants.BLOCK_SIZE / 2;
+			var y = message.position().y() + GameMainConstants.BLOCK_SIZE / 2 - (int) (message.progress() * SCORE_MESSAGE_RISE);
+			g2d.setComposite(AlphaComposite.SrcOver.derive((float) Math.max(0, Math.min(1, 1 - message.progress()))));
 			g2d.drawString(message.value() + message.messageType().getEndMessage(), x, y);
 		}
+		g2d.setComposite(previous);
 	}
 
 	private void drawSevenCenterTextLines(Graphics2D g2d, String line1, String line2, String line3, String line4,

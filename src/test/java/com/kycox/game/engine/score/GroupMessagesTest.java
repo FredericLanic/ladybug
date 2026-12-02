@@ -56,4 +56,20 @@ class GroupMessagesTest {
 
 		assertThat(group.getMessages().get(0).getPosition()).isEqualTo(new Position(3, 4));
 	}
+
+	@Test
+	void progressGoesFromZeroToOne() {
+		var message = new Message(new Position(1, 2), "15", MessageType.POINT);
+		assertThat(message.getProgress()).isZero();
+
+		for (var i = 0; i < 10; i++) {
+			message.tick();
+		}
+		assertThat(message.getProgress()).isEqualTo(0.4);
+
+		for (var i = 0; i < 15; i++) {
+			message.tick();
+		}
+		assertThat(message.getProgress()).isEqualTo(1.0);
+	}
 }
