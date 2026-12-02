@@ -49,6 +49,21 @@ class ScreenTest {
 	}
 
 	@Test
+	void gameZoneIsWideEnoughForTheWidestMazeAndCenteredOnTheScreen() {
+		var screen = new Screen(new Rectangle(0, 0, 1920, 1080));
+
+		assertThat(screen.getGameZoneWidth()).isEqualTo(21 * 48);
+		assertThat(screen.getBorderWidth()).isEqualTo((1920 - 21 * 48) / 2.0);
+	}
+
+	@Test
+	void narrowScreenHasNoNegativeBorder() {
+		var screen = new Screen(new Rectangle(0, 0, 900, 1080));
+
+		assertThat(screen.getBorderWidth()).isZero();
+	}
+
+	@Test
 	void windowGoesOnTheGivenScreen() {
 		// second écran au-dessus du premier (comme le HP 27w)
 		var secondScreen = new Rectangle(-242, -1080, 1920, 1080);
