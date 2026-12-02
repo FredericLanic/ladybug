@@ -41,6 +41,12 @@ public class Screen {
 	private static final Logger logger = LoggerFactory.getLogger(Screen.class);
 	/** Côté du labyrinthe : 15 cases. */
 	private static final double EDGE_GAME_SIDE = 15.0 * GameMainConstants.BLOCK_SIZE;
+	/**
+	 * Largeur de la zone de jeu : 21 cases, la plus grande largeur de labyrinthe
+	 * (7F : 15, 17, 19 ou 21). Un labyrinthe plus étroit y est centré par la vue,
+	 * si bien que la fenêtre n'est jamais redécoupée en cours de partie.
+	 */
+	private static final double GAME_ZONE_WIDTH = 21.0 * GameMainConstants.BLOCK_SIZE;
 	/** Zone du bas : au moins deux cases de haut (une pour le score, une pour l'animation)… */
 	private static final double MIN_BOTTOM_ZONE_HEIGHT = 2.0 * GameMainConstants.BLOCK_SIZE;
 	/** … et au plus trois, pour ne pas manger l'écran. */
@@ -103,7 +109,12 @@ public class Screen {
 	}
 
 	public double getBorderWidth() {
-		return (getScreenWidth() - EDGE_GAME_SIDE) / 2;
+		return Math.max(0, (getScreenWidth() - GAME_ZONE_WIDTH) / 2);
+	}
+
+	/** Largeur de la zone de jeu (21 cases) : le labyrinthe y est centré. */
+	public double getGameZoneWidth() {
+		return GAME_ZONE_WIDTH;
 	}
 
 	public double getEdgeGameSide() {

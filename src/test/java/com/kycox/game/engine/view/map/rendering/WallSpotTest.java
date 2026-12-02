@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.kycox.game.constant.game.GameMainConstants;
 
@@ -80,6 +82,21 @@ class WallSpotTest {
 		assertThat(spot.isBottomRow()).isTrue();
 		assertThat(spot.isPixelRight()).isTrue();
 		assertThat(spot.isPixelBottom()).isTrue();
+	}
+
+	@ParameterizedTest(name = "largeur {0}")
+	@ValueSource(ints = { 15, 17, 19, 21 })
+	@DisplayName("les coins en pixels suivent la taille du labyrinthe (7F-0)")
+	void pixelCornersFollowTheMazeSize(int width) {
+		var fixture = new OutlineFixture(width, 15);
+
+		var last = spotAt(fixture, width - 1, 14);
+		var beforeLast = spotAt(fixture, width - 2, 13);
+
+		assertThat(last.isPixelRight()).isTrue();
+		assertThat(last.isPixelBottom()).isTrue();
+		assertThat(beforeLast.isPixelRight()).isFalse();
+		assertThat(beforeLast.isPixelBottom()).isFalse();
 	}
 
 	@Test

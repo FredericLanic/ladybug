@@ -96,7 +96,7 @@ public class MainFrame extends JFrame implements MainGraphicStructure {
 	}
 
 	private void initScreenSize() {
-		gameDimension.setSize(screen.getEdgeGameSide(), screen.getEdgeGameSide());
+		gameDimension.setSize(screen.getGameZoneWidth(), screen.getEdgeGameSide());
 		pageDimension.setSize(screen.getScreenWidth(), screen.getBottomZoneHeight());
 		topDimension.setSize(screen.getScreenWidth(), screen.getTopHeight());
 		bottomGapDimension.setSize(screen.getScreenWidth(), screen.getBottomGapHeight());
