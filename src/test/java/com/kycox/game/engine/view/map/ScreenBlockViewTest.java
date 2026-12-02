@@ -34,8 +34,9 @@ class ScreenBlockViewTest {
 	private static final int SIZE = GameMainConstants.BLOCK_SIZE;
 
 	private final ScreenBlockView view = new ScreenBlockView(mock(Fruits.class),
-	        new DisplayRendering(new MazeOutline(), new LinesRendering(), new TilesRendering492(),
-	                new TilesRendering584(), new TilesRenderingRedLines()));
+	        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
+	                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
+	        MazeTheme.defaults());
 
 	private static MazeSnapshot oneCell(boolean wall) {
 		var cell = new CellSnapshot(new Position(0, 0), false, false, false, false, wall, false, false, false, false,
@@ -90,8 +91,8 @@ class ScreenBlockViewTest {
 	@Test
 	@DisplayName("un pixel plus clair reste plus clair une fois doré")
 	void brighterStaysBrighter() {
-		var dark = new Color(ScreenBlockView.toGold(new Color(60, 60, 60).getRGB()));
-		var bright = new Color(ScreenBlockView.toGold(new Color(200, 200, 200).getRGB()));
+		var dark = new Color(ScreenBlockView.toGold(new Color(60, 60, 60).getRGB(), MazeTheme.defaults().newLifeGold()));
+		var bright = new Color(ScreenBlockView.toGold(new Color(200, 200, 200).getRGB(), MazeTheme.defaults().newLifeGold()));
 		assertThat(bright.getRed() + bright.getGreen()).isGreaterThan(dark.getRed() + dark.getGreen());
 		assertThat(isGolden(dark)).isTrue();
 		assertThat(isGolden(bright)).isTrue();
@@ -100,7 +101,7 @@ class ScreenBlockViewTest {
 	@Test
 	@DisplayName("un pixel transparent reste transparent (les couloirs ne bougent pas)")
 	void transparentStaysTransparent() {
-		assertThat(ScreenBlockView.toGold(0x00123456)).isEqualTo(0x00123456);
+		assertThat(ScreenBlockView.toGold(0x00123456, MazeTheme.defaults().newLifeGold())).isEqualTo(0x00123456);
 	}
 
 	@Test

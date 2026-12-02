@@ -1,5 +1,6 @@
 package com.kycox.game.engine.view.map.rendering;
 
+import com.kycox.game.engine.view.map.MazeTheme;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
 
@@ -39,7 +40,7 @@ class LinesRenderingGoldenTest {
 	/** Une ligne par appel de dessin, précédée du niveau et de la case. */
 	private String snapshot() {
 		var report = new StringBuilder();
-		var rendering = new LinesRendering();
+		var rendering = new LinesRendering(MazeTheme.defaults());
 		IntStream.rangeClosed(1, 8).forEach(n -> {
 			var maze = LevelFixtures.mazeOf(LevelFixtures.level(n));
 			var outline = new MazeOutline().of(GameSnapshotFactory.mazeOf(maze));

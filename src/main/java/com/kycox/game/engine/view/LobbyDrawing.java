@@ -8,7 +8,6 @@ import java.awt.Image;
 import java.util.function.Function;
 
 import com.kycox.game.constant.game.GameMainConstants;
-import com.kycox.game.engine.view.map.MazeColors;
 import com.kycox.game.snapshot.LobbySnapshot;
 
 /**
@@ -21,7 +20,8 @@ import com.kycox.game.snapshot.LobbySnapshot;
  * et demain par un poste du réseau.
  */
 public final class LobbyDrawing {
-	private static final Color HIGHLIGHT = MazeColors.BLUE_LADYBUG;
+	/** Bleu du surlignage : celui des murs d'origine, mais propre au salon (il ne suit pas le thème du labyrinthe). */
+	private static final Color HIGHLIGHT = new Color(33, 33, 255);
 	private static final float HIGHLIGHT_OPACITY = 0.45f;
 	/** Taille du texte des lignes et des notices : plus petite que le titre, pour tenir dans 15 cases. */
 	private static final float TEXT_SIZE = 24f;

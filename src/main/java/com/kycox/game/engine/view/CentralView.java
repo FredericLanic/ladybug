@@ -37,7 +37,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
 import com.kycox.game.launcher.GuiComponent;
-import com.kycox.game.engine.view.map.MazeColors;
+import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.constant.ghost.GhostsBodyImages;
 import java.util.List;
@@ -91,6 +91,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient LadybugMessagesBundle ladybugMessagesBundle;
 	/** Réglages de ce poste (aide, manette, debug), lus sans passer par le modèle (4.5). */
 	private final transient LocalPreferences localPreferences;
+	/** Couleurs du labyrinthe, réglables dans le XML (7E). */
+	private final transient MazeTheme mazeTheme;
 
 	public CentralView(GhostView ghostView,
 					   KeyboardController keyboardController,
@@ -98,8 +100,10 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 					   LadybugView ladybugView,
 					   ScreenBlockView screenBlockView,
 					   LadybugMessagesBundle ladybugMessagesBundle,
-					   LocalPreferences localPreferences)  {
+					   LocalPreferences localPreferences,
+					   MazeTheme mazeTheme)  {
 		this.localPreferences = localPreferences;
+		this.mazeTheme = mazeTheme;
 		this.ghostView = ghostView;
 		this.keyboardController = keyboardController;
 		this.ladybugDyingView = ladybugDyingView;
@@ -447,7 +451,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var previous = g2d.getComposite();
 		g2d.setComposite(AlphaComposite.SrcOver.derive(opacity));
 		g2d.setFont(scoreFont);
-		g2d.setColor(MazeColors.NEW_LIFE_GOLD);
+		g2d.setColor(mazeTheme.newLifeGold());
 		g2d.drawString(text, x, y);
 		g2d.setComposite(previous);
 	}
