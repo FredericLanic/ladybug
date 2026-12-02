@@ -307,6 +307,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 
 	private void drawMaze(Graphics2D g2d) {
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		// tout visible et pas d'effet doré : image des murs gardée d'un battement à l'autre (7E-2)
+		if (visibility.isEverythingVisible() && !isWallHighlightOn()) {
+			screenBlockView.displayWholeMaze(g2d, snapshot.maze(), snapshot.levelRendering());
+			return;
+		}
 		for (var y = 0; y < heightInPixels(); y += GameMainConstants.BLOCK_SIZE) {
 			for (var x = 0; x < snapshot.maze().nbrBlocksByLine()
 			        * GameMainConstants.BLOCK_SIZE; x += GameMainConstants.BLOCK_SIZE) {
