@@ -45,25 +45,25 @@ public abstract class LadybugCommun {
 		convertPointToDegrees.put(point, integer);
 	}
 
-	private Image addSkin(Image image, Position direction) {
-		if (gameProperties.hasLadybugSkin()) {
-			var imagePluginOX = ImageUtils.rotateImage(GameImages.LADYBUG_PLUGIN_OX_UP.getImage(),
-			        convertPointToDegrees.get(direction));
-			return ImageUtils.appendImages(image, imagePluginOX);
-		}
-		return image;
+	public Image getImage(Position direction) {
+		return rotatedWithSkinAndVolume(bodyUpCurrent.getImage(), direction);
 	}
 
-	public Image getImage(Position direction) {
-		var ladybugImage = ImageUtils.rotateImage(bodyUpCurrent.getImage(), convertPointToDegrees.get(direction));
-		return addSkin(ladybugImage, direction);
+	/**
+	 * Image « vers le haut » avec son skin et son éclairage en boule, puis tournée.
+	 * L'éclairage est posé <b>avant</b> la rotation : le reflet reste à l'arrière de
+	 * la tête (dos de Ladybug), quelle que soit la direction.
+	 */
+	private Image rotatedWithSkinAndVolume(Image upImage, Position direction) {
+		var withSkin = gameProperties.hasLadybugSkin()
+		        ? ImageUtils.appendImages(upImage, GameImages.LADYBUG_PLUGIN_OX_UP.getImage())
+		        : upImage;
+		var lit = gameProperties.hasSpritesVolume() ? BallLighting.apply(withSkin) : withSkin;
+		return ImageUtils.rotateImage(lit, convertPointToDegrees.get(direction));
 	}
 
 	public Image getStaticView() {
-		var direction = GameMainConstants.POINT_RIGHT;
-		var ladybugImage = ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_2.getImage(),
-		        convertPointToDegrees.get(direction));
-		return addSkin(ladybugImage, direction);
+		return rotatedWithSkinAndVolume(LadybugImages.LADYBUG_UP_2.getImage(), GameMainConstants.POINT_RIGHT);
 	}
 
 	@PostConstruct
