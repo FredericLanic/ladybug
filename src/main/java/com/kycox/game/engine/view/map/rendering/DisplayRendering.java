@@ -18,9 +18,11 @@ public class DisplayRendering {
 	private final EnumMap<LevelRendering, Rendering> renderings = new EnumMap<>(LevelRendering.class);
 
 	private final MazeOutline mazeOutline;
+	private final LinesRendering linesRendering;
 
 	public DisplayRendering(MazeOutline mazeOutline, LinesRendering linesRendering, TilesRendering492 tilesRendering492, TilesRendering584 tilesRendering584, TilesRenderingRedLines tilesRenderingRedLines) {
 		this.mazeOutline = mazeOutline;
+		this.linesRendering = linesRendering;
 		renderings.put(LevelRendering.LINES_RENDERING, linesRendering);
 		renderings.put(LevelRendering.TILES_RENDERING_492, tilesRendering492);
 		renderings.put(LevelRendering.TILES_RENDERING_584, tilesRendering584);
@@ -37,6 +39,14 @@ public class DisplayRendering {
 	 */
 	public void display(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering, int x, int y) {
 		renderings.get(levelRendering).displayScreenBlockBorders(g2d, mazeOutline.of(maze), x, y);
+	}
+
+	/**
+	 * Dessine les murs d'une case en traits fins, avec une épaisseur donnée : une
+	 * couche du dessin en tube ({@link com.kycox.game.engine.view.map.MazeTheme#tubeLayers()}).
+	 */
+	public void displayLinesLayer(Graphics2D g2d, MazeSnapshot maze, int x, int y, int strokeWidth) {
+		linesRendering.displayScreenBlockBorders(g2d, mazeOutline.of(maze), x, y, strokeWidth);
 	}
 
 }

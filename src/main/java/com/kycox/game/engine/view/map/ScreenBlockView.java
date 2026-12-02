@@ -55,6 +55,10 @@ public class ScreenBlockView {
 	private final Map<Position, BufferedImage> goldenCells = new HashMap<>();
 	private int goldenLayoutVersion = -1;
 	private LevelRendering goldenRendering;
+	/** Image dorée de tout le labyrinthe (murs en tube) et ce pour quoi elle a été calculée. */
+	private BufferedImage goldenWholeMaze;
+	private int goldenWholeLayoutVersion = -1;
+	private LevelRendering goldenWholeRendering;
 
 	public ScreenBlockView(Fruits fruits, DisplayRendering displayRendering, MazeTheme theme,
 	        MazeWallsImage mazeWallsImage) {
@@ -96,6 +100,42 @@ public class ScreenBlockView {
 	 */
 	public void displayWholeMaze(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering) {
 		g2d.drawImage(mazeWallsImage.of(maze, levelRendering), -MazeWallsImage.MARGIN, -MazeWallsImage.MARGIN, null);
+		displayAllDecorations(g2d, maze, levelRendering);
+	}
+
+	/** Vrai si les murs de ce style sont dessinés en tube : ils se dorent alors d'un seul bloc. */
+	public boolean usesTubeWalls(LevelRendering levelRendering) {
+		return theme.tubeWalls() && levelRendering == LevelRendering.LINES_RENDERING;
+	}
+
+	/**
+	 * Comme {@link #displayWholeMaze}, avec les murs teintés d'or (effet « vie gagnée »).
+	 * L'image dorée est calculée une seule fois à partir de l'image des murs, puis gardée
+	 * tant que le labyrinthe et le style ne changent pas : le tube se dore d'un bloc,
+	 * ses couches ne se recouvrent pas case par case.
+	 */
+	public void displayWholeMazeGolden(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering) {
+		if (goldenWholeMaze == null || maze.layoutVersion() != goldenWholeLayoutVersion
+		        || levelRendering != goldenWholeRendering) {
+			goldenWholeMaze = toGold(mazeWallsImage.of(maze, levelRendering));
+			goldenWholeLayoutVersion = maze.layoutVersion();
+			goldenWholeRendering = levelRendering;
+		}
+		g2d.drawImage(goldenWholeMaze, -MazeWallsImage.MARGIN, -MazeWallsImage.MARGIN, null);
+		displayAllDecorations(g2d, maze, levelRendering);
+	}
+
+	private BufferedImage toGold(BufferedImage walls) {
+		var golden = new BufferedImage(walls.getWidth(), walls.getHeight(), BufferedImage.TYPE_INT_ARGB);
+		for (var py = 0; py < walls.getHeight(); py++) {
+			for (var px = 0; px < walls.getWidth(); px++) {
+				golden.setRGB(px, py, toGold(walls.getRGB(px, py), theme.newLifeGold()));
+			}
+		}
+		return golden;
+	}
+
+	private void displayAllDecorations(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering) {
 		if (levelRendering == LevelRendering.LINES_RENDERING) {
 			// le dessin des traits laissait son épaisseur sur le Graphics2D, ce qui change
 			// légèrement le bord des ronds dessinés ensuite : on garde ce comportement

@@ -90,8 +90,17 @@ public class LinesRendering implements Rendering {
 
 	@Override
 	public void displayScreenBlockBorders(Graphics2D g2d, MazeOutline outline, int x, int y) {
+		displayScreenBlockBorders(g2d, outline, x, y, theme.strokeWidth());
+	}
+
+	/**
+	 * Comme {@link #displayScreenBlockBorders(Graphics2D, MazeOutline, int, int)}, avec une
+	 * épaisseur de trait donnée : le dessin en tube repasse sur les mêmes traits avec des
+	 * épaisseurs et des couleurs différentes.
+	 */
+	public void displayScreenBlockBorders(Graphics2D g2d, MazeOutline outline, int x, int y, int strokeWidth) {
 		var spot = new WallSpot(outline, x, y);
-		g2d.setStroke(new BasicStroke(theme.strokeWidth()));
+		g2d.setStroke(new BasicStroke(strokeWidth));
 		for (var rule : RULES) {
 			if (rule.condition().test(spot)) {
 				rule.stroke().draw(g2d, spot.x(), spot.y());

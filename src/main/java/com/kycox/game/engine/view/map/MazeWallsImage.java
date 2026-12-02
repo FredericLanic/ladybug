@@ -1,5 +1,6 @@
 package com.kycox.game.engine.view.map;
 
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 import com.kycox.game.constant.game.GameMainConstants;
@@ -21,7 +22,7 @@ import com.kycox.game.snapshot.MazeSnapshot;
 public class MazeWallsImage {
 
 	/** Marge autour du labyrinthe : les traits des murs débordent d'un ou deux pixels. */
-	public static final int MARGIN = 2;
+	public static final int MARGIN = 5;
 
 	private final DisplayRendering displayRendering;
 	private final MazeTheme theme;
@@ -55,13 +56,36 @@ public class MazeWallsImage {
 		        BufferedImage.TYPE_INT_ARGB);
 		var g = result.createGraphics();
 		g.translate(MARGIN, MARGIN);
-		g.setColor(theme.wall());
-		for (var y = 0; y < maze.nbrLines() * size; y += size) {
-			for (var x = 0; x < maze.nbrBlocksByLine() * size; x += size) {
-				displayRendering.display(g, maze, levelRendering, x, y);
+		if (theme.tubeWalls() && levelRendering == LevelRendering.LINES_RENDERING) {
+			drawTube(g, maze);
+		} else {
+			g.setColor(theme.wall());
+			for (var y = 0; y < maze.nbrLines() * size; y += size) {
+				for (var x = 0; x < maze.nbrBlocksByLine() * size; x += size) {
+					displayRendering.display(g, maze, levelRendering, x, y);
+				}
 			}
 		}
 		g.dispose();
 		return result;
+	}
+
+	/**
+	 * Murs en tube : une couche après l'autre sur <b>tout</b> le labyrinthe (et non case
+	 * par case), pour que le bord sombre d'une case ne recouvre pas le liseré de sa voisine.
+	 */
+	private void drawTube(Graphics2D g, MazeSnapshot maze) {
+		var size = GameMainConstants.BLOCK_SIZE;
+		for (var layer : theme.tubeLayers()) {
+			var layerGraphics = (Graphics2D) g.create();
+			layerGraphics.translate(-layer.offset(), -layer.offset());
+			layerGraphics.setColor(layer.color());
+			for (var y = 0; y < maze.nbrLines() * size; y += size) {
+				for (var x = 0; x < maze.nbrBlocksByLine() * size; x += size) {
+					displayRendering.displayLinesLayer(layerGraphics, maze, x, y, layer.width());
+				}
+			}
+			layerGraphics.dispose();
+		}
 	}
 }

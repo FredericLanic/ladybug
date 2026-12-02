@@ -40,6 +40,9 @@ public class GameProperties {
 	private String ladybugColor;
 	@Value( "${ladybug.skin}" )
 	private String ladybugSkin;
+	/** Volume des personnages (Ladybug en boule, fantômes en tube) : 1 = oui, 0 = images plates d'origine. */
+	@Value( "${sprites.volume:1}" )
+	private String spritesVolume;
 
 	public void changeGhostHat() {
 		if (hasGhostHat()) {
@@ -71,6 +74,7 @@ public class GameProperties {
 		logger.info("Ladybug skin: " + hasLadybugSkin());
 		logger.info("Ghost headband: " + hasGhostHeadBand());
 		logger.info("Ghost hat: " + hasGhostHat());
+		logger.info("Sprites volume: " + hasSpritesVolume());
 	}
 
 	public boolean hasGhostHeadBand() {
@@ -79,6 +83,10 @@ public class GameProperties {
 
 	public boolean hasGhostHat() {
 		return ghostHat.equals(TRUE_PROPERTY);
+	}
+
+	public boolean hasSpritesVolume() {
+		return spritesVolume.equals(TRUE_PROPERTY);
 	}
 
 	public boolean hasLadybugSkin() {
