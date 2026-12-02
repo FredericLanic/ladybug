@@ -91,3 +91,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 02/12/2026 — Étape 7D : autotiling de LinesRendering en table de règles (PR #69), golden des 4 rendus, 551 tests
 - 02/12/2026 — Étape 7E-1 : thème du labyrinthe réglable en XML (PR #71) ; lampe en cercle lisse décidée pour 7E-3
 - 02/12/2026 — Étape 7E-2 : image pré-rendue des murs (PR #73) ; dégradé de la lampe proposé pour 7E-3
+- 02/12/2026 — Étape 7E-3 : lampe en cercle lisse avec dégradé (PR #75) ; 7E terminée, reste 7F
