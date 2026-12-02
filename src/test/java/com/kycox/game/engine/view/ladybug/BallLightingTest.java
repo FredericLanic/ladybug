@@ -78,6 +78,27 @@ class BallLightingTest {
 	}
 
 	@Test
+	@DisplayName("un liseré sombre borde la bouche, mais pas le contour de la boule")
+	void mouthEdgeIsDarkened() {
+		var withMouth = fullBall();
+		for (var y = 0; y < 23; y++) {
+			for (var x = 18; x < 28; x++) {
+				withMouth.setRGB(x, y, 0);
+			}
+		}
+
+		var lit = lit(withMouth);
+		var reference = lit(fullBall());
+
+		// pixel collé à la bouche (x = 28) : plus sombre qu'avec la boule pleine
+		assertThat(brightness(lit.getRGB(28, 12))).isLessThan(brightness(reference.getRGB(28, 12)));
+		// deux pixels plus loin : inchangé
+		assertThat(lit.getRGB(31, 12)).isEqualTo(reference.getRGB(31, 12));
+		// contour extérieur de la boule : inchangé
+		assertThat(lit.getRGB(1, 23)).isEqualTo(reference.getRGB(1, 23));
+	}
+
+	@Test
 	@DisplayName("l'image reçue n'est pas modifiée")
 	void inputImageIsUntouched() {
 		var image = fullBall();

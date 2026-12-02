@@ -25,11 +25,13 @@ public final class BallLighting {
 	/**
 	 * Lumière venant du haut à gauche de l'écran (vecteur non normalisé) : même
 	 * direction que celle des fantômes (SpriteVolume), pour que l'ombre tombe
-	 * toujours en bas à droite, quelle que soit la direction du personnage.
+	 * toujours en bas à droite, quelle que soit la direction du personnage. Elle est
+	 * plus rasante (Z = 0,35 au lieu de 0,62) : le reflet va vers le bord de la
+	 * boule, loin de la bouche.
 	 */
 	private static final double LIGHT_X = -0.5;
 	private static final double LIGHT_Y = -0.6;
-	private static final double LIGHT_Z = 0.62;
+	private static final double LIGHT_Z = 0.35;
 	/** Part de l'ombre : 0 = aucune. L'ombre la plus forte laisse ce reste de lumière. */
 	private static final double AMBIENT = 0.42;
 	private static final double DIFFUSE = 0.78;
@@ -37,6 +39,10 @@ public final class BallLighting {
 	private static final double SPECULAR_STRENGTH = 0.6;
 	/** Le bord de la sphère n'est jamais tout à fait noir. */
 	private static final double MAX_NORMAL_LENGTH = 0.97;
+	/** Part d'assombrissement du liseré de la bouche (0 = aucun). */
+	private static final double MOUTH_EDGE_DARKNESS = 0.45;
+	/** Les pixels transparents à moins de 2 px du contour sont le fond, pas la bouche. */
+	private static final double HOLE_MARGIN = 2;
 
 	private static final Map<Long, Overlay> OVERLAYS = new ConcurrentHashMap<>();
 
@@ -64,7 +70,55 @@ public final class BallLighting {
 		g2d.drawImage(overlay.shadow(), 0, 0, null);
 		g2d.drawImage(overlay.light(), 0, 0, null);
 		g2d.dispose();
+		darkenMouthEdge(image, lit);
 		return lit;
+	}
+
+	/**
+	 * Un liseré sombre d'un pixel le long de la bouche : le trou paraît creusé dans la
+	 * boule. Seuls comptent les trous à l'intérieur de la boule, pas son contour.
+	 */
+	private static void darkenMouthEdge(Image source, BufferedImage lit) {
+		var width = lit.getWidth();
+		var height = lit.getHeight();
+		var original = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		var g2d = original.createGraphics();
+		g2d.drawImage(source, 0, 0, null);
+		g2d.dispose();
+		var centerX = width / 2.0;
+		var centerY = height / 2.0;
+		var insideRadius = Math.min(width, height) / 2.0 - HOLE_MARGIN;
+		for (var y = 0; y < height; y++) {
+			for (var x = 0; x < width; x++) {
+				if ((original.getRGB(x, y) >>> 24) != 0 && touchesHole(original, x, y, centerX, centerY, insideRadius)) {
+					lit.setRGB(x, y, darker(lit.getRGB(x, y)));
+				}
+			}
+		}
+	}
+
+	private static boolean touchesHole(BufferedImage image, int x, int y, double centerX, double centerY,
+	        double insideRadius) {
+		for (var dy = -1; dy <= 1; dy++) {
+			for (var dx = -1; dx <= 1; dx++) {
+				var nx = x + dx;
+				var ny = y + dy;
+				if (nx >= 0 && ny >= 0 && nx < image.getWidth() && ny < image.getHeight()
+				        && (image.getRGB(nx, ny) >>> 24) == 0
+				        && Math.hypot(nx + 0.5 - centerX, ny + 0.5 - centerY) <= insideRadius) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static int darker(int argb) {
+		var keep = 1 - MOUTH_EDGE_DARKNESS;
+		var red = (int) Math.round(((argb >> 16) & 255) * keep);
+		var green = (int) Math.round(((argb >> 8) & 255) * keep);
+		var blue = (int) Math.round((argb & 255) * keep);
+		return (argb & 0xFF000000) | (red << 16) | (green << 8) | blue;
 	}
 
 	private static Overlay createOverlay(int width, int height) {
