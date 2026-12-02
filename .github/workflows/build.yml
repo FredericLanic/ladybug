@@ -9,24 +9,69 @@ on:
     branches: [ develop ]
 
 jobs:
+  # Une pull request qui ne touche que la documentation (.claude/, doc/, fichiers .md)
+  # n'a pas besoin de compiler ni de tester : on le détecte ici. Le push sur develop
+  # est toujours construit.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Detect code changes
+      id: filter
+      env:
+        EVENT: ${{ github.event_name }}
+        BASE: ${{ github.event.pull_request.base.sha }}
+        HEAD: ${{ github.event.pull_request.head.sha }}
+      run: |
+        if [ "$EVENT" != "pull_request" ]; then
+          echo "code=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        files=$(git diff --name-only "$BASE" "$HEAD")
+        echo "Fichiers modifiés :"
+        echo "$files"
+        # au moins un fichier hors documentation (ou liste vide, par prudence) : vrai build
+        code_files=$(echo "$files" | grep -vE '^(\.claude/|doc/)|\.md$' || true)
+        if [ -z "$files" ] || [ -n "$code_files" ]; then
+          echo "code=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "code=false" >> "$GITHUB_OUTPUT"
+        fi
+
+  # Les trois builds gardent leur nom (« build (macos-latest) »…), exigé pour fusionner.
+  # Pour une PR de documentation, ils tournent tous sur Linux (pas d'attente de machine
+  # macOS) et sautent Maven et SonarQube Cloud.
   build:
+    needs: changes
+    name: build (${{ matrix.os }})
     strategy:
       # un système en échec n'arrête pas les autres : on voit tout d'un coup
       fail-fast: false
       matrix:
         os: [ ubuntu-latest, windows-latest, macos-latest ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ needs.changes.outputs.code == 'true' && matrix.os || 'ubuntu-latest' }}
     env:
       # vide tant que le secret n'est pas créé : l'analyse SonarQube Cloud est alors sautée
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
     steps:
+    - name: Documentation only
+      if: needs.changes.outputs.code != 'true'
+      run: 'echo "Seule la documentation change, pas de compilation ni de tests."'
+
     - uses: actions/checkout@v7
+      if: needs.changes.outputs.code == 'true'
       with:
         # tout l'historique : SonarQube Cloud s'en sert pour dater les problèmes (nouveau code)
         fetch-depth: 0
 
     - name: Set up JDK 21
+      if: needs.changes.outputs.code == 'true'
       uses: actions/setup-java@v6
       with:
         distribution: temurin
@@ -36,12 +81,13 @@ jobs:
 
     # .mvn/maven.config est pris en compte automatiquement (Maven Central, sans miroir)
     - name: Build with Maven
+      if: needs.changes.outputs.code == 'true'
       run: mvn -B clean verify
 
     # Couverture des tests (JaCoCo, étape 5 bis) : un seul rapport suffit, celui de Linux.
     # À télécharger depuis la page du run, onglet « Artifacts » ; ouvrir index.html.
     - name: Keep the coverage report
-      if: matrix.os == 'ubuntu-latest'
+      if: needs.changes.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
       uses: actions/upload-artifact@v7
       with:
         name: jacoco-report
@@ -51,5 +97,5 @@ jobs:
     # après le build : elle relit les classes compilées et le rapport JaCoCo.
     # Résultat sur sonarcloud.io et en commentaire de la PR.
     - name: Analyze with SonarQube Cloud
-      if: matrix.os == 'ubuntu-latest' && env.SONAR_TOKEN != ''
+      if: needs.changes.outputs.code == 'true' && matrix.os == 'ubuntu-latest' && env.SONAR_TOKEN != ''
       run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
