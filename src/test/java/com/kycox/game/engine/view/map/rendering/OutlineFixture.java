@@ -22,13 +22,18 @@ final class OutlineFixture {
 	private final MazeOutline outline = mock(MazeOutline.class);
 
 	OutlineFixture() {
-		for (var x = 0; x < SIZE; x++) {
-			for (var y = 0; y < SIZE; y++) {
+		this(SIZE, SIZE);
+	}
+
+	/** Contour sans bordure de {@code width} colonnes sur {@code height} lignes (7F : 15 à 21 colonnes). */
+	OutlineFixture(int width, int height) {
+		for (var x = 0; x < width; x++) {
+			for (var y = 0; y < height; y++) {
 				set(x, y, "");
 			}
 		}
-		when(outline.getNbrBlocksByLine()).thenReturn(SIZE);
-		when(outline.getNbrLines()).thenReturn(SIZE);
+		when(outline.getNbrBlocksByLine()).thenReturn(width);
+		when(outline.getNbrLines()).thenReturn(height);
 		when(outline.getBlock(org.mockito.ArgumentMatchers.any())).thenAnswer(call -> blocks.get(call.<Position>getArgument(0)));
 	}
 
