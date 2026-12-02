@@ -1,5 +1,6 @@
 package com.kycox.game.engine.view.map.rendering;
 
+import com.kycox.game.engine.view.map.MazeTheme;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -27,7 +28,7 @@ class LinesRenderingTest {
 	private static final int X = COL * B;
 	private static final int Y = ROW * B;
 
-	private final LinesRendering rendering = new LinesRendering();
+	private final LinesRendering rendering = new LinesRendering(MazeTheme.defaults());
 	private final Graphics2D g2d = mock(Graphics2D.class);
 
 	private void draw(OutlineFixture fixture, int column, int row) {

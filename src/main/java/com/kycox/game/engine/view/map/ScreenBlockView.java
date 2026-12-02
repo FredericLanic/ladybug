@@ -39,8 +39,7 @@ public class ScreenBlockView {
 	private final Fruits fruits;
 
 	private final DisplayRendering displayRendering;
-	private final Color revivorPointColor = new Color(128, 255, 255);
-	private final Color teleportationPointColor = new Color(255, 255, 255);
+	private final MazeTheme theme;
 
 	/** Marge autour de la case : les traits des murs débordent d'un ou deux pixels. */
 	private static final int MARGIN = 2;
@@ -56,8 +55,9 @@ public class ScreenBlockView {
 	private int goldenLayoutVersion = -1;
 	private LevelRendering goldenRendering;
 
-	public ScreenBlockView(Fruits fruits, DisplayRendering displayRendering) {
+	public ScreenBlockView(Fruits fruits, DisplayRendering displayRendering, MazeTheme theme) {
 		this.fruits = fruits;
+		this.theme = theme;
 		this.displayRendering = displayRendering;
 	}
 
@@ -79,7 +79,7 @@ public class ScreenBlockView {
 		if (goldenWalls) {
 			displayGoldenWalls(g2d, maze, levelRendering, x, y);
 		} else {
-			g2d.setColor(MazeColors.BLUE_LADYBUG);
+			g2d.setColor(theme.wall());
 			displayRendering.display(g2d, maze, levelRendering, x, y);
 		}
 		displayTeleportation(g2d, cell, x, y);
@@ -113,19 +113,19 @@ public class ScreenBlockView {
 		        GameMainConstants.BLOCK_SIZE + 2 * MARGIN, BufferedImage.TYPE_INT_ARGB);
 		var g = image.createGraphics();
 		g.translate(MARGIN - x, MARGIN - y);
-		g.setColor(MazeColors.BLUE_LADYBUG);
+		g.setColor(theme.wall());
 		displayRendering.display(g, maze, levelRendering, x, y);
 		g.dispose();
 		for (var py = 0; py < image.getHeight(); py++) {
 			for (var px = 0; px < image.getWidth(); px++) {
-				image.setRGB(px, py, toGold(image.getRGB(px, py)));
+				image.setRGB(px, py, toGold(image.getRGB(px, py), theme.newLifeGold()));
 			}
 		}
 		return image;
 	}
 
-	/** Un pixel ARGB passé à l'or : même transparence, même luminosité relative. */
-	static int toGold(int argb) {
+	/** Un pixel ARGB passé à l'or du thème : même transparence, même luminosité relative. */
+	static int toGold(int argb, Color gold) {
 		var alpha = argb >>> 24;
 		if (alpha == 0) {
 			return argb;
@@ -135,7 +135,6 @@ public class ScreenBlockView {
 		var blue = argb & 0xFF;
 		var luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
 		var factor = GOLD_FLOOR + GOLD_CONTRAST * luminance;
-		var gold = MazeColors.NEW_LIFE_GOLD;
 		return alpha << 24 | channel(gold.getRed(), factor) << 16 | channel(gold.getGreen(), factor) << 8
 		        | channel(gold.getBlue(), factor);
 	}
@@ -147,7 +146,7 @@ public class ScreenBlockView {
 	private void displayPoints(Graphics2D g2d, CellSnapshot screenBlock, int x, int y) {
 		// affichage du point de survie des fantômes
 		if (screenBlock.ghostReviver()) {
-			g2d.setColor(revivorPointColor);
+			g2d.setColor(theme.ghostReviver());
 			g2d.fillOval(x + GameMainConstants.BLOCK_SIZE / 2 - 7, y + GameMainConstants.BLOCK_SIZE / 2 - 7 , 14, 14);
 		}
 
@@ -163,7 +162,7 @@ public class ScreenBlockView {
 
 	private void displayTeleportation(Graphics2D g2d, CellSnapshot screenBlock, int x, int y) {
 		if (screenBlock.teleportation()) {
-			g2d.setColor(teleportationPointColor);
+			g2d.setColor(theme.teleportation());
 			g2d.fillOval(x + GameMainConstants.BLOCK_SIZE / 2 - 4, y + GameMainConstants.BLOCK_SIZE / 2 - 4, 10, 10);
 			g2d.drawImage(GameImages.TELEPORTATION.getImage(), x, y, null);
 		}

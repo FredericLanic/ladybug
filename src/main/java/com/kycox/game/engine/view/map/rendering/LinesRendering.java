@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import com.kycox.game.engine.view.map.MazeOutline;
+import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.launcher.GuiComponent;
 
 import static com.kycox.game.engine.view.map.rendering.WallStroke.*;
@@ -23,9 +24,11 @@ import static com.kycox.game.engine.view.map.rendering.WallStroke.*;
  */
 @GuiComponent
 public class LinesRendering implements Rendering {
-	/** Épaisseur du trait, en pixels. */
-	private static final int STROKE_WIDTH = 2;
+	private final MazeTheme theme;
 
+	public LinesRendering(MazeTheme theme) {
+		this.theme = theme;
+	}
 	/** Une règle : si la condition est vraie pour la case, on dessine le trait. */
 	private record Rule(Predicate<WallSpot> condition, WallStroke stroke) {
 	}
@@ -88,7 +91,7 @@ public class LinesRendering implements Rendering {
 	@Override
 	public void displayScreenBlockBorders(Graphics2D g2d, MazeOutline outline, int x, int y) {
 		var spot = new WallSpot(outline, x, y);
-		g2d.setStroke(new BasicStroke(STROKE_WIDTH));
+		g2d.setStroke(new BasicStroke(theme.strokeWidth()));
 		for (var rule : RULES) {
 			if (rule.condition().test(spot)) {
 				rule.stroke().draw(g2d, spot.x(), spot.y());
