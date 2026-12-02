@@ -101,4 +101,16 @@ class CentralViewMazeTest {
 		verify(screenBlockView, never()).displayWholeMaze(any(), any(), any());
 		verify(screenBlockView, never()).display(any(), any(), any(), anyInt(), anyInt(), eq(false));
 	}
+
+	@Test
+	@DisplayName("pendant l'effet doré, les murs en tube sont dorés d'un seul bloc")
+	void goldenEffectWithTubeWallsGoldsTheWholeImage() {
+		org.mockito.Mockito.when(screenBlockView.usesTubeWalls(LevelRendering.LINES_RENDERING)).thenReturn(true);
+
+		paint(Snapshots.ladybugWithNewLife(true), false);
+
+		verify(screenBlockView).displayWholeMazeGolden(any(), any(), eq(LevelRendering.LINES_RENDERING));
+		verify(screenBlockView, never()).display(any(), any(), any(), anyInt(), anyInt(), eq(true));
+		verify(screenBlockView, never()).displayWholeMaze(any(), any(), any());
+	}
 }
