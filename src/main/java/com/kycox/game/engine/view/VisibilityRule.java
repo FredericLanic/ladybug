@@ -57,6 +57,11 @@ public final class VisibilityRule {
 		return new VisibilityRule(!snapshot.isInGame() || !snapshot.litLampMode(), observers, perception);
 	}
 
+	/** Tout est-il visible (hors partie ou sans mode lampe) ? Alors aucune case n'est masquée. */
+	public boolean isEverythingVisible() {
+		return everythingVisible;
+	}
+
 	/** La case dont le coin haut gauche est à cette position (en pixels) est-elle dessinée ? */
 	public boolean isBlockVisible(Position blockPosition) {
 		return everythingVisible || isNearAnObserver(blockPosition, perception.lightRadius());

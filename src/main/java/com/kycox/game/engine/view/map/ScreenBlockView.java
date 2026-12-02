@@ -40,6 +40,7 @@ public class ScreenBlockView {
 
 	private final DisplayRendering displayRendering;
 	private final MazeTheme theme;
+	private final MazeWallsImage mazeWallsImage;
 
 	/** Marge autour de la case : les traits des murs débordent d'un ou deux pixels. */
 	private static final int MARGIN = 2;
@@ -55,8 +56,10 @@ public class ScreenBlockView {
 	private int goldenLayoutVersion = -1;
 	private LevelRendering goldenRendering;
 
-	public ScreenBlockView(Fruits fruits, DisplayRendering displayRendering, MazeTheme theme) {
+	public ScreenBlockView(Fruits fruits, DisplayRendering displayRendering, MazeTheme theme,
+	        MazeWallsImage mazeWallsImage) {
 		this.fruits = fruits;
+		this.mazeWallsImage = mazeWallsImage;
 		this.theme = theme;
 		this.displayRendering = displayRendering;
 	}
@@ -82,6 +85,30 @@ public class ScreenBlockView {
 			g2d.setColor(theme.wall());
 			displayRendering.display(g2d, maze, levelRendering, x, y);
 		}
+		displayDecorations(g2d, cell, x, y);
+	}
+
+	/**
+	 * Dessine tout le labyrinthe d'un coup (7E-2) : l'image des murs, gardée d'un
+	 * battement à l'autre, puis les décorations (téléporteurs, gommes, fruits) de
+	 * chaque case. À utiliser quand tout est visible et sans effet doré ; sinon,
+	 * la vue passe par {@link #display} case par case.
+	 */
+	public void displayWholeMaze(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering) {
+		g2d.drawImage(mazeWallsImage.of(maze, levelRendering), -MazeWallsImage.MARGIN, -MazeWallsImage.MARGIN, null);
+		if (levelRendering == LevelRendering.LINES_RENDERING) {
+			// le dessin des traits laissait son épaisseur sur le Graphics2D, ce qui change
+			// légèrement le bord des ronds dessinés ensuite : on garde ce comportement
+			g2d.setStroke(new BasicStroke(theme.strokeWidth()));
+		}
+		for (var block = 0; block < maze.cells().size(); block++) {
+			var x = block % maze.nbrBlocksByLine() * GameMainConstants.BLOCK_SIZE;
+			var y = block / maze.nbrBlocksByLine() * GameMainConstants.BLOCK_SIZE;
+			displayDecorations(g2d, maze.cells().get(block), x, y);
+		}
+	}
+
+	private void displayDecorations(Graphics2D g2d, CellSnapshot cell, int x, int y) {
 		displayTeleportation(g2d, cell, x, y);
 		displayPoints(g2d, cell, x, y);
 		displayFruit(g2d, cell, x, y);

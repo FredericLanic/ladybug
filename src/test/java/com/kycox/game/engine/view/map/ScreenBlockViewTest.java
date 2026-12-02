@@ -36,7 +36,7 @@ class ScreenBlockViewTest {
 	private final ScreenBlockView view = new ScreenBlockView(mock(Fruits.class),
 	        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
 	                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
-	        MazeTheme.defaults());
+	        MazeTheme.defaults(), mock(MazeWallsImage.class));
 
 	private static MazeSnapshot oneCell(boolean wall) {
 		var cell = new CellSnapshot(new Position(0, 0), false, false, false, false, wall, false, false, false, false,
