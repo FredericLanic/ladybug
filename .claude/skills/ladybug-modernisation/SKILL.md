@@ -11,7 +11,7 @@ Les règles de travail sont dans `CLAUDE.md`. Ce fichier ne donne que l'état et
 ≈140 classes, `com.kycox.game`. Écrit par Frédéric pour se perfectionner en Java ; niveau qu'il estime « moyen ». Objectif : un code qu'un développeur extérieur (Jeff) comprend vite, avec des patterns que Frédéric comprend lui-même.
 
 ## État (à tenir à jour en une ligne)
-- Étapes 0 à 6 et idée I20 terminées. **En cours : étape 7 (niveaux en fichiers)** → `references/plan/11-etape-07.md` (7A à 7D faites ; **prochaine : 7E**, thème et image pré-rendue). Dernière PR : #69 (02/12/2026, autotiling de `LinesRendering`, golden des 4 rendus). Conception du pouvoir « glisser un mur » consignée (6.7, `decisions.md`), rien codé. Ouverts : I24 partie A (`lastLevel`), rayons IA et vue non unifiés, test Windows D27, D35 (robot dépendant du hasard). Chiffres de santé (tests, couverture, mutation) : `scripts/metrics.py`, pas écrits en dur ici.
+- Étapes 0 à 6 et idée I20 terminées. **En cours : étape 7 (niveaux en fichiers)** → `references/plan/11-etape-07.md` (7A à 7D et 7E-1 faites ; **prochaine : 7E-2**, image pré-rendue des murs, puis 7E-3 lampe en cercle lisse). Dernière PR : #71 (02/12/2026, `MazeTheme` réglable en XML). Conception du pouvoir « glisser un mur » consignée (6.7, `decisions.md`), rien codé. Ouverts : I24 partie A (`lastLevel`), rayons IA et vue non unifiés, test Windows D27, D35 (robot dépendant du hasard). Chiffres de santé (tests, couverture, mutation) : `scripts/metrics.py`, pas écrits en dur ici.
 - SonarQube Cloud actif (secret `SONAR_TOKEN` créé le 21/11/2026), Quality Gate : couverture du nouveau code ≥ 80 %.
 
 ## Pédagogie (à chaque refactoring)
