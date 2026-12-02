@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Éclairage de Ladybug en boule : la lumière vient de l'arrière-gauche de la tête (bas de l'image), ne touche
+ * Éclairage de Ladybug en boule : la lumière vient du haut à gauche (comme les fantômes), ne touche
  * que les pixels opaques et ne dépend pas de la forme de l'image.
  */
 class BallLightingTest {
@@ -35,11 +35,11 @@ class BallLightingTest {
 	}
 
 	@Test
-	@DisplayName("le dos de la tête (bas à gauche) est plus clair que l'avant (haut à droite)")
+	@DisplayName("le haut à gauche est plus clair que le bas à droite")
 	void lightComesFromTheBack() {
 		var result = lit(fullBall());
 
-		assertThat(brightness(result.getRGB(14, 32))).isGreaterThan(brightness(result.getRGB(32, 14)));
+		assertThat(brightness(result.getRGB(14, 14))).isGreaterThan(brightness(result.getRGB(32, 32)));
 	}
 
 	@Test
@@ -47,7 +47,7 @@ class BallLightingTest {
 	void hasAHighlight() {
 		var result = lit(fullBall());
 
-		assertThat(brightness(result.getRGB(19, 31))).isGreaterThan(brightness(BLUE.getRGB()));
+		assertThat(brightness(result.getRGB(17, 17))).isGreaterThan(brightness(BLUE.getRGB()));
 	}
 
 	@Test
@@ -74,7 +74,28 @@ class BallLightingTest {
 			}
 		}
 
-		assertThat(lit(withMouth).getRGB(10, 35)).isEqualTo(lit(full).getRGB(10, 35));
+		assertThat(lit(withMouth).getRGB(35, 35)).isEqualTo(lit(full).getRGB(35, 35));
+	}
+
+	@Test
+	@DisplayName("un liseré sombre borde la bouche, mais pas le contour de la boule")
+	void mouthEdgeIsDarkened() {
+		var withMouth = fullBall();
+		for (var y = 0; y < 23; y++) {
+			for (var x = 18; x < 28; x++) {
+				withMouth.setRGB(x, y, 0);
+			}
+		}
+
+		var lit = lit(withMouth);
+		var reference = lit(fullBall());
+
+		// pixel collé à la bouche (x = 28) : plus sombre qu'avec la boule pleine
+		assertThat(brightness(lit.getRGB(28, 12))).isLessThan(brightness(reference.getRGB(28, 12)));
+		// deux pixels plus loin : inchangé
+		assertThat(lit.getRGB(31, 12)).isEqualTo(reference.getRGB(31, 12));
+		// contour extérieur de la boule : inchangé
+		assertThat(lit.getRGB(1, 23)).isEqualTo(reference.getRGB(1, 23));
 	}
 
 	@Test
@@ -99,6 +120,6 @@ class BallLightingTest {
 
 		var result = lit(image);
 
-		assertThat(brightness(result.getRGB(13, 31))).isGreaterThan(brightness(result.getRGB(31, 13)));
+		assertThat(brightness(result.getRGB(13, 13))).isGreaterThan(brightness(result.getRGB(31, 31)));
 	}
 }

@@ -21,6 +21,10 @@ import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.constant.game.GameImages;
 import com.kycox.game.constant.level.LevelImages492;
 import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.tools.FruitSway;
+import com.kycox.game.properties.GameProperties;
+import com.kycox.game.tools.PointSprites;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
@@ -37,6 +41,9 @@ import java.util.Map;
 public class ScreenBlockView {
 
 	private final Fruits fruits;
+	/** Absent dans les tests qui créent la vue à la main : les points restent alors plats. */
+	@Autowired(required = false)
+	private GameProperties gameProperties;
 
 	private final DisplayRendering displayRendering;
 	private final MazeTheme theme;
@@ -211,20 +218,29 @@ public class ScreenBlockView {
 	}
 
 	private void displayPoints(Graphics2D g2d, CellSnapshot screenBlock, int x, int y) {
+		var volume = gameProperties != null && gameProperties.hasSpritesVolume();
 		// affichage du point de survie des fantômes
 		if (screenBlock.ghostReviver()) {
-			g2d.setColor(theme.ghostReviver());
-			g2d.fillOval(x + GameMainConstants.BLOCK_SIZE / 2 - 7, y + GameMainConstants.BLOCK_SIZE / 2 - 7 , 14, 14);
+			if (volume) {
+				drawCentered(g2d, PointSprites.reviver(theme.ghostReviver()), x, y);
+			} else {
+				g2d.setColor(theme.ghostReviver());
+				g2d.fillOval(x + GameMainConstants.BLOCK_SIZE / 2 - 7, y + GameMainConstants.BLOCK_SIZE / 2 - 7 , 14, 14);
+			}
 		}
 
 		// affichage du mégapoint
 		if (screenBlock.point() && screenBlock.megaPoint()) {
-			Image coin = LevelImages492.MEGA_GOLD.getImage();
-			g2d.drawImage(coin, x + (GameMainConstants.BLOCK_SIZE - coin.getWidth(null) ) / 2, y + (GameMainConstants.BLOCK_SIZE - coin.getHeight(null) ) / 2, null);
+			drawCentered(g2d, volume ? PointSprites.megaGum(System.currentTimeMillis()) : LevelImages492.MEGA_GOLD.getImage(), x, y);
 		} else if (screenBlock.point()) {
-			Image coin = LevelImages492.GOLD.getImage();
-			g2d.drawImage(coin, x + (GameMainConstants.BLOCK_SIZE - coin.getWidth(null) ) / 2, y + (GameMainConstants.BLOCK_SIZE - coin.getHeight(null) ) / 2, null);
+			drawCentered(g2d, volume ? PointSprites.gum() : LevelImages492.GOLD.getImage(), x, y);
 		}
+	}
+
+	/** Dessine l'image au centre de la case. */
+	private void drawCentered(Graphics2D g2d, Image image, int x, int y) {
+		g2d.drawImage(image, x + (GameMainConstants.BLOCK_SIZE - image.getWidth(null)) / 2,
+		        y + (GameMainConstants.BLOCK_SIZE - image.getHeight(null)) / 2, null);
 	}
 
 	private void displayTeleportation(Graphics2D g2d, CellSnapshot screenBlock, int x, int y) {
@@ -237,7 +253,7 @@ public class ScreenBlockView {
 
 	private void displayFruit(Graphics2D g2d, CellSnapshot screenBlock, int x, int y) {
 		if (screenBlock.idRefFruit() != GameMainConstants.NOFRUITID) {
-			g2d.drawImage(fruits.getFruitImgById(screenBlock.idRefFruit()), x, y, null);
+			FruitSway.draw(g2d, fruits.getFruitImgById(screenBlock.idRefFruit()), x, y, fruits.isSwaying());
 		}
 	}
 }

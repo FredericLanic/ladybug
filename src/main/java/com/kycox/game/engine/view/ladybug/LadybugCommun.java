@@ -50,16 +50,17 @@ public abstract class LadybugCommun {
 	}
 
 	/**
-	 * Image « vers le haut » avec son skin et son éclairage en boule, puis tournée.
-	 * L'éclairage est posé <b>avant</b> la rotation : le reflet reste à l'arrière de
-	 * la tête (dos de Ladybug), quelle que soit la direction.
+	 * Image « vers le haut » avec son skin, tournée, puis éclairée en boule.
+	 * L'éclairage est posé <b>après</b> la rotation : la lumière reste fixe sur
+	 * l'écran (haut gauche, comme les fantômes) et l'ombre tombe toujours du même
+	 * côté, quelle que soit la direction de Ladybug.
 	 */
 	private Image rotatedWithSkinAndVolume(Image upImage, Position direction) {
 		var withSkin = gameProperties.hasLadybugSkin()
 		        ? ImageUtils.appendImages(upImage, GameImages.LADYBUG_PLUGIN_OX_UP.getImage())
 		        : upImage;
-		var lit = gameProperties.hasSpritesVolume() ? BallLighting.apply(withSkin) : withSkin;
-		return ImageUtils.rotateImage(lit, convertPointToDegrees.get(direction));
+		var rotated = ImageUtils.rotateImage(withSkin, convertPointToDegrees.get(direction));
+		return gameProperties.hasSpritesVolume() ? BallLighting.apply(rotated) : rotated;
 	}
 
 	public Image getStaticView() {

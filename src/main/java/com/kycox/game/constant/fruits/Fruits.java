@@ -1,12 +1,22 @@
 package com.kycox.game.constant.fruits;
 
+import com.kycox.game.properties.GameProperties;
+import com.kycox.game.tools.FruitLighting;
 import lombok.Getter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.awt.*;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class Fruits {
+	/** Absent dans les tests qui créent Fruits à la main : les images restent alors plates. */
+	@Autowired(required = false)
+	private GameProperties gameProperties;
+	/** Images éclairées, calculées une seule fois par fruit. */
+	private final Map<Integer, Image> litImages = new ConcurrentHashMap<>();
 
 	private final int idBouchon = 0;
 	private final Fruit cherry = new Fruit(1, FruitsImages.CHERRY, 5, 50);
@@ -32,6 +42,11 @@ public class Fruits {
 		init();
 	}
 
+	/** Vrai si les fruits sont en volume (sprites.volume) : ils se balancent alors à leur tige. */
+	public boolean isSwaying() {
+		return gameProperties != null && gameProperties.hasSpritesVolume();
+	}
+
 	public int getActivationPercent() {
 		return currentFruit.getActivationPercent();
 	}
@@ -48,7 +63,12 @@ public class Fruits {
 	}
 
 	public Image getFruitImgById(int idRefFruit) {
-		return getFruitById(cherry, idRefFruit).getFruitImage().getImage();
+		var fruit = getFruitById(cherry, idRefFruit);
+		var flat = fruit.getFruitImage().getImage();
+		if (gameProperties == null || !gameProperties.hasSpritesVolume()) {
+			return flat;
+		}
+		return litImages.computeIfAbsent(fruit.getIdFruit(), id -> FruitLighting.apply(flat));
 	}
 
 	public int getScoreFruitById(int idRefFruit) {
