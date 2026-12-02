@@ -61,8 +61,6 @@ class GeneratedMarathonTest {
 			var level = 0;
 			var beatsOnLevel = 0;
 			var wasInGame = false;
-			var trail = new java.util.HashMap<String, String>();
-			var history = new java.util.ArrayDeque<String>();
 			try {
 				while (true) {
 					var current = game.model().getCurrentProgramStatus().getNumLevel();
@@ -97,23 +95,10 @@ class GeneratedMarathonTest {
 					for (var ghost : game.model().getGroupGhosts().getGhosts()) {
 						var block = game.model().getMaze().getScreenBlock(ghost.getPositionBlock());
 						if (block != null && block.isNotAccessible() && ghost.isPerfectOnABlock()) {
-							System.out.println("MARATHON-MUR niveau " + level + " battement " + game.beatCount() + " fantôme "
-							        + ghost.getName() + " bloc " + ghost.getPositionBlock() + " statut " + ghost.getStatus()
-							        + " dir " + ghost.getDirection() + " avant " + trail.get(ghost.getName()));
-							history.forEach(h -> System.out.println("MARATHON-HIST " + h));
-							throw new AssertionError("fantôme dans un mur");
+							throw new AssertionError("fantôme " + ghost.getName() + " dans un mur en "
+							        + ghost.getPositionBlock() + " (statut " + ghost.getStatus() + ", direction "
+							        + ghost.getDirection() + ")");
 						}
-						trail.put(ghost.getName(), ghost.getPositionBlock() + "/" + ghost.getStatus());
-					}
-					var line = new StringBuilder("b" + game.beatCount());
-					for (var ghost : game.model().getGroupGhosts().getGhosts()) {
-						line.append(" | ").append(ghost.getName()).append(' ').append(ghost.getPosition().x()).append(',')
-						        .append(ghost.getPosition().y()).append(" d").append(ghost.getDirection().x()).append(',')
-						        .append(ghost.getDirection().y()).append(' ').append(ghost.getStatus());
-					}
-					history.addLast(line.toString());
-					if (history.size() > 40) {
-						history.removeFirst();
 					}
 				}
 			} catch (AssertionError | RuntimeException e) {
