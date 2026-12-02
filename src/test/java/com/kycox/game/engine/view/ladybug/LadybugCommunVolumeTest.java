@@ -18,8 +18,8 @@ import com.kycox.game.properties.GameProperties;
 import com.kycox.game.tools.ImageUtils;
 
 /**
- * Ladybug en boule : l'éclairage est posé sur l'image « vers le haut » avant la
- * rotation, skin compris ; la propriété {@code sprites.volume} le coupe.
+ * Ladybug en boule : l'éclairage est posé après la rotation (lumière fixe
+ * en haut à gauche), skin compris ; la propriété {@code sprites.volume} le coupe.
  */
 class LadybugCommunVolumeTest {
 
@@ -58,22 +58,26 @@ class LadybugCommunVolumeTest {
 	}
 
 	@Test
-	@DisplayName("le dos de la tête (bas à gauche) est plus clair que l'avant quand Ladybug regarde vers le haut")
-	void backOfTheHeadIsLit() {
-		var image = (BufferedImage) ladybug(true, false).getImage(GameMainConstants.POINT_UP);
+	@DisplayName("quelle que soit la direction, le haut à gauche est plus clair que le bas à droite")
+	void shadowIsAlwaysOnTheSameSide() {
+		for (var direction : new com.kycox.game.tools.Position[] { GameMainConstants.POINT_UP,
+		        GameMainConstants.POINT_RIGHT }) {
+			var image = (BufferedImage) ladybug(true, false).getImage(direction);
 
-		assertThat(brightness(image.getRGB(14, 32))).isGreaterThan(brightness(image.getRGB(32, 14)));
+			assertThat(brightness(image.getRGB(14, 14))).as("direction %s", direction)
+			        .isGreaterThan(brightness(image.getRGB(32, 32)));
+		}
 	}
 
 	@Test
-	@DisplayName("l'éclairage est posé avant la rotation : le reflet tourne avec la tête")
-	void lightIsRotatedWithTheHead() {
+	@DisplayName("l'éclairage est posé après la rotation : la lumière ne tourne pas avec la tête")
+	void lightIsNotRotatedWithTheHead() {
 		var ladybug = ladybug(true, false);
 
-		var up = ladybug.getImage(GameMainConstants.POINT_UP);
 		var right = ladybug.getImage(GameMainConstants.POINT_RIGHT);
 
-		assertSamePixels(right, ImageUtils.rotateImage(up, -90));
+		assertSamePixels(right, BallLighting.apply(
+		        ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_FULL.getImage(), -90)));
 	}
 
 	@Test

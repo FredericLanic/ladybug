@@ -7,16 +7,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Donne à Ladybug un air de boule : un éclairage venu de l'<b>arrière-gauche</b>
- * de la tête, à poser sur l'image « vers le haut » <b>avant</b> sa rotation.
+ * Donne à Ladybug un air de boule : un éclairage venu du <b>haut à gauche</b>
+ * de l'écran, à poser sur l'image <b>après</b> sa rotation.
  *
- * <p>Le jeu tourne cette image de 0°, 90°, -90° ou 180° selon la direction, et
- * la bouche est ouverte vers le haut. Le reflet est donc dessiné en bas à gauche
- * de l'image (le dos de Ladybug) : la rotation l'emmène avec la tête, et il n'est
- * jamais coupé par la bouche. L'éclairage est un calque à part : un voile noir
- * pour l'ombre et un voile blanc pour le reflet, dessinés en mode « sur
- * l'existant » : seuls les pixels déjà opaques (la boule, sa bouche, le skin) en
- * sont touchés.</p>
+ * <p>La lumière est la même que celle des fantômes : le reflet est en haut à
+ * gauche et l'ombre en bas à droite, quelle que soit la direction de Ladybug.
+ * L'éclairage est un calque à part : un voile noir pour l'ombre et un voile
+ * blanc pour le reflet, dessinés en mode « sur l'existant » : seuls les pixels
+ * déjà opaques (la boule, sa bouche, le skin) en sont touchés.</p>
  *
  * <p>La sphère est centrée dans l'image et occupe toute sa largeur, comme la
  * boule pleine {@code upFull} : tous les battements de l'animation partagent la
@@ -25,12 +23,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class BallLighting {
 	/**
-	 * Lumière venant de l'arrière-gauche de la tête (le bas de l'image « vers le
-	 * haut »), un peu vers l'avant de l'écran (vecteur non normalisé).
+	 * Lumière venant du haut à gauche de l'écran (vecteur non normalisé) : même
+	 * direction que celle des fantômes (SpriteVolume), pour que l'ombre tombe
+	 * toujours en bas à droite, quelle que soit la direction du personnage.
 	 */
-	private static final double LIGHT_X = -0.3;
-	private static final double LIGHT_Y = 0.6;
-	private static final double LIGHT_Z = 0.65;
+	private static final double LIGHT_X = -0.5;
+	private static final double LIGHT_Y = -0.6;
+	private static final double LIGHT_Z = 0.62;
 	/** Part de l'ombre : 0 = aucune. L'ombre la plus forte laisse ce reste de lumière. */
 	private static final double AMBIENT = 0.42;
 	private static final double DIFFUSE = 0.78;
