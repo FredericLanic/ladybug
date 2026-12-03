@@ -19,7 +19,9 @@ import com.kycox.game.engine.maze.ManageLevel;
  * ({@link LevelLoader}), comme pour les autres fichiers de réglage.
  *
  * <p>Après le dernier fichier, la partie continue avec des niveaux inventés par
- * {@link LevelGenerator} (étape 7F-3) : la graine est le numéro du niveau.
+ * {@link LevelGenerator} (étape 7F-3) : la graine est le numéro du niveau. Sans option, ils n'ont ni porte ni
+ * cachette ; {@code -Dladybug.generator.secretDoors=N} et {@code -Dladybug.generator.hiddenPockets=N} en ajoutent
+ * (voir {@link GeneratorSettings#fromSystemProperties()}).
  */
 @Configuration
 public class LevelsConfiguration {
@@ -27,7 +29,7 @@ public class LevelsConfiguration {
 	public ManageLevel manageLevel() {
 		var levels = new ArrayList<LevelStructure>();
 		new LevelLoader(Path.of("")).loadAll().forEach(file -> levels.add(new FileLevel(file)));
-		var settings = GeneratorSettings.defaults();
+		var settings = GeneratorSettings.fromSystemProperties();
 		return new ManageLevel(levels, number -> new FileLevel(LevelGenerator.generate(number, settings)));
 	}
 }

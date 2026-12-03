@@ -10,6 +10,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
 
+import com.kycox.game.constant.level.file.HiddenZone;
 import com.kycox.game.constant.level.file.LevelFile;
 import com.kycox.game.constant.level.file.LevelValidator;
 import com.kycox.game.constant.level.file.TeleportPair;
@@ -37,7 +38,9 @@ import com.kycox.game.tools.Position;
  * <li>le départ et la régénération sont sur l'axe, les téléporteurs au bord, sur
  * des lignes paires ;</li>
  * <li>enfin, {@link GeneratorSettings#secretDoors()} couloirs fermés reçoivent une
- * porte (un raccourci secret), avec leur symétrique.</li>
+ * porte (un raccourci secret), avec leur symétrique ;</li>
+ * <li>puis {@link GeneratorSettings#hiddenPockets()} blocs de mur reçoivent en leur centre une
+ * cachette : une case cachée, fermée par une porte, avec une gomme cachée.</li>
  * </ol>
  *
  * <p>Le {@link LevelValidator} contrôle le résultat ; s'il le refuse, on
@@ -62,6 +65,8 @@ public final class LevelGenerator {
 	private final Set<Link> links = new LinkedHashSet<>();
 	/** Les couloirs fermés par une porte : un raccourci secret entre deux couloirs. */
 	private final Set<Link> doorLinks = new LinkedHashSet<>();
+	/** Les carrefours bouchés creusés en cachette : une case cachée avec une gomme, fermée par une porte. */
+	private final Set<Crossing> pockets = new LinkedHashSet<>();
 	/** Lignes de carrefours (0, 1, 2…) qui portent un téléporteur à chaque bord. */
 	private final Set<Integer> teleportRows = new TreeSet<>();
 
@@ -105,6 +110,7 @@ public final class LevelGenerator {
 		blocked.clear();
 		links.clear();
 		doorLinks.clear();
+		pockets.clear();
 		chooseTeleportRows();
 		chooseBlockedCrossings();
 		if (!buildLeftHalf()) {
@@ -116,6 +122,7 @@ public final class LevelGenerator {
 			return null;
 		}
 		placeSecretDoors();
+		placeHiddenPockets();
 		return toLevel(seed);
 	}
 
@@ -132,6 +139,28 @@ public final class LevelGenerator {
 			var chosen = removeRandom(candidates);
 			doorLinks.add(chosen);
 			doorLinks.add(mirror(chosen));
+		}
+	}
+
+	/**
+	 * Creuse des cachettes au centre de blocs de mur : la case du carrefour bouché devient une case cachée,
+	 * fermée de trois côtés par des murs et du quatrième par une porte qui donne sur un couloir. La cachette
+	 * est posée avec sa symétrique. Rien n'est tiré s'il n'y a pas de cachette demandée.
+	 */
+	private void placeHiddenPockets() {
+		var candidates = new ArrayList<Crossing>(blocked.stream().filter(this::isLeft).toList());
+		for (var n = 0; n < settings.hiddenPockets() && !candidates.isEmpty(); n++) {
+			var block = removeRandom(candidates);
+			var exits = new ArrayList<Crossing>(neighbours(block).stream()
+			        .filter(next -> !blocked.contains(next) && isAllowed(block, next)).toList());
+			if (exits.isEmpty()) {
+				continue;
+			}
+			var door = Link.of(block, removeRandom(exits));
+			pockets.add(block);
+			pockets.add(mirror(block));
+			doorLinks.add(door);
+			doorLinks.add(mirror(door));
 		}
 	}
 
@@ -405,13 +434,24 @@ public final class LevelGenerator {
 		for (var link : links) {
 			grid[link.a().j() + link.b().j()][link.a().i() + link.b().i()] = LevelFile.GUM;
 		}
+		for (var pocket : pockets) {
+			grid[2 * pocket.j()][2 * pocket.i()] = LevelFile.GUM;
+		}
 		var lines = new ArrayList<String>();
 		for (var row : grid) {
 			lines.add(new String(row));
 		}
 		var axisX = (width - 1) / 2;
 		return new LevelFile("Niveau généré " + seed, lines, new Position(axisX, 2 * startRow),
-		        new Position(axisX, 2 * regenRow), teleports(), List.of(), List.of(), doors(), settings.randomMegaGums());
+		        new Position(axisX, 2 * regenRow), teleports(), List.of(), hiddenZones(), doors(), settings.randomMegaGums());
+	}
+
+	/** Les zones cachées : une par cachette, d'une case. */
+	private List<HiddenZone> hiddenZones() {
+		return pockets.stream().map(pocket -> {
+			var cell = new Position(2 * pocket.i(), 2 * pocket.j());
+			return new HiddenZone(cell, cell);
+		}).toList();
 	}
 
 	/** Les cases des portes : le couloir fermé entre deux carrefours, écrit {@code #} dans la grille. */

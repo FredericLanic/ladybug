@@ -14,9 +14,11 @@ import java.util.List;
  * @param randomMegaGums   nombre de méga-gommes tirées au hasard à chaque partie (ligne {@code megagums} du fichier)
  * @param secretDoors      nombre de raccourcis secrets : chaque tirage ferme un couloir par une porte, et son
  *                         symétrique (donc 1 ou 2 portes par tirage) ; 0 par défaut, le niveau est alors celui d'avant
+ * @param hiddenPockets    nombre de cachettes : chaque tirage creuse une case cachée au centre d'un bloc de mur, avec
+ *                         une porte et une gomme cachée, et sa symétrique ; 0 par défaut
  */
 public record GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs, double loopDensity,
-        int teleportPairs, int randomMegaGums, int secretDoors) {
+        int teleportPairs, int randomMegaGums, int secretDoors, int hiddenPockets) {
 	/** Hauteur fixe du labyrinthe, en cases. */
 	public static final int HEIGHT = 15;
 	/** Largeurs possibles. */
@@ -26,7 +28,8 @@ public record GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs,
 		if (!WIDTHS.contains(width)) {
 			throw new IllegalArgumentException("Largeur " + width + " impossible, choisir parmi " + WIDTHS);
 		}
-		if (maxDeadEnds < 0 || maxBlockedPairs < 0 || teleportPairs < 0 || randomMegaGums < 0 || secretDoors < 0) {
+		if (maxDeadEnds < 0 || maxBlockedPairs < 0 || teleportPairs < 0 || randomMegaGums < 0 || secretDoors < 0
+		        || hiddenPockets < 0) {
 			throw new IllegalArgumentException("Les réglages ne peuvent pas être négatifs");
 		}
 		if (loopDensity < 0 || loopDensity > 1) {
@@ -34,26 +37,52 @@ public record GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs,
 		}
 	}
 
+	/** Réglages avec des raccourcis secrets, sans cachette. */
+	public GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs, double loopDensity, int teleportPairs,
+	        int randomMegaGums, int secretDoors) {
+		this(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums, secretDoors, 0);
+	}
+
 	/** Réglages sans porte (comme avant 7 bis). */
 	public GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs, double loopDensity, int teleportPairs,
 	        int randomMegaGums) {
-		this(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums, 0);
+		this(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums, 0, 0);
 	}
 
 	/** Les réglages par défaut : 15 × 15, jusqu'à 4 culs-de-sac, 3 paires de blocs, 1 téléporteur. */
 	public static GeneratorSettings defaults() {
-		return new GeneratorSettings(15, 4, 3, 0.15, 1, 4, 0);
+		return new GeneratorSettings(15, 4, 3, 0.15, 1, 4, 0, 0);
+	}
+
+	/** Propriété système du nombre de raccourcis secrets : {@code -Dladybug.generator.secretDoors=2}. */
+	public static final String SECRET_DOORS_PROPERTY = "ladybug.generator.secretDoors";
+	/** Propriété système du nombre de cachettes : {@code -Dladybug.generator.hiddenPockets=2}. */
+	public static final String HIDDEN_POCKETS_PROPERTY = "ladybug.generator.hiddenPockets";
+
+	/**
+	 * Les réglages par défaut, avec le nombre de portes et de cachettes demandé par les propriétés système
+	 * (0 si elles sont absentes ou illisibles : le jeu reste alors celui d'avant 7 bis).
+	 */
+	public static GeneratorSettings fromSystemProperties() {
+		return defaults().withSecretDoors(Math.max(0, Integer.getInteger(SECRET_DOORS_PROPERTY, 0)))
+		        .withHiddenPockets(Math.max(0, Integer.getInteger(HIDDEN_POCKETS_PROPERTY, 0)));
 	}
 
 	/** Les mêmes réglages avec une autre largeur. */
 	public GeneratorSettings withWidth(int newWidth) {
 		return new GeneratorSettings(newWidth, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs,
-		        randomMegaGums, secretDoors);
+		        randomMegaGums, secretDoors, hiddenPockets);
 	}
 
 	/** Les mêmes réglages avec ce nombre de raccourcis secrets. */
 	public GeneratorSettings withSecretDoors(int count) {
 		return new GeneratorSettings(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums,
-		        count);
+		        count, hiddenPockets);
+	}
+
+	/** Les mêmes réglages avec ce nombre de cachettes. */
+	public GeneratorSettings withHiddenPockets(int count) {
+		return new GeneratorSettings(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums,
+		        secretDoors, count);
 	}
 }

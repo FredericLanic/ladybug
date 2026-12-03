@@ -12,7 +12,8 @@ import com.kycox.game.constant.level.file.LevelWriter;
  * fichier texte du format de 7A, par défaut {@code levels/generated-<graine>.txt}.
  *
  * <p>Usage : {@code LevelGeneratorTool <graine> [largeur] [dossier]}. La largeur vaut
- * 15, 17, 19 ou 21 (15 par défaut) ; le dossier {@code levels} par défaut.
+ * 15, 17, 19 ou 21 (15 par défaut) ; le dossier {@code levels} par défaut. Des portes et des cachettes
+ * s'ajoutent avec {@code -Dladybug.generator.secretDoors=N -Dladybug.generator.hiddenPockets=N}.
  *
  * <p>Le jeu ne charge que {@code level-1}, {@code level-2}, etc. : un fichier
  * {@code generated-N.txt} n'entre donc pas dans la partie tant qu'on ne l'a pas
@@ -40,7 +41,7 @@ public final class LevelGeneratorTool {
 			System.err.println("Usage : LevelGeneratorTool <graine> [largeur] [dossier]");
 			System.exit(1);
 		}
-		var settings = GeneratorSettings.defaults();
+		var settings = GeneratorSettings.fromSystemProperties();
 		if (args.length >= 2) {
 			settings = settings.withWidth(Integer.parseInt(args[1]));
 		}
