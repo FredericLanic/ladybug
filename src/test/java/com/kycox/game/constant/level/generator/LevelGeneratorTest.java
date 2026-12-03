@@ -165,4 +165,129 @@ class LevelGeneratorTest {
 		assertThat(LevelWriter.toText(LevelGenerator.generate(42, GeneratorSettings.defaults())))
 		        .isEqualTo(expected);
 	}
+
+	// ---------------------------------------------------------------- portes (7 bis, sous-étape 5)
+
+	private static GeneratorSettings withDoors(int width, int doors) {
+		return GeneratorSettings.defaults().withWidth(width).withSecretDoors(doors);
+	}
+
+	@Test
+	@DisplayName("sans porte demandée, aucun niveau n'a de porte (réglage par défaut)")
+	void noDoorByDefault() {
+		assertThat(GeneratorSettings.defaults().secretDoors()).isZero();
+		IntStream.range(0, 100).forEach(
+		        seed -> assertThat(LevelGenerator.generate(seed, GeneratorSettings.defaults()).doors()).as("graine %d", seed).isEmpty());
+	}
+
+	@Test
+	@DisplayName("avec 0 porte, le niveau est exactement celui d'avant (même tirage)")
+	void zeroDoorsLeavesTheLevelUnchanged() {
+		var before = new GeneratorSettings(15, 4, 3, 0.15, 1, 4);
+		var withZero = before.withSecretDoors(0);
+
+		IntStream.range(0, 100).forEach(
+		        seed -> assertThat(LevelGenerator.generate(seed, withZero)).as("graine %d", seed).isEqualTo(LevelGenerator.generate(seed, before)));
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 15, 17, 19, 21 })
+	@DisplayName("500 graines avec 3 portes : le validateur n'a rien à redire")
+	void validatorAcceptsLevelsWithDoors(int width) {
+		var settings = withDoors(width, 3);
+		IntStream.range(0, SEEDS).forEach(seed -> {
+			var level = LevelGenerator.generate(seed, settings);
+			assertThat(LevelValidator.validate(level)).as("graine %d", seed).isEmpty();
+		});
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 15, 17, 19, 21 })
+	@DisplayName("avec des portes, il y en a au moins une et au plus deux par tirage")
+	void doorCountIsBetweenOneAndTwoPerDraw(int width) {
+		var settings = withDoors(width, 3);
+		IntStream.range(0, 200).forEach(seed -> {
+			var doors = LevelGenerator.generate(seed, settings).doors();
+			assertThat(doors.size()).as("graine %d", seed).isBetween(1, 6);
+		});
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 15, 17, 19, 21 })
+	@DisplayName("chaque porte est un mur de la grille, entre deux cases libres, jamais deux fois la même")
+	void everyDoorIsAWallBetweenTwoFreeCells(int width) {
+		var settings = withDoors(width, 3);
+		IntStream.range(0, 200).forEach(seed -> {
+			var level = LevelGenerator.generate(seed, settings);
+			assertThat(level.doors()).as("graine %d", seed).doesNotHaveDuplicates();
+			for (var door : level.doors()) {
+				assertThat(isOpen(level, door.x(), door.y())).as("graine %d, porte %s est un mur", seed, door).isFalse();
+				var horizontal = isOpen(level, door.x() - 1, door.y()) && isOpen(level, door.x() + 1, door.y());
+				var vertical = isOpen(level, door.x(), door.y() - 1) && isOpen(level, door.x(), door.y() + 1);
+				assertThat(horizontal || vertical).as("graine %d, porte %s sépare deux cases libres", seed, door).isTrue();
+			}
+		});
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 15, 17, 19, 21 })
+	@DisplayName("les portes sont symétriques gauche-droite, comme le labyrinthe")
+	void doorsAreSymmetric(int width) {
+		var settings = withDoors(width, 3);
+		IntStream.range(0, 200).forEach(seed -> {
+			var level = LevelGenerator.generate(seed, settings);
+			var doors = new java.util.HashSet<>(level.doors());
+			for (var door : level.doors()) {
+				assertThat(doors).as("graine %d, miroir de %s", seed, door)
+				        .contains(new com.kycox.game.tools.Position(width - 1 - door.x(), door.y()));
+			}
+		});
+	}
+
+	@Test
+	@DisplayName("les portes ne sont ni au départ de Ladybug ni au point de régénération des fantômes")
+	void doorsAreNotOnTheSpawns() {
+		var settings = withDoors(15, 3);
+		IntStream.range(0, 200).forEach(seed -> {
+			var level = LevelGenerator.generate(seed, settings);
+			assertThat(level.doors()).as("graine %d", seed).doesNotContain(level.ladybugStart(), level.ghostRegen());
+		});
+	}
+
+	@Test
+	@DisplayName("la même graine et les mêmes réglages donnent les mêmes portes")
+	void doorsAreDeterministic() {
+		var settings = withDoors(17, 2);
+
+		assertThat(LevelGenerator.generate(11, settings).doors()).isEqualTo(LevelGenerator.generate(11, settings).doors());
+	}
+
+	@Test
+	@DisplayName("avec des portes, le niveau reste le même labyrinthe : seuls des murs deviennent des portes")
+	void doorsDoNotChangeTheGrid() {
+		var plain = GeneratorSettings.defaults();
+		var withDoors = plain.withSecretDoors(3);
+
+		IntStream.range(0, 100).forEach(seed -> assertThat(LevelGenerator.generate(seed, withDoors).rows())
+		        .as("graine %d", seed).isEqualTo(LevelGenerator.generate(seed, plain).rows()));
+	}
+
+	@Test
+	@DisplayName("un nombre de portes négatif est refusé")
+	void negativeDoorCountIsRejected() {
+		assertThatThrownBy(() -> GeneratorSettings.defaults().withSecretDoors(-1))
+		        .isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	@DisplayName("le fichier écrit contient les portes et se relit à l'identique")
+	void doorsSurviveWriteAndParse() {
+		var level = LevelGenerator.generate(5, withDoors(15, 3));
+
+		var text = LevelWriter.toText(level);
+
+		assertThat(text).contains("door: ");
+		assertThat(com.kycox.game.constant.level.file.LevelParser.parse(level.name(), text).doors())
+		        .containsExactlyInAnyOrderElementsOf(level.doors());
+	}
 }

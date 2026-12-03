@@ -35,7 +35,9 @@ import com.kycox.game.tools.Position;
  * <li>les culs-de-sac en trop sont rouverts, il n'en reste que 0 à
  * {@link GeneratorSettings#maxDeadEnds()} ;</li>
  * <li>le départ et la régénération sont sur l'axe, les téléporteurs au bord, sur
- * des lignes paires.</li>
+ * des lignes paires ;</li>
+ * <li>enfin, {@link GeneratorSettings#secretDoors()} couloirs fermés reçoivent une
+ * porte (un raccourci secret), avec leur symétrique.</li>
  * </ol>
  *
  * <p>Le {@link LevelValidator} contrôle le résultat ; s'il le refuse, on
@@ -58,6 +60,8 @@ public final class LevelGenerator {
 
 	private final Set<Crossing> blocked = new LinkedHashSet<>();
 	private final Set<Link> links = new LinkedHashSet<>();
+	/** Les couloirs fermés par une porte : un raccourci secret entre deux couloirs. */
+	private final Set<Link> doorLinks = new LinkedHashSet<>();
 	/** Lignes de carrefours (0, 1, 2…) qui portent un téléporteur à chaque bord. */
 	private final Set<Integer> teleportRows = new TreeSet<>();
 
@@ -100,6 +104,7 @@ public final class LevelGenerator {
 	private LevelFile attempt(long seed) {
 		blocked.clear();
 		links.clear();
+		doorLinks.clear();
 		chooseTeleportRows();
 		chooseBlockedCrossings();
 		if (!buildLeftHalf()) {
@@ -110,7 +115,45 @@ public final class LevelGenerator {
 		if (!removeSurplusDeadEnds()) {
 			return null;
 		}
+		placeSecretDoors();
 		return toLevel(seed);
+	}
+
+	// ---------------------------------------------------------------- portes
+
+	/**
+	 * Ferme par une porte des couloirs qui sont des murs : chaque tirage prend un couloir fermé entre deux
+	 * carrefours libres, et son symétrique. Le tirage ne se fait que s'il y a des portes à poser : sans porte,
+	 * le niveau est celui d'avant.
+	 */
+	private void placeSecretDoors() {
+		var candidates = closedLinksForDoors();
+		for (var n = 0; n < settings.secretDoors() && !candidates.isEmpty(); n++) {
+			var chosen = removeRandom(candidates);
+			doorLinks.add(chosen);
+			doorLinks.add(mirror(chosen));
+		}
+	}
+
+	/**
+	 * Les couloirs fermés où une porte peut aller : entre deux carrefours libres, permis comme les autres
+	 * couloirs (jamais vertical au bout d'un tunnel), et dans la moitié gauche (le symétrique est posé avec eux).
+	 */
+	private List<Link> closedLinksForDoors() {
+		var result = new ArrayList<Link>();
+		for (var i = 0; i < columns; i++) {
+			for (var j = 0; j < rows; j++) {
+				var from = new Crossing(i, j);
+				for (var to : neighbours(from)) {
+					var link = Link.of(from, to);
+					if (link.a().equals(from) && isLeft(from) && !links.contains(link) && !blocked.contains(from)
+					        && !blocked.contains(to) && isAllowed(from, to)) {
+						result.add(link);
+					}
+				}
+			}
+		}
+		return result;
 	}
 
 	// ---------------------------------------------------------------- téléporteurs
@@ -368,7 +411,13 @@ public final class LevelGenerator {
 		}
 		var axisX = (width - 1) / 2;
 		return new LevelFile("Niveau généré " + seed, lines, new Position(axisX, 2 * startRow),
-		        new Position(axisX, 2 * regenRow), teleports(), List.of(), List.of(), List.of(), settings.randomMegaGums());
+		        new Position(axisX, 2 * regenRow), teleports(), List.of(), List.of(), doors(), settings.randomMegaGums());
+	}
+
+	/** Les cases des portes : le couloir fermé entre deux carrefours, écrit {@code #} dans la grille. */
+	private List<Position> doors() {
+		return doorLinks.stream().map(link -> new Position(link.a().i() + link.b().i(), link.a().j() + link.b().j()))
+		        .toList();
 	}
 
 	/** Une paire de téléporteurs par ligne tirée, sur les bords gauche et droit. */
