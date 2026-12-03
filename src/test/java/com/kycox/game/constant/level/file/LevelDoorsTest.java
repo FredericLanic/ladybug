@@ -53,6 +53,69 @@ class LevelDoorsTest {
 		assertThat(errors(LEVEL)).isEmpty();
 	}
 
+	/** Un labyrinthe fermé derrière deux portes : on y entre par l'une, on en sort par l'autre. */
+	private static final String TWO_DOORS = """
+	        name: labyrinthe
+	        start: 1,1
+	        regen: 7,1
+	        door: 3,2
+	        door: 5,2
+	        ---
+	        #########
+	        #.......#
+	        #.#####.#
+	        #.#...#.#
+	        #########
+	        """;
+
+	/** Un labyrinthe en impasse : une seule porte, la zone est fermée de partout ailleurs. */
+	private static final String DEAD_END = """
+	        name: impasse
+	        start: 1,1
+	        regen: 3,1
+	        door: 2,2
+	        ---
+	        #####
+	        #...#
+	        #####
+	        #...#
+	        #####
+	        """;
+
+	@Test
+	@DisplayName("un raccourci dans un mur, un labyrinthe à deux portes et un labyrinthe en impasse sont valides")
+	void shortcutClosedMazeAndDeadEnd() {
+		assertThat(errors(LEVEL)).isEmpty();
+		assertThat(errors(TWO_DOORS)).isEmpty();
+		assertThat(errors(DEAD_END)).isEmpty();
+	}
+
+	@Test
+	@DisplayName("les gommes d'un labyrinthe fermé sont un bonus : elles ne comptent pas pour le niveau")
+	void gumsBehindDoorsAreABonus() {
+		assertThat(errors(DEAD_END)).isEmpty(); // 3 gommes derrière la porte, inaccessibles porte fermée
+		assertThat(LevelParser.parse("t", DEAD_END).rows().get(3)).contains(".");
+	}
+
+	@Test
+	@DisplayName("derrière une porte, une zone fermée avec un carré de 2×2 cases libres n'est pas un labyrinthe")
+	void closedZoneWithAnOpenSquareIsNotAMaze() {
+		var wide = """
+		        name: carre
+		        start: 1,1
+		        regen: 3,1
+		        door: 2,2
+		        ---
+		        #####
+		        #...#
+		        #####
+		        #...#
+		        #...#
+		        #####
+		        """;
+		assertThat(errors(wide)).anyMatch(e -> e.contains("pas un labyrinthe"));
+	}
+
 	@Test
 	@DisplayName("une porte doit être un mur de la grille, dans la grille, unique et relier deux cases libres")
 	void invalidDoors() {
