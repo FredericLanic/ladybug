@@ -102,3 +102,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 03/12/2026 — 7 bis.0 : socle du labyrinthe dynamique (PR #91 fusionnée)
 - 03/12/2026 — Étape 7 bis.1 : portes (distance par couloir, affichage discret, fantômes jamais bloqués), idée zone cachée derrière porte gardée
 - 03/12/2026 — Clôture 7 bis.1 : portes et corrections du mode lampe (PR #93)
+- 03/12/2026 — Clôture 7 bis.5 : chemins cachés, générateur avec portes et cachettes (PR #97)
