@@ -14,7 +14,7 @@ Idée proposée par Hammed après une démo : le labyrinthe change pendant la pa
 
 Les variantes ne diffèrent que par **qui décide** du changement, sur le même principe que `PlayerInput` (étape 5).
 
-7 bis.1 **A. Portes** : décrites dans le fichier du niveau (`door: 12,5 period=20s`). Premier palier : il installe et montre le socle.
+7 bis.1 **A. Portes** (**faite le 03/12/2026, PR #93**) : `door: x,y` dans le fichier du niveau (case écrite `#`, fermée au départ ; raccourci secret ou zone-labyrinthe fermée). Pas de période : la porte s'ouvre quand un personnage qui a le pouvoir est à 2 pas de couloir, et se referme quand il s'éloigne. Pouvoir par niveau (`DoorPowerPolicy`) : personne avant le 4, Ladybug de 4 à 8, puis des fantômes tirés au sort. Reste possible : une hystérésis (fermer seulement au-delà de 3 pas) contre le battement à la limite du rayon, une zone derrière une porte invisible de l'extérieur (idée gardée), aucun niveau du jeu n'a encore de porte.
 7 bis.2 **B. Murs mobiles** : une `MazeMutationStrategy` (planifiée ou aléatoire), réglable en XML.
 7 bis.3 **D. Labyrinthe généré** : un `MazeGenerator` (**Builder**) produit un niveau, validé par le même `ReachabilityChecker` et chargé comme les fichiers de l'étape 7.
 **C. Murs déclenchés par les joueurs** : traitée en 6.7 (pouvoir « glisser un mur », conçu le 29/11/2026, voir `plan/10-etape-06.md`) puis en 9.6 (réseau), une fois les capacités et les entrées par personnage en place.
