@@ -213,7 +213,7 @@ public class Ghost extends UserBody {
 			var ptCurrentBlockGhost = getPositionBlock();
 			var currentBlockGhost = maze.getScreenBlock(ptCurrentBlockGhost);
 			var shorterWay = Dijkstra.getShorterWay(ptCurrentBlockGhost, ladybugPosBlock, maze);
-			if (shorterWay.size() != 1) {
+			if (shorterWay.size() > 1) {
 				var point0 = shorterWay.get(0);
 				var point1 = shorterWay.get(1);
 				scaredDirection = new Position(point0.x() - point1.x(), point0.y() - point1.y());
@@ -234,6 +234,11 @@ public class Ghost extends UserBody {
 		if (isPerfectOnABlock()) {
 			var ptCurrentBlockGhost = getPositionBlock();
 			var shorterWay = Dijkstra.getShorterWay(ptCurrentBlockGhost, ladybugPosBlock, maze);
+			if (shorterWay.isEmpty()) {
+				// Ladybug est hors d'atteinte (zone fermée par une porte) : le fantôme continue de se promener
+				defaultMoving(maze);
+				return;
+			}
 			var point0 = shorterWay.get(0);
 			if (shorterWay.size() != 1) {
 				var point1 = shorterWay.get(1);
@@ -280,6 +285,11 @@ public class Ghost extends UserBody {
 			// calcul du chemin le plus court :
 			var shorterWay = Dijkstra.getShorterWay(getPositionBlock(),
 			        Utils.convertGraphicPointToBlockPoint(maze.getRevivorGhostPos()), maze);
+			if (shorterWay.isEmpty()) {
+				// aucun chemin vers le point de régénération : le fantôme continue de se promener
+				defaultMoving(maze);
+				return;
+			}
 			// S'il ne reste plus qu'un bloc, le fantôme est arrivé
 			if (shorterWay.size() == 1) {
 				// Le fantôme est arrivé au point de regénération, il redevient "normal" avec

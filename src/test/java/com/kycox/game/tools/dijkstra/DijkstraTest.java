@@ -2,7 +2,6 @@ package com.kycox.game.tools.dijkstra;
 
 import com.kycox.game.tools.Position;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.stream.Stream;
 
@@ -78,17 +77,15 @@ class DijkstraTest {
 	}
 
 	@Test
-	@DisplayName("Limite connue : une case inaccessible comme cible fait planter le calcul")
-	void unreachableTargetThrows() {
+	@DisplayName("Une case inaccessible comme cible : aucun chemin (liste vide), pas d'exception")
+	void unreachableTargetGivesNoPath() {
 		var level = LevelFixtures.level(1);
 		var maze = LevelFixtures.mazeOf(level);
 		var wall = level.getLstBlocks().stream().map(ScreenBlock::getCoordinate)
 		        .filter(p -> maze.getScreenBlock(p).isNotAccessible()).findFirst().orElseThrow();
 
-		// Comportement actuel documenté : NullPointerException dans
-		// UnitDijkstra.getShorterWay (aucune case précédente). Dans le jeu, la cible
-		// est toujours Ladybug ou le point de régénération, donc toujours accessible.
-		assertThatThrownBy(() -> Dijkstra.getShorterWay(level.getInitLadybugBlockPos(), wall, maze))
-		        .isInstanceOf(NullPointerException.class);
+		// Avant les portes (7 bis.1), la cible était toujours accessible. Une porte fermée peut
+		// maintenant enfermer Ladybug : les fantômes reçoivent « aucun chemin » et se promènent.
+		assertThat(Dijkstra.getShorterWay(level.getInitLadybugBlockPos(), wall, maze)).isEmpty();
 	}
 }
