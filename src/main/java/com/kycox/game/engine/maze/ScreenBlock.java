@@ -202,6 +202,25 @@ public class ScreenBlock implements Cloneable {
 		borders.remove(Border.UP);
 	}
 
+	/**
+	 * Remplace les bordures de la case (changement de mur, étape 7 bis).
+	 */
+	public void setBorders(Set<Border> newBorders) {
+		borders = newBorders.isEmpty() ? EnumSet.noneOf(Border.class) : EnumSet.copyOf(newBorders);
+	}
+
+	/**
+	 * Fait de la case un mur ({@code true}) ou une case libre ({@code false}). Les
+	 * bordures ne sont pas touchées : le labyrinthe les recalcule.
+	 */
+	public void setWall(boolean wall) {
+		if (wall) {
+			content |= NOT_ACCESSIBLE;
+		} else {
+			content &= ~NOT_ACCESSIBLE;
+		}
+	}
+
 	public void removePoint() {
 		content &= ~(POINT | MEGA_POINT);
 	}

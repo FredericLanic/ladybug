@@ -26,6 +26,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -54,6 +55,8 @@ public final class Maze {
 	 */
 	@Getter
 	private int layoutVersion = 0;
+
+	private final List<MazeChangeListener> listeners = new ArrayList<>();
 
 	public Maze(ManageLevel manageLevel) {
 		this.manageLevel = manageLevel;
@@ -164,6 +167,80 @@ public final class Maze {
 		}
 		initNbrBlocksWithPoint = getNbrBlocksWithPoint();
 		layoutVersion++;
+	}
+
+	/** Inscrit un observateur, prévenu après chaque changement de mur. */
+	public void addListener(MazeChangeListener listener) {
+		listeners.add(listener);
+	}
+
+	/**
+	 * Seul point d'entrée pour ouvrir ou fermer un mur en cours de partie
+	 * (étape 7 bis.0). Le changement est refusé (retour {@code false}) si :
+	 * <ul>
+	 *   <li>la case n'existe pas ou est déjà dans l'état voulu ;</li>
+	 *   <li>on ferme une case qui porte une gomme, un téléporteur, la case de
+	 *   renaissance des fantômes ou le départ de Ladybug ;</li>
+	 *   <li>on ferme une case et une gomme devient inaccessible ({@link ReachabilityChecker}).</li>
+	 * </ul>
+	 * Sinon la case change, les bordures d'elle et de ses voisines sont recalculées,
+	 * {@code layoutVersion} augmente (la vue redessine les murs) et les observateurs
+	 * reçoivent un {@link MazeChangeEvent}.
+	 *
+	 * @return {@code true} si le changement a été appliqué
+	 */
+	public boolean setWall(Position cell, boolean wall) {
+		var block = getScreenBlock(cell);
+		if (block == null || block.isNotAccessible() == wall) {
+			return false;
+		}
+		if (wall && !canClose(block)) {
+			return false;
+		}
+		block.setWall(wall);
+		if (wall && !pointsStillReachable()) {
+			block.setWall(false);
+			return false;
+		}
+		recomputeBordersAround(cell);
+		layoutVersion++;
+		var event = new MazeChangeEvent(cell, wall);
+		listeners.forEach(l -> l.mazeChanged(event));
+		return true;
+	}
+
+	private boolean canClose(ScreenBlock block) {
+		return !(block.isPoint() || block.isMegaPoint() || block.isTeleportation() || block.isGhostReviver()
+		        || block.getCoordinate().equals(currentLevel.getInitLadybugBlockPos()));
+	}
+
+	private boolean pointsStillReachable() {
+		var points = dataScreenBlocks.stream().filter(b -> b.isPoint() || b.isMegaPoint())
+		        .map(ScreenBlock::getCoordinate).toList();
+		var checker = new ReachabilityChecker(currentLevel.getNbrBlocksByLine(), currentLevel.getNbrLines(),
+		        currentLevel.getTeleportPoints());
+		return checker.allReachable(currentLevel.getInitLadybugBlockPos(), points, this::isWall);
+	}
+
+	private boolean isWall(Position p) {
+		var block = getScreenBlock(p);
+		return block == null || block.isNotAccessible();
+	}
+
+	private void recomputeBordersAround(Position cell) {
+		var calculator = new MazeBorderCalculator(currentLevel.getNbrBlocksByLine(), currentLevel.getNbrLines(),
+		        this::isWall);
+		var toUpdate = new HashSet<Position>();
+		toUpdate.add(cell);
+		for (var side : Border.values()) {
+			toUpdate.add(new Position(cell.x() + side.dx(), cell.y() + side.dy()));
+		}
+		toUpdate.forEach(p -> {
+			var block = getScreenBlock(p);
+			if (block != null) {
+				block.setBorders(calculator.bordersOf(p));
+			}
+		});
 	}
 
 	public void updateScreenBlock(Ladybug ladybug) {
