@@ -83,9 +83,9 @@ public record MazeTheme(Color wall, Color newLifeGold, Color ghostReviver, Color
 		return mix(wall, new Color(255, 170, 40), 0.7);
 	}
 
-	/** Couleur des lignes d'une porte en rendu en traits : celle des murs, tirée franchement vers le violet. */
+	/** Couleur des lignes d'une porte en rendu en traits : celle des murs, tirée vers le violet, sans excès. */
 	public Color doorLine() {
-		return mix(wall, new Color(200, 50, 255), 0.85);
+		return mix(wall, new Color(200, 50, 255), 0.6);
 	}
 
 	/** Mélange de {@code color} avec {@code other} : {@code part} = 0 donne {@code color}, 1 donne {@code other}. */
