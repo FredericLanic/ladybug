@@ -368,7 +368,7 @@ public final class LevelGenerator {
 		}
 		var axisX = (width - 1) / 2;
 		return new LevelFile("Niveau généré " + seed, lines, new Position(axisX, 2 * startRow),
-		        new Position(axisX, 2 * regenRow), teleports(), List.of(), List.of(), settings.randomMegaGums());
+		        new Position(axisX, 2 * regenRow), teleports(), List.of(), List.of(), List.of(), settings.randomMegaGums());
 	}
 
 	/** Une paire de téléporteurs par ligne tirée, sur les bords gauche et droit. */

@@ -67,6 +67,7 @@ public final class LevelValidator {
 		var regenOk = checkSpawn("régénération des fantômes", level.ghostRegen());
 		checkTeleports();
 		checkSlidingWalls();
+		checkDoors();
 		if (startOk) {
 			checkReachability(regenOk);
 		}
@@ -141,6 +142,28 @@ public final class LevelValidator {
 		if (hiddenCells.contains(end)) {
 			error("le téléporteur " + end + " est dans une zone cachée");
 		}
+	}
+
+	/** Une porte est un mur de la grille (fermée au départ), unique, qui sépare deux cases libres. */
+	private void checkDoors() {
+		Set<Position> seen = new HashSet<>();
+		for (var door : level.doors()) {
+			if (!level.isInside(door)) {
+				error("la porte " + door + " est hors de la grille");
+			} else if (!level.isWall(door)) {
+				error("la porte " + door + " doit être écrite # dans la grille (elle est fermée au départ)");
+			} else if (!seen.add(door)) {
+				error("la porte " + door + " est donnée deux fois");
+			} else if (!connectsTwoFreeCells(door)) {
+				error("la porte " + door + " ne sépare pas deux cases libres (elle ne relie rien)");
+			}
+		}
+	}
+
+	private boolean connectsTwoFreeCells(Position door) {
+		var horizontal = isFree(new Position(door.x() - 1, door.y())) && isFree(new Position(door.x() + 1, door.y()));
+		var vertical = isFree(new Position(door.x(), door.y() - 1)) && isFree(new Position(door.x(), door.y() + 1));
+		return horizontal || vertical;
 	}
 
 	private void checkSlidingWalls() {
