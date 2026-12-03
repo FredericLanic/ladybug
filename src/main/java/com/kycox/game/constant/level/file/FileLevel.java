@@ -41,6 +41,12 @@ public final class FileLevel implements LevelStructure {
 	}
 
 	@Override
+	public java.util.Set<Position> getHiddenCells() {
+		return file.hiddenZones().stream().flatMap(zone -> zone.cells().stream())
+		        .collect(java.util.stream.Collectors.toUnmodifiableSet());
+	}
+
+	@Override
 	public Position getGhostRegenerateBlockPoint() {
 		return file.ghostRegen();
 	}

@@ -37,6 +37,11 @@ public interface LevelStructure {
 
 	Map<Position, Position> getTeleportPoints();
 
+	/** Les cases des zones cachées (« chemins cachés ») ; aucune par défaut. */
+	default java.util.Set<Position> getHiddenCells() {
+		return java.util.Set.of();
+	}
+
 	/** Les portes du niveau (cases fermées au départ, étape 7 bis.1) ; aucune par défaut. */
 	default List<Position> getDoors() {
 		return List.of();
