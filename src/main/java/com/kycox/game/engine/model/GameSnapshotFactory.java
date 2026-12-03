@@ -18,7 +18,9 @@ package com.kycox.game.engine.model;
 
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.engine.maze.Border;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.snapshot.CellSnapshot;
@@ -31,6 +33,7 @@ import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.snapshot.ScoreMessageSnapshot;
 
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Prend la photo de la partie ({@link GameSnapshot}) à partir du modèle vivant.
@@ -89,7 +92,22 @@ public final class GameSnapshotFactory {
 		}
 		return new MazeSnapshot(maze.getLayoutVersion(), level.getNbrBlocksByLine(), level.getNbrLines(),
 		        maze.getScreenBlocks().stream().map(GameSnapshotFactory::cellOf).toList(),
-		        level.getDoors().stream().map(d -> new DoorSnapshot(d, maze.getDoorOpenness(d))).toList());
+		        level.getDoors().stream().map(d -> new DoorSnapshot(d, maze.getDoorOpenness(d), maze.isDoorApproached(d))).toList(),
+		        level.getHiddenCells(), disguisedCellsOf(maze), false);
+	}
+
+	/** Les cases du labyrinthe déguisé (zones cachées comptées comme des murs) ; vide sans zone cachée. */
+	private static List<CellSnapshot> disguisedCellsOf(Maze maze) {
+		var walls = maze.getDisguisedWalls();
+		if (walls.isEmpty()) {
+			return List.of();
+		}
+		return maze.getScreenBlocks().stream().map(block -> {
+			var borders = maze.getDisguisedBorders(block.getCoordinate());
+			return new CellSnapshot(block.getCoordinate(), borders.contains(Border.LEFT), borders.contains(Border.UP),
+			        borders.contains(Border.RIGHT), borders.contains(Border.DOWN),
+			        walls.contains(block.getCoordinate()), false, false, false, false, GameMainConstants.NOFRUITID);
+		}).toList();
 	}
 
 	static CellSnapshot cellOf(ScreenBlock block) {

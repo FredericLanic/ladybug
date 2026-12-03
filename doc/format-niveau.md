@@ -70,8 +70,10 @@ Une ligne de texte par rangée, toutes de la **même longueur**.
 ## Portes (étape 7 bis.1)
 
 Une porte sert de **raccourci secret** dans un mur (`########P########`) ou ferme une **zone-labyrinthe**.
-Elle s'ouvre quand un personnage qui en a le pouvoir est à 2 pas ou moins, en suivant les couloirs,
+Elle s'ouvre quand un personnage qui en a le pouvoir est à 1,75 case ou moins à vol d'oiseau (les murs ne comptent pas),
 et se referme quand il s'éloigne, une fois la case libre. Ouverte, tout le monde peut la franchir.
+Entre 1,75 et 2,5 cases, la porte **clignote** (environ 2 fois par seconde) pour signaler qu'elle existe ;
+plus loin, elle reste discrète.
 
 Qui a le pouvoir dépend du niveau (`DoorPowerPolicy`, réglable dans `application-context.xml`) :
 personne avant le niveau 4, Ladybug seule du niveau 4 au niveau 8, puis Ladybug et des fantômes
@@ -92,6 +94,21 @@ door: 4,2
 #.......#
 #########
 ```
+
+## Zones cachées et cachettes (chemins cachés)
+
+Une zone `hidden` est **invisible de l'extérieur**, même sans mode lampe : elle est dessinée comme des murs pleins
+(sans gomme, sans fantôme). Elle ne se révèle que dans un cercle autour d'un personnage qui s'y trouve (ou qui
+est à la porte), de `hiddenZoneRadius` cases (1 par défaut, `Perception`). Ses gommes sont un **bonus** : elles ne
+comptent ni dans le pourcentage ni dans la fin du niveau. On y entre par une porte (`door`), jamais autrement.
+
+Le générateur peut en créer, avec deux réglages (0 par défaut) :
+
+- `secretDoors` : des raccourcis secrets, une porte dans un couloir fermé entre deux couloirs ;
+- `hiddenPockets` : des **cachettes**, une case cachée au centre d'un bloc de mur, avec une gomme cachée et une porte.
+
+Chaque tirage est posé avec son symétrique gauche-droite. Dans le jeu, les réglages se donnent par
+`-Dladybug.generator.secretDoors=N` et `-Dladybug.generator.hiddenPockets=N` (voir `outils-et-options.md`).
 
 ## Dans le code
 

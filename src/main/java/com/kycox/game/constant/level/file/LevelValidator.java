@@ -285,6 +285,7 @@ public final class LevelValidator {
 	 *
 	 * @param slidingWallsOpen si vrai, les murs glissants sont traversables
 	 */
+	/** Cases atteignables ; « ouvert » veut dire murs glissants ouverts et portes franchissables. */
 	private Set<Position> reachable(Position from, boolean slidingWallsOpen) {
 		var teleports = level.teleportMap();
 		Set<Position> seen = new HashSet<>();
@@ -301,7 +302,8 @@ public final class LevelValidator {
 				next.add(teleports.get(current));
 			}
 			for (var n : next) {
-				if (isFree(n) && !seen.contains(n) && (slidingWallsOpen || !blockedBySlidingWall(current, n))) {
+				var passable = isFree(n) || (slidingWallsOpen && level.doors().contains(n));
+				if (passable && !seen.contains(n) && (slidingWallsOpen || !blockedBySlidingWall(current, n))) {
 					seen.add(n);
 					queue.add(n);
 				}

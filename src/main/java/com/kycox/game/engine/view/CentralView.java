@@ -30,6 +30,7 @@ import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugCommun;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.engine.view.map.HiddenZoneMask;
 import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.engine.view.map.ScreenBlockView;
 import jakarta.annotation.PostConstruct;
@@ -98,6 +99,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient MazeTheme mazeTheme;
 	/** Voile du mode lampe (7E-3). */
 	private final transient LampVeil lampVeil;
+	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
 
 	public CentralView(GhostView ghostView,
 					   KeyboardController keyboardController,
@@ -216,6 +218,14 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 			drawOneCenterTextLine(g2d, msg);
 			logger.error(msg);
 		}
+		drawHiddenZones(g2d);
+	}
+
+	/** En debug, les cases des zones cachées sont cerclées de rouge (chemins cachés). */
+	private void drawHiddenZones(Graphics2D g2d) {
+		if (localPreferences.isDebugMode()) {
+			hiddenZoneMask.drawDebugOutlines(g2d, snapshot.maze());
+		}
 	}
 
 	/**
@@ -280,7 +290,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private void drawGhosts(Graphics2D g2d) {
 		var ghosts = snapshot.ghosts();
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		var hiddenCells = snapshot.maze().hiddenCells();
 		ghosts.stream().filter(ghost -> visibility.isGhostVisible(ghost.position(), !ghost.computed()))
+		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), hiddenCells))
 		        .forEach(g -> drawLitGhost(g2d, g, visibility));
 
 		if (localPreferences.isDebugMode()) {
@@ -346,6 +358,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 		// mode lampe : voile noir percé d'un cercle en dégradé autour de chaque observateur (7E-3)
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		// zones cachées : dessinées comme des murs, révélées autour d'un personnage qui y est (chemins cachés)
+		var hiddenCells = snapshot.maze().hiddenCells();
+		screenBlockView.displayRevealed(g2d, snapshot.maze(), snapshot.levelRendering(),
+		        visibility.revealedHiddenCells(hiddenCells), visibility.hiddenZoneObserverCentres(hiddenCells),
+		        visibility.hiddenZoneVisionRadiusInPixels());
 		if (!visibility.isEverythingVisible()) {
 			lampVeil.draw(g2d, widthInPixels(), heightInPixels(), visibility.observers(),
 			        visibility.lightRadiusInPixels());

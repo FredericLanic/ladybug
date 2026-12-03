@@ -5,13 +5,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.constant.level.file.FileLevel;
 import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 
 /** Une porte s'ouvre près d'un personnage à pouvoir et se referme après (étape 7 bis.1). */
 class DoorControllerTest {
@@ -28,17 +31,14 @@ class DoorControllerTest {
 	        #####
 	        """;
 	private static final Position DOOR = new Position(2, 2);
-	private static final Position FAR = new Position(1, 1);
+	private static final Position FAR = new Position(4, 4); // hors du labyrinthe : seule la distance compte
 	private static final Position NEAR = new Position(1, 2);
 
 	private Maze maze;
 
-	/** Déclencheur « proche » mesuré le long des couloirs du labyrinthe de test. */
-	private ProximityTrigger trigger(int radius) {
-		return new ProximityTrigger(radius, p -> {
-			var block = maze.getScreenBlock(p);
-			return block != null && !block.isNotAccessible();
-		});
+	/** Déclencheur « proche » à vol d'oiseau, en cases. */
+	private ProximityTrigger trigger(double radius) {
+		return new ProximityTrigger(radius);
 	}
 
 	private final Set<Position> occupied = new HashSet<>();
@@ -51,11 +51,11 @@ class DoorControllerTest {
 		maze = new Maze(new ManageLevel(List.of(level)));
 		maze.setLevelMap(1, false);
 		scheduler = new MazeChangeScheduler(maze, OccupancyRule.waitUntilFree(), occupied::contains, 500);
-		controller = new DoorController(maze, scheduler, trigger(1), List.of(DOOR), 1);
+		controller = new DoorController(maze, scheduler, trigger(1.5), List.of(DOOR), 1);
 	}
 
 	private void beat(long nowMs, Position... bearers) {
-		controller.update(List.of(bearers), nowMs);
+		controller.update(Stream.of(bearers).map(Utils::convertBlockPointToGraphicPoint).toList(), nowMs);
 		scheduler.tick(nowMs);
 	}
 
@@ -115,7 +115,7 @@ class DoorControllerTest {
 
 	/** Une porte qui glisse en 4 battements : 0 → 0,25 → 0,5 → 0,75 → 1. */
 	private DoorController slidingController() {
-		return new DoorController(maze, scheduler, trigger(1), List.of(DOOR), 4);
+		return new DoorController(maze, scheduler, trigger(1.5), List.of(DOOR), 4);
 	}
 
 	@Test
@@ -178,16 +178,52 @@ class DoorControllerTest {
 	}
 
 	@Test
-	void proximityIsMeasuredAlongTheCorridorsNotThroughWalls() {
-		// porte en (1,2) : couloir de gauche ; le couloir de droite (x = 3) la longe de l'autre côté du mur
-		var rows = List.of("#####", "#.#.#", "#.#.#", "#.#.#", "#...#");
+	void proximityIsMeasuredAsTheCrowFliesThroughWalls() {
 		var door = new Position(1, 2);
-		var trigger = new ProximityTrigger(2, p -> p.y() >= 0 && p.y() < rows.size() && p.x() >= 0
-		        && p.x() < rows.get(0).length() && rows.get(p.y()).charAt(p.x()) == '.');
+		var trigger = new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS);
 
-		assertThat(trigger.wantsOpen(door, List.of(new Position(1, 1)))).isTrue(); // collée à la porte
-		assertThat(trigger.wantsOpen(door, List.of(new Position(1, 4)))).isTrue(); // deux pas de couloir
-		assertThat(trigger.wantsOpen(door, List.of(new Position(3, 2)))).isFalse(); // 2 cases à vol d'oiseau, 6 pas
+		assertThat(trigger.wantsOpen(door, pixels(1, 1))).isTrue(); // collée à la porte
+		assertThat(trigger.wantsOpen(door, pixels(2, 3))).isTrue(); // en diagonale, 1,41 case
+		assertThat(trigger.wantsOpen(door, pixels(3, 2))).isFalse(); // de l'autre côté d'un mur, 2 cases
+		assertThat(trigger.wantsOpen(door, pixels(1, 4))).isFalse(); // 2 cases en ligne droite
 		assertThat(trigger.wantsOpen(door, List.of())).isFalse();
+	}
+
+	@Test
+	void proximityFollowsThePixelsBetweenTwoCells() {
+		var door = new Position(1, 2);
+		var trigger = new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS);
+		var doorPixels = Utils.convertBlockPointToGraphicPoint(door);
+		var block = GameMainConstants.BLOCK_SIZE;
+		var inside = (int) (1.73 * block);
+		var outside = (int) (1.77 * block) + 1;
+
+		assertThat(trigger.wantsOpen(door, List.of(new Position(doorPixels.x() + inside, doorPixels.y())))).isTrue(); // 1,73 case
+		assertThat(trigger.wantsOpen(door, List.of(new Position(doorPixels.x() + outside, doorPixels.y())))).isFalse(); // 1,77 case
+	}
+
+	@Test
+	void doorBlinksBetweenOpeningAndApproachRadius() {
+		var door = new Position(1, 2);
+		var trigger = new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS);
+
+		assertThat(trigger.isApproached(door, pixels(1, 1))).isTrue(); // 1 case : elle s'ouvre déjà
+		assertThat(trigger.isApproached(door, pixels(1, 4))).isTrue(); // 2 cases : elle clignote
+		assertThat(trigger.wantsOpen(door, pixels(1, 4))).isFalse(); // mais ne s'ouvre pas encore
+		assertThat(trigger.isApproached(door, pixels(1, 5))).isFalse(); // 3 cases : discrète
+		assertThat(trigger.isApproached(door, List.of())).isFalse();
+	}
+
+	@Test
+	void controllerKeepsTheApproachedStateOfEachDoor() {
+		beat(0, NEAR);
+		assertThat(maze.isDoorApproached(DOOR)).isTrue();
+
+		beat(100, FAR);
+		assertThat(maze.isDoorApproached(DOOR)).isFalse();
+	}
+
+	private static List<Position> pixels(int x, int y) {
+		return List.of(Utils.convertBlockPointToGraphicPoint(new Position(x, y)));
 	}
 }

@@ -47,7 +47,7 @@ public final class DoorController {
 	 * refermée. Une fermeture que {@link OccupancyRule} reporte (un personnage est dans
 	 * la porte) arrête la porte à la moitié, encore ouverte.</p>
 	 *
-	 * @param bearers cases des personnages à pouvoir
+	 * @param bearers positions en pixels des personnages à pouvoir
 	 * @param nowMs   temps de jeu, en millisecondes
 	 */
 	public void update(Collection<Position> bearers, long nowMs) {
@@ -57,6 +57,7 @@ public final class DoorController {
 				continue;
 			}
 			var mazeOpen = !block.isNotAccessible();
+			maze.setDoorApproached(door, trigger.isApproached(door, bearers));
 			var target = trigger.wantsOpen(door, bearers) ? 1.0 : 0.0;
 			var openness = moveToward(maze.getDoorOpenness(door), target);
 			var logicalOpen = openness > HALF - EPSILON;

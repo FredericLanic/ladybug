@@ -27,6 +27,7 @@ import com.kycox.game.tools.PointSprites;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.engine.view.map.rendering.DisplayRendering;
@@ -50,11 +51,19 @@ public class ScreenBlockView {
 	private final MazeWallsImage mazeWallsImage;
 
 	/** Marge autour de la case : les traits des murs débordent d'un ou deux pixels. */
+	/** Pixels de plus au rayon dessiné d'un cercle de vision de zone cachée (voir {@link #displayRevealed}). */
+	static final int EDGE_MARGIN = 6;
+	/** Ouverture à partir de laquelle une porte laisse passer : ce n'est plus un mur. */
+	private static final double PASSABLE_FROM = 0.5;
 	private static final int MARGIN = 2;
 	/** Luminosité d'un pixel noir une fois doré (évite un or trop sombre). */
 	private static final double GOLD_FLOOR = 0.35;
 	/** Part de la luminosité d'origine reportée sur l'or (garde la texture). */
 	private static final double GOLD_CONTRAST = 0.9;
+	/** Masques de teinte des portes (rendu en tuiles), gardés tant que le labyrinthe et le style ne changent pas. */
+	private final Map<Position, BufferedImage> doorMasks = new HashMap<>();
+	private int doorMasksLayoutVersion = -1;
+	private LevelRendering doorMasksRendering;
 	/**
 	 * Cases dorées déjà calculées (D25), par position. Valables pour une forme de
 	 * labyrinthe et un style de dessin : recalculées quand l'un des deux change.
@@ -90,16 +99,21 @@ public class ScreenBlockView {
 		if (cell == null) {
 			return;
 		}
+		// les zones cachées se dessinent comme des murs pleins (chemins cachés)
+		var wallsMaze = maze.disguised();
 		if (goldenWalls) {
-			displayGoldenWalls(g2d, maze, levelRendering, x, y);
+			displayGoldenWalls(g2d, wallsMaze, levelRendering, x, y);
 		} else {
 			g2d.setColor(theme.wall());
-			displayRendering.display(g2d, maze, levelRendering, x, y);
+			displayRendering.display(g2d, wallsMaze, levelRendering, x, y);
 		}
-		displayDecorations(g2d, cell, x, y);
 		var block = Utils.convertGraphicPointToBlockPoint(new Position(x, y));
+		if (!maze.hiddenCells().contains(block)) {
+			displayDecorations(g2d, cell, x, y);
+		}
 		maze.doors().stream().filter(d -> d.cell().equals(block)).findFirst()
-		        .ifPresent(door -> DoorPainter.draw(g2d, maze, door, x, y, theme, levelRendering));
+		        .ifPresent(door -> DoorPainter.draw(g2d, maze, door, x, y, theme, levelRendering,
+		                System.currentTimeMillis(), java.util.Set.of(), doorTintMask(maze, levelRendering, door.cell())));
 	}
 
 	/**
@@ -109,7 +123,7 @@ public class ScreenBlockView {
 	 * la vue passe par {@link #display} case par case.
 	 */
 	public void displayWholeMaze(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering) {
-		g2d.drawImage(mazeWallsImage.of(maze, levelRendering), -MazeWallsImage.MARGIN, -MazeWallsImage.MARGIN, null);
+		g2d.drawImage(mazeWallsImage.baseOf(maze, levelRendering), -MazeWallsImage.MARGIN, -MazeWallsImage.MARGIN, null);
 		displayAllDecorations(g2d, maze, levelRendering);
 	}
 
@@ -127,7 +141,7 @@ public class ScreenBlockView {
 	public void displayWholeMazeGolden(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering) {
 		if (goldenWholeMaze == null || maze.layoutVersion() != goldenWholeLayoutVersion
 		        || levelRendering != goldenWholeRendering) {
-			goldenWholeMaze = toGold(mazeWallsImage.of(maze, levelRendering));
+			goldenWholeMaze = toGold(mazeWallsImage.baseOf(maze, levelRendering));
 			goldenWholeLayoutVersion = maze.layoutVersion();
 			goldenWholeRendering = levelRendering;
 		}
@@ -154,12 +168,108 @@ public class ScreenBlockView {
 		for (var block = 0; block < maze.cells().size(); block++) {
 			var x = block % maze.nbrBlocksByLine() * GameMainConstants.BLOCK_SIZE;
 			var y = block / maze.nbrBlocksByLine() * GameMainConstants.BLOCK_SIZE;
-			displayDecorations(g2d, maze.cells().get(block), x, y);
+			if (!maze.hiddenCells().contains(new Position(x / GameMainConstants.BLOCK_SIZE, y / GameMainConstants.BLOCK_SIZE))) {
+				displayDecorations(g2d, maze.cells().get(block), x, y);
+			}
 		}
 		for (var door : maze.doors()) {
 			DoorPainter.draw(g2d, maze, door, door.cell().x() * GameMainConstants.BLOCK_SIZE,
-			        door.cell().y() * GameMainConstants.BLOCK_SIZE, theme, levelRendering);
+			        door.cell().y() * GameMainConstants.BLOCK_SIZE, theme, levelRendering, System.currentTimeMillis(),
+			        java.util.Set.of(), doorTintMask(maze, levelRendering, door.cell()));
 		}
+	}
+
+	/**
+	 * Révèle le labyrinthe réel dans un cercle autour de chaque personnage qui est dans une zone
+	 * cachée, par-dessus le labyrinthe déguisé : sol noir, murs réels, puis décorations et portes
+	 * réelles. Le cercle suit le personnage pixel par pixel et ne montre que la zone cachée et ses
+	 * murs voisins. À dessiner avant le voile du mode lampe.
+	 *
+	 * @param revealed les cases cachées dont le centre est dans un cercle (leurs gommes se voient)
+	 * @param centres  les centres, en pixels, des personnages qui sont dans une zone cachée
+	 * @param radius   rayon des cercles, en pixels ; ils sont dessinés un peu plus grands
+	 *                 ({@link #EDGE_MARGIN}), pour qu'un trait du labyrinthe déguisé, posé juste au bord
+	 *                 d'un cercle, ne reste pas à moitié visible
+	 */
+	public void displayRevealed(Graphics2D g2d, MazeSnapshot maze, LevelRendering levelRendering,
+	        java.util.Set<Position> revealed, java.util.List<Position> centres, double radius) {
+		var size = GameMainConstants.BLOCK_SIZE;
+		// la zone cachée et les cases qui la touchent, y compris en diagonale : ses murs
+		var touched = new java.util.LinkedHashSet<Position>();
+		for (var cell : maze.hiddenCells()) {
+			for (var dy = -1; dy <= 1; dy++) {
+				for (var dx = -1; dx <= 1; dx++) {
+					var around = new Position(cell.x() + dx, cell.y() + dy);
+					if (maze.cellAt(around) != null) {
+						touched.add(around);
+					}
+				}
+			}
+		}
+		var openDoors = maze.doors().stream().filter(door -> door.openness() >= PASSABLE_FROM)
+		        .map(DoorSnapshot::cell).filter(touched::contains).toList();
+		if (centres.isEmpty() && openDoors.isEmpty()) {
+			return;
+		}
+		var region = new java.awt.geom.Area();
+		touched.forEach(c -> region.add(new java.awt.geom.Area(new java.awt.Rectangle(c.x() * size, c.y() * size, size, size))));
+		var circles = new java.awt.geom.Area();
+		var drawnRadius = radius + EDGE_MARGIN;
+		centres.forEach(c -> circles.add(new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Double(c.x() - drawnRadius,
+		        c.y() - drawnRadius, 2 * drawnRadius, 2 * drawnRadius))));
+		region.intersect(circles);
+		// une porte ouverte se voit toujours telle qu'elle est : un couloir qui s'enfonce dans le noir.
+		// Le labyrinthe déguisé la tient pour un mur : son contour est posé sur les bords de la case.
+		openDoors.forEach(cell -> region.add(new java.awt.geom.Area(new java.awt.Rectangle(cell.x() * size - EDGE_MARGIN,
+		        cell.y() * size - EDGE_MARGIN, size + 2 * EDGE_MARGIN, size + 2 * EDGE_MARGIN))));
+		var previousClip = g2d.getClip();
+		g2d.setClip(region);
+		g2d.setColor(Color.BLACK);
+		g2d.fill(region);
+		g2d.drawImage(mazeWallsImage.of(maze, levelRendering), -MazeWallsImage.MARGIN, -MazeWallsImage.MARGIN, null);
+		var strokeBefore = g2d.getStroke();
+		if (levelRendering == LevelRendering.LINES_RENDERING) {
+			g2d.setStroke(new BasicStroke(theme.strokeWidth()));
+		}
+		for (var cell : touched) {
+			if (!maze.hiddenCells().contains(cell) || revealed.contains(cell)) {
+				displayDecorations(g2d, maze.cellAt(cell), cell.x() * size, cell.y() * size);
+			}
+		}
+		for (var door : maze.doors()) {
+			if (touched.contains(door.cell())) {
+				DoorPainter.draw(g2d, maze, door, door.cell().x() * size, door.cell().y() * size, theme,
+				        levelRendering, System.currentTimeMillis(), revealed,
+				        doorTintMask(maze, levelRendering, door.cell()));
+			}
+		}
+		g2d.setStroke(strokeBefore);
+		g2d.setClip(previousClip);
+	}
+
+	/**
+	 * Le masque de teinte de la tuile d'une porte : la teinte ne se pose que sur le dessin de la tuile,
+	 * pas sur son noir. Aucun en rendu en traits.
+	 */
+	private BufferedImage doorTintMask(MazeSnapshot maze, LevelRendering levelRendering, Position cell) {
+		if (levelRendering == LevelRendering.LINES_RENDERING) {
+			return null;
+		}
+		if (maze.layoutVersion() != doorMasksLayoutVersion || levelRendering != doorMasksRendering) {
+			doorMasks.clear();
+			doorMasksLayoutVersion = maze.layoutVersion();
+			doorMasksRendering = levelRendering;
+		}
+		return doorMasks.computeIfAbsent(cell, c -> {
+			var size = GameMainConstants.BLOCK_SIZE;
+			var tile = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+			var g = tile.createGraphics();
+			g.translate(-c.x() * size, -c.y() * size);
+			g.setColor(theme.wall());
+			displayRendering.display(g, maze.disguised(), levelRendering, c.x() * size, c.y() * size);
+			g.dispose();
+			return DoorPainter.tintMask(tile, theme.door());
+		});
 	}
 
 	private void displayDecorations(Graphics2D g2d, CellSnapshot cell, int x, int y) {

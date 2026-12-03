@@ -72,7 +72,7 @@ public class Doors {
 		scheduler = new MazeChangeScheduler(maze, OccupancyRule.waitUntilFree(), this::isOccupied, RETRY_MS);
 		lastOpen.clear();
 		controller = new DoorController(maze, scheduler,
-		        new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS, this::isFree),
+		        new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS),
 		        maze.getCurrentLevel().getDoors(), TickCountdown.ticksFor(ANIMATION_MS));
 	}
 
@@ -110,9 +110,9 @@ public class Doors {
 		var bearers = powerPolicy.bearersAt(status.getNumLevel(), ghosts.stream().map(Ghost::getName).toList());
 		var positions = new ArrayList<Position>();
 		if (bearers.ladybug()) {
-			positions.add(ladybug.getPositionBlock());
+			positions.add(ladybug.getPosition());
 		}
-		ghosts.stream().filter(g -> bearers.ghosts().contains(g.getName())).map(Body::getPositionBlock)
+		ghosts.stream().filter(g -> bearers.ghosts().contains(g.getName())).map(Body::getPosition)
 		        .forEach(positions::add);
 		return positions;
 	}

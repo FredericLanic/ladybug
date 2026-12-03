@@ -18,11 +18,13 @@ package com.kycox.game.engine.view;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 
 /**
  * Règle de visibilité (étape 6.4) : pour des observateurs donnés, qu'est-ce qui
@@ -74,6 +76,78 @@ public final class VisibilityRule {
 	 */
 	public double lightRadiusInPixels() {
 		return (perception.lightRadius() + 0.5) * GameMainConstants.BLOCK_SIZE;
+	}
+
+	/**
+	 * Rayon du cercle de vision d'un personnage dans une zone cachée, en pixels :
+	 * {@code hiddenZoneRadius} cases, plus une demi-case pour partir du centre du personnage.
+	 */
+	public double hiddenZoneVisionRadiusInPixels() {
+		return (perception.hiddenZoneRadius() + 0.5) * GameMainConstants.BLOCK_SIZE;
+	}
+
+	/**
+	 * Les centres (en pixels) des observateurs qui sont dans une zone cachée, ou dans la case qui y
+	 * donne accès (la porte, par exemple) : chacun voit, autour de lui, un cercle de la zone. Il suit
+	 * le personnage pixel par pixel.
+	 */
+	public List<Position> hiddenZoneObserverCentres(Set<Position> hiddenCells) {
+		var half = GameMainConstants.BLOCK_SIZE / 2;
+		return observers.stream().filter(observer -> isInOrBesideHiddenZone(blockOfCentre(observer), hiddenCells))
+		        .map(observer -> new Position(observer.x() + half, observer.y() + half)).toList();
+	}
+
+	/** La case est dans la zone cachée, ou touche la zone (côté à côté) : c'est son entrée. */
+	private static boolean isInOrBesideHiddenZone(Position cell, Set<Position> hiddenCells) {
+		return hiddenCells.contains(cell) || hiddenCells.contains(cell.translate(-1, 0))
+		        || hiddenCells.contains(cell.translate(1, 0)) || hiddenCells.contains(cell.translate(0, -1))
+		        || hiddenCells.contains(cell.translate(0, 1));
+	}
+
+	/**
+	 * Une case d'une zone cachée se voit-elle ? Seulement si son centre est dans le cercle de vision
+	 * d'un observateur qui est lui-même dans la zone. Vue de l'extérieur, la zone ne montre rien,
+	 * même sans mode lampe. L'écran étant commun, ce que voit un observateur est vu de tous.
+	 *
+	 * @param cell        la case à tester (une case de la zone)
+	 * @param hiddenCells toutes les cases des zones cachées
+	 */
+	public boolean isHiddenCellRevealed(Position cell, Set<Position> hiddenCells) {
+		var radius = hiddenZoneVisionRadiusInPixels();
+		var half = GameMainConstants.BLOCK_SIZE / 2;
+		var cellPixels = Utils.convertBlockPointToGraphicPoint(cell);
+		var cellCentre = new Position(cellPixels.x() + half, cellPixels.y() + half);
+		return hiddenZoneObserverCentres(hiddenCells).stream().anyMatch(centre -> centre.distance(cellCentre) <= radius);
+	}
+
+	/**
+	 * Les cases cachées qu'un observateur de la zone révèle : leur ensemble, vide si personne
+	 * n'est dans une zone cachée.
+	 */
+	public Set<Position> revealedHiddenCells(Set<Position> hiddenCells) {
+		if (hiddenCells.isEmpty()) {
+			return Set.of();
+		}
+		var revealed = new java.util.HashSet<Position>();
+		for (var cell : hiddenCells) {
+			if (isHiddenCellRevealed(cell, hiddenCells)) {
+				revealed.add(cell);
+			}
+		}
+		return revealed;
+	}
+
+	/** Ce fantôme est-il dans une zone cachée que personne ne révèle ? Alors on ne le dessine pas. */
+	public boolean isInsideUnrevealedHiddenZone(Position ghostPosition, Set<Position> hiddenCells) {
+		var cell = blockOfCentre(ghostPosition);
+		return hiddenCells.contains(cell) && !isHiddenCellRevealed(cell, hiddenCells);
+	}
+
+	/** La case qui contient le centre du personnage (sa position est son coin haut gauche). */
+	private static Position blockOfCentre(Position observer) {
+		var half = GameMainConstants.BLOCK_SIZE / 2;
+		return new Position((observer.x() + half) / GameMainConstants.BLOCK_SIZE,
+		        (observer.y() + half) / GameMainConstants.BLOCK_SIZE);
 	}
 
 	/** Ce fantôme est-il dessiné ? Un fantôme humain l'est toujours. */
