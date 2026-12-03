@@ -262,11 +262,26 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		return snapshot.maze().nbrLines() * GameMainConstants.BLOCK_SIZE;
 	}
 
+	/**
+	 * Dessine un fantôme éclairé comme le décor à sa position : en mode lampe il apparaît en fondu
+	 * au bord du cercle de lumière, au lieu de surgir en pleine lumière dans le noir.
+	 */
+	private void drawLitGhost(Graphics2D g2d, GhostSnapshot ghost, VisibilityRule visibility) {
+		var light = visibility.isEverythingVisible() || !ghost.computed() ? 1.0
+		        : lampVeil.lightAt(visibility.observers(), visibility.lightRadiusInPixels(), ghost.position());
+		var previous = g2d.getComposite();
+		if (light < 1.0) {
+			g2d.setComposite(AlphaComposite.SrcOver.derive((float) light));
+		}
+		g2d.drawImage(ghostView.getImage(ghost), ghost.position().x() + 1, ghost.position().y() + 1, this);
+		g2d.setComposite(previous);
+	}
+
 	private void drawGhosts(Graphics2D g2d) {
 		var ghosts = snapshot.ghosts();
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
 		ghosts.stream().filter(ghost -> visibility.isGhostVisible(ghost.position(), !ghost.computed()))
-		        .forEach(g -> g2d.drawImage(ghostView.getImage(g), g.position().x() + 1, g.position().y() + 1, this));
+		        .forEach(g -> drawLitGhost(g2d, g, visibility));
 
 		if (localPreferences.isDebugMode()) {
 			g2d.setColor(Color.RED);

@@ -60,6 +60,26 @@ public class LampVeil {
 		g2d.drawImage(veil, 0, 0, null);
 	}
 
+	/**
+	 * Lumière reçue en un point, de 0 (noir) à 1 (pleine lumière) : la même que celle du voile
+	 * dessiné par {@link #draw}. Sert à faire apparaître un fantôme en fondu au bord du cercle
+	 * au lieu de le faire surgir en pleine lumière.
+	 *
+	 * @param observers positions (coin haut gauche, en pixels) des observateurs
+	 * @param radius    rayon éclairé autour de chaque observateur, en pixels
+	 * @param point     position (coin haut gauche, en pixels) du point mesuré
+	 */
+	public double lightAt(List<Position> observers, double radius, Position point) {
+		var core = Math.min(0.99, Math.max(0.01, 1 - theme.lampSoftness()));
+		var dark = 1.0;
+		for (var observer : observers) {
+			var distance = observer.distance(point);
+			var hole = distance <= core * radius ? 1.0 : distance >= radius ? 0.0 : (radius - distance) / (radius * (1 - core));
+			dark *= 1 - hole;
+		}
+		return 1 - dark;
+	}
+
 	/** Dégradé du trou : opaque jusqu'au cœur lumineux, puis transparent au bord. */
 	private RadialGradientPaint hole(double centerX, double centerY, double radius) {
 		var core = (float) Math.min(0.99, Math.max(0.01, 1 - theme.lampSoftness()));

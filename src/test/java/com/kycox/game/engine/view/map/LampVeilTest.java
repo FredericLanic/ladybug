@@ -92,4 +92,34 @@ class LampVeilTest {
 		        () -> new MazeTheme(Color.BLUE, Color.YELLOW, Color.CYAN, Color.WHITE, 2, 1.5))
 		        .isInstanceOf(IllegalArgumentException.class);
 	}
+
+	@Test
+	@DisplayName("lightAt : pleine lumière au cœur, noir au bord et au-delà, fondu entre les deux")
+	void lightAtFollowsTheSameGradientAsTheVeil() {
+		var theme = new MazeTheme(Color.BLUE, Color.YELLOW, Color.CYAN, Color.WHITE, 2, 0.4);
+		var veil = new LampVeil(theme);
+		var ladybug = new Position(300, 300);
+		var observers = List.of(ladybug);
+
+		assertThat(veil.lightAt(observers, RADIUS, ladybug)).isEqualTo(1.0);
+		assertThat(veil.lightAt(observers, RADIUS, new Position(300 + (int) (RADIUS * 0.5), 300))).isEqualTo(1.0);
+		assertThat(veil.lightAt(observers, RADIUS, new Position(300 + (int) RADIUS, 300))).isZero();
+		assertThat(veil.lightAt(observers, RADIUS, new Position(300 + 400, 300))).isZero();
+		var half = veil.lightAt(observers, RADIUS, new Position(300 + (int) (RADIUS * 0.8), 300));
+		assertThat(half).isBetween(0.1, 0.9);
+		assertThat(veil.lightAt(observers, RADIUS, new Position(300 + (int) (RADIUS * 0.9), 300))).isLessThan(half);
+	}
+
+	@Test
+	@DisplayName("lightAt : deux observateurs s'additionnent, comme leurs trous dans le voile")
+	void lightAtCombinesObservers() {
+		var theme = new MazeTheme(Color.BLUE, Color.YELLOW, Color.CYAN, Color.WHITE, 2, 0.4);
+		var veil = new LampVeil(theme);
+		var a = new Position(300, 300);
+		var b = new Position(300 + (int) (RADIUS * 1.6), 300);
+		var between = new Position(300 + (int) (RADIUS * 0.8), 300);
+
+		assertThat(veil.lightAt(List.of(a, b), RADIUS, between)).isGreaterThan(veil.lightAt(List.of(a), RADIUS, between));
+	}
+
 }
