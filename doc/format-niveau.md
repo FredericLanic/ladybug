@@ -35,6 +35,7 @@ Une ligne `clé: valeur` par information. Les lignes vides sont ignorées.
 | `teleport` | Paire de téléporteurs, `x,y <-> x,y` (écrite une fois, valable dans les deux sens) | non | oui |
 | `slide` | Mur glissant : l'arête entre deux cases voisines, `x,y\|x,y` | non | oui |
 | `hidden` | Zone cachée : un couloir, du coin au coin, `x,y-x,y` | non | oui |
+| `door` | Porte, `x,y` : la case est écrite `#` dans la grille (fermée au départ) | non | oui |
 
 Les coordonnées commencent à **0** (case en haut à gauche = `0,0`), `x` vers la droite, `y` vers le bas.
 
@@ -61,6 +62,36 @@ Une ligne de texte par rangée, toutes de la **même longueur**.
   (les gommes cachées sont un bonus).
 - Les fantômes rejoignent Ladybug depuis leur régénération, murs fermés.
 - Une case cachée n'est jamais atteignable murs fermés, et l'est toujours murs ouverts.
+- Une porte est dans la grille, écrite `#`, donnée une seule fois, et sépare deux cases libres
+  (à gauche et à droite, ou au-dessus et en dessous).
+- Une zone fermée derrière une porte (coupée du départ de Ladybug) est un **labyrinthe** : des couloirs
+  d'une case de large, sans carré de 2×2 cases libres. Ses gommes sont un bonus, comme les gommes cachées.
+
+## Portes (étape 7 bis.1)
+
+Une porte sert de **raccourci secret** dans un mur (`########P########`) ou ferme une **zone-labyrinthe**.
+Elle s'ouvre quand un personnage qui en a le pouvoir est à 2 pas ou moins, en suivant les couloirs,
+et se referme quand il s'éloigne, une fois la case libre. Ouverte, tout le monde peut la franchir.
+
+Qui a le pouvoir dépend du niveau (`DoorPowerPolicy`, réglable dans `application-context.xml`) :
+personne avant le niveau 4, Ladybug seule du niveau 4 au niveau 8, puis Ladybug et des fantômes
+tirés au sort (un à partir du niveau 9, un de plus tous les 3 niveaux).
+
+Exemple, un raccourci secret au milieu d'un mur (la porte `4,2` est le `#` du centre de la 3ᵉ ligne ;
+sans elle, on fait le tour par les côtés) :
+
+```
+name: raccourci
+start: 1,1
+regen: 7,1
+door: 4,2
+---
+#########
+#.......#
+#.#####.#
+#.......#
+#########
+```
 
 ## Dans le code
 
