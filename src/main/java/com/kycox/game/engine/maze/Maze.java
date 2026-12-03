@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -58,6 +59,13 @@ public final class Maze {
 	private int layoutVersion = 0;
 
 	private final List<MazeChangeListener> listeners = new ArrayList<>();
+
+	/**
+	 * Cases libres coupées du départ de Ladybug au moment où le niveau est préparé
+	 * (portes fermées) : les zones fermées derrière une porte. Leurs gommes sont un
+	 * bonus, elles ne doivent pas empêcher de refermer une porte.
+	 */
+	private Set<Position> cutOffAtStart = Set.of();
 
 	/** Ouverture dessinée de chaque porte, de 0 (fermée) à 1 (ouverte) ; absente = l'état du mur (7 bis.1). */
 	private final Map<Position, Double> doorOpenness = new HashMap<>();
@@ -172,6 +180,7 @@ public final class Maze {
 		initNbrBlocksWithPoint = getNbrBlocksWithPoint();
 		layoutVersion++;
 		doorOpenness.clear();
+		cutOffAtStart = computeCutOffCells();
 	}
 
 	/** Les portes du niveau en cours (cases fermées au départ), vide s'il n'y en a pas. */
@@ -237,11 +246,25 @@ public final class Maze {
 		        || block.getCoordinate().equals(currentLevel.getInitLadybugBlockPos()));
 	}
 
+	/** Les cases libres que Ladybug ne peut pas atteindre depuis son départ, dans l'état actuel du labyrinthe. */
+	private Set<Position> computeCutOffCells() {
+		var reachable = newReachabilityChecker().reachableFrom(currentLevel.getInitLadybugBlockPos(), this::isWall);
+		var cutOff = new HashSet<Position>();
+		dataScreenBlocks.stream().filter(b -> !b.isNotAccessible()).map(ScreenBlock::getCoordinate)
+		        .filter(c -> !reachable.contains(c)).forEach(cutOff::add);
+		return cutOff;
+	}
+
+	private ReachabilityChecker newReachabilityChecker() {
+		return new ReachabilityChecker(currentLevel.getNbrBlocksByLine(), currentLevel.getNbrLines(),
+		        currentLevel.getTeleportPoints());
+	}
+
+	/** Les gommes qui étaient accessibles au départ le restent (celles d'une zone fermée derrière une porte sont un bonus). */
 	private boolean pointsStillReachable() {
 		var points = dataScreenBlocks.stream().filter(b -> b.isPoint() || b.isMegaPoint())
-		        .map(ScreenBlock::getCoordinate).toList();
-		var checker = new ReachabilityChecker(currentLevel.getNbrBlocksByLine(), currentLevel.getNbrLines(),
-		        currentLevel.getTeleportPoints());
+		        .map(ScreenBlock::getCoordinate).filter(c -> !cutOffAtStart.contains(c)).toList();
+		var checker = newReachabilityChecker();
 		return checker.allReachable(currentLevel.getInitLadybugBlockPos(), points, this::isWall);
 	}
 

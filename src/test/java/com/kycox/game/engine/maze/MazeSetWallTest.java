@@ -85,6 +85,30 @@ class MazeSetWallTest {
 	}
 
 	@Test
+	void aDoorCanCloseOnBonusPointsThatWereCutOffFromTheStart() {
+		// zone fermée derrière la porte (2,2) : ses gommes sont inaccessibles porte fermée, c'est un bonus
+		var level = new FileLevel(LevelParser.parse("test", """
+		        name: impasse
+		        start: 1,1
+		        regen: 3,1
+		        door: 2,2
+		        ---
+		        #####
+		        #...#
+		        #####
+		        #...#
+		        #####
+		        """));
+		var closedDoorMaze = new Maze(new ManageLevel(List.of(level)));
+		closedDoorMaze.setLevelMap(1, false);
+		var door = new Position(2, 2);
+
+		assertThat(closedDoorMaze.setWall(door, false)).isTrue();
+		assertThat(closedDoorMaze.setWall(door, true)).isTrue();
+		assertThat(closedDoorMaze.getScreenBlock(door).isNotAccessible()).isTrue();
+	}
+
+	@Test
 	void nothingChangesForAnUnknownCellOrTheSameState() {
 		assertThat(maze.setWall(new Position(9, 9), true)).isFalse();
 		assertThat(maze.setWall(WALL, true)).isFalse();
