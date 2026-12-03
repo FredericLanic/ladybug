@@ -47,6 +47,16 @@ public final class MazeChangeScheduler {
 		pending.add(change);
 	}
 
+	/** Vrai si un changement est en attente pour cette case. */
+	public boolean hasPendingAt(Position cell) {
+		return pending.stream().anyMatch(c -> c.cell().equals(cell));
+	}
+
+	/** Abandonne les changements en attente pour cette case (la décision a changé entre-temps). */
+	public void cancelPendingAt(Position cell) {
+		pending.removeIf(c -> c.cell().equals(cell));
+	}
+
 	/** Nombre de changements encore en attente (reportés compris). */
 	public int pendingCount() {
 		return pending.size();
