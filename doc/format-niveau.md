@@ -72,6 +72,8 @@ Une ligne de texte par rangée, toutes de la **même longueur**.
 Une porte sert de **raccourci secret** dans un mur (`########P########`) ou ferme une **zone-labyrinthe**.
 Elle s'ouvre quand un personnage qui en a le pouvoir est à 1,75 case ou moins à vol d'oiseau (les murs ne comptent pas),
 et se referme quand il s'éloigne, une fois la case libre. Ouverte, tout le monde peut la franchir.
+Entre 1,75 et 2,5 cases, la porte **clignote** (environ 2 fois par seconde) pour signaler qu'elle existe ;
+plus loin, elle reste discrète.
 
 Qui a le pouvoir dépend du niveau (`DoorPowerPolicy`, réglable dans `application-context.xml`) :
 personne avant le niveau 4, Ladybug seule du niveau 4 au niveau 8, puis Ladybug et des fantômes

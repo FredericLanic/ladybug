@@ -36,6 +36,12 @@ final class DoorPainter {
 	private static final int LINE_ALPHA = 190;
 	/** Retrait des lignes par rapport au bord de la case, pour qu'elles ne se confondent pas avec le mur. */
 	private static final int LINE_INSET = 2;
+	/** Opacité maximale de la teinte d'une porte qui clignote (le haut de la pulsation). */
+	private static final int BLINK_TINT_ALPHA = 150;
+	/** Opacité maximale des lignes d'une porte qui clignote. */
+	private static final int BLINK_LINE_ALPHA = 255;
+	/** Durée d'une pulsation : 500 ms, soit 2 par seconde. */
+	private static final double BLINK_PERIOD_MS = 500.0;
 
 	private DoorPainter() {
 	}
@@ -46,29 +52,48 @@ final class DoorPainter {
 	 */
 	static void draw(Graphics2D g2d, MazeSnapshot maze, DoorSnapshot door, int x, int y, MazeTheme theme,
 	        LevelRendering levelRendering) {
+		draw(g2d, maze, door, x, y, theme, levelRendering, 0L);
+	}
+
+	/**
+	 * Comme ci-dessus ; une porte dont un personnage à pouvoir s'approche pulse
+	 * ({@link #pulse(long)}) entre sa teinte de repos et une teinte plus marquée.
+	 *
+	 * @param nowMs l'heure, en millisecondes : elle donne la phase de la pulsation
+	 */
+	static void draw(Graphics2D g2d, MazeSnapshot maze, DoorSnapshot door, int x, int y, MazeTheme theme,
+	        LevelRendering levelRendering, long nowMs) {
+		var blink = door.approached() ? pulse(nowMs) : 0.0;
 		var closedPart = 1.0 - Math.max(0.0, Math.min(1.0, door.openness()));
 		if (closedPart <= 0) {
 			return;
 		}
 		if (levelRendering == LevelRendering.LINES_RENDERING) {
 			var horizontalPassage = isHorizontalPassage(maze, door.cell());
-			drawSideLines(g2d, horizontalPassage, closedPart, x, y, theme.doorLine());
+			drawSideLines(g2d, horizontalPassage, closedPart, blink, x, y, theme.doorLine());
 		} else {
-			tint(g2d, closedPart, x, y, theme.door());
+			tint(g2d, closedPart, blink, x, y, theme.door());
 		}
 	}
 
-	private static void tint(Graphics2D g2d, double closedPart, int x, int y, Color door) {
-		g2d.setColor(withAlpha(door, (int) Math.round(TINT_ALPHA * closedPart)));
+	/** La pulsation, de 0 (repos) à 1 (le plus marqué), 2 fois par seconde. */
+	static double pulse(long nowMs) {
+		return 0.5 - 0.5 * Math.cos(2 * Math.PI * nowMs / BLINK_PERIOD_MS);
+	}
+
+	private static void tint(Graphics2D g2d, double closedPart, double blink, int x, int y, Color door) {
+		var alpha = TINT_ALPHA + (BLINK_TINT_ALPHA - TINT_ALPHA) * blink;
+		g2d.setColor(withAlpha(door, (int) Math.round(alpha * closedPart)));
 		g2d.fillRect(x, y, SIZE, SIZE);
 	}
 
 	/** Une ligne sur chacun des deux côtés de la case par où l'on passe. */
-	private static void drawSideLines(Graphics2D g2d, boolean horizontalPassage, double closedPart, int x, int y,
-	        Color door) {
+	private static void drawSideLines(Graphics2D g2d, boolean horizontalPassage, double closedPart, double blink,
+	        int x, int y, Color door) {
 		var previousStroke = g2d.getStroke();
 		g2d.setStroke(new BasicStroke(LINE_WIDTH));
-		g2d.setColor(withAlpha(door, (int) Math.round(LINE_ALPHA * closedPart)));
+		var alpha = LINE_ALPHA + (BLINK_LINE_ALPHA - LINE_ALPHA) * blink;
+		g2d.setColor(withAlpha(door, (int) Math.round(alpha * closedPart)));
 		if (horizontalPassage) {
 			g2d.drawLine(x + LINE_INSET, y, x + LINE_INSET, y + SIZE);
 			g2d.drawLine(x + SIZE - LINE_INSET, y, x + SIZE - LINE_INSET, y + SIZE);

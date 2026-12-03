@@ -89,7 +89,7 @@ public final class GameSnapshotFactory {
 		}
 		return new MazeSnapshot(maze.getLayoutVersion(), level.getNbrBlocksByLine(), level.getNbrLines(),
 		        maze.getScreenBlocks().stream().map(GameSnapshotFactory::cellOf).toList(),
-		        level.getDoors().stream().map(d -> new DoorSnapshot(d, maze.getDoorOpenness(d))).toList(),
+		        level.getDoors().stream().map(d -> new DoorSnapshot(d, maze.getDoorOpenness(d), maze.isDoorApproached(d))).toList(),
 		        level.getHiddenCells());
 	}
 

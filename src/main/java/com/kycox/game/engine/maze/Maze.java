@@ -71,6 +71,8 @@ public final class Maze {
 
 	/** Ouverture dessinée de chaque porte, de 0 (fermée) à 1 (ouverte) ; absente = l'état du mur (7 bis.1). */
 	private final Map<Position, Double> doorOpenness = new HashMap<>();
+	/** Les portes dont un personnage à pouvoir s'approche : elles clignotent. */
+	private final Set<Position> approachedDoors = new HashSet<>();
 
 	public Maze(ManageLevel manageLevel) {
 		this.manageLevel = manageLevel;
@@ -193,6 +195,7 @@ public final class Maze {
 		initNbrBlocksWithPoint = getNbrBlocksWithPoint();
 		layoutVersion++;
 		doorOpenness.clear();
+		approachedDoors.clear();
 		cutOffAtStart = computeCutOffCells();
 	}
 
@@ -208,6 +211,18 @@ public final class Maze {
 	 */
 	public double getDoorOpenness(Position door) {
 		return doorOpenness.getOrDefault(door, isWall(door) ? 0.0 : 1.0);
+	}
+
+	public boolean isDoorApproached(Position door) {
+		return approachedDoors.contains(door);
+	}
+
+	public void setDoorApproached(Position door, boolean approached) {
+		if (approached) {
+			approachedDoors.add(door);
+		} else {
+			approachedDoors.remove(door);
+		}
 	}
 
 	public void setDoorOpenness(Position door, double openness) {

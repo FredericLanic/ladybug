@@ -57,6 +57,7 @@ public final class DoorController {
 				continue;
 			}
 			var mazeOpen = !block.isNotAccessible();
+			maze.setDoorApproached(door, trigger.isApproached(door, bearers));
 			var target = trigger.wantsOpen(door, bearers) ? 1.0 : 0.0;
 			var openness = moveToward(maze.getDoorOpenness(door), target);
 			var logicalOpen = openness > HALF - EPSILON;

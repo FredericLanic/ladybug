@@ -202,6 +202,27 @@ class DoorControllerTest {
 		assertThat(trigger.wantsOpen(door, List.of(new Position(doorPixels.x() + outside, doorPixels.y())))).isFalse(); // 1,77 case
 	}
 
+	@Test
+	void doorBlinksBetweenOpeningAndApproachRadius() {
+		var door = new Position(1, 2);
+		var trigger = new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS);
+
+		assertThat(trigger.isApproached(door, pixels(1, 1))).isTrue(); // 1 case : elle s'ouvre déjà
+		assertThat(trigger.isApproached(door, pixels(1, 4))).isTrue(); // 2 cases : elle clignote
+		assertThat(trigger.wantsOpen(door, pixels(1, 4))).isFalse(); // mais ne s'ouvre pas encore
+		assertThat(trigger.isApproached(door, pixels(1, 5))).isFalse(); // 3 cases : discrète
+		assertThat(trigger.isApproached(door, List.of())).isFalse();
+	}
+
+	@Test
+	void controllerKeepsTheApproachedStateOfEachDoor() {
+		beat(0, NEAR);
+		assertThat(maze.isDoorApproached(DOOR)).isTrue();
+
+		beat(100, FAR);
+		assertThat(maze.isDoorApproached(DOOR)).isFalse();
+	}
+
 	private static List<Position> pixels(int x, int y) {
 		return List.of(Utils.convertBlockPointToGraphicPoint(new Position(x, y)));
 	}

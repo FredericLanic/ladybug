@@ -130,4 +130,41 @@ class DoorPainterTest {
 		assertThat(line.getRed()).as("tiré vers le violet").isGreaterThan(theme.wall().getRed());
 		assertThat(line.getGreen()).as("pas de vert").isLessThan(80);
 	}
+
+	// --- clignotement : une porte dont un personnage à pouvoir s'approche pulse ---
+
+	private BufferedImage drawApproached(LevelRendering rendering, long nowMs) {
+		var calm = maze(true, 0.0);
+		var maze = new MazeSnapshot(1, 3, 3, calm.cells(), List.of(new DoorSnapshot(DOOR, 0.0, true)));
+		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
+		var g2d = image.createGraphics();
+		DoorPainter.draw(g2d, maze, maze.doors().get(0), 0, 0, theme, rendering, nowMs);
+		g2d.dispose();
+		return image;
+	}
+
+	@Test
+	void pulseGoesFromRestToFullTwiceASecond() {
+		assertThat(DoorPainter.pulse(0)).isZero();
+		assertThat(DoorPainter.pulse(250)).isEqualTo(1.0, org.assertj.core.data.Offset.offset(1e-9));
+		assertThat(DoorPainter.pulse(500)).isZero();
+	}
+
+	@Test
+	void approachedDoorInTilesPulsesBetweenRestAndStrongerTint() {
+		var rest = alphaAt(drawApproached(LevelRendering.TILES_RENDERING_492, 0), SIZE / 2, SIZE / 2);
+		var strong = alphaAt(drawApproached(LevelRendering.TILES_RENDERING_492, 250), SIZE / 2, SIZE / 2);
+		var calm = alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
+
+		assertThat(rest).isEqualTo(calm); // au creux de la pulsation : la teinte de repos
+		assertThat(strong).isGreaterThan(rest);
+	}
+
+	@Test
+	void approachedDoorInLinesPulsesToo() {
+		var rest = alphaAt(drawApproached(LevelRendering.LINES_RENDERING, 0), 2, SIZE / 2);
+		var strong = alphaAt(drawApproached(LevelRendering.LINES_RENDERING, 250), 2, SIZE / 2);
+
+		assertThat(strong).isGreaterThan(rest);
+	}
 }
