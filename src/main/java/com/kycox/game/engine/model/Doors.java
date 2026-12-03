@@ -17,6 +17,7 @@ import com.kycox.game.engine.maze.MazeChangeScheduler;
 import com.kycox.game.engine.maze.OccupancyRule;
 import com.kycox.game.engine.maze.ProximityTrigger;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.timer.TickCountdown;
 import com.kycox.game.tools.maths.DoorPowerPolicy;
 
 /**
@@ -34,6 +35,8 @@ import com.kycox.game.tools.maths.DoorPowerPolicy;
 public class Doors {
 	/** Délai avant de retenter une fermeture reportée : un battement. */
 	private static final long RETRY_MS = GameMainConstants.PACE;
+	/** Durée d'une ouverture ou d'une fermeture complète : 400 ms, soit 10 battements. */
+	private static final long ANIMATION_MS = 400;
 
 	private final Maze maze;
 	private final Ladybug ladybug;
@@ -60,7 +63,7 @@ public class Doors {
 		nowMs = 0;
 		scheduler = new MazeChangeScheduler(maze, OccupancyRule.waitUntilFree(), this::isOccupied, RETRY_MS);
 		controller = new DoorController(maze, scheduler, new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS),
-		        maze.getCurrentLevel().getDoors());
+		        maze.getCurrentLevel().getDoors(), TickCountdown.ticksFor(ANIMATION_MS));
 	}
 
 	/** Un battement de jeu : ouvre ou ferme les portes qui doivent l'être. */

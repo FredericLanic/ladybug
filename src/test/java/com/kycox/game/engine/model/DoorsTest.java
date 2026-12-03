@@ -64,12 +64,19 @@ class DoorsTest {
 		return !maze.getScreenBlock(DOOR).isNotAccessible();
 	}
 
+	/** La porte glisse sur 10 battements : on en joue assez pour qu'elle ait fini. */
+	private void beats(int count) {
+		for (var i = 0; i < count; i++) {
+			doors.beat();
+		}
+	}
+
 	@Test
 	void doorStaysClosedBeforeLadybugHasThePower() {
 		when(status.getNumLevel()).thenReturn(3);
 		when(ladybug.getPositionBlock()).thenReturn(NEAR);
 
-		doors.beat();
+		beats(12);
 
 		assertThat(isOpen()).isFalse();
 	}
@@ -78,11 +85,11 @@ class DoorsTest {
 	void doorOpensNearLadybugAndClosesAfterShesGone() {
 		when(status.getNumLevel()).thenReturn(5);
 		when(ladybug.getPositionBlock()).thenReturn(NEAR);
-		doors.beat();
+		beats(12);
 		assertThat(isOpen()).isTrue();
 
 		when(ladybug.getPositionBlock()).thenReturn(FAR);
-		doors.beat();
+		beats(12);
 		assertThat(isOpen()).isFalse();
 	}
 
@@ -91,7 +98,7 @@ class DoorsTest {
 		when(status.getNumLevel()).thenReturn(5);
 		when(ghost.getPositionBlock()).thenReturn(NEAR);
 
-		doors.beat();
+		beats(12);
 
 		assertThat(isOpen()).isFalse();
 	}
@@ -101,7 +108,7 @@ class DoorsTest {
 		when(status.getNumLevel()).thenReturn(9); // un seul fantôme dans le jeu : c'est lui qui a le pouvoir
 		when(ghost.getPositionBlock()).thenReturn(NEAR);
 
-		doors.beat();
+		beats(12);
 
 		assertThat(isOpen()).isTrue();
 	}
@@ -110,12 +117,12 @@ class DoorsTest {
 	void doorDoesNotCloseOnACharacterStandingInIt() {
 		when(status.getNumLevel()).thenReturn(5);
 		when(ladybug.getPositionBlock()).thenReturn(NEAR);
-		doors.beat();
+		beats(12);
 		assertThat(isOpen()).isTrue();
 
 		when(ladybug.getPositionBlock()).thenReturn(DOOR); // Ladybug est dans la porte, puis s'en éloigne d'une case
 		when(ghost.getPositionBlock()).thenReturn(DOOR);
-		doors.beat();
+		beats(12);
 		assertThat(isOpen()).isTrue();
 	}
 
@@ -123,7 +130,7 @@ class DoorsTest {
 	void startLevelClosesTheDoorsAgain() {
 		when(status.getNumLevel()).thenReturn(5);
 		when(ladybug.getPositionBlock()).thenReturn(NEAR);
-		doors.beat();
+		beats(12);
 
 		maze.setLevelMap(1, false);
 		doors.startLevel();

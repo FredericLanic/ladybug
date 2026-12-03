@@ -26,6 +26,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,9 @@ public final class Maze {
 	private int layoutVersion = 0;
 
 	private final List<MazeChangeListener> listeners = new ArrayList<>();
+
+	/** Ouverture dessinée de chaque porte, de 0 (fermée) à 1 (ouverte) ; absente = l'état du mur (7 bis.1). */
+	private final Map<Position, Double> doorOpenness = new HashMap<>();
 
 	public Maze(ManageLevel manageLevel) {
 		this.manageLevel = manageLevel;
@@ -167,6 +171,25 @@ public final class Maze {
 		}
 		initNbrBlocksWithPoint = getNbrBlocksWithPoint();
 		layoutVersion++;
+		doorOpenness.clear();
+	}
+
+	/** Les portes du niveau en cours (cases fermées au départ), vide s'il n'y en a pas. */
+	public List<Position> getDoors() {
+		return currentLevel == null ? List.of() : currentLevel.getDoors();
+	}
+
+	/**
+	 * L'ouverture dessinée d'une porte : 0 fermée, 1 ouverte, entre les deux
+	 * pendant qu'elle glisse. Le passage n'est possible qu'à partir de la moitié
+	 * (c'est le moment où le mur change vraiment, voir {@link DoorController}).
+	 */
+	public double getDoorOpenness(Position door) {
+		return doorOpenness.getOrDefault(door, isWall(door) ? 0.0 : 1.0);
+	}
+
+	public void setDoorOpenness(Position door, double openness) {
+		doorOpenness.put(door, openness);
 	}
 
 	/** Inscrit un observateur, prévenu après chaque changement de mur. */

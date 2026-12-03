@@ -42,7 +42,7 @@ class DoorControllerTest {
 		maze = new Maze(new ManageLevel(List.of(level)));
 		maze.setLevelMap(1, false);
 		scheduler = new MazeChangeScheduler(maze, OccupancyRule.waitUntilFree(), occupied::contains, 500);
-		controller = new DoorController(maze, scheduler, new ProximityTrigger(1), List.of(DOOR));
+		controller = new DoorController(maze, scheduler, new ProximityTrigger(1), List.of(DOOR), 1);
 	}
 
 	private void beat(long nowMs, Position... bearers) {
@@ -102,6 +102,70 @@ class DoorControllerTest {
 		occupied.clear();
 		beat(900, NEAR);
 		assertThat(isOpen()).isTrue();
+	}
+
+	/** Une porte qui glisse en 4 battements : 0 → 0,25 → 0,5 → 0,75 → 1. */
+	private DoorController slidingController() {
+		return new DoorController(maze, scheduler, new ProximityTrigger(1), List.of(DOOR), 4);
+	}
+
+	@Test
+	void slidingDoorBecomesPassableOnlyFromHalfWayWhenOpening() {
+		controller = slidingController();
+
+		beat(0, NEAR);
+		assertThat(maze.getDoorOpenness(DOOR)).isEqualTo(0.25);
+		assertThat(isOpen()).isFalse();
+
+		beat(40, NEAR);
+		assertThat(maze.getDoorOpenness(DOOR)).isEqualTo(0.5);
+		assertThat(isOpen()).isTrue();
+
+		beat(80, NEAR);
+		beat(120, NEAR);
+		assertThat(maze.getDoorOpenness(DOOR)).isEqualTo(1.0);
+	}
+
+	@Test
+	void slidingDoorBlocksThePassageAsSoonAsItIsLessThanHalfOpen() {
+		controller = slidingController();
+		for (var t = 0; t < 4; t++) {
+			beat(t * 40, NEAR); // ouverte
+		}
+
+		beat(160, FAR);
+		assertThat(maze.getDoorOpenness(DOOR)).isEqualTo(0.75);
+		assertThat(isOpen()).isTrue();
+
+		beat(200, FAR);
+		assertThat(maze.getDoorOpenness(DOOR)).isEqualTo(0.5);
+		assertThat(isOpen()).isTrue();
+
+		beat(240, FAR);
+		assertThat(maze.getDoorOpenness(DOOR)).isEqualTo(0.25);
+		assertThat(isOpen()).isFalse();
+	}
+
+	@Test
+	void slidingDoorWaitsHalfOpenWhileACharacterIsInIt() {
+		controller = slidingController();
+		for (var t = 0; t < 4; t++) {
+			beat(t * 40, NEAR); // ouverte
+		}
+		occupied.add(DOOR);
+
+		for (var t = 4; t < 12; t++) {
+			beat(t * 40, FAR);
+		}
+		assertThat(isOpen()).isTrue();
+		assertThat(maze.getDoorOpenness(DOOR)).isEqualTo(0.5);
+
+		occupied.clear();
+		for (var t = 12; t < 30; t++) { // le délai de retentative (500 ms) passe
+			beat(t * 40, FAR);
+		}
+		assertThat(isOpen()).isFalse();
+		assertThat(maze.getDoorOpenness(DOOR)).isEqualTo(0.0);
 	}
 
 	@Test

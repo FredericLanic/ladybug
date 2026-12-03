@@ -22,6 +22,7 @@ import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
@@ -85,7 +86,8 @@ public final class GameSnapshotFactory {
 			return new MazeSnapshot(maze.getLayoutVersion(), 0, 0, java.util.List.of());
 		}
 		return new MazeSnapshot(maze.getLayoutVersion(), maze.getCurrentLevel().getNbrBlocksByLine(),
-		        maze.getNbrLines(), maze.getScreenBlocks().stream().map(GameSnapshotFactory::cellOf).toList());
+		        maze.getNbrLines(), maze.getScreenBlocks().stream().map(GameSnapshotFactory::cellOf).toList(),
+		        maze.getDoors().stream().map(d -> new DoorSnapshot(d, maze.getDoorOpenness(d))).toList());
 	}
 
 	static CellSnapshot cellOf(ScreenBlock block) {
