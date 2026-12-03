@@ -36,4 +36,9 @@ public interface LevelStructure {
 	int getNbrMegaPoints();
 
 	Map<Position, Position> getTeleportPoints();
+
+	/** Les portes du niveau (cases fermées au départ, étape 7 bis.1) ; aucune par défaut. */
+	default List<Position> getDoors() {
+		return List.of();
+	}
 }

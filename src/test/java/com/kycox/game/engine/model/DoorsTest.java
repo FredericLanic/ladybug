@@ -1,0 +1,133 @@
+package com.kycox.game.engine.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.ghost.Ghost;
+import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.constant.level.file.FileLevel;
+import com.kycox.game.constant.level.file.LevelParser;
+import com.kycox.game.engine.maze.ManageLevel;
+import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.tools.Position;
+import com.kycox.game.tools.maths.DoorPowerPolicy;
+
+/** Les portes branchées sur Ladybug, les fantômes et le numéro du niveau (étape 7 bis.1). */
+class DoorsTest {
+	private static final String LEVEL = """
+	        name: porte
+	        start: 1,1
+	        regen: 3,1
+	        door: 2,2
+	        ---
+	        #####
+	        #...#
+	        #.#.#
+	        #...#
+	        #####
+	        """;
+	private static final Position DOOR = new Position(2, 2);
+	private static final Position FAR = new Position(1, 0);
+	private static final Position NEAR = new Position(1, 2);
+
+	private Maze maze;
+	private Ladybug ladybug;
+	private Ghost ghost;
+	private CurrentProgramStatus status;
+	private Doors doors;
+
+	@BeforeEach
+	void setUp() {
+		maze = new Maze(new ManageLevel(List.of(new FileLevel(LevelParser.parse("test", LEVEL)))));
+		maze.setLevelMap(1, false);
+		ladybug = mock(Ladybug.class);
+		when(ladybug.getPositionBlock()).thenReturn(FAR);
+		ghost = mock(Ghost.class);
+		when(ghost.getName()).thenReturn("Blinky");
+		when(ghost.getPositionBlock()).thenReturn(new Position(3, 3));
+		var group = mock(GhostsGroup.class);
+		when(group.getGhosts()).thenReturn(List.of(ghost));
+		status = mock(CurrentProgramStatus.class);
+		doors = new Doors(maze, ladybug, group, status, Optional.of(DoorPowerPolicy.DEFAULT));
+		doors.startLevel();
+	}
+
+	private boolean isOpen() {
+		return !maze.getScreenBlock(DOOR).isNotAccessible();
+	}
+
+	@Test
+	void doorStaysClosedBeforeLadybugHasThePower() {
+		when(status.getNumLevel()).thenReturn(3);
+		when(ladybug.getPositionBlock()).thenReturn(NEAR);
+
+		doors.beat();
+
+		assertThat(isOpen()).isFalse();
+	}
+
+	@Test
+	void doorOpensNearLadybugAndClosesAfterShesGone() {
+		when(status.getNumLevel()).thenReturn(5);
+		when(ladybug.getPositionBlock()).thenReturn(NEAR);
+		doors.beat();
+		assertThat(isOpen()).isTrue();
+
+		when(ladybug.getPositionBlock()).thenReturn(FAR);
+		doors.beat();
+		assertThat(isOpen()).isFalse();
+	}
+
+	@Test
+	void ghostNearTheDoorDoesNotOpenItWithoutThePower() {
+		when(status.getNumLevel()).thenReturn(5);
+		when(ghost.getPositionBlock()).thenReturn(NEAR);
+
+		doors.beat();
+
+		assertThat(isOpen()).isFalse();
+	}
+
+	@Test
+	void aGhostWithThePowerOpensTheDoor() {
+		when(status.getNumLevel()).thenReturn(9); // un seul fantôme dans le jeu : c'est lui qui a le pouvoir
+		when(ghost.getPositionBlock()).thenReturn(NEAR);
+
+		doors.beat();
+
+		assertThat(isOpen()).isTrue();
+	}
+
+	@Test
+	void doorDoesNotCloseOnACharacterStandingInIt() {
+		when(status.getNumLevel()).thenReturn(5);
+		when(ladybug.getPositionBlock()).thenReturn(NEAR);
+		doors.beat();
+		assertThat(isOpen()).isTrue();
+
+		when(ladybug.getPositionBlock()).thenReturn(DOOR); // Ladybug est dans la porte, puis s'en éloigne d'une case
+		when(ghost.getPositionBlock()).thenReturn(DOOR);
+		doors.beat();
+		assertThat(isOpen()).isTrue();
+	}
+
+	@Test
+	void startLevelClosesTheDoorsAgain() {
+		when(status.getNumLevel()).thenReturn(5);
+		when(ladybug.getPositionBlock()).thenReturn(NEAR);
+		doors.beat();
+
+		maze.setLevelMap(1, false);
+		doors.startLevel();
+
+		assertThat(isOpen()).isFalse();
+	}
+}

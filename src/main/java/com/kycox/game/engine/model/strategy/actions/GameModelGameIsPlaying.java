@@ -50,6 +50,8 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 			// ***
 			setSoundRequests();
 			// ***
+			doors.beat();
+			// ***
 			moveBodies();
 			// ***
 			checkEndMaze();
