@@ -21,6 +21,7 @@ import com.kycox.game.engine.maze.MazeChangeScheduler;
 import com.kycox.game.engine.maze.OccupancyRule;
 import com.kycox.game.engine.maze.ProximityTrigger;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.timer.TickCountdown;
 import com.kycox.game.tools.maths.DoorPowerPolicy;
 
@@ -116,8 +117,15 @@ public class Doors {
 		return positions;
 	}
 
+	/** Un personnage occupe la porte dès qu'il la chevauche, même s'il est encore compté sur la case voisine. */
 	private boolean isOccupied(Position cell) {
-		return ladybug.getPositionBlock().equals(cell)
-		        || groupGhosts.getGhosts().stream().anyMatch(g -> g.getPositionBlock().equals(cell));
+		return overlaps(ladybug, cell) || groupGhosts.getGhosts().stream().anyMatch(g -> overlaps(g, cell));
+	}
+
+	private static boolean overlaps(Body body, Position cell) {
+		var cellPixels = Utils.convertBlockPointToGraphicPoint(cell);
+		var p = body.getPosition();
+		return Math.abs(p.x() - cellPixels.x()) < GameMainConstants.BLOCK_SIZE
+		        && Math.abs(p.y() - cellPixels.y()) < GameMainConstants.BLOCK_SIZE;
 	}
 }

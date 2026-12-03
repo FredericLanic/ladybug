@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.kycox.game.body.Body;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -18,6 +19,7 @@ import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.engine.maze.ManageLevel;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.maths.DoorPowerPolicy;
 
 /** Les portes branchées sur Ladybug, les fantômes et le numéro du niveau (étape 7 bis.1). */
@@ -49,15 +51,21 @@ class DoorsTest {
 		maze = new Maze(new ManageLevel(List.of(new FileLevel(LevelParser.parse("test", LEVEL)))));
 		maze.setLevelMap(1, false);
 		ladybug = mock(Ladybug.class);
-		when(ladybug.getPositionBlock()).thenReturn(FAR);
+		place(ladybug, FAR);
 		ghost = mock(Ghost.class);
 		when(ghost.getName()).thenReturn("Blinky");
-		when(ghost.getPositionBlock()).thenReturn(new Position(3, 3));
+		place(ghost, new Position(3, 3));
 		var group = mock(GhostsGroup.class);
 		when(group.getGhosts()).thenReturn(List.of(ghost));
 		status = mock(CurrentProgramStatus.class);
 		doors = new Doors(maze, ladybug, group, status, Optional.of(DoorPowerPolicy.DEFAULT));
 		doors.startLevel();
+	}
+
+	/** Pose un personnage pile sur une case : sa position en cases et en pixels sont cohérentes. */
+	private static void place(Body body, Position block) {
+		when(body.getPositionBlock()).thenReturn(block);
+		when(body.getPosition()).thenReturn(Utils.convertBlockPointToGraphicPoint(block));
 	}
 
 	private boolean isOpen() {
@@ -74,7 +82,7 @@ class DoorsTest {
 	@Test
 	void doorStaysClosedBeforeLadybugHasThePower() {
 		when(status.getNumLevel()).thenReturn(3);
-		when(ladybug.getPositionBlock()).thenReturn(NEAR);
+		place(ladybug, NEAR);
 
 		beats(12);
 
@@ -84,11 +92,11 @@ class DoorsTest {
 	@Test
 	void doorOpensNearLadybugAndClosesAfterShesGone() {
 		when(status.getNumLevel()).thenReturn(5);
-		when(ladybug.getPositionBlock()).thenReturn(NEAR);
+		place(ladybug, NEAR);
 		beats(12);
 		assertThat(isOpen()).isTrue();
 
-		when(ladybug.getPositionBlock()).thenReturn(FAR);
+		place(ladybug, FAR);
 		beats(12);
 		assertThat(isOpen()).isFalse();
 	}
@@ -96,7 +104,7 @@ class DoorsTest {
 	@Test
 	void ghostNearTheDoorDoesNotOpenItWithoutThePower() {
 		when(status.getNumLevel()).thenReturn(5);
-		when(ghost.getPositionBlock()).thenReturn(NEAR);
+		place(ghost, NEAR);
 
 		beats(12);
 
@@ -106,7 +114,7 @@ class DoorsTest {
 	@Test
 	void aGhostWithThePowerOpensTheDoor() {
 		when(status.getNumLevel()).thenReturn(9); // un seul fantôme dans le jeu : c'est lui qui a le pouvoir
-		when(ghost.getPositionBlock()).thenReturn(NEAR);
+		place(ghost, NEAR);
 
 		beats(12);
 
@@ -116,20 +124,40 @@ class DoorsTest {
 	@Test
 	void doorDoesNotCloseOnACharacterStandingInIt() {
 		when(status.getNumLevel()).thenReturn(5);
-		when(ladybug.getPositionBlock()).thenReturn(NEAR);
+		place(ladybug, NEAR);
 		beats(12);
 		assertThat(isOpen()).isTrue();
 
-		when(ladybug.getPositionBlock()).thenReturn(DOOR); // Ladybug est dans la porte, puis s'en éloigne d'une case
-		when(ghost.getPositionBlock()).thenReturn(DOOR);
+		place(ladybug, DOOR); // Ladybug est dans la porte, puis s'en éloigne d'une case
+		place(ghost, DOOR);
 		beats(12);
 		assertThat(isOpen()).isTrue();
 	}
 
 	@Test
+	void doorDoesNotCloseOnACharacterHalfWayIntoIt() {
+		when(status.getNumLevel()).thenReturn(5);
+		place(ladybug, NEAR);
+		beats(12);
+		assertThat(isOpen()).isTrue();
+
+		place(ladybug, FAR);
+		// le fantôme entre dans la porte : encore compté sur la case voisine, mais déjà à cheval sur la porte
+		var doorPixels = Utils.convertBlockPointToGraphicPoint(DOOR);
+		when(ghost.getPositionBlock()).thenReturn(NEAR);
+		when(ghost.getPosition()).thenReturn(new Position(doorPixels.x() - 20, doorPixels.y()));
+		beats(12);
+		assertThat(isOpen()).as("la porte attend : le fantôme y est à moitié").isTrue();
+
+		place(ghost, new Position(3, 3)); // il s'éloigne
+		beats(12);
+		assertThat(isOpen()).isFalse();
+	}
+
+	@Test
 	void startLevelClosesTheDoorsAgain() {
 		when(status.getNumLevel()).thenReturn(5);
-		when(ladybug.getPositionBlock()).thenReturn(NEAR);
+		place(ladybug, NEAR);
 		beats(12);
 
 		maze.setLevelMap(1, false);
