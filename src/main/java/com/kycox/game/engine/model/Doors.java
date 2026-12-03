@@ -1,9 +1,13 @@
 package com.kycox.game.engine.model;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.kycox.game.body.Body;
@@ -33,6 +37,7 @@ import com.kycox.game.tools.maths.DoorPowerPolicy;
  */
 @Component
 public class Doors {
+	private static final Logger logger = LoggerFactory.getLogger(Doors.class);
 	/** Délai avant de retenter une fermeture reportée : un battement. */
 	private static final long RETRY_MS = GameMainConstants.PACE;
 	/** Durée d'une ouverture ou d'une fermeture complète : 400 ms, soit 10 battements. */
@@ -47,6 +52,8 @@ public class Doors {
 	private DoorController controller;
 	private MazeChangeScheduler scheduler;
 	private long nowMs;
+	/** Dernier état connu de chaque porte (ouverte ou non), pour journaliser les changements. */
+	private final Map<Position, Boolean> lastOpen = new HashMap<>();
 
 	public Doors(Maze maze, Ladybug ladybug, GhostsGroup groupGhosts, CurrentProgramStatus status,
 	        Optional<DoorPowerPolicy> powerPolicy) {
@@ -62,7 +69,9 @@ public class Doors {
 	public void startLevel() {
 		nowMs = 0;
 		scheduler = new MazeChangeScheduler(maze, OccupancyRule.waitUntilFree(), this::isOccupied, RETRY_MS);
-		controller = new DoorController(maze, scheduler, new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS),
+		lastOpen.clear();
+		controller = new DoorController(maze, scheduler,
+		        new ProximityTrigger(ProximityTrigger.DEFAULT_RADIUS, this::isFree),
 		        maze.getCurrentLevel().getDoors(), TickCountdown.ticksFor(ANIMATION_MS));
 	}
 
@@ -72,8 +81,27 @@ public class Doors {
 			return;
 		}
 		nowMs += GameMainConstants.PACE;
-		controller.update(bearerPositions(), nowMs);
+		var bearers = bearerPositions();
+		controller.update(bearers, nowMs);
 		scheduler.tick(nowMs);
+		logChanges(bearers);
+	}
+
+	private boolean isFree(Position cell) {
+		var block = maze.getScreenBlock(cell);
+		return block != null && !block.isNotAccessible();
+	}
+
+	/** Une ligne de journal par porte qui s'ouvre ou se ferme : qui l'a déclenchée, où est le personnage à pouvoir. */
+	private void logChanges(List<Position> bearers) {
+		for (var door : maze.getDoors()) {
+			var open = isFree(door);
+			var previous = lastOpen.put(door, open);
+			if (previous != null && previous != open) {
+				logger.info("Door {} is {}, characters with the power at {}", door, open ? "opened" : "closed",
+				        bearers);
+			}
+		}
 	}
 
 	private List<Position> bearerPositions() {

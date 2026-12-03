@@ -32,6 +32,15 @@ class DoorControllerTest {
 	private static final Position NEAR = new Position(1, 2);
 
 	private Maze maze;
+
+	/** Déclencheur « proche » mesuré le long des couloirs du labyrinthe de test. */
+	private ProximityTrigger trigger(int radius) {
+		return new ProximityTrigger(radius, p -> {
+			var block = maze.getScreenBlock(p);
+			return block != null && !block.isNotAccessible();
+		});
+	}
+
 	private final Set<Position> occupied = new HashSet<>();
 	private MazeChangeScheduler scheduler;
 	private DoorController controller;
@@ -42,7 +51,7 @@ class DoorControllerTest {
 		maze = new Maze(new ManageLevel(List.of(level)));
 		maze.setLevelMap(1, false);
 		scheduler = new MazeChangeScheduler(maze, OccupancyRule.waitUntilFree(), occupied::contains, 500);
-		controller = new DoorController(maze, scheduler, new ProximityTrigger(1), List.of(DOOR), 1);
+		controller = new DoorController(maze, scheduler, trigger(1), List.of(DOOR), 1);
 	}
 
 	private void beat(long nowMs, Position... bearers) {
@@ -106,7 +115,7 @@ class DoorControllerTest {
 
 	/** Une porte qui glisse en 4 battements : 0 → 0,25 → 0,5 → 0,75 → 1. */
 	private DoorController slidingController() {
-		return new DoorController(maze, scheduler, new ProximityTrigger(1), List.of(DOOR), 4);
+		return new DoorController(maze, scheduler, trigger(1), List.of(DOOR), 4);
 	}
 
 	@Test
@@ -169,12 +178,16 @@ class DoorControllerTest {
 	}
 
 	@Test
-	void proximityTriggerUsesAManhattanRadius() {
-		var trigger = new ProximityTrigger(2);
+	void proximityIsMeasuredAlongTheCorridorsNotThroughWalls() {
+		// porte en (1,2) : couloir de gauche ; le couloir de droite (x = 3) la longe de l'autre côté du mur
+		var rows = List.of("#####", "#.#.#", "#.#.#", "#.#.#", "#...#");
+		var door = new Position(1, 2);
+		var trigger = new ProximityTrigger(2, p -> p.y() >= 0 && p.y() < rows.size() && p.x() >= 0
+		        && p.x() < rows.get(0).length() && rows.get(p.y()).charAt(p.x()) == '.');
 
-		assertThat(trigger.wantsOpen(DOOR, List.of(new Position(2, 4)))).isTrue();
-		assertThat(trigger.wantsOpen(DOOR, List.of(new Position(3, 3)))).isTrue();
-		assertThat(trigger.wantsOpen(DOOR, List.of(new Position(4, 3)))).isFalse();
-		assertThat(trigger.wantsOpen(DOOR, List.of())).isFalse();
+		assertThat(trigger.wantsOpen(door, List.of(new Position(1, 1)))).isTrue(); // collée à la porte
+		assertThat(trigger.wantsOpen(door, List.of(new Position(1, 4)))).isTrue(); // deux pas de couloir
+		assertThat(trigger.wantsOpen(door, List.of(new Position(3, 2)))).isFalse(); // 2 cases à vol d'oiseau, 6 pas
+		assertThat(trigger.wantsOpen(door, List.of())).isFalse();
 	}
 }
