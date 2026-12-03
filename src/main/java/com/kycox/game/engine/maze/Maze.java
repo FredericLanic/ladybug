@@ -49,6 +49,8 @@ public final class Maze {
 	private LevelStructure currentLevel;
 	private List<ScreenBlock> dataScreenBlocks = new ArrayList<>();
 	private int initNbrBlocksWithPoint = 0;
+	/** Cases des zones cachées : leurs gommes sont un bonus, hors fin de niveau et hors pourcentage. */
+	private Set<Position> hiddenCells = Set.of();
 	private final ManageLevel manageLevel;
 
 	/**
@@ -100,8 +102,18 @@ public final class Maze {
 		return (int) dataScreenBlocks.stream().filter(ScreenBlock::isEatenPoint).count();
 	}
 
+	/** Les gommes qui comptent pour finir le niveau : celles des zones cachées (bonus) sont exclues. */
 	public int getNbrBlocksWithPoint() {
-		return (int) dataScreenBlocks.stream().filter(ScreenBlock::isPoint).count();
+		return (int) dataScreenBlocks.stream().filter(this::isCountedPoint).count();
+	}
+
+	/** Cette case est-elle dans une zone cachée (ses gommes sont un bonus) ? */
+	public boolean isHiddenCell(Position cell) {
+		return hiddenCells.contains(cell);
+	}
+
+	private boolean isCountedPoint(ScreenBlock block) {
+		return block.isPoint() && !hiddenCells.contains(block.getCoordinate());
 	}
 
 	public int getNbrLines() {
@@ -120,7 +132,7 @@ public final class Maze {
 	}
 
 	private int getPosNumPoint(int numPoint) {
-		return IntStream.range(0, dataScreenBlocks.size()).filter(i -> dataScreenBlocks.get(i).isPoint())
+		return IntStream.range(0, dataScreenBlocks.size()).filter(i -> isCountedPoint(dataScreenBlocks.get(i)))
 				.limit(numPoint)
 				.max()
 				.orElse(0);
@@ -158,6 +170,7 @@ public final class Maze {
 		currentLevel = manageLevel.getLevel(numLevel);
 		// Création des blocks
 		dataScreenBlocks = currentLevel.getLstBlocks();
+		hiddenCells = currentLevel.getHiddenCells();
 		dataScreenBlocks.stream()
 				.filter(b -> b.getCoordinate().equals(currentLevel.getGhostRegenerateBlockPoint()))
 		        .forEach(ScreenBlock::addGhostReviver);

@@ -197,6 +197,34 @@ class ScoreTest {
 		verifyNoMoreInteractions(groupMessages);
 	}
 
+	@Test
+	@DisplayName("Une gomme cachée rapporte 5 points, avec son message")
+	void hiddenPointIsABonus() {
+		var cell = new Position(5, 3);
+		var where = new Position(240, 144);
+		when(ladybug.isEatenAPoint()).thenReturn(true);
+		when(ladybug.getPositionBlock()).thenReturn(cell);
+		when(ladybug.getPosition()).thenReturn(where);
+
+		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages, cell::equals);
+
+		assertThat(score.getScore()).isEqualTo(GameMainConstants.SCORE_HIDDEN_POINT).isEqualTo(5);
+		verify(groupMessages).add(where, "5", MessageType.POINT);
+		verifyNoMoreInteractions(groupMessages);
+	}
+
+	@Test
+	@DisplayName("Une gomme hors zone cachée reste à 1 point, sans message")
+	void normalPointOutsideHiddenZone() {
+		when(ladybug.isEatenAPoint()).thenReturn(true);
+		when(ladybug.getPositionBlock()).thenReturn(new Position(1, 1));
+
+		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages, new Position(5, 3)::equals);
+
+		assertThat(score.getScore()).isEqualTo(GameMainConstants.SCORE_SIMPLE_POINT);
+		verifyNoInteractions(groupMessages);
+	}
+
 	/** Un faux fantôme, mangé ou non, à une position donnée. */
 	private static Ghost ghostWith(boolean eatenByLadybug, Position position) {
 		var actions = mock(GhostActions.class);

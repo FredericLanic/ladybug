@@ -61,6 +61,8 @@ public final class GameMainConstants {
 	public static final int SCORE_END_LEVEL = 50;
 	// Score quand Ladybug mange un super point
 	public static final int SCORE_MEGA_POINT = 10;
+	// Score quand Ladybug mange une gomme cachée (bonus, hors fin de niveau)
+	public static final int SCORE_HIDDEN_POINT = 5;
 	// Score quand Ladybug mange un point simpe
 	public static final int SCORE_SIMPLE_POINT = 1;
 	// Score quand Ladybug mange un super point

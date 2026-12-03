@@ -60,7 +60,8 @@ public class Score {
 	/**
 	 * FIXME : on doit sortir cette méthode du score.
 	 */
-	private void setMessages(GhostsGroup ghostsGroup, Ladybug ladybug, GroupMessages groupMessages) {
+	private void setMessages(GhostsGroup ghostsGroup, Ladybug ladybug, GroupMessages groupMessages,
+	        boolean hiddenPointEaten) {
 		// Ladybug digère et elle laisse tout derrière elle :/
 //		if (ladybug.isEatenAPoint() && !ladybug.isEatenAMegaPoint() && !ladybug.isToBeTeleported()
 //		        && ghostsGroup.getNbrEatenGhosts() == 0) {
@@ -68,6 +69,10 @@ public class Score {
 //		}
 		if (ladybug.isEatenAMegaPoint()) {
 			groupMessages.add(ladybug.getPosition(), Integer.toString(GameMainConstants.SCORE_MEGA_POINT), MessageType.POINT);
+		}
+		if (hiddenPointEaten) {
+			groupMessages.add(ladybug.getPosition(), Integer.toString(GameMainConstants.SCORE_HIDDEN_POINT),
+			        MessageType.POINT);
 		}
 		if (ladybug.isToBeTeleported()) {
 			groupMessages.add(ladybug.getPosition(), Integer.toString(GameMainConstants.SCORE_TELEPORT_POINT),
@@ -82,8 +87,10 @@ public class Score {
 		                MessageType.POINT));
 	}
 
-	private void setScore(GhostsGroup ghostsGroup, Ladybug ladybug) {
-		if (ladybug.isEatenAPoint()) {
+	private void setScore(GhostsGroup ghostsGroup, Ladybug ladybug, boolean hiddenPointEaten) {
+		if (hiddenPointEaten) {
+			addScore(GameMainConstants.SCORE_HIDDEN_POINT);
+		} else if (ladybug.isEatenAPoint()) {
 			addScore(GameMainConstants.SCORE_SIMPLE_POINT);
 		}
 		if (ladybug.isEatenAMegaPoint()) {
@@ -103,7 +110,21 @@ public class Score {
 	 * Adjust the score number
 	 */
 	public void setScoreAndMessages(GhostsGroup ghostsGroup, Ladybug ladybug, GroupMessages groupMessages) {
-		setScore(ghostsGroup, ladybug);
-		setMessages(ghostsGroup, ladybug, groupMessages);
+		setScoreAndMessages(ghostsGroup, ladybug, groupMessages, cell -> false);
+	}
+
+	/**
+	 * Comme ci-dessus, mais une gomme simple mangée dans une zone cachée (chemins cachés)
+	 * est un bonus : {@link GameMainConstants#SCORE_HIDDEN_POINT} points au lieu d'un, avec
+	 * son message.
+	 *
+	 * @param isHiddenCell dit si une case est dans une zone cachée
+	 */
+	public void setScoreAndMessages(GhostsGroup ghostsGroup, Ladybug ladybug, GroupMessages groupMessages,
+	        java.util.function.Predicate<com.kycox.game.tools.Position> isHiddenCell) {
+		var hiddenPointEaten = ladybug.isEatenAPoint() && !ladybug.isEatenAMegaPoint()
+		        && isHiddenCell.test(ladybug.getPositionBlock());
+		setScore(ghostsGroup, ladybug, hiddenPointEaten);
+		setMessages(ghostsGroup, ladybug, groupMessages, hiddenPointEaten);
 	}
 }

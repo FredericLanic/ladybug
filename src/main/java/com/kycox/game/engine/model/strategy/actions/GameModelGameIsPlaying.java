@@ -150,7 +150,7 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	}
 
 	private void manageScores() {
-		gameScore.setScoreAndMessages(groupGhosts, ladybug, groupMessages);
+		gameScore.setScoreAndMessages(groupGhosts, ladybug, groupMessages, maze::isHiddenCell);
 		groupMessages.removeIfDying();
 		// ***
 		if (hasEnoughtPointForANewLife()) {
