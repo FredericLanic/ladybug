@@ -5,7 +5,7 @@ Idée proposée par Hammed après une démo : le labyrinthe change pendant la pa
 - les fantômes s'adapteraient d'eux-mêmes : `Dijkstra.getShorterWay` reconstruit son graphe depuis `ScreenData` à chaque appel ;
 - l'affichage est figé : les bordures sont calculées une seule fois par niveau (`checkViewBlockBorder`), avec la double liste `dataScreenBlocks` / `viewScreenBlocks`. L'étape 7 (`MazeBorderCalculator`, source de vérité unique, image pré-rendue) est donc un **prérequis**.
 
-**7 bis.0 Socle commun** (construit une seule fois) :
+**7 bis.0 Socle commun** (**fait le 03/12/2026, PR #91** ; temps en millisecondes de jeu, `MazeChangeScheduler` en plus pour appliquer les changements ; pas encore branché dans la boucle de jeu, ce sera 7 bis.1 ; la vue redessine toute l'image des murs via `layoutVersion`, redessin partiel à voir si besoin) :
 - `MutableMaze` : seul point d'entrée pour changer un mur (`setWall(case, bool)`) ;
 - `MazeChangeEvent` (**Observer**) : prévient la vue (redessiner seulement la zone touchée de l'image pré-rendue), les fantômes et, plus tard, le réseau ;
 - `MazeChange` (**Command**) : un changement décrit comme un objet daté, par exemple « fermer (12,5) à t+30 s » ;

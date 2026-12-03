@@ -99,3 +99,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 02/12/2026 — Étape 7F-1 : générateur de niveaux en treillis (PR #87)
 - 03/12/2026 — 7F-3 : niveaux inventés, téléporteurs, bug des fantômes au niveau 16 (à reprendre)
 - 03/12/2026 — Clôture 7F-3 : bug du niveau 16 corrigé (PR #89 fusionnée)
+- 03/12/2026 — 7 bis.0 : socle du labyrinthe dynamique (PR #91 fusionnée)
