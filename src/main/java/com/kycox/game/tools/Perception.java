@@ -23,8 +23,17 @@ package com.kycox.game.tools;
  * @param detectRadius       rayon dans lequel il voit les fantômes
  * @param seesOpponentAlways vrai s'il voit son adversaire même dans le noir
  *                           (pas encore utilisé : fixé à {@code false})
+ * @param hiddenZoneRadius   rayon vu autour du personnage quand il est dans une zone cachée
  */
-public record Perception(double lightRadius, double detectRadius, boolean seesOpponentAlways) {
+public record Perception(double lightRadius, double detectRadius, boolean seesOpponentAlways,
+        double hiddenZoneRadius) {
+	/** Dans une zone cachée, on voit une case autour de soi. */
+	public static final double DEFAULT_HIDDEN_ZONE_RADIUS = 1.0;
+
+	public Perception(double lightRadius, double detectRadius, boolean seesOpponentAlways) {
+		this(lightRadius, detectRadius, seesOpponentAlways, DEFAULT_HIDDEN_ZONE_RADIUS);
+	}
+
 	/** Valeurs de toujours : labyrinthe éclairé à 3,5 cases, fantômes vus à 4 cases. */
 	public static final Perception STANDARD = new Perception(3.5, 4.0, false);
 }

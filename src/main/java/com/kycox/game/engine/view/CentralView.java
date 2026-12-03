@@ -30,6 +30,7 @@ import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugCommun;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.engine.view.map.HiddenZoneMask;
 import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.engine.view.map.ScreenBlockView;
 import jakarta.annotation.PostConstruct;
@@ -98,6 +99,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient MazeTheme mazeTheme;
 	/** Voile du mode lampe (7E-3). */
 	private final transient LampVeil lampVeil;
+	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
 
 	public CentralView(GhostView ghostView,
 					   KeyboardController keyboardController,
@@ -215,6 +217,17 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 			var msg = "NO DISPLAY FOR STATUS " + snapshot.status();
 			drawOneCenterTextLine(g2d, msg);
 			logger.error(msg);
+		}
+		drawHiddenZones(g2d);
+	}
+
+	/** En partie, les zones cachées se couvrent de noir, après les personnages ; en debug, leurs cases sont cerclées de rouge. */
+	private void drawHiddenZones(Graphics2D g2d) {
+		if (snapshot.isInGame()) {
+			hiddenZoneMask.draw(g2d, snapshot.maze(), VisibilityRule.of(snapshot, Perception.STANDARD));
+		}
+		if (localPreferences.isDebugMode()) {
+			hiddenZoneMask.drawDebugOutlines(g2d, snapshot.maze());
 		}
 	}
 

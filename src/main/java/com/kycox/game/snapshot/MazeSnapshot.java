@@ -19,6 +19,7 @@ package com.kycox.game.snapshot;
 import com.kycox.game.tools.Position;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Le labyrinthe à un battement donné (étape 4.6) : ses dimensions, son numéro
@@ -31,13 +32,21 @@ import java.util.List;
  * @param cells           les cases, ligne par ligne (la case (x, y) est à
  *                        l'indice y × nbrBlocksByLine + x)
  * @param doors           les portes du niveau et leur ouverture dessinée (7 bis.1)
+ * @param hiddenCells     les cases des zones cachées, invisibles de l'extérieur (chemins cachés)
  */
 public record MazeSnapshot(int layoutVersion, int nbrBlocksByLine, int nbrLines, List<CellSnapshot> cells,
-        List<DoorSnapshot> doors) {
+        List<DoorSnapshot> doors, Set<Position> hiddenCells) {
 
 	public MazeSnapshot {
 		cells = List.copyOf(cells);
 		doors = List.copyOf(doors);
+		hiddenCells = Set.copyOf(hiddenCells);
+	}
+
+	/** Un labyrinthe sans zone cachée. */
+	public MazeSnapshot(int layoutVersion, int nbrBlocksByLine, int nbrLines, List<CellSnapshot> cells,
+	        List<DoorSnapshot> doors) {
+		this(layoutVersion, nbrBlocksByLine, nbrLines, cells, doors, Set.of());
 	}
 
 	/** Un labyrinthe sans porte. */

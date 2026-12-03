@@ -18,11 +18,13 @@ package com.kycox.game.engine.view;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 
 /**
  * Règle de visibilité (étape 6.4) : pour des observateurs donnés, qu'est-ce qui
@@ -74,6 +76,29 @@ public final class VisibilityRule {
 	 */
 	public double lightRadiusInPixels() {
 		return (perception.lightRadius() + 0.5) * GameMainConstants.BLOCK_SIZE;
+	}
+
+	/**
+	 * Une case d'une zone cachée se voit-elle ? Seulement si un observateur est lui-même
+	 * dans la zone et à {@code hiddenZoneRadius} cases ou moins. Vue de l'extérieur, la
+	 * zone ne montre rien, même sans mode lampe. L'écran étant commun, ce que voit un
+	 * observateur est vu de tous.
+	 *
+	 * @param cell        la case à tester (une case de la zone)
+	 * @param hiddenCells toutes les cases des zones cachées
+	 */
+	public boolean isHiddenCellRevealed(Position cell, Set<Position> hiddenCells) {
+		var radius = perception.hiddenZoneRadius() * GameMainConstants.BLOCK_SIZE;
+		var cellPixels = Utils.convertBlockPointToGraphicPoint(cell);
+		return observers.stream().anyMatch(observer -> hiddenCells.contains(blockOfCentre(observer))
+		        && observer.distance(cellPixels) <= radius);
+	}
+
+	/** La case qui contient le centre du personnage (sa position est son coin haut gauche). */
+	private static Position blockOfCentre(Position observer) {
+		var half = GameMainConstants.BLOCK_SIZE / 2;
+		return new Position((observer.x() + half) / GameMainConstants.BLOCK_SIZE,
+		        (observer.y() + half) / GameMainConstants.BLOCK_SIZE);
 	}
 
 	/** Ce fantôme est-il dessiné ? Un fantôme humain l'est toujours. */
