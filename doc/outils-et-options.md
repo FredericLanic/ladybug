@@ -41,6 +41,8 @@ mvn -q spring-boot:run -Dspring-boot.run.workingDirectory=$HOME/Documents/perso/
 | `--ladybug.mode=LOCAL` | mode de lancement (seul mode pour l'instant) |
 | `-Dladybug.seed=123` | rejoue le même hasard : la graine est écrite dans les logs à chaque partie (`Random seed …`) |
 | `-Dladybug.rendering=LINES_RENDERING` | impose le style des murs au lieu du tirage au hasard : `LINES_RENDERING`, `TILES_RENDERING_492`, `TILES_RENDERING_584` ou `TILES_RENDERING_REDLINES` (une valeur inconnue revient au hasard) |
+| `-Dladybug.generator.secretDoors=2` | nombre de raccourcis secrets (portes) dans les niveaux inventés par le jeu ; 0 par défaut |
+| `-Dladybug.generator.hiddenPockets=2` | nombre de cachettes (case cachée avec gomme et porte) dans les niveaux inventés ; 0 par défaut |
 
 Les options `-D…` se placent **avant** `-jar` :
 
@@ -77,6 +79,8 @@ java -cp target/classes com.kycox.game.constant.level.generator.LevelGeneratorTo
 | graine | nombre entier : la même graine donne toujours le même niveau | obligatoire |
 | largeur | 15, 17, 19 ou 21 cases (la hauteur est toujours 15) | 15 |
 | dossier | où écrire le fichier | `levels` |
+
+Les mêmes options `-Dladybug.generator.secretDoors=N` et `-Dladybug.generator.hiddenPockets=N` s'appliquent à l'outil (à placer avant `-cp`) : `java -Dladybug.generator.secretDoors=2 -Dladybug.generator.hiddenPockets=2 -cp target/classes … LevelGeneratorTool 42 17 levels`. Chaque tirage de porte ou de cachette est posé avec son symétrique.
 
 Le fichier s'appelle `generated-<graine>.txt`. Le jeu ne charge que `level-1.txt`, `level-2.txt`, etc. : pour jouer un niveau généré, le renommer en `level-N.txt`.
 
