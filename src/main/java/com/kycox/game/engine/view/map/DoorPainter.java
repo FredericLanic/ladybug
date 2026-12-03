@@ -32,8 +32,8 @@ final class DoorPainter {
 	private static final int TINT_ALPHA = 55;
 	/** Épaisseur des lignes du rendu en traits, en pixels. */
 	private static final float LINE_WIDTH = 3f;
-	/** Opacité maximale (0 à 255) des lignes d'une porte fermée : bien visibles contre les murs en traits. */
-	private static final int LINE_ALPHA = 235;
+	/** Opacité maximale (0 à 255) des lignes d'une porte fermée : visibles contre les murs en traits, sans dominer. */
+	private static final int LINE_ALPHA = 190;
 	/** Retrait des lignes par rapport au bord de la case, pour qu'elles ne se confondent pas avec le mur. */
 	private static final int LINE_INSET = 2;
 
