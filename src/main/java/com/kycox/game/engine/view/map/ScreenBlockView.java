@@ -60,6 +60,10 @@ public class ScreenBlockView {
 	private static final double GOLD_FLOOR = 0.35;
 	/** Part de la luminosité d'origine reportée sur l'or (garde la texture). */
 	private static final double GOLD_CONTRAST = 0.9;
+	/** Masques de teinte des portes (rendu en tuiles), gardés tant que le labyrinthe et le style ne changent pas. */
+	private final Map<Position, BufferedImage> doorMasks = new HashMap<>();
+	private int doorMasksLayoutVersion = -1;
+	private LevelRendering doorMasksRendering;
 	/**
 	 * Cases dorées déjà calculées (D25), par position. Valables pour une forme de
 	 * labyrinthe et un style de dessin : recalculées quand l'un des deux change.
@@ -109,7 +113,7 @@ public class ScreenBlockView {
 		}
 		maze.doors().stream().filter(d -> d.cell().equals(block)).findFirst()
 		        .ifPresent(door -> DoorPainter.draw(g2d, maze, door, x, y, theme, levelRendering,
-		                System.currentTimeMillis()));
+		                System.currentTimeMillis(), java.util.Set.of(), doorTintMask(maze, levelRendering, door.cell())));
 	}
 
 	/**
@@ -170,7 +174,8 @@ public class ScreenBlockView {
 		}
 		for (var door : maze.doors()) {
 			DoorPainter.draw(g2d, maze, door, door.cell().x() * GameMainConstants.BLOCK_SIZE,
-			        door.cell().y() * GameMainConstants.BLOCK_SIZE, theme, levelRendering, System.currentTimeMillis());
+			        door.cell().y() * GameMainConstants.BLOCK_SIZE, theme, levelRendering, System.currentTimeMillis(),
+			        java.util.Set.of(), doorTintMask(maze, levelRendering, door.cell()));
 		}
 	}
 
@@ -234,11 +239,37 @@ public class ScreenBlockView {
 		for (var door : maze.doors()) {
 			if (touched.contains(door.cell())) {
 				DoorPainter.draw(g2d, maze, door, door.cell().x() * size, door.cell().y() * size, theme,
-				        levelRendering, System.currentTimeMillis(), revealed);
+				        levelRendering, System.currentTimeMillis(), revealed,
+				        doorTintMask(maze, levelRendering, door.cell()));
 			}
 		}
 		g2d.setStroke(strokeBefore);
 		g2d.setClip(previousClip);
+	}
+
+	/**
+	 * Le masque de teinte de la tuile d'une porte : la teinte ne se pose que sur le dessin de la tuile,
+	 * pas sur son noir. Aucun en rendu en traits.
+	 */
+	private BufferedImage doorTintMask(MazeSnapshot maze, LevelRendering levelRendering, Position cell) {
+		if (levelRendering == LevelRendering.LINES_RENDERING) {
+			return null;
+		}
+		if (maze.layoutVersion() != doorMasksLayoutVersion || levelRendering != doorMasksRendering) {
+			doorMasks.clear();
+			doorMasksLayoutVersion = maze.layoutVersion();
+			doorMasksRendering = levelRendering;
+		}
+		return doorMasks.computeIfAbsent(cell, c -> {
+			var size = GameMainConstants.BLOCK_SIZE;
+			var tile = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+			var g = tile.createGraphics();
+			g.translate(-c.x() * size, -c.y() * size);
+			g.setColor(theme.wall());
+			displayRendering.display(g, maze.disguised(), levelRendering, c.x() * size, c.y() * size);
+			g.dispose();
+			return DoorPainter.tintMask(tile, theme.door());
+		});
 	}
 
 	private void displayDecorations(Graphics2D g2d, CellSnapshot cell, int x, int y) {

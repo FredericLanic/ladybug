@@ -1,8 +1,10 @@
 package com.kycox.game.engine.view.map;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.util.Set;
 
 import com.kycox.game.constant.game.GameMainConstants;
@@ -17,7 +19,7 @@ import com.kycox.game.tools.Position;
  *
  * <ul>
  *   <li><b>Rendu en tuiles</b> : la case de la porte, qui est un mur, est très
- *   légèrement teintée.</li>
+ *   légèrement teintée ; la teinte ne touche que le dessin de la tuile, pas son noir.</li>
  *   <li><b>Rendu en traits</b> : un pointillé violet de chaque côté de la porte. Côté couloir
  *   ouvert (à gauche ou en haut), il se pose sur le trait bleu du mur, qui continue ; de l'autre
  *   côté, il remplace le trait plein. Rien n'est ajouté dans le couloir ; dès que la porte est
@@ -32,6 +34,10 @@ final class DoorPainter {
 	private static final int SIZE = GameMainConstants.BLOCK_SIZE;
 	/** Opacité maximale (0 à 255) de la teinte posée sur la tuile d'une porte fermée : très légère. */
 	private static final int TINT_ALPHA = 55;
+	/** Luminosité (0 à 255) en dessous de laquelle un pixel de la tuile (noir, creux des pierres) ne reçoit aucune teinte. */
+	private static final int NO_TINT_BELOW = 70;
+	/** Luminosité (0 à 255) à partir de laquelle un pixel de la tuile reçoit toute la teinte. */
+	private static final int FULL_TINT_FROM = 140;
 	/** Longueur d'un tiret puis d'un blanc du pointillé, en pixels. */
 	private static final float[] DASH = { 6f, 5f };
 	/** Retrait du pointillé aux deux bouts de la face, pour ne pas toucher les coins arrondis du mur. */
@@ -78,6 +84,16 @@ final class DoorPainter {
 	 */
 	static void draw(Graphics2D g2d, MazeSnapshot maze, DoorSnapshot door, int x, int y, MazeTheme theme,
 	        LevelRendering levelRendering, long nowMs, Set<Position> revealed) {
+		draw(g2d, maze, door, x, y, theme, levelRendering, nowMs, revealed, null);
+	}
+
+	/**
+	 * Comme ci-dessus ; en rendu en tuiles, la teinte suit le masque de la tuile ({@link #tintMask}).
+	 *
+	 * @param tileMask le masque de teinte de la tuile ; {@code null} pour teinter toute la case
+	 */
+	static void draw(Graphics2D g2d, MazeSnapshot maze, DoorSnapshot door, int x, int y, MazeTheme theme,
+	        LevelRendering levelRendering, long nowMs, Set<Position> revealed, BufferedImage tileMask) {
 		var blink = door.approached() ? pulse(nowMs) : 0.0;
 		var closedPart = 1.0 - Math.max(0.0, Math.min(1.0, door.openness()));
 		if (closedPart <= 0) {
@@ -92,7 +108,7 @@ final class DoorPainter {
 				        isShown(maze, first, revealed), isShown(maze, second, revealed));
 			}
 		} else {
-			tint(g2d, closedPart, blink, x, y, theme.door());
+			tint(g2d, closedPart, blink, x, y, theme.door(), tileMask);
 		}
 	}
 
@@ -101,10 +117,43 @@ final class DoorPainter {
 		return 0.5 - 0.5 * Math.cos(2 * Math.PI * nowMs / BLINK_PERIOD_MS);
 	}
 
-	private static void tint(Graphics2D g2d, double closedPart, double blink, int x, int y, Color door) {
+	private static void tint(Graphics2D g2d, double closedPart, double blink, int x, int y, Color door,
+	        BufferedImage tileMask) {
 		var alpha = TINT_ALPHA + (BLINK_TINT_ALPHA - TINT_ALPHA) * blink;
-		g2d.setColor(withAlpha(door, (int) Math.round(alpha * closedPart)));
-		g2d.fillRect(x, y, SIZE, SIZE);
+		if (tileMask == null) {
+			g2d.setColor(withAlpha(door, (int) Math.round(alpha * closedPart)));
+			g2d.fillRect(x, y, SIZE, SIZE);
+			return;
+		}
+		// la teinte ne se pose que sur le dessin de la tuile : le masque est opaque là où elle dessine, transparent sur son noir
+		var composite = g2d.getComposite();
+		g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) (alpha * closedPart / 255.0)));
+		g2d.drawImage(tileMask, x, y, null);
+		g2d.setComposite(composite);
+	}
+
+	/**
+	 * Le masque de teinte d'une tuile : une image de la couleur de la teinte, opaque là où la tuile est
+	 * dessinée et transparente là où elle est noire ou vide (progressif entre les deux, pour ne pas
+	 * découper un bord dur). Sans lui, la teinte mettrait aussi en avant le noir de la tuile.
+	 *
+	 * @param tile la tuile de la case de la porte, dessinée sur fond transparent
+	 * @param tint la couleur de la teinte
+	 */
+	static BufferedImage tintMask(BufferedImage tile, Color tint) {
+		var mask = new BufferedImage(tile.getWidth(), tile.getHeight(), BufferedImage.TYPE_INT_ARGB);
+		for (var py = 0; py < tile.getHeight(); py++) {
+			for (var px = 0; px < tile.getWidth(); px++) {
+				var argb = tile.getRGB(px, py);
+				// luminosité telle qu'on la voit : un pixel clair mais presque transparent (bord adouci) se voit sombre
+				var brightest = Math.max((argb >> 16) & 0xFF, Math.max((argb >> 8) & 0xFF, argb & 0xFF));
+				var seen = brightest * (argb >>> 24) / 255.0;
+				var ramp = (seen - NO_TINT_BELOW) / (FULL_TINT_FROM - NO_TINT_BELOW);
+				var coverage = Math.max(0.0, Math.min(1.0, ramp));
+				mask.setRGB(px, py, ((int) Math.round(coverage * 255) << 24) | (tint.getRGB() & 0xFFFFFF));
+			}
+		}
+		return mask;
 	}
 
 	/** La case voisine se voit-elle ? Non si elle est dans une zone cachée que personne ne révèle. */

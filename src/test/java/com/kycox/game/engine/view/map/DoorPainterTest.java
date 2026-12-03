@@ -37,8 +37,30 @@ class DoorPainterTest {
 		return new MazeSnapshot(1, 3, 3, cells, List.of(new DoorSnapshot(DOOR, openness)));
 	}
 
-	private BufferedImage draw(MazeSnapshot maze, LevelRendering rendering) {
+	/** Le gris clair de la « tuile » sur laquelle la teinte se pose, dans les tests en tuiles. */
+	private static final int TILE_GREY = 200;
+
+	/** Une image vide ; en tuiles, une tuile claire opaque (la teinte ne se pose que sur du dessin, pas sur du noir). */
+	private static BufferedImage canvas(LevelRendering rendering) {
 		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
+		if (rendering != LevelRendering.LINES_RENDERING) {
+			var g = image.createGraphics();
+			g.setColor(new Color(TILE_GREY, TILE_GREY, TILE_GREY));
+			g.fillRect(0, 0, SIZE, SIZE);
+			g.dispose();
+		}
+		return image;
+	}
+
+	/** De combien la teinte a déplacé la couleur du pixel par rapport à la tuile grise (0 : intacte). */
+	private static int shiftAt(BufferedImage image, int px, int py) {
+		var c = new Color(image.getRGB(px, py), true);
+		return Math.abs(c.getRed() - TILE_GREY) + Math.abs(c.getGreen() - TILE_GREY)
+		        + Math.abs(c.getBlue() - TILE_GREY);
+	}
+
+	private BufferedImage draw(MazeSnapshot maze, LevelRendering rendering) {
+		var image = canvas(rendering);
 		var g2d = image.createGraphics();
 		DoorPainter.draw(g2d, maze, maze.doors().get(0), 0, 0, theme, rendering);
 		g2d.dispose();
@@ -56,15 +78,33 @@ class DoorPainterTest {
 		var image = draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492);
 
 		for (var point : new int[][] { { SIZE / 2, SIZE / 2 }, { 3, 3 }, { SIZE - 4, SIZE - 4 }, { SIZE / 2, 3 } }) {
-			assertThat(alphaAt(image, point[0], point[1])).as("teinte").isBetween(1, 80); // jamais opaque : pas de barre
+			assertThat(shiftAt(image, point[0], point[1])).as("teinte").isBetween(1, 80); // jamais opaque : pas de barre
 		}
 	}
 
 	@Test
+	void tintDoesNotLightUpTheBlackOfTheTile() {
+		var image = canvas(LevelRendering.TILES_RENDERING_492);
+		var g = image.createGraphics();
+		g.setColor(Color.BLACK);
+		g.fillRect(SIZE / 4, SIZE / 4, SIZE / 2, SIZE / 2); // le noir au milieu de la tuile
+		g.dispose();
+		var mask = DoorPainter.tintMask(image, theme.door()); // le masque se tire de la tuile elle-même
+		var g2d = image.createGraphics();
+		var maze = maze(true, 0.0);
+		DoorPainter.draw(g2d, maze, maze.doors().get(0), 0, 0, theme, LevelRendering.TILES_RENDERING_492, 250L,
+		        Set.of(), mask);
+		g2d.dispose();
+
+		assertThat(image.getRGB(SIZE / 2, SIZE / 2)).as("le noir reste noir").isEqualTo(Color.BLACK.getRGB());
+		assertThat(shiftAt(image, 2, 2)).as("le dessin est teinté").isPositive();
+	}
+
+	@Test
 	void tintFadesAsTheDoorOpensAndIsGoneWhenOpen() {
-		var closed = alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
-		var half = alphaAt(draw(maze(true, 0.5), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
-		var open = alphaAt(draw(maze(true, 1.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
+		var closed = shiftAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
+		var half = shiftAt(draw(maze(true, 0.5), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
+		var open = shiftAt(draw(maze(true, 1.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
 
 		assertThat(closed).isGreaterThan(half);
 		assertThat(half).isGreaterThan(0);
@@ -73,11 +113,11 @@ class DoorPainterTest {
 
 	@Test
 	void everyTilesRenderingGetsTheSameTint() {
-		var reference = alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
+		var reference = shiftAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
 
-		assertThat(alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_584), SIZE / 2, SIZE / 2))
+		assertThat(shiftAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_584), SIZE / 2, SIZE / 2))
 		        .isEqualTo(reference);
-		assertThat(alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_REDLINES), SIZE / 2, SIZE / 2))
+		assertThat(shiftAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_REDLINES), SIZE / 2, SIZE / 2))
 		        .isEqualTo(reference);
 	}
 
@@ -170,7 +210,7 @@ class DoorPainterTest {
 	private BufferedImage drawApproached(LevelRendering rendering, long nowMs) {
 		var calm = maze(true, 0.0);
 		var maze = new MazeSnapshot(1, 3, 3, calm.cells(), List.of(new DoorSnapshot(DOOR, 0.0, true)));
-		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
+		var image = canvas(rendering);
 		var g2d = image.createGraphics();
 		DoorPainter.draw(g2d, maze, maze.doors().get(0), 0, 0, theme, rendering, nowMs);
 		g2d.dispose();
@@ -186,9 +226,9 @@ class DoorPainterTest {
 
 	@Test
 	void approachedDoorInTilesPulsesBetweenRestAndStrongerTint() {
-		var rest = alphaAt(drawApproached(LevelRendering.TILES_RENDERING_492, 0), SIZE / 2, SIZE / 2);
-		var strong = alphaAt(drawApproached(LevelRendering.TILES_RENDERING_492, 250), SIZE / 2, SIZE / 2);
-		var calm = alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
+		var rest = shiftAt(drawApproached(LevelRendering.TILES_RENDERING_492, 0), SIZE / 2, SIZE / 2);
+		var strong = shiftAt(drawApproached(LevelRendering.TILES_RENDERING_492, 250), SIZE / 2, SIZE / 2);
+		var calm = shiftAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
 
 		assertThat(rest).isEqualTo(calm); // au creux de la pulsation : la teinte de repos
 		assertThat(strong).isGreaterThan(rest);
