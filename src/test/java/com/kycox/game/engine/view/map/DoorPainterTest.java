@@ -86,8 +86,8 @@ class DoorPainterTest {
 	void closedDoorInLinesDrawsADiscreetLineOnEachSideWhereLadybugPasses() {
 		var image = draw(maze(true, 0.0), LevelRendering.LINES_RENDERING); // passage de gauche à droite
 
-		assertThat(alphaAt(image, 2, SIZE / 2 + 10)).as("côté gauche").isBetween(100, 200); // visible, pas opaque
-		assertThat(alphaAt(image, SIZE - 2, SIZE / 2 + 10)).as("côté droit").isBetween(100, 200);
+		assertThat(alphaAt(image, 2, SIZE / 2 + 10)).as("côté gauche").isBetween(200, 254); // bien visible, pas tout à fait opaque
+		assertThat(alphaAt(image, SIZE - 2, SIZE / 2 + 10)).as("côté droit").isBetween(200, 254);
 		assertThat(alphaAt(image, SIZE / 2 + 10, 2)).as("pas de ligne en haut").isZero();
 	}
 
@@ -117,8 +117,8 @@ class DoorPainterTest {
 	void verticalPassageGetsHorizontalLines() {
 		var image = draw(maze(false, 0.0), LevelRendering.LINES_RENDERING); // passage de haut en bas
 
-		assertThat(alphaAt(image, SIZE / 2 + 10, 2)).as("ligne en haut").isBetween(100, 200);
-		assertThat(alphaAt(image, SIZE / 2 + 10, SIZE - 2)).as("ligne en bas").isBetween(100, 200);
+		assertThat(alphaAt(image, SIZE / 2 + 10, 2)).as("ligne en haut").isBetween(200, 254);
+		assertThat(alphaAt(image, SIZE / 2 + 10, SIZE - 2)).as("ligne en bas").isBetween(200, 254);
 		assertThat(alphaAt(image, 2, SIZE / 2 + 10)).as("pas de ligne à gauche").isZero();
 	}
 
