@@ -30,11 +30,19 @@ import java.util.List;
  * @param nbrLines        nombre de lignes
  * @param cells           les cases, ligne par ligne (la case (x, y) est à
  *                        l'indice y × nbrBlocksByLine + x)
+ * @param doors           les portes du niveau et leur ouverture dessinée (7 bis.1)
  */
-public record MazeSnapshot(int layoutVersion, int nbrBlocksByLine, int nbrLines, List<CellSnapshot> cells) {
+public record MazeSnapshot(int layoutVersion, int nbrBlocksByLine, int nbrLines, List<CellSnapshot> cells,
+        List<DoorSnapshot> doors) {
 
 	public MazeSnapshot {
 		cells = List.copyOf(cells);
+		doors = List.copyOf(doors);
+	}
+
+	/** Un labyrinthe sans porte. */
+	public MazeSnapshot(int layoutVersion, int nbrBlocksByLine, int nbrLines, List<CellSnapshot> cells) {
+		this(layoutVersion, nbrBlocksByLine, nbrLines, cells, List.of());
 	}
 
 	/** La case à cette position (en cases), ou {@code null} hors du labyrinthe. */

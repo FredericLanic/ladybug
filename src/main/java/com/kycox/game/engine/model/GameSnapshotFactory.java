@@ -22,6 +22,7 @@ import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
@@ -80,12 +81,15 @@ public final class GameSnapshotFactory {
 
 	/** La photo du labyrinthe seul (sert aussi aux tests du contour des murs). */
 	public static MazeSnapshot mazeOf(Maze maze) {
-		if (maze.getCurrentLevel() == null) {
+		// niveau lu une seule fois : l'analyse statique voit qu'il n'est pas nul dans la suite
+		var level = maze.getCurrentLevel();
+		if (level == null) {
 			// avant le tout premier niveau préparé
 			return new MazeSnapshot(maze.getLayoutVersion(), 0, 0, java.util.List.of());
 		}
-		return new MazeSnapshot(maze.getLayoutVersion(), maze.getCurrentLevel().getNbrBlocksByLine(),
-		        maze.getNbrLines(), maze.getScreenBlocks().stream().map(GameSnapshotFactory::cellOf).toList());
+		return new MazeSnapshot(maze.getLayoutVersion(), level.getNbrBlocksByLine(), level.getNbrLines(),
+		        maze.getScreenBlocks().stream().map(GameSnapshotFactory::cellOf).toList(),
+		        level.getDoors().stream().map(d -> new DoorSnapshot(d, maze.getDoorOpenness(d))).toList());
 	}
 
 	static CellSnapshot cellOf(ScreenBlock block) {

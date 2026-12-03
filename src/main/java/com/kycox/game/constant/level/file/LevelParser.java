@@ -117,6 +117,7 @@ public final class LevelParser {
 		private final List<TeleportPair> teleports = new ArrayList<>();
 		private final List<SlidingWall> slidingWalls = new ArrayList<>();
 		private final List<HiddenZone> hiddenZones = new ArrayList<>();
+		private final List<Position> doors = new ArrayList<>();
 
 		Header(String sourceName) {
 			this.sourceName = sourceName;
@@ -139,11 +140,12 @@ public final class LevelParser {
 				case "megagums" -> megaGums = count(lineNumber, value);
 				case "teleport" -> teleports.add(new TeleportPair(position(lineNumber, firstPart(lineNumber, value, "<->")),
 				        position(lineNumber, secondPart(lineNumber, value, "<->"))));
+				case "door" -> doors.add(position(lineNumber, value));
 				case "slide" -> slidingWalls.add(slide(lineNumber, value));
 				case "hidden" -> hiddenZones.add(new HiddenZone(position(lineNumber, firstPart(lineNumber, value, "-")),
 				        position(lineNumber, secondPart(lineNumber, value, "-"))));
 				default -> throw new LevelFormatException(sourceName, lineNumber, "clé inconnue « " + key
-				        + " » (permises : name, start, regen, megagums, teleport, slide, hidden)");
+				        + " » (permises : name, start, regen, megagums, teleport, slide, hidden, door)");
 			}
 		}
 
@@ -155,7 +157,7 @@ public final class LevelParser {
 				throw new LevelFormatException(sourceName, "il manque « regen: x,y » (régénération des fantômes)");
 			}
 			return new LevelFile(name == null ? sourceName : name, rows, start, regen, teleports, slidingWalls,
-			        hiddenZones, megaGums == null ? 0 : megaGums);
+			        hiddenZones, doors, megaGums == null ? 0 : megaGums);
 		}
 
 		private Position single(int lineNumber, String key, Position already, String value) {

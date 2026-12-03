@@ -27,6 +27,14 @@
 		<constructor-arg value="30" />
 	</bean>
 
+	<!-- 7 bis.1 : qui ouvre les portes. Ladybug dès le niveau 4 ; un premier fantôme
+	     (tiré au sort, graine = numéro du niveau) dès le 9, puis un de plus tous les 3 niveaux -->
+	<bean id="DoorPowerPolicy" class="com.kycox.game.tools.maths.DoorPowerPolicy">
+		<constructor-arg value="4" />
+		<constructor-arg value="9" />
+		<constructor-arg value="3" />
+	</bean>
+
 	<bean id="SpeedFunctionGhost"
           class="com.kycox.game.tools.maths.SpeedFunction" scope="prototype"
           init-method="init">

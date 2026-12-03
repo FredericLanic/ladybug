@@ -33,6 +33,9 @@ public final class LevelWriter {
 		for (var zone : level.hiddenZones()) {
 			text.append("hidden: ").append(position(zone.from())).append('-').append(position(zone.to())).append('\n');
 		}
+		for (var door : level.doors()) {
+			text.append("door: ").append(position(door)).append('\n');
+		}
 		text.append("---\n");
 		for (var row : level.rows()) {
 			text.append(row).append('\n');

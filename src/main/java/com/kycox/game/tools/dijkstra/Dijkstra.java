@@ -35,7 +35,7 @@ public class Dijkstra {
 	 * @param maze      : jeu en cours
 	 * @param startCoordinate : coordonnées de départ
 	 * @param endCoordinate   : coordonnées d'arrivée
-	 * @return List<Position>
+	 * @return le chemin, case de départ comprise ; liste vide s'il n'y a aucun chemin
 	 */
 	public static List<Position> getShorterWay(Position startCoordinate, Position endCoordinate, Maze maze) {
 		var dijkstra = new Dijkstra(maze);
@@ -46,8 +46,11 @@ public class Dijkstra {
 		var idx = dijkstra.getPos(endCoordinate, maze);
 		var unitDijstraEnd = dijkstra.getListUnitDijkstra().get(idx);
 
-		// FIXME : peut être des vérifications ? / capture d'exceptions au cas de Level
-		// non valide ?
+		// aucun chemin : la cible est dans un mur, ou dans une zone fermée par une porte
+		// (7 bis.1) ; l'appelant décide quoi faire d'une liste vide
+		if (!unitDijstraEnd.isReachable()) {
+			return List.of();
+		}
 		return unitDijstraEnd.getShorterWay();
 	}
 

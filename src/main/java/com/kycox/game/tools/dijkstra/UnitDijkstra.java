@@ -51,6 +51,11 @@ public class UnitDijkstra {
 		previousUnitDijkstra = null;
 	}
 
+	/** Vrai si la recherche a trouvé un chemin jusqu'à cette case (ou si c'est la case de départ). */
+	public boolean isReachable() {
+		return getDistance() == 0 || previousUnitDijkstra != null;
+	}
+
 	/**
 	 * Détricote le résultat obtenu
 	 *

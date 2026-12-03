@@ -9,6 +9,7 @@ import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.CurrentProgramStatus;
+import com.kycox.game.engine.model.Doors;
 import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
@@ -50,6 +51,9 @@ public class AbstratGameModel {
 	@Getter
 	@Autowired
 	protected LevelState levelState;
+	/** Les portes du niveau (7 bis.1). */
+	@Autowired
+	protected Doors doors;
 	@Autowired
 	protected SuperPowerTimer superPowerTimer;
 	/** Actions différées, décomptées en battements par la boucle du jeu (3.5.1b). */
@@ -75,6 +79,7 @@ public class AbstratGameModel {
 	 */
 	protected void prepareMaze(int numLevel, boolean isInGame) {
 		maze.setLevelMap(numLevel, isInGame);
+		doors.startLevel();
 		levelState.drawLevelRendering(isInGame);
 	}
 

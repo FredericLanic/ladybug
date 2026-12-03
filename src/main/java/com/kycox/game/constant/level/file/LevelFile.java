@@ -27,13 +27,15 @@ import com.kycox.game.tools.Position;
  * @param teleports    paires de téléporteurs (écrites une seule fois)
  * @param slidingWalls murs glissants, par arête entre deux cases
  * @param hiddenZones  zones cachées (couloirs)
+ * @param doors        portes (étape 7 bis.1) : cases écrites {@code #} dans la grille,
+ *                     fermées au départ, qui s'ouvrent quand un personnage à pouvoir approche
  * @param randomMegaGums nombre de méga-gommes tirées au hasard à chaque partie, en plus
  *                     de celles écrites {@code o} dans la grille (0 si la clé
  *                     {@code megagums} est absente)
  */
 public record LevelFile(String name, List<String> rows, Position ladybugStart, Position ghostRegen,
         List<TeleportPair> teleports, List<SlidingWall> slidingWalls, List<HiddenZone> hiddenZones,
-        int randomMegaGums) {
+        List<Position> doors, int randomMegaGums) {
 	public static final char WALL = '#';
 	public static final char GUM = '.';
 	public static final char MEGA_GUM = 'o';
@@ -44,6 +46,7 @@ public record LevelFile(String name, List<String> rows, Position ladybugStart, P
 		teleports = List.copyOf(teleports);
 		slidingWalls = List.copyOf(slidingWalls);
 		hiddenZones = List.copyOf(hiddenZones);
+		doors = List.copyOf(doors);
 		if (randomMegaGums < 0) {
 			throw new IllegalArgumentException("Le niveau " + name + " ne peut pas avoir " + randomMegaGums
 			        + " méga-gommes au hasard");

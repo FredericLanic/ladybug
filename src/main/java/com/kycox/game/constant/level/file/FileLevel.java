@@ -69,6 +69,11 @@ public final class FileLevel implements LevelStructure {
 	}
 
 	@Override
+	public List<Position> getDoors() {
+		return file.doors();
+	}
+
+	@Override
 	public int getNbrBlocksByLine() {
 		return file.width();
 	}

@@ -45,6 +45,8 @@ public final class LevelValidator {
 	private final LevelFile level;
 	private final List<String> errors = new ArrayList<>();
 	private final Set<Position> hiddenCells = new HashSet<>();
+	/** Cases des zones fermées derrière une porte (7 bis.1) : leurs gommes sont un bonus, comme celles des zones cachées. */
+	private final Set<Position> doorZoneCells = new HashSet<>();
 
 	private LevelValidator(LevelFile level) {
 		this.level = level;
@@ -67,6 +69,7 @@ public final class LevelValidator {
 		var regenOk = checkSpawn("régénération des fantômes", level.ghostRegen());
 		checkTeleports();
 		checkSlidingWalls();
+		checkDoors();
 		if (startOk) {
 			checkReachability(regenOk);
 		}
@@ -143,6 +146,79 @@ public final class LevelValidator {
 		}
 	}
 
+	/**
+	 * Une porte est un mur de la grille (fermée au départ), unique, qui sépare deux
+	 * cases libres : un raccourci secret dans un mur, ou l'entrée d'une zone fermée.
+	 * Une zone fermée derrière une porte (coupée de la zone du départ par des murs)
+	 * doit être un labyrinthe : des couloirs d'une case de large, sans carré de 2×2
+	 * cases libres.
+	 */
+	private void checkDoors() {
+		Set<Position> seen = new HashSet<>();
+		var main = isFree(level.ladybugStart()) ? freeArea(level.ladybugStart()) : Set.<Position>of();
+		for (var door : level.doors()) {
+			if (!level.isInside(door)) {
+				error("la porte " + door + " est hors de la grille");
+			} else if (!level.isWall(door)) {
+				error("la porte " + door + " doit être écrite # dans la grille (elle est fermée au départ)");
+			} else if (!seen.add(door)) {
+				error("la porte " + door + " est donnée deux fois");
+			} else if (!connectsTwoFreeCells(door)) {
+				error("la porte " + door + " ne sépare pas deux cases libres (elle ne relie rien)");
+			} else {
+				checkZonesBehind(door, main);
+			}
+		}
+	}
+
+	private void checkZonesBehind(Position door, Set<Position> main) {
+		for (var d : DIRECTIONS) {
+			var side = door.translate(d[0], d[1]);
+			if (isFree(side) && !main.contains(side)) {
+				var zone = freeArea(side);
+				if (doorZoneCells.addAll(zone)) {
+					checkLabyrinth(zone, door);
+				}
+			}
+		}
+	}
+
+	/** Une zone fermée n'est un labyrinthe que sans carré de 2×2 cases libres. */
+	private void checkLabyrinth(Set<Position> zone, Position door) {
+		for (var cell : zone) {
+			if (zone.contains(cell.translate(1, 0)) && zone.contains(cell.translate(0, 1))
+			        && zone.contains(cell.translate(1, 1))) {
+				error("la zone derrière la porte " + door + " n'est pas un labyrinthe : carré de 4 cases libres en "
+				        + cell + " (des couloirs d'une case de large, entourés de cases pleines)");
+				return;
+			}
+		}
+	}
+
+	/** Les cases libres reliées à {@code from} par les quatre directions, sans téléportation. */
+	private Set<Position> freeArea(Position from) {
+		Set<Position> area = new HashSet<>();
+		var queue = new ArrayDeque<Position>();
+		area.add(from);
+		queue.add(from);
+		while (!queue.isEmpty()) {
+			var current = queue.poll();
+			for (var d : DIRECTIONS) {
+				var next = current.translate(d[0], d[1]);
+				if (isFree(next) && area.add(next)) {
+					queue.add(next);
+				}
+			}
+		}
+		return area;
+	}
+
+	private boolean connectsTwoFreeCells(Position door) {
+		var horizontal = isFree(new Position(door.x() - 1, door.y())) && isFree(new Position(door.x() + 1, door.y()));
+		var vertical = isFree(new Position(door.x(), door.y() - 1)) && isFree(new Position(door.x(), door.y() + 1));
+		return horizontal || vertical;
+	}
+
 	private void checkSlidingWalls() {
 		for (var wall : level.slidingWalls()) {
 			var a = wall.first();
@@ -167,7 +243,7 @@ public final class LevelValidator {
 		for (var y = 0; y < level.height(); y++) {
 			for (var x = 0; x < level.width(); x++) {
 				var p = new Position(x, y);
-				if (isGum(p) && !hiddenCells.contains(p)) {
+				if (isGum(p) && !hiddenCells.contains(p) && !doorZoneCells.contains(p)) {
 					visibleGums++;
 					if (level.cellAt(p) == LevelFile.GUM) {
 						freeGumCells++;
