@@ -1,60 +1,38 @@
 package com.kycox.game.engine.maze;
 
-import java.util.ArrayDeque;
 import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.function.Predicate;
 
+import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 
 /**
- * La porte s'ouvre quand un personnage à pouvoir peut l'atteindre en {@code radius}
- * pas ou moins <b>en suivant les couloirs</b>, et se referme dès qu'il s'est
- * éloigné. La distance ne traverse pas les murs : un personnage de l'autre côté
- * d'un mur, même tout proche à vol d'oiseau, n'ouvre pas la porte.
+ * La porte s'ouvre quand un personnage à pouvoir passe à {@code radius} cases
+ * ou moins <b>à vol d'oiseau</b>, et se referme dès qu'il s'est éloigné. Les murs
+ * ne comptent pas : un personnage dans un couloir voisin, séparé de la porte par un
+ * seul mur, l'ouvre aussi. La distance est mesurée en pixels, entre la porte et le
+ * personnage, pour que l'ouverture suive son déplacement sans à-coups.
  */
 public final class ProximityTrigger implements DoorTrigger {
-	private static final int[][] DIRECTIONS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-	/** Rayon par défaut, en cases de couloir. */
-	public static final int DEFAULT_RADIUS = 2;
+	/** Rayon par défaut, en cases. */
+	public static final double DEFAULT_RADIUS = 1.75;
 
-	private final int radius;
-	private final Predicate<Position> isPassable;
+	private final double radius;
 
 	/**
-	 * @param radius     nombre de pas de couloir, au moins 1
-	 * @param isPassable dit si une case est libre (pas un mur) ; la case de la porte elle-même n'a pas à l'être
+	 * @param radius distance d'ouverture à vol d'oiseau, en cases, strictement positive
 	 */
-	public ProximityTrigger(int radius, Predicate<Position> isPassable) {
-		if (radius < 1) {
-			throw new IllegalArgumentException("Le rayon d'ouverture doit valoir au moins 1 : " + radius);
+	public ProximityTrigger(double radius) {
+		if (radius <= 0) {
+			throw new IllegalArgumentException("Le rayon d'ouverture doit être positif : " + radius);
 		}
 		this.radius = radius;
-		this.isPassable = isPassable;
 	}
 
 	@Override
 	public boolean wantsOpen(Position door, Collection<Position> bearers) {
-		if (bearers.isEmpty()) {
-			return false;
-		}
-		Set<Position> reached = new HashSet<>();
-		var frontier = new ArrayDeque<Position>();
-		reached.add(door);
-		frontier.add(door);
-		for (var step = 0; step < radius && !frontier.isEmpty(); step++) {
-			var next = new ArrayDeque<Position>();
-			for (var cell : frontier) {
-				for (var d : DIRECTIONS) {
-					var neighbour = cell.translate(d[0], d[1]);
-					if (isPassable.test(neighbour) && reached.add(neighbour)) {
-						next.add(neighbour);
-					}
-				}
-			}
-			frontier = next;
-		}
-		return bearers.stream().anyMatch(reached::contains);
+		var doorPixels = Utils.convertBlockPointToGraphicPoint(door);
+		var maxDistance = radius * GameMainConstants.BLOCK_SIZE;
+		return bearers.stream().anyMatch(b -> Math.hypot(b.x() - doorPixels.x(), b.y() - doorPixels.y()) <= maxDistance);
 	}
 }

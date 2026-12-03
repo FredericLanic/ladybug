@@ -70,7 +70,7 @@ Une ligne de texte par rangée, toutes de la **même longueur**.
 ## Portes (étape 7 bis.1)
 
 Une porte sert de **raccourci secret** dans un mur (`########P########`) ou ferme une **zone-labyrinthe**.
-Elle s'ouvre quand un personnage qui en a le pouvoir est à 2 pas ou moins, en suivant les couloirs,
+Elle s'ouvre quand un personnage qui en a le pouvoir est à 1,75 case ou moins à vol d'oiseau (les murs ne comptent pas),
 et se referme quand il s'éloigne, une fois la case libre. Ouverte, tout le monde peut la franchir.
 
 Qui a le pouvoir dépend du niveau (`DoorPowerPolicy`, réglable dans `application-context.xml`) :

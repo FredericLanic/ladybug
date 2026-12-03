@@ -13,7 +13,7 @@ import com.kycox.game.tools.Position;
 public interface DoorTrigger {
 	/**
 	 * @param door    case de la porte (coordonnées de bloc)
-	 * @param bearers cases des personnages qui ont le pouvoir d'ouvrir les portes à ce niveau
+	 * @param bearers positions en pixels des personnages qui ont le pouvoir d'ouvrir les portes à ce niveau
 	 * @return vrai si la porte doit être ouverte maintenant
 	 */
 	boolean wantsOpen(Position door, Collection<Position> bearers);
