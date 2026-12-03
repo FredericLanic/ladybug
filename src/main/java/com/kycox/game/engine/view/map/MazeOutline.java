@@ -47,12 +47,14 @@ public class MazeOutline {
 	private int nbrLines;
 	/** Forme du labyrinthe à partir de laquelle le contour a été construit. */
 	private int builtFromLayoutVersion = -1;
+	/** Le contour a-t-il été construit à partir du labyrinthe déguisé ? Il a le même numéro de forme que le réel. */
+	private boolean builtFromDisguised;
 
 	/**
 	 * Met le contour à jour si le labyrinthe a changé de forme, puis le renvoie.
 	 */
 	public MazeOutline of(MazeSnapshot maze) {
-		if (maze.layoutVersion() != builtFromLayoutVersion) {
+		if (maze.layoutVersion() != builtFromLayoutVersion || maze.disguisedView() != builtFromDisguised) {
 			rebuild(maze);
 		}
 		return this;
@@ -79,6 +81,7 @@ public class MazeOutline {
 			}
 		}
 		builtFromLayoutVersion = maze.layoutVersion();
+		builtFromDisguised = maze.disguisedView();
 	}
 
 	/**

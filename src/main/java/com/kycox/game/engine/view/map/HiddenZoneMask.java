@@ -5,35 +5,20 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 
 import com.kycox.game.constant.game.GameMainConstants;
-import com.kycox.game.engine.view.VisibilityRule;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.tools.Utils;
 
 /**
- * Le noir posé sur les zones cachées (« chemins cachés »). À dessiner <b>après</b> les
- * personnages : il cache d'un coup les gommes, les fruits et les personnages d'une zone
- * que personne n'explore. Autour d'un personnage qui est dans la zone, la case reste visible.
+ * Le mode debug des zones cachées (« chemins cachés ») : le contour rouge de chaque case
+ * cachée, visible ou non. Les zones se cachent ailleurs : elles sont dessinées comme des
+ * murs pleins ({@link MazeSnapshot#disguised()}) et révélées autour d'un personnage qui y est
+ * ({@code ScreenBlockView#displayRevealed}).
  */
 public final class HiddenZoneMask {
 	/** Épaisseur du contour rouge du mode debug, en pixels. */
-	static final int DEBUG_OUTLINE = 3;
+	static final int DEBUG_OUTLINE = 1;
 
-	/** Noir sur chaque case cachée de la zone que {@code visibility} ne révèle pas. */
-	public void draw(Graphics2D g2d, MazeSnapshot maze, VisibilityRule visibility) {
-		var hidden = maze.hiddenCells();
-		if (hidden.isEmpty()) {
-			return;
-		}
-		g2d.setColor(Color.BLACK);
-		for (var cell : hidden) {
-			if (!visibility.isHiddenCellRevealed(cell, hidden)) {
-				var pixels = Utils.convertBlockPointToGraphicPoint(cell);
-				g2d.fillRect(pixels.x(), pixels.y(), GameMainConstants.BLOCK_SIZE, GameMainConstants.BLOCK_SIZE);
-			}
-		}
-	}
-
-	/** Mode debug : le contour rouge (3 px, dans la case) de chaque case cachée, visible ou non. */
+	/** Mode debug : le contour rouge (1 px, dans la case) de chaque case cachée, visible ou non. */
 	public void drawDebugOutlines(Graphics2D g2d, MazeSnapshot maze) {
 		var previousStroke = g2d.getStroke();
 		g2d.setColor(Color.RED);

@@ -26,6 +26,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -51,6 +52,10 @@ public final class Maze {
 	private int initNbrBlocksWithPoint = 0;
 	/** Cases des zones cachées : leurs gommes sont un bonus, hors fin de niveau et hors pourcentage. */
 	private Set<Position> hiddenCells = Set.of();
+	/** Les murs « déguisés » : les murs du niveau et les cases cachées (vides s'il n'y a pas de zone cachée). */
+	private Set<Position> disguisedWalls = Set.of();
+	/** Les bordures du labyrinthe déguisé, pour toutes les cases (vide s'il n'y a pas de zone cachée). */
+	private Map<Position, EnumSet<Border>> disguisedBorders = Map.of();
 	private final ManageLevel manageLevel;
 
 	/**
@@ -107,6 +112,38 @@ public final class Maze {
 	/** Les gommes qui comptent pour finir le niveau : celles des zones cachées (bonus) sont exclues. */
 	public int getNbrBlocksWithPoint() {
 		return (int) dataScreenBlocks.stream().filter(this::isCountedPoint).count();
+	}
+
+	/**
+	 * Calcule une fois par niveau le labyrinthe « déguisé » : les cases cachées comptent comme des murs,
+	 * et les bordures de toutes les cases (celles des voisines changent aussi) sont recalculées en conséquence.
+	 * Une porte compte comme un mur tant qu'elle est fermée, comme dans le labyrinthe réel ; recalculé à chaque changement de mur.
+	 */
+	private void computeDisguise() {
+		if (hiddenCells.isEmpty()) {
+			disguisedWalls = Set.of();
+			disguisedBorders = Map.of();
+			return;
+		}
+		var walls = new HashSet<>(hiddenCells);
+		dataScreenBlocks.stream().filter(ScreenBlock::isNotAccessible).map(ScreenBlock::getCoordinate)
+		        .forEach(walls::add);
+		var calculator = new MazeBorderCalculator(currentLevel.getNbrBlocksByLine(), currentLevel.getNbrLines(),
+		        walls::contains);
+		var borders = new HashMap<Position, EnumSet<Border>>();
+		dataScreenBlocks.forEach(b -> borders.put(b.getCoordinate(), calculator.bordersOf(b.getCoordinate())));
+		disguisedWalls = Set.copyOf(walls);
+		disguisedBorders = borders;
+	}
+
+	/** Les murs du labyrinthe déguisé ; vide s'il n'y a pas de zone cachée. */
+	public Set<Position> getDisguisedWalls() {
+		return disguisedWalls;
+	}
+
+	/** Les bordures d'une case du labyrinthe déguisé (ensemble vide si le niveau n'a pas de zone cachée). */
+	public EnumSet<Border> getDisguisedBorders(Position cell) {
+		return disguisedBorders.getOrDefault(cell, EnumSet.noneOf(Border.class));
 	}
 
 	/** Cette case est-elle dans une zone cachée (ses gommes sont un bonus) ? */
@@ -173,6 +210,7 @@ public final class Maze {
 		// Création des blocks
 		dataScreenBlocks = currentLevel.getLstBlocks();
 		hiddenCells = currentLevel.getHiddenCells();
+		computeDisguise();
 		dataScreenBlocks.stream()
 				.filter(b -> b.getCoordinate().equals(currentLevel.getGhostRegenerateBlockPoint()))
 		        .forEach(ScreenBlock::addGhostReviver);
@@ -263,6 +301,7 @@ public final class Maze {
 			return false;
 		}
 		recomputeBordersAround(cell);
+		computeDisguise(); // une porte ouverte est ouverte aussi dans le labyrinthe déguisé : les contours se raccordent
 		layoutVersion++;
 		var event = new MazeChangeEvent(cell, wall);
 		listeners.forEach(l -> l.mazeChanged(event));

@@ -27,9 +27,16 @@ public class MazeWallsImage {
 	private final DisplayRendering displayRendering;
 	private final MazeTheme theme;
 
-	private BufferedImage image;
-	private int layoutVersion = -1;
-	private LevelRendering rendering;
+	/** Une image gardée, avec la forme du labyrinthe et le style pour lesquels elle a été calculée. */
+	private static final class Slot {
+		private BufferedImage image;
+		private int layoutVersion = -1;
+		private LevelRendering rendering;
+	}
+
+	/** Les murs réels, et les murs « déguisés » (zones cachées comptées comme des murs) : deux images, jamais recalculées l'une pour l'autre. */
+	private final Slot real = new Slot();
+	private final Slot disguised = new Slot();
 
 	public MazeWallsImage(DisplayRendering displayRendering, MazeTheme theme) {
 		this.displayRendering = displayRendering;
@@ -42,12 +49,27 @@ public class MazeWallsImage {
 	 * {@code (-MARGIN, -MARGIN)} par rapport au labyrinthe.
 	 */
 	public BufferedImage of(MazeSnapshot maze, LevelRendering levelRendering) {
-		if (image == null || maze.layoutVersion() != layoutVersion || levelRendering != rendering) {
-			image = draw(maze, levelRendering);
-			layoutVersion = maze.layoutVersion();
-			rendering = levelRendering;
+		return keep(real, maze, levelRendering);
+	}
+
+	/**
+	 * L'image de base à dessiner : celle des murs déguisés quand le niveau a des zones
+	 * cachées (elles disparaissent dans les murs), sinon celle des murs réels.
+	 */
+	public BufferedImage baseOf(MazeSnapshot maze, LevelRendering levelRendering) {
+		if (maze.hiddenCells().isEmpty()) {
+			return of(maze, levelRendering);
 		}
-		return image;
+		return keep(disguised, maze.disguised(), levelRendering);
+	}
+
+	private BufferedImage keep(Slot slot, MazeSnapshot maze, LevelRendering levelRendering) {
+		if (slot.image == null || maze.layoutVersion() != slot.layoutVersion || levelRendering != slot.rendering) {
+			slot.image = draw(maze, levelRendering);
+			slot.layoutVersion = maze.layoutVersion();
+			slot.rendering = levelRendering;
+		}
+		return slot.image;
 	}
 
 	private BufferedImage draw(MazeSnapshot maze, LevelRendering levelRendering) {

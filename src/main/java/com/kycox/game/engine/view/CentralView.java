@@ -221,11 +221,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		drawHiddenZones(g2d);
 	}
 
-	/** En partie, les zones cachées se couvrent de noir, après les personnages ; en debug, leurs cases sont cerclées de rouge. */
+	/** En debug, les cases des zones cachées sont cerclées de rouge (chemins cachés). */
 	private void drawHiddenZones(Graphics2D g2d) {
-		if (snapshot.isInGame()) {
-			hiddenZoneMask.draw(g2d, snapshot.maze(), VisibilityRule.of(snapshot, Perception.STANDARD));
-		}
 		if (localPreferences.isDebugMode()) {
 			hiddenZoneMask.drawDebugOutlines(g2d, snapshot.maze());
 		}
@@ -293,7 +290,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private void drawGhosts(Graphics2D g2d) {
 		var ghosts = snapshot.ghosts();
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		var hiddenCells = snapshot.maze().hiddenCells();
 		ghosts.stream().filter(ghost -> visibility.isGhostVisible(ghost.position(), !ghost.computed()))
+		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), hiddenCells))
 		        .forEach(g -> drawLitGhost(g2d, g, visibility));
 
 		if (localPreferences.isDebugMode()) {
@@ -359,6 +358,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 		// mode lampe : voile noir percé d'un cercle en dégradé autour de chaque observateur (7E-3)
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		// zones cachées : dessinées comme des murs, révélées autour d'un personnage qui y est (chemins cachés)
+		var hiddenCells = snapshot.maze().hiddenCells();
+		screenBlockView.displayRevealed(g2d, snapshot.maze(), snapshot.levelRendering(),
+		        visibility.revealedHiddenCells(hiddenCells), visibility.hiddenZoneObserverCentres(hiddenCells),
+		        visibility.hiddenZoneVisionRadiusInPixels());
 		if (!visibility.isEverythingVisible()) {
 			lampVeil.draw(g2d, widthInPixels(), heightInPixels(), visibility.observers(),
 			        visibility.lightRadiusInPixels());

@@ -122,4 +122,54 @@ class VisibilityRuleTest {
 		assertThat(VisibilityRule.of(snapshot(true, false), Perception.STANDARD).isEverythingVisible()).isTrue();
 		assertThat(VisibilityRule.of(snapshot(true, true), Perception.STANDARD).isEverythingVisible()).isFalse();
 	}
+
+	// --- chemins cachés : une zone cachée ne se voit que de l'intérieur ---
+
+	private static final java.util.Set<Position> ZONE = java.util.Set.of(new Position(3, 3), new Position(4, 3),
+	        new Position(5, 3), new Position(6, 3), new Position(7, 3));
+
+	private static Position pixelsOf(int x, int y) {
+		return new Position(x * BLOCK, y * BLOCK);
+	}
+
+	@Test
+	@DisplayName("Zone cachée : un personnage dedans en révèle une case autour de lui, pas plus")
+	void anObserverInsideRevealsOneCellAround() {
+		var revealed = lampOn(pixelsOf(5, 3)).revealedHiddenCells(ZONE);
+
+		assertThat(revealed).containsExactlyInAnyOrder(new Position(4, 3), new Position(5, 3), new Position(6, 3));
+	}
+
+	@Test
+	@DisplayName("Zone cachée : un personnage loin de la zone ne la révèle pas")
+	void anObserverOutsideRevealsNothing() {
+		assertThat(lampOn(pixelsOf(1, 1)).revealedHiddenCells(ZONE)).isEmpty();
+		assertThat(lampOn(pixelsOf(1, 3)).revealedHiddenCells(ZONE)).isEmpty(); // la case avant la porte
+	}
+
+	@Test
+	@DisplayName("Zone cachée : dans la case d'entrée (la porte), le personnage voit déjà le début du couloir")
+	void anObserverInTheEntranceCellSeesTheStartOfTheZone() {
+		var revealed = lampOn(pixelsOf(2, 3)).revealedHiddenCells(ZONE);
+
+		assertThat(revealed).containsExactly(new Position(3, 3));
+	}
+
+	@Test
+	@DisplayName("Zone cachée : sans mode lampe, elle reste cachée de l'extérieur")
+	void hiddenZoneStaysHiddenWithoutLampMode() {
+		var everythingVisible = new VisibilityRule(true, List.of(pixelsOf(1, 1)), Perception.STANDARD);
+
+		assertThat(everythingVisible.revealedHiddenCells(ZONE)).isEmpty();
+	}
+
+	@Test
+	@DisplayName("Zone cachée : un fantôme de l'ordinateur dedans n'est dessiné que si quelqu'un la révèle")
+	void ghostInAnUnrevealedZoneIsNotDrawn() {
+		var ghost = pixelsOf(5, 3);
+
+		assertThat(lampOn(pixelsOf(1, 1)).isInsideUnrevealedHiddenZone(ghost, ZONE)).isTrue();
+		assertThat(lampOn(pixelsOf(4, 3)).isInsideUnrevealedHiddenZone(ghost, ZONE)).isFalse();
+		assertThat(lampOn(pixelsOf(1, 1)).isInsideUnrevealedHiddenZone(pixelsOf(1, 1), ZONE)).isFalse();
+	}
 }
