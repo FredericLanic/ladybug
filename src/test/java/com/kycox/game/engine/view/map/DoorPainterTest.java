@@ -10,18 +10,19 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.tools.Position;
 
-/** Une porte se dessine sur une image : fermée, à moitié, ouverte (étape 7 bis.1). */
+/** Une porte se dessine sur une image : discrètement, et elle s'estompe en s'ouvrant (étape 7 bis.1). */
 class DoorPainterTest {
 	private static final int SIZE = GameMainConstants.BLOCK_SIZE;
 	private static final Position DOOR = new Position(1, 1);
 	private final MazeTheme theme = MazeTheme.defaults();
 
-	/** Grille 3×3 : la porte au centre, couloir de gauche à droite (murs au-dessus et en dessous). */
+	/** Grille 3×3 : la porte au centre ; couloir de gauche à droite, ou de haut en bas. */
 	private static MazeSnapshot maze(boolean horizontalPassage, double openness) {
 		var cells = new ArrayList<CellSnapshot>();
 		for (var y = 0; y < 3; y++) {
@@ -35,58 +36,98 @@ class DoorPainterTest {
 		return new MazeSnapshot(1, 3, 3, cells, List.of(new DoorSnapshot(DOOR, openness)));
 	}
 
-	private BufferedImage draw(MazeSnapshot maze) {
+	private BufferedImage draw(MazeSnapshot maze, LevelRendering rendering) {
 		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
 		var g2d = image.createGraphics();
-		DoorPainter.draw(g2d, maze, maze.doors().get(0), 0, 0, theme);
+		DoorPainter.draw(g2d, maze, maze.doors().get(0), 0, 0, theme, rendering);
 		g2d.dispose();
 		return image;
 	}
 
-	/** Vrai si le pixel est plein (barre ou cadre) ; la teinte légère du mur ne compte pas. */
-	private static boolean isDrawn(BufferedImage image, int px, int py) {
-		return new Color(image.getRGB(px, py), true).getAlpha() == 255;
+	private static int alphaAt(BufferedImage image, int px, int py) {
+		return new Color(image.getRGB(px, py), true).getAlpha();
+	}
+
+	// --- rendu en tuiles : une teinte très légère ---
+
+	@Test
+	void closedDoorInTilesIsOnlyVeryLightlyTinted() {
+		var image = draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492);
+
+		for (var point : new int[][] { { SIZE / 2, SIZE / 2 }, { 3, 3 }, { SIZE - 4, SIZE - 4 }, { SIZE / 2, 3 } }) {
+			assertThat(alphaAt(image, point[0], point[1])).as("teinte").isBetween(1, 80); // jamais opaque : pas de barre
+		}
 	}
 
 	@Test
-	void closedDoorBarsTheWholePassage() {
-		var image = draw(maze(true, 0.0)); // couloir horizontal : barre verticale
+	void tintFadesAsTheDoorOpensAndIsGoneWhenOpen() {
+		var closed = alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
+		var half = alphaAt(draw(maze(true, 0.5), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
+		var open = alphaAt(draw(maze(true, 1.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
 
-		assertThat(isDrawn(image, SIZE / 2, 2)).isTrue(); // en haut de la case
-		assertThat(isDrawn(image, SIZE / 2, SIZE / 2)).isTrue();
-		assertThat(isDrawn(image, SIZE / 2, SIZE - 6)).isTrue(); // en bas de la case
+		assertThat(closed).isGreaterThan(half);
+		assertThat(half).isGreaterThan(0);
+		assertThat(open).isZero();
 	}
 
 	@Test
-	void halfOpenDoorOnlyBarsHalfOfTheCell() {
-		var image = draw(maze(true, 0.5));
+	void everyTilesRenderingGetsTheSameTint() {
+		var reference = alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_492), SIZE / 2, SIZE / 2);
 
-		assertThat(isDrawn(image, SIZE / 2, SIZE / 4)).isTrue();
-		assertThat(isDrawn(image, SIZE / 2, SIZE / 2 + 6)).isFalse();
+		assertThat(alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_584), SIZE / 2, SIZE / 2))
+		        .isEqualTo(reference);
+		assertThat(alphaAt(draw(maze(true, 0.0), LevelRendering.TILES_RENDERING_REDLINES), SIZE / 2, SIZE / 2))
+		        .isEqualTo(reference);
+	}
+
+	// --- rendu en traits : une ligne discrète sur les côtés du passage ---
+
+	@Test
+	void closedDoorInLinesDrawsADiscreetLineOnEachSideWhereLadybugPasses() {
+		var image = draw(maze(true, 0.0), LevelRendering.LINES_RENDERING); // passage de gauche à droite
+
+		assertThat(alphaAt(image, 2, SIZE / 2 + 10)).as("côté gauche").isBetween(100, 200); // visible, pas opaque
+		assertThat(alphaAt(image, SIZE - 2, SIZE / 2 + 10)).as("côté droit").isBetween(100, 200);
+		assertThat(alphaAt(image, SIZE / 2 + 10, 2)).as("pas de ligne en haut").isZero();
 	}
 
 	@Test
-	void openDoorOnlyKeepsItsFrame() {
-		var image = draw(maze(true, 1.0));
+	void closedDoorInLinesHasNoBarInTheMiddle() {
+		var image = draw(maze(true, 0.0), LevelRendering.LINES_RENDERING);
 
-		assertThat(isDrawn(image, SIZE / 2, SIZE / 2)).isFalse(); // le milieu est libre
-		assertThat(isDrawn(image, SIZE / 2, 1)).isTrue(); // montant du haut
-		assertThat(isDrawn(image, SIZE / 2, SIZE - 2)).isTrue(); // montant du bas
-		assertThat(isDrawn(image, 2, SIZE / 2)).isFalse();
+		for (var py = 6; py < SIZE - 6; py += 3) {
+			for (var px = 8; px < SIZE - 8; px += 3) {
+				assertThat(alphaAt(image, px, py)).as("(" + px + "," + py + ")").isZero();
+			}
+		}
 	}
 
 	@Test
-	void verticalPassageGetsAHorizontalBar() {
-		var image = draw(maze(false, 0.0));
+	void linesFadeAsTheDoorOpensAndAreGoneWhenOpen() {
+		var closed = alphaAt(draw(maze(true, 0.0), LevelRendering.LINES_RENDERING), 2, SIZE / 2 + 10);
+		var half = alphaAt(draw(maze(true, 0.5), LevelRendering.LINES_RENDERING), 2, SIZE / 2 + 10);
+		var open = alphaAt(draw(maze(true, 1.0), LevelRendering.LINES_RENDERING), 2, SIZE / 2 + 10);
 
-		assertThat(isDrawn(image, 2, SIZE / 2)).isTrue(); // barre sur toute la largeur
-		assertThat(isDrawn(image, SIZE - 6, SIZE / 2)).isTrue();
-		assertThat(isDrawn(image, SIZE / 2, 2)).isFalse(); // rien en haut au milieu (que la teinte légère)
+		assertThat(closed).isGreaterThan(half);
+		assertThat(half).isGreaterThan(0);
+		assertThat(open).isZero();
 	}
 
 	@Test
-	void doorColourDiffersFromTheWallColour() {
-		assertThat(theme.door()).isNotEqualTo(theme.wall());
-		assertThat(theme.doorFrame()).isNotEqualTo(theme.door());
+	void verticalPassageGetsHorizontalLines() {
+		var image = draw(maze(false, 0.0), LevelRendering.LINES_RENDERING); // passage de haut en bas
+
+		assertThat(alphaAt(image, SIZE / 2 + 10, 2)).as("ligne en haut").isBetween(100, 200);
+		assertThat(alphaAt(image, SIZE / 2 + 10, SIZE - 2)).as("ligne en bas").isBetween(100, 200);
+		assertThat(alphaAt(image, 2, SIZE / 2 + 10)).as("pas de ligne à gauche").isZero();
+	}
+
+	@Test
+	void lineColourIsVioletInTheRangeOfTheWalls() {
+		var line = theme.doorLine();
+
+		assertThat(line.getBlue()).as("reste bleu-violet").isGreaterThan(200);
+		assertThat(line.getRed()).as("tiré vers le violet").isGreaterThan(theme.wall().getRed());
+		assertThat(line.getGreen()).as("pas de vert").isLessThan(80);
 	}
 }

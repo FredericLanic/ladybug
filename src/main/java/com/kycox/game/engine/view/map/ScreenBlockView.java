@@ -99,7 +99,7 @@ public class ScreenBlockView {
 		displayDecorations(g2d, cell, x, y);
 		var block = Utils.convertGraphicPointToBlockPoint(new Position(x, y));
 		maze.doors().stream().filter(d -> d.cell().equals(block)).findFirst()
-		        .ifPresent(door -> DoorPainter.draw(g2d, maze, door, x, y, theme));
+		        .ifPresent(door -> DoorPainter.draw(g2d, maze, door, x, y, theme, levelRendering));
 	}
 
 	/**
@@ -158,7 +158,7 @@ public class ScreenBlockView {
 		}
 		for (var door : maze.doors()) {
 			DoorPainter.draw(g2d, maze, door, door.cell().x() * GameMainConstants.BLOCK_SIZE,
-			        door.cell().y() * GameMainConstants.BLOCK_SIZE, theme);
+			        door.cell().y() * GameMainConstants.BLOCK_SIZE, theme, levelRendering);
 		}
 	}
 
