@@ -122,4 +122,30 @@ class LampVeilTest {
 		assertThat(veil.lightAt(List.of(a, b), RADIUS, between)).isGreaterThan(veil.lightAt(List.of(a), RADIUS, between));
 	}
 
+	@Test
+	@DisplayName("un seul observateur : le voile peint directement donne les mêmes pixels que le voile en image")
+	void directVeilMatchesImageVeil() {
+		var theme = new MazeTheme(Color.BLUE, Color.YELLOW, Color.CYAN, Color.WHITE, 2, 0.4);
+		var ladybug = new Position(300, 280);
+		var direct = onWhite(g -> new LampVeil(theme).drawDirect(g, SIZE, SIZE, ladybug, RADIUS));
+		var withImage = onWhite(g -> new LampVeil(theme).drawWithImage(g, SIZE, SIZE, List.of(ladybug), RADIUS));
+
+		var worst = 0;
+		for (var y = 0; y < SIZE; y++) {
+			for (var x = 0; x < SIZE; x++) {
+				worst = Math.max(worst, Math.abs((direct.getRGB(x, y) & 0xFF) - (withImage.getRGB(x, y) & 0xFF)));
+			}
+		}
+		assertThat(worst).as("écart maximal de luminosité").isLessThanOrEqualTo(3);
+	}
+
+	private static BufferedImage onWhite(java.util.function.Consumer<java.awt.Graphics2D> painter) {
+		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
+		var g = image.createGraphics();
+		g.setColor(Color.WHITE);
+		g.fillRect(0, 0, SIZE, SIZE);
+		painter.accept(g);
+		g.dispose();
+		return image;
+	}
 }
