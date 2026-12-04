@@ -58,6 +58,8 @@ public final class AimingBot {
 	private boolean fleeing;
 	/** Dernière direction demandée, pour ne pas faire demi-tour sans raison. */
 	private Position lastDirection;
+	/** Limite la fuite quand un fantôme garde Ladybug enfermée dans un tunnel. */
+	private final FleeLimiter fleeLimiter = new FleeLimiter();
 
 	/** Direction à demander pour Ladybug à ce battement (ou {@code null} : rien à faire). */
 	public Position decide(GameModel model) {
@@ -94,6 +96,10 @@ public final class AimingBot {
 		if (nearestDanger <= DANGER_DISTANCE) {
 			fleeing = true;
 		} else if (nearestDanger > SAFE_DISTANCE) {
+			fleeing = false;
+		}
+		if (fleeing && !fleeLimiter.mayFlee(model.getGameScore().getScore())) {
+			// fuite sans fin : on retourne manger (voir FleeLimiter)
 			fleeing = false;
 		}
 		if (fleeing) {

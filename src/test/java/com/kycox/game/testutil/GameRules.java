@@ -21,9 +21,9 @@ final class GameRules {
 	private com.kycox.game.tools.Position lastBlock;
 	/** Battements des dernières téléportations de Ladybug (règle anti-ping-pong). */
 	private final java.util.ArrayDeque<Integer> teleports = new java.util.ArrayDeque<>();
-	/** Au plus 6 téléportations en 50 battements (2 s) : au-delà, c'est un ping-pong. */
-	static final int MAX_TELEPORTS = 6;
-	static final int TELEPORT_WINDOW = 50;
+	/** Au plus 40 téléportations en 600 battements (24 s) sans une gomme mangée : au-delà, c'est un ping-pong. Fuir par un tunnel reste permis (04/12/2026). */
+	static final int MAX_TELEPORTS = 40;
+	static final int TELEPORT_WINDOW = 600;
 
 	GameRules(long seed) {
 		this.seed = seed;
@@ -37,6 +37,9 @@ final class GameRules {
 		var ladybug = model.getLadybug().getPositionBlock();
 
 		if (status == GameStatus.IN_GAME) {
+				if (score > lastScore) {
+					teleports.clear();
+				}
 			if (score < lastScore) {
 				fail(beat, "score decreased from " + lastScore + " to " + score);
 			}
