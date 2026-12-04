@@ -103,3 +103,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 03/12/2026 — Étape 7 bis.1 : portes (distance par couloir, affichage discret, fantômes jamais bloqués), idée zone cachée derrière porte gardée
 - 03/12/2026 — Clôture 7 bis.1 : portes et corrections du mode lampe (PR #93)
 - 03/12/2026 — Clôture 7 bis.5 : chemins cachés, générateur avec portes et cachettes (PR #97)
+- 04/12/2026 — Idée I28 (plusieurs Ladybug, Ladybug rouge, coopération) et règle des fonctions désactivables par cible (PR #101)
