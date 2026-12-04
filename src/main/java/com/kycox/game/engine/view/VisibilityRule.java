@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
@@ -51,12 +52,17 @@ public final class VisibilityRule {
 		this.perception = perception;
 	}
 
-	/** Règle d'un battement : observateurs = Ladybug et les fantômes humains. */
+	/**
+	 * Règle d'un battement : observateurs = Ladybug et les fantômes humains. Le
+	 * voile du mode lampe est posé pendant la partie et dès l'écran « Niveau I »
+	 * ; ailleurs (présentation, fin de niveau...), tout est visible.
+	 */
 	public static VisibilityRule of(GameSnapshot snapshot, Perception perception) {
 		var observers = new ArrayList<Position>();
 		observers.add(snapshot.ladybug().position());
 		snapshot.ghosts().stream().filter(ghost -> !ghost.computed()).forEach(ghost -> observers.add(ghost.position()));
-		return new VisibilityRule(!snapshot.isInGame() || !snapshot.litLampMode(), observers, perception);
+		var veiled = snapshot.isInGame() || snapshot.is(GameStatus.LEVEL_STARTING);
+		return new VisibilityRule(!veiled || !snapshot.litLampMode(), observers, perception);
 	}
 
 	/** Tout est-il visible (hors partie ou sans mode lampe) ? Alors aucune case n'est masquée. */
