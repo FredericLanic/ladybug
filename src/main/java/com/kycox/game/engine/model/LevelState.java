@@ -44,11 +44,23 @@ public class LevelState {
 	private LevelRendering levelRendering = LevelRendering.getDefaultLevelRendering();
 
 	/**
-	 * Tire au hasard le mode lampe du niveau (plus probable dans les niveaux
-	 * avancés).
+	 * Propriété système qui impose le mode lampe à chaque niveau, pour tester ou
+	 * filmer : {@code -Dladybug.litLamp=true} (allumée) ou {@code false} (éteinte).
+	 */
+	public static final String LIT_LAMP_PROPERTY = "ladybug.litLamp";
+
+	/**
+	 * Fixe le mode lampe du niveau : celui imposé par {@value #LIT_LAMP_PROPERTY}
+	 * s'il est donné ({@code true} ou {@code false}), sinon un tirage au hasard
+	 * (plus probable dans les niveaux avancés).
 	 */
 	public void drawLitLampMode(int numLevel) {
-		litLampMode = LitLampMode.isLitLampMode(numLevel, difficultyScale);
+		var forced = System.getProperty(LIT_LAMP_PROPERTY);
+		if ("true".equalsIgnoreCase(forced) || "false".equalsIgnoreCase(forced)) {
+			litLampMode = Boolean.parseBoolean(forced);
+		} else {
+			litLampMode = LitLampMode.isLitLampMode(numLevel, difficultyScale);
+		}
 	}
 
 	/** Touche F6 : allume ou éteint la lampe. */

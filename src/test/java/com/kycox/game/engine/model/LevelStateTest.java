@@ -2,6 +2,7 @@ package com.kycox.game.engine.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -12,6 +13,23 @@ import com.kycox.game.constant.level.LevelRendering;
  */
 class LevelStateTest {
 	private final LevelState levelState = new LevelState();
+
+	@AfterEach
+	void clearLitLampProperty() {
+		System.clearProperty(LevelState.LIT_LAMP_PROPERTY);
+	}
+
+	@Test
+	@DisplayName("la propriété ladybug.litLamp impose la lampe allumée ou éteinte à chaque niveau")
+	void litLampPropertyForcesTheLampMode() {
+		System.setProperty(LevelState.LIT_LAMP_PROPERTY, "true");
+		levelState.drawLitLampMode(1);
+		assertThat(levelState.isLitLampMode()).isTrue();
+
+		System.setProperty(LevelState.LIT_LAMP_PROPERTY, "false");
+		levelState.drawLitLampMode(50);
+		assertThat(levelState.isLitLampMode()).isFalse();
+	}
 
 	@Test
 	@DisplayName("sur l'écran de présentation, les murs ont le style par défaut")
