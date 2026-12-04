@@ -26,13 +26,30 @@ Faites d'abord la clôture légère, puis :
    - exportez les données du dashboard avec `read_db` (`list`) pour `datasets` et chaque collection `data/ladybug/*`, avec un `out_dir` **vide dans le scratchpad** (l'export refuse d'écraser un fichier existant), puis passez ce dossier à `sauvegarde.sh` : il le fusionne dans `~/Documents/Claude/ladybug/dashboard/donnees` sans rien supprimer, et régénère le **dashboard local**, la carte Ladybug et la page d'accueil `~/Documents/Claude/accueil/index.html` (skill utilisateur `dashboard-local`) ;
    - si la page a changé, copiez aussi `files/index.html` dans `dashboard/page-index.html`.
 
-3. Mettez à jour les **4 documents** (en fin d'étape, plus à chaque PR : choix de Frédéric du 26/11/2026, pour économiser les tokens) :
-   - le dashboard « Ladybug Modernisation » (étapes, mesures de `metrics.py`, journal, plan, dette, décisions, idées) ;
-   - la page « Ladybug, côté technique » : https://claude.ai/artifact/Fa36n8xrck4G4DjcHbGK1K (pour Jeff et Alex, privée) ;
-   - la « Visite guidée de Ladybug » : https://claude.ai/artifact/EVZJcMjMnRfYiiqYR47wFF (pour Jeff, partagée) ;
-   - le document Claude Docs « Ladybug — Stratégie de tests autonomes » : https://claude.ai/artifact/4mXUqpsGiwLczZzegYUyUP (section « Bilan ») ;
+3. **Mettez à jour TOUS les documents, sans en oublier un** (demande de Frédéric du 04/12/2026, après deux clôtures où des pages d'accueil étaient restées périmées). En fin d'étape, et à chaque PR fusionnée aussi (choix du 26/11/2026).
 
-   puis les copies locales (`~/Documents/Claude/ladybug/pages/`) et la sauvegarde. Une PR fusionnée sans Claude (directement sur GitHub) ne déclenche rien : comparez en début de session le dernier commit de `develop` avec celui noté au dashboard (`data/ladybug/health/commit`).
+   **a) Fixez d'abord les chiffres de référence, une seule fois**, puis recopiez-les à l'identique partout : dernière PR fusionnée et dernier commit de `develop` (`git log -1`), nombre de tests (derniers `mvn verify` ou journal), classes et lignes (`metrics.py`), couverture des lignes (JaCoCo, `target/site/jacoco`), score de mutation (dernier PIT : CI nocturne `mutation.yml`, ou demandez à Frédéric de le relancer s'il date de plus d'une semaine), étape en cours, date du jour. Un chiffre qui n'a pas été remesuré garde sa date de mesure dans la phrase.
+
+   **b) Documents en ligne (claude.ai)**, par édition ciblée (`edit_version`, `db_write`, `update`) :
+   | Document | Quoi mettre à jour |
+   |---|---|
+   | Dashboard « Ladybug Modernisation » `SpChAsmu1H63WxzCEYsp3d` | tout ce que dit « Dashboard » plus bas : étapes, mesures (`health/*`, `packages/*`), dette, décisions, idées, outillage, journal, **plan en détail (comparer les dates des 20 sections avec `git log` du dossier `references/plan`)**, dernier commit (`health/commit`), description des datasets |
+   | « Ladybug, côté technique » `Fa36n8xrck4G4DjcHbGK1K` (privée) | nombre de tests, paragraphe de pied de page (dernière PR, ce qui est fait et ce qui reste), nouvelles sections si un chantier a changé l'architecture |
+   | « Visite guidée de Ladybug » `EVZJcMjMnRfYiiqYR47wFF` (partagée) | date « état au », chiffres clés (classes, lignes, tests, mutation, couverture), « dernière PR fusionnée », encart des versions et liens (présentation aperOX…), sections « ce qui tient » et « chantiers » si l'étape a changé |
+   | Claude Docs « Stratégie de tests autonomes » `4mXUqpsGiwLczZzegYUyUP` | section « Bilan » : date du titre, chiffres du résumé, un paragraphe daté pour chaque nouveauté (modification directe, document créé par Frédéric : lisez `topic.index` du guide des docs avant) |
+   | **Page d'accueil « Liens de Ladybug » `UAvuaMXmipWWtgKXhDmamC`** (web, partagée) | paragraphe « Au JJ mois : … », chiffres (tests, couverture, mutation, systèmes de CI, dernière version), liens (nouveaux dossiers ou documents, comme `doc/aperox/`) |
+
+   Pages qui ne sont pas des documents Docs : `edit_version` avec `shared_live` = valeur `read` donnée par `get_artifact`. Si un appel est refusé parce que des invités peuvent ouvrir la page, renvoyez le même appel. **Si une nouvelle page claude.ai apparaît (liste : `list_artifacts`), ajoutez-la à ce tableau.**
+
+   **c) Copies et pages locales** (`~/Documents/Claude/`) :
+   - `ladybug/pages/ladybug-technique.html`, `ladybug-jeff.html`, `ladybug-liens.html` : mêmes remplacements que les pages en ligne (une copie qui diffère de la page en ligne est une copie périmée) ;
+   - **`ladybug/index.html`, l'accueil local** (texte « État au… », chiffres, cartes de liens, nouvelle carte pour tout nouveau document) ;
+   - `accueil/` (carte et page « Mes projets ») : régénérées par `sauvegarde.sh`, mais **la carte lit les fichiers du dashboard local** : l'export doit donc contenir toutes les collections modifiées (étapes, journal, dette, décisions, idées, santé), pas seulement le journal ;
+   - `ladybug/README.md` et `~/Documents/Claude/README.md` si le contenu des dossiers a changé.
+
+   **d) Dépôt** : journal du jour, sommaire du journal, ligne « État » du `SKILL.md`, `decisions.md`, fichier d'étape du plan, `doc/backlog.txt` si une idée est née, **`CLAUDE.md` et le skill s'ils évoquent une règle qui a changé**. Le PDF du plan et la présentation aperOX (`doc/aperox/`) ne sont régénérés que sur demande de Frédéric. Tout cela passe par une branche et une PR, jamais un commit sur `develop`.
+
+   **e) Rapport final à Frédéric** : un tableau « document → mis à jour (oui / non, pourquoi) » avec les chiffres de référence utilisés, et la liste de ce qui n'a pas pu être remesuré. Vérifiez par un `grep` que le nombre de tests et la dernière PR sont identiques dans toutes les copies locales avant de dire que c'est fini. Une PR fusionnée sans Claude (directement sur GitHub) ne déclenche rien : comparez en début de session le dernier commit de `develop` avec celui noté au dashboard (`data/ladybug/health/commit`).
 
 Le PDF du plan (`references/plan-pdf.html` → `doc/plan-modernisation-ladybug.pdf`) n'est régénéré **que si Frédéric le demande** : il coûte cher (fichier HTML de 52 Ko à éditer).
 
