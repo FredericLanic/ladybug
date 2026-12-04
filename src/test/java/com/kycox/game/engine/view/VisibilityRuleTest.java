@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
@@ -103,6 +104,12 @@ class VisibilityRuleTest {
 		return snapshot;
 	}
 
+	private static GameSnapshot levelStartingSnapshot(boolean litLampMode) {
+		var snapshot = snapshot(false, litLampMode);
+		when(snapshot.is(GameStatus.LEVEL_STARTING)).thenReturn(true);
+		return snapshot;
+	}
+
 	@Test
 	@DisplayName("Depuis un battement : Ladybug et les fantômes humains sont les observateurs, pas ceux de l'ordinateur")
 	void ruleFromSnapshotObservesLadybugAndHumanGhosts() {
@@ -113,6 +120,13 @@ class VisibilityRuleTest {
 
 		assertThat(rule.observers()).containsExactly(LADYBUG, humanGhost);
 		assertThat(rule.observers()).doesNotContain(computedGhost);
+	}
+
+	@Test
+	@DisplayName("Depuis un battement : le voile est déjà posé sur l'écran « Niveau I » en mode lampe")
+	void ruleFromSnapshotVeilsTheLevelStartingScreen() {
+		assertThat(VisibilityRule.of(levelStartingSnapshot(true), Perception.STANDARD).isEverythingVisible()).isFalse();
+		assertThat(VisibilityRule.of(levelStartingSnapshot(false), Perception.STANDARD).isEverythingVisible()).isTrue();
 	}
 
 	@Test
