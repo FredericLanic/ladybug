@@ -109,3 +109,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 
 ## 2026-12-05.md
 - 05/12/2026 — Sauvegarde et partage des conversations (PR #110 et #111)
+- 05/12/2026 — Mise en route du poste Windows (PR #110)

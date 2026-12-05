@@ -8,6 +8,7 @@
 - **Rendu** : autotiling, image pré-rendue, lampe en cercle lisse, personnages en volume.
 - **Générateur de niveaux** en treillis (7F-1) et chemins cachés (7 bis.5).
 - **aperOX** : premier jeu de diapositives en JSON et PDF (04/12).
+- **Poste Windows opérationnel** en une session (05/12) : build, `gh`, mémoire, sauvegarde des sessions testée.
 
 ## Échecs et pièges
 - **Ping-pong dans un tunnel** (22/11 puis 04/12) : Ladybug (ou le robot) fait demi-tour sans fin entre deux téléporteurs. Un premier correctif en laissait apparaître un autre au niveau 21 ; la règle a dû être assouplie. Parties 2 à 20 du marathon encore à rejouer.
@@ -20,6 +21,7 @@
 - **Critère de test faux** : « nombre de couleurs » remplacé par l'écart type de la luminosité.
 - **Fins de ligne CRLF** perdues lors d'un renommage par script, rétablies après coup.
 - **Chrome via l'extension refuse `file://`** ; le PDF veut des chemins absolus.
+- **Accents mal affichés** par `sauvegarde-sessions.ps1` sous `powershell` 5.1 (05/12) : fichier UTF-8 sans BOM.
 
 ## Leçons
 - Vérifier la cause dans le journal du jeu avant de conclure à un bug.

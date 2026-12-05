@@ -29,6 +29,7 @@
 - **Chemins cachés** : fusion de 6.7 et 7F-2 (03/12).
 - **I26** : techno du front web ; **I28** : plusieurs Ladybug.
 - **Outillage** : CI rapide pour les PR de documentation, aperOX.
+- **Second poste** (05/12) : un PC Windows à égalité avec le Mac, sessions et mémoire partagées par le dépôt privé.
 
 ## Prochaines pistes
 - Rejouer les parties 2 à 20 du marathon.
