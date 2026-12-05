@@ -1,6 +1,6 @@
 # Avancement et étapes ajoutées
 
-État au 05/12/2026 : dernière PR fusionnée n° 118.
+État au 05/12/2026 : dernière PR fusionnée n° 122.
 
 ## Les étapes
 | Étape | Sujet | État |

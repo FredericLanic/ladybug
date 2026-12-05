@@ -34,3 +34,5 @@
 - **Reste** : premier essai sous Windows.
 - **Succès (PC)** : premier essai sous Windows réussi (build, sauvegarde, accents) ; mémoire commune échangée dans les deux sens (PR #120), scripts `.ps1` et `.sh` testés sur 5 cas.
 - **Pièges (PC)** : Windows refuse `powershell -File` sans `-ExecutionPolicy Bypass` ; `python3` y est un faux raccourci vers le Microsoft Store (PR #121) ; le compte Claude du PC ne voit pas les pages claude.ai.
+- **Succès** : les deux postes travaillent en parallèle sans se gêner (PR #120 à #122 du PC reprises sur le Mac sans conflit) ; la mémoire est commune.
+- **Échec évité** : le faux `python` de Windows (Microsoft Store) avait été anticipé puis corrigé côté PC (PR #121).
