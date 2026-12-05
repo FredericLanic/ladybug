@@ -30,3 +30,5 @@
 ## Ajouts du 05/12
 - **Succès** : dépôt privé créé, 33 sessions et 17 fiches de mémoire sauvegardées, scripts Mac et PC.
 - **Échec** : accents illisibles dans le script PowerShell (sans BOM) ; `git add -A` qui embarque des fichiers non suivis étrangers. Leçon : ajouter les fichiers par chemin ; un `.ps1` avec accents s'enregistre en UTF-8 avec BOM.
+- **Succès** : audit des règles sous Opus (contradictions, noms d'outils périmés, dépendances au Mac), tout corrigé en une PR (#118) et testé dans le scratchpad.
+- **Reste** : premier essai sous Windows.
