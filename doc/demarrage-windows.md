@@ -19,9 +19,12 @@ Copy-Item -Recurse -Force ..\ladybug-memoire-privee\config\skills\dashboard-loca
 Outils attendus par les scripts de clôture : **Git Bash** (pour `sh … sauvegarde.sh`) et **Python 3** (`python` sous Windows).
 
 ## 3. La mémoire
-Les fiches du Mac sont dans `ladybug-memoire-privee/memoire/`. Les copier dans le dossier de mémoire du projet :
-`%USERPROFILE%\.claude\projects\<chemin du projet avec : \ . remplacés par ->\memory\`
-Le nom exact du dossier apparaît après la première session ouverte dans `ladybug` (regarder dans `%USERPROFILE%\.claude\projects`).
+La mémoire de Claude est commune aux deux postes : dossier `ladybug-memoire-privee/memoire/`. **En début de session**, depuis la racine de `ladybug` :
+```powershell
+powershell -ExecutionPolicy Bypass -File .claude\skills\ladybug-modernisation\scripts\sauvegarde-sessions.ps1 -Arrivee
+```
+Le script fait un `git pull` du dépôt privé et échange les fiches dans les deux sens avec `%USERPROFILE%\.claude\projects\<chemin du projet avec : \ . remplacés par ->\memory\` : pour chaque fiche, le côté qui a changé depuis la dernière synchronisation de ce poste l'emporte. Si une fiche a changé sur les deux postes, la version locale est gardée et le script l'annonce (l'autre reste dans l'historique Git). Une fiche supprimée n'est pas supprimée ailleurs.
+`-ExecutionPolicy Bypass` ne vaut que pour cette commande : sans lui, Windows refuse les scripts par défaut.
 
 ## 4. Build
 Rien à exporter : `mvn` suffit (JDK 21 Eclipse Adoptium dans le PATH).
@@ -29,11 +32,11 @@ Rien à exporter : `mvn` suffit (JDK 21 Eclipse Adoptium dans le PATH).
 ## 5. Sauvegarder les sessions du PC
 À chaque `/ladybug-cloture complete` (et avant de changer de poste), depuis la racine de `ladybug` :
 ```powershell
-powershell -File .claude\skills\ladybug-modernisation\scripts\sauvegarde-sessions.ps1
+powershell -ExecutionPolicy Bypass -File .claude\skills\ladybug-modernisation\scripts\sauvegarde-sessions.ps1
 ```
-Les sessions partent en `pc_*.jsonl.gz` dans le dépôt privé, la mémoire du PC dans `memoire-pc/`.
-Depuis Git Bash, `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` fait la même chose.
-Le correctif des accents (BOM) n'a **pas encore été revérifié** sous Windows : au premier essai, vérifier aussi le dossier des sessions (variable `LADYBUG_SESSIONS` pour le forcer).
+Les sessions partent en `pc_*.jsonl.gz` dans le dépôt privé, et la mémoire s'échange avec `memoire/` comme à l'arrivée.
+Depuis Git Bash, `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` (avec `--arrivee` en début de session) fait la même chose.
+Testé sous Windows le 05/12/2026 : accents lisibles, dossier des sessions trouvé (variable `LADYBUG_SESSIONS` pour le forcer).
 
 ## Rappel
-Les sessions ne se synchronisent pas toutes seules : sauvegarder avant de changer de poste, puis `git pull` dans le dépôt privé.
+Rien ne se synchronise tout seul : en arrivant sur un poste, lancer le script avec `-Arrivee` (ou `--arrivee`) ; avant de le quitter, faire une clôture complète.
