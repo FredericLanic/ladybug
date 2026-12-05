@@ -26,3 +26,7 @@
 - Un refactoring pur se prouve avec le golden master, pas à l'œil.
 - Une conception difficile (générateur) a gagné à être refaite avec Opus après une première version avec Sonnet.
 - Un correctif qui en fait apparaître un autre signale une règle trop stricte : l'assouplir plutôt que d'empiler.
+
+## Ajouts du 05/12
+- **Succès** : dépôt privé créé, 33 sessions et 17 fiches de mémoire sauvegardées, scripts Mac et PC.
+- **Échec** : accents illisibles dans le script PowerShell (sans BOM) ; `git add -A` qui embarque des fichiers non suivis étrangers. Leçon : ajouter les fichiers par chemin ; un `.ps1` avec accents s'enregistre en UTF-8 avec BOM.

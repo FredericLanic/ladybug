@@ -25,3 +25,8 @@
 - Réponses en français, accessibles. Code en anglais, commentaires et Javadoc en français.
 - Pas de « il faut » : reformuler.
 - Niveau Java intermédiaire : expliquer avec des exemples Ladybug.
+
+## Ajouts du 05/12
+- « Fusionné » vaut ordre : pull de `develop` et suppression des branches locales fusionnées (`-d`, jamais `-D`), sans redemander.
+- Teste lui-même sous Windows et remonte les problèmes précis (accents illisibles).
+- Choisit un plan parmi des options présentées (A, B, C), puis dit « vas-y ».
