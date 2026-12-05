@@ -16,7 +16,7 @@ Le skill `ladybug-modernisation` donne l'état du chantier et où trouver le dé
 - Journal : ne jamais le relire en entier ; chercher avec `grep -rn "mot" .claude/skills/ladybug-modernisation/references/journal/`.
 - Ajouter au journal **sans le lire** : `cat >> .claude/skills/ladybug-modernisation/references/journal/AAAA-MM-JJ.md <<'EOF' … EOF`, quelques lignes seulement.
 - Commandes bavardes : `mvn -q …` ; rediriger les longues sorties dans un fichier (`> /tmp/sortie.log 2>&1`) et n'en lire que la fin (`tail -40`).
-- Dashboard, pages, PDF et sauvegarde : **seulement** quand Frédéric lance `/ladybug-cloture` (le skill dit quoi mettre à jour : tous les documents, listés dans le skill, après chaque PR fusionnée ; le reste en fin d'étape).
+- Dashboard, pages et sauvegardes : **seulement** à `/ladybug-cloture complete` (le skill liste tous les documents). La clôture légère se limite au journal, à `decisions.md`, aux synthèses et à la ligne « État ». PDF et aperOX : seulement sur demande.
 - Graphify et Context7 : seulement sur demande, ou Context7 avant une montée de version.
 
 ## Choix du modèle (règle de Frédéric, 26/11/2026)

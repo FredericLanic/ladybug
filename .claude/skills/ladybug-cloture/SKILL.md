@@ -25,8 +25,9 @@ Faites d'abord la clôture légère, puis :
 2. **Sauvegardez les sessions dans le dépôt privé** : lancez `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` (ou `sauvegarde-sessions.ps1` sous Windows). Sessions et mémoire du poste partent dans `ladybug-memoire-privee` (copie, commit, push). Ce n'est fait **qu'à la clôture complète** (choix de Frédéric du 05/12/2026) : avant de changer de poste, lancer une clôture complète.
 3. **Sauvegardez tout dans `~/Documents/Claude/ladybug`**, à la demande de Frédéric :
    - lancez `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde.sh <dossier_export>` depuis la racine du dépôt, après l'export ci-dessous (copie du plan, du PDF, du skill, de la mémoire et des conversations en `.jsonl` et `.md`) ;
-   - exportez les données du dashboard avec `read_db` (`list`) pour `datasets` et chaque collection `data/ladybug/*`, avec un `out_dir` **vide dans le scratchpad** (l'export refuse d'écraser un fichier existant), puis passez ce dossier à `sauvegarde.sh` : il le fusionne dans `~/Documents/Claude/ladybug/dashboard/donnees` sans rien supprimer, et régénère le **dashboard local**, la carte Ladybug et la page d'accueil `~/Documents/Claude/accueil/index.html` (skill utilisateur `dashboard-local`) ;
-   - si la page a changé, copiez aussi `files/index.html` dans `dashboard/page-index.html`.
+   - exportez les données du dashboard : lisez avec `db_list` les collections modifiées (`datasets` et `data/ladybug/*`), écrivez un JSON par document (`<collection>/<id>.json`) dans un dossier **vide du scratchpad**, puis passez ce dossier à `sauvegarde.sh` : il le fusionne dans `~/Documents/Claude/ladybug/dashboard/donnees` sans rien supprimer, et régénère le **dashboard local**, la carte Ladybug et la page d'accueil `~/Documents/Claude/accueil/index.html` (skill utilisateur `dashboard-local`) ;
+   - si la page a changé, copiez aussi `files/index.html` dans `dashboard/page-index.html` ;
+   - prérequis, Mac comme PC : `sh` (Git Bash sous Windows), Python (`python3`, ou `python` sous Windows) et le skill utilisateur `dashboard-local` dans `~/.claude/skills/` (copie dans `ladybug-memoire-privee/config/skills/`, voir `doc/demarrage-windows.md`). Sans ce skill, la sauvegarde se fait mais le dashboard local n'est pas régénéré.
 
 4. **Mettez à jour TOUS les documents, sans en oublier un** (demande de Frédéric du 04/12/2026, après deux clôtures où des pages d'accueil étaient restées périmées). En fin d'étape, et à chaque PR fusionnée aussi (choix du 26/11/2026).
 
@@ -55,7 +56,7 @@ Faites d'abord la clôture légère, puis :
 
 Le PDF du plan (`references/plan-pdf.html` → `doc/plan-modernisation-ladybug.pdf`) n'est régénéré **que si Frédéric le demande** : il coûte cher (fichier HTML de 52 Ko à éditer).
 
-Économie : pour chaque document, utilisez une édition ciblée (`edit_version`, `db_str_replace`, `write_db` en `update`) plutôt qu'une relecture et une republication complètes.
+Économie : pour chaque document, utilisez une édition ciblée (`edit_version`, `db_str_replace`, `db_write` en `update`) plutôt qu'une relecture et une republication complètes.
 
 ## Dashboard
 Un dashboard privé sur claude.ai, demandé par Frédéric sur le modèle de celui de Halim : https://claude.ai/artifact/SpChAsmu1H63WxzCEYsp3d (modèle « Data »).
@@ -72,14 +73,14 @@ Il affiche, dans l'ordre :
 
 Les noms (Jeff, Halim, OXiane) y figurent, à la demande de Frédéric.
 
-**C'est Claude qui le tient à jour**, lors d'une clôture complète. Les données sont des documents de la base du dashboard. Écrivez-les avec `write_db` (en `update` avec `if_version` sur les documents existants) :
+**C'est Claude qui le tient à jour**, lors d'une clôture complète. Les données sont des documents de la base du dashboard. Écrivez-les avec `db_write` (en `update` avec `ifVersion` sur les documents existants, 50 opérations au plus par appel) :
 - `data/ladybug/steps/sNN` : `status` vaut « À faire », « En discussion », « En cours » ou « Terminée », avec `updated` ;
-- `data/ladybug/packages/<package>` et `data/ladybug/health/<key>` : relancez `python3 .claude/skills/ladybug-modernisation/scripts/metrics.py .` et recopiez les valeurs. Mettez aussi à jour la date et le commit dans la `description` des datasets `packages` et `health` ;
+- `data/ladybug/packages/<package>` et `data/ladybug/health/<key>` : relancez `python3 .claude/skills/ladybug-modernisation/scripts/metrics.py .` (Windows : `python`) et recopiez les valeurs. Mettez aussi à jour la date et le commit dans la `description` des datasets `packages` et `health` ;
 - `data/ladybug/debt/Dnn` : `status` passe à « Résolu » ;
 - `data/ladybug/decisions/Cnn|Qnn` : une question tranchée devient une décision ;
 - `data/ladybug/tooling/<id>` et `data/ladybug/journal/jNN` (nouvelle entrée, `order` croissant) ;
 - `data/ladybug/ideas/Inn` : **chaque nouvelle idée** (de Frédéric, d'un collègue ou de Claude), avec `title`, `author`, `status` (« À discuter », « Retenue », « Réalisée », « Écartée »), `step` et `text` ;
-- `data/ladybug/plan/pNN` : **à chaque modification du plan**, lancez `python3 .claude/skills/ladybug-modernisation/scripts/plan_dashboard.py .claude/skills/ladybug-modernisation/references/plan <dossier>` puis envoyez les fichiers produits en `batch` (`set`). Si le nombre de sections diminue, supprimez les documents en trop.
+- `data/ladybug/plan/pNN` : **à chaque modification du plan**, lancez `python3 .claude/skills/ladybug-modernisation/scripts/plan_dashboard.py .claude/skills/ladybug-modernisation/references/plan <dossier>` (Windows : `python`) puis envoyez les fichiers produits par `db_write` (opérations `set`, 50 au plus par appel). Si le nombre de sections diminue, supprimez les documents en trop.
 
 Une étape « bis » garde un `num` décimal pour le tri (7 bis → 7.5) et un `label` affiché (« 7 bis »).
 
