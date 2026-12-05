@@ -112,3 +112,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 05/12/2026 (suite) — Sauvegarde des sessions, PR #112 à #116
 - 05/12/2026 (fin) — Parité Mac et PC, PR #117 et #118
 - 05/12/2026 — PC : audit des instructions, mémoire commune, Python (PR #120 et #121)
+- 05/12/2026 (fin de soirée) — Mac : reprise des PR du PC (#119 à #122)
