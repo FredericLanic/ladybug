@@ -32,3 +32,5 @@
 - **Échec** : accents illisibles dans le script PowerShell (sans BOM) ; `git add -A` qui embarque des fichiers non suivis étrangers. Leçon : ajouter les fichiers par chemin ; un `.ps1` avec accents s'enregistre en UTF-8 avec BOM.
 - **Succès** : audit des règles sous Opus (contradictions, noms d'outils périmés, dépendances au Mac), tout corrigé en une PR (#118) et testé dans le scratchpad.
 - **Reste** : premier essai sous Windows.
+- **Succès (PC)** : premier essai sous Windows réussi (build, sauvegarde, accents) ; mémoire commune échangée dans les deux sens (PR #120), scripts `.ps1` et `.sh` testés sur 5 cas.
+- **Pièges (PC)** : Windows refuse `powershell -File` sans `-ExecutionPolicy Bypass` ; `python3` y est un faux raccourci vers le Microsoft Store (PR #121) ; le compte Claude du PC ne voit pas les pages claude.ai.
