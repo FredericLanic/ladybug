@@ -30,6 +30,12 @@ for arg in "$@"; do
   esac
 done
 
+# Garde-fou : ne synchroniser que la mémoire du projet Ladybug (pas celle d'un autre projet)
+if ! { [ -f pom.xml ] && grep -q 'com.kycox' pom.xml && [ -d .claude/skills/ladybug-modernisation ]; }; then
+  echo "Lancez ce script depuis la racine du dépôt ladybug (dossier courant : $(pwd))"
+  exit 1
+fi
+
 PRIVE="${LADYBUG_PRIVE:-$(cd .. && pwd)/ladybug-memoire-privee}"
 # Claude Code nomme le dossier d'après le chemin du projet (":", "/", "\" et "." deviennent "-") ;
 # sous Git Bash, "pwd -W" donne le chemin Windows (C:/Users/...), comme Claude Code le voit.

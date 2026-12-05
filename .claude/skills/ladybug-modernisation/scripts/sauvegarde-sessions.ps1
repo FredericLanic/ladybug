@@ -20,6 +20,11 @@ $ErrorActionPreference = 'Stop'
 # Affichage des accents dans la console
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
+# Garde-fou : ne synchroniser que la mémoire du projet Ladybug (pas celle d'un autre projet)
+if (-not ((Test-Path pom.xml) -and (Select-String -Path pom.xml -Pattern 'com.kycox' -SimpleMatch -Quiet) -and (Test-Path .claude\skills\ladybug-modernisation))) {
+  throw "Lancez ce script depuis la racine du dépôt ladybug (dossier courant : $((Get-Location).Path))"
+}
+
 $prive = if ($env:LADYBUG_PRIVE) { $env:LADYBUG_PRIVE } else { Join-Path (Split-Path (Get-Location) -Parent) 'ladybug-memoire-privee' }
 # Claude Code nomme le dossier d'après le chemin du projet : ":", "\", "/" et "." deviennent "-"
 $slug = (Get-Location).Path -replace '[:\\/.]', '-'
