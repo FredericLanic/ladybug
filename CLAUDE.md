@@ -26,6 +26,13 @@ Toujours le modèle **le moins cher qui fait bien la tâche** :
 - **Sonnet** (modèle par défaut du projet) : refactoring, écriture de code et de tests, fiches de patterns, clôture.
 - **Opus** : seulement pour une conception difficile (architecture du réseau, perception, labyrinthe dynamique) ou un bug que Sonnet n'a pas résolu. Dans ce cas, proposer à Frédéric `/model opus` en une phrase, puis revenir à `/model sonnet` une fois la décision prise.
 
+## Conversations (Mac et PC)
+- Les sessions Claude Code et la mémoire sont **locales à chaque poste** : seul Git les partage.
+- Dépôt **privé** `FredericLanic/ladybug-memoire-privee`, à cloner à côté de `ladybug` (jamais de sessions brutes dans ce dépôt public).
+- À chaque `/ladybug-cloture`, lancer `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` (Mac) ou `sauvegarde-sessions.ps1` (Windows) : copie, commit et push dans le dépôt privé.
+- Synthèses lisibles (source de l'aperOX) : `.claude/skills/ladybug-modernisation/references/conversations/`. Quelques lignes ajoutées après chaque session importante.
+- Premier démarrage sur un nouveau poste : `doc/demarrage-windows.md`.
+
 ## Build
 - **Mac** : `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` avant `mvn` (Java 25 par défaut casse Lombok).
 - **Windows** : rien à exporter, `mvn` suffit (le `java` du PATH est le JDK 21 Eclipse Adoptium). Pour forcer : `$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot'`.

@@ -13,7 +13,8 @@ Lancé par Frédéric avec `/ladybug-cloture` (éventuellement suivi de `complet
    `cat >> .claude/skills/ladybug-modernisation/references/journal/AAAA-MM-JJ.md <<'EOF'` (titre `## JJ/MM/AAAA — sujet`, puis ce qui a été dit, décidé ou reporté).
    Ajoutez la ligne de titre au sommaire `references/journal/README.md` de la même façon.
 2. Si une décision change : modifiez la ligne concernée de `references/decisions.md` ou le fichier d'étape de `references/plan/` (édition ciblée, pas de réécriture).
-3. Mettez à jour la ligne « État » du `SKILL.md` de `ladybug-modernisation` si l'étape a changé.
+3. Lancez `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` (ou `sauvegarde-sessions.ps1` sous Windows) : sessions et mémoire partent dans le dépôt privé `ladybug-memoire-privee`. Ajoutez 3 à 5 lignes aux synthèses de `references/conversations/` si un choix, un échec ou une étape nouvelle est apparu.
+4. Mettez à jour la ligne « État » du `SKILL.md` de `ladybug-modernisation` si l'étape a changé.
 
 C'est tout. Pas de dashboard, pas de PDF, pas de sauvegarde.
 
