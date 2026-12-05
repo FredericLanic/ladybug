@@ -29,7 +29,7 @@ Toujours le modèle **le moins cher qui fait bien la tâche** :
 ## Conversations (Mac et PC)
 - Les sessions Claude Code et la mémoire sont **locales à chaque poste** : seul Git les partage.
 - Dépôt **privé** `FredericLanic/ladybug-memoire-privee`, à cloner à côté de `ladybug` (jamais de sessions brutes dans ce dépôt public).
-- À chaque `/ladybug-cloture`, lancer `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` (Mac) ou `sauvegarde-sessions.ps1` (Windows) : copie, commit et push dans le dépôt privé.
+- À chaque `/ladybug-cloture complete` (pas à la clôture légère), lancer `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` (Mac) ou `sauvegarde-sessions.ps1` (Windows) : copie, commit et push dans le dépôt privé.
 - Synthèses lisibles (source de l'aperOX) : `.claude/skills/ladybug-modernisation/references/conversations/`. Quelques lignes ajoutées après chaque session importante.
 - Premier démarrage sur un nouveau poste : `doc/demarrage-windows.md`.
 

@@ -13,7 +13,7 @@ Lancé par Frédéric avec `/ladybug-cloture` (éventuellement suivi de `complet
    `cat >> .claude/skills/ladybug-modernisation/references/journal/AAAA-MM-JJ.md <<'EOF'` (titre `## JJ/MM/AAAA — sujet`, puis ce qui a été dit, décidé ou reporté).
    Ajoutez la ligne de titre au sommaire `references/journal/README.md` de la même façon.
 2. Si une décision change : modifiez la ligne concernée de `references/decisions.md` ou le fichier d'étape de `references/plan/` (édition ciblée, pas de réécriture).
-3. Lancez `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` (ou `sauvegarde-sessions.ps1` sous Windows) : sessions et mémoire partent dans le dépôt privé `ladybug-memoire-privee`. Ajoutez 3 à 5 lignes aux synthèses de `references/conversations/` si un choix, un échec ou une étape nouvelle est apparu.
+3. Ajoutez 3 à 5 lignes aux synthèses de `references/conversations/` si un choix, un échec ou une étape nouvelle est apparu.
 4. Mettez à jour la ligne « État » du `SKILL.md` de `ladybug-modernisation` si l'étape a changé.
 
 C'est tout. Pas de dashboard, pas de PDF, pas de sauvegarde.
@@ -22,12 +22,13 @@ C'est tout. Pas de dashboard, pas de PDF, pas de sauvegarde.
 Faites d'abord la clôture légère, puis :
 
 1. Mettez à jour le dashboard (voir « Dashboard » plus bas) : statuts, mesures, idées, plan en détail et nouvelle entrée de journal. Frédéric veut que **toutes les idées et tout le plan** y soient lisibles.
-2. **Sauvegardez tout dans `~/Documents/Claude/ladybug`**, à la demande de Frédéric :
+2. **Sauvegardez les sessions dans le dépôt privé** : lancez `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh` (ou `sauvegarde-sessions.ps1` sous Windows). Sessions et mémoire du poste partent dans `ladybug-memoire-privee` (copie, commit, push). Ce n'est fait **qu'à la clôture complète** (choix de Frédéric du 05/12/2026) : avant de changer de poste, lancer une clôture complète.
+3. **Sauvegardez tout dans `~/Documents/Claude/ladybug`**, à la demande de Frédéric :
    - lancez `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde.sh <dossier_export>` depuis la racine du dépôt, après l'export ci-dessous (copie du plan, du PDF, du skill, de la mémoire et des conversations en `.jsonl` et `.md`) ;
    - exportez les données du dashboard avec `read_db` (`list`) pour `datasets` et chaque collection `data/ladybug/*`, avec un `out_dir` **vide dans le scratchpad** (l'export refuse d'écraser un fichier existant), puis passez ce dossier à `sauvegarde.sh` : il le fusionne dans `~/Documents/Claude/ladybug/dashboard/donnees` sans rien supprimer, et régénère le **dashboard local**, la carte Ladybug et la page d'accueil `~/Documents/Claude/accueil/index.html` (skill utilisateur `dashboard-local`) ;
    - si la page a changé, copiez aussi `files/index.html` dans `dashboard/page-index.html`.
 
-3. **Mettez à jour TOUS les documents, sans en oublier un** (demande de Frédéric du 04/12/2026, après deux clôtures où des pages d'accueil étaient restées périmées). En fin d'étape, et à chaque PR fusionnée aussi (choix du 26/11/2026).
+4. **Mettez à jour TOUS les documents, sans en oublier un** (demande de Frédéric du 04/12/2026, après deux clôtures où des pages d'accueil étaient restées périmées). En fin d'étape, et à chaque PR fusionnée aussi (choix du 26/11/2026).
 
    **a) Fixez d'abord les chiffres de référence, une seule fois**, puis recopiez-les à l'identique partout : dernière PR fusionnée et dernier commit de `develop` (`git log -1`), nombre de tests (derniers `mvn verify` ou journal), classes et lignes (`metrics.py`), couverture des lignes (JaCoCo, `target/site/jacoco`), score de mutation (dernier PIT : CI nocturne `mutation.yml`, ou demandez à Frédéric de le relancer s'il date de plus d'une semaine), étape en cours, date du jour. Un chiffre qui n'a pas été remesuré garde sa date de mesure dans la phrase.
 
