@@ -32,3 +32,5 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 ## Conversations (05/12)
 - **Sessions brutes dans un dépôt privé** (`ladybug-memoire-privee`), synthèses dans le dépôt public : le dépôt `ladybug` est public.
 - **Sauvegarde des sessions à la clôture complète seulement**, pas à la clôture légère.
+- **Un même jeu de règles sur Mac et PC** : `sauvegarde.sh` portable, skill `dashboard-local` transmis par le dépôt privé.
+- **Opus pour l'audit des règles, Sonnet pour la clôture** : Frédéric a demandé si l'audit serait plus pertinent sous Opus, puis est revenu à Sonnet.

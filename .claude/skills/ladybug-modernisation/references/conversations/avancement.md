@@ -1,6 +1,6 @@
 # Avancement et étapes ajoutées
 
-État au 05/12/2026 : dernière PR fusionnée n° 116.
+État au 05/12/2026 : dernière PR fusionnée n° 118.
 
 ## Les étapes
 | Étape | Sujet | État |
@@ -31,6 +31,7 @@
 - **Outillage** : CI rapide pour les PR de documentation, aperOX, sauvegarde des sessions (Mac et PC) vers le dépôt privé.
 
 ## Prochaines pistes
+- Premier essai sous Windows (accents, dossier des sessions, Python).
 - Rejouer les parties 2 à 20 du marathon.
 - Terminer l'étape 7, puis étapes 8 et 9.
 - Résoudre la manette Xbox sans fil sous Windows (D27).

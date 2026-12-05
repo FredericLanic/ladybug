@@ -30,3 +30,4 @@
 - « Fusionné » vaut ordre : pull de `develop` et suppression des branches locales fusionnées (`-d`, jamais `-D`), sans redemander.
 - Teste lui-même sous Windows et remonte les problèmes précis (accents illisibles).
 - Choisit un plan parmi des options présentées (A, B, C), puis dit « vas-y ».
+- Demande « je veux que tout marche sur PC comme sur Mac » : lance l'audit lui-même (`/doctor prompt-audit`) et veut que les règles soient sauvegardées pour le PC.
