@@ -34,3 +34,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - **Sauvegarde des sessions à la clôture complète seulement**, pas à la clôture légère.
 - **Un même jeu de règles sur Mac et PC** : `sauvegarde.sh` portable, skill `dashboard-local` transmis par le dépôt privé.
 - **Opus pour l'audit des règles, Sonnet pour la clôture** : Frédéric a demandé si l'audit serait plus pertinent sous Opus, puis est revenu à Sonnet.
+- Mémoire de Claude commune aux deux postes (`memoire/` du dépôt privé), échangée en début de session (`--arrivee`) et à la clôture complète ; en cas de modification des deux côtés, la version locale est gardée et le conflit annoncé.
