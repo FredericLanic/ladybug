@@ -1,0 +1,36 @@
+# Avancement et étapes ajoutées
+
+État au 05/12/2026 : dernière PR fusionnée n° 110.
+
+## Les étapes
+| Étape | Sujet | État |
+|---|---|---|
+| 0 | Outillage et état de référence | fait |
+| 1 | Socle (build, versions, manette optionnelle, CI) | fait |
+| 2 | Lanceur et XML externe | fait (19/11) |
+| 3 | Tests (golden master, robot) | fait |
+| 4 | Découplage du modèle | fait (20/11) |
+| 5 | `PlayerInput` | fait (20/11) |
+| 5 bis | ArchUnit, JaCoCo, Sonar | fait (21/11) |
+| 6 | Fantômes configurables et perception | fait (29/11) |
+| 7 | Niveaux en fichiers, rendu, générateur | en cours (7A à 7F-3 faits) |
+| 7 bis | Labyrinthe dynamique | socle et chemins cachés faits |
+| 8 | Langage moderne, ménage, documentation | à venir |
+| 9 | Réseau | à venir |
+| 10 | Optionnel | à venir |
+
+## Étapes et sujets ajoutés en route
+- **5 bis** (ArchUnit, JaCoCo, Sonar) : décidée le 20/11, intercalée avant l'étape 6.
+- **I20** : salon (choix des personnages et des appareils), 20/11 à 22/11.
+- **Release 0.8.0** : ajoutée au calendrier le 20/11.
+- **I21** : écran d'ouverture animé.
+- **I24** : nombre de niveaux réglable (partie B faite, partie A reportée).
+- **7 bis** : labyrinthe dynamique, né de l'idée de Hammed.
+- **Chemins cachés** : fusion de 6.7 et 7F-2 (03/12).
+- **I26** : techno du front web ; **I28** : plusieurs Ladybug.
+- **Outillage** : CI rapide pour les PR de documentation, aperOX.
+
+## Prochaines pistes
+- Rejouer les parties 2 à 20 du marathon.
+- Terminer l'étape 7, puis étapes 8 et 9.
+- Résoudre la manette Xbox sans fil sous Windows (D27).

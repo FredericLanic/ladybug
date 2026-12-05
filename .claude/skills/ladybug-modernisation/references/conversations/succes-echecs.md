@@ -1,0 +1,28 @@
+# Succès, échecs et leçons
+
+## Succès
+- **Version 0.8.0 publiée** (20/11) : essai à blanc d'abord, puis vraie publication.
+- **Filet de tests** : de 0 test à plus de 950, golden master, robot qui joue seul, marathon 20 × 50 niveaux.
+- **Qualité outillée** : ArchUnit, JaCoCo (65,7 % au départ), SonarQube Cloud, PIT.
+- **Étapes 4, 5, 5 bis et 6 terminées** sans changement de comportement (refactorings purs vérifiés).
+- **Rendu** : autotiling, image pré-rendue, lampe en cercle lisse, personnages en volume.
+- **Générateur de niveaux** en treillis (7F-1) et chemins cachés (7 bis.5).
+- **aperOX** : premier jeu de diapositives en JSON et PDF (04/12).
+
+## Échecs et pièges
+- **Ping-pong dans un tunnel** (22/11 puis 04/12) : Ladybug (ou le robot) fait demi-tour sans fin entre deux téléporteurs. Un premier correctif en laissait apparaître un autre au niveau 21 ; la règle a dû être assouplie. Parties 2 à 20 du marathon encore à rejouer.
+- **Écran figé pendant une nuit de démo** (22/11) : cause trouvée dans le journal du jeu (téléportation), jeu pourtant vivant.
+- **Quality Gate Sonar en échec** (28/11) : couverture du nouveau code 79,5 % pour 80 % demandés. Ajout de 7 tests.
+- **Le robot s'interrompt** au scénario Échap quand Ladybug perd ses 3 vies pendant les tests de touches. Pas un bug du jeu.
+- **Flèches qui pilotent Ladybug alors que le salon donne une manette** (26/11) : partie lancée depuis la présentation, sans table de répartition.
+- **Fusion de `master` dans `release-0.8.0`** : `--theirs` désigne `master` dans ce sens, et `master` ajoutait un second `<scm>` au `pom.xml`.
+- **Manette Xbox sans fil KO sous Windows** (seule la filaire marche), dette D27.
+- **Critère de test faux** : « nombre de couleurs » remplacé par l'écart type de la luminosité.
+- **Fins de ligne CRLF** perdues lors d'un renommage par script, rétablies après coup.
+- **Chrome via l'extension refuse `file://`** ; le PDF veut des chemins absolus.
+
+## Leçons
+- Vérifier la cause dans le journal du jeu avant de conclure à un bug.
+- Un refactoring pur se prouve avec le golden master, pas à l'œil.
+- Une conception difficile (générateur) a gagné à être refaite avec Opus après une première version avec Sonnet.
+- Un correctif qui en fait apparaître un autre signale une règle trop stricte : l'assouplir plutôt que d'empiler.

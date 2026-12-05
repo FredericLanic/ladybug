@@ -1,0 +1,30 @@
+# Les choix de Frédéric
+
+Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
+
+## Architecture et outillage
+- **Garder le XML Spring** : ajouter, retirer ou régler des fantômes sans recompiler. Refus explicite de le remplacer par du code Java.
+- **XML externe prioritaire** (19/11) : un fichier posé à côté du jeu l'emporte sur celui du jar, selon la convention Spring Boot.
+- **Démarrage par Spring Boot** (19/11, exigé) : interface Swing sous un profil « gui », absent des tests.
+- **Fantômes par composition** : stratégie de déplacement, politique de vitesse, perception, au lieu d'une sous-classe par fantôme.
+- **Réseau en dernier** (étape 9) : un hôte qui fait autorité, les clients n'envoient que leurs entrées. Les étapes précédentes le préparent.
+- **Une branche par étape**, PR vers `develop` en merge commit. `develop` protégée depuis le 20/11 : tout passe par une PR, build vert sur Linux, Windows et macOS.
+
+## Jeu
+- **La visibilité dépend du personnage** (mode lampe) : ce qu'on voit dans le noir dépend du type de fantôme et de ses pouvoirs.
+- **Labyrinthe dynamique** (idée de Hammed) : les quatre variantes retenues (portes, murs mobiles, murs déclenchés, labyrinthe généré), sur un socle commun.
+- **Fusion « chemins cachés »** (03/12) : les portes deviennent des passages secrets, déclenchés à 1,75 case à vol d'oiseau. Fin du pouvoir « glisser un mur » à part.
+- **Niveaux réglables** (28/11) : deux paramètres XML (`lastLevel`, `maxDifficultyLevel`), pas de menu.
+- **Un fantôme humain éliminé repasse à l'ordinateur** (règle C50).
+
+## Rendu
+- **Garder le style à l'identique** (contours bleus fins, coins arrondis, pointillés) et refaire l'implémentation.
+- **Garder les 4 rendus** (TilesRendering492/584, LinesRendering, TilesRenderingRedLines).
+
+## Qualité
+- ArchUnit : 53 boucles de packages existantes **gelées**, jamais regénérées pour faire passer une nouvelle boucle.
+- Couverture JaCoCo, SonarQube Cloud, PIT ≥ 60 %.
+- Pédagogie : chaque pattern a sa fiche à trois niveaux (junior, confirmé, vétéran) avec exercice.
+
+## Release
+- Workflow lancé à la main sur `master`, tag `vX.Y.Z`, jar joint à une GitHub Release. Version 0.8.0 publiée le 20/11.
