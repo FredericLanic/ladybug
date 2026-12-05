@@ -1,4 +1,4 @@
-# Sauvegarde les sessions Claude Code et la mémoire de ce poste (Windows)
+﻿# Sauvegarde les sessions Claude Code et la mémoire de ce poste (Windows)
 # dans le dépôt PRIVÉ ladybug-memoire-privee, puis commit et push.
 #
 # Usage (depuis la racine du dépôt ladybug) :
@@ -9,6 +9,8 @@
 # regarder dans $HOME\.claude\projects et passer LADYBUG_SESSIONS.
 param([switch]$NoGit)
 $ErrorActionPreference = 'Stop'
+# Affichage des accents dans la console
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 $prive = if ($env:LADYBUG_PRIVE) { $env:LADYBUG_PRIVE } else { Join-Path (Split-Path (Get-Location) -Parent) 'ladybug-memoire-privee' }
 # Claude Code nomme le dossier d'après le chemin du projet : ":", "\", "/" et "." deviennent "-"
