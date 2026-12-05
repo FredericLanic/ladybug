@@ -106,3 +106,6 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 04/12/2026 — Idée I28 (plusieurs Ladybug, Ladybug rouge, coopération) et règle des fonctions désactivables par cible (PR #101)
 - 04/12/2026 — Présentation aperOX de février 2027 : 34 pages, Claude Code en retour d'expérience, code avant/après (PR #104)
 - 04/12/2026 — Voile de la lampe dès « Niveau I » (PR #107)
+
+## 2026-12-05.md
+- 05/12/2026 — Sauvegarde et partage des conversations (PR #110 et #111)
