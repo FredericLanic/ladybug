@@ -1,6 +1,6 @@
 # Avancement et étapes ajoutées
 
-État au 05/12/2026 : dernière PR fusionnée n° 110.
+État au 05/12/2026 : dernière PR fusionnée n° 116.
 
 ## Les étapes
 | Étape | Sujet | État |
@@ -28,7 +28,7 @@
 - **7 bis** : labyrinthe dynamique, né de l'idée de Hammed.
 - **Chemins cachés** : fusion de 6.7 et 7F-2 (03/12).
 - **I26** : techno du front web ; **I28** : plusieurs Ladybug.
-- **Outillage** : CI rapide pour les PR de documentation, aperOX.
+- **Outillage** : CI rapide pour les PR de documentation, aperOX, sauvegarde des sessions (Mac et PC) vers le dépôt privé.
 
 ## Prochaines pistes
 - Rejouer les parties 2 à 20 du marathon.

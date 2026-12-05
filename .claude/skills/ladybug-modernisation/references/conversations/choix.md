@@ -28,3 +28,7 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 
 ## Release
 - Workflow lancé à la main sur `master`, tag `vX.Y.Z`, jar joint à une GitHub Release. Version 0.8.0 publiée le 20/11.
+
+## Conversations (05/12)
+- **Sessions brutes dans un dépôt privé** (`ladybug-memoire-privee`), synthèses dans le dépôt public : le dépôt `ladybug` est public.
+- **Sauvegarde des sessions à la clôture complète seulement**, pas à la clôture légère.
