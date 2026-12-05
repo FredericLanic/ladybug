@@ -21,7 +21,7 @@ Le nom exact du dossier apparaît après la première session ouverte dans `lady
 Rien à exporter : `mvn` suffit (JDK 21 Eclipse Adoptium dans le PATH).
 
 ## 5. Sauvegarder les sessions du PC
-À chaque clôture, depuis la racine de `ladybug` :
+À chaque `/ladybug-cloture complete` (et avant de changer de poste), depuis la racine de `ladybug` :
 ```powershell
 powershell -File .claude\skills\ladybug-modernisation\scripts\sauvegarde-sessions.ps1
 ```
