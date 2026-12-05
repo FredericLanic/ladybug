@@ -36,3 +36,4 @@
 - **Pièges (PC)** : Windows refuse `powershell -File` sans `-ExecutionPolicy Bypass` ; `python3` y est un faux raccourci vers le Microsoft Store (PR #121) ; le compte Claude du PC ne voit pas les pages claude.ai.
 - **Succès** : les deux postes travaillent en parallèle sans se gêner (PR #120 à #122 du PC reprises sur le Mac sans conflit) ; la mémoire est commune.
 - **Échec évité** : le faux `python` de Windows (Microsoft Store) avait été anticipé puis corrigé côté PC (PR #121).
+- **Échec évité (PC)** : la mémoire d'un autre projet (par exemple professionnel) aurait pu partir dans le dépôt privé si le script était lancé hors de ladybug ; garde-fou ajouté (PR #124).
