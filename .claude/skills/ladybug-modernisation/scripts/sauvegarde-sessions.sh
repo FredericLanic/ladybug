@@ -14,8 +14,9 @@ NO_GIT=0
 [ "${1:-}" = "--no-git" ] && NO_GIT=1
 
 PRIVE="${LADYBUG_PRIVE:-$(cd .. && pwd)/ladybug-memoire-privee}"
-# Claude Code nomme le dossier d'après le chemin du projet, "/" et "." devenant "-"
-SLUG=$(pwd | sed 's#[/.]#-#g')
+# Claude Code nomme le dossier d'après le chemin du projet (":", "/", "\" et "." deviennent "-") ;
+# sous Git Bash, "pwd -W" donne le chemin Windows (C:/Users/...), comme Claude Code le voit.
+SLUG=$({ pwd -W 2>/dev/null || pwd; } | sed 's#[:/\\.]#-#g')
 SESSIONS="${LADYBUG_SESSIONS:-$HOME/.claude/projects/$SLUG}"
 
 case "$(uname -s)" in
@@ -27,7 +28,7 @@ esac
 [ -d "$SESSIONS" ] || { echo "Dossier de sessions introuvable : $SESSIONS"; exit 1; }
 mkdir -p "$PRIVE/sessions" "$PRIVE/$MEMOIRE"
 
-[ "$NO_GIT" = 0 ] && git -C "$PRIVE" pull -q --rebase
+[ "$NO_GIT" = 0 ] && git -C "$PRIVE" pull -q --rebase --autostash
 
 NOUVELLES=0
 for f in "$SESSIONS"/*.jsonl; do
@@ -43,6 +44,11 @@ for f in "$SESSIONS"/*.jsonl; do
 done
 
 [ -d "$SESSIONS/memory" ] && cp "$SESSIONS"/memory/*.md "$PRIVE/$MEMOIRE/"
+# Skill utilisateur dashboard-local (hors dépôt public) : le Mac en garde la copie de référence pour le PC
+if [ "$POSTE" = mac ] && [ -d "$HOME/.claude/skills/dashboard-local" ]; then
+  rm -rf "$PRIVE/config/skills/dashboard-local" && mkdir -p "$PRIVE/config/skills"
+  cp -R "$HOME/.claude/skills/dashboard-local" "$PRIVE/config/skills/"
+fi
 
 echo "Sessions copiées ou mises à jour : $NOUVELLES (poste : $POSTE)"
 

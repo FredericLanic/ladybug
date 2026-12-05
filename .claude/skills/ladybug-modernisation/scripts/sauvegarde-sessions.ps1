@@ -21,7 +21,7 @@ if (-not (Test-Path $prive))    { throw "Dépôt privé introuvable : $prive" }
 if (-not (Test-Path $sessions)) { throw "Dossier de sessions introuvable : $sessions" }
 New-Item -ItemType Directory -Force -Path (Join-Path $prive 'sessions'), (Join-Path $prive 'memoire-pc') | Out-Null
 
-if (-not $NoGit) { git -C $prive pull -q --rebase }
+if (-not $NoGit) { git -C $prive pull -q --rebase --autostash }
 
 $nouvelles = 0
 foreach ($f in Get-ChildItem $sessions -Filter *.jsonl) {
