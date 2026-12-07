@@ -2,8 +2,7 @@
 # Lancement à la main : onglet Actions > Marathon > Run workflow,
 # ou (Mac et PC) : gh workflow run marathon.yml -f first=1 -f last=20 -f levels=50
 # Chaque nuit : parties 1 à 20, 50 niveaux, seulement si le build du même commit est vert
-# (GitHub prévient par mail en cas d'échec).
-# Une PR qui modifie ce fichier joue un essai court (parties 1 et 2, 1 niveau).
+# (GitHub prévient par mail en cas d'échec). Jamais lancé par une PR.
 name: Marathon
 
 on:
@@ -25,8 +24,6 @@ on:
         description: Niveaux par partie
         default: '50'
         required: true
-  pull_request:
-    paths: [ '.github/workflows/marathon.yml' ]
 
 permissions:
   contents: read
@@ -42,11 +39,9 @@ jobs:
     permissions:
       actions: read
     steps:
-    # La nuit (ou à la main), pas de marathon si le build du même commit n'est pas vert :
+    # Pas de marathon si le build du même commit n'est pas vert :
     # le job échoue, GitHub prévient par mail, aucune partie n'est jouée.
-    # Dans une PR, le build tourne en même temps : on ne l'attend pas.
     - name: Check that the build is green
-      if: github.event_name != 'pull_request'
       env:
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
@@ -63,10 +58,10 @@ jobs:
 
     - id: list
       env:
-        # sans paramètres : marathon complet la nuit, essai court dans une PR
+        # la nuit, sans paramètres : marathon complet
         FIRST: ${{ inputs.first || '1' }}
-        LAST: ${{ inputs.last || (github.event_name == 'schedule' && '20' || '2') }}
-        LEVELS: ${{ inputs.levels || (github.event_name == 'schedule' && '50' || '1') }}
+        LAST: ${{ inputs.last || '20' }}
+        LEVELS: ${{ inputs.levels || '50' }}
       run: |
         for value in "$FIRST" "$LAST" "$LEVELS"; do
           if ! [[ "$value" =~ ^[0-9]+$ ]] || [ "$value" -lt 1 ]; then
