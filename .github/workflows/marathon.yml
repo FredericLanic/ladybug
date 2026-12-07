@@ -1,10 +1,15 @@
 # Marathon du robot sur GitHub : une machine par partie, toutes en parallèle.
 # Lancement à la main : onglet Actions > Marathon > Run workflow,
 # ou (Mac et PC) : gh workflow run marathon.yml -f first=1 -f last=20 -f levels=50
+# Chaque nuit : parties 1 à 20, 50 niveaux (GitHub prévient par mail en cas d'échec).
 # Une PR qui modifie ce fichier joue un essai court (parties 1 et 2, 1 niveau).
 name: Marathon
 
 on:
+  # 21 h UTC : 22 h à Paris en hiver, 23 h en été. GitHub peut le décaler un peu
+  # quand ses machines sont chargées. Seule la version de develop est lancée.
+  schedule:
+    - cron: '0 21 * * *'
   workflow_dispatch:
     inputs:
       first:
@@ -36,9 +41,10 @@ jobs:
     steps:
     - id: list
       env:
+        # sans paramètres : marathon complet la nuit, essai court dans une PR
         FIRST: ${{ inputs.first || '1' }}
-        LAST: ${{ inputs.last || '2' }}
-        LEVELS: ${{ inputs.levels || '1' }}
+        LAST: ${{ inputs.last || (github.event_name == 'schedule' && '20' || '2') }}
+        LEVELS: ${{ inputs.levels || (github.event_name == 'schedule' && '50' || '1') }}
       run: |
         for value in "$FIRST" "$LAST" "$LEVELS"; do
           if ! [[ "$value" =~ ^[0-9]+$ ]] || [ "$value" -lt 1 ]; then
