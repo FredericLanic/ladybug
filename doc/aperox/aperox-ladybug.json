@@ -1769,15 +1769,15 @@
     },
     {
      "type": "code",
-     "language": "bash",
+     "language": "powershell",
      "width": 100,
      "numbering": false,
      "lines": [
-      "export JAVA_HOME=$(/usr/libexec/java_home -v 21)",
-      "mvn -q spring-boot:run \\",
-      "  -Dspring-boot.run.jvmArguments=\\",
-      "  &quot;-Dladybug.rendering=LINES_RENDERING \\",
-      "   -Dladybug.seed=123&quot;"
+      "# Windows, PowerShell, Java 21",
+      "$j = &quot;-Dladybug.seed=123 &quot; +",
+      "     &quot;-Dladybug.rendering=LINES_RENDERING&quot;",
+      "mvn -q spring-boot:run `",
+      "  &quot;-Dspring-boot.run.jvmArguments=$j&quot;"
      ],
      "position": {
       "width": 55,
@@ -1796,7 +1796,7 @@
    "comments": [
     "DÉMO (5 minutes). Scénario : 1) montrer CLAUDE.md et les skills ; 2) poser une question en lecture seule ; 3) demander une modification et voir qu'il attend « vas-y » ; 4) lancer le jeu avec une graine fixe.",
     "Plan B si ça plante : les captures déjà préparées. Dire à l'avance : « une démo en direct, donc quelque chose va rater, c'est le principe. »",
-    "Commande de lancement : mvn -q spring-boot:run avec -Dladybug.rendering=LINES_RENDERING -Dladybug.seed=123."
+    "Commande de lancement (Windows, PowerShell) : celle de l’écran, testée le 07/12 (graine 123). Sur Mac : export JAVA_HOME=$(/usr/libexec/java_home -v 21), puis mvn -q spring-boot:run \"-Dspring-boot.run.jvmArguments=-Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING\"."
    ]
   },
   {
