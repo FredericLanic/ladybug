@@ -39,3 +39,5 @@
 - **Échec évité (PC)** : la mémoire d'un autre projet (par exemple professionnel) aurait pu partir dans le dépôt privé si le script était lancé hors de ladybug ; garde-fou ajouté (PR #124).
 - **Succès (07/12)** : article REX « Moderniser Ladybug avec Claude Code » rédigé par Claude (Claude Doc, PDF, HTML), avec trois images faites à partir de captures du jeu à jour.
 - **Piège (07/12)** : le robot de captures ne tourne que sur Mac (osascript) ; sous Windows, un petit outil `java.awt.Robot` a suffi. Le site d'OXiane bloque la lecture automatique (403).
+- **Succès (07/12)** : aperOX complétée sur le PC (PR #128 à #130) : vraies images de la lampe et des portes dessinées hors écran par le code du jeu, captures de Claude Code (pages 3, 7, 12), page « plan B », commande de démo Windows testée telle qu'affichée.
+- **Piège (07/12)** : Claude ne peut pas piloter sa propre fenêtre ; les captures de l'application se font par PowerShell, au bon moment (capture différée pour une question). Le générateur PDF d'OX Slides veut le Chrome installé (`PUPPETEER_EXECUTABLE_PATH`).

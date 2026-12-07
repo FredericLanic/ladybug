@@ -35,3 +35,4 @@
 - Rejouer les parties 2 à 20 du marathon.
 - Terminer l'étape 7, puis étapes 8 et 9.
 - Résoudre la manette Xbox sans fil sous Windows (D27).
+- 07/12 : présentation aperOX terminée (35 pages, PR #128 à #130). Reste à répéter la démo avant février.
