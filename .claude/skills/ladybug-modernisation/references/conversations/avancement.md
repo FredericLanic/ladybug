@@ -27,7 +27,7 @@
 - **I24** : nombre de niveaux réglable (partie B faite, partie A reportée).
 - **7 bis** : labyrinthe dynamique, né de l'idée de Hammed.
 - **Chemins cachés** : fusion de 6.7 et 7F-2 (03/12).
-- **I26** : techno du front web ; **I28** : plusieurs Ladybug.
+- **I26** : techno du front web ; **I28** : plusieurs Ladybug ; **I29** : labyrinthe qui change en pleine partie (07/12, idée possible).
 - **Outillage** : CI rapide pour les PR de documentation, aperOX, sauvegarde des sessions (Mac et PC) vers le dépôt privé.
 
 ## Prochaines pistes

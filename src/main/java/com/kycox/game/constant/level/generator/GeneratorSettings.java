@@ -37,21 +37,21 @@ public record GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs,
 		}
 	}
 
-	/** Réglages avec des raccourcis secrets, sans cachette. */
-	public GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs, double loopDensity, int teleportPairs,
-	        int randomMegaGums, int secretDoors) {
-		this(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums, secretDoors, 0);
-	}
-
-	/** Réglages sans porte (comme avant 7 bis). */
-	public GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs, double loopDensity, int teleportPairs,
-	        int randomMegaGums) {
-		this(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums, 0, 0);
-	}
-
 	/** Les réglages par défaut : 15 × 15, jusqu'à 4 culs-de-sac, 3 paires de blocs, 1 téléporteur. */
 	public static GeneratorSettings defaults() {
-		return new GeneratorSettings(15, 4, 3, 0.15, 1, 4, 0, 0);
+		return builder().build();
+	}
+
+	/** Un constructeur de réglages, parti des valeurs par défaut : on ne nomme que ce qui change. */
+	public static Builder builder() {
+		return new Builder();
+	}
+
+	/** Un constructeur parti de ces réglages, pour en fabriquer une variante. */
+	public Builder toBuilder() {
+		return new Builder().width(width).maxDeadEnds(maxDeadEnds).maxBlockedPairs(maxBlockedPairs)
+		        .loopDensity(loopDensity).teleportPairs(teleportPairs).randomMegaGums(randomMegaGums)
+		        .secretDoors(secretDoors).hiddenPockets(hiddenPockets);
 	}
 
 	/** Propriété système du nombre de raccourcis secrets : {@code -Dladybug.generator.secretDoors=2}. */
@@ -70,19 +70,91 @@ public record GeneratorSettings(int width, int maxDeadEnds, int maxBlockedPairs,
 
 	/** Les mêmes réglages avec une autre largeur. */
 	public GeneratorSettings withWidth(int newWidth) {
-		return new GeneratorSettings(newWidth, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs,
-		        randomMegaGums, secretDoors, hiddenPockets);
+		return toBuilder().width(newWidth).build();
 	}
 
 	/** Les mêmes réglages avec ce nombre de raccourcis secrets. */
 	public GeneratorSettings withSecretDoors(int count) {
-		return new GeneratorSettings(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums,
-		        count, hiddenPockets);
+		return toBuilder().secretDoors(count).build();
 	}
 
 	/** Les mêmes réglages avec ce nombre de cachettes. */
 	public GeneratorSettings withHiddenPockets(int count) {
-		return new GeneratorSettings(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs, randomMegaGums,
-		        secretDoors, count);
+		return toBuilder().hiddenPockets(count).build();
+	}
+
+	/**
+	 * Constructeur pas à pas des réglages (pattern <b>Builder</b>, étape 7 bis.3).
+	 *
+	 * <p>Huit nombres à la suite, comme {@code new GeneratorSettings(15, 4, 3, 0.15, 1, 4, 0, 0)}, ne disent pas
+	 * lequel est quoi. Ici chaque valeur est nommée, les autres gardent leur valeur par défaut, et
+	 * {@link #build()} vérifie le tout d'un coup (via le constructeur du record).</p>
+	 */
+	public static final class Builder {
+		private int width = 15;
+		private int maxDeadEnds = 4;
+		private int maxBlockedPairs = 3;
+		private double loopDensity = 0.15;
+		private int teleportPairs = 1;
+		private int randomMegaGums = 4;
+		private int secretDoors;
+		private int hiddenPockets;
+
+		private Builder() {
+		}
+
+		/** Largeur en cases : 15, 17, 19 ou 21. */
+		public Builder width(int value) {
+			width = value;
+			return this;
+		}
+
+		/** Nombre maximal de culs-de-sac. */
+		public Builder maxDeadEnds(int value) {
+			maxDeadEnds = value;
+			return this;
+		}
+
+		/** Nombre maximal de paires de carrefours bouchés. */
+		public Builder maxBlockedPairs(int value) {
+			maxBlockedPairs = value;
+			return this;
+		}
+
+		/** Probabilité (de 0 à 1) d'ajouter une boucle. */
+		public Builder loopDensity(double value) {
+			loopDensity = value;
+			return this;
+		}
+
+		/** Nombre de paires de téléporteurs. */
+		public Builder teleportPairs(int value) {
+			teleportPairs = value;
+			return this;
+		}
+
+		/** Nombre de méga-gommes tirées au hasard. */
+		public Builder randomMegaGums(int value) {
+			randomMegaGums = value;
+			return this;
+		}
+
+		/** Nombre de raccourcis secrets. */
+		public Builder secretDoors(int value) {
+			secretDoors = value;
+			return this;
+		}
+
+		/** Nombre de cachettes. */
+		public Builder hiddenPockets(int value) {
+			hiddenPockets = value;
+			return this;
+		}
+
+		/** Les réglages, vérifiés : une valeur impossible lève {@link IllegalArgumentException}. */
+		public GeneratorSettings build() {
+			return new GeneratorSettings(width, maxDeadEnds, maxBlockedPairs, loopDensity, teleportPairs,
+			        randomMegaGums, secretDoors, hiddenPockets);
+		}
 	}
 }

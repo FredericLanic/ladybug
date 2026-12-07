@@ -24,3 +24,4 @@ Les outils qui surveillent le code (ArchUnit, JaCoCo, SonarQube Cloud, CI, robot
 | [Composition plutôt qu'héritage](composition-plutot-qu-heritage.md) | `Blinky`, `Pinky`, `Inky`, `Clyde` ne sont plus des classes : un seul `Ghost`, assemblé par le XML (nom, couleur, stratégie, vitesse). | 6 (6.5) |
 | [Specification](specification.md) | La règle « que voit-on en mode lampe ? » sort du code de dessin : `VisibilityRule` et `Perception`, testables sans fenêtre. | 6 (6.3, 6.4) |
 | [Null Object](null-object.md) | Une valeur de repli (image, stratégie, échelle de difficulté) plutôt qu'un plantage, et le danger d'un repli qui masque une erreur. | 6 (6.1, 6.6, I24) |
+| [Builder](builder.md) | Les 8 réglages du générateur de niveaux se donnent par leur nom (`GeneratorSettings.builder().secretDoors(2).build()`) au lieu de 8 nombres à la suite. | 7 bis (7 bis.3) |
