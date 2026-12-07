@@ -39,20 +39,26 @@ jobs:
     permissions:
       actions: read
     steps:
-    # Pas de marathon si le build du même commit n'est pas vert :
-    # le job échoue, GitHub prévient par mail, aucune partie n'est jouée.
-    - name: Check that the build is green
+    # Pas de marathon si le build Linux du même commit n'est pas vert (le marathon tourne
+    # sur Linux : un échec sous Windows ou macOS ne le bloque pas) : le job échoue,
+    # GitHub prévient par mail, aucune partie n'est jouée.
+    - name: Check that the Linux build is green
       env:
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
         BRANCH: ${{ github.ref_name }}
         SHA: ${{ github.sha }}
       run: |
-        build=$(gh api "repos/$REPO/actions/workflows/build.yml/runs?branch=$BRANCH&head_sha=$SHA&per_page=1" \
-          --jq '.workflow_runs[0] | "\(.status) \(.conclusion) \(.html_url)"')
-        echo "Build de $BRANCH ($SHA) : ${build:-introuvable}"
+        run_id=$(gh api "repos/$REPO/actions/workflows/build.yml/runs?branch=$BRANCH&head_sha=$SHA&per_page=1" \
+          --jq '.workflow_runs[0].id // empty')
+        build=""
+        if [ -n "$run_id" ]; then
+          build=$(gh api "repos/$REPO/actions/runs/$run_id/jobs" \
+            --jq '.jobs[] | select(.name == "build (ubuntu-latest)") | "\(.status) \(.conclusion) \(.html_url)"')
+        fi
+        echo "Build Linux de $BRANCH ($SHA) : ${build:-introuvable}"
         if [[ "$build" != "completed success "* ]]; then
-          echo "::error::Build de $BRANCH pas vert pour ce commit (${build:-introuvable}) : marathon non lancé"
+          echo "::error::Build Linux de $BRANCH pas vert pour ce commit (${build:-introuvable}) : marathon non lancé"
           exit 1
         fi
 
