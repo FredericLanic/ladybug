@@ -41,3 +41,5 @@
 - **Piège (07/12)** : le robot de captures ne tourne que sur Mac (osascript) ; sous Windows, un petit outil `java.awt.Robot` a suffi. Le site d'OXiane bloque la lecture automatique (403).
 - **Succès (07/12)** : aperOX complétée sur le PC (PR #128 à #130) : vraies images de la lampe et des portes dessinées hors écran par le code du jeu, captures de Claude Code (pages 3, 7, 12), page « plan B », commande de démo Windows testée telle qu'affichée.
 - **Piège (07/12)** : Claude ne peut pas piloter sa propre fenêtre ; les captures de l'application se font par PowerShell, au bon moment (capture différée pour une question). Le générateur PDF d'OX Slides veut le Chrome installé (`PUPPETEER_EXECUTABLE_PATH`).
+- **07/12, échecs** : durée du marathon mal estimée (2 min annoncées, 25 à 50 min réelles sur PC : chiffre repris d'un marathon Mac interrompu) ; commit poussé sur une PR déjà fusionnée (#134), rattrapé par #135. Leçon : vérifier qu'une PR est ouverte avant de pousser dessus.
+- **07/12, succès** : 5 parties du marathon sur 5 OK (50/50 niveaux, aucun ping-pong) ; essais GitHub verts du premier coup.
