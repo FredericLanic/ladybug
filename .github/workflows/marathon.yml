@@ -1,0 +1,104 @@
+# Marathon du robot sur GitHub : une machine par partie, toutes en parallèle.
+# Lancement à la main : onglet Actions > Marathon > Run workflow,
+# ou (Mac et PC) : gh workflow run marathon.yml -f first=1 -f last=20 -f levels=50
+# Une PR qui modifie ce fichier joue un essai court (parties 1 et 2, 1 niveau).
+name: Marathon
+
+on:
+  workflow_dispatch:
+    inputs:
+      first:
+        description: Première partie
+        default: '1'
+        required: true
+      last:
+        description: Dernière partie
+        default: '20'
+        required: true
+      levels:
+        description: Niveaux par partie
+        default: '50'
+        required: true
+  pull_request:
+    paths: [ '.github/workflows/marathon.yml' ]
+
+permissions:
+  contents: read
+
+jobs:
+  # Fabrique la liste des parties, par exemple [3,4,5], pour la matrice
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      parties: ${{ steps.list.outputs.parties }}
+      levels: ${{ steps.list.outputs.levels }}
+    steps:
+    - id: list
+      env:
+        FIRST: ${{ inputs.first || '1' }}
+        LAST: ${{ inputs.last || '2' }}
+        LEVELS: ${{ inputs.levels || '1' }}
+      run: |
+        for value in "$FIRST" "$LAST" "$LEVELS"; do
+          if ! [[ "$value" =~ ^[0-9]+$ ]] || [ "$value" -lt 1 ]; then
+            echo "::error::« $value » n'est pas un nombre entier positif"
+            exit 1
+          fi
+        done
+        if [ "$LAST" -lt "$FIRST" ] || [ $((LAST - FIRST)) -ge 100 ]; then
+          echo "::error::de $FIRST à $LAST : il faut first <= last, et 100 parties au plus"
+          exit 1
+        fi
+        echo "parties=[$(seq -s, "$FIRST" "$LAST")]" >> "$GITHUB_OUTPUT"
+        echo "levels=$LEVELS" >> "$GITHUB_OUTPUT"
+
+  party:
+    needs: plan
+    name: partie ${{ matrix.party }}
+    strategy:
+      # une partie en échec n'arrête pas les autres : on voit tout d'un coup
+      fail-fast: false
+      matrix:
+        party: ${{ fromJSON(needs.plan.outputs.parties) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '21'
+        cache: maven
+        cache-dependency-path: '**/pom.xml'
+
+    # Pas de JaCoCo (inutile ici). Le test échoue si la partie a un problème ;
+    # la ligne « MARATHON partie » va dans le résumé du run dans tous les cas.
+    - name: Play the party
+      env:
+        PARTY: ${{ matrix.party }}
+        LEVELS: ${{ needs.plan.outputs.levels }}
+      run: |
+        status=0
+        mvn -B -q test -Djacoco.skip=true -Dtest=GeneratedMarathonTest -Dsurefire.failIfNoSpecifiedTests=false \
+          -Dmarathon.first="$PARTY" -Dmarathon.parties=1 -Dmarathon.levels="$LEVELS" \
+          > "marathon-$PARTY.log" 2>&1 || status=$?
+        line=$(grep -a "MARATHON partie" "marathon-$PARTY.log" || echo "MARATHON partie $PARTY : pas de bilan (voir le log)")
+        echo "$line"
+        echo "- $line" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$status" -ne 0 ]; then
+          tail -40 "marathon-$PARTY.log"
+        fi
+        gzip "marathon-$PARTY.log"
+        exit "$status"
+
+    # Log compressé, à télécharger depuis la page du run (onglet « Artifacts »)
+    - name: Keep the log
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: marathon-${{ matrix.party }}
+        path: marathon-*.log.gz
+        retention-days: 7
