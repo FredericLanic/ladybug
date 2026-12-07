@@ -2,3 +2,6 @@ target
 bin
 graphify-out/
 .idea/
+
+# Journaux du marathon du robot (scripts/marathon-parallele.cmd)
+marathon*.log
