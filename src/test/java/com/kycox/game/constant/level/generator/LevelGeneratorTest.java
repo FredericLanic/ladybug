@@ -96,7 +96,7 @@ class LevelGeneratorTest {
 	@ValueSource(ints = { 15, 17, 19, 21 })
 	@DisplayName("500 graines : chaque téléporteur est au bout d'un tunnel horizontal (murs au-dessus et au-dessous)")
 	void teleportersAreAtTheEndOfAHorizontalTunnel(int width) {
-		var settings = new GeneratorSettings(width, 4, 3, 0.15, 2, 4);
+		var settings = GeneratorSettings.builder().width(width).teleportPairs(2).build();
 		IntStream.range(0, SEEDS).forEach(seed -> {
 			var level = LevelGenerator.generate(seed, settings);
 			assertThat(level.teleports()).as("graine %d", seed).hasSize(2);
@@ -116,7 +116,7 @@ class LevelGeneratorTest {
 	@Test
 	@DisplayName("avec maxDeadEnds = 0, aucun cul-de-sac")
 	void noDeadEndsWhenZero() {
-		var settings = new GeneratorSettings(15, 0, 3, 0.15, 1, 4);
+		var settings = GeneratorSettings.builder().maxDeadEnds(0).build();
 		IntStream.range(0, 200).forEach(
 		        seed -> assertThat(countDeadEnds(LevelGenerator.generate(seed, settings))).as("graine %d", seed).isZero());
 	}
@@ -184,7 +184,7 @@ class LevelGeneratorTest {
 	@Test
 	@DisplayName("avec 0 porte, le niveau est exactement celui d'avant (même tirage)")
 	void zeroDoorsLeavesTheLevelUnchanged() {
-		var before = new GeneratorSettings(15, 4, 3, 0.15, 1, 4);
+		var before = GeneratorSettings.defaults();
 		var withZero = before.withSecretDoors(0);
 
 		IntStream.range(0, 100).forEach(
@@ -309,7 +309,7 @@ class LevelGeneratorTest {
 	@Test
 	@DisplayName("avec 0 cachette, le niveau est exactement celui d'avant, portes comprises")
 	void zeroPocketsLeavesTheLevelUnchanged() {
-		var before = new GeneratorSettings(15, 4, 3, 0.15, 1, 4, 2);
+		var before = GeneratorSettings.builder().secretDoors(2).build();
 
 		IntStream.range(0, 100).forEach(seed -> assertThat(LevelGenerator.generate(seed, before.withHiddenPockets(0)))
 		        .as("graine %d", seed).isEqualTo(LevelGenerator.generate(seed, before)));
