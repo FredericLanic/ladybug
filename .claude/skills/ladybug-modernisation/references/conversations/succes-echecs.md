@@ -37,3 +37,5 @@
 - **Succès** : les deux postes travaillent en parallèle sans se gêner (PR #120 à #122 du PC reprises sur le Mac sans conflit) ; la mémoire est commune.
 - **Échec évité** : le faux `python` de Windows (Microsoft Store) avait été anticipé puis corrigé côté PC (PR #121).
 - **Échec évité (PC)** : la mémoire d'un autre projet (par exemple professionnel) aurait pu partir dans le dépôt privé si le script était lancé hors de ladybug ; garde-fou ajouté (PR #124).
+- **Succès (07/12)** : article REX « Moderniser Ladybug avec Claude Code » rédigé par Claude (Claude Doc, PDF, HTML), avec trois images faites à partir de captures du jeu à jour.
+- **Piège (07/12)** : le robot de captures ne tourne que sur Mac (osascript) ; sous Windows, un petit outil `java.awt.Robot` a suffi. Le site d'OXiane bloque la lecture automatique (403).
