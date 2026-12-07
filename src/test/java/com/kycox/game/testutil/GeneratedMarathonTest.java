@@ -18,6 +18,10 @@ import com.kycox.game.constant.game.GameStatus;
  * parties de suite à partir du niveau 9, avec les règles du jeu contrôlées à chaque
  * battement ({@link GameRules}, dont l'anti ping-pong des téléporteurs). Long : il
  * ne tourne que sur demande, {@code -Dmarathon.parties=20 -Dmarathon.levels=50}.
+ *
+ * <p>{@code -Dmarathon.first=N} (1 par défaut) fait commencer à la partie N : {@code first=3, parties=2} joue
+ * les parties 3 et 4. Chaque partie a sa propre graine (son numéro), ce qui permet de répartir les parties
+ * entre plusieurs processus ({@code scripts/marathon-parallele.cmd}).</p>
  */
 @EnabledIfSystemProperty(named = "marathon.parties", matches = "\\d+")
 class GeneratedMarathonTest {
@@ -33,10 +37,11 @@ class GeneratedMarathonTest {
 
 	@Test
 	void marathon() throws IOException {
+		var first = Integer.getInteger("marathon.first", 1);
 		var parties = Integer.getInteger("marathon.parties");
 		var levels = Integer.getInteger("marathon.levels", 50);
 		var outcomes = new ArrayList<Outcome>();
-		for (var party = 1; party <= parties; party++) {
+		for (var party = first; party < first + parties; party++) {
 			var started = System.currentTimeMillis();
 			var outcome = play(party, levels);
 			outcomes.add(outcome);
