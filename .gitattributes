@@ -2,3 +2,8 @@
 # tous les systèmes. Sans cela, Git les récupère en CRLF sous Windows, et la
 # comparaison avec le journal d'une partie échouerait sans raison.
 src/test/resources/golden/*.txt text eol=lf
+
+# Scripts lancés sur Mac et sur PC : le .sh en LF (bash refuse les CRLF),
+# le .cmd en CRLF (cmd lit mal les étiquettes « :label » en LF).
+*.sh text eol=lf
+*.cmd text eol=crlf
