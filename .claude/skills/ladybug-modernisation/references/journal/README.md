@@ -120,3 +120,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 07/12/2026 — PC : aperOX, vraies images de la lampe et des portes
 - 07/12/2026 — PC : aperOX, captures de Claude Code et plan B de la démo
 - 07/12/2026 — PC : aperOX, commande de la démo pour Windows
+- 07/12/2026 — PC : clôture complète de la session aperOX

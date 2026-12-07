@@ -31,3 +31,5 @@
 - Teste lui-même sous Windows et remonte les problèmes précis (accents illisibles).
 - Choisit un plan parmi des options présentées (A, B, C), puis dit « vas-y ».
 - Demande « je veux que tout marche sur PC comme sur Mac » : lance l'audit lui-même (`/doctor prompt-audit`) et veut que les règles soient sauvegardées pour le PC.
+- « Fais le job » vaut feu vert pour la suite proposée ; quand il est perdu, il préfère que Claude fasse (captures comprises) plutôt qu'une marche à suivre.
+- Veut une branche et une PR même pour la documentation : il a interdit l'envoi direct sur `develop` (07/12).
