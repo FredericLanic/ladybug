@@ -123,3 +123,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 07/12/2026 — PC : clôture complète de la session aperOX
 - 07/12/2026 — PC : fin de 7 bis (7 bis.2 mise de côté, 7 bis.3 close + Builder, idée I29)
 - 07/12/2026 — PC : marathon des téléporteurs, scripts en parallèle Mac/PC, marathon de nuit sur GitHub
+- 07/12/2026 — PC : documents republiés sur le compte perso, clôture complète
