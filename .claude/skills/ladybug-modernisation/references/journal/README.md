@@ -118,3 +118,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 ## 2026-12-07.md
 - 06-07/12/2026 — PC : article REX « Moderniser Ladybug avec Claude Code » et images
 - 07/12/2026 — PC : aperOX, vraies images de la lampe et des portes
+- 07/12/2026 — PC : aperOX, captures de Claude Code et plan B de la démo
