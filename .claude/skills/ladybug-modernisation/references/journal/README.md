@@ -114,3 +114,6 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 05/12/2026 — PC : audit des instructions, mémoire commune, Python (PR #120 et #121)
 - 05/12/2026 (fin de soirée) — Mac : reprise des PR du PC (#119 à #122)
 - 05/12/2026 (nuit) — PC : garde-fou des scripts de mémoire (PR #124)
+
+## 2026-12-07.md
+- 06-07/12/2026 — PC : article REX « Moderniser Ladybug avec Claude Code » et images

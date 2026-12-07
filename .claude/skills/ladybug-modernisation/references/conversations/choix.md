@@ -36,3 +36,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - **Opus pour l'audit des règles, Sonnet pour la clôture** : Frédéric a demandé si l'audit serait plus pertinent sous Opus, puis est revenu à Sonnet.
 - Mémoire de Claude commune aux deux postes (`memoire/` du dépôt privé), échangée en début de session (`--arrivee`) et à la clôture complète ; en cas de modification des deux côtés, la version locale est gardée et le conflit annoncé.
 - **Scripts de mémoire réservés à Ladybug** : ils refusent de tourner hors de la racine du dépôt (PR #124, question de Frédéric du 05/12/2026).
+- **Article REX signé « rédigé par Claude Code »** (07/12) ; dans l'article, aucune date inventée : le tableau des étapes est sans dates.
