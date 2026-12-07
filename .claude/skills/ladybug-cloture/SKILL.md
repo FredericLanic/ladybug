@@ -36,11 +36,13 @@ Faites d'abord la clôture légère, puis :
    **b) Documents en ligne (claude.ai)**, par édition ciblée (`edit_version`, `db_write`, `update`) :
    | Document | Quoi mettre à jour |
    |---|---|
-   | Dashboard « Ladybug Modernisation » `SpChAsmu1H63WxzCEYsp3d` | tout ce que dit « Dashboard » plus bas : étapes, mesures (`health/*`, `packages/*`), dette, décisions, idées, outillage, journal, **plan en détail (comparer les dates des 20 sections avec `git log` du dossier `references/plan`)**, dernier commit (`health/commit`), description des datasets |
-   | « Ladybug, côté technique » `Fa36n8xrck4G4DjcHbGK1K` (privée) | nombre de tests, paragraphe de pied de page (dernière PR, ce qui est fait et ce qui reste), nouvelles sections si un chantier a changé l'architecture |
-   | « Visite guidée de Ladybug » `EVZJcMjMnRfYiiqYR47wFF` (partagée) | date « état au », chiffres clés (classes, lignes, tests, mutation, couverture), « dernière PR fusionnée », encart des versions et liens (présentation aperOX…), sections « ce qui tient » et « chantiers » si l'étape a changé |
-   | Claude Docs « Stratégie de tests autonomes » `4mXUqpsGiwLczZzegYUyUP` | section « Bilan » : date du titre, chiffres du résumé, un paragraphe daté pour chaque nouveauté (modification directe, document créé par Frédéric : lisez `topic.index` du guide des docs avant) |
-   | **Page d'accueil « Liens de Ladybug » `UAvuaMXmipWWtgKXhDmamC`** (web, partagée) | paragraphe « Au JJ mois : … », chiffres (tests, couverture, mutation, systèmes de CI, dernière version), liens (nouveaux dossiers ou documents, comme `doc/aperox/`) |
+   | Dashboard « Ladybug Modernisation » `ADr4mENsksFo4L71nd2wj4` | tout ce que dit « Dashboard » plus bas : étapes, mesures (`health/*`, `packages/*`), dette, décisions, idées, outillage, journal, **plan en détail (comparer les dates des 20 sections avec `git log` du dossier `references/plan`)**, dernier commit (`health/commit`), description des datasets |
+   | « Ladybug, côté technique » `AiFBLmTbByamMkNurVZHjM` (privée) | nombre de tests, paragraphe de pied de page (dernière PR, ce qui est fait et ce qui reste), nouvelles sections si un chantier a changé l'architecture |
+   | « Visite guidée de Ladybug » `3XsfqT26gWbg27ofpPTKcS` (partagée) | date « état au », chiffres clés (classes, lignes, tests, mutation, couverture), « dernière PR fusionnée », encart des versions et liens (présentation aperOX…), sections « ce qui tient » et « chantiers » si l'étape a changé |
+   | Page « Stratégie de tests autonomes » `GbPRU7HjX61p7AG1pgvzVf` | section « Bilan » : date du titre, chiffres du résumé, un paragraphe daté pour chaque nouveauté (page web depuis le 07/12, plus un document Docs : `edit_version` comme les autres pages) |
+   | **Page d'accueil « Liens de Ladybug » `3txYYzKkZ2BaU8xbQVMqyZ`** (web, partagée) | paragraphe « Au JJ mois : … », chiffres (tests, couverture, mutation, systèmes de CI, dernière version), liens (nouveaux dossiers ou documents, comme `doc/aperox/`) |
+
+   Ces pages vivent sur le compte perso de Frédéric depuis le 07/12/2026 (republiées depuis le compte pro) ; « partagée » ne vaut qu'après le repartage par Frédéric (Jeff, Halim).
 
    Pages qui ne sont pas des documents Docs : `edit_version` avec `shared_live` = valeur `read` donnée par `get_artifact`. Si un appel est refusé parce que des invités peuvent ouvrir la page, renvoyez le même appel. **Si une nouvelle page claude.ai apparaît (liste : `list_artifacts`), ajoutez-la à ce tableau.**
 
@@ -59,7 +61,7 @@ Le PDF du plan (`references/plan-pdf.html` → `doc/plan-modernisation-ladybug.p
 Économie : pour chaque document, utilisez une édition ciblée (`edit_version`, `db_str_replace`, `db_write` en `update`) plutôt qu'une relecture et une republication complètes.
 
 ## Dashboard
-Un dashboard privé sur claude.ai, demandé par Frédéric sur le modèle de celui de Halim : https://claude.ai/artifact/SpChAsmu1H63WxzCEYsp3d (modèle « Data »).
+Un dashboard privé sur claude.ai, demandé par Frédéric sur le modèle de celui de Halim : https://claude.ai/artifact/ADr4mENsksFo4L71nd2wj4 (modèle « Data »).
 
 Il affiche, dans l'ordre :
 - l'avancement des étapes ;
