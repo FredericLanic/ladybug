@@ -29,7 +29,7 @@ Toujours le modèle **le moins cher qui fait bien la tâche** :
 ## Conversations (Mac et PC)
 - Les sessions Claude Code et la mémoire sont **locales à chaque poste** : seul Git les partage.
 - Dépôt **privé** `FredericLanic/ladybug-memoire-privee`, à cloner à côté de `ladybug` (jamais de sessions brutes dans ce dépôt public).
-- La mémoire de Claude est commune aux deux postes (dossier `memoire/` du dépôt privé). **En début de session**, lancer `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-sessions.sh --arrivee` (Mac) ou `powershell -ExecutionPolicy Bypass -File .claude\skills\ladybug-modernisation\scripts\sauvegarde-sessions.ps1 -Arrivee` (Windows) : pull et échange des fiches dans les deux sens.
+- La mémoire de Claude est commune aux deux postes (dossier `memoire/` du dépôt privé). **En début de session**, Frédéric tape `/ladybug-arrivee` (skill `ladybug-arrivee`) : pull de `ladybug` et du dépôt privé, échange des fiches dans les deux sens, point rapide.
 - À chaque `/ladybug-cloture complete` (pas à la clôture légère), lancer le même script sans option : mémoire et sessions partent dans le dépôt privé (copie, commit, push).
 - Synthèses lisibles (source de l'aperOX) : `.claude/skills/ladybug-modernisation/references/conversations/`. Quelques lignes ajoutées après chaque session importante.
 - Premier démarrage sur un nouveau poste : `doc/demarrage-windows.md`.

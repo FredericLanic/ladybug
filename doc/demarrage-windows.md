@@ -19,7 +19,7 @@ Copy-Item -Recurse -Force ..\ladybug-memoire-privee\config\skills\dashboard-loca
 Outils attendus par les scripts de clôture : **Git Bash** (pour `sh … sauvegarde.sh`) et **Python 3** (`python` sous Windows).
 
 ## 3. La mémoire
-La mémoire de Claude est commune aux deux postes : dossier `ladybug-memoire-privee/memoire/`. **En début de session**, depuis la racine de `ladybug` :
+La mémoire de Claude est commune aux deux postes : dossier `ladybug-memoire-privee/memoire/`. **En début de session**, taper `/ladybug-arrivee` dans Claude Code : le skill fait le `git pull` de `ladybug`, puis lance le script de mémoire, qui fait le `git pull` du dépôt privé et échange les fiches. Sans Claude Code, depuis la racine de `ladybug` :
 ```powershell
 powershell -ExecutionPolicy Bypass -File .claude\skills\ladybug-modernisation\scripts\sauvegarde-sessions.ps1 -Arrivee
 ```
@@ -39,4 +39,4 @@ Depuis Git Bash, `sh .claude/skills/ladybug-modernisation/scripts/sauvegarde-ses
 Testé sous Windows le 05/12/2026 : accents lisibles, dossier des sessions trouvé (variable `LADYBUG_SESSIONS` pour le forcer).
 
 ## Rappel
-Rien ne se synchronise tout seul : en arrivant sur un poste, lancer le script avec `-Arrivee` (ou `--arrivee`) ; avant de le quitter, faire une clôture complète.
+Rien ne se synchronise tout seul : en arrivant sur un poste, taper `/ladybug-arrivee` ; avant de le quitter, faire une clôture complète.
