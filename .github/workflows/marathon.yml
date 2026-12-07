@@ -1,10 +1,15 @@
 # Marathon du robot sur GitHub : une machine par partie, toutes en parallèle.
 # Lancement à la main : onglet Actions > Marathon > Run workflow,
 # ou (Mac et PC) : gh workflow run marathon.yml -f first=1 -f last=20 -f levels=50
-# Une PR qui modifie ce fichier joue un essai court (parties 1 et 2, 1 niveau).
+# Chaque nuit : parties 1 à 20, 50 niveaux, seulement si le build du même commit est vert
+# (GitHub prévient par mail en cas d'échec). Jamais lancé par une PR.
 name: Marathon
 
 on:
+  # 21 h UTC : 22 h à Paris en hiver, 23 h en été. GitHub peut le décaler un peu
+  # quand ses machines sont chargées. Seule la version de develop est lancée.
+  schedule:
+    - cron: '0 21 * * *'
   workflow_dispatch:
     inputs:
       first:
@@ -19,8 +24,6 @@ on:
         description: Niveaux par partie
         default: '50'
         required: true
-  pull_request:
-    paths: [ '.github/workflows/marathon.yml' ]
 
 permissions:
   contents: read
@@ -33,12 +36,38 @@ jobs:
     outputs:
       parties: ${{ steps.list.outputs.parties }}
       levels: ${{ steps.list.outputs.levels }}
+    permissions:
+      actions: read
     steps:
+    # Pas de marathon si le build Linux du même commit n'est pas vert (le marathon tourne
+    # sur Linux : un échec sous Windows ou macOS ne le bloque pas) : le job échoue,
+    # GitHub prévient par mail, aucune partie n'est jouée.
+    - name: Check that the Linux build is green
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        BRANCH: ${{ github.ref_name }}
+        SHA: ${{ github.sha }}
+      run: |
+        run_id=$(gh api "repos/$REPO/actions/workflows/build.yml/runs?branch=$BRANCH&head_sha=$SHA&per_page=1" \
+          --jq '.workflow_runs[0].id // empty')
+        build=""
+        if [ -n "$run_id" ]; then
+          build=$(gh api "repos/$REPO/actions/runs/$run_id/jobs" \
+            --jq '.jobs[] | select(.name == "build (ubuntu-latest)") | "\(.status) \(.conclusion) \(.html_url)"')
+        fi
+        echo "Build Linux de $BRANCH ($SHA) : ${build:-introuvable}"
+        if [[ "$build" != "completed success "* ]]; then
+          echo "::error::Build Linux de $BRANCH pas vert pour ce commit (${build:-introuvable}) : marathon non lancé"
+          exit 1
+        fi
+
     - id: list
       env:
+        # la nuit, sans paramètres : marathon complet
         FIRST: ${{ inputs.first || '1' }}
-        LAST: ${{ inputs.last || '2' }}
-        LEVELS: ${{ inputs.levels || '1' }}
+        LAST: ${{ inputs.last || '20' }}
+        LEVELS: ${{ inputs.levels || '50' }}
       run: |
         for value in "$FIRST" "$LAST" "$LEVELS"; do
           if ! [[ "$value" =~ ^[0-9]+$ ]] || [ "$value" -lt 1 ]; then
