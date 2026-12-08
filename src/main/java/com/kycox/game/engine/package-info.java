@@ -11,8 +11,11 @@
  *   <li>{@code loop} : la boucle du jeu (le « battement »).</li>
  * </ul>
  *
- * <p>{@link com.kycox.game.engine.Engine} assemble le tout (modèle, vues,
- * contrôleurs) avec le motif Observer : le modèle prévient, les vues redessinent.</p>
+ * <p>Ce qui relie le modèle aux vues, aux sons et à la manette, c'est un événement
+ * Spring ({@code model.EventGameModel}) : à chaque battement, le modèle publie la
+ * photo de la partie ({@code GameSnapshot}) et ceux qui l'écoutent la lisent
+ * (motif Observer). {@link com.kycox.game.engine.Engine} est une toute petite
+ * classe de réglage (la durée de la couleur du labyrinthe après une vie gagnée).</p>
  *
  * <p><b>Sens des dépendances</b> : c'est le sommet de l'arbre. Il utilise tous les
  * autres paquets ; aucun d'eux ne l'importe (règle ArchUnit : pas de boucle).</p>
