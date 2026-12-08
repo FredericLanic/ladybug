@@ -3,7 +3,6 @@ package com.kycox.game.engine.view.fps;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import java.util.ArrayList;
 import java.util.function.UnaryOperator;
 
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.engine.view.fps.RayCaster.Face;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
+import com.kycox.game.testutil.Mazes;
 import com.kycox.game.tools.Position;
 
 /**
@@ -24,19 +24,11 @@ class RayCasterTest {
 
 	/** Une pièce vide dont seuls les bords extérieurs sont des murs, modifiable case par case. */
 	private static MazeSnapshot room(UnaryOperator<CellSnapshot> change) {
-		var cells = new ArrayList<CellSnapshot>();
-		for (var y = 0; y < SIZE; y++) {
-			for (var x = 0; x < SIZE; x++) {
-				var cell = new CellSnapshot(new Position(x, y), x == 0, y == 0, x == SIZE - 1, y == SIZE - 1, false, false,
-				        false, false, false, 0);
-				cells.add(change.apply(cell));
-			}
-		}
-		return new MazeSnapshot(1, SIZE, SIZE, cells);
+		return Mazes.room(SIZE, change);
 	}
 
 	private static MazeSnapshot emptyRoom() {
-		return room(UnaryOperator.identity());
+		return Mazes.emptyRoom(SIZE);
 	}
 
 	/** Remplace la case (x, y) selon la modification donnée, les autres restent telles quelles. */
