@@ -76,9 +76,33 @@ public final class FpsRenderer {
 		}
 	}
 
-	/** Tout ce qu'il faut savoir de la caméra et de l'écran pour placer un objet. */
-	private record View(double cameraX, double cameraY, double cos, double sin, int width, int height,
-	        double halfWidthRatio, double[] wallDistances) {
+	/**
+	 * Tout ce qu'il faut savoir de la caméra et de l'écran pour placer un objet. Une classe et non un
+	 * {@code record} : elle contient un tableau, et personne ne compare deux {@code View}.
+	 */
+	private static final class View {
+		private final double cameraX;
+		private final double cameraY;
+		private final double cos;
+		private final double sin;
+		private final int width;
+		private final int height;
+		private final double halfWidthRatio;
+		/** Distance du mur dans chaque colonne de l'écran. */
+		private final double[] wallDistances;
+
+		View(double cameraX, double cameraY, double cos, double sin, int width, int height, double halfWidthRatio,
+		        double[] wallDistances) {
+			this.cameraX = cameraX;
+			this.cameraY = cameraY;
+			this.cos = cos;
+			this.sin = sin;
+			this.width = width;
+			this.height = height;
+			this.halfWidthRatio = halfWidthRatio;
+			this.wallDistances = wallDistances;
+		}
+
 		/** Distance de l'objet devant la caméra (négative s'il est derrière). */
 		double depthOf(Sprite sprite) {
 			return (sprite.x() - cameraX) * cos + (sprite.y() - cameraY) * sin;
@@ -144,30 +168,30 @@ public final class FpsRenderer {
 		if (depth < MIN_SPRITE_DISTANCE || depth > MAX_DEPTH) {
 			return;
 		}
-		var dx = sprite.x() - view.cameraX();
-		var dy = sprite.y() - view.cameraY();
+		var dx = sprite.x() - view.cameraX;
+		var dy = sprite.y() - view.cameraY;
 		// décalage vers la droite de l'écran
-		var lateral = -dx * view.sin() + dy * view.cos();
-		var pixelsPerCell = view.height() / depth;
+		var lateral = -dx * view.sin + dy * view.cos;
+		var pixelsPerCell = view.height / depth;
 		var radius = sprite.radius() * pixelsPerCell;
-		var centerX = (lateral / depth / view.halfWidthRatio() + 1) / 2 * view.width();
-		var centerY = view.height() / 2.0 + sprite.lift() * pixelsPerCell;
+		var centerX = (lateral / depth / view.halfWidthRatio + 1) / 2 * view.width;
+		var centerY = view.height / 2.0 + sprite.lift() * pixelsPerCell;
 		var first = Math.max(0, (int) Math.floor(centerX - radius));
-		var last = Math.min(view.width() - 1, (int) Math.ceil(centerX + radius));
+		var last = Math.min(view.width - 1, (int) Math.ceil(centerX + radius));
 		var light = spriteLight(depth);
 		var previousClip = g2d.getClip();
 		var column = first;
 		while (column <= last) {
-			if (depth >= view.wallDistances()[column]) {
+			if (depth >= view.wallDistances[column]) {
 				column++;
 				continue;
 			}
 			// une suite de colonnes où l'objet est devant le mur : on la découpe et on dessine l'objet entier
 			var runStart = column;
-			while (column <= last && depth < view.wallDistances()[column]) {
+			while (column <= last && depth < view.wallDistances[column]) {
 				column++;
 			}
-			g2d.clipRect(runStart, 0, column - runStart, view.height());
+			g2d.clipRect(runStart, 0, column - runStart, view.height);
 			paint(g2d, sprite, centerX, centerY, radius, light);
 			g2d.setClip(previousClip);
 		}

@@ -18,6 +18,8 @@ package com.kycox.game.preferences;
 
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
@@ -51,9 +53,12 @@ public class LocalPreferences {
 	@Getter
 	@Setter
 	private boolean atLeastOneXboxOneConnected = false;
-	/** Prototype FPS : vrai quand la partie est vue à la première personne. Éteint par défaut. */
-	@Getter
-	private volatile boolean fpsView = false;
+	/**
+	 * Prototype FPS : vrai quand la partie est vue à la première personne. Éteint par défaut. Un
+	 * {@code AtomicBoolean} : la bascule lit puis écrit, ce qu'un simple {@code volatile} ne fait pas
+	 * d'un seul tenant.
+	 */
+	private final AtomicBoolean fpsView = new AtomicBoolean(false);
 	/**
 	 * Prototype FPS : direction vers laquelle regarde la caméra (une des quatre directions
 	 * du jeu). Elle suit la direction réelle de Ladybug et sert de repère aux commandes relatives.
@@ -79,7 +84,16 @@ public class LocalPreferences {
 
 	/** Touche F8 : passe de la vue du dessus à la vue à la première personne, et inversement. */
 	public void toggleFpsView() {
-		fpsView = !fpsView;
+		// bascule atomique : on ne change la valeur que si personne ne l'a changée entre-temps
+		boolean before;
+		do {
+			before = fpsView.get();
+		} while (!fpsView.compareAndSet(before, !before));
+	}
+
+	/** Vrai quand la partie est vue à la première personne (touche F8). */
+	public boolean isFpsView() {
+		return fpsView.get();
 	}
 
 	/**
