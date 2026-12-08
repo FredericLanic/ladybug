@@ -1,4 +1,4 @@
-package com.kycox.game.engine.sound;
+package com.kycox.game.engine.view.sound;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -9,8 +9,8 @@ import com.kycox.game.constant.sounds.Sounds;
 /**
  * Durées des sons lues dans les fichiers, sans carte son (étape 3.5.3b).
  */
-class SoundDurationsTest {
-	private final SoundDurations soundDurations = new SoundDurations();
+class WavSoundDurationsTest {
+	private final WavSoundDurations soundDurations = new WavSoundDurations();
 
 	@Test
 	void levelStartMusicLastsFourSeconds() {
