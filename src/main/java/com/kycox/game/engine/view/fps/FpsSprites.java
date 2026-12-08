@@ -6,9 +6,11 @@ import java.util.List;
 
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.engine.view.VisibilityRule;
+import com.kycox.game.engine.view.fps.FpsRenderer.Kind;
 import com.kycox.game.engine.view.fps.FpsRenderer.Sprite;
 import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
 
@@ -25,8 +27,8 @@ public final class FpsSprites {
 	/** Les gommes sont posées par terre : leur centre est bien sous le niveau des yeux. */
 	private static final double POINT_LIFT = 0.38;
 	private static final double MEGA_POINT_LIFT = 0.32;
-	private static final double GHOST_RADIUS = 0.3;
-	private static final double GHOST_LIFT = 0.1;
+	private static final double GHOST_RADIUS = 0.28;
+	private static final double GHOST_LIFT = 0.2;
 	private static final Color POINT_COLOR = new Color(255, 235, 170);
 	private static final Color MEGA_POINT_COLOR = Color.WHITE;
 	private static final Color SCARED_COLOR = new Color(60, 90, 255);
@@ -58,17 +60,30 @@ public final class FpsSprites {
 			sprites.add(cell.megaPoint() ? new Sprite(x, y, MEGA_POINT_RADIUS, MEGA_POINT_LIFT, MEGA_POINT_COLOR)
 			        : new Sprite(x, y, POINT_RADIUS, POINT_LIFT, POINT_COLOR));
 		}
-		for (var ghost : snapshot.ghosts()) {
-			if (ghost.dying() || ghost.status() == GhostStatus.DYING
-			        || !visibility.isGhostVisible(ghost.position(), !ghost.computed())
-			        || visibility.isInsideUnrevealedHiddenZone(ghost.position(), hiddenCells)) {
-				continue;
-			}
-			var scared = ghost.status() == GhostStatus.SCARED || ghost.status() == GhostStatus.FLASH;
+		for (var ghost : visibleGhosts(snapshot, visibility)) {
+			var scared = isScared(ghost);
 			sprites.add(new Sprite((double) ghost.position().x() / block + 0.5, (double) ghost.position().y() / block + 0.5,
-			        GHOST_RADIUS, GHOST_LIFT, scared ? SCARED_COLOR : GhostPalette.of(ghost.color())));
+			        GHOST_RADIUS, GHOST_LIFT, scared ? SCARED_COLOR : GhostPalette.of(ghost.color()),
+			        scared ? Kind.SCARED_GHOST : Kind.GHOST));
 		}
 		return sprites;
+	}
+
+	/**
+	 * Les fantômes que Ladybug a le droit de voir : ni mangés, ni cachés par le mode lampe, ni dans
+	 * une zone cachée fermée. Le plan en haut à droite s'en sert aussi.
+	 */
+	public static List<GhostSnapshot> visibleGhosts(GameSnapshot snapshot, VisibilityRule visibility) {
+		var hiddenCells = snapshot.maze().hiddenCells();
+		return snapshot.ghosts().stream()
+		        .filter(ghost -> !ghost.dying() && ghost.status() != GhostStatus.DYING)
+		        .filter(ghost -> visibility.isGhostVisible(ghost.position(), !ghost.computed()))
+		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), hiddenCells)).toList();
+	}
+
+	/** Un fantôme effrayé : il a peur de Ladybug, qui vient de manger une méga-gomme. */
+	public static boolean isScared(GhostSnapshot ghost) {
+		return ghost.status() == GhostStatus.SCARED || ghost.status() == GhostStatus.FLASH;
 	}
 
 	/** Une gomme dans une zone cachée non révélée reste invisible, comme dans la vue du dessus. */

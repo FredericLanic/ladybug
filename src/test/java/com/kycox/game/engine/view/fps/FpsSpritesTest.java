@@ -95,8 +95,30 @@ class FpsSpritesTest {
 		assertThat(sprites.get(0).x()).isEqualTo(2.5);
 		assertThat(sprites.get(0).y()).isEqualTo(2.5);
 		assertThat(sprites.get(0).color()).isEqualTo(Color.RED);
+		assertThat(sprites.get(0).kind()).isEqualTo(FpsRenderer.Kind.GHOST);
 		assertThat(sprites.get(1).color().getBlue()).isGreaterThan(sprites.get(1).color().getRed());
 		assertThat(sprites.get(1).color()).isNotEqualTo(Color.CYAN);
+		assertThat(sprites.get(1).kind()).isEqualTo(FpsRenderer.Kind.SCARED_GHOST);
+	}
+
+	@Test
+	@DisplayName("Les fantômes visibles sont ceux que le plan montre aussi : ni mangés, ni cachés par la lampe")
+	void visibleGhostsAreThoseTheMapShows() {
+		var near = ghost(GhostColor.RED, ORIGIN, GhostStatus.NORMAL, true, false);
+		var far = ghost(GhostColor.PINK, FAR, GhostStatus.NORMAL, true, false);
+		var dying = ghost(GhostColor.CYAN, ORIGIN, GhostStatus.DYING, true, true);
+		var snapshot = snapshot(Mazes.emptyRoom(5), List.of(near, far, dying));
+
+		assertThat(FpsSprites.visibleGhosts(snapshot, EVERYTHING_VISIBLE)).containsExactly(near, far);
+		assertThat(FpsSprites.visibleGhosts(snapshot, LAMP_AT_ORIGIN)).containsExactly(near);
+	}
+
+	@Test
+	@DisplayName("Seuls les statuts « effrayé » et « clignotant » comptent comme de la peur")
+	void onlyScaredAndFlashingGhostsAreScared() {
+		assertThat(FpsSprites.isScared(ghost(GhostColor.RED, ORIGIN, GhostStatus.SCARED, true, false))).isTrue();
+		assertThat(FpsSprites.isScared(ghost(GhostColor.RED, ORIGIN, GhostStatus.FLASH, true, false))).isTrue();
+		assertThat(FpsSprites.isScared(ghost(GhostColor.RED, ORIGIN, GhostStatus.NORMAL, true, false))).isFalse();
 	}
 
 	@Test

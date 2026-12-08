@@ -15,6 +15,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.kycox.game.body.ghost.Ghost.MoveStyle;
+import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.controller.KeyboardController;
@@ -28,6 +31,7 @@ import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.engine.view.map.ScreenBlockView;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.testutil.Mazes;
 import com.kycox.game.testutil.Snapshots;
@@ -60,9 +64,14 @@ class CentralViewFirstPersonTest {
 
 	/** Ladybug au centre d'une pièce de 5 × 5 cases, qui regarde dans la direction donnée. */
 	private BufferedImage paint(Position viewDirection) {
+		return paint(viewDirection, List.of());
+	}
+
+	/** Comme {@link #paint(Position)}, avec ces fantômes dans la partie. */
+	private BufferedImage paint(Position viewDirection, List<GhostSnapshot> ghosts) {
 		var ladybug = new LadybugSnapshot("Ladybug", new Position(2 * BLOCK, 2 * BLOCK), new Position(2, 2),
 		        viewDirection, LadybugStatus.NORMAL, 3, false, 0, false, false, 0);
-		var base = Snapshots.inGame(ladybug, List.of());
+		var base = Snapshots.inGame(ladybug, ghosts);
 		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), ladybug,
 		        base.ghosts(), Mazes.emptyRoom(5), false, LevelRendering.LINES_RENDERING, base.scoreMessages(),
 		        base.sounds(), base.lobby());
@@ -119,16 +128,63 @@ class CentralViewFirstPersonTest {
 		assertThat(mazeDrawingScale()).isEqualTo(1.0);
 	}
 
+	/**
+	 * Pixel du plan pour le centre de la case (x, y) : la pièce de 5 × 5 cases (240 px) est réduite à
+	 * 56 px (28 % de 200), avec une marge de 12 px en haut à droite.
+	 */
+	private static int mapPixelX(int cellX) {
+		return (int) (200 - 12 - 56 + (cellX + 0.5) * BLOCK * 56 / 240.0);
+	}
+
+	private static int mapPixelY(int cellY) {
+		return (int) (12 + (cellY + 0.5) * BLOCK * 56 / 240.0);
+	}
+
 	@Test
-	@DisplayName("le plan montre Ladybug, en jaune, à sa case dans le coin en haut à droite")
-	void mapShowsLadybugInYellow() {
+	@DisplayName("le plan montre Ladybug, en bleu, à sa case dans le coin en haut à droite")
+	void mapShowsLadybugInBlue() {
 		preferences.toggleFpsView();
 
 		var image = paint(GameMainConstants.POINT_RIGHT);
 
-		// pièce de 5 × 5 cases (240 px) réduite à 56 px (28 % de 200), marge de 12 px en haut à droite,
-		// Ladybug au centre de la case (2, 2) : (120, 120) px, soit 28 px dans le plan réduit
-		assertThat(new Color(image.getRGB(200 - 12 - 56 + 28, 12 + 28))).isEqualTo(Color.YELLOW);
+		assertThat(new Color(image.getRGB(mapPixelX(2), mapPixelY(2)))).isEqualTo(CentralView.FPS_MINIMAP_LADYBUG);
+	}
+
+	@Test
+	@DisplayName("le plan ne dessine plus de trait pour la direction de Ladybug")
+	void mapHasNoDirectionLine() {
+		preferences.toggleFpsView();
+
+		var image = paint(GameMainConstants.POINT_RIGHT);
+
+		// à droite du disque de Ladybug, là où se trouvait le trait rouge
+		assertThat(new Color(image.getRGB(mapPixelX(2) + 6, mapPixelY(2)))).isNotEqualTo(Color.RED);
+	}
+
+	@Test
+	@DisplayName("le plan montre chaque fantôme visible par un disque de sa couleur")
+	void mapShowsGhostsAsColouredDiscs() {
+		preferences.toggleFpsView();
+		var ghost = new GhostSnapshot("Blinky", GhostColor.RED, new Position(BLOCK, BLOCK), new Position(1, 1),
+		        GameMainConstants.POINT_ZERO, GhostStatus.NORMAL, true, 3, false, false, false, 0, MoveStyle.MOVE_DEFAULT,
+		        0, null);
+
+		var image = paint(GameMainConstants.POINT_RIGHT, List.of(ghost));
+
+		assertThat(new Color(image.getRGB(mapPixelX(1), mapPixelY(1)))).isEqualTo(Color.RED);
+	}
+
+	@Test
+	@DisplayName("sur le plan, un fantôme effrayé est blanc")
+	void mapShowsScaredGhostsInWhite() {
+		preferences.toggleFpsView();
+		var scared = new GhostSnapshot("Blinky", GhostColor.RED, new Position(BLOCK, BLOCK), new Position(1, 1),
+		        GameMainConstants.POINT_ZERO, GhostStatus.SCARED, true, 3, false, false, false, 0, MoveStyle.MOVE_DEFAULT,
+		        0, null);
+
+		var image = paint(GameMainConstants.POINT_RIGHT, List.of(scared));
+
+		assertThat(new Color(image.getRGB(mapPixelX(1), mapPixelY(1)))).isEqualTo(Color.WHITE);
 	}
 
 	@Test

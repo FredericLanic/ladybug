@@ -17,7 +17,6 @@
 package com.kycox.game.engine.view;
 
 import com.kycox.game.tools.Perception;
-import com.kycox.game.tools.Position;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.font.GameFont;
 import com.kycox.game.constant.ladybug.LadybugStatus;
@@ -81,6 +80,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private static final double FPS_MINIMAP_MAX_WIDTH = 320;
 	/** Prototype FPS : distance du plan au bord de l'écran, en pixels. */
 	private static final int FPS_MINIMAP_MARGIN = 12;
+	/** Prototype FPS : Ladybug sur le plan, en bleu vif (les fantômes sont rouge, rose, orange, cyan ou blancs). */
+	static final Color FPS_MINIMAP_LADYBUG = new Color(30, 144, 255);
 	/** Trait pointillé entre un fantôme et sa destination (mode debug). */
 	private static final Stroke TARGET_LINE = new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 0,
 	        new float[] { 6, 6 }, 0);
@@ -246,19 +247,21 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var heading = localPreferences.getFpsHeading();
 		var cameraX = (double) ladybug.position().x() / GameMainConstants.BLOCK_SIZE + 0.5;
 		var cameraY = (double) ladybug.position().y() / GameMainConstants.BLOCK_SIZE + 0.5;
-		var sprites = FpsSprites.of(snapshot, VisibilityRule.of(snapshot, Perception.STANDARD));
+		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		var sprites = FpsSprites.of(snapshot, visibility);
 		// la caméra tourne en douceur vers le cap ; les commandes, elles, suivent le cap exact (un quart de tour)
 		var angle = fpsCamera.follow(Math.atan2(heading.y(), heading.x()), System.nanoTime());
 		FpsRenderer.render(g2d, snapshot.maze(), cameraX, cameraY, angle, getWidth(), getHeight(), sprites);
-		drawMinimap(g2d, heading);
+		drawMinimap(g2d, visibility);
 	}
 
 	/**
 	 * Prototype FPS : le plan du labyrinthe, en petit dans le coin en haut à droite. C'est la vue
-	 * du dessus ordinaire, réduite, avec Ladybug (rond jaune) et sa direction (trait rouge).
-	 * Il montre tout le labyrinthe, sans brouillard ni fantômes.
+	 * du dessus ordinaire, réduite, avec Ladybug (disque bleu) et les fantômes (disques de leur
+	 * couleur, blancs quand ils sont effrayés). Il montre tout le labyrinthe, sans brouillard ; les
+	 * fantômes suivent la règle de visibilité (mode lampe, zones cachées).
 	 */
-	private void drawMinimap(Graphics2D g2d, Position heading) {
+	private void drawMinimap(Graphics2D g2d, VisibilityRule visibility) {
 		var scale = Math.min(getWidth() * FPS_MINIMAP_WIDTH_RATIO, FPS_MINIMAP_MAX_WIDTH) / widthInPixels();
 		var left = getWidth() - FPS_MINIMAP_MARGIN - widthInPixels() * scale;
 		var map = (Graphics2D) g2d.create();
@@ -271,17 +274,22 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		map.translate(left, FPS_MINIMAP_MARGIN);
 		map.scale(scale, scale);
 		screenBlockView.displayWholeMaze(map, snapshot.maze(), snapshot.levelRendering());
-		// Ladybug : le centre de sa case, en pixels du labyrinthe (la position est le coin haut-gauche)
+		// la position d'un personnage est le coin haut-gauche de sa case, en pixels du labyrinthe
 		var half = GameMainConstants.BLOCK_SIZE / 2.0;
-		var centerX = snapshot.ladybug().position().x() + half;
-		var centerY = snapshot.ladybug().position().y() + half;
-		map.setColor(Color.YELLOW);
-		map.fill(new java.awt.geom.Ellipse2D.Double(centerX - 14, centerY - 14, 28, 28));
-		map.setColor(Color.RED);
-		map.setStroke(new BasicStroke(7));
-		map.draw(new java.awt.geom.Line2D.Double(centerX + heading.x() * 12, centerY + heading.y() * 12,
-		        centerX + heading.x() * 34, centerY + heading.y() * 34));
+		for (var ghost : FpsSprites.visibleGhosts(snapshot, visibility)) {
+			var color = FpsSprites.isScared(ghost) ? Color.WHITE : GhostPalette.of(ghost.color());
+			drawMinimapDisc(map, ghost.position().x() + half, ghost.position().y() + half, color);
+		}
+		// Ladybug en dernier : elle reste visible même quand un fantôme est sur la même case
+		drawMinimapDisc(map, snapshot.ladybug().position().x() + half, snapshot.ladybug().position().y() + half,
+		        FPS_MINIMAP_LADYBUG);
 		map.dispose();
+	}
+
+	/** Un disque de la taille d'un personnage, centré en (x, y) dans le repère du labyrinthe. */
+	private static void drawMinimapDisc(Graphics2D map, double x, double y, Color color) {
+		map.setColor(color);
+		map.fill(new java.awt.geom.Ellipse2D.Double(x - 16, y - 16, 32, 32));
 	}
 
 

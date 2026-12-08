@@ -187,6 +187,78 @@ class FpsRendererTest {
 		}
 	}
 
+	/** Une pièce de 5 × 5 cases avec un mur à l'est de la case donnée. */
+	private static MazeSnapshot roomWithWallEastOf(int x, int y) {
+		return Mazes.room(5, cell -> cell.coordinate().equals(new Position(x, y))
+		        ? new CellSnapshot(cell.coordinate(), false, false, true, false, false, false, false, false, false, 0)
+		        : cell);
+	}
+
+	/** Un fantôme rouge au niveau des yeux. */
+	private static FpsRenderer.Sprite ghostAt(double x, double y, FpsRenderer.Kind kind) {
+		return new FpsRenderer.Sprite(x, y, 0.28, 0, Color.RED, kind);
+	}
+
+	/** Nombre de pixels d'une colonne dont le rouge dépasse 90 (voir {@link #redPixelsInCenterColumn}). */
+	private static int redPixelsInColumn(BufferedImage image, int column) {
+		var count = 0;
+		for (var y = 0; y < HEIGHT; y++) {
+			if (new Color(image.getRGB(column, y)).getRed() > 90) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	@Test
+	@DisplayName("Un fantôme est dessiné de sa couleur, avec des yeux blancs")
+	void ghostHasABodyAndWhiteEyes() {
+		var image = paintWithSprites(Mazes.emptyRoom(5), List.of(ghostAt(3.5, 2.5, FpsRenderer.Kind.GHOST)));
+
+		// entre les deux yeux, le corps ; autour, les yeux (blancs, assombris par la distance)
+		assertThat(image.getRGB(CENTER, HEIGHT / 2)).isEqualTo(FpsRenderer.spriteColor(Color.RED, 3).getRGB());
+		var whitePixels = 0;
+		for (var y = 0; y < HEIGHT; y++) {
+			for (var x = 0; x < WIDTH; x++) {
+				var color = new Color(image.getRGB(x, y));
+				if (color.getRed() > 120 && color.getGreen() > 120 && color.getBlue() > 120) {
+					whitePixels++;
+				}
+			}
+		}
+		assertThat(whitePixels).isPositive();
+	}
+
+	@Test
+	@DisplayName("Un fantôme effrayé est dessiné de la couleur donnée, avec une bouche et des yeux blancs")
+	void scaredGhostIsDrawn() {
+		var scared = new FpsRenderer.Sprite(3.5, 2.5, 0.28, 0, new Color(60, 90, 255), FpsRenderer.Kind.SCARED_GHOST);
+
+		var image = paintWithSprites(Mazes.emptyRoom(5), List.of(scared));
+
+		assertThat(image.getRGB(CENTER, HEIGHT / 2)).isEqualTo(FpsRenderer.spriteColor(scared.color(), 3).getRGB());
+	}
+
+	@Test
+	@DisplayName("Un fantôme derrière un mur est entièrement caché")
+	void ghostBehindAWallIsHidden() {
+		var image = paintWithSprites(roomWithWallEastOf(1, 2), List.of(ghostAt(3.5, 2.5, FpsRenderer.Kind.GHOST)));
+
+		for (var column = 0; column < WIDTH; column++) {
+			assertThat(redPixelsInColumn(image, column)).isZero();
+		}
+	}
+
+	@Test
+	@DisplayName("Un fantôme à moitié derrière un mur n'est montré que du côté dégagé")
+	void ghostPartlyBehindAWallIsHalfShown() {
+		// le mur est à l'est de la case (1, 3) : il cache les colonnes de droite, pas celles de gauche
+		var image = paintWithSprites(roomWithWallEastOf(1, 3), List.of(ghostAt(3.5, 3.5, FpsRenderer.Kind.GHOST)));
+
+		assertThat(redPixelsInColumn(image, 75)).isPositive();
+		assertThat(redPixelsInColumn(image, 85)).isZero();
+	}
+
 	@Test
 	@DisplayName("Un objet lointain est plus sombre, mais jamais noir")
 	void farSpriteIsDarkerButNotBlack() {
