@@ -104,7 +104,7 @@ En résumé, le build génère un fat jar Spring Boot : un jar qui contient tout
 
 La commande pour lancer le jeu est :
 
-**java -jar target/ladybug-0.8.0-SNAPSHOT.jar**
+**java -jar target/ladybug-0.9.0-SNAPSHOT.jar**
 
 Le jeu s'ouvre sur l'écran où se trouve la souris.
 
@@ -123,8 +123,8 @@ Game properties: /Users/moi/ladybug/ladybug.properties (external, overrides the 
 Ce fichier Spring décrit les fantômes : leur classe, leur couleur, leur comportement (`CALM`, `AGGRESSIVE`, `SMART`), leur vitesse et la liste du groupe (`GroupGhost`). Pour le modifier, récupérez celui du jar, puis lancez le jeu depuis le même dossier :
 
 ```
-unzip -p target/ladybug-0.8.0-SNAPSHOT.jar BOOT-INF/classes/application-context.xml > application-context.xml
-java -jar target/ladybug-0.8.0-SNAPSHOT.jar
+unzip -p target/ladybug-0.9.0-SNAPSHOT.jar BOOT-INF/classes/application-context.xml > application-context.xml
+java -jar target/ladybug-0.9.0-SNAPSHOT.jar
 ```
 
 Exemple : retirer `<ref bean="Clyde" />` de la liste `GroupGhost` pour jouer contre trois fantômes. Pour utiliser un fichier placé ailleurs : `--ladybug.config=file:/chemin/vers/mon-context.xml`.
@@ -152,7 +152,7 @@ Un `application.properties` posé à côté du jeu accepte tous les réglages de
 | `-Dladybug.seed=123` (avant `-jar`) | rejoue le même hasard : la graine est écrite dans les logs à chaque partie |
 | `-Dladybug.rendering=LINES_RENDERING` (avant `-jar`) | impose le style des murs au lieu du tirage au hasard |
 
-Un dossier `levels/` posé à côté du jeu remplace ou ajoute des niveaux (`level-N.txt`). Le générateur de niveaux, toutes les options et les commandes de test sont décrits dans [doc/outils-et-options.md](doc/outils-et-options.md).
+Un dossier `levels/` posé à côté du jeu remplace ou ajoute des niveaux (`level-N.txt`). Le générateur de niveaux, toutes les options et les commandes de test sont décrits dans [doc/outils-et-options.md](doc/outils-et-options.md). Toutes les commandes du projet (build, tests, marathon, Git, passage d'un poste à l'autre), en version PC et Mac : [doc/commandes.md](doc/commandes.md).
 
 Pour en savoir plus : [doc/patterns/configuration-externalisee.md](doc/patterns/configuration-externalisee.md).
 
