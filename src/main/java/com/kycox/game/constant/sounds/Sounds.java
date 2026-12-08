@@ -16,21 +16,14 @@
  */
 package com.kycox.game.constant.sounds;
 
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 /**
- * Enumération des sons à écouter dans le jeu.
+ * Enumération des sons à écouter dans le jeu : de simples noms de sons, avec le nom de leur
+ * fichier {@code .wav}.
  *
- * <p>Chaque son est chargé à la première demande ({@link #getClip()}), et non
- * plus dans le constructeur (étape 3.5.2) ; le jeu les précharge tous au démarrage
- * ({@code GameSounds.preloadSounds()}) pour éviter toute saccade. Le modèle du jeu utilise ces valeurs
- * comme de simples noms de sons ({@code NewSounds}) et ne charge donc jamais
- * rien. Sans carte son (serveur de CI, poste sans sortie audio), le chargement
- * échoue proprement : le jeu reste muet au lieu de planter.
+ * <p>Le modèle du jeu ({@code NewSounds}) et la photo de la partie n'utilisent que ces noms. Le
+ * chargement et la lecture des {@code Clip} sont faits côté vue, par
+ * {@code engine.view.sound.SoundClips} (étape 8.5b-3a) : le futur cœur ne connaît pas
+ * {@code javax.sound}.
  */
 public enum Sounds {
 	COMMON_TELEPORT("common_teleport.wav"), GAME_BEGIN_LEVEL("game_begin_level.wav"), GAME_SIREN_0("game_siren_0.wav"),
@@ -40,46 +33,14 @@ public enum Sounds {
 	LADYBUG_EAT_GHOST("ladybug_eatghost.wav"), LADYBUG_EXTRA_PAC("ladybug_extralife.wav"),
 	LADYBUG_INTERMISSION("ladybug_intermission.wav"), LADYBUG_IS_DYING("ladybug_death.wav");
 
-	private static final Logger logger = LoggerFactory.getLogger(Sounds.class);
-
 	private final String fileName;
-	private Clip clip;
-	private boolean loadFailed;
 
 	Sounds(String fileName) {
 		this.fileName = fileName;
 	}
 
-	/**
-	 * Le son, chargé à la première demande ; {@code null} si aucune sortie audio
-	 * n'est disponible.
-	 */
-	public synchronized Clip getClip() {
-		if (clip == null && !loadFailed) {
-			try {
-				var url = Sounds.class.getClassLoader().getResource("sound/wav/" + fileName);
-				var audioInputStream = AudioSystem.getAudioInputStream(url);
-				var newClip = AudioSystem.getClip();
-				newClip.open(audioInputStream);
-				clip = newClip;
-			} catch (Exception e) {
-				// IllegalArgumentException sans carte son, LineUnavailableException, IOException…
-				loadFailed = true;
-				logger.warn("Sound {} unavailable, the game stays silent for it: {}", fileName, e.toString());
-			}
-		}
-		return clip;
-	}
-
 	/** Nom du fichier {@code .wav}, dans {@code sound/wav/}. */
 	public String getFileName() {
 		return fileName;
-	}
-
-	public synchronized void stopSound() {
-		if (clip != null) {
-			clip.stop();
-			clip.setFramePosition(0);
-		}
 	}
 }
