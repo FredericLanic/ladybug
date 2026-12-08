@@ -6,7 +6,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.constant.level.file.FileLevel;
+import com.kycox.game.engine.maze.FileLevel;
 import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.engine.maze.ManageLevel;
 import com.kycox.game.engine.maze.Maze;

@@ -14,13 +14,12 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.constant.contract;
+package com.kycox.game.engine.maze;
 
 import com.kycox.game.tools.Position;
 import java.util.List;
 import java.util.Map;
 
-import com.kycox.game.engine.maze.ScreenBlock;
 
 public interface LevelStructure {
 	Position getGhostRegenerateBlockPoint();

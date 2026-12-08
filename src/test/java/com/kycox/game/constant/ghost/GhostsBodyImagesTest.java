@@ -1,5 +1,6 @@
 package com.kycox.game.constant.ghost;
 
+import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;

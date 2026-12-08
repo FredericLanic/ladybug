@@ -8,7 +8,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import com.kycox.game.Application;
-import com.kycox.game.constant.contract.GameModelForController;
+import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.tools.GameRandom;

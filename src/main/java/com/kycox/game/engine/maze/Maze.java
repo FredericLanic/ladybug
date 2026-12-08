@@ -18,7 +18,6 @@ package com.kycox.game.engine.maze;
 
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.constant.contract.LevelStructure;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.dijkstra.UnitDijkstra;
 import lombok.Getter;

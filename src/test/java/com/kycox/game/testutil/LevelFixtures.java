@@ -7,8 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.kycox.game.constant.contract.LevelStructure;
-import com.kycox.game.constant.level.file.FileLevel;
+import com.kycox.game.engine.maze.LevelStructure;
+import com.kycox.game.engine.maze.FileLevel;
 import com.kycox.game.constant.level.file.LevelLoader;
 import com.kycox.game.engine.maze.ManageLevel;
 import com.kycox.game.engine.maze.ScreenBlock;

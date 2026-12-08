@@ -1,6 +1,6 @@
 package com.kycox.game.body.ghost;
 
-import com.kycox.game.constant.contract.LevelStructure;
+import com.kycox.game.engine.maze.LevelStructure;
 import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;

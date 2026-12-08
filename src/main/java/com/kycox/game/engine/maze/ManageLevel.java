@@ -16,7 +16,6 @@
  */
 package com.kycox.game.engine.maze;
 
-import com.kycox.game.constant.contract.LevelStructure;
 import com.kycox.game.tools.Utils;
 
 import java.util.HashMap;

@@ -8,7 +8,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.constant.contract.LevelStructure;
+import com.kycox.game.engine.maze.LevelStructure;
 import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.engine.maze.ManageLevel;

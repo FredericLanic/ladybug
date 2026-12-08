@@ -16,7 +16,6 @@
  */
 package com.kycox.game.engine.view.ghost;
 
-import com.kycox.game.constant.ghost.GhostsBodyImages;
 import com.kycox.game.constant.ghost.GhostsColorImages;
 import com.kycox.game.snapshot.GhostSnapshot;
 

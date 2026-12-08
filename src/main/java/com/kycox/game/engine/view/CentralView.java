@@ -41,7 +41,7 @@ import org.springframework.context.ApplicationListener;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.engine.view.ghost.GhostPalette;
-import com.kycox.game.constant.ghost.GhostsBodyImages;
+import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import java.util.List;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;

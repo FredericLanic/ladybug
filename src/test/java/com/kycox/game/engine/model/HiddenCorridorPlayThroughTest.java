@@ -18,7 +18,7 @@ import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.game.GameMainConstants;
-import com.kycox.game.constant.level.file.FileLevel;
+import com.kycox.game.engine.maze.FileLevel;
 import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.engine.maze.ManageLevel;
 import com.kycox.game.engine.maze.Maze;
