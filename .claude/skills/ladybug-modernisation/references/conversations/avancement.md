@@ -37,3 +37,4 @@
 - Résoudre la manette Xbox sans fil sous Windows (D27).
 - 07/12 : présentation aperOX terminée (35 pages, PR #128 à #130). Reste à répéter la démo avant février.
 - **07/12** : fin de 7 bis (7 bis.2 murs mobiles mise de côté, 7 bis.3 close par 7F-3 + Builder) ; le marathon des téléporteurs passe sur GitHub, chaque nuit (PR #133 à #135).
+- **08/12** : marathon 20/20 OK, l'étape 7 peut être close (décision de Frédéric) ; aide-mémoire `doc/commandes.md`, documents périmés dans `doc/_archives/`, `CLAUDE.md` allégé après `/doctor` (PR #138 à #140).

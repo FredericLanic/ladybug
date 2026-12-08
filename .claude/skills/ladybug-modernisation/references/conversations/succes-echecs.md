@@ -43,3 +43,5 @@
 - **Piège (07/12)** : Claude ne peut pas piloter sa propre fenêtre ; les captures de l'application se font par PowerShell, au bon moment (capture différée pour une question). Le générateur PDF d'OX Slides veut le Chrome installé (`PUPPETEER_EXECUTABLE_PATH`).
 - **07/12, échecs** : durée du marathon mal estimée (2 min annoncées, 25 à 50 min réelles sur PC : chiffre repris d'un marathon Mac interrompu) ; commit poussé sur une PR déjà fusionnée (#134), rattrapé par #135. Leçon : vérifier qu'une PR est ouverte avant de pousser dessus.
 - **07/12, succès** : 5 parties du marathon sur 5 OK (50/50 niveaux, aucun ping-pong) ; essais GitHub verts du premier coup.
+- **08/12, succès** : marathon complet sur GitHub, 20 parties sur 20 OK (50 niveaux chacune), lancé à la main.
+- **08/12, leçon** : une planification GitHub toute neuve peut sauter ou retarder son premier lancement (ici ~10 h) ; regarder `gh run list --event schedule` avant de chercher une panne.
