@@ -125,3 +125,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 07/12/2026 — PC : marathon des téléporteurs, scripts en parallèle Mac/PC, marathon de nuit sur GitHub
 - 07/12/2026 — PC : documents republiés sur le compte perso, clôture complète
 - 08/12/2026 — PC : marathon manuel 20/20 OK, aide-mémoire des commandes, doc/_archives, /doctor et CLAUDE.md allégé
+- 08/12/2026 — PC : étape 8 terminée (D29 soldée, paquets maze et body.action, ARCHITECTURE.md, package-info, README, graphe Graphify final), 8.5 reportée ; clôture complète

@@ -88,7 +88,7 @@ Ces garde-fous tournent à chaque `mvn verify` et à chaque pull request.
 | **ArchUnit** (`ArchitectureTest`) | Quatre règles : le cœur du jeu ne touche ni Swing ni AWT ; une vue ne lit que le `GameSnapshot` ; seuls les contrôleurs écrivent un `PlayerInput` ; **aucune boucle entre paquets de premier niveau**. | [`doc/qualite/archunit.md`](doc/qualite/archunit.md) |
 | **Golden master** | Le journal d'une partie de référence, au battement près : tout changement de comportement se voit. | [`doc/patterns/golden-master.md`](doc/patterns/golden-master.md) |
 | **Robot** | Un joueur automatique qui joue des parties complètes ; il tourne chaque nuit sur GitHub (`marathon.yml`, 20 parties). | [`doc/qualite/robot.md`](doc/qualite/robot.md) |
-| **Tests** | Plus de 600 tests unitaires (`src/test`), un dossier par paquet. | [Test unitaire](doc/patterns/test-unitaire.md) |
+| **Tests** | Près de 1 000 tests unitaires (`src/test`), un dossier par paquet. | [Test unitaire](doc/patterns/test-unitaire.md) |
 | **Mutation, JaCoCo, SonarQube Cloud** | La qualité des tests, la couverture, les défauts du code. | [`doc/qualite/`](doc/qualite/README.md) |
 
 La règle « aucune boucle » mérite un mot : elle a été **gelée** pendant plusieurs étapes (53 boucles connues), puis la dette a été remboursée à l'étape 8 et la règle est devenue simple. Toute nouvelle boucle fait échouer le build. Si cela arrive, la bonne réaction est de **déplacer le code** vers le bon paquet, pas d'assouplir la règle.
