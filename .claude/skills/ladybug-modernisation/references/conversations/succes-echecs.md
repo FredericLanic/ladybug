@@ -45,3 +45,4 @@
 - **07/12, succès** : 5 parties du marathon sur 5 OK (50/50 niveaux, aucun ping-pong) ; essais GitHub verts du premier coup.
 - **08/12, succès** : marathon complet sur GitHub, 20 parties sur 20 OK (50 niveaux chacune), lancé à la main.
 - **08/12, leçon** : une planification GitHub toute neuve peut sauter ou retarder son premier lancement (ici ~10 h) ; regarder `gh run list --event schedule` avant de chercher une panne.
+- 08/12/2026 succès : D29 résolue en petites PR (53 → 22 → 5 → 2 → 0), golden master inchangé. Échecs évités : `sed -i` retire les CRLF (utiliser `perl -pi`) ; `graphify-out/` refusé en lecture, copie manuelle par Frédéric.
