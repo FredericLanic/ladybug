@@ -1,5 +1,6 @@
 package com.kycox.game.engine.score;
 
+import com.kycox.game.snapshot.MessageType;
 import com.kycox.game.tools.Position;
 import static org.assertj.core.api.Assertions.assertThat;
 

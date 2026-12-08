@@ -1,4 +1,4 @@
-package com.kycox.game.engine.score;
+package com.kycox.game.snapshot;
 
 import lombok.Getter;
 

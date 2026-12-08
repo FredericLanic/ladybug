@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.score;
 
+import com.kycox.game.snapshot.MessageType;
 import com.kycox.game.tools.Position;
 import lombok.Getter;
 import org.springframework.stereotype.Component;
