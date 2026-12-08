@@ -15,7 +15,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 
 | Depuis | Commande |
 |---|---|
-| le jar | `java -jar target/ladybug-0.8.0-SNAPSHOT.jar` |
+| le jar | `java -jar target/ladybug-0.9.0-SNAPSHOT.jar` |
 | les sources | `mvn -q spring-boot:run` |
 
 Le jeu cherche ses fichiers externes dans le **dossier de lancement** (le dossier courant) :
@@ -48,7 +48,7 @@ mvn -q spring-boot:run -Dspring-boot.run.workingDirectory=$HOME/Documents/perso/
 Les options `-D…` se placent **avant** `-jar` :
 
 ```bash
-java -Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING -jar target/ladybug-0.8.0-SNAPSHOT.jar
+java -Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING -jar target/ladybug-0.9.0-SNAPSHOT.jar
 ```
 
 Depuis les sources, elles passent par `jvmArguments` :
