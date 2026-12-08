@@ -18,7 +18,7 @@ import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.tools.dijkstra.Dijkstra;
+import com.kycox.game.engine.maze.path.Dijkstra;
 
 /**
  * Comportement commun des fantômes calculés par l'ordinateur

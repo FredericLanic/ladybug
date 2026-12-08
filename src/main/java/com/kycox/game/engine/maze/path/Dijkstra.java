@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.tools.dijkstra;
+package com.kycox.game.engine.maze.path;
 
 import com.kycox.game.tools.Position;
 import java.util.List;

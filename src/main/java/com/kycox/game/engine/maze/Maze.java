@@ -19,7 +19,7 @@ package com.kycox.game.engine.maze;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.tools.dijkstra.UnitDijkstra;
+import com.kycox.game.engine.maze.path.UnitDijkstra;
 import lombok.Getter;
 import org.springframework.stereotype.Component;
 

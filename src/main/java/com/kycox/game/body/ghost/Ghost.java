@@ -27,7 +27,7 @@ import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.tools.maths.GhostSensitiveBehaviour;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.tools.dijkstra.Dijkstra;
+import com.kycox.game.engine.maze.path.Dijkstra;
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
