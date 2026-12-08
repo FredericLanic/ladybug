@@ -7,9 +7,8 @@
  * ({@code GameMainConstants}), les calculs de vitesse et de difficulté
  * ({@code tools.maths}) et les horloges du jeu ({@code tools.timer}).</p>
  *
- * <p><b>Sens des dépendances</b> : c'est la base de l'arbre. Ce paquet n'importe
- * presque rien du projet (seulement {@code launcher.GuiComponent}, pour
- * {@code Screen}) et tous les autres peuvent l'utiliser. La règle ArchUnit
+ * <p><b>Sens des dépendances</b> : c'est la base de l'arbre. Ce paquet n'importe rien
+ * du projet et tous les autres peuvent l'utiliser. La règle ArchUnit
  * {@code ArchitectureTest} interdit toute boucle entre paquets.</p>
  */
 package com.kycox.game.tools;

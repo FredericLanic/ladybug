@@ -1,4 +1,4 @@
-package com.kycox.game.constant.level;
+package com.kycox.game.engine.view.images;
 
 import lombok.Getter;
 
@@ -7,7 +7,7 @@ import java.awt.*;
 import java.util.Objects;
 
 @Getter
-public enum LevelImages584 {
+public enum LevelImagesRedLines {
 	NO_RIGHT_LEFT_UP_DOWN("no_right_left_up_down.png"), RIGHT_NO_LEFT_UP_DOWN("right_no_left_up_down.png"),
 	RIGHT_LEFT_UP_DOWN("right_left_up_down.png"), RIGHT_LEFT_UP_NO_DOWN("right_left_up_no_down.png"),
 
@@ -27,8 +27,8 @@ public enum LevelImages584 {
 	private final Image image;
 	private final ClassLoader classLoader = getClass().getClassLoader();
 
-	LevelImages584(String fileName) {
-		var pathName = "images/level/584/" + fileName;
+	LevelImagesRedLines(String fileName) {
+		var pathName = "images/level/redLines/" + fileName;
 		image = new ImageIcon(Objects.requireNonNull(classLoader.getResource(pathName))).getImage();
 	}
 }

@@ -19,12 +19,12 @@ package com.kycox.game.engine.view.ghost;
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.constant.ghost.GhostEyesImages;
-import com.kycox.game.constant.ghost.GhostHatImages;
+import com.kycox.game.engine.view.images.GhostEyesImages;
+import com.kycox.game.engine.view.images.GhostHatImages;
 import com.kycox.game.constant.ghost.GhostHeadbandImages;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.properties.GameProperties;
-import com.kycox.game.tools.ImageUtils;
+import com.kycox.game.engine.view.images.ImageUtils;
 import com.kycox.game.launcher.GuiComponent;
 
 import java.awt.*;

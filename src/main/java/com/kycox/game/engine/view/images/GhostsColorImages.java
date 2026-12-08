@@ -14,24 +14,28 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.constant.ghost;
+package com.kycox.game.engine.view.images;
+
+import java.awt.Image;
+import java.util.Objects;
+
+import javax.swing.ImageIcon;
 
 import lombok.Getter;
 
-import javax.swing.*;
-import java.awt.*;
-import java.util.Objects;
-
+/**
+ * Is a subpart of GhostsBodyImage; please, don't use it in directly
+  */
 @Getter
-public enum GhostEyesImages {
-	GHOST_DOWN_EYES("DownEyes.png"), GHOST_LEFT_EYES("LeftEyes.png"), GHOST_RIGHT_EYES("RightEyes.png"),
-	GHOST_UP_EYES("UpEyes.png");
+public enum GhostsColorImages {
+	GHOST_CYAN_COLOR("cyan.png"), GHOST_GREY_COLOR("grey.png"), GHOST_ORANGE_COLOR("orange.png"),
+	GHOST_PINK_COLOR("pink.png"), GHOST_RED_COLOR("red.png"), GHOST_CAMOUFLAGE_COLOR("camouflage.png"), GHOST_GRAY_CAMOUFLAGE_COLOR("greyCamouflage.png");
 
 	private final Image image;
 	private final ClassLoader classLoader = getClass().getClassLoader();
 
-	GhostEyesImages(String fileName) {
-		var pathName = "images/ghosts/eyes/" + fileName;
+	GhostsColorImages(String fileName) {
+		var pathName = "images/ghosts/color/" + fileName;
 		image = new ImageIcon(Objects.requireNonNull(classLoader.getResource(pathName))).getImage();
 	}
 }

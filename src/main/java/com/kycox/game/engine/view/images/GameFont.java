@@ -1,4 +1,4 @@
-package com.kycox.game.constant.font;
+package com.kycox.game.engine.view.images;
 
 import lombok.Getter;
 import org.slf4j.Logger;

@@ -20,8 +20,8 @@ import java.awt.Image;
 
 import javax.swing.Timer;
 
-import com.kycox.game.constant.ghost.GhostEyesImages;
-import com.kycox.game.tools.timer.TimerView;
+import com.kycox.game.engine.view.images.GhostEyesImages;
+import com.kycox.game.engine.view.images.TimerView;
 import com.kycox.game.engine.view.body.BodyImg;
 
 public class GhostDyingView implements TimerView {

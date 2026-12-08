@@ -16,12 +16,12 @@
  */
 package com.kycox.game.engine.view.down;
 
-import com.kycox.game.constant.contract.MainGraphicStructure;
+import com.kycox.game.engine.view.images.MainGraphicStructure;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.EventGameModel;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.timer.SimpleTimer;
-import com.kycox.game.tools.Screen;
+import com.kycox.game.engine.view.images.Screen;
 import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import jakarta.annotation.PostConstruct;

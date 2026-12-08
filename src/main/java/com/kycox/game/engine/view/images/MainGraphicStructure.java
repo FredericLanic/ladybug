@@ -14,33 +14,20 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.constant.game;
+package com.kycox.game.engine.view.images;
 
-import java.awt.Image;
-import java.util.Objects;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
 
-import javax.swing.ImageIcon;
+import javax.swing.JPanel;
 
-import lombok.Getter;
+public interface MainGraphicStructure {
+	void add(Component comp, Object constraints);
 
-/**
- * Enumération des images à afficher dans le jeu
- *
- * @author kycox
- *
- */
-@Getter
-public enum GameImages {
-	EMPTY("images/empty.png"),
-    // ladybug plugins
-	LADYBUG_PLUGIN_OX_UP("images/ladybug/skin/OXiane/OXup.gif"),
-    // teleportation
-	TELEPORTATION("images/Teleportation.png");
-
-	private final Image image;
-	private final ClassLoader classLoader = getClass().getClassLoader();
-
-	GameImages(String fileName) {
-		image = new ImageIcon(Objects.requireNonNull(classLoader.getResource(fileName))).getImage();
+	default void addPanel(JPanel jPanel, Dimension dimension, String borderLayout) {
+		jPanel.setBackground(Color.BLACK);
+		jPanel.setPreferredSize(dimension);
+		add(jPanel, borderLayout);
 	}
 }

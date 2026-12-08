@@ -18,12 +18,12 @@ package com.kycox.game.engine.view.map;
 
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.constant.game.GameImages;
-import com.kycox.game.constant.level.LevelImages492;
+import com.kycox.game.engine.view.images.GameImages;
+import com.kycox.game.engine.view.images.LevelImages492;
 import com.kycox.game.constant.fruits.Fruits;
-import com.kycox.game.tools.FruitSway;
+import com.kycox.game.engine.view.images.FruitSway;
 import com.kycox.game.properties.GameProperties;
-import com.kycox.game.tools.PointSprites;
+import com.kycox.game.engine.view.images.PointSprites;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.snapshot.CellSnapshot;

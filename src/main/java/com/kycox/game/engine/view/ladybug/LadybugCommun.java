@@ -18,10 +18,10 @@ package com.kycox.game.engine.view.ladybug;
 
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.constant.game.GameImages;
-import com.kycox.game.constant.ladybug.LadybugImages;
+import com.kycox.game.engine.view.images.GameImages;
+import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.properties.GameProperties;
-import com.kycox.game.tools.ImageUtils;
+import com.kycox.game.engine.view.images.ImageUtils;
 import com.kycox.game.engine.view.body.BodyImg;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;

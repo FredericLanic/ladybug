@@ -1,7 +1,7 @@
 package com.kycox.game.engine.view.map.rendering;
 
 import com.kycox.game.tools.Position;
-import com.kycox.game.constant.level.LevelImages584;
+import com.kycox.game.engine.view.images.LevelImages584;
 import com.kycox.game.engine.view.map.OutlineBlock;
 import com.kycox.game.engine.view.map.MazeOutline;
 import com.kycox.game.tools.Utils;
