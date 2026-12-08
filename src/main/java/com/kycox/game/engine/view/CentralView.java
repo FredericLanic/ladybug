@@ -26,6 +26,7 @@ import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.model.EventGameModel;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.tools.Utils;
+import com.kycox.game.engine.view.fps.FpsCamera;
 import com.kycox.game.engine.view.fps.FpsRenderer;
 import com.kycox.game.engine.view.fps.FpsSprites;
 import com.kycox.game.engine.view.ghost.GhostView;
@@ -107,6 +108,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	/** Voile du mode lampe (7E-3). */
 	private final transient LampVeil lampVeil;
 	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
+	/** Prototype FPS : l'angle dessiné de la caméra, qui tourne en douceur vers le cap. */
+	private final transient FpsCamera fpsCamera = new FpsCamera();
+
 	public CentralView(GhostView ghostView,
 					   KeyboardController keyboardController,
 					   LadybugDyingView ladybugDyingView,
@@ -243,8 +247,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var cameraX = (double) ladybug.position().x() / GameMainConstants.BLOCK_SIZE + 0.5;
 		var cameraY = (double) ladybug.position().y() / GameMainConstants.BLOCK_SIZE + 0.5;
 		var sprites = FpsSprites.of(snapshot, VisibilityRule.of(snapshot, Perception.STANDARD));
-		FpsRenderer.render(g2d, snapshot.maze(), cameraX, cameraY, Math.atan2(heading.y(), heading.x()), getWidth(),
-		        getHeight(), sprites);
+		// la caméra tourne en douceur vers le cap ; les commandes, elles, suivent le cap exact (un quart de tour)
+		var angle = fpsCamera.follow(Math.atan2(heading.y(), heading.x()), System.nanoTime());
+		FpsRenderer.render(g2d, snapshot.maze(), cameraX, cameraY, angle, getWidth(), getHeight(), sprites);
 		drawMinimap(g2d, heading);
 	}
 
