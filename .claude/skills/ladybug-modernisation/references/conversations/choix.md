@@ -40,3 +40,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - **Marathon de nuit sur GitHub** (07/12) : 20 machines en parallèle, gratuites (dépôt public), au lieu de 10 h sur le PC ; seulement si le build Linux est vert ; pas sur les PR.
 - **Mac et PC** (07/12) : chaque script ou commande est livré pour les deux postes (`.cmd` et `.sh`).
 - 08/12/2026 : règle ArchUnit « aucune boucle » sans registre (décision de Frédéric) ; 8.5 (cœur sans Spring) reportée tant que le réseau ou Android n'est pas un vrai chantier.
+- 08/12/2026 : FPS : flèches relatives au cap, FOV 90°, rotation 450°/s, plan sans brouillard de guerre, fpsView local éteint par défaut (F8) ; WebSocket partout, libGDX commun.
