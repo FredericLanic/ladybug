@@ -17,7 +17,7 @@ import com.tngtech.archunit.library.freeze.FreezingArchRule;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.engine.model.EventGameModel;
-import com.kycox.game.engine.score.MessageType;
+import com.kycox.game.snapshot.MessageType;
 import com.kycox.game.input.PlayerInput;
 
 /**

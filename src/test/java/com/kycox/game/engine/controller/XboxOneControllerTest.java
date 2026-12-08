@@ -27,7 +27,6 @@ import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.EventGameModel;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.input.PlayerInput;
-import com.kycox.game.input.PlayerInputs;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;

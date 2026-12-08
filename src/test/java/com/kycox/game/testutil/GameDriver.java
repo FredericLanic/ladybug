@@ -1,6 +1,6 @@
 package com.kycox.game.testutil;
 
-import com.kycox.game.input.PlayerInputs;
+import com.kycox.game.engine.controller.PlayerInputs;
 import java.nio.file.Path;
 
 import org.springframework.boot.Banner;

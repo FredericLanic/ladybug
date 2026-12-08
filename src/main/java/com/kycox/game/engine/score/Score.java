@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.score;
 
+import com.kycox.game.snapshot.MessageType;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.engine.controller.KeyboardController;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.model.EventGameModel;
-import com.kycox.game.engine.score.MessageType;
+import com.kycox.game.snapshot.MessageType;
 import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
 import com.kycox.game.engine.view.ladybug.LadybugView;

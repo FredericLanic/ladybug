@@ -16,7 +16,6 @@
  */
 package com.kycox.game.snapshot;
 
-import com.kycox.game.engine.score.MessageType;
 import com.kycox.game.tools.Position;
 
 /**
