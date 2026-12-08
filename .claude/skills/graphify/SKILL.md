@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # /graphify
 
+> Ladybug : toujours lancer `GRAPHIFY_BACKEND=none graphify …` (consigne du projet, déplacée depuis `CLAUDE.md`).
+
 Turn any folder of files into a navigable knowledge graph with community detection, an honest audit trail, and three outputs: interactive HTML, GraphRAG-ready JSON, and a plain-language GRAPH_REPORT.md.
 
 ## Usage
