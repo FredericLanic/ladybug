@@ -1,6 +1,6 @@
 package com.kycox.game.body.ghost;
 
-import com.kycox.game.engine.maze.LevelStructure;
+import com.kycox.game.maze.LevelStructure;
 import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;

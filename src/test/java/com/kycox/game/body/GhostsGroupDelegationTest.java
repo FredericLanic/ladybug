@@ -15,8 +15,8 @@ import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.engine.bodyaction.ghost.GhostActions;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.body.action.ghost.GhostActions;
+import com.kycox.game.maze.Maze;
 import com.kycox.game.input.PlayerInput;
 import com.kycox.game.tools.Position;
 

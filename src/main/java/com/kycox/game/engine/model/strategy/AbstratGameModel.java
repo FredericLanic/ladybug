@@ -6,7 +6,7 @@ import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.constant.ladybug.LadybugStatus;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.CurrentProgramStatus;
 import com.kycox.game.engine.model.Doors;

@@ -18,7 +18,7 @@ package com.kycox.game.body.ghost;
 
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.ghost.GhostBehaviour;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 
 /**
  * Façon dont un fantôme normal, sensible à Ladybug, choisit où aller (étape 6.1).

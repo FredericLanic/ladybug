@@ -17,7 +17,7 @@
 package com.kycox.game.body.ghost;
 
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 
 /** Embuscade : le fantôme vise la case devant Ladybug (ancien comportement SMART). */
 public final class AmbushStrategy implements GhostMoveStrategy {

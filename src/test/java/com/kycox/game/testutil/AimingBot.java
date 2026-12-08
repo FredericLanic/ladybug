@@ -14,7 +14,7 @@ import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.engine.model.GameModel;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 
 /**
  * Bot qui vise (étape 3.5.2e) : il joue Ladybug à la place d'un humain, à

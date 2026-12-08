@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.ghost.GhostBehaviour;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;

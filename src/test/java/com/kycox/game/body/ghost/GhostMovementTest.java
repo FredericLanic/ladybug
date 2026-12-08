@@ -1,6 +1,6 @@
 package com.kycox.game.body.ghost;
 
-import com.kycox.game.engine.maze.LevelStructure;
+import com.kycox.game.maze.LevelStructure;
 import com.kycox.game.testutil.Ghosts;
 import com.kycox.game.tools.Position;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -15,10 +15,10 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.engine.maze.path.Dijkstra;
+import com.kycox.game.maze.path.Dijkstra;
 
 /**
  * Comportement commun des fantômes calculés par l'ordinateur

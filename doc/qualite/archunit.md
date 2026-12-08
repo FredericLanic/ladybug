@@ -43,21 +43,20 @@ Method <CentralView.drawScoresIncrement(Graphics2D)> calls method <MessageType.g
 
 Ce message-là est réel : au premier passage, il a montré que `MessageType` voyage dans le snapshot. Il a rejoint la liste des exceptions assumées.
 
-*Dette gelée.* La règle des boucles en a trouvé **53**, surtout à cause du package `constant`, qui mélange constantes, contrats, images et données de niveaux (dette D29). Tout réorganiser tout de suite aurait été une étape à part entière. La règle est donc **gelée** (`FreezingArchRule`) :
+*Dette gelée, puis soldée.* La règle des boucles en a d'abord trouvé **53**, surtout à cause du package `constant`, qui mélangeait constantes, contrats, images et données de niveaux (dette D29). Tout réorganiser tout de suite aurait été une étape à part entière : la règle a donc été **gelée** (`FreezingArchRule`), avec un registre des boucles existantes (`src/test/resources/archunit-store/`). Une boucle nouvelle faisait échouer le build, une boucle supprimée sortait du registre.
+
+La dette a été remboursée à l'étape 8 (08/12/2026) en quatre PR : 5 fichiers sortis de `constant`, `tools` rendu autonome (`Dijkstra` déplacé dans `engine`), trois liens coupés (`MessageType`, `PlayerInputs`, `Maze.updateScreenBlock`), puis `engine.maze` devenu le paquet `maze` et `engine.bodyaction` devenu `body.action`. Le registre est tombé de 53 à 0 boucle, et la règle est maintenant **simple** :
 
 ```java
-static final ArchRule noNewCyclesBetweenTopLevelPackages = FreezingArchRule
-        .freeze(slices().matching("com.kycox.game.(*)..").should().beFreeOfCycles())
-        .associateViolationLinesVia(ArchitectureTest::sameCycle);
+static final ArchRule noCyclesBetweenTopLevelPackages = slices().matching("com.kycox.game.(*)..").should()
+        .beFreeOfCycles();
 ```
 
-- les boucles d'aujourd'hui sont enregistrées dans `src/test/resources/archunit-store/` ;
-- une boucle **nouvelle** fait échouer le build ;
-- une boucle supprimée sort du registre et ne peut plus revenir.
+- plus de registre : toute boucle, même nouvelle, fait échouer le build et affiche son chemin ;
+- ne jamais « geler » ni assouplir cette règle pour faire passer une boucle : il vaut mieux déplacer le code concerné.
 
 Où le trouver :
 - les règles : [`ArchitectureTest.java`](../../src/test/java/com/kycox/game/ArchitectureTest.java) ;
-- les réglages du gel : [`archunit.properties`](../../src/test/resources/archunit.properties) ;
 - le lancement : avec les autres tests (`mvn test`), moins d'une seconde.
 
 **🟣 Le recul (senior / vétéran)**

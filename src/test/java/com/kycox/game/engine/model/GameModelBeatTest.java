@@ -23,7 +23,7 @@ import com.kycox.game.engine.model.strategy.IGameModelAction;
 import com.kycox.game.engine.model.strategy.ManageActionContext;
 import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 import com.kycox.game.engine.sound.NewSounds;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;

@@ -8,10 +8,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.engine.maze.LevelStructure;
+import com.kycox.game.maze.LevelStructure;
 import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.engine.maze.Maze;
-import com.kycox.game.engine.maze.ManageLevel;
+import com.kycox.game.maze.Maze;
+import com.kycox.game.maze.ManageLevel;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;

@@ -53,7 +53,7 @@ Le dessin lit chaque information à la bonne source :
 - la **taille en pixels** est calculée par `CentralView` (nombre de cases × `BLOCK_SIZE`).
 
 Où le trouver :
-- [`Maze`](../../src/main/java/com/kycox/game/engine/maze/Maze.java), anciennement `engine/screendata/ScreenData`
+- [`Maze`](../../src/main/java/com/kycox/game/maze/Maze.java), anciennement `engine/screendata/ScreenData`
 - [`MazeOutline`](../../src/main/java/com/kycox/game/engine/view/map/MazeOutline.java) et [`MazeOutlineTest`](../../src/test/java/com/kycox/game/engine/view/map/MazeOutlineTest.java)
 - [`DisplayRendering`](../../src/main/java/com/kycox/game/engine/view/map/rendering/DisplayRendering.java), qui passe le contour aux dessins des murs
 

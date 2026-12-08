@@ -12,7 +12,6 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
-import com.tngtech.archunit.library.freeze.FreezingArchRule;
 
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
@@ -36,12 +35,12 @@ import com.kycox.game.input.PlayerInput;
 class ArchitectureTest {
 
 	/** Le cœur du jeu : règles, personnages, labyrinthe, entrées, photo de la partie. */
-	private static final String[] GAME_CORE = { "com.kycox.game.engine.model..", "com.kycox.game.engine.maze..",
-	        "com.kycox.game.engine.bodyaction..", "com.kycox.game.engine.score..", "com.kycox.game.body..",
+	private static final String[] GAME_CORE = { "com.kycox.game.engine.model..", "com.kycox.game.maze..",
+	        "com.kycox.game.engine.score..", "com.kycox.game.body..",
 	        "com.kycox.game.input..", "com.kycox.game.snapshot..", "com.kycox.game.preferences.." };
 
 	/** Les packages du modèle « vivant », celui que les vues ne doivent pas lire. */
-	private static final String LIVE_MODEL = "com\\.kycox\\.game\\.(engine\\.(model|maze|bodyaction|score)|body)(\\..*)?";
+	private static final String LIVE_MODEL = "com\\.kycox\\.game\\.(engine\\.(model|score)|body|maze)(\\..*)?";
 
 	/**
 	 * Exceptions assumées à la règle des vues : l'événement qui transporte la photo,
@@ -85,31 +84,14 @@ class ArchitectureTest {
 	        .because("un ordre de joueur vient d'un clavier, d'une manette ou (plus tard) du réseau");
 
 	/**
-	 * Pas de nouvelle dépendance en boucle entre les grands packages.
+	 * Aucune boucle entre les grands packages (dette D29 soldée le 08/12/2026).
 	 *
-	 * <p>Il en existe déjà (dette D29) : surtout à cause de {@code constant}, qui
-	 * mélange vraies constantes, contrats, images et données de niveaux. Plutôt
-	 * que de tout réécrire maintenant, la règle est « gelée » : les boucles
-	 * actuelles sont enregistrées dans {@code src/test/resources/archunit-store},
-	 * seule une boucle nouvelle fait échouer le build, et chaque boucle supprimée
-	 * disparaît du registre (elle ne peut plus revenir).
+	 * <p>Les packages de premier niveau forment un graphe sans cycle : si un nouvel
+	 * import referme une boucle (par exemple {@code body} qui importerait de
+	 * nouveau {@code engine}), le build échoue tout de suite et la règle affiche le
+	 * chemin de la boucle.
 	 */
 	@ArchTest
-	static final ArchRule noNewCyclesBetweenTopLevelPackages = FreezingArchRule
-	        .freeze(slices().matching("com.kycox.game.(*)..").should().beFreeOfCycles())
-	        .associateViolationLinesVia(ArchitectureTest::sameCycle);
-
-	/**
-	 * Une boucle est reconnue par son chemin (body -> engine -> body), sans tenir
-	 * compte du nombre de dépendances sur chaque lien : sinon, ajouter un simple
-	 * appel sur un lien déjà en boucle ferait croire à une nouvelle boucle. Les
-	 * dépendances ne sont pas détaillées (voir {@code archunit.properties}).
-	 */
-	private static boolean sameCycle(String storedLine, String currentLine) {
-		return withoutCounts(storedLine).equals(withoutCounts(currentLine));
-	}
-
-	private static String withoutCounts(String line) {
-		return line.replaceAll("\\(\\d+ further dependencies have been omitted\\.\\.\\.\\)", "(…)");
-	}
+	static final ArchRule noCyclesBetweenTopLevelPackages = slices().matching("com.kycox.game.(*)..").should()
+	        .beFreeOfCycles();
 }

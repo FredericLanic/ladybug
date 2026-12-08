@@ -1,6 +1,6 @@
 package com.kycox.game.engine.view.map;
 
-import com.kycox.game.engine.maze.LevelStructure;
+import com.kycox.game.maze.LevelStructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.Stream;
@@ -28,7 +28,7 @@ class MazeOutlineTest {
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("levels")
 	@DisplayName("le contour couvre chaque case du labyrinthe, avec la même forme (mur ou pas)")
-	void theOutlineCopiesEveryBlock(String name, com.kycox.game.engine.maze.LevelStructure level) {
+	void theOutlineCopiesEveryBlock(String name, com.kycox.game.maze.LevelStructure level) {
 		var maze = LevelFixtures.mazeOf(level);
 		var outline = new MazeOutline().of(GameSnapshotFactory.mazeOf(maze));
 
@@ -42,7 +42,7 @@ class MazeOutlineTest {
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("levels")
 	@DisplayName("les bords extérieurs n'ont pas de bordure (ils sont dessinés à part)")
-	void outerBordersAreRemoved(String name, com.kycox.game.engine.maze.LevelStructure level) {
+	void outerBordersAreRemoved(String name, com.kycox.game.maze.LevelStructure level) {
 		var maze = LevelFixtures.mazeOf(level);
 		var outline = new MazeOutline().of(GameSnapshotFactory.mazeOf(maze));
 		var lastX = outline.getNbrBlocksByLine() - 1;
