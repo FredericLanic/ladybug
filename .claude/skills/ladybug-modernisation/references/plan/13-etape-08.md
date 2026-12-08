@@ -1,4 +1,5 @@
 ## Étape 8 : modernisation du langage et ménage
+**8A faite le 08/12/2026** (branche `etape-8-menage`) : `log4j2-test.xml` supprimé (jamais sur le classpath, il était dans `src/main/java`) ; `images/_inWork` déplacé en `images-sources/` à la racine (exclusion du pom retirée, README mis à jour). Déjà faits avant : `commons-logging` remplacé par SLF4J, `log4j.properties`, `view/tests` et `TraceurAdvice` supprimés. Reste : 8.1 (records, switch), 8.3 bis (D29), 8.4, 8.5.
 8.1 `record`, `switch` avec pattern matching, `var` lorsqu'il clarifie le code.
 8.2 Logs : passage de `commons-logging` à SLF4J ; suppression de `log4j.properties` et de `src/main/java/log4j2-test.xml`.
 8.3 Ménage :
