@@ -14,8 +14,10 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.input;
+package com.kycox.game.engine.controller;
 
+import com.kycox.game.input.InputSource;
+import com.kycox.game.input.PlayerInput;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import org.springframework.stereotype.Component;
