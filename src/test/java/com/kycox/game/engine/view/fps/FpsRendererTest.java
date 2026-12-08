@@ -4,11 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.Mazes;
+import com.kycox.game.tools.Position;
 
 /**
  * Le dessin à la première personne : on peint une image en mémoire dans une pièce de 5 × 5
@@ -90,6 +94,106 @@ class FpsRendererTest {
 		var color = FpsRenderer.wallColor(RayCaster.Face.WEST, 100);
 
 		assertThat(color.getBlue()).isPositive();
+	}
+
+	/** Peint une pièce de 5 × 5 cases depuis (0,5 ; 2,5), regard vers l'est, avec ces objets. */
+	private static BufferedImage paintWithSprites(MazeSnapshot maze, List<FpsRenderer.Sprite> sprites) {
+		var image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
+		var g2d = image.createGraphics();
+		FpsRenderer.render(g2d, maze, 0.5, 2.5, 0, WIDTH, HEIGHT, sprites);
+		g2d.dispose();
+		return image;
+	}
+
+	/** Un disque de la taille d'une gomme ordinaire, au niveau des yeux. */
+	private static FpsRenderer.Sprite disc(double x, Color color) {
+		return new FpsRenderer.Sprite(x, 2.5, 0.3, 0, color);
+	}
+
+	/**
+	 * Nombre de pixels de la colonne centrale qui appartiennent à un objet rouge : le rouge y dépasse
+	 * 90, ce qu'aucun mur (70 au plus) ni le sol (45) n'atteint, même au plus sombre d'un objet (102).
+	 */
+	private static int redPixelsInCenterColumn(BufferedImage image) {
+		var count = 0;
+		for (var y = 0; y < HEIGHT; y++) {
+			if (new Color(image.getRGB(CENTER, y)).getRed() > 90) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	@Test
+	@DisplayName("Un objet devant la caméra est dessiné à l'écran, dans sa couleur éclairée selon la distance")
+	void spriteInFrontIsDrawn() {
+		var image = paintWithSprites(Mazes.emptyRoom(5), List.of(disc(3.5, Color.RED)));
+
+		assertThat(image.getRGB(CENTER, HEIGHT / 2)).isEqualTo(FpsRenderer.spriteColor(Color.RED, 3).getRGB());
+	}
+
+	@Test
+	@DisplayName("Un objet derrière la caméra n'est pas dessiné")
+	void spriteBehindTheCameraIsNotDrawn() {
+		var image = paintWithSprites(Mazes.emptyRoom(5), List.of(disc(-0.5, Color.RED)));
+
+		assertThat(redPixelsInCenterColumn(image)).isZero();
+	}
+
+	@Test
+	@DisplayName("Un objet derrière un mur est caché par lui")
+	void spriteBehindAWallIsHidden() {
+		var wallAt2 = Mazes.room(5, cell -> cell.coordinate().equals(new Position(1, 2))
+		        ? new CellSnapshot(cell.coordinate(), false, false, true, false, false, false, false, false, false, 0)
+		        : cell);
+
+		var image = paintWithSprites(wallAt2, List.of(disc(3.5, Color.RED)));
+
+		assertThat(redPixelsInCenterColumn(image)).isZero();
+	}
+
+	@Test
+	@DisplayName("Un objet proche est plus grand qu'un objet lointain")
+	void nearSpriteIsBiggerThanFarSprite() {
+		var near = redPixelsInCenterColumn(paintWithSprites(Mazes.emptyRoom(5), List.of(disc(1.5, Color.RED))));
+		var far = redPixelsInCenterColumn(paintWithSprites(Mazes.emptyRoom(5), List.of(disc(3.5, Color.RED))));
+
+		assertThat(near).isGreaterThan(far);
+	}
+
+	@Test
+	@DisplayName("Un objet proche recouvre un objet lointain, quel que soit l'ordre de la liste")
+	void nearSpriteCoversFarSprite() {
+		var near = disc(1.5, Color.RED);
+		var far = disc(3.5, Color.GREEN);
+
+		var expected = FpsRenderer.spriteColor(Color.RED, 1).getRGB();
+		assertThat(paintWithSprites(Mazes.emptyRoom(5), List.of(near, far)).getRGB(CENTER, HEIGHT / 2)).isEqualTo(expected);
+		assertThat(paintWithSprites(Mazes.emptyRoom(5), List.of(far, near)).getRGB(CENTER, HEIGHT / 2)).isEqualTo(expected);
+	}
+
+	@Test
+	@DisplayName("Un objet hors du champ de vision ne change pas l'image")
+	void spriteOutsideTheViewChangesNothing() {
+		var side = new FpsRenderer.Sprite(1.5, 4.9, 0.3, 0, Color.RED);
+
+		var with = paintWithSprites(Mazes.emptyRoom(5), List.of(side));
+		var without = paintWithSprites(Mazes.emptyRoom(5), List.of());
+
+		for (var y = 0; y < HEIGHT; y++) {
+			for (var x = 0; x < WIDTH; x++) {
+				assertThat(with.getRGB(x, y)).isEqualTo(without.getRGB(x, y));
+			}
+		}
+	}
+
+	@Test
+	@DisplayName("Un objet lointain est plus sombre, mais jamais noir")
+	void farSpriteIsDarkerButNotBlack() {
+		var near = FpsRenderer.spriteColor(Color.RED, 1);
+		var far = FpsRenderer.spriteColor(Color.RED, 7.9);
+
+		assertThat(far.getRed()).isLessThan(near.getRed()).isPositive();
 	}
 
 	@Test
