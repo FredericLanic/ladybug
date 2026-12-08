@@ -152,7 +152,7 @@ Un `application.properties` posé à côté du jeu accepte tous les réglages de
 | `-Dladybug.seed=123` (avant `-jar`) | rejoue le même hasard : la graine est écrite dans les logs à chaque partie |
 | `-Dladybug.rendering=LINES_RENDERING` (avant `-jar`) | impose le style des murs au lieu du tirage au hasard |
 
-Un dossier `levels/` posé à côté du jeu remplace ou ajoute des niveaux (`level-N.txt`). Le générateur de niveaux, toutes les options et les commandes de test sont décrits dans [doc/outils-et-options.md](doc/outils-et-options.md).
+Un dossier `levels/` posé à côté du jeu remplace ou ajoute des niveaux (`level-N.txt`). Le générateur de niveaux, toutes les options et les commandes de test sont décrits dans [doc/outils-et-options.md](doc/outils-et-options.md). Toutes les commandes du projet (build, tests, marathon, Git, passage d'un poste à l'autre), en version PC et Mac : [doc/commandes.md](doc/commandes.md).
 
 Pour en savoir plus : [doc/patterns/configuration-externalisee.md](doc/patterns/configuration-externalisee.md).
 
