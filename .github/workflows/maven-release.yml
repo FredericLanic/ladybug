@@ -1,10 +1,14 @@
 # Publication d'une version de Ladybug (décisions C39 à C42)
 # ==================================================
-# Lancement à la main, depuis l'onglet Actions (« Run workflow »), sur la branche master :
+# Lancement à la main, depuis l'onglet Actions (« Run workflow »), sur la branche develop
+# (décision du 08/12/2026, remplace C40 : la branche master n'existe plus) :
 #   1. release:prepare (Maven Release Plugin) : pom en version finale, tests, commit,
-#      tag vX.Y.Z, pom en version SNAPSHOT suivante, commit, push ;
-#   2. reconstruction du jar depuis le tag ;
-#   3. GitHub Release avec le jar en pièce jointe (page « Releases » du dépôt).
+#      tag vX.Y.Z, pom en version SNAPSHOT suivante, commit, le tout en local ;
+#   2. envoi du tag et d'une branche release-X.Y.Z avec les deux commits. Rien n'est poussé
+#      sur develop, protégée (PR et CI obligatoires) : la PR release-X.Y.Z → develop
+#      s'ouvre ensuite depuis le compte de Frédéric, pour que la CI tourne ;
+#   3. reconstruction du jar depuis le tag ;
+#   4. GitHub Release avec le jar en pièce jointe (page « Releases » du dépôt).
 # Pas de dépôt Maven (GitHub Packages) : Ladybug est un jeu, pas une bibliothèque.
 #
 # « Essai à blanc » coché : tout est simulé (versions, tests, tag), rien n'est poussé ni publié.
@@ -39,16 +43,16 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-    # Garde-fous : une vraie publication part de master, avec des numéros bien formés
+    # Garde-fous : une vraie publication part de develop, avec des numéros bien formés
     - name: Check inputs
       run: |
-        if [ "$DRY_RUN" != "true" ] && [ "$GITHUB_REF" != "refs/heads/master" ]; then
-          echo "::error::Une vraie publication se lance sur master (ici : $GITHUB_REF)."; exit 1
+        if [ "$DRY_RUN" != "true" ] && [ "$GITHUB_REF" != "refs/heads/develop" ]; then
+          echo "::error::Une vraie publication se lance sur develop (ici : $GITHUB_REF)."; exit 1
         fi
         echo "$RELEASE_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
-          || { echo "::error::Version à publier invalide : $RELEASE_VERSION (attendu : 0.8.0)"; exit 1; }
+          || { echo "::error::Version à publier invalide : $RELEASE_VERSION (attendu : 0.9.0)"; exit 1; }
         echo "$DEV_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$' \
-          || { echo "::error::Version suivante invalide : $DEV_VERSION (attendu : 0.9.0-SNAPSHOT)"; exit 1; }
+          || { echo "::error::Version suivante invalide : $DEV_VERSION (attendu : 0.10.0-SNAPSHOT)"; exit 1; }
 
     - uses: actions/checkout@v7
 
@@ -63,17 +67,20 @@ jobs:
         distribution: 'temurin'
         cache: maven
 
+    # pushChanges=false : commits et tag restent locaux, l'étape suivante choisit où les envoyer
     - name: Prepare release
-      env:
-        # le jeton passe par une variable, jamais recopié dans la commande elle-même
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: >
         mvn -B release:prepare
         -DreleaseVersion=$RELEASE_VERSION
         -DdevelopmentVersion=$DEV_VERSION
         -DdryRun=$DRY_RUN
-        -Dusername=$GITHUB_ACTOR
-        -Dpassword=$GITHUB_TOKEN
+        -DpushChanges=false
+
+    # Le tag part tel quel ; les deux commits partent sur une branche release-X.Y.Z, jamais sur
+    # develop (protégée). Le jeton de actions/checkout suffit à pousser.
+    - name: Push tag and release branch
+      if: ${{ !inputs.dryRun }}
+      run: git push origin "v$RELEASE_VERSION" "HEAD:refs/heads/release-$RELEASE_VERSION"
 
     # Le jar publié est reconstruit depuis le tag : il correspond exactement à la version
     - name: Build jar from tag
