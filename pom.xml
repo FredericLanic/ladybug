@@ -3,7 +3,7 @@
 
 	<groupId>com.kycox</groupId>
 	<artifactId>ladybug</artifactId>
-	<version>0.9.0-SNAPSHOT</version>
+	<version>0.9.0</version>
 	<packaging>jar</packaging>
 	<name>${application.name}</name>
 	<url>http://maven.apache.org</url>
@@ -27,7 +27,7 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<start-class>com.kycox.game.Application</start-class>
 		<!-- Rempli par JaCoCo (agent de couverture) ; vide si JaCoCo ne tourne pas -->
-		<argLine></argLine>
+		<argLine />
 		<!-- SonarQube Cloud (étape 5 bis) : analyse lancée par la CI (build.yml) quand le
 		     secret SONAR_TOKEN existe. Clés à confirmer à la création du projet sur sonarcloud.io.
 		     La couverture vient du rapport JaCoCo (target/site/jacoco/jacoco.xml, lu par défaut). -->
@@ -210,7 +210,7 @@
 		<connection>scm:git:https://github.com/FredericLanic/ladybug.git</connection>
 		<developerConnection>scm:git:https://github.com/FredericLanic/ladybug.git</developerConnection>
 		<url>https://github.com/FredericLanic/ladybug</url>
-		<tag>HEAD</tag>
+		<tag>v0.9.0</tag>
 	</scm>
 
 </project>
