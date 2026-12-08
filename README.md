@@ -187,26 +187,26 @@ Afin de vérifier les données au cours du jeu, j'ai rajouté un mode "debug". V
 
 ### Quels mots sur l'architecture du projet
 
-Pour rentrer dans le code de Ladybug, je vais vous donner mon point de vue.
+Pour rentrer dans le code de Ladybug, je vais vous donner mon point de vue. Le détail (les paquets, le chemin d'un battement de jeu, les garde-fous) est dans [ARCHITECTURE.md](ARCHITECTURE.md) ; voici l'essentiel.
 
 Le modèle MVC que j'ai essayé d'appliquer regroupe les classes suivantes :
 
-1. Le modèle : com.kycox.game.engine.model.GameModel 
+1. Le modèle : com.kycox.game.engine.model.GameModel
 
-  C'est le cœur du jeu, son battement est défini par un timer.
-  
-4. Le contrôleur : com.kycox.game.engine.controller.KeyboardController 
+  C'est le cœur du jeu. Son battement (25 par seconde) est donné par la boucle du jeu, com.kycox.game.engine.loop.SwingGameLoop. À chaque battement, il publie une « photo » de la partie (com.kycox.game.snapshot.GameSnapshot).
 
-  C'est les commandes du clavier du joueur.
-  
-4. Les views : 
+2. Les contrôleurs : com.kycox.game.engine.controller.KeyboardController et com.kycox.game.engine.controller.XboxOneController
+
+  Ce sont les commandes du clavier et de la manette des joueurs.
+
+3. Les vues :
   * com.kycox.game.engine.sound.GameSounds (les sons du jeu)
-  * com.kycox.game.engine.view.GameView (l'affichage du niveau du jeu)
+  * com.kycox.game.engine.view.CentralView (l'affichage du niveau du jeu)
   * com.kycox.game.engine.view.down.PageEndView (l'affichage du statut du jeu)
 
-La classe com.kycox.game.engine.Engine les relie ensemble par le design pattern Observer.
+Ce qui relie le modèle aux vues, aux sons et à la manette, c'est un événement Spring (com.kycox.game.engine.model.EventGameModel), selon le design pattern Observer : le modèle publie la photo de la partie, et les vues et les sons la lisent. Ils ne touchent jamais au modèle lui-même ; une règle ArchUnit (ArchitectureTest) le vérifie à chaque build.
 
-Voir mon application du design pattern [mvc](/readme/architecture/mvc.jpg) pour ce projet.
+Voir mon application du design pattern [mvc](/readme/architecture/mvc.jpg) pour ce projet (le schéma d'origine, d'avant la modernisation).
 
 > Je trouve que la mise en place du framework Spring ne met pas en avant l'architecture MVC en tant que telle. Elle l'a plutôt diluée. Il y a, me semble-t-il, du travail à faire dans ce sens.
 
@@ -217,7 +217,7 @@ Voir mon application du design pattern [mvc](/readme/architecture/mvc.jpg) pour 
 * modifier le pattern Observer avec java 9+ (peut-être via des listeners)
 * revoir l'architecture de lancement du jeu. Ce n'est pas un mode très académique pour un projet Spring.
 * faire un installer avec java 19+ pour Windows (pour cela, merci Jim, c'est en cours)
-* faire des tests unitaires avec JUnit
+* faire des tests unitaires avec JUnit)
 
 ### Améliorations / Bugs détectés
 * J'ai défini dans le fichier  [backlog.txt](/doc/backlog.txt) les différentes améliorations techniques et fonctionnelles du projet. Ce fichier me sert de base pour gérer les évolutions. (c'est le Jira du pauvre ;) )
