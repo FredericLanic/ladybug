@@ -127,3 +127,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 08/12/2026 — PC : marathon manuel 20/20 OK, aide-mémoire des commandes, doc/_archives, /doctor et CLAUDE.md allégé
 - 08/12/2026 — PC : étape 8 terminée (D29 soldée, paquets maze et body.action, ARCHITECTURE.md, package-info, README, graphe Graphify final), 8.5 reportée ; clôture complète
 - 08/12/2026 — PC : cadrage 4 objectifs, 0.9.0 publiée depuis develop, prototype FPS en raycasting (PR #156), fiche raycasting (PR #157)
+- 08/12/2026 — PC : 8.5a et 8.5b (AWT et son sortis du futur cœur), PR #159 à #162 ; erreur de comptage des tests à corriger (1026, pas 1144)

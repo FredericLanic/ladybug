@@ -1,4 +1,4 @@
-package com.kycox.game.engine.sound;
+package com.kycox.game.engine.view.sound;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
