@@ -17,7 +17,6 @@
 package com.kycox.game.engine.view;
 
 import com.kycox.game.tools.Perception;
-import com.kycox.game.tools.Position;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.font.GameFont;
 import com.kycox.game.constant.ladybug.LadybugStatus;
@@ -26,6 +25,9 @@ import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.model.EventGameModel;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.tools.Utils;
+import com.kycox.game.engine.view.fps.FpsCamera;
+import com.kycox.game.engine.view.fps.FpsRenderer;
+import com.kycox.game.engine.view.fps.FpsSprites;
 import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugCommun;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
@@ -73,6 +75,13 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private long newLifeTotalBeats;
 	/** Les murs restent dorés 4 battements, puis normaux 4 battements, etc. */
 	private static final int BLINK_BEATS = 4;
+	/** Prototype FPS : largeur du plan, en part de la largeur de l'écran, avec un plafond en pixels. */
+	private static final double FPS_MINIMAP_WIDTH_RATIO = 0.28;
+	private static final double FPS_MINIMAP_MAX_WIDTH = 320;
+	/** Prototype FPS : distance du plan au bord de l'écran, en pixels. */
+	private static final int FPS_MINIMAP_MARGIN = 12;
+	/** Prototype FPS : Ladybug sur le plan, en bleu vif (les fantômes sont rouge, rose, orange, cyan ou blancs). */
+	static final Color FPS_MINIMAP_LADYBUG = new Color(30, 144, 255);
 	/** Trait pointillé entre un fantôme et sa destination (mode debug). */
 	private static final Stroke TARGET_LINE = new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 0,
 	        new float[] { 6, 6 }, 0);
@@ -100,6 +109,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	/** Voile du mode lampe (7E-3). */
 	private final transient LampVeil lampVeil;
 	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
+	/** Prototype FPS : l'angle dessiné de la caméra, qui tourne en douceur vers le cap. */
+	private final transient FpsCamera fpsCamera = new FpsCamera();
 
 	public CentralView(GhostView ghostView,
 					   KeyboardController keyboardController,
@@ -127,6 +138,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	 */
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
+		// prototype FPS : en pleine partie, la vue à la première personne remplace la vue du dessus
+		if (localPreferences.isFpsView() && snapshot.is(GameStatus.IN_GAME)) {
+			drawFirstPerson(g2d);
+			return;
+		}
 		// la zone de jeu est faite pour le labyrinthe le plus large (7F) : un plus étroit y est centré
 		g2d.translate(Math.max(0, (getWidth() - widthInPixels()) / 2), 0);
 		drawMaze(g2d);
@@ -220,6 +236,62 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 		drawHiddenZones(g2d);
 	}
+
+	/**
+	 * Prototype FPS : le labyrinthe vu des yeux de Ladybug. La caméra est au centre de sa case
+	 * (la position du snapshot est le coin haut-gauche, en pixels) et regarde dans sa direction.
+	 */
+	private void drawFirstPerson(Graphics2D g2d) {
+		var ladybug = snapshot.ladybug();
+		localPreferences.followFpsHeading(ladybug.viewDirection());
+		var heading = localPreferences.getFpsHeading();
+		var cameraX = (double) ladybug.position().x() / GameMainConstants.BLOCK_SIZE + 0.5;
+		var cameraY = (double) ladybug.position().y() / GameMainConstants.BLOCK_SIZE + 0.5;
+		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		var sprites = FpsSprites.of(snapshot, visibility);
+		// la caméra tourne en douceur vers le cap ; les commandes, elles, suivent le cap exact (un quart de tour)
+		var angle = fpsCamera.follow(Math.atan2(heading.y(), heading.x()), System.nanoTime());
+		FpsRenderer.render(g2d, snapshot.maze(), cameraX, cameraY, angle, getWidth(), getHeight(), sprites);
+		drawMinimap(g2d, visibility);
+	}
+
+	/**
+	 * Prototype FPS : le plan du labyrinthe, en petit dans le coin en haut à droite. C'est la vue
+	 * du dessus ordinaire, réduite, avec Ladybug (disque bleu) et les fantômes (disques de leur
+	 * couleur, blancs quand ils sont effrayés). Il montre tout le labyrinthe, sans brouillard ; les
+	 * fantômes suivent la règle de visibilité (mode lampe, zones cachées).
+	 */
+	private void drawMinimap(Graphics2D g2d, VisibilityRule visibility) {
+		var scale = Math.min(getWidth() * FPS_MINIMAP_WIDTH_RATIO, FPS_MINIMAP_MAX_WIDTH) / widthInPixels();
+		var left = getWidth() - FPS_MINIMAP_MARGIN - widthInPixels() * scale;
+		var map = (Graphics2D) g2d.create();
+		map.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+		map.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		// fond sombre, pour que le plan reste lisible sur n'importe quel mur
+		map.setColor(new Color(0, 0, 0, 170));
+		map.fill(new java.awt.geom.Rectangle2D.Double(left - 4, FPS_MINIMAP_MARGIN - 4,
+		        widthInPixels() * scale + 8, heightInPixels() * scale + 8));
+		map.translate(left, FPS_MINIMAP_MARGIN);
+		map.scale(scale, scale);
+		screenBlockView.displayWholeMaze(map, snapshot.maze(), snapshot.levelRendering());
+		// la position d'un personnage est le coin haut-gauche de sa case, en pixels du labyrinthe
+		var half = GameMainConstants.BLOCK_SIZE / 2.0;
+		for (var ghost : FpsSprites.visibleGhosts(snapshot, visibility)) {
+			var color = FpsSprites.isScared(ghost) ? Color.WHITE : GhostPalette.of(ghost.color());
+			drawMinimapDisc(map, ghost.position().x() + half, ghost.position().y() + half, color);
+		}
+		// Ladybug en dernier : elle reste visible même quand un fantôme est sur la même case
+		drawMinimapDisc(map, snapshot.ladybug().position().x() + half, snapshot.ladybug().position().y() + half,
+		        FPS_MINIMAP_LADYBUG);
+		map.dispose();
+	}
+
+	/** Un disque de la taille d'un personnage, centré en (x, y) dans le repère du labyrinthe. */
+	private static void drawMinimapDisc(Graphics2D map, double x, double y, Color color) {
+		map.setColor(color);
+		map.fill(new java.awt.geom.Ellipse2D.Double(x - 16, y - 16, 32, 32));
+	}
+
 
 	/** En debug, les cases des zones cachées sont cerclées de rouge (chemins cachés). */
 	private void drawHiddenZones(Graphics2D g2d) {

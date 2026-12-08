@@ -123,7 +123,32 @@ public class KeyboardController extends KeyAdapter {
 			case KeyEvent.VK_ESCAPE -> gameModelForController.askForceEndGame();
 			// Mode lampe allumée
 			case KeyEvent.VK_F6 -> gameModelForController.changeLitLampMode();
+			// Prototype FPS : vue à la première personne
+			case KeyEvent.VK_F8 -> localPreferences.toggleFpsView();
 		}
+	}
+
+	/**
+	 * Les commandes relatives du rendu à la première personne : haut avance dans le sens du
+	 * regard, gauche et droite tournent d'un quart de tour, bas fait demi-tour. Les autres
+	 * directions (ou les autres touches) ne sont pas traduites.
+	 *
+	 * @param heading direction vers laquelle regarde la caméra
+	 * @param arrow   direction « à l'écran » de la flèche pressée (haut, bas, gauche ou droite)
+	 * @return la direction réelle à demander au personnage
+	 */
+	static com.kycox.game.tools.Position relativeTo(com.kycox.game.tools.Position heading,
+	        com.kycox.game.tools.Position arrow) {
+		if (GameMainConstants.POINT_LEFT.equals(arrow)) {
+			return heading.turnedLeft();
+		}
+		if (GameMainConstants.POINT_RIGHT.equals(arrow)) {
+			return heading.turnedRight();
+		}
+		if (GameMainConstants.POINT_DOWN.equals(arrow)) {
+			return heading.opposite();
+		}
+		return heading;
 	}
 
 	/** Un déplacement, envoyé au personnage que pilote ce groupe de touches (s'il en pilote un). */
@@ -131,7 +156,11 @@ public class KeyboardController extends KeyAdapter {
 		if (playerInputs.resume(keys)) {
 			gameModelForController.resumeGame(); // C57 : un appareil libre prend le personnage qui attend
 		}
-		playerInputs.of(keys).ifPresent(input -> input.request(direction, keys));
+		// en vue FPS, les flèches deviennent relatives au regard ; les autres groupes de touches restent absolus
+		var requested = keys == InputSource.KEYBOARD_ARROWS && localPreferences.isFpsView()
+		        ? relativeTo(localPreferences.getFpsHeading(), direction)
+		        : direction;
+		playerInputs.of(keys).ifPresent(input -> input.request(requested, keys));
 	}
 
 	private void manageKeysInPresentation(int keyCode) {

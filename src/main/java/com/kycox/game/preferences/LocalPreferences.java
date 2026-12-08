@@ -16,6 +16,10 @@
  */
 package com.kycox.game.preferences;
 
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
@@ -49,6 +53,18 @@ public class LocalPreferences {
 	@Getter
 	@Setter
 	private boolean atLeastOneXboxOneConnected = false;
+	/**
+	 * Prototype FPS : vrai quand la partie est vue à la première personne. Éteint par défaut. Un
+	 * {@code AtomicBoolean} : la bascule lit puis écrit, ce qu'un simple {@code volatile} ne fait pas
+	 * d'un seul tenant.
+	 */
+	private final AtomicBoolean fpsView = new AtomicBoolean(false);
+	/**
+	 * Prototype FPS : direction vers laquelle regarde la caméra (une des quatre directions
+	 * du jeu). Elle suit la direction réelle de Ladybug et sert de repère aux commandes relatives.
+	 */
+	@Getter
+	private volatile Position fpsHeading = GameMainConstants.POINT_UP;
 
 	/**
 	 * Touche F2 (ou croix haut de la manette) : coupe ou remet le son.
@@ -64,5 +80,29 @@ public class LocalPreferences {
 	/** Touche Entrée : affiche ou cache les informations de debug. */
 	public void toggleDebugMode() {
 		debugMode = !debugMode;
+	}
+
+	/** Touche F8 : passe de la vue du dessus à la vue à la première personne, et inversement. */
+	public void toggleFpsView() {
+		// bascule atomique : on ne change la valeur que si personne ne l'a changée entre-temps
+		boolean before;
+		do {
+			before = fpsView.get();
+		} while (!fpsView.compareAndSet(before, !before));
+	}
+
+	/** Vrai quand la partie est vue à la première personne (touche F8). */
+	public boolean isFpsView() {
+		return fpsView.get();
+	}
+
+	/**
+	 * La caméra FPS se tourne vers la direction où va Ladybug. Une direction nulle (Ladybug à
+	 * l'arrêt, pas encore partie) est ignorée : la caméra garde son cap.
+	 */
+	public void followFpsHeading(Position viewDirection) {
+		if (!GameMainConstants.POINT_ZERO.equals(viewDirection)) {
+			fpsHeading = viewDirection;
+		}
 	}
 }

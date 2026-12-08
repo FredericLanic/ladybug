@@ -29,6 +29,24 @@ public record Position(int x, int y) {
 	}
 
 	/**
+	 * Cette direction tournée d'un quart de tour vers la gauche de l'écran : haut, gauche, bas,
+	 * droite, haut. Utile pour les commandes relatives du rendu à la première personne.
+	 */
+	public Position turnedLeft() {
+		return new Position(y, -x);
+	}
+
+	/** Cette direction tournée d'un quart de tour vers la droite de l'écran (l'inverse de {@link #turnedLeft()}). */
+	public Position turnedRight() {
+		return new Position(-y, x);
+	}
+
+	/** La direction opposée (un demi-tour). */
+	public Position opposite() {
+		return new Position(-x, -y);
+	}
+
+	/**
 	 * Distance à vol d'oiseau jusqu'à {@code other}. Même calcul que
 	 * {@code java.awt.Point.distance} : les fantômes prennent exactement les mêmes
 	 * décisions qu'avant l'étape 4.3.
