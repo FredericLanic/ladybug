@@ -1,7 +1,7 @@
 package com.kycox.game.maze;
 
 import com.kycox.game.constant.contract.GameCommon;
-import com.kycox.game.constant.ghost.GhostsColorImages;
+import com.kycox.game.engine.view.images.GhostsColorImages;
 import com.kycox.game.constant.level.file.LevelFile;
 import java.util.ArrayList;
 import java.util.List;

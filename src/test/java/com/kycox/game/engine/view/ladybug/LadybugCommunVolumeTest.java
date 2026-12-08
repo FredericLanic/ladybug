@@ -12,10 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.constant.ladybug.LadybugImages;
+import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.engine.view.body.BodyImg;
 import com.kycox.game.properties.GameProperties;
-import com.kycox.game.tools.ImageUtils;
+import com.kycox.game.engine.view.images.ImageUtils;
 
 /**
  * Ladybug en boule : l'éclairage est posé après la rotation (lumière fixe

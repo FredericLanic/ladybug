@@ -1,4 +1,4 @@
-package com.kycox.game.tools;
+package com.kycox.game.engine.view.images;
 
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.tools.GameMainConstants;
 
 /**
  * Dimensions de l'écran où s'affiche le jeu (étape 2.8, dette D18).

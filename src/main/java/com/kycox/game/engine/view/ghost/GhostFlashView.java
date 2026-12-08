@@ -21,7 +21,7 @@ import java.awt.Image;
 import javax.swing.Timer;
 
 import com.kycox.game.snapshot.GhostSnapshot;
-import com.kycox.game.tools.timer.TimerView;
+import com.kycox.game.engine.view.images.TimerView;
 
 public class GhostFlashView implements TimerView {
 	private static final GhostFlashView ghostFlashView = new GhostFlashView();

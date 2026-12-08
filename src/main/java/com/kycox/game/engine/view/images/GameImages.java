@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.constant.ghost;
+package com.kycox.game.engine.view.images;
 
 import java.awt.Image;
 import java.util.Objects;
@@ -24,18 +24,23 @@ import javax.swing.ImageIcon;
 import lombok.Getter;
 
 /**
- * Is a subpart of GhostsBodyImage; please, don't use it in directly
-  */
+ * Enumération des images à afficher dans le jeu
+ *
+ * @author kycox
+ *
+ */
 @Getter
-public enum GhostsColorImages {
-	GHOST_CYAN_COLOR("cyan.png"), GHOST_GREY_COLOR("grey.png"), GHOST_ORANGE_COLOR("orange.png"),
-	GHOST_PINK_COLOR("pink.png"), GHOST_RED_COLOR("red.png"), GHOST_CAMOUFLAGE_COLOR("camouflage.png"), GHOST_GRAY_CAMOUFLAGE_COLOR("greyCamouflage.png");
+public enum GameImages {
+	EMPTY("images/empty.png"),
+    // ladybug plugins
+	LADYBUG_PLUGIN_OX_UP("images/ladybug/skin/OXiane/OXup.gif"),
+    // teleportation
+	TELEPORTATION("images/Teleportation.png");
 
 	private final Image image;
 	private final ClassLoader classLoader = getClass().getClassLoader();
 
-	GhostsColorImages(String fileName) {
-		var pathName = "images/ghosts/color/" + fileName;
-		image = new ImageIcon(Objects.requireNonNull(classLoader.getResource(pathName))).getImage();
+	GameImages(String fileName) {
+		image = new ImageIcon(Objects.requireNonNull(classLoader.getResource(fileName))).getImage();
 	}
 }

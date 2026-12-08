@@ -16,8 +16,8 @@
  */
 package com.kycox.game.engine.view.ladybug;
 
-import com.kycox.game.constant.ladybug.LadybugImages;
-import com.kycox.game.tools.timer.TimerView;
+import com.kycox.game.engine.view.images.LadybugImages;
+import com.kycox.game.engine.view.images.TimerView;
 import com.kycox.game.engine.view.body.BodyImg;
 import jakarta.annotation.PostConstruct;
 import com.kycox.game.launcher.GuiComponent;

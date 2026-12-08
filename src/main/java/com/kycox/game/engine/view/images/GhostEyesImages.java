@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.constant.ladybug;
+package com.kycox.game.engine.view.images;
 
 import lombok.Getter;
 
@@ -23,16 +23,15 @@ import java.awt.*;
 import java.util.Objects;
 
 @Getter
-public enum LadybugImages {
-    LADYBUG_UP_1("up1.png"), LADYBUG_UP_2("up2.png"), LADYBUG_UP_3("up3.png"), LADYBUG_UP_4("up4.png"),
-	LADYBUG_UP_5("up5.png"), LADYBUG_UP_6("up6.png"), LADYBUG_UP_7("up7.png"), LADYBUG_UP_8("up8.png"),
-	LADYBUG_UP_9("up9.png"), LADYBUG_UP_FULL("upFull.png");
+public enum GhostEyesImages {
+	GHOST_DOWN_EYES("DownEyes.png"), GHOST_LEFT_EYES("LeftEyes.png"), GHOST_RIGHT_EYES("RightEyes.png"),
+	GHOST_UP_EYES("UpEyes.png");
 
 	private final Image image;
 	private final ClassLoader classLoader = getClass().getClassLoader();
 
-	LadybugImages(String fileName) {
-		var pathName = "images/ladybug/color/blue/" + fileName;
+	GhostEyesImages(String fileName) {
+		var pathName = "images/ghosts/eyes/" + fileName;
 		image = new ImageIcon(Objects.requireNonNull(classLoader.getResource(pathName))).getImage();
 	}
 }

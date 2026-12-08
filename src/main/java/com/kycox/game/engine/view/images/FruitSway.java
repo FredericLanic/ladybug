@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.tools;
+package com.kycox.game.engine.view.images;
 
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -23,6 +23,8 @@ import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+import com.kycox.game.tools.GameMainConstants;
 
 
 /**

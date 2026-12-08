@@ -1,4 +1,4 @@
-package com.kycox.game.constant.level;
+package com.kycox.game.engine.view.images;
 
 import lombok.Getter;
 

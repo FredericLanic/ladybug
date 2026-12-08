@@ -15,9 +15,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.kycox.game.constant.level.LevelImages492;
-import com.kycox.game.constant.level.LevelImages584;
-import com.kycox.game.constant.level.LevelImagesRedLines;
+import com.kycox.game.engine.view.images.LevelImages492;
+import com.kycox.game.engine.view.images.LevelImages584;
+import com.kycox.game.engine.view.images.LevelImagesRedLines;
 import com.kycox.game.engine.model.GameSnapshotFactory;
 import com.kycox.game.engine.view.map.MazeOutline;
 import com.kycox.game.tools.GameMainConstants;

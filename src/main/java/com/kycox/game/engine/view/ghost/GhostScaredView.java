@@ -18,7 +18,7 @@ package com.kycox.game.engine.view.ghost;
 
 import java.awt.Image;
 
-import com.kycox.game.constant.ghost.GhostsColorImages;
+import com.kycox.game.engine.view.images.GhostsColorImages;
 import com.kycox.game.snapshot.GhostSnapshot;
 
 public class GhostScaredView {

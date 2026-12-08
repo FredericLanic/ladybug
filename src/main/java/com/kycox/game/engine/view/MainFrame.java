@@ -16,8 +16,8 @@
  */
 package com.kycox.game.engine.view;
 
-import com.kycox.game.constant.contract.MainGraphicStructure;
-import com.kycox.game.tools.Screen;
+import com.kycox.game.engine.view.images.MainGraphicStructure;
+import com.kycox.game.engine.view.images.Screen;
 import com.kycox.game.engine.view.down.PageEndView;
 import com.kycox.game.engine.view.left.PageLeftView;
 import com.kycox.game.launcher.GuiComponent;

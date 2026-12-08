@@ -22,7 +22,7 @@ import com.kycox.game.engine.view.map.rendering.TilesRenderingRedLines;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
-import com.kycox.game.tools.PointSprites;
+import com.kycox.game.engine.view.images.PointSprites;
 import com.kycox.game.tools.Position;
 
 /**

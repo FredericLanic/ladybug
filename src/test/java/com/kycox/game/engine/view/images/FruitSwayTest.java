@@ -1,4 +1,4 @@
-package com.kycox.game.tools;
+package com.kycox.game.engine.view.images;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -8,6 +8,8 @@ import java.awt.image.BufferedImage;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import com.kycox.game.tools.GameMainConstants;
 
 
 /** Balancement des fruits : angle borné, fruits hors phase, tige repérée, dessin droit si coupé. */

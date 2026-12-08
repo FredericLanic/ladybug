@@ -16,7 +16,7 @@
  */
 package com.kycox.game.engine.view.ghost;
 
-import com.kycox.game.constant.ghost.GhostsColorImages;
+import com.kycox.game.engine.view.images.GhostsColorImages;
 import java.awt.Image;
 
 import com.kycox.game.body.ghost.GhostColor;
