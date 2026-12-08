@@ -16,6 +16,8 @@
  */
 package com.kycox.game.preferences;
 
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
@@ -49,6 +51,15 @@ public class LocalPreferences {
 	@Getter
 	@Setter
 	private boolean atLeastOneXboxOneConnected = false;
+	/** Prototype FPS : vrai quand la partie est vue à la première personne. Éteint par défaut. */
+	@Getter
+	private volatile boolean fpsView = false;
+	/**
+	 * Prototype FPS : direction vers laquelle regarde la caméra (une des quatre directions
+	 * du jeu). Elle suit la direction réelle de Ladybug et sert de repère aux commandes relatives.
+	 */
+	@Getter
+	private volatile Position fpsHeading = GameMainConstants.POINT_UP;
 
 	/**
 	 * Touche F2 (ou croix haut de la manette) : coupe ou remet le son.
@@ -64,5 +75,20 @@ public class LocalPreferences {
 	/** Touche Entrée : affiche ou cache les informations de debug. */
 	public void toggleDebugMode() {
 		debugMode = !debugMode;
+	}
+
+	/** Touche F8 : passe de la vue du dessus à la vue à la première personne, et inversement. */
+	public void toggleFpsView() {
+		fpsView = !fpsView;
+	}
+
+	/**
+	 * La caméra FPS se tourne vers la direction où va Ladybug. Une direction nulle (Ladybug à
+	 * l'arrêt, pas encore partie) est ignorée : la caméra garde son cap.
+	 */
+	public void followFpsHeading(Position viewDirection) {
+		if (!GameMainConstants.POINT_ZERO.equals(viewDirection)) {
+			fpsHeading = viewDirection;
+		}
 	}
 }

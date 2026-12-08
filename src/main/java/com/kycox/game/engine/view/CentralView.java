@@ -26,6 +26,7 @@ import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.model.EventGameModel;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.tools.Utils;
+import com.kycox.game.engine.view.fps.FpsRenderer;
 import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugCommun;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
@@ -127,6 +128,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	 */
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
+		// prototype FPS : en pleine partie, la vue à la première personne remplace la vue du dessus
+		if (localPreferences.isFpsView() && snapshot.is(GameStatus.IN_GAME)) {
+			drawFirstPerson(g2d);
+			return;
+		}
 		// la zone de jeu est faite pour le labyrinthe le plus large (7F) : un plus étroit y est centré
 		g2d.translate(Math.max(0, (getWidth() - widthInPixels()) / 2), 0);
 		drawMaze(g2d);
@@ -219,6 +225,20 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 			logger.error(msg);
 		}
 		drawHiddenZones(g2d);
+	}
+
+	/**
+	 * Prototype FPS : le labyrinthe vu des yeux de Ladybug. La caméra est au centre de sa case
+	 * (la position du snapshot est le coin haut-gauche, en pixels) et regarde dans sa direction.
+	 */
+	private void drawFirstPerson(Graphics2D g2d) {
+		var ladybug = snapshot.ladybug();
+		localPreferences.followFpsHeading(ladybug.viewDirection());
+		var heading = localPreferences.getFpsHeading();
+		var cameraX = (double) ladybug.position().x() / GameMainConstants.BLOCK_SIZE + 0.5;
+		var cameraY = (double) ladybug.position().y() / GameMainConstants.BLOCK_SIZE + 0.5;
+		FpsRenderer.render(g2d, snapshot.maze(), cameraX, cameraY, Math.atan2(heading.y(), heading.x()), getWidth(),
+		        getHeight());
 	}
 
 	/** En debug, les cases des zones cachées sont cerclées de rouge (chemins cachés). */

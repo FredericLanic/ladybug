@@ -1,5 +1,6 @@
 package com.kycox.game.engine.controller;
 
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -67,6 +68,37 @@ class KeyboardControllerTest {
 		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
 		press(KeyEvent.VK_N);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
+	}
+
+	/** Prototype FPS : F8 passe à la vue à la première personne, et seulement en pleine partie. */
+	@Test
+	void f8TogglesTheFirstPersonViewInGameOnly() {
+		press(KeyEvent.VK_F8);
+		assertThat(preferences().isFpsView()).isFalse(); // pas en partie : sans effet
+
+		startLevelOne();
+		press(KeyEvent.VK_F8);
+		assertThat(preferences().isFpsView()).isTrue();
+		press(KeyEvent.VK_F8);
+		assertThat(preferences().isFpsView()).isFalse();
+	}
+
+	/** Prototype FPS : les flèches sont relatives au regard (haut avance, côtés tournent, bas fait demi-tour). */
+	@Test
+	void arrowsAreRelativeToTheHeadingInFirstPersonView() {
+		var heading = GameMainConstants.POINT_UP;
+
+		assertThat(KeyboardController.relativeTo(heading, GameMainConstants.POINT_UP)).isEqualTo(GameMainConstants.POINT_UP);
+		assertThat(KeyboardController.relativeTo(heading, GameMainConstants.POINT_LEFT)).isEqualTo(GameMainConstants.POINT_LEFT);
+		assertThat(KeyboardController.relativeTo(heading, GameMainConstants.POINT_RIGHT)).isEqualTo(GameMainConstants.POINT_RIGHT);
+		assertThat(KeyboardController.relativeTo(heading, GameMainConstants.POINT_DOWN)).isEqualTo(GameMainConstants.POINT_DOWN);
+
+		// regard vers la gauche : « haut » continue vers la gauche, « gauche » descend, « droite » monte
+		var west = GameMainConstants.POINT_LEFT;
+		assertThat(KeyboardController.relativeTo(west, GameMainConstants.POINT_UP)).isEqualTo(GameMainConstants.POINT_LEFT);
+		assertThat(KeyboardController.relativeTo(west, GameMainConstants.POINT_LEFT)).isEqualTo(GameMainConstants.POINT_DOWN);
+		assertThat(KeyboardController.relativeTo(west, GameMainConstants.POINT_RIGHT)).isEqualTo(GameMainConstants.POINT_UP);
+		assertThat(KeyboardController.relativeTo(west, GameMainConstants.POINT_DOWN)).isEqualTo(GameMainConstants.POINT_RIGHT);
 	}
 
 	@Test
