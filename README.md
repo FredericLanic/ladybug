@@ -214,10 +214,10 @@ Voir mon application du design pattern [mvc](/readme/architecture/mvc.jpg) pour 
 * rajouter dans le Jpanel à droite les remerciements (hors-jeu)
 
 ### Idées techniques
-* modifier le pattern Observer avec java 9+ (peut-être via des listeners)
-* revoir l'architecture de lancement du jeu. Ce n'est pas un mode très académique pour un projet Spring.
+* modifier le pattern Observer avec java 9+ (peut-être via des listeners) : **fait** (étape 4), ce sont maintenant les événements de Spring (`EventGameModel`) et la photo de la partie, voir [ARCHITECTURE.md](ARCHITECTURE.md)
+* revoir l'architecture de lancement du jeu. Ce n'est pas un mode très académique pour un projet Spring. **Fait** (étape 2) : démarrage par Spring Boot (`Application`, `MainLadybug`), réglages externalisés.
 * faire un installer avec java 19+ pour Windows (pour cela, merci Jim, c'est en cours)
-* faire des tests unitaires avec JUnit)
+* faire des tests unitaires avec JUnit : **fait**, plus de 600 tests, plus un golden master et un robot de nuit (voir [ARCHITECTURE.md](ARCHITECTURE.md))
 
 ### Améliorations / Bugs détectés
 * J'ai défini dans le fichier  [backlog.txt](/doc/backlog.txt) les différentes améliorations techniques et fonctionnelles du projet. Ce fichier me sert de base pour gérer les évolutions. (c'est le Jira du pauvre ;) )
