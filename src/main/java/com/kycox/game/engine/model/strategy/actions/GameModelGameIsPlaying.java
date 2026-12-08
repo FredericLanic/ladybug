@@ -198,6 +198,7 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	}
 
 	private void updateScreenBlock() {
-		maze.updateScreenBlock(ladybug);
+		maze.updateScreenBlock(ladybug.getLadybugActions().getCurrentScreenBlock(),
+		        ladybug.isEatenAMegaPoint() || ladybug.isEatenAPoint(), ladybug.hasEatenAFruit());
 	}
 }

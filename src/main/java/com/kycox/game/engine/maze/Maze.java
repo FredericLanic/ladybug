@@ -17,7 +17,6 @@
 package com.kycox.game.engine.maze;
 
 import com.kycox.game.tools.Position;
-import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.engine.maze.path.UnitDijkstra;
 import lombok.Getter;
@@ -355,14 +354,19 @@ public final class Maze {
 		});
 	}
 
-	public void updateScreenBlock(Ladybug ladybug) {
-		// Suppression du point (ou du fruit) dans la case mangée
-		var currentScreenBlock = ladybug.getLadybugActions().getCurrentScreenBlock();
-		if (ladybug.isEatenAMegaPoint() || ladybug.isEatenAPoint()) {
+	/**
+	 * Suppression du point (ou du fruit) dans la case que Ladybug vient de manger.
+	 *
+	 * @param currentScreenBlock la case où se trouve Ladybug
+	 * @param eatenAPoint        Ladybug vient de manger un point ou une méga-gomme
+	 * @param eatenAFruit        Ladybug vient de manger un fruit
+	 */
+	public void updateScreenBlock(ScreenBlock currentScreenBlock, boolean eatenAPoint, boolean eatenAFruit) {
+		if (eatenAPoint) {
 			currentScreenBlock.removePoint();
 			currentScreenBlock.addEatenPoint();
 		}
-		if (ladybug.hasEatenAFruit()) {
+		if (eatenAFruit) {
 			currentScreenBlock.resetIdRefFruit();
 		}
 	}
