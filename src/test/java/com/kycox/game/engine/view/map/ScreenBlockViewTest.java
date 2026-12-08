@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.view.map.rendering.DisplayRendering;
@@ -33,7 +33,7 @@ import com.kycox.game.tools.Position;
 class ScreenBlockViewTest {
 	private static final int SIZE = GameMainConstants.BLOCK_SIZE;
 
-	private final ScreenBlockView view = new ScreenBlockView(mock(Fruits.class),
+	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class),
 	        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
 	                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
 	        MazeTheme.defaults(), mock(MazeWallsImage.class));

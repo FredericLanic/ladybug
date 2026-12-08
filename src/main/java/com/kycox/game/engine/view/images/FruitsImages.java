@@ -1,11 +1,10 @@
-package com.kycox.game.constant.fruits;
+package com.kycox.game.engine.view.images;
 
 import java.awt.Image;
 import java.util.Objects;
 
 import javax.swing.ImageIcon;
 
-import com.kycox.game.constant.ghost.GhostHeadbandImages;
 import lombok.Getter;
 
 @Getter

@@ -1,4 +1,4 @@
-package com.kycox.game.tools;
+package com.kycox.game.engine.view.images;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

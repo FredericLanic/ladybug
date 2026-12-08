@@ -10,7 +10,7 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.model.GameSnapshotFactory;
 import com.kycox.game.engine.view.map.rendering.DisplayRendering;
@@ -92,18 +92,18 @@ class TubeWallsTest {
 	@Test
 	@DisplayName("le tube ne s'applique qu'au rendu en traits fins")
 	void tubeOnlyAppliesToLines() {
-		var view = new ScreenBlockView(mock(Fruits.class), mock(DisplayRendering.class), TUBE, wallsImage(TUBE));
+		var view = new ScreenBlockView(mock(FruitImages.class), mock(DisplayRendering.class), TUBE, wallsImage(TUBE));
 
 		assertThat(view.usesTubeWalls(LINES)).isTrue();
 		assertThat(view.usesTubeWalls(LevelRendering.TILES_RENDERING_492)).isFalse();
-		assertThat(new ScreenBlockView(mock(Fruits.class), mock(DisplayRendering.class), FLAT, wallsImage(FLAT))
+		assertThat(new ScreenBlockView(mock(FruitImages.class), mock(DisplayRendering.class), FLAT, wallsImage(FLAT))
 		        .usesTubeWalls(LINES)).isFalse();
 	}
 
 	@Test
 	@DisplayName("l'effet doré teinte tout le tube en or, sans laisser de bleu")
 	void goldenEffectTurnsTheWholeTubeGold() {
-		var view = new ScreenBlockView(mock(Fruits.class), mock(DisplayRendering.class), TUBE, wallsImage(TUBE));
+		var view = new ScreenBlockView(mock(FruitImages.class), mock(DisplayRendering.class), TUBE, wallsImage(TUBE));
 		var maze = level1.maze;
 		var size = com.kycox.game.tools.GameMainConstants.BLOCK_SIZE;
 		var image = new BufferedImage(maze.nbrBlocksByLine() * size, maze.nbrLines() * size,

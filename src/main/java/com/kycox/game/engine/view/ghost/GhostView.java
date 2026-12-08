@@ -21,7 +21,7 @@ import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.engine.view.images.GhostEyesImages;
 import com.kycox.game.engine.view.images.GhostHatImages;
-import com.kycox.game.constant.ghost.GhostHeadbandImages;
+import com.kycox.game.engine.view.images.GhostHeadbandImages;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.engine.view.images.ImageUtils;

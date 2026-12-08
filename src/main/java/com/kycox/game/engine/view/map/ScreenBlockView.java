@@ -20,7 +20,7 @@ import com.kycox.game.tools.Position;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.view.images.GameImages;
 import com.kycox.game.engine.view.images.LevelImages492;
-import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.engine.view.images.FruitSway;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.engine.view.images.PointSprites;
@@ -41,7 +41,7 @@ import java.util.Map;
 @GuiComponent
 public class ScreenBlockView {
 
-	private final Fruits fruits;
+	private final FruitImages fruitImages;
 	/** Absent dans les tests qui créent la vue à la main : les points restent alors plats. */
 	@Autowired(required = false)
 	private GameProperties gameProperties;
@@ -76,9 +76,9 @@ public class ScreenBlockView {
 	private int goldenWholeLayoutVersion = -1;
 	private LevelRendering goldenWholeRendering;
 
-	public ScreenBlockView(Fruits fruits, DisplayRendering displayRendering, MazeTheme theme,
+	public ScreenBlockView(FruitImages fruitImages, DisplayRendering displayRendering, MazeTheme theme,
 	        MazeWallsImage mazeWallsImage) {
-		this.fruits = fruits;
+		this.fruitImages = fruitImages;
 		this.mazeWallsImage = mazeWallsImage;
 		this.theme = theme;
 		this.displayRendering = displayRendering;
@@ -370,7 +370,7 @@ public class ScreenBlockView {
 
 	private void displayFruit(Graphics2D g2d, CellSnapshot screenBlock, int x, int y) {
 		if (screenBlock.idRefFruit() != GameMainConstants.NOFRUITID) {
-			FruitSway.draw(g2d, fruits.getFruitImgById(screenBlock.idRefFruit()), x, y, fruits.isSwaying());
+			FruitSway.draw(g2d, fruitImages.imageOf(screenBlock.idRefFruit()), x, y, fruitImages.isSwaying());
 		}
 	}
 }
