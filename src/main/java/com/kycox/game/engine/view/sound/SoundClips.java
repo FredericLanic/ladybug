@@ -27,19 +27,30 @@ import com.kycox.game.launcher.GuiComponent;
 public class SoundClips {
 	private static final Logger logger = LoggerFactory.getLogger(SoundClips.class);
 
+	/** La façon de charger un son : celle du jeu lit le {@code .wav}, un test en donne une autre. */
+	@FunctionalInterface
+	interface ClipLoader {
+		Clip load(Sounds sound) throws Exception;
+	}
+
+	private final ClipLoader loader;
 	private final Map<Sounds, Clip> clips = new EnumMap<>(Sounds.class);
 	/** Les sons dont le chargement a échoué : on ne réessaie pas à chaque battement. */
 	private final Map<Sounds, Boolean> loadFailed = new EnumMap<>(Sounds.class);
+
+	public SoundClips() {
+		this(SoundClips::loadFromWavFile);
+	}
+
+	SoundClips(ClipLoader loader) {
+		this.loader = loader;
+	}
 
 	/** Le son, chargé à la première demande ; {@code null} si aucune sortie audio n'est disponible. */
 	public synchronized Clip clipOf(Sounds sound) {
 		if (!clips.containsKey(sound) && !loadFailed.containsKey(sound)) {
 			try {
-				var url = SoundClips.class.getClassLoader().getResource("sound/wav/" + sound.getFileName());
-				var audioInputStream = AudioSystem.getAudioInputStream(url);
-				var newClip = AudioSystem.getClip();
-				newClip.open(audioInputStream);
-				clips.put(sound, newClip);
+				clips.put(sound, loader.load(sound));
 			} catch (Exception e) {
 				// IllegalArgumentException sans carte son, LineUnavailableException, IOException…
 				loadFailed.put(sound, true);
@@ -62,5 +73,13 @@ public class SoundClips {
 			clip.stop();
 			clip.setFramePosition(0);
 		}
+	}
+
+	private static Clip loadFromWavFile(Sounds sound) throws Exception {
+		var url = SoundClips.class.getClassLoader().getResource("sound/wav/" + sound.getFileName());
+		var audioInputStream = AudioSystem.getAudioInputStream(url);
+		var newClip = AudioSystem.getClip();
+		newClip.open(audioInputStream);
+		return newClip;
 	}
 }
