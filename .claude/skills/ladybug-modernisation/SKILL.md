@@ -21,7 +21,7 @@ Nommer le pattern, dire pourquoi, montrer un avant / après avec le vrai code. C
 - Builds en Java 21 (voir `CLAUDE.md`).
 - Les vues ne lisent que le `GameSnapshot` : pour afficher une info, l'ajouter dans `GameSnapshotFactory`.
 - Les vues doivent savoir se dessiner avant le premier battement (fond noir).
-- Registre ArchUnit `src/test/resources/archunit-store` : ne jamais le regénérer pour faire passer une nouvelle boucle.
+- Règle ArchUnit « aucune boucle entre packages » : plus de registre (dette D29 soldée le 08/12/2026). Ne jamais la geler ni l'assouplir pour faire passer une boucle ; déplacer le code.
 - Le robot peut s'interrompre au scénario Échap si Ladybug perd ses 3 vies : relancer.
 - Garder la configuration XML Spring (ne pas proposer `@Configuration`).
 
