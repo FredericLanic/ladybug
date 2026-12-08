@@ -22,7 +22,7 @@ import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.engine.maze.FileLevel;
+import com.kycox.game.maze.FileLevel;
 import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.testutil.Ghosts;
 import com.kycox.game.testutil.LevelFixtures;

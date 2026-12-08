@@ -1,6 +1,6 @@
 package com.kycox.game.engine.model.strategy.actions;
 
-import com.kycox.game.engine.maze.repo.LevelRepository;
+import com.kycox.game.maze.repo.LevelRepository;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
 import org.springframework.stereotype.Component;

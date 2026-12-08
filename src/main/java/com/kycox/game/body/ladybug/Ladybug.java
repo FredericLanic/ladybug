@@ -18,11 +18,11 @@ package com.kycox.game.body.ladybug;
 
 
 import com.kycox.game.tools.Position;
-import com.kycox.game.engine.bodyaction.ladybug.LadybugActions;
+import com.kycox.game.body.action.ladybug.LadybugActions;
 import com.kycox.game.body.UserBody;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ladybug.LadybugStatus;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 
 import lombok.Getter;
 import lombok.Setter;

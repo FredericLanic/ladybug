@@ -6,11 +6,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.kycox.game.engine.maze.FileLevel;
-import com.kycox.game.engine.maze.LevelsConfiguration;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.FileLevel;
+import com.kycox.game.maze.LevelsConfiguration;
+import com.kycox.game.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
-import com.kycox.game.engine.maze.path.Dijkstra;
+import com.kycox.game.maze.path.Dijkstra;
 
 /**
  * Étape 7F-3 : les niveaux inventés après le dernier fichier, tels que le jeu

@@ -17,7 +17,7 @@
 package com.kycox.game.body.ghost;
 
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.engine.maze.Maze;
+import com.kycox.game.maze.Maze;
 
 /** Errance : le fantôme avance au hasard (ancien comportement CALM). */
 public final class WanderStrategy implements GhostMoveStrategy {
