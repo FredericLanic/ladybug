@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 
 /**
  * La boîte aux lettres d'un joueur (étape 5.1) : elle garde la dernière

@@ -1,6 +1,6 @@
 package com.kycox.game.engine.view.map.rendering;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.view.map.MazeOutline;
 import com.kycox.game.engine.view.map.OutlineBlock;
 import com.kycox.game.tools.Position;

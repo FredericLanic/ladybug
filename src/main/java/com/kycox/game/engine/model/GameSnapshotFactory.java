@@ -18,7 +18,7 @@ package com.kycox.game.engine.model;
 
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.maze.Border;
 import com.kycox.game.engine.maze.Maze;

@@ -20,7 +20,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import com.kycox.game.tools.Position;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;

@@ -2,7 +2,7 @@ package com.kycox.game.engine.view.map.rendering;
 
 import java.awt.Graphics2D;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 
 /**
  * Un trait que {@link LinesRendering} peut dessiner dans une case : un côté

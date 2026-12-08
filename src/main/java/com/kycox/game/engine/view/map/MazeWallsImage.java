@@ -3,7 +3,7 @@ package com.kycox.game.engine.view.map;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.view.map.rendering.DisplayRendering;
 import com.kycox.game.launcher.GuiComponent;

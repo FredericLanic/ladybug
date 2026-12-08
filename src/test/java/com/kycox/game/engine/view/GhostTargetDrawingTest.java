@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.ghost.Ghost.MoveStyle;
 import com.kycox.game.body.ghost.GhostColor;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.engine.controller.KeyboardController;
 import com.kycox.game.engine.message.LadybugMessagesBundle;

@@ -14,9 +14,8 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.constant.game;
+package com.kycox.game.tools;
 
-import com.kycox.game.tools.Position;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;

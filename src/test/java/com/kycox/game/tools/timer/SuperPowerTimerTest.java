@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.constant.TimerStatus;
 
 /**
  * Tests du super-pouvoir en battements (étape 3.5.1c) : 15 s = 250 battements

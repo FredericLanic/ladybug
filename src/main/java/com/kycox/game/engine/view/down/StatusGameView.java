@@ -16,7 +16,7 @@
  */
 package com.kycox.game.engine.view.down;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.ImageUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.Setter;

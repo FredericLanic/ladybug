@@ -18,7 +18,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.kycox.game.constant.fruits.Fruits;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.model.GameSnapshotFactory;
 import com.kycox.game.engine.view.map.rendering.DisplayRendering;

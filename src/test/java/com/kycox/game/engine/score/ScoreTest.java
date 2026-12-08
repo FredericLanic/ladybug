@@ -17,7 +17,7 @@ import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.fruits.Fruits;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.bodyaction.ghost.GhostActions;
 import com.kycox.game.tools.Position;
 

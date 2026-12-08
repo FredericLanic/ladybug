@@ -14,7 +14,7 @@ import com.kycox.game.body.Body;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.maze.DoorController;
 import com.kycox.game.engine.maze.Maze;
 import com.kycox.game.engine.maze.MazeChangeScheduler;

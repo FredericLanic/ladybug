@@ -20,7 +20,7 @@ package com.kycox.game.body.ladybug;
 import com.kycox.game.tools.Position;
 import com.kycox.game.engine.bodyaction.ladybug.LadybugActions;
 import com.kycox.game.body.UserBody;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.maze.Maze;
 

@@ -2,7 +2,7 @@ package com.kycox.game.engine.model.strategy.actions;
 
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.fruits.Fruits;

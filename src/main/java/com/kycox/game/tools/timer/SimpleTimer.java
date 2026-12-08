@@ -1,6 +1,5 @@
 package com.kycox.game.tools.timer;
 
-import com.kycox.game.constant.TimerStatus;
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;

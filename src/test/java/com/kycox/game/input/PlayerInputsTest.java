@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 
 /**
  * Où trouver la boîte aux lettres de chaque joueur (étape 5.2) : celle du

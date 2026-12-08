@@ -24,7 +24,6 @@ import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.kycox.game.constant.game.GameMainConstants;
 
 /**
  * Léger balancement d'un fruit : il pend à sa tige (le haut de sa silhouette) et

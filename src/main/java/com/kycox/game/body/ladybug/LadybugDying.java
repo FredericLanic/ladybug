@@ -16,7 +16,7 @@
  */
 package com.kycox.game.body.ladybug;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.stereotype.Component;

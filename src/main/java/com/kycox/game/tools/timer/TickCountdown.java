@@ -1,6 +1,6 @@
 package com.kycox.game.tools.timer;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 
 /**
  * Compte à rebours en battements de la boucle du jeu (étape 3.5.1).
