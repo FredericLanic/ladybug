@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.view.map.rendering.DisplayRendering;
@@ -34,7 +34,7 @@ class ScreenBlockViewPointsTest {
 	private static final int CENTER = SIZE / 2;
 
 	private static ScreenBlockView view(boolean volume) {
-		var view = new ScreenBlockView(mock(Fruits.class),
+		var view = new ScreenBlockView(mock(FruitImages.class),
 		        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
 		                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
 		        MazeTheme.defaults(), mock(MazeWallsImage.class));

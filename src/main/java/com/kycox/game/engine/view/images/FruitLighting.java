@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.tools;
+package com.kycox.game.engine.view.images;
 
 import java.awt.Image;
 import java.awt.image.BufferedImage;

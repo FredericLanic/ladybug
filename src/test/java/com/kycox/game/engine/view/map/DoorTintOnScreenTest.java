@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.maze.FileLevel;
@@ -47,7 +47,7 @@ class DoorTintOnScreenTest {
 	        new LinesRendering(THEME), new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines());
 	private final MazeWallsImage wallsImage = new MazeWallsImage(displayRendering, THEME);
 	/** Une seule vue pour tous les essais d'un test : c'est elle qui garde les masques en cache. */
-	private final ScreenBlockView view = new ScreenBlockView(mock(Fruits.class), displayRendering, THEME, wallsImage);
+	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class), displayRendering, THEME, wallsImage);
 
 	/** Porte en (2,3), couloir caché (3,3)-(7,3) derrière. */
 	private static MazeSnapshot doorOnTheLeft() {

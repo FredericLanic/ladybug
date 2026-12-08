@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.model.GameSnapshotFactory;
@@ -39,7 +39,7 @@ class MazeWallsImageTest {
 	private final DisplayRendering displayRendering = new DisplayRendering(new MazeOutline(),
 	        new LinesRendering(THEME), new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines());
 	private final MazeWallsImage wallsImage = new MazeWallsImage(displayRendering, THEME);
-	private final ScreenBlockView view = new ScreenBlockView(mock(Fruits.class), displayRendering, THEME, wallsImage);
+	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class), displayRendering, THEME, wallsImage);
 
 	static Stream<Object[]> levelsAndRenderings() {
 		return IntStream.rangeClosed(1, 8).boxed().flatMap(level -> Stream.of(LevelRendering.values())

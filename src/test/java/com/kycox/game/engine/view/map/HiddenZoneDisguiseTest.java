@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import com.kycox.game.constant.fruits.Fruits;
+import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.maze.FileLevel;
@@ -56,7 +56,7 @@ class HiddenZoneDisguiseTest {
 	private final DisplayRendering displayRendering = new DisplayRendering(new MazeOutline(),
 	        new LinesRendering(THEME), new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines());
 	private final MazeWallsImage wallsImage = new MazeWallsImage(displayRendering, THEME);
-	private final ScreenBlockView view = new ScreenBlockView(mock(Fruits.class), displayRendering, THEME, wallsImage);
+	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class), displayRendering, THEME, wallsImage);
 
 	/** Le niveau d'essai : une porte en (2,3), le couloir (3,3)-(7,3) caché derrière. */
 	private static MazeSnapshot hiddenMaze() {
