@@ -27,14 +27,9 @@ Toujours le modèle **le moins cher qui fait bien la tâche** :
 - **Opus** : seulement pour une conception difficile (architecture du réseau, perception, labyrinthe dynamique) ou un bug que Sonnet n'a pas résolu. Dans ce cas, proposer à Frédéric `/model opus` en une phrase, puis revenir à `/model sonnet` une fois la décision prise.
 
 ## Conversations (Mac et PC)
-- Les sessions Claude Code et la mémoire sont **locales à chaque poste** : seul Git les partage.
-- Dépôt **privé** `FredericLanic/ladybug-memoire-privee`, à cloner à côté de `ladybug` (jamais de sessions brutes dans ce dépôt public).
-- La mémoire de Claude est commune aux deux postes (dossier `memoire/` du dépôt privé). **En début de session**, Frédéric tape `/ladybug-arrivee` (skill `ladybug-arrivee`) : pull de `ladybug` et du dépôt privé, échange des fiches dans les deux sens, point rapide.
-- À chaque `/ladybug-cloture complete` (pas à la clôture légère), lancer le même script sans option : mémoire et sessions partent dans le dépôt privé (copie, commit, push).
-- Synthèses lisibles (source de l'aperOX) : `.claude/skills/ladybug-modernisation/references/conversations/`. Quelques lignes ajoutées après chaque session importante.
-- Premier démarrage sur un nouveau poste : `doc/demarrage-windows.md`.
+- Sessions et mémoire sont locales à chaque poste ; elles passent par le dépôt **privé** `FredericLanic/ladybug-memoire-privee`, cloné à côté de `ladybug` (jamais de sessions brutes dans ce dépôt public).
+- Début de session : `/ladybug-arrivee` ; sauvegarde : `/ladybug-cloture complete` (détail dans ces deux skills, nouveau poste : `doc/demarrage-windows.md`).
 
 ## Build
 - **Mac** : `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` avant `mvn` (Java 25 par défaut casse Lombok).
 - **Windows** : rien à exporter, `mvn` suffit (le `java` du PATH est le JDK 21 Eclipse Adoptium). Pour forcer : `$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot'`.
-- Graphify : toujours `GRAPHIFY_BACKEND=none graphify …`.
