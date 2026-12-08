@@ -74,6 +74,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private long newLifeTotalBeats;
 	/** Les murs restent dorés 4 battements, puis normaux 4 battements, etc. */
 	private static final int BLINK_BEATS = 4;
+	/** Prototype FPS : largeur du plan, en part de la largeur de l'écran, avec un plafond en pixels. */
+	private static final double FPS_MINIMAP_WIDTH_RATIO = 0.28;
+	private static final double FPS_MINIMAP_MAX_WIDTH = 320;
+	/** Prototype FPS : distance du plan au bord de l'écran, en pixels. */
+	private static final int FPS_MINIMAP_MARGIN = 12;
 	/** Trait pointillé entre un fantôme et sa destination (mode debug). */
 	private static final Stroke TARGET_LINE = new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 0,
 	        new float[] { 6, 6 }, 0);
@@ -239,7 +244,40 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var cameraY = (double) ladybug.position().y() / GameMainConstants.BLOCK_SIZE + 0.5;
 		FpsRenderer.render(g2d, snapshot.maze(), cameraX, cameraY, Math.atan2(heading.y(), heading.x()), getWidth(),
 		        getHeight());
+		drawMinimap(g2d, heading);
 	}
+
+	/**
+	 * Prototype FPS : le plan du labyrinthe, en petit dans le coin en haut à droite. C'est la vue
+	 * du dessus ordinaire, réduite, avec Ladybug (rond jaune) et sa direction (trait rouge).
+	 * Il montre tout le labyrinthe, sans brouillard ni fantômes.
+	 */
+	private void drawMinimap(Graphics2D g2d, Position heading) {
+		var scale = Math.min(getWidth() * FPS_MINIMAP_WIDTH_RATIO, FPS_MINIMAP_MAX_WIDTH) / widthInPixels();
+		var left = getWidth() - FPS_MINIMAP_MARGIN - widthInPixels() * scale;
+		var map = (Graphics2D) g2d.create();
+		map.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+		map.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		// fond sombre, pour que le plan reste lisible sur n'importe quel mur
+		map.setColor(new Color(0, 0, 0, 170));
+		map.fill(new java.awt.geom.Rectangle2D.Double(left - 4, FPS_MINIMAP_MARGIN - 4,
+		        widthInPixels() * scale + 8, heightInPixels() * scale + 8));
+		map.translate(left, FPS_MINIMAP_MARGIN);
+		map.scale(scale, scale);
+		screenBlockView.displayWholeMaze(map, snapshot.maze(), snapshot.levelRendering());
+		// Ladybug : le centre de sa case, en pixels du labyrinthe (la position est le coin haut-gauche)
+		var half = GameMainConstants.BLOCK_SIZE / 2.0;
+		var centerX = snapshot.ladybug().position().x() + half;
+		var centerY = snapshot.ladybug().position().y() + half;
+		map.setColor(Color.YELLOW);
+		map.fill(new java.awt.geom.Ellipse2D.Double(centerX - 14, centerY - 14, 28, 28));
+		map.setColor(Color.RED);
+		map.setStroke(new BasicStroke(7));
+		map.draw(new java.awt.geom.Line2D.Double(centerX + heading.x() * 12, centerY + heading.y() * 12,
+		        centerX + heading.x() * 34, centerY + heading.y() * 34));
+		map.dispose();
+	}
+
 
 	/** En debug, les cases des zones cachées sont cerclées de rouge (chemins cachés). */
 	private void drawHiddenZones(Graphics2D g2d) {

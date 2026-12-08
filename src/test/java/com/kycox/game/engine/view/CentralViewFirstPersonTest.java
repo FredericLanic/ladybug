@@ -3,10 +3,11 @@ package com.kycox.game.engine.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
@@ -82,15 +83,52 @@ class CentralViewFirstPersonTest {
 	}
 
 	@Test
-	@DisplayName("vue FPS allumée : le mur est dessiné au centre et la vue du dessus ne l'est pas")
-	void fpsOnDrawsTheWallInsteadOfTheTopView() {
+	@DisplayName("vue FPS allumée : le mur est dessiné au centre")
+	void fpsOnDrawsTheWallInTheMiddle() {
 		preferences.toggleFpsView();
 
 		var image = paint(GameMainConstants.POINT_RIGHT);
 
-		verify(screenBlockView, never()).displayWholeMaze(any(), any(), any());
 		var center = new Color(image.getRGB(SIZE / 2, SIZE / 2));
 		assertThat(center.getBlue()).isGreaterThan(center.getRed());
+	}
+
+	/** L'échelle du dessin des murs quand la vue est dessinée : 1 pour la vue du dessus, moins pour le plan. */
+	private double mazeDrawingScale() {
+		var scale = new double[] { Double.NaN };
+		org.mockito.Mockito.doAnswer(call -> {
+			scale[0] = ((Graphics2D) call.getArgument(0)).getTransform().getScaleX();
+			return null;
+		}).when(screenBlockView).displayWholeMaze(any(), any(), any());
+		paint(GameMainConstants.POINT_RIGHT);
+		return scale[0];
+	}
+
+	@Test
+	@DisplayName("vue FPS allumée : le labyrinthe n'est dessiné qu'en petit, comme plan")
+	void fpsOnDrawsTheMazeOnlyAsAReducedMap() {
+		preferences.toggleFpsView();
+
+		assertThat(mazeDrawingScale()).isLessThan(0.5);
+		verify(screenBlockView, times(1)).displayWholeMaze(any(), any(), any());
+	}
+
+	@Test
+	@DisplayName("vue FPS éteinte : le labyrinthe est dessiné à sa taille normale")
+	void fpsOffDrawsTheMazeAtFullSize() {
+		assertThat(mazeDrawingScale()).isEqualTo(1.0);
+	}
+
+	@Test
+	@DisplayName("le plan montre Ladybug, en jaune, à sa case dans le coin en haut à droite")
+	void mapShowsLadybugInYellow() {
+		preferences.toggleFpsView();
+
+		var image = paint(GameMainConstants.POINT_RIGHT);
+
+		// pièce de 5 × 5 cases (240 px) réduite à 56 px (28 % de 200), marge de 12 px en haut à droite,
+		// Ladybug au centre de la case (2, 2) : (120, 120) px, soit 28 px dans le plan réduit
+		assertThat(new Color(image.getRGB(200 - 12 - 56 + 28, 12 + 28))).isEqualTo(Color.YELLOW);
 	}
 
 	@Test

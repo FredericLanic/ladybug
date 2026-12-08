@@ -18,8 +18,12 @@ import com.kycox.game.snapshot.MazeSnapshot;
  * π/2 = vers le sud), comme dans {@link RayCaster}.
  */
 public final class FpsRenderer {
-	/** Champ de vision horizontal : 66 degrés, comme dans les jeux de couloirs classiques. */
-	static final double FIELD_OF_VIEW = Math.toRadians(66);
+	/**
+	 * Champ de vision horizontal : 90 degrés. Plus large que les 66 degrés des jeux de couloirs
+	 * classiques (essai du 08/12/2026) : les ouvertures sur les côtés d'un couloir apparaissent
+	 * plus tôt, ce qui aide à anticiper les virages.
+	 */
+	static final double FIELD_OF_VIEW = Math.toRadians(90);
 	/** Au-delà de cette distance (en cases), un mur est dessiné au plus sombre. */
 	static final double MAX_DEPTH = 8;
 	static final Color CEILING = new Color(20, 20, 45);
