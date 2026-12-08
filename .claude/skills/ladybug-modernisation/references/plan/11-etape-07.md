@@ -1,4 +1,5 @@
 ## Étape 7 : niveaux en fichiers
+**Étape 7 terminée le 08/12/2026** (décision de Frédéric) : 7A à 7F-3 faites ; marathon des téléporteurs lancé à la main le 07/12, **20 parties sur 20 OK** ; il continue chaque nuit sur GitHub (`marathon.yml`). Restent ouverts hors étape : I24 partie A (`lastLevel`), D35 (robot dépendant du hasard).
 7.1 Un fichier texte par niveau dans `resources/levels/`, avec la grille et un en-tête : départ, régénération, méga-gommes, téléportations.
 **À prévoir dès 7.1 (pouvoir « glisser un mur », 6.7)** : l'en-tête et la grille du fichier de niveau doivent pouvoir **marquer des murs glissants** (par arête entre deux cases) et des **zones cachées** (les couloirs). Ne pas les écrire en dur dans le code.
 7.2 `LevelLoader`, avec la même priorité dossier du jar > classpath.
