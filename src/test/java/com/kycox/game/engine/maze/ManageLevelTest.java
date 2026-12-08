@@ -8,8 +8,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.constant.contract.LevelStructure;
-import com.kycox.game.constant.level.file.FileLevel;
 import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.constant.level.generator.GeneratorSettings;
 import com.kycox.game.constant.level.generator.LevelGenerator;

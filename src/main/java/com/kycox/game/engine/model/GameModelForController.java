@@ -14,15 +14,15 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.constant.contract;
+package com.kycox.game.engine.model;
 
+import com.kycox.game.constant.contract.GameCommon;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 
 import java.util.Optional;
 
-import com.kycox.game.engine.model.Lobby;
 
 public interface GameModelForController extends GameCommon {
 	void changeLitLampMode();

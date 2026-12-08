@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import com.kycox.game.constant.fruits.Fruits;
 import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
-import com.kycox.game.constant.level.file.FileLevel;
+import com.kycox.game.engine.maze.FileLevel;
 import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.engine.model.GameSnapshotFactory;
 import com.kycox.game.engine.view.map.rendering.DisplayRendering;

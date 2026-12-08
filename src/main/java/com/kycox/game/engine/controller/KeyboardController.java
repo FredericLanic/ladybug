@@ -17,7 +17,7 @@
 package com.kycox.game.engine.controller;
 
 import com.kycox.game.constant.game.GameMainConstants;
-import com.kycox.game.constant.contract.GameModelForController;
+import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.engine.model.LobbyCommand;

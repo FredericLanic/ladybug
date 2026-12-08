@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.constant.game.GameMainConstants;
-import com.kycox.game.constant.level.file.FileLevel;
+import com.kycox.game.engine.maze.FileLevel;
 import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.engine.model.GameSnapshotFactory;
 import com.kycox.game.testutil.LevelFixtures;

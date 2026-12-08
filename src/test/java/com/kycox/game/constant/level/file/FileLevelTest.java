@@ -1,5 +1,6 @@
 package com.kycox.game.constant.level.file;
 
+import com.kycox.game.engine.maze.FileLevel;
 import static org.assertj.core.api.Assertions.assertThat;
 
 

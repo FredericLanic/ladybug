@@ -11,7 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.kycox.game.constant.contract.LevelStructure;
+import com.kycox.game.engine.maze.LevelStructure;
 import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.testutil.LevelFixtures;
 

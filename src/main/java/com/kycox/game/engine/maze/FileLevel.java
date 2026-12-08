@@ -1,12 +1,12 @@
-package com.kycox.game.constant.level.file;
+package com.kycox.game.engine.maze;
 
+import com.kycox.game.constant.contract.GameCommon;
+import com.kycox.game.constant.ghost.GhostsColorImages;
+import com.kycox.game.constant.level.file.LevelFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.kycox.game.constant.contract.LevelStructure;
-import com.kycox.game.engine.maze.MazeBorderCalculator;
-import com.kycox.game.engine.maze.ScreenBlock;
 import com.kycox.game.tools.Position;
 
 /**
