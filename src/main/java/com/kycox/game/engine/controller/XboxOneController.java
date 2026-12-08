@@ -1,6 +1,6 @@
 package com.kycox.game.engine.controller;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.controller.xboxone.XBoxOneControllerManager;
 import com.kycox.game.engine.controller.xboxone.XboxRequest;

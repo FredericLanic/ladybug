@@ -16,7 +16,7 @@
  */
 package com.kycox.game.tools.maths;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 
 /**
  * Échelle de difficulté (idée I24) : numéro du niveau à partir duquel la

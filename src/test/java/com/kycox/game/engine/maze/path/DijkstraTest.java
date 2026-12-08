@@ -1,4 +1,4 @@
-package com.kycox.game.tools.dijkstra;
+package com.kycox.game.engine.maze.path;
 
 import com.kycox.game.tools.Position;
 import static org.assertj.core.api.Assertions.assertThat;

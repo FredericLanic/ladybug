@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.maze.Maze;

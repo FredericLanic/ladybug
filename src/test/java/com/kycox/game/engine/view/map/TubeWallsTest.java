@@ -105,7 +105,7 @@ class TubeWallsTest {
 	void goldenEffectTurnsTheWholeTubeGold() {
 		var view = new ScreenBlockView(mock(Fruits.class), mock(DisplayRendering.class), TUBE, wallsImage(TUBE));
 		var maze = level1.maze;
-		var size = com.kycox.game.constant.game.GameMainConstants.BLOCK_SIZE;
+		var size = com.kycox.game.tools.GameMainConstants.BLOCK_SIZE;
 		var image = new BufferedImage(maze.nbrBlocksByLine() * size, maze.nbrLines() * size,
 		        BufferedImage.TYPE_INT_ARGB);
 		var g = image.createGraphics();

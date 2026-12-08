@@ -9,7 +9,6 @@ import java.awt.Toolkit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.kycox.game.constant.game.GameMainConstants;
 import com.kycox.game.launcher.GuiComponent;
 
 /**

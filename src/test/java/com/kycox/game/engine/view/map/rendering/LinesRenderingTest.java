@@ -12,7 +12,7 @@ import java.awt.Graphics2D;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 
 /**
  * Tests des règles de {@link LinesRendering} (étape 7D), sur des situations

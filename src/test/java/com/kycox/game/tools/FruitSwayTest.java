@@ -9,7 +9,6 @@ import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.constant.game.GameMainConstants;
 
 /** Balancement des fruits : angle borné, fruits hors phase, tige repérée, dessin droit si coupé. */
 class FruitSwayTest {

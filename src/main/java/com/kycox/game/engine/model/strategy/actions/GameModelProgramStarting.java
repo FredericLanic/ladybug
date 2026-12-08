@@ -1,6 +1,6 @@
 package com.kycox.game.engine.model.strategy.actions;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
 import org.springframework.stereotype.Component;

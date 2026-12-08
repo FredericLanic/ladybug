@@ -12,7 +12,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.model.GameSnapshotFactory;
 import com.kycox.game.engine.view.map.MazeOutline;
 import com.kycox.game.testutil.GoldenMaster;

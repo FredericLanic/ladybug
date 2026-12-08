@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.Perception;

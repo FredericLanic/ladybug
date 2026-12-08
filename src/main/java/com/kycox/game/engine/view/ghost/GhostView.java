@@ -17,7 +17,7 @@
 package com.kycox.game.engine.view.ghost;
 
 import com.kycox.game.tools.Position;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.constant.ghost.GhostEyesImages;
 import com.kycox.game.constant.ghost.GhostHatImages;

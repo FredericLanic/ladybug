@@ -1,6 +1,6 @@
 package com.kycox.game.engine.loop;
 
-import static com.kycox.game.constant.game.GameMainConstants.PACE;
+import static com.kycox.game.tools.GameMainConstants.PACE;
 
 import javax.swing.Timer;
 

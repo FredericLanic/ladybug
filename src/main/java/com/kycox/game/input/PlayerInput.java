@@ -16,7 +16,7 @@
  */
 package com.kycox.game.input;
 
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

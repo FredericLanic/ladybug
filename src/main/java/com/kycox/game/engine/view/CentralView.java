@@ -18,7 +18,7 @@ package com.kycox.game.engine.view;
 
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
-import com.kycox.game.constant.game.GameMainConstants;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.font.GameFont;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.controller.KeyboardController;
