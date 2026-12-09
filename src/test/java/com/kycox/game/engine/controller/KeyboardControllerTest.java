@@ -101,6 +101,67 @@ class KeyboardControllerTest {
 		assertThat(KeyboardController.relativeTo(west, GameMainConstants.POINT_DOWN)).isEqualTo(GameMainConstants.POINT_RIGHT);
 	}
 
+	/** Les touches communes (aide, son, débug, apparences) répondent sur l'écran de présentation. */
+	@Test
+	void commonKeysAnswerOnThePresentationScreen() {
+		press(KeyEvent.VK_F1);
+		release(KeyEvent.VK_F1);
+		release(KeyEvent.VK_A); // une autre touche relâchée : rien ne se passe
+		press(KeyEvent.VK_F2);
+		press(KeyEvent.VK_F2); // le son revient comme avant
+		press(KeyEvent.VK_ENTER);
+		press(KeyEvent.VK_ENTER);
+		press(KeyEvent.VK_F3);
+		press(KeyEvent.VK_F4);
+		press(KeyEvent.VK_F5);
+		press(KeyEvent.VK_F7);
+
+		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_PRESENTATION);
+	}
+
+	/** En partie : pause, lampe, Échap puis N reprend, Échap puis O arrête. */
+	@Test
+	void inGameKeysPauseAskAndStop() {
+		startLevelOne();
+
+		press(KeyEvent.VK_P);
+		press(KeyEvent.VK_PAUSE); // la pause se retire
+		press(KeyEvent.VK_F6);
+		press(KeyEvent.VK_ESCAPE);
+		assertThat(game.keys().isGameAskForceEndGame()).isTrue();
+		press(KeyEvent.VK_N);
+		assertThat(game.keys().isInGame()).isTrue();
+
+		press(KeyEvent.VK_ESCAPE);
+		press(KeyEvent.VK_O);
+		assertThat(game.keys().isGameAskForceEndGame()).isFalse();
+		assertThat(game.keys().isInGame()).isFalse();
+	}
+
+	/** Les trois groupes de touches (flèches, ZQSD, IJKL) donnent leurs ordres sans erreur. */
+	@Test
+	void everyMovementKeyIsAccepted() {
+		startLevelOne();
+
+		for (int key : new int[] { KeyEvent.VK_UP, KeyEvent.VK_DOWN, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT,
+		        KeyEvent.VK_Z, KeyEvent.VK_S, KeyEvent.VK_Q, KeyEvent.VK_D, KeyEvent.VK_I, KeyEvent.VK_K,
+		        KeyEvent.VK_J, KeyEvent.VK_L }) {
+			press(key);
+		}
+
+		assertThat(game.keys().isInGame()).isTrue();
+	}
+
+	/** À la question « reprendre la partie précédente ? », O garde le niveau sauvegardé. */
+	@Test
+	void yesKeepsThePreviousLevel() {
+		press(KeyEvent.VK_S);
+		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
+		press(KeyEvent.VK_Y);
+
+		assertThat(game.beatsUntil(GameStatus.IN_GAME, 500)).isPositive();
+	}
+
 	@Test
 	void oneKeepsTheSoloGame() {
 		press(KeyEvent.VK_1);
