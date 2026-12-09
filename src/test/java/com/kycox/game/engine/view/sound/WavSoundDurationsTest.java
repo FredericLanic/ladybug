@@ -23,4 +23,10 @@ class WavSoundDurationsTest {
 			assertThat(soundDurations.of(sound)).as(sound.name()).isPositive();
 		}
 	}
+
+	@Test
+	void unreadableSoundLastsZero() {
+		var withoutFiles = new WavSoundDurations(sound -> null);
+		assertThat(withoutFiles.of(Sounds.GAME_BEGIN_LEVEL)).isZero();
+	}
 }

@@ -1,5 +1,8 @@
 package com.kycox.game.engine.view.sound;
 
+import java.net.URL;
+import java.util.function.Function;
+
 import javax.sound.sampled.AudioSystem;
 
 import org.slf4j.Logger;
@@ -20,13 +23,24 @@ import com.kycox.game.engine.sound.SoundDurations;
 public class WavSoundDurations implements SoundDurations {
 	private static final Logger logger = LoggerFactory.getLogger(WavSoundDurations.class);
 
+	/** La façon de trouver le fichier d'un son : celle du jeu cherche dans les ressources, un test en donne une autre. */
+	private final Function<Sounds, URL> fileFinder;
+
+	public WavSoundDurations() {
+		this(sound -> WavSoundDurations.class.getClassLoader().getResource("sound/wav/" + sound.getFileName()));
+	}
+
+	WavSoundDurations(Function<Sounds, URL> fileFinder) {
+		this.fileFinder = fileFinder;
+	}
+
 	/**
 	 * Durée du son en millisecondes, arrondie comme
 	 * {@code Clip.getMicrosecondLength() / 1000} ; 0 si le fichier est illisible.
 	 */
 	@Override
 	public long of(Sounds sound) {
-		var url = WavSoundDurations.class.getClassLoader().getResource("sound/wav/" + sound.getFileName());
+		var url = fileFinder.apply(sound);
 		try {
 			var format = AudioSystem.getAudioFileFormat(url);
 			var microseconds = (long) (format.getFrameLength() * 1_000_000L / format.getFormat().getFrameRate());
