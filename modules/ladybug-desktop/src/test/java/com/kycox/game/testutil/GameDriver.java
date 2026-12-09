@@ -24,7 +24,8 @@ import com.kycox.game.tools.GameRandom;
  * <li>les « touches » passent par {@link GameModelForController}, exactement
  * comme le clavier ;</li>
  * <li>la sauvegarde du niveau va dans un dossier du test, jamais dans celle du
- * joueur.</li>
+ * joueur ;</li>
+ * <li>pas de dernier niveau (I24) : la partie ne s'arrête que sur une défaite.</li>
  * </ul>
  *
  * <p>Chaque {@code GameDriver} crée un contexte neuf : deux parties ne partagent
@@ -49,7 +50,9 @@ public final class GameDriver implements AutoCloseable {
 		        .headless(true)
 		        .bannerMode(Banner.Mode.OFF)
 		        .logStartupInfo(false)
-		        .properties("ladybug.save.dir=" + saveDirectory.toAbsolutePath())
+		        .properties("ladybug.save.dir=" + saveDirectory.toAbsolutePath(),
+		                // I24 : pas de victoire au niveau 30, le marathon joue bien plus loin
+		                "ladybug.last-level=" + Integer.MAX_VALUE)
 		        .run();
 		return new GameDriver(context, seed);
 	}

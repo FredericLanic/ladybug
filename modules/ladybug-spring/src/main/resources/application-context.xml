@@ -10,9 +10,12 @@
 	<context:annotation-config />
 	<context:component-scan base-package="com.kycox" />
 
-	<!-- Idée I24 : niveau à partir duquel la difficulté ne monte plus -->
+	<!-- Idée I24 : niveau à partir duquel la difficulté ne monte plus (maxDifficultyLevel),
+	     puis dernier niveau de la partie (lastLevel) : le réussir gagne la partie.
+	     La propriété ladybug.last-level laisse les robots de test jouer plus loin. -->
 	<bean id="DifficultyScale" class="com.kycox.game.tools.maths.DifficultyScale">
 		<constructor-arg value="30" />
+		<constructor-arg value="${ladybug.last-level:30}" />
 	</bean>
 
 	<!-- 7 bis.1 : qui ouvre les portes. Ladybug dès le niveau 4 ; un premier fantôme
