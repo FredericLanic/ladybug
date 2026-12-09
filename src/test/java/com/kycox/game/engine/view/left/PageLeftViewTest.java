@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.engine.model.EventGameModel;
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.testutil.Snapshots;
 

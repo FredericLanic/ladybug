@@ -24,7 +24,7 @@ import com.kycox.game.engine.controller.xboxone.PadState;
 import com.kycox.game.engine.controller.xboxone.XBoxOneControllerManager;
 import com.kycox.game.engine.controller.xboxone.XboxRequest;
 import com.kycox.game.engine.message.GameMessaging;
-import com.kycox.game.engine.model.EventGameModel;
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.input.PlayerInput;
 import com.kycox.game.preferences.LocalPreferences;

@@ -22,7 +22,7 @@ import com.kycox.game.engine.view.images.GameFont;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.controller.KeyboardController;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
-import com.kycox.game.engine.model.EventGameModel;
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.engine.view.fps.FpsCamera;

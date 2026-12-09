@@ -17,7 +17,7 @@
 package com.kycox.game.engine.view.sound;
 
 import com.kycox.game.constant.sounds.Sounds;
-import com.kycox.game.engine.model.EventGameModel;
+import com.kycox.game.engine.event.EventGameModel;
 import org.springframework.context.ApplicationListener;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;

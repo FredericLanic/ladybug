@@ -39,7 +39,6 @@ import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -79,7 +78,7 @@ public class GameModel implements GameModelForController {
 	/** Mode lampe et style de dessin du niveau (4.5). */
 	@Getter
 	private final LevelState levelState;
-	private final ApplicationEventPublisher applicationEventPublisher;
+	private final SnapshotPublisher snapshotPublisher;
 	private final TickScheduler tickScheduler;
 	private final SuperPowerTimer superPowerTimer;
 	private final SoundDurations soundDurations;
@@ -103,7 +102,7 @@ public class GameModel implements GameModelForController {
 					 Maze maze,
 					 LevelState levelState,
 					 ManageActionContext manageActionContext,
-					 ApplicationEventPublisher applicationEventPublisher,
+					 SnapshotPublisher snapshotPublisher,
 					 TickScheduler tickScheduler,
 					 SuperPowerTimer superPowerTimer,
 					 SoundDurations soundDurations,
@@ -122,8 +121,8 @@ public class GameModel implements GameModelForController {
 		this.newSounds = newSounds;
 		this.maze = maze;
 		this.levelState = levelState;
-		// pour envoyer aux autres vues l'état courant du jeu
-		this.applicationEventPublisher = applicationEventPublisher;
+		// pour annoncer aux vues, aux sons et à la manette la photo de chaque battement
+		this.snapshotPublisher = snapshotPublisher;
 		this.tickScheduler = tickScheduler;
 		this.superPowerTimer = superPowerTimer;
 		this.soundDurations = soundDurations;
@@ -167,7 +166,7 @@ public class GameModel implements GameModelForController {
 		groupMessages.tick();
 		gameModelManageAction.changeStrategy(manageActionContext.getStrategyStatusAction(currentProgramStatus.getGameStatus()));
 		gameModelManageAction.execute();
-		applicationEventPublisher.publishEvent(new EventGameModel(this, GameSnapshotFactory.of(this)));
+		snapshotPublisher.publish(this, GameSnapshotFactory.of(this));
 	}
 
 	/** Délai avant qu'un fantôme dont la manette est perdue soit rendu à l'ordinateur (C57). */

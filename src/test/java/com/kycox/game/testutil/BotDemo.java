@@ -13,7 +13,7 @@ import org.springframework.context.ApplicationListener;
 
 import com.kycox.game.Application;
 import com.kycox.game.constant.game.GameStatus;
-import com.kycox.game.engine.model.EventGameModel;
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.controller.PlayerInputs;
 import com.kycox.game.launcher.ConfigLocations;
