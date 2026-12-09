@@ -477,22 +477,6 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		g2d.setComposite(previous);
 	}
 
-	private void drawSevenCenterTextLines(Graphics2D g2d, String line1, String line2, String line3, String line4,
-	        String line5, String line6, String line7) {
-		var x = widthInPixels();
-		var y = heightInPixels();
-		var metr = getFontMetrics(defaultFont);
-		g2d.setColor(Color.white);
-		g2d.setFont(defaultFont);
-		g2d.drawString(line1, (x - metr.stringWidth(line1)) / 2, y / 2 - 6 * GameMainConstants.BLOCK_SIZE);
-		g2d.drawString(line2, (x - metr.stringWidth(line2)) / 2, y / 2 - 4 * GameMainConstants.BLOCK_SIZE);
-		g2d.drawString(line3, (x - metr.stringWidth(line3)) / 2, y / 2 - 2 * GameMainConstants.BLOCK_SIZE);
-		g2d.drawString(line4, (x - metr.stringWidth(line4)) / 2, y / 2);
-		g2d.drawString(line5, (x - metr.stringWidth(line5)) / 2, y / 2 + 2 * GameMainConstants.BLOCK_SIZE);
-		g2d.drawString(line6, (x - metr.stringWidth(line6)) / 2, y / 2 + 4 * GameMainConstants.BLOCK_SIZE);
-		g2d.drawString(line7, (x - metr.stringWidth(line7)) / 2, y / 2 + 6 * GameMainConstants.BLOCK_SIZE);
-	}
-
 	private void drawThreeCenterTextLines(Graphics2D g2d, String line1, String line2, String line3) {
 		var x = widthInPixels();
 		var y = heightInPixels();
