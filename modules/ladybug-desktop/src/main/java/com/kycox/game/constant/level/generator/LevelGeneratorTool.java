@@ -1,6 +1,7 @@
 package com.kycox.game.constant.level.generator;
 
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,15 +38,28 @@ public final class LevelGeneratorTool {
 	}
 
 	public static void main(String[] args) throws IOException {
+		var code = run(args, System.out, System.err);
+		if (code != 0) {
+			System.exit(code);
+		}
+	}
+
+	/**
+	 * Le travail de {@link #main} sans arrêter le programme, pour les tests.
+	 *
+	 * @return 0 si le niveau est écrit, 1 si les arguments sont faux (l'usage est alors affiché)
+	 */
+	static int run(String[] args, PrintStream out, PrintStream err) throws IOException {
 		if (args.length < 1 || args.length > 3) {
-			System.err.println("Usage : LevelGeneratorTool <graine> [largeur] [dossier]");
-			System.exit(1);
+			err.println("Usage : LevelGeneratorTool <graine> [largeur] [dossier]");
+			return 1;
 		}
 		var settings = GeneratorSettings.fromSystemProperties();
 		if (args.length >= 2) {
 			settings = settings.withWidth(Integer.parseInt(args[1]));
 		}
 		var directory = Path.of(args.length == 3 ? args[2] : "levels");
-		System.out.println("Écrit : " + write(Long.parseLong(args[0]), settings, directory));
+		out.println("Écrit : " + write(Long.parseLong(args[0]), settings, directory));
+		return 0;
 	}
 }

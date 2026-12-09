@@ -74,4 +74,21 @@ class SoundClipsTest {
 		verify(clip).stop();
 		verify(clip).setFramePosition(0);
 	}
+
+	@Test
+	@DisplayName("le vrai chargeur lit le fichier WAV, ou laisse le jeu muet sans carte son")
+	void theRealLoaderReadsTheWavFileOrStaysSilent() {
+		var clips = new SoundClips();
+
+		var clip = clips.clipOf(Sounds.LADYBUG_EXTRA_PAC);
+		clips.stop(Sounds.LADYBUG_EXTRA_PAC);
+
+		try {
+			assertThat(clip == null || clip.isOpen()).isTrue();
+		} finally {
+			if (clip != null) {
+				clip.close();
+			}
+		}
+	}
 }

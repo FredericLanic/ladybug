@@ -29,4 +29,28 @@ class SimpleTimerTest {
 		assertThat(flagKept).isTrue();
 		assertThat(waiter.isRunning()).isFalse();
 	}
+
+	@Test
+	void aTimerRunsUntilItIsStopped() {
+		var timer = new SimpleTimer();
+		timer.forcedStop(); // pas encore lancé : rien à arrêter
+		assertThat(timer.isRunning()).isFalse();
+
+		timer.launch(60_000);
+		assertThat(timer.isRunning()).isTrue();
+
+		timer.forcedStop();
+	}
+
+	@Test
+	void aShortWaitEndsByItself() throws InterruptedException {
+		var timer = new SimpleTimer();
+		timer.launch(5);
+
+		for (var i = 0; i < 200 && timer.isRunning(); i++) {
+			Thread.sleep(10);
+		}
+
+		assertThat(timer.isRunning()).isFalse();
+	}
 }

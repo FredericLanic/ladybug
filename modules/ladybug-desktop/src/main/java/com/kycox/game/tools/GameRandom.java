@@ -34,7 +34,7 @@ public final class GameRandom {
 	private static Random random;
 
 	static {
-		reseed(initialSeed());
+		reseed(initialSeed(System.getProperty(SEED_PROPERTY)));
 	}
 
 	/**
@@ -67,9 +67,8 @@ public final class GameRandom {
 		return values[nextInt(values.length)];
 	}
 
-	/** Graine de la propriété {@value #SEED_PROPERTY}, sinon tirée au hasard. */
-	private static long initialSeed() {
-		var property = System.getProperty(SEED_PROPERTY);
+	/** Graine lue dans la valeur de la propriété {@value #SEED_PROPERTY} ; tirée au hasard si elle est absente ou fausse. */
+	static long initialSeed(String property) {
 		if (property != null && !property.isBlank()) {
 			try {
 				return Long.parseLong(property.trim());

@@ -1,5 +1,7 @@
 package com.kycox.game.engine.controller.xboxone;
 
+import java.util.function.Supplier;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,11 +28,22 @@ public class XBoxOneControllerManager {
 	 */
 	private static final String MAPPINGS = "/jamepad/gamecontrollerdb.txt";
 
+	/** Fabrique le gestionnaire Jamepad ; les tests la remplacent (manette simulée, bibliothèque absente). */
+	private final Supplier<ControllerManager> factory;
 	private ControllerManager controllerManager;
 	/** Vrai si Jamepad a pu être initialisé ; faux sinon (jeu au clavier seulement). */
 	private boolean available;
 	/** Vrai dès que l'initialisation a été tentée (réussie ou non). */
 	private boolean initialized;
+
+	/** Le vrai Jamepad, avec le fichier de correspondances de Ladybug. */
+	public XBoxOneControllerManager() {
+		this(() -> new ControllerManager(new Configuration(), MAPPINGS));
+	}
+
+	XBoxOneControllerManager(Supplier<ControllerManager> factory) {
+		this.factory = factory;
+	}
 
 	/**
 	 * Démarre Jamepad à la première utilisation, et non au lancement de Spring :
@@ -44,7 +57,7 @@ public class XBoxOneControllerManager {
 		}
 		initialized = true;
 		try {
-			controllerManager = new ControllerManager(new Configuration(), MAPPINGS);
+			controllerManager = factory.get();
 			controllerManager.initSDLGamepad();
 			available = true;
 			logger.info("Gamepad support enabled ({} controller(s) connected)", controllerManager.getNumControllers());

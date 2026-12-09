@@ -1,6 +1,8 @@
 package com.kycox.game.launcher;
 
 import java.awt.GraphicsEnvironment;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 import javax.swing.JOptionPane;
 
@@ -17,6 +19,12 @@ import org.springframework.core.NestedExceptionUtils;
 public final class StartupFailure {
 	private static final Logger logger = LoggerFactory.getLogger(StartupFailure.class);
 
+	/** Affiche le message à l'écran ; remplacé par les tests, pour qu'aucune fenêtre ne s'ouvre. */
+	static Consumer<String> dialog = message -> JOptionPane.showMessageDialog(null, message, "Ladybug",
+	        JOptionPane.ERROR_MESSAGE);
+	/** Arrête le programme ; remplacé par les tests, qui ne doivent pas arrêter Maven. */
+	static IntConsumer exit = System::exit;
+
 	/** Explique l'échec et arrête le jeu (code de sortie 1). */
 	public static void reportAndExit(Throwable failure, String springXml) {
 		var cause = NestedExceptionUtils.getMostSpecificCause(failure);
@@ -30,9 +38,9 @@ public final class StartupFailure {
 		}
 		logger.error(message.replace("\n\n", " ").replace('\n', ' '));
 		if (!GraphicsEnvironment.isHeadless()) {
-			JOptionPane.showMessageDialog(null, message, "Ladybug", JOptionPane.ERROR_MESSAGE);
+			dialog.accept(message);
 		}
-		System.exit(1);
+		exit.accept(1);
 	}
 
 	private StartupFailure() {

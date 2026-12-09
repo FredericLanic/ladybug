@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -67,5 +68,27 @@ class GameRandomTest {
 		}
 
 		assertThat(seen).containsExactlyInAnyOrder(LevelRendering.values());
+	}
+
+	@Test
+	void aValidSeedPropertyIsUsed() {
+		assertThat(GameRandom.initialSeed(" 123 ")).isEqualTo(123L);
+	}
+
+	@Test
+	void aMissingBlankOrInvalidSeedPropertyGivesARandomSeed() {
+		// tirées au hasard : on vérifie seulement qu'aucune ne plante et qu'elles changent
+		var seeds = Set.of(GameRandom.initialSeed(null), GameRandom.initialSeed("  "),
+		        GameRandom.initialSeed("not-a-number"));
+
+		assertThat(seeds).hasSizeGreaterThan(1);
+	}
+
+	@Test
+	void realDrawsStayBetweenZeroAndOne() {
+		GameRandom.reseed(5);
+
+		assertThat(GameRandom.getSeed()).isEqualTo(5L);
+		assertThat(GameRandom.nextDouble()).isGreaterThanOrEqualTo(0.0).isLessThan(1.0);
 	}
 }
