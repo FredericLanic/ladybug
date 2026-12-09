@@ -1,6 +1,7 @@
 package com.kycox.game.engine.controller;
 
 import com.kycox.game.body.ghost.Ghost;
+import com.kycox.game.engine.model.PlayerInputs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;

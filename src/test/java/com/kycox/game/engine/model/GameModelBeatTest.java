@@ -64,7 +64,7 @@ class GameModelBeatTest {
 		        mock(LadybugDying.class), mock(NewSounds.class), mock(Maze.class), mock(LevelState.class), manageActionContext,
 		        publisher, tickScheduler, superPowerTimer, mock(com.kycox.game.engine.sound.SoundDurations.class),
 		        new Lobby(java.util.List::of), // un vrai salon, sans fantôme : il répond toujours
-		        mock(com.kycox.game.engine.controller.PlayerInputs.class));
+		        mock(PlayerInputs.class));
 	}
 
 	@Test

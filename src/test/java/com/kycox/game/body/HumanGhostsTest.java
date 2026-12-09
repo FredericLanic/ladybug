@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.engine.controller.PlayerInputs;
+import com.kycox.game.engine.model.PlayerInputs;
 
 /**
  * Plusieurs fantômes joués par des humains (étape 5.3) et la règle C50 : un

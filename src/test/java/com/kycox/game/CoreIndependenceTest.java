@@ -36,4 +36,17 @@ class CoreIndependenceTest {
 	        .resideInAnyPackage(FUTURE_CORE).should().dependOnClassesThat()
 	        .resideInAnyPackage("org.springframework..", "java.awt..", "javax.swing..", "javax.sound..")
 	        .because("le futur ladybug-core doit tourner sans Spring, sans écran et sans carte son (Android, serveur)");
+
+	/**
+	 * La frontière entre le futur cœur et le reste (8.5d-0) : le cœur n'importe jamais les vues, les
+	 * contrôleurs, la boucle Swing, l'assemblage Spring ni le lancement. Les modules Maven de 8.5d-2
+	 * l'imposeront au compilateur ; cette règle le vérifie dès maintenant.
+	 */
+	@ArchTest
+	static final ArchRule coreDoesNotReachOutsideTheCore = noClasses().that().resideInAnyPackage(FUTURE_CORE)
+	        .should().dependOnClassesThat()
+	        .resideInAnyPackage("com.kycox.game.engine.view..", "com.kycox.game.engine.controller..",
+	                "com.kycox.game.engine.loop..", "com.kycox.game.engine.event..", "com.kycox.game.spring..",
+	                "com.kycox.game.launcher..")
+	        .because("le cœur ne doit connaître ni les vues, ni les contrôleurs, ni l'assemblage : il part dans ladybug-core");
 }
