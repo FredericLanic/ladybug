@@ -42,3 +42,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 08/12/2026 : règle ArchUnit « aucune boucle » sans registre (décision de Frédéric) ; 8.5 (cœur sans Spring) reportée tant que le réseau ou Android n'est pas un vrai chantier.
 - 08/12/2026 : FPS : flèches relatives au cap, FOV 90°, rotation 450°/s, plan sans brouillard de guerre, fpsView local éteint par défaut (F8) ; WebSocket partout, libGDX commun.
 - 09/12/2026 : `SoundDurations` interface du cœur, lecture .wav côté vue ; vérifier la couverture en local avant de pousser (script `couverture-branche`), sans attendre Sonar.
+- 09/12/2026 choix : XML Spring commun (option 1) : `MazeTheme` (AWT) sort du XML, bean Java `ViewConfiguration` (desktop, `@Primary`) lu dans `maze.theme.*` de `ladybug.properties`. CodeQL passe en configuration avancée, sans analyse pour `.claude/`, `doc/` et `.md` ; Sonar sautait déjà la doc. Installateur Windows retiré du README (« pas d'installateur Windows »).
