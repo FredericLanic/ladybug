@@ -25,7 +25,7 @@ Vérifier : `java -version` et `mvn -v` doivent annoncer la version 21.
 | `mvn -q test -Dtest=DoorsTest` | une seule classe de test |
 | `mvn -q test -Dtest=DoorsTest#nomDeLaMethode` | une seule méthode de test |
 | `mvn clean verify` | build complet comme sur GitHub, avec le rapport de couverture `target/site/jacoco/index.html` |
-| `mvn -q package -DskipTests` | fabrique le jar `target/ladybug-<version>.jar` sans relancer les tests |
+| `mvn -q package -DskipTests` | fabrique le jar `modules/ladybug-desktop/target/ladybug-<version>.jar` sans relancer les tests |
 
 `-q` (quiet) n'affiche que les erreurs. Pour garder une longue sortie sans encombrer l'écran :
 
@@ -39,13 +39,13 @@ Vérifier : `java -version` et `mvn -v` doivent annoncer la version 21.
 | Depuis | Commande |
 |---|---|
 | les sources | `mvn -q spring-boot:run` |
-| le jar | `java -jar target/ladybug-0.9.0-SNAPSHOT.jar` |
+| le jar | `java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar` |
 | le robot (`BotDemo`) | `mvn -q test-compile exec:java -Dexec.mainClass=com.kycox.game.testutil.BotDemo -Dexec.classpathScope=test` |
 
 Rejouer la même partie dans le même style (graine et rendu imposés) :
 
 ```bash
-java -Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING -jar target/ladybug-0.9.0-SNAPSHOT.jar
+java -Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar
 ```
 
 Toutes les options (`-Dladybug.…`, dossier de lancement, fichiers externes) : [outils-et-options.md](outils-et-options.md).

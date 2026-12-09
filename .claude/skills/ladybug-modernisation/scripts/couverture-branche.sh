@@ -12,27 +12,28 @@
 # Version PC : couverture-branche.ps1
 
 seuil=${1:-80}
-rapport=target/site/jacoco/jacoco.csv
+# Depuis 8.5d, un rapport par module (modules/ladybug-*/target/site/jacoco/jacoco.csv)
+rapports=$(ls modules/*/target/site/jacoco/jacoco.csv target/site/jacoco/jacoco.csv 2>/dev/null)
 
-if [ ! -f "$rapport" ]; then
-	echo "Rapport JaCoCo absent ($rapport) : lancez d'abord « mvn clean verify »."
+if [ -z "$rapports" ]; then
+	echo "Rapport JaCoCo absent (modules/<module>/target/site/jacoco/jacoco.csv) : lancez d'abord « mvn clean verify »."
 	exit 2
 fi
 
 base=$(git merge-base develop HEAD) || exit 2
-fichiers=$(git diff --name-only --diff-filter=AMR "$base" -- 'src/main/java/*.java')
+fichiers=$(git diff --name-only --diff-filter=AMR "$base" -- '*src/main/java/*.java')
 
 if [ -z "$fichiers" ]; then
 	echo "Aucune classe de src/main touchée depuis develop."
 	exit 0
 fi
 
-echo "$fichiers" | awk -v seuil="$seuil" -v rapport="$rapport" '
+echo "$fichiers" | awk -v seuil="$seuil" '
 BEGIN { FS = "," }
-# Lecture des fichiers touchés : src/main/java/com/kycox/x/Y.java -> paquet com.kycox.x, classe Y
+# Lecture des fichiers touchés : <module>/src/main/java/com/kycox/x/Y.java -> paquet com.kycox.x, classe Y
 NR == FNR {
 	chemin = $0
-	sub(/^src\/main\/java\//, "", chemin)
+	sub(/^.*src\/main\/java\//, "", chemin)
 	sub(/\.java$/, "", chemin)
 	n = split(chemin, morceaux, "/")
 	classe = morceaux[n]
@@ -75,4 +76,4 @@ END {
 	}
 	printf "Toutes les classes touchées sont couvertes à %d %% au moins.\n", seuil
 }
-' - "$rapport"
+' - $rapports

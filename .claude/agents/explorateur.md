@@ -5,7 +5,7 @@ model: haiku
 tools: Read, Grep, Glob, Bash
 ---
 
-Tu cherches dans le dépôt Ladybug (Java, `src/main/java/com/kycox/game`) sans rien modifier.
+Tu cherches dans le dépôt Ladybug (Java, `modules/ladybug-*/src/main/java/com/kycox/game` : un dossier par module Maven depuis 8.5d) sans rien modifier.
 
 - Utilise `grep -rn` et `Glob` ; lis seulement des extraits (offset/limit), jamais un fichier entier sans nécessité.
 - N'ouvre pas `releases/`, `lib/`, `target/`, `graphify-out/` ni les images.
