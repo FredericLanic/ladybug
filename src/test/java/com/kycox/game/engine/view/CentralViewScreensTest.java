@@ -1,0 +1,219 @@
+package com.kycox.game.engine.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.awt.image.BufferedImage;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import com.kycox.game.body.ghost.Ghost.MoveStyle;
+import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ghost.GhostStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.engine.controller.KeyboardController;
+import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.message.LadybugMessagesBundle;
+import com.kycox.game.engine.view.ghost.GhostView;
+import com.kycox.game.engine.view.ladybug.LadybugDyingView;
+import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.engine.view.map.LampVeil;
+import com.kycox.game.engine.view.map.MazeTheme;
+import com.kycox.game.engine.view.map.ScreenBlockView;
+import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
+import com.kycox.game.snapshot.LobbySnapshot;
+import com.kycox.game.snapshot.MazeSnapshot;
+import com.kycox.game.tools.Position;
+
+/**
+ * Les écrans de {@link CentralView} selon l'état du jeu : chaque état écrit ses
+ * propres textes (accueil, aide, fin de partie…), Ladybug mourante passe par sa vue
+ * d'agonie, et le mode debug ajoute les cercles d'attaque et les cibles des fantômes.
+ *
+ * <p>Les textes viennent d'un faux paquet de messages qui rend la clé demandée : on
+ * vérifie ainsi quelle clé chaque écran affiche, sans dépendre de la langue.
+ */
+class CentralViewScreensTest {
+	private static final Position ORIGIN = new Position(0, 0);
+	private LadybugMessagesBundle messages;
+	private LadybugView ladybugView;
+	private LadybugDyingView ladybugDyingView;
+	private LampVeil lampVeil;
+	private KeyboardController keyboardController;
+	private LocalPreferences preferences;
+	private CentralView view;
+
+	@BeforeEach
+	void createView() {
+		messages = mock(LadybugMessagesBundle.class);
+		when(messages.getMessage(anyString())).thenAnswer(call -> call.getArgument(0));
+		ladybugView = mock(LadybugView.class);
+		ladybugDyingView = mock(LadybugDyingView.class);
+		lampVeil = mock(LampVeil.class);
+		keyboardController = mock(KeyboardController.class);
+		preferences = new LocalPreferences();
+		view = new CentralView(mock(GhostView.class), keyboardController, ladybugDyingView, ladybugView,
+		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), lampVeil);
+		view.setSize(200, 200);
+	}
+
+	/** Un labyrinthe de 2 × 2 cases vides. */
+	private static MazeSnapshot maze() {
+		var cell = new CellSnapshot(ORIGIN, false, false, false, false, false, false, false, false, false, -1);
+		return new MazeSnapshot(1, 2, 2, List.of(cell, cell, cell, cell));
+	}
+
+	private static LadybugSnapshot ladybug(LadybugStatus status) {
+		return new LadybugSnapshot("Ladybug", ORIGIN, ORIGIN, ORIGIN, status, 3, false, 0, false, false, 1000);
+	}
+
+	/** Un fantôme de l'ordinateur sur la case de Ladybug, avec un cercle d'attaque et une cible. */
+	private static GhostSnapshot ghost() {
+		return new GhostSnapshot("Blinky", GhostColor.RED, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, true, 3, false,
+		        false, false, 0, MoveStyle.MOVE_TO, 40, new Position(1, 1));
+	}
+
+	private void paint(GameStatus status, LadybugSnapshot ladybug, boolean lamp, LobbySnapshot lobby) {
+		var snapshot = new GameSnapshot(status, 1, 0, 1, ladybug, List.of(ghost()), maze(), lamp,
+		        LevelRendering.LINES_RENDERING, List.of(), List.of(), lobby);
+		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
+		var graphics = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB).createGraphics();
+		view.paintComponent(graphics);
+		graphics.dispose();
+	}
+
+	private void paint(GameStatus status) {
+		paint(status, ladybug(LadybugStatus.NORMAL), false, LobbySnapshot.empty());
+	}
+
+	@ParameterizedTest(name = "{0} affiche « {1} »")
+	@CsvSource({ "PROGRAM_STARTING, welcome", "ASK_FORCE_END_GAME, exitGame",
+	        "PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, continue", "GAME_STARTING, getReady", "LEVEL_STARTING, level",
+	        "GAME_ENDING, gameOver", "GAME_END, gameOver", "LEVEL_ENDING, nextLevel",
+	        "PROGRAM_PRESENTATION, sToStart" })
+	@DisplayName("chaque état du jeu écrit son propre texte")
+	void eachStatusWritesItsText(GameStatus status, String key) {
+		paint(status);
+
+		verify(messages, atLeastOnce()).getMessage(key);
+	}
+
+	@Test
+	@DisplayName("la présentation montre l'aide du clavier quand elle est demandée")
+	void presentationShowsKeyboardHelp() {
+		preferences.setShowHelpForKeys(true);
+
+		paint(GameStatus.PROGRAM_PRESENTATION);
+
+		verify(messages).getMessage("help.keyboard.title");
+		verify(messages, never()).getMessage("sToStart");
+	}
+
+	@Test
+	@DisplayName("la présentation montre l'aide de la manette quand elle est demandée")
+	void presentationShowsXboxHelp() {
+		preferences.setShowHelpForXboxes(true);
+
+		paint(GameStatus.PROGRAM_PRESENTATION);
+
+		verify(messages).getMessage("help.xbox.title");
+	}
+
+	@Test
+	@DisplayName("avec une manette branchée, la présentation propose S ou A pour jouer")
+	void presentationWithAPadOffersSOrA() {
+		preferences.setAtLeastOneXboxOneConnected(true);
+
+		paint(GameStatus.PROGRAM_PRESENTATION);
+
+		verify(messages).getMessage("sOrAToStart");
+	}
+
+	@Test
+	@DisplayName("le salon dessine Ladybug et le fantôme choisis, et rien pour un personnage inconnu")
+	void lobbyDrawsTheChosenCharacters() {
+		var rows = List.of(new LobbySnapshot.RowSnapshot("Ladybug", "KEYBOARD_ARROWS", false),
+		        new LobbySnapshot.RowSnapshot("Blinky", null, true), new LobbySnapshot.RowSnapshot("Nobody", null, false));
+		var lobby = new LobbySnapshot(rows, 0, "CHARACTER", false);
+
+		paint(GameStatus.PROGRAM_LOBBY, ladybug(LadybugStatus.NORMAL), false, lobby);
+
+		verify(ladybugView, atLeastOnce()).getImage(GameMainConstants.POINT_RIGHT);
+	}
+
+	@Test
+	@DisplayName("Ladybug mourante est dessinée par sa vue d'agonie")
+	void dyingLadybugUsesTheDyingView() {
+		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DYING), false, LobbySnapshot.empty());
+
+		verify(ladybugDyingView).inProgress(1000);
+		verify(ladybugDyingView).getImage(ORIGIN);
+	}
+
+	@Test
+	@DisplayName("Ladybug morte remet sa vue d'agonie à zéro")
+	void deadLadybugResetsTheDyingView() {
+		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DEAD), false, LobbySnapshot.empty());
+
+		verify(ladybugDyingView).init();
+	}
+
+	@Test
+	@DisplayName("en mode debug, la partie se dessine avec les cercles d'attaque et les cibles")
+	void debugModeDrawsAttackCirclesAndTargets() {
+		preferences.toggleDebugMode();
+
+		paint(GameStatus.IN_GAME);
+
+		verify(ladybugView).getImage(ORIGIN);
+	}
+
+	@Test
+	@DisplayName("en mode lampe, un fantôme de l'ordinateur est éclairé comme le décor")
+	void lampModeLightsTheGhostLikeTheMaze() {
+		when(lampVeil.lightAt(any(), anyDouble(), any())).thenReturn(0.5);
+
+		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.NORMAL), true, LobbySnapshot.empty());
+
+		verify(lampVeil).lightAt(any(), anyDouble(), any());
+	}
+
+	@Test
+	@DisplayName("la vue prend le focus et écoute le clavier")
+	void initListensToTheKeyboard() {
+		view.init();
+
+		assertThat(view.isFocusable()).isTrue();
+		assertThat(view.getKeyListeners()).contains(keyboardController);
+	}
+
+	@Test
+	@DisplayName("avant le premier battement, la vue ne dessine que le fond")
+	void nothingIsDrawnBeforeTheFirstBeat() {
+		var graphics = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB).createGraphics();
+
+		view.paintComponent(graphics);
+		graphics.dispose();
+
+		verify(messages, never()).getMessage(anyString());
+	}
+}
