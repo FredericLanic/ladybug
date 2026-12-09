@@ -14,13 +14,12 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.controller;
+package com.kycox.game.engine.model;
 
-import com.kycox.game.input.InputSource;
-import com.kycox.game.input.PlayerInput;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
-import org.springframework.stereotype.Component;
+import com.kycox.game.input.InputSource;
+import com.kycox.game.input.PlayerInput;
 
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -38,7 +37,6 @@ import java.util.Optional;
  * la répartition d'avant reste : flèches et manette 1 pour Ladybug, ZQSD et
  * manette 2 pour le fantôme humain.
  */
-@Component
 public class PlayerInputs {
 	/** Le nom de Ladybug dans la table (les fantômes y sont par leur nom du XML). */
 	public static final String LADYBUG = "Ladybug";

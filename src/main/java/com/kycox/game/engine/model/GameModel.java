@@ -16,7 +16,6 @@
  */
 package com.kycox.game.engine.model;
 
-import com.kycox.game.engine.controller.PlayerInputs;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;

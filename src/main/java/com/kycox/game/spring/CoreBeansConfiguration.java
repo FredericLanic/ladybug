@@ -9,7 +9,7 @@ import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.constant.fruits.Fruits;
-import com.kycox.game.engine.controller.PlayerInputs;
+import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.model.CurrentProgramStatus;
@@ -57,6 +57,11 @@ public class CoreBeansConfiguration {
 	@Bean
 	public LadybugDying ladybugDying() {
 		return new LadybugDying();
+	}
+
+	@Bean
+	public PlayerInputs playerInputs(Ladybug ladybug, GhostsGroup ghostsGroup) {
+		return new PlayerInputs(ladybug, ghostsGroup);
 	}
 
 	@Bean

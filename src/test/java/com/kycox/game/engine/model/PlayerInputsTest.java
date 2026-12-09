@@ -1,6 +1,5 @@
-package com.kycox.game.engine.controller;
+package com.kycox.game.engine.model;
 
-import com.kycox.game.input.InputSource;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.input.InputSource;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
