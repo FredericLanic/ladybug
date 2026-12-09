@@ -68,7 +68,7 @@ Beaucoup de choses sont des **données**, pas du code. On les change à côté d
 
 | Quoi | Où | Pour en savoir plus |
 |---|---|---|
-| Les fantômes (couleur, stratégie, vitesse, pouvoirs), la difficulté, les couleurs du labyrinthe | `application-context.xml` | [Configuration externalisée](doc/patterns/configuration-externalisee.md) |
+| Les fantômes (couleur, stratégie, vitesse, pouvoirs), la difficulté (`application-context.xml`), les couleurs du labyrinthe (`maze.theme.*` dans `ladybug.properties`) | `application-context.xml`, `ladybug.properties` | [Configuration externalisée](doc/patterns/configuration-externalisee.md) |
 | Les niveaux (grille, départ, téléporteurs, portes, zones cachées) | `levels/*.txt` | [`doc/format-niveau.md`](doc/format-niveau.md) |
 | L'apparence, les options de lancement | `ladybug.properties`, `application.properties` | [`doc/outils-et-options.md`](doc/outils-et-options.md) |
 | Les textes (français, anglais) | `messages*.properties` | |

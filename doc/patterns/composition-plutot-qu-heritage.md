@@ -54,7 +54,7 @@ Le chemin s'est fait en trois temps, chacun vérifié par le golden master (jour
 3. 6.5 : il ne reste plus rien dans les sous-classes, on les supprime. Ajouter un fantôme = écrire un `<bean>`.
 
 Où le trouver :
-- [`Ghost`](../../src/main/java/com/kycox/game/body/ghost/Ghost.java) et [`application-context.xml`](../../src/main/resources/application-context.xml)
+- [`Ghost`](../../src/main/java/com/kycox/game/body/ghost/Ghost.java) et [`application-context.xml`](../../modules/ladybug-spring/src/main/resources/application-context.xml)
 - [`Ghosts`](../../src/test/java/com/kycox/game/testutil/Ghosts.java), l'utilitaire de test qui remplace `new Pinky()`
 
 **🟣 Le recul (senior / vétéran)**

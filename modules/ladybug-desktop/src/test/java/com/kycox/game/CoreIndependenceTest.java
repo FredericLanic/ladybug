@@ -50,4 +50,17 @@ class CoreIndependenceTest {
 	                "com.kycox.game.engine.loop..", "com.kycox.game.engine.event..", "com.kycox.game.spring..",
 	                "com.kycox.game.launcher..")
 	        .because("le cœur ne doit connaître ni les vues, ni les contrôleurs, ni l'assemblage : il part dans ladybug-core");
+
+	/**
+	 * Le module {@code ladybug-spring} (8.5d-3) sert aussi au futur serveur : il ne connaît ni les
+	 * vues, ni les contrôleurs, ni la boucle Swing, ni le lancement du desktop, ni écran ni son.
+	 */
+	@ArchTest
+	static final ArchRule springAssemblyDoesNotReachTheDesktop = noClasses().that()
+	        .resideInAnyPackage("com.kycox.game.spring..", "com.kycox.game.engine.event..").should()
+	        .dependOnClassesThat()
+	        .resideInAnyPackage("com.kycox.game.engine.view..", "com.kycox.game.engine.controller..",
+	                "com.kycox.game.engine.loop..", "com.kycox.game.launcher..", "java.awt..", "javax.swing..",
+	                "javax.sound..")
+	        .because("ladybug-spring est partagé avec le futur serveur : il n'a ni écran, ni son, ni manette");
 }
