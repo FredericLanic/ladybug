@@ -98,13 +98,13 @@ Depuis novembre 2026, **develop** est la branche par défaut du dépôt : les PR
 ## Builder et exécuter Ladybug
 Le build de ladybug est réalisé par "maven" par la commande "mvn clean package" (ou "mvn clean verify" pour lancer aussi les tests).
 
-En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances décrites dans le fichier "pom.xml".
+En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances. Depuis l'étape 8.5d, le projet est découpé en modules Maven : le `pom.xml` de la racine est le parent, et le jeu est dans le module `modules/ladybug-desktop` (le cœur `ladybug-core` et l'assemblage Spring `ladybug-spring` suivront). Les commandes `mvn` se lancent toujours depuis la racine.
 
 À ce jour (19 novembre 2026), le projet utilise **Java 21**, **Spring Boot 3.5** et Maven 3.9 (les dépendances viennent de Maven Central, réglage dans `.mvn/`).
 
 La commande pour lancer le jeu est :
 
-**java -jar target/ladybug-0.9.0-SNAPSHOT.jar**
+**java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar**
 
 Le jeu s'ouvre sur l'écran où se trouve la souris.
 
@@ -123,8 +123,8 @@ Game properties: /Users/moi/ladybug/ladybug.properties (external, overrides the 
 Ce fichier Spring décrit les fantômes : leur classe, leur couleur, leur comportement (`CALM`, `AGGRESSIVE`, `SMART`), leur vitesse et la liste du groupe (`GroupGhost`). Pour le modifier, récupérez celui du jar, puis lancez le jeu depuis le même dossier :
 
 ```
-unzip -p target/ladybug-0.9.0-SNAPSHOT.jar BOOT-INF/classes/application-context.xml > application-context.xml
-java -jar target/ladybug-0.9.0-SNAPSHOT.jar
+unzip -p modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar BOOT-INF/classes/application-context.xml > application-context.xml
+java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar
 ```
 
 Exemple : retirer `<ref bean="Clyde" />` de la liste `GroupGhost` pour jouer contre trois fantômes. Pour utiliser un fichier placé ailleurs : `--ladybug.config=file:/chemin/vers/mon-context.xml`.

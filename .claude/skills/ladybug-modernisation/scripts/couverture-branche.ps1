@@ -12,31 +12,32 @@
 
 param([int]$Seuil = 80)
 
-$rapport = 'target/site/jacoco/jacoco.csv'
-if (-not (Test-Path $rapport)) {
-	Write-Output "Rapport JaCoCo absent ($rapport) : lancez d'abord « mvn clean verify »."
+# Depuis 8.5d, un rapport par module (modules/ladybug-*/target/site/jacoco/jacoco.csv)
+$rapports = @(Get-ChildItem -Path 'modules/*/target/site/jacoco/jacoco.csv', 'target/site/jacoco/jacoco.csv' -ErrorAction SilentlyContinue)
+if ($rapports.Count -eq 0) {
+	Write-Output "Rapport JaCoCo absent (modules/<module>/target/site/jacoco/jacoco.csv) : lancez d'abord « mvn clean verify »."
 	exit 2
 }
 
 $base = git merge-base develop HEAD
 if ($LASTEXITCODE -ne 0) { exit 2 }
-$fichiers = @(git diff --name-only --diff-filter=AMR $base -- 'src/main/java/*.java')
+$fichiers = @(git diff --name-only --diff-filter=AMR $base -- '*src/main/java/*.java')
 if ($fichiers.Count -eq 0) {
 	Write-Output 'Aucune classe de src/main touchée depuis develop.'
 	exit 0
 }
 
-# src/main/java/com/kycox/x/Y.java -> clé « com.kycox.x,Y »
+# <module>/src/main/java/com/kycox/x/Y.java -> clé « com.kycox.x,Y »
 $touches = @{}
 foreach ($f in $fichiers) {
-	$chemin = $f -replace '^src/main/java/', '' -replace '\.java$', ''
+	$chemin = $f -replace '^(.*/)?src/main/java/', '' -replace '\.java$', ''
 	$morceaux = $chemin -split '/'
 	$cle = ($morceaux[0..($morceaux.Count - 2)] -join '.') + ',' + $morceaux[-1]
 	$touches[$cle] = @{ Manque = 0; Couvert = 0 }
 }
 
 # Rapport JaCoCo : GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,...
-foreach ($ligne in Import-Csv $rapport) {
+foreach ($ligne in ($rapports | ForEach-Object { Import-Csv $_.FullName })) {
 	$nom = $ligne.CLASS -replace '\..*$', ''  # les classes internes (Outer.Inner) comptent avec leur classe
 	$cle = $ligne.PACKAGE + ',' + $nom
 	if ($touches.ContainsKey($cle)) {

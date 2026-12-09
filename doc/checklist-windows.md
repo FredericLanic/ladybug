@@ -7,7 +7,7 @@
 | # | À faire | OK ? | Remarque |
 |---|---|---|---|
 | 0.1 | Java **21** installé : `java -version` affiche 21 | | |
-| 0.2 | Récupérer le jar (`mvn clean package`, ou une copie de `target/ladybug-0.8.0-SNAPSHOT.jar`) | | |
+| 0.2 | Récupérer le jar (`mvn clean package`, ou une copie de `modules/ladybug-desktop/target/ladybug-<version>.jar`) | | |
 | 0.3 | Ouvrir une invite de commandes **dans le dossier du jar** | | |
 | 0.4 | Lancer : `java -jar ladybug-0.8.0-SNAPSHOT.jar` | | |
 

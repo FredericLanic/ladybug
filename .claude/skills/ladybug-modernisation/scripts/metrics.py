@@ -13,17 +13,24 @@ import subprocess
 import sys
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
-base = root / "src/main/java/com/kycox/game"
+# Depuis 8.5d, le code est réparti en modules (modules/ladybug-*/src) : on les parcourt tous.
+bases = sorted(root.glob("modules/*/src/main/java/com/kycox/game")) or [root / "src/main/java/com/kycox/game"]
+test_dirs = sorted(root.glob("modules/*/src/test")) or [root / "src/test"]
+
+def main_files(sub=""):
+    """Les fichiers Java de src/main de tous les modules, éventuellement sous un sous-dossier."""
+    return [f for b in bases for f in (b / sub).glob("*.java" if sub else "**/*.java")]
 
 # Classes et lignes par package de premier niveau sous com.kycox.game
 packages = {}
-for f in base.rglob("*.java"):
-    rel = f.relative_to(base).parts
-    pkg = rel[0] if len(rel) > 1 else "(racine)"
-    lines = sum(1 for _ in f.open(encoding="utf-8", errors="replace"))
-    p = packages.setdefault(pkg, {"package": pkg, "classes": 0, "lines": 0})
-    p["classes"] += 1
-    p["lines"] += lines
+for b in bases:
+    for f in b.rglob("*.java"):
+        rel = f.relative_to(b).parts
+        pkg = rel[0] if len(rel) > 1 else "(racine)"
+        lines = sum(1 for _ in f.open(encoding="utf-8", errors="replace"))
+        p = packages.setdefault(pkg, {"package": pkg, "classes": 0, "lines": 0})
+        p["classes"] += 1
+        p["lines"] += lines
 pkg_rows = sorted(packages.values(), key=lambda r: -r["lines"])
 
 pom = (root / "pom.xml").read_text(encoding="utf-8")
@@ -33,11 +40,11 @@ def pom_value(pattern):
 
 java_version = pom_value(r"<java\.version>([^<]+)</java\.version>")
 spring_boot = pom_value(r"spring-boot-starter-parent</artifactId>\s*<version>([^<]+)</version>")
-project_version = pom_value(r"<artifactId>ladybug</artifactId>\s*<version>([^<]+)</version>")
-tests = len(list((root / "src/test").rglob("*.java"))) if (root / "src/test").exists() else 0
-ghost_subclasses = len([f for f in (base / "body/ghost").glob("*.java")
+project_version = pom_value(r"<artifactId>ladybug(?:-parent)?</artifactId>\s*<version>([^<]+)</version>")
+tests = sum(len(list(d.rglob("*.java"))) for d in test_dirs if d.exists())
+ghost_subclasses = len([f for f in main_files("body/ghost")
                         if re.search(r"extends\s+Ghost\b", f.read_text(encoding="utf-8"))])
-observable_users = len([f for f in base.rglob("*.java")
+observable_users = len([f for f in main_files()
                         if re.search(r"\bjava\.util\.(Observable|Observer)\b|\bObservable\b|\bObserver\b",
                                      f.read_text(encoding="utf-8", errors="replace"))])
 try:

@@ -1,0 +1,71 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Le jeu sur ordinateur : Swing, son, manette, lancement (étape 8.5d).
+	     En 8.5d-1, il contient encore tout le code ; le cœur (ladybug-core) et
+	     l'assemblage Spring (ladybug-spring) en sortiront en 8.5d-2 et 8.5d-3. -->
+	<parent>
+		<groupId>com.kycox</groupId>
+		<artifactId>ladybug-parent</artifactId>
+		<version>0.10.0-SNAPSHOT</version>
+		<!-- le pom parent est deux dossiers plus haut (modules/ladybug-desktop) -->
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>ladybug-desktop</artifactId>
+	<packaging>jar</packaging>
+	<name>Ladybug desktop</name>
+
+	<properties>
+		<start-class>com.kycox.game.Application</start-class>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<!-- version gérée par Spring Boot -->
+			<scope>provided</scope>
+		</dependency>
+		<!-- manette xbox : fork libGDX de Jamepad (SDL 2.30), natives Windows, Linux et macOS
+		     dont Apple Silicon ; sur Maven Central (étape 3.5.3d) -->
+		<dependency>
+			<groupId>com.badlogicgames.jamepad</groupId>
+			<artifactId>jamepad</artifactId>
+			<version>2.30.0.0</version>
+		</dependency>
+		<!-- tests : JUnit 5, AssertJ, Mockito (versions gérées par Spring Boot) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- ArchUnit (étape 5 bis) : règles d'architecture vérifiées comme des tests
+		     (qui a le droit de dépendre de qui) ; voir ArchitectureTest -->
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<!-- le jar garde son nom d'avant les modules : ladybug-<version>.jar -->
+		<finalName>ladybug-${project.version}</finalName>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- PIT : réglages dans le pom parent ; lancé à la demande -->
+			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+</project>

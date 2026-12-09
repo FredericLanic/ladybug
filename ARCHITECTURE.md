@@ -88,7 +88,7 @@ Ces garde-fous tournent à chaque `mvn verify` et à chaque pull request.
 | **ArchUnit** (`ArchitectureTest`) | Quatre règles : le cœur du jeu ne touche ni Swing ni AWT ; une vue ne lit que le `GameSnapshot` ; seuls les contrôleurs écrivent un `PlayerInput` ; **aucune boucle entre paquets de premier niveau**. | [`doc/qualite/archunit.md`](doc/qualite/archunit.md) |
 | **Golden master** | Le journal d'une partie de référence, au battement près : tout changement de comportement se voit. | [`doc/patterns/golden-master.md`](doc/patterns/golden-master.md) |
 | **Robot** | Un joueur automatique qui joue des parties complètes ; il tourne chaque nuit sur GitHub (`marathon.yml`, 20 parties). | [`doc/qualite/robot.md`](doc/qualite/robot.md) |
-| **Tests** | Près de 1 000 tests unitaires (`src/test`), un dossier par paquet. | [Test unitaire](doc/patterns/test-unitaire.md) |
+| **Tests** | Près de 1 000 tests unitaires (`modules/ladybug-desktop/src/test` depuis les modules Maven de 8.5d), un dossier par paquet. | [Test unitaire](doc/patterns/test-unitaire.md) |
 | **Mutation, JaCoCo, SonarQube Cloud** | La qualité des tests, la couverture, les défauts du code. | [`doc/qualite/`](doc/qualite/README.md) |
 
 La règle « aucune boucle » mérite un mot : elle a été **gelée** pendant plusieurs étapes (53 boucles connues), puis la dette a été remboursée à l'étape 8 et la règle est devenue simple. Toute nouvelle boucle fait échouer le build. Si cela arrive, la bonne réaction est de **déplacer le code** vers le bon paquet, pas d'assouplir la règle.
@@ -113,7 +113,7 @@ Chacune a sa fiche, à trois niveaux de lecture (junior, confirmé, vétéran), 
 ## 6. Pour aller plus loin
 
 - **Le réseau** (étape 9) : héberger ou rejoindre une partie. La photo de la partie et les ordres des joueurs sont déjà les deux seules choses qui devront voyager.
-- **Un cœur sans Spring** (idée I18, à décider) : séparer le cœur de jeu en un module Java pur, pour préparer une version Android.
+- **Un cœur sans Spring** (étape 8.5, en cours) : le cœur de jeu n'a plus de Spring ni de Swing (8.5c) ; le projet passe en modules Maven (8.5d) : `ladybug-core` (Java pur), `ladybug-spring` (assemblage partagé avec le futur serveur), `ladybug-desktop` (Swing). Il prépare Android et le serveur.
 - **Un labyrinthe qui change en pleine partie** (idée I29) : murs mobiles, régénération.
 
 Le détail du chantier de modernisation, étape par étape, est dans le journal du projet (`.claude/skills/ladybug-modernisation/`).
