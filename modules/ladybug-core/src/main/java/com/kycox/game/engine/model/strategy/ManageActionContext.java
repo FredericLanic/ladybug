@@ -23,6 +23,7 @@ public class ManageActionContext {
 							   GameModelLevelIsEnded gameModelLevelIsEnded,
 							   GameModelLevelIsEnding gameModelLevelIsEnding,
 							   GameModelGameIsEnding gameModelGameIsEnding,
+							   GameModelGameIsWon gameModelGameIsWon,
 							   GameModelNoAction gameModelNoAction,
 							   GameModelAskKeepPreviousGameLevel gameModelAskKeepPreviousGameLevel) {
 		this.gameModelGameIsEnding = gameModelGameIsEnding;
@@ -43,6 +44,7 @@ public class ManageActionContext {
 		mapGameContext.put(GameStatus.LEVEL_END, gameModelLevelIsEnded);
 		mapGameContext.put(GameStatus.LEVEL_ENDING, gameModelLevelIsEnding);
 		mapGameContext.put(GameStatus.GAME_END, gameModelGameIsEnding);
+		mapGameContext.put(GameStatus.GAME_WON, gameModelGameIsWon);
 		mapGameContext.put(GameStatus.NO_STATUS, gameModelNoAction);
 	}
 

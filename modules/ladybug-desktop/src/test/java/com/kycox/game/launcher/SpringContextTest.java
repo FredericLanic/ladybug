@@ -13,6 +13,7 @@ import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.loop.SwingGameLoop;
 import com.kycox.game.engine.view.MainFrame;
+import com.kycox.game.tools.maths.DifficultyScale;
 
 /**
  * Test 3.3 : le vrai contexte Spring du jeu (Spring Boot + application-context.xml)
@@ -30,6 +31,12 @@ class SpringContextTest {
 	void theXmlCreatesTheFourGhosts() {
 		assertThat(ghostsGroup.getGhosts()).extracting(Ghost::getName)
 		        .containsExactly("Clyde", "Blinky", "Inky", "Pinky");
+	}
+
+	@Test
+	void theXmlEndsTheGameAtLevelThirty() {
+		// I24 : la difficulté plafonne au niveau 30, et le niveau 30 réussi gagne la partie
+		assertThat(context.getBean(DifficultyScale.class)).isEqualTo(new DifficultyScale(30, 30));
 	}
 
 	@Test

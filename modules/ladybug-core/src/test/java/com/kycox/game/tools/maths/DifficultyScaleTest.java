@@ -21,6 +21,38 @@ class DifficultyScaleTest {
 	}
 
 	@Test
+	@DisplayName("Sans dernier niveau réglé, aucun niveau ne gagne la partie")
+	void withoutLastLevelNoLevelWins() {
+		var scale = new DifficultyScale(10);
+
+		assertThat(scale.lastLevel()).isEqualTo(Integer.MAX_VALUE);
+		assertThat(scale.isLastLevel(1_000)).isFalse();
+	}
+
+	@Test
+	@DisplayName("Le dernier niveau, et au-delà, gagne la partie ; pas les niveaux d'avant")
+	void lastLevelWinsTheGame() {
+		var scale = new DifficultyScale(10, 12);
+
+		assertThat(scale.isLastLevel(11)).isFalse();
+		assertThat(scale.isLastLevel(12)).isTrue();
+		assertThat(scale.isLastLevel(13)).isTrue();
+	}
+
+	@Test
+	@DisplayName("Le dernier niveau peut être égal au plafond de difficulté")
+	void lastLevelMayEqualTheCeiling() {
+		assertThat(new DifficultyScale(10, 10).isLastLevel(10)).isTrue();
+	}
+
+	@Test
+	@DisplayName("Un dernier niveau plus petit que le plafond de difficulté est refusé")
+	void lastLevelBelowTheCeilingIsRejected() {
+		assertThatThrownBy(() -> new DifficultyScale(10, 9)).isInstanceOf(IllegalArgumentException.class)
+		        .hasMessageContaining("lastLevel");
+	}
+
+	@Test
 	@DisplayName("Une échelle de moins de 2 niveaux est refusée (division par zéro dans les courbes)")
 	void tooSmallScaleIsRejected() {
 		assertThatThrownBy(() -> new DifficultyScale(1)).isInstanceOf(IllegalArgumentException.class);
