@@ -23,7 +23,13 @@ import com.kycox.game.tools.Position;
  * -Dgolden.update=true}.</p>
  */
 class MazeBordersGoldenTest {
+	/** Fichier source de la photo, réécrit seulement par {@code -Dgolden.update=true}. */
 	private static final Path GOLDEN = Path.of("src", "test", "resources", "golden", "maze-borders.txt");
+	/**
+	 * La photo lue par le classpath (8.5d-2) : le test la trouve aussi quand il tourne depuis un
+	 * autre module, par le test-jar du cœur (PIT du desktop).
+	 */
+	private static final String GOLDEN_RESOURCE = "/golden/maze-borders.txt";
 
 	@Test
 	@DisplayName("Les bordures des 8 niveaux sont identiques à la photo de référence")
@@ -31,8 +37,12 @@ class MazeBordersGoldenTest {
 		var actual = snapshot();
 		if (Boolean.getBoolean("golden.update")) {
 			Files.writeString(GOLDEN, actual, StandardCharsets.UTF_8);
+			return;
 		}
-		assertThat(actual).isEqualTo(Files.readString(GOLDEN, StandardCharsets.UTF_8));
+		try (var in = MazeBordersGoldenTest.class.getResourceAsStream(GOLDEN_RESOURCE)) {
+			assertThat(in).as("photo de référence " + GOLDEN_RESOURCE).isNotNull();
+			assertThat(actual).isEqualTo(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+		}
 	}
 
 	/** Une ligne par niveau et par rangée ; un caractère hexadécimal par case (bits G=1, H=2, D=4, B=8). */

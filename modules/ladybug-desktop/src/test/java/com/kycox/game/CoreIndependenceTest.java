@@ -18,7 +18,8 @@ import com.tngtech.archunit.lang.ArchRule;
  * <p>Les packages {@code constant} et {@code tools} en font partie : le cœur s'en sert, et
  * leurs classes d'images et de dessin devront partir côté vue.
  */
-@AnalyzeClasses(packages = "com.kycox.game", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = "com.kycox.game", importOptions = { ImportOption.DoNotIncludeTests.class,
+        DoNotIncludeTestJars.class })
 class CoreIndependenceTest {
 
 	/**

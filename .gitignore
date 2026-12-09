@@ -5,3 +5,7 @@ graphify-out/
 
 # Journaux du marathon du robot (scripts/marathon-parallele.cmd)
 marathon*.log
+
+# Niveaux écrits par les mutants de PIT (LevelGeneratorTool écrit par défaut dans « levels »,
+# à partir du dossier du module) : jamais à commiter
+modules/*/levels/

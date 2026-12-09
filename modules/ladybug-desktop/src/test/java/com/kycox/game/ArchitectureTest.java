@@ -30,7 +30,8 @@ import com.kycox.game.input.PlayerInput;
  * <p>Seul le code de production est analysé : les tests ont le droit de tout
  * manipuler (par exemple écrire directement dans un {@link PlayerInput}).
  */
-@AnalyzeClasses(packages = "com.kycox.game", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = "com.kycox.game", importOptions = { ImportOption.DoNotIncludeTests.class,
+        DoNotIncludeTestJars.class })
 class ArchitectureTest {
 
 	/** Le cœur du jeu : règles, personnages, labyrinthe, entrées, photo de la partie. */

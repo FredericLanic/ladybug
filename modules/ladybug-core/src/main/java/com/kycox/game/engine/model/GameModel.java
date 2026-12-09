@@ -34,7 +34,6 @@ import com.kycox.game.engine.sound.SoundDurations;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;
-import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -127,7 +126,6 @@ public class GameModel implements GameModelForController {
 		this.playerInputs = playerInputs;
 	}
 
-	@PostConstruct
 	private void init() {
 		currentProgramStatus.setProgramStart();
 		gameModelManageAction.changeStrategy(manageActionContext.getNoAction());
