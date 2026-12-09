@@ -1,0 +1,114 @@
+package com.kycox.game.engine.view.down;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.awt.Dimension;
+import java.awt.image.BufferedImage;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.message.GameMessaging;
+import com.kycox.game.engine.view.ghost.GhostView;
+import com.kycox.game.engine.view.images.Screen;
+import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.testutil.Snapshots;
+
+/**
+ * Le bandeau du bas : il recopie la photo de chaque battement (score, vies, joueurs)
+ * dans {@link StatusGameView}, et n'y change le message qu'une fois par 800 ms.
+ */
+class PageEndViewTest {
+	private GameMessaging gameMessaging;
+	private GhostView ghostView;
+	private LadybugView ladybugView;
+	private Screen screen;
+
+	@BeforeEach
+	void setUp() {
+		gameMessaging = mock(GameMessaging.class);
+		ghostView = mock(GhostView.class);
+		ladybugView = mock(LadybugView.class);
+		screen = mock(Screen.class);
+	}
+
+	private static EventGameModel eventWithOneHumanGhost() {
+		var snapshot = Snapshots.inGame(Snapshots.ladybug(false, false), List.of(Snapshots.humanGhost(false, false)));
+		return new EventGameModel(new Object(), snapshot);
+	}
+
+	@Test
+	@DisplayName("chaque battement recopie la photo dans le bandeau de score")
+	void eachBeatCopiesTheSnapshotIntoTheStatusView() {
+		var statusGameView = mock(StatusGameView.class);
+		var ghostImage = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
+		var ladybugImage = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
+		when(ghostView.getImage(any())).thenReturn(ghostImage);
+		when(ladybugView.getStaticView()).thenReturn(ladybugImage);
+		when(gameMessaging.get()).thenReturn("READY");
+		var view = new PageEndView(gameMessaging, ghostView, ladybugView, screen, statusGameView);
+
+		view.onApplicationEvent(eventWithOneHumanGhost());
+
+		verify(statusGameView).setGhostPlayers(List.of(new StatusGameView.PlayerLives(ghostImage, 3)));
+		verify(statusGameView).setImageLadybugPlayer(ladybugImage);
+		verify(statusGameView).setInGame(true);
+		verify(statusGameView).setLadybugNbrLifes(3);
+		verify(statusGameView).setScore(0);
+		verify(statusGameView).setCurrentProgramMessage("READY");
+	}
+
+	@Test
+	@DisplayName("un deuxième battement immédiat ne change pas le message affiché")
+	void theMessageStaysWhileItsTimerRuns() {
+		var statusGameView = mock(StatusGameView.class);
+		when(gameMessaging.get()).thenReturn("READY", "GO");
+		var view = new PageEndView(gameMessaging, ghostView, ladybugView, screen, statusGameView);
+
+		view.onApplicationEvent(eventWithOneHumanGhost());
+		view.onApplicationEvent(eventWithOneHumanGhost());
+
+		verify(statusGameView).setCurrentProgramMessage("READY");
+		verify(statusGameView, never()).setCurrentProgramMessage("GO");
+		verify(gameMessaging).get();
+	}
+
+	@Test
+	@DisplayName("la taille donnée au bandeau règle celle du score : largeur du jeu, demi-hauteur")
+	void preferredSizeSizesTheScoreView() {
+		var statusGameView = new StatusGameView();
+		when(screen.getGameZoneWidth()).thenReturn(400.0);
+		var view = new PageEndView(gameMessaging, ghostView, ladybugView, screen, statusGameView);
+
+		view.setPreferredSize(new Dimension(600, 100));
+
+		assertThat(view.getPreferredSize()).isEqualTo(new Dimension(600, 100));
+		assertThat(statusGameView.getPreferredSize()).isEqualTo(new Dimension(400, 50));
+		assertThat(view.getComponentCount()).isEqualTo(2);
+	}
+
+	@Test
+	@DisplayName("le bandeau ne prend jamais le focus et se peint sans photo")
+	void notFocusableAndPaintsWithoutSnapshot() {
+		var view = new PageEndView(gameMessaging, ghostView, ladybugView, screen, new StatusGameView());
+		view.init();
+		view.setSize(10, 10);
+		var image = new BufferedImage(10, 10, BufferedImage.TYPE_INT_RGB);
+		var graphics = image.createGraphics();
+
+		view.paintComponent(graphics);
+		graphics.dispose();
+
+		assertThat(view.isFocusable()).isFalse();
+		verify(gameMessaging, never()).get();
+		verify(ghostView, never()).getImage(any());
+	}
+}

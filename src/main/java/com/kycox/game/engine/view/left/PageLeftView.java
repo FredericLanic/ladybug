@@ -18,7 +18,7 @@ package com.kycox.game.engine.view.left;
 
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.engine.view.images.MainGraphicStructure;
-import com.kycox.game.engine.model.EventGameModel;
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;

@@ -15,7 +15,6 @@ import com.tngtech.archunit.lang.ArchRule;
 
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
-import com.kycox.game.engine.model.EventGameModel;
 import com.kycox.game.snapshot.MessageType;
 import com.kycox.game.input.PlayerInput;
 
@@ -43,10 +42,11 @@ class ArchitectureTest {
 	private static final String LIVE_MODEL = "com\\.kycox\\.game\\.(engine\\.(model|score)|body|maze)(\\..*)?";
 
 	/**
-	 * Exceptions assumées à la règle des vues : l'événement qui transporte la photo,
-	 * et trois énumérations qui servent de vocabulaire commun à la photo et aux vues.
+	 * Exceptions assumées à la règle des vues : trois énumérations qui servent de
+	 * vocabulaire commun à la photo et aux vues. L'événement qui transporte la photo
+	 * n'en fait plus partie : il a quitté le modèle en 8.5c-1 ({@code engine.event}).
 	 */
-	private static final Set<Class<?>> SHARED_WITH_VIEWS = Set.of(EventGameModel.class, GhostColor.class,
+	private static final Set<Class<?>> SHARED_WITH_VIEWS = Set.of(GhostColor.class,
 	        Ghost.MoveStyle.class, MessageType.class);
 
 	/**

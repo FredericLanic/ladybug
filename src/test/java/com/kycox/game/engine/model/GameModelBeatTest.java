@@ -2,6 +2,7 @@ package com.kycox.game.engine.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -11,7 +12,6 @@ import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.context.ApplicationEventPublisher;
 
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -24,6 +24,7 @@ import com.kycox.game.engine.model.strategy.ManageActionContext;
 import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
 import com.kycox.game.maze.Maze;
+import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.engine.sound.NewSounds;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;
@@ -38,7 +39,7 @@ class GameModelBeatTest {
 	private GameModelManageAction gameModelManageAction;
 	private ManageActionContext manageActionContext;
 	private GroupMessages groupMessages;
-	private ApplicationEventPublisher publisher;
+	private SnapshotPublisher publisher;
 	private TickScheduler tickScheduler;
 	private SuperPowerTimer superPowerTimer;
 	private IGameModelAction inGameAction;
@@ -50,7 +51,7 @@ class GameModelBeatTest {
 		gameModelManageAction = mock(GameModelManageAction.class);
 		manageActionContext = mock(ManageActionContext.class);
 		groupMessages = mock(GroupMessages.class);
-		publisher = mock(ApplicationEventPublisher.class);
+		publisher = mock(SnapshotPublisher.class);
 		tickScheduler = mock(TickScheduler.class);
 		superPowerTimer = mock(SuperPowerTimer.class);
 		inGameAction = mock(IGameModelAction.class);
@@ -76,18 +77,17 @@ class GameModelBeatTest {
 		order.verify(groupMessages).tick();
 		order.verify(gameModelManageAction).changeStrategy(inGameAction);
 		order.verify(gameModelManageAction).execute();
-		order.verify(publisher).publishEvent(any(EventGameModel.class));
+		order.verify(publisher).publish(eq(gameModel), any(GameSnapshot.class));
 	}
 
 	@Test
 	void theEventCarriesTheSnapshotOfTheBeat() {
 		gameModel.beat();
 
-		var event = ArgumentCaptor.forClass(EventGameModel.class);
-		verify(publisher).publishEvent(event.capture());
-		assertThat(event.getValue().getSource()).isSameAs(gameModel);
-		assertThat(event.getValue().getSnapshot()).isNotNull();
-		assertThat(event.getValue().getSnapshot().status()).isEqualTo(GameStatus.IN_GAME);
+		var snapshot = ArgumentCaptor.forClass(GameSnapshot.class);
+		verify(publisher).publish(eq(gameModel), snapshot.capture());
+		assertThat(snapshot.getValue()).isNotNull();
+		assertThat(snapshot.getValue().status()).isEqualTo(GameStatus.IN_GAME);
 	}
 
 	@Test

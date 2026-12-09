@@ -5,7 +5,7 @@ import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.controller.xboxone.XBoxOneControllerManager;
 import com.kycox.game.engine.controller.xboxone.XboxRequest;
 import com.kycox.game.engine.message.GameMessaging;
-import com.kycox.game.engine.model.EventGameModel;
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.LobbyCommand;
