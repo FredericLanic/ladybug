@@ -24,7 +24,7 @@
 - **I20** : salon (choix des personnages et des appareils), 20/11 à 22/11.
 - **Release 0.8.0** : ajoutée au calendrier le 20/11.
 - **I21** : écran d'ouverture animé.
-- **I24** : nombre de niveaux réglable (partie B faite, partie A reportée).
+- **I24** : nombre de niveaux réglable (partie B le 29/11, partie A le 09/12 : victoire au niveau 30, PR #190).
 - **7 bis** : labyrinthe dynamique, né de l'idée de Hammed.
 - **Chemins cachés** : fusion de 6.7 et 7F-2 (03/12).
 - **I26** : techno du front web ; **I28** : plusieurs Ladybug ; **I29** : labyrinthe qui change en pleine partie (07/12, idée possible).
@@ -41,3 +41,4 @@
 - 08/12/2026 : étapes 7, 7 bis et 8 closes. D29 soldée (53 → 0 boucle, règle ArchUnit simple), paquets `maze` et `body.action`, `ARCHITECTURE.md`, `package-info.java`, graphe Graphify final. 8.5 reportée. Prochaine : étape 9 (réseau).
 - 08/12/2026 : quatre objectifs (LAN, back+front web, Android, FPS avec plan) ; ordre 8.5 → I17 → I27 → étape 9 → I18 → I26 ; prototype FPS fait avant tout le reste (PR #156).
 - 09/12/2026 : 8.5b terminée (PR #160 à #163) : futur cœur sans AWT, Swing ni javax.sound, 70 écarts Spring gelés ; prochaine : 8.5c.
+- 09/12/2026 : I24 partie A (PR #190) : `lastLevel` = 30, victoire et écran du score final, niveau enregistré effacé ; 1164 tests. Prochaine : I17 (client libGDX), puis I27, étape 9, I18, I26.
