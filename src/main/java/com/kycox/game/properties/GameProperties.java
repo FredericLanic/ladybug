@@ -16,33 +16,45 @@
  */
 package com.kycox.game.properties;
 
-import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
 
-@Configuration
-@PropertySource("classpath:ladybug.properties")
+/**
+ * Les réglages du jeu (chapeau et bandeau des fantômes, peau de Ladybug, volume des
+ * personnages), tous écrits « 1 » (oui) ou « 0 » (non). Les valeurs de départ viennent
+ * de {@code ladybug.properties} : c'est {@code spring.GamePropertiesConfiguration} qui
+ * les lit et les donne au constructeur (étape 8.5c-3), pour que le cœur ne dépende pas
+ * de Spring.
+ */
 public class GameProperties {
 	private static final Logger logger = LoggerFactory.getLogger(GameProperties.class);
 	private static final String TRUE_PROPERTY = "1";
 	private static final String FALSE_PROPERTY = "0";
 
-	@Value( "${ghosts.hat}" )
 	private String ghostHat;
-	@Value( "${ghosts.headband}" )
 	private String ghostsHeadband;
 	@Getter
-	@Value( "${ladybug.color}" )
 	private String ladybugColor;
-	@Value( "${ladybug.skin}" )
 	private String ladybugSkin;
 	/** Volume des personnages (Ladybug en boule, fantômes en tube) : 1 = oui, 0 = images plates d'origine. */
-	@Value( "${sprites.volume:1}" )
 	private String spritesVolume;
+
+	/**
+	 * @param ghostHat       « 1 » si les fantômes portent un chapeau
+	 * @param ghostsHeadband « 1 » si les fantômes portent un bandeau
+	 * @param ladybugColor   la couleur de Ladybug (inutilisée)
+	 * @param ladybugSkin    « 1 » si Ladybug a sa peau
+	 * @param spritesVolume  « 1 » si les personnages ont du volume, « 0 » pour les images plates d'origine
+	 */
+	public GameProperties(String ghostHat, String ghostsHeadband, String ladybugColor, String ladybugSkin,
+	        String spritesVolume) {
+		this.ghostHat = ghostHat;
+		this.ghostsHeadband = ghostsHeadband;
+		this.ladybugColor = ladybugColor;
+		this.ladybugSkin = ladybugSkin;
+		this.spritesVolume = spritesVolume;
+	}
 
 	public void changeGhostHat() {
 		if (hasGhostHat()) {
@@ -93,7 +105,6 @@ public class GameProperties {
 		return ladybugSkin.equals(TRUE_PROPERTY);
 	}
 
-	@PostConstruct
 	public void init() {
 		displayPropertiesInLog();
 	}

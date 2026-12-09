@@ -7,7 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.kycox.game.maze.FileLevel;
-import com.kycox.game.maze.LevelsConfiguration;
+import com.kycox.game.spring.LevelsConfiguration;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.maze.path.Dijkstra;

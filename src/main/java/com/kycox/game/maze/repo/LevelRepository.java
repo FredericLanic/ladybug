@@ -1,8 +1,5 @@
 package com.kycox.game.maze.repo;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,13 +12,13 @@ import java.nio.file.Paths;
  * <p>Par défaut dans {@code <dossier temporaire>/labybug/numLevel.txt} (nom
  * historique conservé pour ne pas perdre les sauvegardes existantes). La
  * propriété {@code ladybug.save.dir} choisit un autre dossier : les tests s'en
- * servent pour ne jamais écraser la sauvegarde du joueur (étape 3.5.2a).
+ * servent pour ne jamais écraser la sauvegarde du joueur (étape 3.5.2a). Spring la
+ * lit dans {@code spring.LevelsConfiguration} (étape 8.5c-3).
  */
-@Component
 public class LevelRepository {
     private final String saveDirectory;
 
-    public LevelRepository(@Value("${ladybug.save.dir:}") String saveDirectory) {
+    public LevelRepository(String saveDirectory) {
         this.saveDirectory = saveDirectory;
     }
 
@@ -47,7 +44,8 @@ public class LevelRepository {
             Path numLevelPath = getLevelNumTmpFile();
             String read = Files.readAllLines(numLevelPath).get(0);
             return Integer.parseInt(read);
-        } catch (IOException | NumberFormatException e) {
+        } catch (IOException | NumberFormatException | IndexOutOfBoundsException e) {
+            // fichier absent, illisible, vide ou sans nombre : on repart du niveau 0
             return 0;
         }
     }
