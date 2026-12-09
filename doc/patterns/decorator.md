@@ -77,7 +77,7 @@ Le XML assemble les couches, sans une ligne de Java :
 
 Où le trouver :
 - [`GhostSpeedPolicy`](../../src/main/java/com/kycox/game/body/ghost/GhostSpeedPolicy.java), [`StandardSpeed`](../../src/main/java/com/kycox/game/body/ghost/StandardSpeed.java), [`RageSpeed`](../../src/main/java/com/kycox/game/body/ghost/RageSpeed.java)
-- [`BlinkySpeedIndex`](../../src/main/java/com/kycox/game/tools/maths/BlinkySpeedIndex.java) (le bonus de la rage) et [`application-context.xml`](../../src/main/resources/application-context.xml)
+- [`BlinkySpeedIndex`](../../src/main/java/com/kycox/game/tools/maths/BlinkySpeedIndex.java) (le bonus de la rage) et [`application-context.xml`](../../modules/ladybug-spring/src/main/resources/application-context.xml)
 - [`GhostSpeedTest`](../../src/test/java/com/kycox/game/body/ghost/GhostSpeedTest.java)
 
 **🟣 Le recul (senior / vétéran)**

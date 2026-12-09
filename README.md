@@ -123,7 +123,7 @@ Game properties: /Users/moi/ladybug/ladybug.properties (external, overrides the 
 Ce fichier Spring décrit les fantômes : leur classe, leur couleur, leur comportement (`CALM`, `AGGRESSIVE`, `SMART`), leur vitesse et la liste du groupe (`GroupGhost`). Pour le modifier, récupérez celui du jar, puis lancez le jeu depuis le même dossier :
 
 ```
-unzip -p modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar BOOT-INF/classes/application-context.xml > application-context.xml
+unzip -p modules/ladybug-spring/target/ladybug-spring-0.10.0-SNAPSHOT.jar application-context.xml > application-context.xml
 java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar
 ```
 
@@ -138,6 +138,7 @@ Si le fichier contient une erreur (classe mal écrite, fantôme mal câblé), le
 | `ghosts.hat` | `1` / `0` | chapeau des fantômes |
 | `ghosts.headband` | `1` / `0` | bandeau des fantômes |
 | `ladybug.skin` | `1` / `0` | peau de Ladybug |
+| `maze.theme.wall`, `maze.theme.new-life-gold`, `maze.theme.ghost-reviver`, `maze.theme.teleportation` | `#RRGGBB` | couleurs du labyrinthe (murs, or de la vie gagnée, point de régénération, point de téléportation) ; le thème se règle ici depuis 8.5d-3, plus dans le XML || `maze.theme.stroke-width`, `maze.theme.lamp-softness`, `maze.theme.tube-walls` | pixels, `0` à `1`, `true` / `false` | épaisseur des murs, adoucissement de la lampe, murs en tube |
 
 Seules les propriétés à changer sont nécessaires, par exemple un fichier qui ne contient que `ghosts.hat=0`.
 
