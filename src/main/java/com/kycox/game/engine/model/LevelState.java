@@ -20,8 +20,6 @@ import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.tools.maths.DifficultyScale;
 import com.kycox.game.tools.maths.LitLampMode;
 import lombok.Getter;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 /**
  * Ce que le jeu décide pour le niveau en cours, en plus du labyrinthe : le mode
@@ -33,11 +31,9 @@ import org.springframework.stereotype.Component;
  * confondre avec les préférences propres à chaque poste
  * ({@code LocalPreferences}).</p>
  */
-@Component
 public class LevelState {
 	/** Réglée dans le XML ; l'échelle historique si le jeu n'est pas démarré par Spring. */
-	@Autowired
-	private DifficultyScale difficultyScale = DifficultyScale.DEFAULT;
+	private final DifficultyScale difficultyScale;
 	@Getter
 	private boolean litLampMode = false;
 	@Getter
@@ -48,6 +44,19 @@ public class LevelState {
 	 * filmer : {@code -Dladybug.litLamp=true} (allumée) ou {@code false} (éteinte).
 	 */
 	public static final String LIT_LAMP_PROPERTY = "ladybug.litLamp";
+
+	/** L'état du niveau avec l'échelle de difficulté historique. */
+	public LevelState() {
+		this(DifficultyScale.DEFAULT);
+	}
+
+	/**
+	 * @param difficultyScale l'échelle de difficulté, réglée dans le XML (étape 8.5c-4 : donnée par
+	 *                        {@code spring.GameModelConfiguration}, plus injectée par Spring dans le champ)
+	 */
+	public LevelState(DifficultyScale difficultyScale) {
+		this.difficultyScale = difficultyScale;
+	}
 
 	/**
 	 * Fixe le mode lampe du niveau : celui imposé par {@value #LIT_LAMP_PROPERTY}

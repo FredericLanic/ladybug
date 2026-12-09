@@ -8,8 +8,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
@@ -46,7 +44,6 @@ import com.kycox.game.input.InputSource;
  * par son {@link Outcome}.</li>
  * </ul>
  */
-@Component
 public class Lobby {
 	/** Le nom de Ladybug parmi les personnages. */
 	public static final String LADYBUG = com.kycox.game.engine.controller.PlayerInputs.LADYBUG;
@@ -108,7 +105,6 @@ public class Lobby {
 	private Column activeColumn = Column.CONTROLS;
 
 	/** Le salon du jeu : les fantômes sont ceux du XML, lus à chaque fois. */
-	@Autowired
 	public Lobby(GhostsGroup ghostsGroup) {
 		this(() -> ghostsGroup.getGhosts().stream().map(Ghost::getName).toList());
 	}

@@ -1,5 +1,6 @@
 package com.kycox.game.engine.model.strategy.actions;
 
+import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.tools.Position;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
@@ -10,17 +11,20 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class GameModelGameIsInGame extends AbstratGameModel implements IGameModelAction {
+
 	private final GameModelGameIsPlaying gameModeGameIsPlaying;
 	private final GameModelGhostIsDead gameModeGhostIsDead;
 	private final GameModelLadybugIsDead gameModeLadybugIsDead;
 	private final GameModelLadybugIsDying gameModeLadybugIsDying;
 	private final GameModelManageAction gameModelManageAction;
 
-	public GameModelGameIsInGame(GameModelGameIsPlaying gameModeGameIsPlaying,
+	public GameModelGameIsInGame(GameModelDependencies dependencies,
+								 GameModelGameIsPlaying gameModeGameIsPlaying,
 								 GameModelGhostIsDead gameModeGhostIsDead,
 								 GameModelLadybugIsDead gameModeLadybugIsDead,
 								 GameModelLadybugIsDying gameModeLadybugIsDying,
 								 GameModelManageAction gameModelManageAction) {
+		super(dependencies);
 		this.gameModeGameIsPlaying = gameModeGameIsPlaying;
 		this.gameModeGhostIsDead = gameModeGhostIsDead;
 		this.gameModeLadybugIsDead = gameModeLadybugIsDead;
