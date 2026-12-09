@@ -28,6 +28,7 @@ Class <com.kycox.game.engine.model.strategy.actions.GameModelPresentationStartin
 Class <com.kycox.game.engine.model.strategy.actions.GameModelProgramStarting> is annotated with <org.springframework.stereotype.Component> in (GameModelProgramStarting.java:0)
 Class <com.kycox.game.engine.score.GroupMessages> is annotated with <org.springframework.stereotype.Component> in (GroupMessages.java:0)
 Class <com.kycox.game.engine.score.Score> is annotated with <org.springframework.stereotype.Component> in (Score.java:0)
+Class <com.kycox.game.engine.sound.NewSounds> is annotated with <org.springframework.stereotype.Component> in (NewSounds.java:0)
 Class <com.kycox.game.maze.LevelsConfiguration> is annotated with <org.springframework.context.annotation.Configuration> in (LevelsConfiguration.java:0)
 Class <com.kycox.game.maze.Maze> is annotated with <org.springframework.stereotype.Component> in (Maze.java:0)
 Class <com.kycox.game.maze.repo.LevelRepository> is annotated with <org.springframework.stereotype.Component> in (LevelRepository.java:0)
