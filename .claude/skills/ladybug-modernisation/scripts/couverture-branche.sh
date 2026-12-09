@@ -12,8 +12,10 @@
 # Version PC : couverture-branche.ps1
 
 seuil=${1:-80}
-# Depuis 8.5d, un rapport par module (modules/ladybug-*/target/site/jacoco/jacoco.csv)
-rapports=$(ls modules/*/target/site/jacoco/jacoco.csv target/site/jacoco/jacoco.csv 2>/dev/null)
+# Depuis 8.5d-2, le rapport agrégé du desktop (tous les modules, parties complètes comprises) ;
+# sinon, un rapport par module, ou celui de la racine (avant les modules)
+rapports=$(ls modules/*/target/site/jacoco-aggregate/jacoco.csv 2>/dev/null)
+[ -z "$rapports" ] && rapports=$(ls modules/*/target/site/jacoco/jacoco.csv target/site/jacoco/jacoco.csv 2>/dev/null)
 
 if [ -z "$rapports" ]; then
 	echo "Rapport JaCoCo absent (modules/<module>/target/site/jacoco/jacoco.csv) : lancez d'abord « mvn clean verify »."

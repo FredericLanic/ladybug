@@ -36,7 +36,7 @@ Ces 81 % sont mesurés par PIT sur son seul périmètre (sans le dessin Swing ni
 
 Où le trouver :
 - la configuration : plugin `pitest-maven` dans le [pom](../../pom.xml) ;
-- le lancement : `mvn test-compile org.pitest:pitest-maven:mutationCoverage` (une dizaine de minutes), rapport dans `target/pit-reports/index.html` ;
+- le lancement : `mvn test-compile org.pitest:pitest-maven:mutationCoverage` (une dizaine de minutes), rapport dans `modules/<module>/target/pit-reports/index.html` (un rapport par module) ;
 - la CI : workflow [`mutation.yml`](../../.github/workflows/mutation.yml), chaque nuit sur `develop` et à la demande (≈ 36 min sur GitHub, trop long pour chaque PR), échec sous 60 % ; voir aussi la fiche [CI GitHub Actions](../qualite/ci-github-actions.md).
 
 **🟣 Le recul (senior / vétéran)**
@@ -52,4 +52,4 @@ Où le trouver :
 
 **✏️ Exercice**
 
-Ouvrez `target/pit-reports/index.html` après un passage de PIT, et cherchez `engine.message.GameMessaging` (0 %). Choisissez un mutant survivant, écrivez le test qui le tue, et relancez PIT pour le voir passer au rouge (tué).
+Ouvrez `modules/<module>/target/pit-reports/index.html` (un rapport par module) après un passage de PIT, et cherchez `engine.message.GameMessaging` (0 %). Choisissez un mutant survivant, écrivez le test qui le tue, et relancez PIT pour le voir passer au rouge (tué).

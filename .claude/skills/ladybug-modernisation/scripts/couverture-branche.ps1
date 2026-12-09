@@ -12,8 +12,12 @@
 
 param([int]$Seuil = 80)
 
-# Depuis 8.5d, un rapport par module (modules/ladybug-*/target/site/jacoco/jacoco.csv)
-$rapports = @(Get-ChildItem -Path 'modules/*/target/site/jacoco/jacoco.csv', 'target/site/jacoco/jacoco.csv' -ErrorAction SilentlyContinue)
+# Depuis 8.5d-2, le rapport agrégé du desktop (tous les modules, parties complètes comprises) ;
+# sinon, un rapport par module, ou celui de la racine (avant les modules)
+$rapports = @(Get-ChildItem -Path 'modules/*/target/site/jacoco-aggregate/jacoco.csv' -ErrorAction SilentlyContinue)
+if ($rapports.Count -eq 0) {
+	$rapports = @(Get-ChildItem -Path 'modules/*/target/site/jacoco/jacoco.csv', 'target/site/jacoco/jacoco.csv' -ErrorAction SilentlyContinue)
+}
 if ($rapports.Count -eq 0) {
 	Write-Output "Rapport JaCoCo absent (modules/<module>/target/site/jacoco/jacoco.csv) : lancez d'abord « mvn clean verify »."
 	exit 2

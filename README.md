@@ -98,7 +98,7 @@ Depuis novembre 2026, **develop** est la branche par défaut du dépôt : les PR
 ## Builder et exécuter Ladybug
 Le build de ladybug est réalisé par "maven" par la commande "mvn clean package" (ou "mvn clean verify" pour lancer aussi les tests).
 
-En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances. Depuis l'étape 8.5d, le projet est découpé en modules Maven : le `pom.xml` de la racine est le parent, et le jeu est dans le module `modules/ladybug-desktop` (le cœur `ladybug-core` et l'assemblage Spring `ladybug-spring` suivront). Les commandes `mvn` se lancent toujours depuis la racine.
+En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances. Depuis l'étape 8.5d, le projet est découpé en modules Maven : le `pom.xml` de la racine est le parent, et le cœur du jeu, en Java pur, est dans `modules/ladybug-core`, et le jeu sur ordinateur (Swing, son, manette, Spring) dans `modules/ladybug-desktop` (l'assemblage Spring `ladybug-spring` suivra). Les commandes `mvn` se lancent toujours depuis la racine.
 
 À ce jour (19 novembre 2026), le projet utilise **Java 21**, **Spring Boot 3.5** et Maven 3.9 (les dépendances viennent de Maven Central, réglage dans `.mvn/`).
 

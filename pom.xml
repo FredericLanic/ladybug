@@ -17,6 +17,7 @@
 	</parent>
 
 	<modules>
+		<module>modules/ladybug-core</module>
 		<module>modules/ladybug-desktop</module>
 	</modules>
 
@@ -34,11 +35,14 @@
 		<!-- Rempli par JaCoCo (agent de couverture) ; vide si JaCoCo ne tourne pas -->
 		<argLine />
 		<!-- SonarQube Cloud (étape 5 bis) : analyse lancée par la CI (build.yml) quand le
-		     secret SONAR_TOKEN existe. La couverture vient du rapport JaCoCo de chaque module
-		     (modules/<module>/target/site/jacoco/jacoco.xml, lu par défaut). -->
+		     secret SONAR_TOKEN existe. La couverture vient du rapport JaCoCo agrégé
+		     (voir sonar.coverage.jacoco.xmlReportPaths ci-dessous). -->
 		<sonar.organization>fredericlanic</sonar.organization>
 		<sonar.projectKey>FredericLanic_ladybug</sonar.projectKey>
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
+		<!-- 8.5d-2 : tous les modules lisent le rapport agrégé du desktop, qui compte aussi
+		     les parties complètes pour les classes du cœur -->
+		<sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/modules/ladybug-desktop/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
 	</properties>
 
 	<dependencyManagement>

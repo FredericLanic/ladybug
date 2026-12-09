@@ -21,6 +21,12 @@
 	</properties>
 
 	<dependencies>
+		<!-- le cœur du jeu, sans Spring ni Swing (8.5d-2) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-core</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
@@ -44,6 +50,14 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- outils et ressources de test du cœur (LevelFixtures, Ghosts, niveau de démonstration…) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-core</artifactId>
+			<version>${project.version}</version>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
 		<!-- ArchUnit (étape 5 bis) : règles d'architecture vérifiées comme des tests
 		     (qui a le droit de dépendre de qui) ; voir ArchitectureTest -->
 		<dependency>
@@ -65,6 +79,26 @@
 			<plugin>
 				<groupId>org.pitest</groupId>
 				<artifactId>pitest-maven</artifactId>
+			</plugin>
+			<!-- Couverture de tous les modules (8.5d-2) : les classes du cœur sont surtout testées
+			     par les parties complètes, qui tournent ici. Le rapport agrégé compte, pour chaque
+			     classe, les tests de tous les modules ; Sonar et couverture-branche le lisent.
+			     Rapport : modules/ladybug-desktop/target/site/jacoco-aggregate/ -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>report-aggregate</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report-aggregate</goal>
+						</goals>
+						<configuration>
+							<includeCurrentProject>true</includeCurrentProject>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

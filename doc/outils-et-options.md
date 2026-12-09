@@ -92,9 +92,9 @@ Après le dernier niveau en fichier, le jeu invente lui-même les niveaux suivan
 | Commande | Ce qu'elle fait |
 |---|---|
 | `mvn -q test` | tous les tests : unitaires, architecture (ArchUnit), golden master |
-| `mvn clean verify` | build complet, tests, et rapport de couverture JaCoCo dans `target/site/jacoco/index.html` |
+| `mvn clean verify` | build complet, tests, et rapport de couverture JaCoCo dans `modules/ladybug-desktop/target/site/jacoco-aggregate/index.html` (tous les modules) |
 | `mvn -q test -Dtest=DoorsTest` | une seule classe de test |
-| `mvn test-compile org.pitest:pitest-maven:mutationCoverage` | tests de mutation (PIT), lents, à la demande ; rapport dans `target/pit-reports/index.html` |
+| `mvn test-compile org.pitest:pitest-maven:mutationCoverage` | tests de mutation (PIT), lents, à la demande ; rapport dans `modules/<module>/target/pit-reports/index.html` (un rapport par module) |
 
 Le **golden master** (`GoldenMasterGameTest`) rejoue une partie à graine fixe et compare son déroulé à une référence enregistrée : il détecte tout changement de comportement du jeu.
 
