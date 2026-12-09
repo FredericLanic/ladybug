@@ -119,6 +119,18 @@ public class CurrentProgramStatus {
 		logger.info("Passage du status en " + gameStatus);
 	}
 
+	/** La partie est gagnée (I24) : le dernier niveau vient d'être réussi. */
+	public void setGameWon() {
+		gameStatus = GameStatus.GAME_WON;
+		logger.info("Passage du status en " + gameStatus);
+	}
+
+	/** L'écran de victoire est affiché (I24), avant le retour à la présentation. */
+	public void setGameWinning() {
+		gameStatus = GameStatus.GAME_WINNING;
+		logger.info("Passage du status en " + gameStatus);
+	}
+
 	public void setGameStart() {
 		gameStatus = GameStatus.GAME_START;
 		logger.info("Passage du status en " + gameStatus);

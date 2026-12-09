@@ -109,6 +109,7 @@ class CentralViewScreensTest {
 	@CsvSource({ "PROGRAM_STARTING, welcome", "ASK_FORCE_END_GAME, exitGame",
 	        "PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, continue", "GAME_STARTING, getReady", "LEVEL_STARTING, level",
 	        "GAME_ENDING, gameOver", "GAME_END, gameOver", "LEVEL_ENDING, nextLevel",
+	        "GAME_WON, victory", "GAME_WINNING, finalScore",
 	        "PROGRAM_PRESENTATION, sToStart" })
 	@DisplayName("chaque état du jeu écrit son propre texte")
 	void eachStatusWritesItsText(GameStatus status, String key) {

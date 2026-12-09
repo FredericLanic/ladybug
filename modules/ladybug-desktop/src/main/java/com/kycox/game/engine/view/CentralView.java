@@ -215,6 +215,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 					+ " "
 			        + Utils.integerToRoman(snapshot.numLevel()).toLowerCase();
 			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("gameOver"), levelText);
+		} else if (snapshot.is(GameStatus.GAME_WON)
+		        || snapshot.is(GameStatus.GAME_WINNING)) {
+			// I24 : dernier niveau réussi, écran de victoire avec le score final
+			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("victory"),
+			        ladybugMessagesBundle.getMessage("finalScore") + " " + snapshot.score());
 		} else if (snapshot.is(GameStatus.LEVEL_ENDING)) {
 			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("nextLevel")
 					, ladybugMessagesBundle.getMessage("getReady"));
