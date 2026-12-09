@@ -18,6 +18,7 @@
 
 	<modules>
 		<module>modules/ladybug-core</module>
+		<module>modules/ladybug-spring</module>
 		<module>modules/ladybug-desktop</module>
 	</modules>
 

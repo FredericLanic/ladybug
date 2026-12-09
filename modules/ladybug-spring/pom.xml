@@ -1,0 +1,61 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- L'assemblage Spring du cœur (étape 8.5d-3) : crée et relie les objets de ladybug-core.
+	     Partagé par le jeu sur ordinateur et par le futur serveur Spring Boot. Ni Swing, ni AWT,
+	     ni son, ni manette : ce pom n'en déclare aucun. Contient aussi application-context.xml
+	     (Ladybug, fantômes, vitesses, difficulté), ladybug.properties et les messages. -->
+	<parent>
+		<groupId>com.kycox</groupId>
+		<artifactId>ladybug-parent</artifactId>
+		<version>0.10.0-SNAPSHOT</version>
+		<!-- le pom parent est deux dossiers plus haut (modules/ladybug-spring) -->
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>ladybug-spring</artifactId>
+	<packaging>jar</packaging>
+	<name>Ladybug spring</name>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-core</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- tests : JUnit 5, AssertJ, Mockito (versions gérées par Spring Boot) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-core</artifactId>
+			<version>${project.version}</version>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- PIT : réglages dans le pom parent ; lancé à la demande -->
+			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+</project>
