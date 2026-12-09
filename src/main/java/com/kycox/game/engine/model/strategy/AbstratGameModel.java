@@ -18,47 +18,52 @@ import com.kycox.game.tools.GameRandom;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;
 import lombok.Getter;
-import org.springframework.beans.factory.annotation.Autowired;
 
 public class AbstratGameModel {
 	@Getter
-	@Autowired
-	protected CurrentProgramStatus currentGameStatus;
-	@Autowired
-	protected GameMessaging gameMessaging;
+	protected final CurrentProgramStatus currentGameStatus;
+	protected final GameMessaging gameMessaging;
 	@Getter
-	@Autowired
-	protected Score gameScore;
+	protected final Score gameScore;
 	@Getter
-	@Autowired
-	protected GhostsGroup groupGhosts;
+	protected final GhostsGroup groupGhosts;
 	@Getter
-	@Autowired
-	protected GroupMessages groupMessages;
+	protected final GroupMessages groupMessages;
 	@Getter
-	@Autowired
-	protected Ladybug ladybug;
+	protected final Ladybug ladybug;
 	@Getter
-	@Autowired
-	protected LadybugDying ladybugDying;
+	protected final LadybugDying ladybugDying;
 	@Getter
-	@Autowired
-	protected NewSounds newSounds;
+	protected final NewSounds newSounds;
 	@Getter
-	@Autowired
-	protected Maze maze;
+	protected final Maze maze;
 	/** Mode lampe et style de dessin du niveau (4.5). */
 	@Getter
-	@Autowired
-	protected LevelState levelState;
+	protected final LevelState levelState;
 	/** Les portes du niveau (7 bis.1). */
-	@Autowired
-	protected Doors doors;
-	@Autowired
-	protected SuperPowerTimer superPowerTimer;
+	protected final Doors doors;
+	protected final SuperPowerTimer superPowerTimer;
 	/** Actions différées, décomptées en battements par la boucle du jeu (3.5.1b). */
-	@Autowired
-	protected TickScheduler tickScheduler;
+	protected final TickScheduler tickScheduler;
+
+	/**
+	 * @param dependencies les objets partagés par tous les états du jeu (étape 8.5c-4)
+	 */
+	protected AbstratGameModel(GameModelDependencies dependencies) {
+		this.currentGameStatus = dependencies.currentGameStatus();
+		this.gameMessaging = dependencies.gameMessaging();
+		this.gameScore = dependencies.gameScore();
+		this.groupGhosts = dependencies.groupGhosts();
+		this.groupMessages = dependencies.groupMessages();
+		this.ladybug = dependencies.ladybug();
+		this.ladybugDying = dependencies.ladybugDying();
+		this.newSounds = dependencies.newSounds();
+		this.maze = dependencies.maze();
+		this.levelState = dependencies.levelState();
+		this.doors = dependencies.doors();
+		this.superPowerTimer = dependencies.superPowerTimer();
+		this.tickScheduler = dependencies.tickScheduler();
+	}
 
 	/**
 	 * Paramêtrage des fantômes dans le niveau actuel

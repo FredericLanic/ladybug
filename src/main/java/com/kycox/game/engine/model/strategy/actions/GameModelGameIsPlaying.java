@@ -1,5 +1,6 @@
 package com.kycox.game.engine.model.strategy.actions;
 
+import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.tools.GameMainConstants;
@@ -18,10 +19,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class GameModelGameIsPlaying extends AbstratGameModel implements IGameModelAction {
+
 	private static final Logger logger = LoggerFactory.getLogger(GameModelGameIsPlaying.class);
 	private final Fruits fruits;
 
-	public GameModelGameIsPlaying(Fruits fruits) {
+	public GameModelGameIsPlaying(GameModelDependencies dependencies, Fruits fruits) {
+		super(dependencies);
 		this.fruits = fruits;
 	}
 

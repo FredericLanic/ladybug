@@ -1,5 +1,6 @@
 package com.kycox.game.engine.model.strategy.actions;
 
+import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
 import org.slf4j.Logger;
@@ -8,6 +9,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class GameModelLadybugIsDead extends AbstratGameModel implements IGameModelAction {
+	public GameModelLadybugIsDead(GameModelDependencies dependencies) {
+		super(dependencies);
+	}
+
 	private static final Logger logger = LoggerFactory.getLogger(GameModelLadybugIsDead.class);
 
 	@Override

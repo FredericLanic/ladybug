@@ -1,8 +1,8 @@
 package com.kycox.game.engine.model.strategy.actions;
 
+import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.fruits.Fruits;
-import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
 import lombok.Setter;
@@ -12,14 +12,15 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class GameModelLevelIsStarting extends AbstratGameModel implements IGameModelAction {
+
 	private static final Logger logger = LoggerFactory.getLogger(GameModelLevelIsStarting.class);
 	@Setter
 	private long beginningDuration;
 	private final Fruits fruits;
 
-	public GameModelLevelIsStarting(Fruits fruits, GameMessaging gameMessaging) {
+	public GameModelLevelIsStarting(GameModelDependencies dependencies, Fruits fruits) {
+		super(dependencies);
 		this.fruits = fruits;
-		this.gameMessaging = gameMessaging;
 	}
 
 	/**
