@@ -27,10 +27,8 @@ public class SimpleTimer {
 		}
 
 		private void forcedStop() {
-			if (timer != null) {
-				timer.cancel();
-				timer.purge();
-			}
+			timer.cancel();
+			timer.purge();
 		}
 
 		boolean isRunning() {
