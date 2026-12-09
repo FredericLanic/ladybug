@@ -17,9 +17,9 @@ SLUG=$(cd "$P" && { pwd -W 2>/dev/null || pwd; } | sed 's#[:/\\.]#-#g')
 CC="${LADYBUG_SESSIONS:-$HOME/.claude/projects/$SLUG}"
 T="${LADYBUG_SAUVEGARDE:-$HOME/Documents/Claude/ladybug}"
 # On essaie chaque commande : sous Windows, "python3" peut n'être qu'un raccourci vers le
-# Microsoft Store, qui existe mais ne lance pas Python.
+# Microsoft Store, qui existe mais ne lance pas Python ; "py" est le lanceur Windows de python.org.
 PY=""
-for c in python3 python; do
+for c in python3 python py; do
   if command -v "$c" >/dev/null 2>&1 && "$c" -c '' >/dev/null 2>&1; then PY=$(command -v "$c"); break; fi
 done
 [ -n "$PY" ] || { echo "Python introuvable (python3 ou python)"; exit 1; }
