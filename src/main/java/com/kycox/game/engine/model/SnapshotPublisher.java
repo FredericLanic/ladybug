@@ -7,7 +7,7 @@ import com.kycox.game.snapshot.GameSnapshot;
  *
  * <p>Le modèle ne sait pas qui l'écoute : vues, sons, manette, et demain le réseau
  * ou une version Android. Sur le bureau, c'est un adaptateur Spring qui transforme
- * cet appel en événement ({@code engine.event.SpringSnapshotPublisher}) ; le cœur du
+ * cet appel en événement ({@code spring.SpringSnapshotPublisher}) ; le cœur du
  * jeu, lui, ne dépend plus de Spring pour prévenir les autres.
  */
 @FunctionalInterface
