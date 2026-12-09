@@ -1,24 +1,20 @@
 package com.kycox.game.engine.message;
 
-import org.springframework.context.MessageSource;
-import org.springframework.stereotype.Component;
+/**
+ * Les textes affichés par le jeu, dans la langue du poste (étape 8.5c-2).
+ *
+ * <p>Le cœur ne sait pas d'où viennent les textes : sur le bureau, c'est
+ * {@code spring.SpringMessagesBundle} qui les lit dans les fichiers de messages ;
+ * demain, une version Android pourra fournir les siens.
+ */
+@FunctionalInterface
+public interface LadybugMessagesBundle {
 
-import java.util.Locale;
-
-@Component
-public class LadybugMessagesBundle {
-
-    private final MessageSource messageSource;
-
-    public LadybugMessagesBundle(MessageSource messageSource) {
-        this.messageSource = messageSource;
-    }
-
-    public String getMessage(String key) {
-        return messageSource.getMessage(
-                key,                    // clé du message
-                null,                   // tableau des valeurs à substituer dans le message
-                key,                    // message par défaut si la clé est absente
-                Locale.getDefault());   // langue à utiliser
-    }
+	/**
+	 * Le texte associé à une clé.
+	 *
+	 * @param key la clé du message (par exemple {@code welcome})
+	 * @return le texte dans la langue du poste, ou la clé elle-même si elle est inconnue
+	 */
+	String getMessage(String key);
 }
