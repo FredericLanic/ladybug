@@ -1,4 +1,4 @@
-package com.kycox.game.engine.event;
+package com.kycox.game.spring;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.snapshot.GameSnapshot;
 

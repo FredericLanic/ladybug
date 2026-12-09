@@ -13,7 +13,7 @@
  *
  * <p>Ce qui relie le modèle aux vues, aux sons et à la manette : à chaque battement,
  * le modèle annonce sa photo à un {@code model.SnapshotPublisher} (étape 8.5c-1),
- * que l'adaptateur {@code event.SpringSnapshotPublisher} transforme en événement
+ * que l'adaptateur {@code spring.SpringSnapshotPublisher} transforme en événement
  * Spring ({@code event.EventGameModel}) qui transporte la
  * photo de la partie ({@code GameSnapshot}) ; ceux qui l'écoutent la lisent
  * (motif Observer). {@link com.kycox.game.engine.Engine} est une toute petite

@@ -1,5 +1,6 @@
-package com.kycox.game.engine.event;
+package com.kycox.game.spring;
 
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.model.SnapshotPublisher;
 import com.kycox.game.snapshot.GameSnapshot;
