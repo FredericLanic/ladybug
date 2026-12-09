@@ -4,12 +4,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.awt.Color;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Properties;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.support.DefaultListableBeanFactory;
-import org.springframework.beans.factory.xml.XmlBeanDefinitionReader;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.core.env.PropertiesPropertySource;
 import org.springframework.core.io.ClassPathResource;
+
+import com.kycox.game.engine.view.ViewConfiguration;
 
 /**
  * Tests de {@link MazeTheme}, le thème du labyrinthe (étape 7E).
@@ -56,13 +63,20 @@ class MazeThemeTest {
 	}
 
 	@Test
-	@DisplayName("le bean du XML du jeu reproduit le thème d'origine, avec les murs en tube")
-	void xmlBeanMatchesTheDefaults() {
-		// seules les définitions sont lues : le thème est créé à la demande, le reste du jeu n'est pas démarré
-		var beans = new DefaultListableBeanFactory();
-		new XmlBeanDefinitionReader(beans).loadBeanDefinitions(new ClassPathResource("application-context.xml"));
+	@DisplayName("ladybug.properties reproduit le thème d'origine, avec les murs en tube")
+	void propertiesFileMatchesTheDefaults() throws IOException {
+		// le vrai fichier ladybug.properties, lu par ViewConfiguration comme au lancement du jeu
+		var properties = new Properties();
+		try (var in = new ClassPathResource("ladybug.properties").getInputStream()) {
+			properties.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+		}
+		try (var context = new AnnotationConfigApplicationContext()) {
+			context.getEnvironment().getPropertySources().addFirst(new PropertiesPropertySource("file", properties));
+			context.register(ViewConfiguration.class);
+			context.refresh();
 
-		assertThat(beans.getBean("MazeTheme", MazeTheme.class)).isEqualTo(MazeTheme.defaults().withTubeWalls(true));
+			assertThat(context.getBean(MazeTheme.class)).isEqualTo(MazeTheme.defaults().withTubeWalls(true));
+		}
 	}
 
 	@Test
