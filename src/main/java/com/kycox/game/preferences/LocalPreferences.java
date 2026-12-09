@@ -24,7 +24,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 /**
  * Les réglages propres à ce poste, qui ne changent rien à la partie : son, aides
@@ -36,7 +35,6 @@ import org.springframework.stereotype.Component;
  * alors que le modèle sera partagé. Le chapeau, le bandeau et le skin restent
  * dans {@code GameProperties}, lus depuis {@code ladybug.properties}.</p>
  */
-@Component
 public class LocalPreferences {
 	private static final Logger logger = LoggerFactory.getLogger(LocalPreferences.class);
 

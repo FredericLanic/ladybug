@@ -23,9 +23,7 @@ import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.fruits.Fruits;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.stereotype.Component;
 
-@Component
 public class Score {
 	private final Fruits fruits;
 	@Getter

@@ -6,10 +6,8 @@ import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.GameModelManageAction;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
-import org.springframework.stereotype.Component;
 
 
-@Component
 public class GameModelGameIsInGame extends AbstratGameModel implements IGameModelAction {
 
 	private final GameModelGameIsPlaying gameModeGameIsPlaying;

@@ -14,10 +14,8 @@ import com.kycox.game.tools.GameRandom;
 import com.kycox.game.tools.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 
-@Component
 public class GameModelGameIsPlaying extends AbstratGameModel implements IGameModelAction {
 
 	private static final Logger logger = LoggerFactory.getLogger(GameModelGameIsPlaying.class);

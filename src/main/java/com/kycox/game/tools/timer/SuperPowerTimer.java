@@ -18,7 +18,6 @@ package com.kycox.game.tools.timer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 import com.kycox.game.tools.GameMainConstants;
 
@@ -38,7 +37,6 @@ import com.kycox.game.tools.GameMainConstants;
  *   |---- 250 battements ----|---- 125 battements ----|
  * </pre>
  */
-@Component
 public class SuperPowerTimer {
 	private static final Logger logger = LoggerFactory.getLogger(SuperPowerTimer.class);
 	/** Délai de clignotement, en secondes, à la fin du super-pouvoir. */

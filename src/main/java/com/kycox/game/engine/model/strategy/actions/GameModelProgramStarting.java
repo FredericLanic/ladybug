@@ -4,9 +4,7 @@ import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
-import org.springframework.stereotype.Component;
 
-@Component
 public class GameModelProgramStarting extends AbstratGameModel implements IGameModelAction {
 	public GameModelProgramStarting(GameModelDependencies dependencies) {
 		super(dependencies);
