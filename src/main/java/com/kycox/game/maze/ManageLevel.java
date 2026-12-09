@@ -26,7 +26,7 @@ import java.util.function.IntFunction;
 /**
  * Donne au jeu le niveau à jouer selon son numéro (à partir de 1).
  *
- * <p>Les niveaux viennent de {@code LevelsConfiguration}, qui les lit dans les
+ * <p>Les niveaux viennent de {@code spring.LevelsConfiguration}, qui les lit dans les
  * fichiers {@code levels/level-N.txt}. Au-delà du dernier numéro (la partie
  * continue après le dernier niveau), deux cas :
  * <ul>

@@ -1,6 +1,6 @@
 package com.kycox.game.constant.level.file;
 
-import com.kycox.game.maze.LevelsConfiguration;
+import com.kycox.game.spring.LevelsConfiguration;
 import com.kycox.game.maze.FileLevel;
 import static org.assertj.core.api.Assertions.assertThat;
 
