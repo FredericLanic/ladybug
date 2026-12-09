@@ -24,7 +24,7 @@ Vérifier : `java -version` et `mvn -v` doivent annoncer la version 21.
 | `mvn -q test` | tous les tests : unitaires, architecture (ArchUnit), golden master |
 | `mvn -q test -Dtest=DoorsTest` | une seule classe de test |
 | `mvn -q test -Dtest=DoorsTest#nomDeLaMethode` | une seule méthode de test |
-| `mvn clean verify` | build complet comme sur GitHub, avec le rapport de couverture `target/site/jacoco/index.html` |
+| `mvn clean verify` | build complet comme sur GitHub, avec le rapport de couverture `modules/ladybug-desktop/target/site/jacoco-aggregate/index.html` (tous les modules) |
 | `mvn -q package -DskipTests` | fabrique le jar `modules/ladybug-desktop/target/ladybug-<version>.jar` sans relancer les tests |
 
 `-q` (quiet) n'affiche que les erreurs. Pour garder une longue sortie sans encombrer l'écran :
@@ -67,8 +67,8 @@ Format d'un niveau : [format-niveau.md](format-niveau.md).
 
 | Outil | Commande | Rapport |
 |---|---|---|
-| Couverture (JaCoCo) | `mvn clean verify` | `target/site/jacoco/index.html` |
-| Tests de mutation (PIT), lents | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` | `target/pit-reports/index.html` |
+| Couverture (JaCoCo) | `mvn clean verify` | `modules/ladybug-desktop/target/site/jacoco-aggregate/index.html` (tous les modules) |
+| Tests de mutation (PIT), lents | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` | `modules/<module>/target/pit-reports/index.html` (un rapport par module) |
 | SonarQube Cloud | lancé par GitHub à chaque push (`build.yml`) | page du projet sur sonarcloud.io |
 | Chiffres de santé | PC : `py .claude/skills/ladybug-modernisation/scripts/metrics.py` ; Mac : `python3 …` (même chemin) | dans le terminal |
 

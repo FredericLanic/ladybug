@@ -99,14 +99,15 @@ jobs:
     - name: Build with Maven
       run: mvn -B clean verify
 
-    # Couverture des tests (JaCoCo, étape 5 bis) : un seul rapport suffit, celui de Linux.
+    # Couverture des tests (JaCoCo, étape 5 bis) : un seul rapport suffit, celui de Linux ;
+    # depuis 8.5d-2, le rapport agrégé de tous les modules (celui que lit Sonar).
     # À télécharger depuis la page du run, onglet « Artifacts » ; ouvrir index.html.
     - name: Keep the coverage report
       if: matrix.os == 'ubuntu-latest'
       uses: actions/upload-artifact@v7
       with:
         name: jacoco-report
-        path: modules/ladybug-desktop/target/site/jacoco/
+        path: modules/ladybug-desktop/target/site/jacoco-aggregate/
 
     # Analyse de la qualité (SonarQube Cloud, étape 5 bis), sur Linux seulement,
     # après le build : elle relit les classes compilées et le rapport JaCoCo.
