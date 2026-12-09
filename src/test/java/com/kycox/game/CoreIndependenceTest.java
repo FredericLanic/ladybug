@@ -23,11 +23,15 @@ import com.tngtech.archunit.library.freeze.FreezingArchRule;
 @AnalyzeClasses(packages = "com.kycox.game", importOptions = ImportOption.DoNotIncludeTests.class)
 class CoreIndependenceTest {
 
-	/** Les packages du futur cœur (voir {@code ArchitectureTest}, plus constant, tools et les réglages). */
+	/**
+	 * Les packages du futur cœur (voir {@code ArchitectureTest}, plus constant, tools, les réglages
+	 * et engine.sound depuis l'étape 8.5b-3b).
+	 */
 	private static final String[] FUTURE_CORE = { "com.kycox.game.engine.model..", "com.kycox.game.engine.score..",
-	        "com.kycox.game.engine.message..", "com.kycox.game.maze..", "com.kycox.game.body..",
-	        "com.kycox.game.input..", "com.kycox.game.snapshot..", "com.kycox.game.preferences..",
-	        "com.kycox.game.properties..", "com.kycox.game.constant..", "com.kycox.game.tools.." };
+	        "com.kycox.game.engine.message..", "com.kycox.game.engine.sound..", "com.kycox.game.maze..",
+	        "com.kycox.game.body..", "com.kycox.game.input..", "com.kycox.game.snapshot..",
+	        "com.kycox.game.preferences..", "com.kycox.game.properties..", "com.kycox.game.constant..",
+	        "com.kycox.game.tools.." };
 
 	@ArchTest
 	static final ArchRule coreIsFreeOfSpringScreenAndSound = FreezingArchRule.freeze(noClasses().that()
