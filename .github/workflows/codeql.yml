@@ -1,0 +1,52 @@
+# Analyse de sécurité CodeQL (configuration avancée, remplace la configuration par défaut de GitHub).
+# Mêmes langages qu'avant : actions, Java, Python, sans compilation. Elle ne se lance plus pour une
+# pull request qui ne touche que la documentation (mêmes dossiers que le job « changes » de build.yml) ;
+# le passage hebdomadaire sur develop reste.
+name: CodeQL
+
+on:
+  pull_request:
+    paths-ignore:
+      - '.claude/**'
+      - 'doc/**'
+      - '**/*.md'
+  push:
+    branches: [ develop ]
+    paths-ignore:
+      - '.claude/**'
+      - 'doc/**'
+      - '**/*.md'
+  schedule:
+    - cron: '23 4 * * 1'   # chaque lundi à 4 h 23 UTC
+
+# Une analyse plus récente sur la même branche annule celle en cours
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ actions, java-kotlin, python ]
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v4
+      with:
+        languages: ${{ matrix.language }}
+        build-mode: none
+
+    - name: Analyze
+      uses: github/codeql-action/analyze@v4
+      with:
+        category: /language:${{ matrix.language }}
