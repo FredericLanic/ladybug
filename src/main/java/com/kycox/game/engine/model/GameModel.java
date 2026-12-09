@@ -39,7 +39,6 @@ import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
@@ -52,7 +51,6 @@ import java.util.Optional;
  * ({@code SwingGameLoop}, avec l'interface) ou directement par un test
  * ({@code GameDriver}). Le modèle ne dépend donc plus de Swing.
  */
-@Component
 public class GameModel implements GameModelForController {
 	private static final Logger logger = LoggerFactory.getLogger(GameModel.class);
 	@Getter

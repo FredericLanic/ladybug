@@ -20,7 +20,6 @@ import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.maze.path.UnitDijkstra;
 import lombok.Getter;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,7 +41,6 @@ import java.util.stream.IntStream;
  * {@code doc/patterns/extract-class.md}. Depuis 4.5, le mode lampe et le style
  * de dessin sont dans {@code LevelState}.</p>
  */
-@Component
 public final class Maze {
 	@Getter
 	private LevelStructure currentLevel;

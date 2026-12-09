@@ -5,9 +5,7 @@ import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
-@Component
 public class GameModelLadybugIsDead extends AbstratGameModel implements IGameModelAction {
 	public GameModelLadybugIsDead(GameModelDependencies dependencies) {
 		super(dependencies);

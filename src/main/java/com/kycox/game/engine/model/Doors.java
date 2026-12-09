@@ -8,7 +8,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 import com.kycox.game.body.Body;
 import com.kycox.game.body.GhostsGroup;
@@ -36,7 +35,6 @@ import com.kycox.game.tools.maths.DoorPowerPolicy;
  * ({@link DoorPowerPolicy}) et se referment quand il s'éloigne, sans jamais se
  * refermer sur un personnage ({@link OccupancyRule}).</p>
  */
-@Component
 public class Doors {
 	private static final Logger logger = LoggerFactory.getLogger(Doors.class);
 	/** Délai avant de retenter une fermeture reportée : un battement. */

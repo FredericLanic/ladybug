@@ -8,9 +8,7 @@ import com.kycox.game.engine.model.strategy.IGameModelAction;
 import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
-@Component
 public class GameModelLevelIsStarting extends AbstratGameModel implements IGameModelAction {
 
 	private static final Logger logger = LoggerFactory.getLogger(GameModelLevelIsStarting.class);

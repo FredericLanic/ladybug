@@ -1,14 +1,12 @@
 package com.kycox.game.constant.fruits;
 
 import lombok.Getter;
-import org.springframework.stereotype.Component;
 
 /**
  * Les fruits du jeu et leurs règles : dans quel ordre ils apparaissent, combien ils rapportent
  * et à partir de quel pourcentage de gommes mangées. Les images sont dans
  * {@code engine.view.images.FruitImages} (étape 8.5b-2).
  */
-@Component
 public class Fruits {
 	private final int idBouchon = 0;
 	private final Fruit cherry = new Fruit(1, 5, 50);

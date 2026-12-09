@@ -19,13 +19,11 @@ package com.kycox.game.engine.score;
 import com.kycox.game.snapshot.MessageType;
 import com.kycox.game.tools.Position;
 import lombok.Getter;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-@Component
 public class GroupMessages {
 	private final List<Message> messages = new ArrayList<>();
 

@@ -3,11 +3,9 @@ package com.kycox.game.engine.model.strategy;
 import com.kycox.game.tools.Position;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.model.strategy.actions.*;
-import org.springframework.stereotype.Component;
 
 import java.util.EnumMap;
 
-@Component
 public class ManageActionContext {
 	private final EnumMap<GameStatus, IGameModelAction> mapGameContext = new EnumMap<>(GameStatus.class);
 	private final GameModelGameIsEnding gameModelGameIsEnding;

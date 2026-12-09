@@ -4,10 +4,8 @@ import com.kycox.game.maze.repo.LevelRepository;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
-import org.springframework.stereotype.Component;
 
 
-@Component
 public class GameModelAskKeepPreviousGameLevel extends AbstratGameModel implements IGameModelAction {
 	private final LevelRepository levelRepository;
 

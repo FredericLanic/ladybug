@@ -18,12 +18,10 @@ package com.kycox.game.engine.sound;
 
 import com.kycox.game.constant.sounds.Sounds;
 import lombok.Getter;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Component
 public class NewSounds {
 	@Getter
 	private final List<Sounds> sounds = new ArrayList<>();

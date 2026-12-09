@@ -3,7 +3,6 @@ package com.kycox.game.tools.timer;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.stereotype.Component;
 
 /**
  * Planificateur d'actions en battements (étape 3.5.1b).
@@ -26,7 +25,6 @@ import org.springframework.stereotype.Component;
  * tickScheduler.schedule(2500, currentGameStatus::setLevelStart);
  * </pre>
  */
-@Component
 public class TickScheduler {
 	private record ScheduledAction(TickCountdown countdown, Runnable action) {
 	}
