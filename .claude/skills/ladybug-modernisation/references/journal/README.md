@@ -133,3 +133,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 09/12/2026 — PC : I24 partie A (PR #190, victoire au niveau 30), 1164 tests ; Swing après I17 à confirmer ; clôture complète
 - 10/12/2026 — PC : mutation du cœur 65 → 87 % (PR #195), clôture complète, 1383 tests
 - 10/12/2026 — PC : serveur web (I26) cadré, avancé avant I17b et conçu (PR #197 à #199) ; clôture complète, 1383 tests
+- 10/12/2026 — PC : W1, module `ladybug-protocol` (PR #201), clôture légère, 1416 tests

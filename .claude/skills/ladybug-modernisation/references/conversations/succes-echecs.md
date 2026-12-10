@@ -52,3 +52,4 @@
 - 09/12/2026 échec : 4 mesures PIT pour comprendre l'échec du desktop (`MazeBordersGoldenTest` lisait la photo par chemin relatif) ; Frédéric : « je consomme des tokens ». Leçon : lire la cause dans le journal PIT avant de relancer. CodeQL avancé refusé tant que la configuration par défaut est active.
 - 10/12/2026 succès : mutation du cœur 65 → 87 % en une session à part, cibles tirées du rapport PIT (`mutations.xml`) et non du code ; les journaux d'événements du jeu sont maintenant vérifiés par des tests.
 - 10/12/2026 échec : amélioration « minuteur du super-pouvoir » proposée sans vérifier qui utilisait `SimpleTimer` ; fausse, corrigée en PR #199. Leçon : un `grep` des usages avant de proposer.
+- 10/12/2026 leçon : un module dont `ladybug-swing` ne dépend pas manque au rapport JaCoCo agrégé, et `couverture-branche` passait sans le signaler ; repéré à la préparation de W1, avant la PR. À refaire pour `ladybug-server` (propriété Sonar).
