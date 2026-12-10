@@ -12,12 +12,10 @@
 
 param([int]$Seuil = 80)
 
-# Depuis 8.5d-2, le rapport agrégé de swing (tous les modules, parties complètes comprises) ;
-# sinon, un rapport par module, ou celui de la racine (avant les modules)
+# D'abord le rapport agrégé de swing (parties complètes comprises), puis les rapports de chaque
+# module, pour les classes absentes de l'agrégé (modules dont le desktop ne dépend pas)
 $rapports = @(Get-ChildItem -Path 'modules/*/target/site/jacoco-aggregate/jacoco.csv' -ErrorAction SilentlyContinue)
-if ($rapports.Count -eq 0) {
-	$rapports = @(Get-ChildItem -Path 'modules/*/target/site/jacoco/jacoco.csv', 'target/site/jacoco/jacoco.csv' -ErrorAction SilentlyContinue)
-}
+$rapports += @(Get-ChildItem -Path 'modules/*/target/site/jacoco/jacoco.csv', 'target/site/jacoco/jacoco.csv' -ErrorAction SilentlyContinue)
 if ($rapports.Count -eq 0) {
 	Write-Output "Rapport JaCoCo absent (modules/<module>/target/site/jacoco/jacoco.csv) : lancez d'abord « mvn clean verify »."
 	exit 2
@@ -41,7 +39,12 @@ foreach ($f in $fichiers) {
 }
 
 # Rapport JaCoCo : GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,...
+# Une classe déjà lue n'est pas recomptée : le premier rapport qui la contient fait foi
+$lues = @{}
 foreach ($ligne in ($rapports | ForEach-Object { Import-Csv $_.FullName })) {
+	$unique = $ligne.PACKAGE + ',' + $ligne.CLASS
+	if ($lues.ContainsKey($unique)) { continue }
+	$lues[$unique] = $true
 	$nom = $ligne.CLASS -replace '\..*$', ''  # les classes internes (Outer.Inner) comptent avec leur classe
 	$cle = $ligne.PACKAGE + ',' + $nom
 	if ($touches.ContainsKey($cle)) {

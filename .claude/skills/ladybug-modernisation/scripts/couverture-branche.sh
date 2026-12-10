@@ -12,10 +12,9 @@
 # Version PC : couverture-branche.ps1
 
 seuil=${1:-80}
-# Depuis 8.5d-2, le rapport agrégé de swing (tous les modules, parties complètes comprises) ;
-# sinon, un rapport par module, ou celui de la racine (avant les modules)
-rapports=$(ls modules/*/target/site/jacoco-aggregate/jacoco.csv 2>/dev/null)
-[ -z "$rapports" ] && rapports=$(ls modules/*/target/site/jacoco/jacoco.csv target/site/jacoco/jacoco.csv 2>/dev/null)
+# D'abord le rapport agrégé de swing (parties complètes comprises), puis les rapports de chaque
+# module, pour les classes absentes de l'agrégé (modules dont le desktop ne dépend pas)
+rapports=$(ls modules/*/target/site/jacoco-aggregate/jacoco.csv 2>/dev/null; ls modules/*/target/site/jacoco/jacoco.csv target/site/jacoco/jacoco.csv 2>/dev/null)
 
 if [ -z "$rapports" ]; then
 	echo "Rapport JaCoCo absent (modules/<module>/target/site/jacoco/jacoco.csv) : lancez d'abord « mvn clean verify »."
@@ -46,7 +45,9 @@ NR == FNR {
 	next
 }
 # Rapport JaCoCo : GROUP,PACKAGE,CLASS,INSTR_M,INSTR_C,BRANCH_M,BRANCH_C,LINE_M,LINE_C,...
-FNR > 1 {
+# Une classe déjà lue n est pas recomptée : le premier rapport qui la contient fait foi
+FNR > 1 && !(($2 "," $3) in lues) {
+	lues[$2 "," $3] = 1
 	nom = $3
 	sub(/\..*$/, "", nom)  # les classes internes (Outer.Inner) comptent avec leur classe
 	cle = $2 "," nom
