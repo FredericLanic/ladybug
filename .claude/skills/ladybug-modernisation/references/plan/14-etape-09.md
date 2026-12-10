@@ -1,4 +1,6 @@
 ## Étape 9 : mode réseau (plus tard, progressivement)
+10/12/2026 : la partie serveur est avancée avec I26, voir `15b-i26-serveur-web.md`. `--host` / `--join` et la découverte LAN (9.3, 9.7) viennent plus tard.
+
 Architecture : **un hôte qui fait autorité**.
 - L'hôte fait tourner le seul `GameModel`.
 - Les clients envoient uniquement leurs entrées.
