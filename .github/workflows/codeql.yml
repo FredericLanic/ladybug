@@ -1,5 +1,5 @@
 # Analyse de sécurité CodeQL (configuration avancée, remplace la configuration par défaut de GitHub).
-# Mêmes langages qu'avant : actions, Java, Python, sans compilation. Elle ne se lance plus pour une
+# Langages : actions, Java, Python et TypeScript (front web), sans compilation. Elle ne se lance plus pour une
 # pull request qui ne touche que la documentation (mêmes dossiers que le job « changes » de build.yml) ;
 # le passage hebdomadaire sur develop reste.
 name: CodeQL
@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [ actions, java-kotlin, python ]
+        language: [ actions, java-kotlin, javascript-typescript, python ]
     steps:
     - uses: actions/checkout@v7
 
