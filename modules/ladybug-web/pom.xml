@@ -1,0 +1,69 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Le front web (I26, étape W4) : TypeScript construit par Vite. Aucun code Java : le jar
+	     ne contient que les pages (dossier static/), que le serveur sert tel quel. -->
+	<parent>
+		<groupId>com.kycox</groupId>
+		<artifactId>ladybug-parent</artifactId>
+		<version>0.10.0-SNAPSHOT</version>
+		<!-- le pom parent est deux dossiers plus haut (modules/ladybug-web) -->
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>ladybug-web</artifactId>
+	<packaging>jar</packaging>
+	<name>Ladybug web</name>
+
+	<properties>
+		<!-- version de Node téléchargée par Maven : la même sur PC, Mac et GitHub -->
+		<node.version>v26.15.0</node.version>
+	</properties>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>com.github.eirslett</groupId>
+				<artifactId>frontend-maven-plugin</artifactId>
+				<version>2.0.2</version>
+				<configuration>
+					<nodeVersion>${node.version}</nodeVersion>
+					<!-- Node est installé dans target ; l'archive reste dans le dépôt Maven local,
+					     elle n'est donc téléchargée qu'une fois -->
+					<installDirectory>${project.build.directory}</installDirectory>
+				</configuration>
+				<executions>
+					<execution>
+						<id>install-node</id>
+						<goals>
+							<goal>install-node-and-npm</goal>
+						</goals>
+						<phase>generate-resources</phase>
+					</execution>
+					<!-- npm ci : exactement les versions de package-lock.json -->
+					<execution>
+						<id>npm-ci</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>generate-resources</phase>
+						<configuration>
+							<arguments>ci</arguments>
+						</configuration>
+					</execution>
+					<!-- vérification des types, puis construction dans target/classes/static -->
+					<execution>
+						<id>npm-build</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>generate-resources</phase>
+						<configuration>
+							<arguments>run build</arguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>
