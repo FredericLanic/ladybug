@@ -43,7 +43,8 @@
 | Étape | Contenu | Vérification |
 |---|---|---|
 | W1 | module `ladybug-protocol` | tests aller-retour des messages |
-| W2 | boucle sans Swing, assemblage d'une partie côté serveur, entrées d'un joueur connecté | tests, golden master identique |
+| W2a | cœur : `GameLoop` et file de commandes, joueurs connectés, `VisibilityRule`, durées des sons | tests, golden master identique |
+| W2b | module `ladybug-server` sans web : assemblage d'une partie, boucle planifiée, `Layout` et `Frame` | une partie jouée avec une horloge simulée |
 | W3 | serveur WebSocket, une partie | client Java de test, taille des messages mesurée |
 | W4 | front : dessin du snapshot et clavier, tests TypeScript, Sonar, `build.yml` | partie jouée en local |
 | W5 | comptes et connexion | tests des refus |
@@ -68,6 +69,14 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - `MessageCodec` (Jackson, version de Spring Boot) ; toute erreur lève `ProtocolException`, avec un test par erreur.
 - Commits : module et pom (rapport JaCoCo agrégé, règle ArchUnit « ni Spring, ni Swing, ni desktop ») ; messages et codec ; test de contrat et `ARCHITECTURE.md`.
 
+#### W2a : fait (10/12/2026)
+- `GameLoop` (cœur, `engine.model`) : horloge remplaçable, `submit(Runnable)` vidée avant chaque battement. Clavier et manettes restent sur le fil Swing, sans passer par la file.
+- `ConnectedPlayers` donne le personnage et sa boîte aux lettres (`inputOf`) ; **le contrôleur réseau (serveur, paquet `engine.controller`) écrit la direction** (règle `onlyControllersWritePlayerInputs`). `InputSource` et `Lobby` inchangés (salon à plusieurs : W6).
+- `GameModel.startWithHumanGhosts` : départ au niveau 1.
+- `VisibilityRule` : paquet `visibility` du cœur.
+- Sons : WAV et `WavSoundDurations` (sans `javax.sound`) dans le cœur ; remplace le report à W7.
+- Reste en W2b : `revealedCells`, boucle planifiée, JaCoCo de `ladybug-server` (`sonar.coverage.jacoco.xmlReportPaths`, `couverture-branche`) ; le serveur ne doit jamais appeler `programForceExit`.
+
 #### Zones cachées et portes secrètes
 - Aujourd'hui, la règle « qui voit quoi » est dans la vue Swing (`ScreenBlockView#displayRevealed`, `DoorPainter`) et le `GameSnapshot` contient le vrai labyrinthe.
 - Proposition : règle de révélation déplacée dans le cœur (W2, golden master inchangé) ; `Layout` n'envoie que le labyrinthe déguisé ; chaque `Frame` ajoute `revealedCells` (vraies cases révélées, gommes comprises) ; `hiddenCells` jamais envoyé. La limite « lisibles jusqu'à W9 » disparaît alors pour les zones cachées.
@@ -83,7 +92,7 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 
 #### Salon, durée des sons
 - `LobbySnapshot` n'a qu'un curseur (`activeRow`, `activeColumn`), inutilisable à cinq navigateurs. **Décidé** (10/12) : chacun choisit son personnage, un « organisateur » lance la partie ; messages `ChooseCharacter`, `Ready`, `Start`.
-- Les durées des sons viennent des WAV, lus par `WavSoundDurations` (`ladybug-desktop`), dont le serveur ne doit pas dépendre. **Reporté à W7** (aucun effet sur les messages). Proposition : déplacer la lecture dans `ladybug-spring`, ou figer une table. Une seule source pour les images et les sons, servie au navigateur.
+- Durées des sons : réglé en W2a (WAV et lecture dans `ladybug-core`). Reste en W7 : une seule source pour les images et les sons, servie au navigateur.
 
 #### À prévoir en route
 - W3, W8 : mémoire et processeur de Render gratuit à mesurer tôt ; page « serveur en cours de réveil ».
