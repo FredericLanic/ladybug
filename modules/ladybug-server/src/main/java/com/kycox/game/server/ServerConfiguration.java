@@ -1,5 +1,6 @@
 package com.kycox.game.server;
 
+import java.util.List;
 import java.util.concurrent.Executors;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -30,6 +31,16 @@ public class ServerConfiguration {
 	@ConditionalOnProperty(name = "ladybug.server.autostart", matchIfMissing = true)
 	public ScheduledGameLoop scheduledGameLoop(GameLoop gameLoop) {
 		return new ScheduledGameLoop(gameLoop, Executors.newSingleThreadScheduledExecutor());
+	}
+
+	@Bean
+	public MessageFactory messageFactory() {
+		return new MessageFactory();
+	}
+
+	@Bean
+	public GameBroadcaster gameBroadcaster(MessageFactory messageFactory, List<MessageSink> sinks) {
+		return new GameBroadcaster(messageFactory, sinks);
 	}
 
 	@Bean
