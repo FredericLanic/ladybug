@@ -1,0 +1,270 @@
+{
+  "client" : [ {
+    "type" : "hello",
+    "protocolVersion" : 1
+  }, {
+    "type" : "move",
+    "direction" : "LEFT"
+  }, {
+    "type" : "chooseCharacter",
+    "character" : "Cox"
+  }, {
+    "type" : "chooseCharacter",
+    "character" : null
+  }, {
+    "type" : "ready",
+    "ready" : true
+  }, {
+    "type" : "start"
+  } ],
+  "server" : [ {
+    "type" : "welcome",
+    "protocolVersion" : 1,
+    "playerName" : "Alex"
+  }, {
+    "type" : "rejected",
+    "reason" : "version trop ancienne"
+  }, {
+    "type" : "lobby",
+    "players" : [ {
+      "name" : "Alex",
+      "character" : "Cox",
+      "ready" : true,
+      "organizer" : true
+    }, {
+      "name" : "Sam",
+      "character" : null,
+      "ready" : false,
+      "organizer" : false
+    } ],
+    "characters" : [ "Cox", "Blinky" ],
+    "canStart" : true
+  }, {
+    "type" : "layout",
+    "layoutVersion" : 2,
+    "nbrBlocksByLine" : 1,
+    "nbrLines" : 1,
+    "levelRendering" : "LINES_RENDERING",
+    "cells" : [ {
+      "borderLeft" : true,
+      "borderUp" : false,
+      "borderRight" : true,
+      "borderDown" : false,
+      "notAccessible" : false,
+      "ghostReviver" : true,
+      "teleportation" : false
+    } ]
+  }, {
+    "type" : "frame",
+    "layoutVersion" : 2,
+    "status" : "IN_GAME",
+    "numLevel" : 1,
+    "score" : 500,
+    "nbrPlayers" : 2,
+    "ladybug" : {
+      "name" : "Cox",
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "block" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "viewDirection" : {
+        "x" : 1,
+        "y" : 0
+      },
+      "status" : "DEAD",
+      "leftLifes" : 3,
+      "newLife" : false,
+      "speedIndex" : 1,
+      "eatenAMegaPoint" : true,
+      "toBeTeleported" : false,
+      "agonyDuration" : 120
+    },
+    "ghosts" : [ {
+      "name" : "Blinky",
+      "color" : "CYAN",
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "block" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "direction" : {
+        "x" : 0,
+        "y" : 1
+      },
+      "status" : "DYING",
+      "computed" : true,
+      "leftLifes" : 1,
+      "camouflage" : false,
+      "dying" : false,
+      "toBeTeleported" : false,
+      "speedIndex" : 2,
+      "moveStyle" : "MOVE_TO",
+      "maximumAttackDist" : 5,
+      "target" : null
+    } ],
+    "litLampMode" : false,
+    "contents" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "point" : true,
+      "megaPoint" : false,
+      "idRefFruit" : 0
+    } ],
+    "doors" : [ {
+      "cell" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "openness" : 0.5,
+      "approached" : true
+    } ],
+    "revealedCells" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "borderLeft" : true,
+      "borderUp" : false,
+      "borderRight" : false,
+      "borderDown" : true,
+      "notAccessible" : false,
+      "point" : true,
+      "megaPoint" : false,
+      "ghostReviver" : false,
+      "teleportation" : false,
+      "idRefFruit" : 0
+    } ],
+    "scoreMessages" : [ {
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "value" : "200",
+      "messageType" : "POINT",
+      "progress" : 0.25
+    } ],
+    "sounds" : [ "GHOST_EATEN" ]
+  }, {
+    "type" : "frame",
+    "layoutVersion" : 2,
+    "status" : "IN_GAME",
+    "numLevel" : 1,
+    "score" : 500,
+    "nbrPlayers" : 2,
+    "ladybug" : {
+      "name" : "Cox",
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "block" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "viewDirection" : {
+        "x" : 1,
+        "y" : 0
+      },
+      "status" : "DEAD",
+      "leftLifes" : 3,
+      "newLife" : false,
+      "speedIndex" : 1,
+      "eatenAMegaPoint" : true,
+      "toBeTeleported" : false,
+      "agonyDuration" : 120
+    },
+    "ghosts" : [ {
+      "name" : "Blinky",
+      "color" : "CYAN",
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "block" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "direction" : {
+        "x" : 0,
+        "y" : 1
+      },
+      "status" : "DYING",
+      "computed" : true,
+      "leftLifes" : 1,
+      "camouflage" : false,
+      "dying" : false,
+      "toBeTeleported" : false,
+      "speedIndex" : 2,
+      "moveStyle" : "MOVE_TO",
+      "maximumAttackDist" : 5,
+      "target" : {
+        "x" : 3,
+        "y" : 4
+      }
+    } ],
+    "litLampMode" : false,
+    "contents" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "point" : true,
+      "megaPoint" : false,
+      "idRefFruit" : 0
+    } ],
+    "doors" : [ {
+      "cell" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "openness" : 0.5,
+      "approached" : true
+    } ],
+    "revealedCells" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "borderLeft" : true,
+      "borderUp" : false,
+      "borderRight" : false,
+      "borderDown" : true,
+      "notAccessible" : false,
+      "point" : true,
+      "megaPoint" : false,
+      "ghostReviver" : false,
+      "teleportation" : false,
+      "idRefFruit" : 0
+    } ],
+    "scoreMessages" : [ {
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "value" : "200",
+      "messageType" : "POINT",
+      "progress" : 0.25
+    } ],
+    "sounds" : [ "GHOST_EATEN" ]
+  } ],
+  "enums" : {
+    "MoveDirection" : [ "UP", "DOWN", "LEFT", "RIGHT" ],
+    "GameStatus" : [ "GAME_END", "GAME_ENDING", "GAME_WON", "GAME_WINNING", "GAME_START", "GAME_STARTING", "IN_GAME", "ASK_FORCE_END_GAME", "LEVEL_END", "LEVEL_ENDING", "LEVEL_START", "LEVEL_STARTING", "PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL", "PROGRAM_LOBBY", "PROGRAM_PRESENTATION", "PROGRAM_PRESENTATION_START", "PROGRAM_START", "PROGRAM_STARTING", "NO_STATUS" ],
+    "LadybugStatus" : [ "DEAD", "DYING", "NORMAL" ],
+    "GhostStatus" : [ "DYING", "FLASH", "NORMAL", "REGENERATED", "SCARED", "AUTOGENERATED" ],
+    "GhostColor" : [ "CYAN", "ORANGE", "PINK", "RED" ],
+    "MoveStyle" : [ "MOVE_TO", "MOVE_SCARED", "MOVE_DEFAULT", "MOVE_REGENERATING" ],
+    "LevelRendering" : [ "LINES_RENDERING", "TILES_RENDERING_492", "TILES_RENDERING_584", "TILES_RENDERING_REDLINES" ],
+    "MessageType" : [ "POINT", "STRING" ],
+    "Sounds" : [ "COMMON_TELEPORT", "GAME_BEGIN_LEVEL", "GAME_SIREN_0", "GAME_SIREN_1", "GAME_SIREN_2", "GAME_SIREN_3", "GHOST_EATEN", "GHOST_REGENERATE", "GHOST_SCARED", "GHOST_SURVIVOR", "LADYBUG_CHOMP", "LADYBUG_EAT_FRUIT", "LADYBUG_EAT_GHOST", "LADYBUG_EXTRA_PAC", "LADYBUG_INTERMISSION", "LADYBUG_IS_DYING" ]
+  }
+}

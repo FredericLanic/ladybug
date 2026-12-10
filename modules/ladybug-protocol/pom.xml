@@ -1,0 +1,53 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Le protocole réseau (W1) : les messages entre le serveur web et le navigateur, en JSON.
+	     Java et Jackson seulement : ni Spring, ni Swing, ni desktop (voir ProtocolArchitectureTest). -->
+	<parent>
+		<groupId>com.kycox</groupId>
+		<artifactId>ladybug-parent</artifactId>
+		<version>0.10.0-SNAPSHOT</version>
+		<!-- le pom parent est deux dossiers plus haut (modules/ladybug-protocol) -->
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>ladybug-protocol</artifactId>
+	<packaging>jar</packaging>
+	<name>Ladybug protocol</name>
+
+	<dependencies>
+		<!-- les photos de la partie, reprises dans les messages -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-core</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- lecture et écriture du JSON (version gérée par Spring Boot) -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+
+		<!-- tests : JUnit 5, AssertJ, ArchUnit ; Mockito est l'agent chargé par surefire -->
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+</project>
