@@ -57,9 +57,11 @@
 - Branche que Render déploie (`develop` ou versions publiées) : à décider en W8.
 
 ### Réflexions de conception (10/12/2026, après la PR #197)
-Propositions à valider au début de chaque sous-étape ; seule la décision sur les sons et les fruits est prise.
+Propositions à valider au début de chaque sous-étape. Décidé : les sons et les fruits, et les trois points de W1 ci-dessous (« Oui, vas-y » du 10/12).
 
 #### W1 : les messages
+- **Fait** (branche `etape-15b-w1-protocol`) : `LobbyState` (le nom `Lobby` est pris dans le cœur), `Frame.contents` (seulement les cases qui portent quelque chose), lecture stricte, référence `src/test/resources/protocol/contract-v1.json` (relisible par les tests du front, W4).
+- Couverture : le rapport agrégé de swing ignore les modules dont swing ne dépend pas. Le rapport du protocole est ajouté à `sonar.coverage.jacoco.xmlReportPaths` et lu par `couverture-branche` ; **même chose à prévoir pour `ladybug-server`** (W3).
 - Réutiliser les records du cœur (`GhostSnapshot`, `LadybugSnapshot`, `Position`, enums). Un test de contrat compare le JSON à un fichier de référence : s'il change, la version du protocole augmente.
 - `CellSnapshot` mélange la forme de la case (bordures, mur, résurrection, téléportation) et son contenu (`point`, `megaPoint`, `idRefFruit`). Les séparer : `Layout` (formes, à la connexion et à chaque changement de `layoutVersion`) et `Frame` (à chaque battement, gommes et fruits en entier ; différences seulement si la taille mesurée en W3 l'impose).
 - Navigateur → serveur : `Hello`, `Move` (enum de direction propre au protocole), messages du salon. Serveur → navigateur : `Welcome` ou `Rejected`, `Layout`, `Frame`.
@@ -69,7 +71,7 @@ Propositions à valider au début de chaque sous-étape ; seule la décision sur
 #### Zones cachées et portes secrètes
 - Aujourd'hui, la règle « qui voit quoi » est dans la vue Swing (`ScreenBlockView#displayRevealed`, `DoorPainter`) et le `GameSnapshot` contient le vrai labyrinthe.
 - Proposition : règle de révélation déplacée dans le cœur (W2, golden master inchangé) ; `Layout` n'envoie que le labyrinthe déguisé ; chaque `Frame` ajoute `revealedCells` (vraies cases révélées, gommes comprises) ; `hiddenCells` jamais envoyé. La limite « lisibles jusqu'à W9 » disparaît alors pour les zones cachées.
-- À trancher : révélation partagée (recommandée, comme aujourd'hui) ou personnelle (une `Frame` par joueur, avec la perception de W9).
+- **Décidé** (10/12) : révélation partagée, comme aujourd'hui. `revealedCells` est défini en W1, rempli en W2.
 
 #### Améliorations pour les autres modules (golden master identique)
 | Amélioration | Où | Quand |
@@ -80,14 +82,15 @@ Propositions à valider au début de chaque sous-étape ; seule la décision sur
 | Forme et contenu des cases séparés aussi dans le cœur | cœur, vues | plus tard |
 
 #### Salon, durée des sons
-- `LobbySnapshot` n'a qu'un curseur (`activeRow`, `activeColumn`), inutilisable à cinq navigateurs. Proposition (avant W1) : chacun choisit son personnage, un « organisateur » lance la partie ; messages `ChooseCharacter`, `Ready`, `Start`.
-- Les durées des sons viennent des WAV, lus par `WavSoundDurations` (`ladybug-desktop`), dont le serveur ne doit pas dépendre. Proposition (avant W1) : déplacer la lecture dans `ladybug-spring`, ou figer une table. Une seule source pour les images et les sons, servie au navigateur.
+- `LobbySnapshot` n'a qu'un curseur (`activeRow`, `activeColumn`), inutilisable à cinq navigateurs. **Décidé** (10/12) : chacun choisit son personnage, un « organisateur » lance la partie ; messages `ChooseCharacter`, `Ready`, `Start`.
+- Les durées des sons viennent des WAV, lus par `WavSoundDurations` (`ladybug-desktop`), dont le serveur ne doit pas dépendre. **Reporté à W7** (aucun effet sur les messages). Proposition : déplacer la lecture dans `ladybug-spring`, ou figer une table. Une seule source pour les images et les sons, servie au navigateur.
 
 #### À prévoir en route
 - W3, W8 : mémoire et processeur de Render gratuit à mesurer tôt ; page « serveur en cours de réveil ».
 - W3, W4 : le client Java de test joue une partie complète (attention à D35) ; front testé avec Vitest ; construction du front sur Ubuntu seulement.
 - W4 : interpoler entre deux images (25 par seconde reçues, 60 affichées) ; vérifier que la direction demandée est gardée jusqu'au croisement ; choisir lequel des quatre rendus le front reproduit.
 - W5, W6 : rôle « organisateur » (lancer, arrêter, exclure) ; un compte reconnecté retrouve son personnage, sinon l'ordinateur pilote le fantôme (C57) ; pause à décider si Ladybug se déconnecte.
+- W3, W9 : `GhostSnapshot` envoie aussi des données de l'ordinateur (`target`, `maximumAttackDist`, `moveStyle`, `speedIndex`) : poids à mesurer, avantage possible à un joueur curieux.
 - W7 : un bouton à cliquer avant la partie (le navigateur bloque le son sinon).
 
 #### Images et sons
