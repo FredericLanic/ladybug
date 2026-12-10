@@ -135,3 +135,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 10/12/2026 — PC : serveur web (I26) cadré, avancé avant I17b et conçu (PR #197 à #199) ; clôture complète, 1383 tests
 - 10/12/2026 — PC : W1, module `ladybug-protocol` (PR #201), clôture légère, 1416 tests
 - 10/12/2026 — PC : W2a à W3 (PR #202 à #205), puis W4a commencée (3 commits sur branche) ; clôture complète
+- 10/12/2026 — PC : W4a terminée (PR #206), doc du serveur web, clôture légère, 1482 tests
