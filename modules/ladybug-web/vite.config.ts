@@ -1,6 +1,16 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  test: {
+    coverage: {
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.ts'],
+      reportsDirectory: 'target/coverage',
+      reporter: ['text', 'lcov'],
+      // la règle du projet : 80 % au moins, fichier par fichier
+      thresholds: { perFile: true, lines: 80, functions: 80, branches: 80, statements: 80 },
+    },
+  },
   build: {
     // dans le jar, sous static/ : le serveur sert ce dossier sans réglage
     outDir: 'target/classes/static',
