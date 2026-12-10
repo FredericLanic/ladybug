@@ -9,7 +9,7 @@ import org.springframework.context.annotation.ImportResource;
 
 /**
  * Lancement du serveur : le même XML que le jeu de bureau, sans fenêtre, son ni
- * manette (étape W2b). Le WebSocket viendra en W3.
+ * manette (étape W2b), avec un serveur web pour le WebSocket (étape W3).
  */
 @SpringBootApplication
 @ImportResource("classpath:application-context.xml")
@@ -22,10 +22,13 @@ public class ServerApplication {
 	/**
 	 * Le lancement, sans le démarrer. Le niveau sauvegardé va dans un dossier propre
 	 * au serveur : lancé sur le même poste, il n'écrase pas celui du jeu de bureau.
+	 *
+	 * <p>Tant qu'il n'y a pas de comptes (W5), le serveur n'écoute que sur ce poste
+	 * ({@code localhost}).
 	 */
 	static SpringApplicationBuilder builder() {
 		var saveDirectory = Path.of(System.getProperty("java.io.tmpdir"), "ladybug-server");
-		return new SpringApplicationBuilder(ServerApplication.class).web(WebApplicationType.NONE)
-		        .properties("ladybug.save.dir=" + saveDirectory);
+		return new SpringApplicationBuilder(ServerApplication.class).web(WebApplicationType.SERVLET)
+		        .properties("ladybug.save.dir=" + saveDirectory, "server.address=localhost");
 	}
 }

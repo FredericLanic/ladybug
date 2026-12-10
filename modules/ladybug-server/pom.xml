@@ -37,6 +37,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
 		</dependency>
+		<!-- le serveur web embarqué (Tomcat) et le WebSocket -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-websocket</artifactId>
+		</dependency>
 
 		<!-- tests : JUnit 5, AssertJ, Mockito (versions gérées par Spring Boot), ArchUnit -->
 		<dependency>

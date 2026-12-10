@@ -90,7 +90,7 @@ Ces garde-fous tournent à chaque `mvn verify` et à chaque pull request.
 | **Serveur** (`ServerArchitectureTest`) | `ladybug-server` ne touche ni écran ni son, seuls ses contrôleurs écrivent un ordre, et personne ne peut l'arrêter avec `programForceExit`. | `modules/ladybug-server/src/test` |
 | **Golden master** | Le journal d'une partie de référence, au battement près : tout changement de comportement se voit. | [`doc/patterns/golden-master.md`](doc/patterns/golden-master.md) |
 | **Robot** | Un joueur automatique qui joue des parties complètes ; il tourne chaque nuit sur GitHub (`marathon.yml`, 20 parties). | [`doc/qualite/robot.md`](doc/qualite/robot.md) |
-| **Tests** | Près de 1 000 tests unitaires (`modules/<module>/src/test` depuis les modules Maven de 8.5d : le cœur se teste sans Spring), un dossier par paquet. | [Test unitaire](doc/patterns/test-unitaire.md) |
+| **Tests** | Près de 1 500 tests unitaires (`modules/<module>/src/test` depuis les modules Maven de 8.5d : le cœur se teste sans Spring), un dossier par paquet. | [Test unitaire](doc/patterns/test-unitaire.md) |
 | **Mutation, JaCoCo, SonarQube Cloud** | La qualité des tests, la couverture, les défauts du code. | [`doc/qualite/`](doc/qualite/README.md) |
 
 La règle « aucune boucle » mérite un mot : elle a été **gelée** pendant plusieurs étapes (53 boucles connues), puis la dette a été remboursée à l'étape 8 et la règle est devenue simple. Toute nouvelle boucle fait échouer le build. Si cela arrive, la bonne réaction est de **déplacer le code** vers le bon paquet, pas d'assouplir la règle.
@@ -110,12 +110,13 @@ Chacune a sa fiche, à trois niveaux de lecture (junior, confirmé, vétéran), 
 | Replis d'images, de stratégies | Une valeur de secours plutôt qu'un plantage | [Null Object](doc/patterns/null-object.md) |
 | `GeneratorSettings` | Régler par leur nom 8 paramètres | [Builder](doc/patterns/builder.md) |
 | `engine.loop` | Une seule horloge | [Game Loop](doc/patterns/game-loop.md), [Command](doc/patterns/command.md) |
+| `server.ClientConnection` | Envoyer sans faire attendre le jeu | [Producteur / consommateur](doc/patterns/producteur-consommateur.md) |
 | `maze.Maze` | Couper une classe qui fait deux métiers | [Extract Class](doc/patterns/extract-class.md) |
 
 ## 6. Pour aller plus loin
 
 - **Le réseau** (étape 9) : héberger ou rejoindre une partie. La photo de la partie et les ordres des joueurs sont déjà les deux seules choses qui devront voyager.
-- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-protocol` (les messages JSON entre le futur serveur web et le navigateur), `ladybug-spring` (assemblage partagé avec le serveur), `ladybug-server` (une partie sans écran, pour le serveur web ; le WebSocket reste à brancher), `ladybug-desktop` (socle des interfaces PC : lancement, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
+- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-protocol` (les messages JSON entre le futur serveur web et le navigateur), `ladybug-spring` (assemblage partagé avec le serveur), `ladybug-server` (une partie sans écran, que les navigateurs suivent et pilotent par WebSocket), `ladybug-desktop` (socle des interfaces PC : lancement, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
 - **Un labyrinthe qui change en pleine partie** (idée I29) : murs mobiles, régénération.
 
 Le détail du chantier de modernisation, étape par étape, est dans le journal du projet (`.claude/skills/ladybug-modernisation/`).

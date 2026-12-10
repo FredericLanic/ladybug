@@ -44,7 +44,8 @@ class ServerGameTest {
 		        .registerBean(MessageSink.class, () -> sent::add);
 
 		try (var context = ServerApplication.builder().initializers(recordMessages)
-		        .run("--ladybug.save.dir=" + saveDirectory, "--ladybug.server.autostart=false")) {
+		        .run("--ladybug.save.dir=" + saveDirectory, "--ladybug.server.autostart=false",
+		        "--server.port=0")) {
 			var model = context.getBean(GameModel.class);
 			var players = context.getBean(ConnectedPlayers.class);
 			var loop = new GameLoop(model, () -> now);

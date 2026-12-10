@@ -35,6 +35,40 @@ public class NetworkController {
 		});
 	}
 
+	/**
+	 * Le compte prend un personnage ({@code null} : il regarde).
+	 *
+	 * @param onRefused appelé, sur le fil du jeu, si le personnage n'est pas libre
+	 */
+	public void choose(String account, String character, Runnable onRefused) {
+		gameLoop.submit(() -> {
+			if (!players.choose(account, character)) {
+				onRefused.run();
+			}
+		});
+	}
+
+	/**
+	 * Lancer la partie : accepté d'un compte qui joue un personnage, depuis l'écran
+	 * de présentation. Le salon à plusieurs viendra en W6.
+	 *
+	 * @param onRefused appelé, sur le fil du jeu, sinon
+	 */
+	public void start(String account, Runnable onRefused) {
+		gameLoop.submit(() -> {
+			if (gameModel.isProgramPresentation() && players.characterOf(account).isPresent()) {
+				gameModel.startWithHumanGhosts(players.humanGhosts());
+			} else {
+				onRefused.run();
+			}
+		});
+	}
+
+	/** Le compte s'est déconnecté : son personnage est libéré. */
+	public void leave(String account) {
+		gameLoop.submit(() -> players.leave(account));
+	}
+
 	private static Position positionOf(MoveDirection direction) {
 		return switch (direction) {
 			case UP -> GameMainConstants.POINT_UP;
