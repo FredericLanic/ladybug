@@ -77,6 +77,11 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - Sons : WAV et `WavSoundDurations` (sans `javax.sound`) dans le cœur ; remplace le report à W7.
 - Reste en W2b : `revealedCells`, boucle planifiée, JaCoCo de `ladybug-server` (`sonar.coverage.jacoco.xmlReportPaths`, `couverture-branche`) ; le serveur ne doit jamais appeler `programForceExit`.
 
+#### W2b : fait (10/12/2026)
+- `modules/ladybug-server` (sans web) : `ServerApplication` (même XML), `ScheduledGameLoop`, `NetworkController` (paquet `engine.controller`), `MessageFactory`, `GameBroadcaster`, `MessageSink`. `ladybug.server.autostart=false` coupe la boucle dans les tests.
+- Filtré dès maintenant : murs, gommes, téléporteurs, fantômes et portes enfouies d'une zone non révélée. Reste en W9 : mode lampe, données de l'ordinateur dans `GhostSnapshot`.
+- Pour W3 : implémenter `MessageSink` ; envoyer le dernier `Layout` à chaque nouvel arrivant ; sauvegarde dans le dossier temporaire `ladybug-server`.
+
 #### Zones cachées et portes secrètes
 - Aujourd'hui, la règle « qui voit quoi » est dans la vue Swing (`ScreenBlockView#displayRevealed`, `DoorPainter`) et le `GameSnapshot` contient le vrai labyrinthe.
 - Proposition : règle de révélation déplacée dans le cœur (W2, golden master inchangé) ; `Layout` n'envoie que le labyrinthe déguisé ; chaque `Frame` ajoute `revealedCells` (vraies cases révélées, gommes comprises) ; `hiddenCells` jamais envoyé. La limite « lisibles jusqu'à W9 » disparaît alors pour les zones cachées.

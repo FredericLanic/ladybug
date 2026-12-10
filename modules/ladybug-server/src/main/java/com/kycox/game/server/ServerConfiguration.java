@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.engine.controller.NetworkController;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
@@ -31,6 +32,12 @@ public class ServerConfiguration {
 	@ConditionalOnProperty(name = "ladybug.server.autostart", matchIfMissing = true)
 	public ScheduledGameLoop scheduledGameLoop(GameLoop gameLoop) {
 		return new ScheduledGameLoop(gameLoop, Executors.newSingleThreadScheduledExecutor());
+	}
+
+	@Bean
+	public NetworkController networkController(GameLoop gameLoop, ConnectedPlayers connectedPlayers,
+	        GameModel gameModel) {
+		return new NetworkController(gameLoop, connectedPlayers, gameModel);
 	}
 
 	@Bean

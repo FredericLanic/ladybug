@@ -87,6 +87,7 @@ Ces garde-fous tournent à chaque `mvn verify` et à chaque pull request.
 |---|---|---|
 | **ArchUnit** (`ArchitectureTest`) | Quatre règles : le cœur du jeu ne touche ni Swing ni AWT ; une vue ne lit que le `GameSnapshot` ; seuls les contrôleurs écrivent un `PlayerInput` ; **aucune boucle entre paquets de premier niveau**. | [`doc/qualite/archunit.md`](doc/qualite/archunit.md) |
 | **Protocole réseau** (`ProtocolArchitectureTest`, `ProtocolContractTest`) | `ladybug-protocol` ne touche ni AWT, ni Swing, ni le son, ni Spring ; la forme JSON des messages est comparée à une référence : si elle change, la version du protocole augmente. | `modules/ladybug-protocol/src/test` |
+| **Serveur** (`ServerArchitectureTest`) | `ladybug-server` ne touche ni écran ni son, seuls ses contrôleurs écrivent un ordre, et personne ne peut l'arrêter avec `programForceExit`. | `modules/ladybug-server/src/test` |
 | **Golden master** | Le journal d'une partie de référence, au battement près : tout changement de comportement se voit. | [`doc/patterns/golden-master.md`](doc/patterns/golden-master.md) |
 | **Robot** | Un joueur automatique qui joue des parties complètes ; il tourne chaque nuit sur GitHub (`marathon.yml`, 20 parties). | [`doc/qualite/robot.md`](doc/qualite/robot.md) |
 | **Tests** | Près de 1 000 tests unitaires (`modules/<module>/src/test` depuis les modules Maven de 8.5d : le cœur se teste sans Spring), un dossier par paquet. | [Test unitaire](doc/patterns/test-unitaire.md) |
@@ -114,7 +115,7 @@ Chacune a sa fiche, à trois niveaux de lecture (junior, confirmé, vétéran), 
 ## 6. Pour aller plus loin
 
 - **Le réseau** (étape 9) : héberger ou rejoindre une partie. La photo de la partie et les ordres des joueurs sont déjà les deux seules choses qui devront voyager.
-- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-protocol` (les messages JSON entre le futur serveur web et le navigateur), `ladybug-spring` (assemblage partagé avec le futur serveur), `ladybug-desktop` (socle des interfaces PC : lancement, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
+- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-protocol` (les messages JSON entre le futur serveur web et le navigateur), `ladybug-spring` (assemblage partagé avec le serveur), `ladybug-server` (une partie sans écran, pour le serveur web ; le WebSocket reste à brancher), `ladybug-desktop` (socle des interfaces PC : lancement, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
 - **Un labyrinthe qui change en pleine partie** (idée I29) : murs mobiles, régénération.
 
 Le détail du chantier de modernisation, étape par étape, est dans le journal du projet (`.claude/skills/ladybug-modernisation/`).

@@ -1,0 +1,98 @@
+package com.kycox.game.server;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.context.ApplicationContextInitializer;
+import org.springframework.context.support.GenericApplicationContext;
+
+import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.engine.controller.NetworkController;
+import com.kycox.game.engine.model.ConnectedPlayers;
+import com.kycox.game.engine.model.GameLoop;
+import com.kycox.game.engine.model.GameModel;
+import com.kycox.game.engine.model.PlayerInputs;
+import com.kycox.game.protocol.MessageCodec;
+import com.kycox.game.protocol.MoveDirection;
+import com.kycox.game.protocol.ServerMessage;
+import com.kycox.game.tools.GameRandom;
+
+/**
+ * Une partie entière sur le serveur, avec une horloge simulée (étape W2b) : un
+ * joueur connecté démarre, se déplace, puis laisse Ladybug perdre ses vies.
+ */
+class ServerGameTest {
+	private static final long BEAT_NANOS = 40_000_000L;
+
+	@TempDir
+	private Path saveDirectory;
+
+	private long now;
+
+	@Test
+	void aConnectedPlayerPlaysAWholeGame() {
+		GameRandom.reseed(42);
+		var sent = new ArrayList<ServerMessage>();
+		ApplicationContextInitializer<GenericApplicationContext> recordMessages = context -> context
+		        .registerBean(MessageSink.class, () -> sent::add);
+
+		try (var context = ServerApplication.builder().initializers(recordMessages)
+		        .run("--ladybug.save.dir=" + saveDirectory, "--ladybug.server.autostart=false")) {
+			var model = context.getBean(GameModel.class);
+			var players = context.getBean(ConnectedPlayers.class);
+			var loop = new GameLoop(model, () -> now);
+			var controller = new NetworkController(loop, players, model);
+
+			playUntil(loop, model::isProgramPresentation);
+			loop.submit(() -> {
+				players.choose("anna", PlayerInputs.LADYBUG);
+				model.startWithHumanGhosts(Set.of());
+			});
+			playUntil(loop, () -> status(model) == GameStatus.IN_GAME);
+			var start = model.getLadybug().getPosition();
+
+			for (var direction : MoveDirection.values()) {
+				controller.move("anna", direction);
+				playBeats(loop, 25);
+			}
+			assertThat(model.getLadybug().getPosition()).isNotEqualTo(start);
+
+			playUntil(loop, model::isProgramPresentation);
+		}
+
+		assertThat(sent).filteredOn(ServerMessage.Layout.class::isInstance).isNotEmpty();
+		assertThat(sent).filteredOn(ServerMessage.Frame.class::isInstance).hasSizeGreaterThan(100);
+		assertEveryMessageSurvivesTheJson(sent);
+	}
+
+	private static GameStatus status(GameModel model) {
+		return model.getCurrentProgramStatus().getGameStatus();
+	}
+
+	private void playBeats(GameLoop loop, int beats) {
+		for (var i = 0; i < beats; i++) {
+			now += BEAT_NANOS;
+			loop.wakeUp();
+		}
+	}
+
+	private void playUntil(GameLoop loop, BooleanSupplier reached) {
+		for (var beat = 0; beat < 30_000 && !reached.getAsBoolean(); beat++) {
+			playBeats(loop, 1);
+		}
+		assertThat(reached.getAsBoolean()).isTrue();
+	}
+
+	private static void assertEveryMessageSurvivesTheJson(List<ServerMessage> messages) {
+		var codec = new MessageCodec();
+		assertThat(messages).allSatisfy(
+		        message -> assertThat(codec.decodeFromServer(codec.encode(message))).isEqualTo(message));
+	}
+}
