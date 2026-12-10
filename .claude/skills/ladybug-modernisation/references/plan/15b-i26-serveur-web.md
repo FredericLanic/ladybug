@@ -77,7 +77,6 @@ Propositions à valider au début de chaque sous-étape ; seule la décision sur
 | `GameLoop` commune dans le cœur, horloge remplaçable ; Swing, serveur, libGDX et Android ne font que la réveiller | cœur, swing | W2 |
 | File de commandes appliquée au début de chaque battement, sur un seul fil ; clavier, manettes et réseau la remplissent | cœur, swing, desktop | W2 |
 | Contrôleur indépendant de l'appareil (`InputSource` ou joueur connecté) | cœur | W2 |
-| Minuteur du super-pouvoir en battements (`SimpleTimer` crée un fil à chaque méga-gomme) : passer par `TickScheduler`. Vérifier d'abord le golden master | cœur | petite PR avant W1 |
 | Forme et contenu des cases séparés aussi dans le cœur | cœur, vues | plus tard |
 
 #### Salon, durée des sons
