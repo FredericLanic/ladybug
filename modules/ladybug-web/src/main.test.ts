@@ -4,29 +4,52 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeTarget } from './testing/fake-target';
+
+function fakeElement() {
+  return { ...fakeTarget(), textContent: '', value: '', disabled: false, replaceChildren: vi.fn() };
+}
+
 describe('point d’entrée de la page', () => {
+  const opened: string[] = [];
+
   beforeEach(() => {
     vi.resetModules();
+    opened.length = 0;
+    vi.stubGlobal('location', { protocol: 'http:', host: 'localhost:8080' });
+    vi.stubGlobal('window', fakeTarget());
+    vi.stubGlobal('Option', function Option(name: string) {
+      return { name };
+    });
+    vi.stubGlobal('WebSocket', function WebSocket(url: string) {
+      opened.push(url);
+      return { ...fakeTarget(), send: vi.fn() };
+    });
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('écrit dans la zone prévue pour le jeu', async () => {
-    const app = { textContent: '' };
-    const querySelector = vi.fn().mockReturnValue(app);
+  it('ouvre la liaison et prépare la page', async () => {
+    const elements = new Map<string, ReturnType<typeof fakeElement>>();
+    const querySelector = (selector: string) => {
+      const element = fakeElement();
+      elements.set(selector, element);
+      return element;
+    };
     vi.stubGlobal('document', { querySelector });
 
     await import('./main');
 
-    expect(querySelector).toHaveBeenCalledWith('#app');
-    expect(app.textContent).toBe('Ladybug');
+    expect(opened).toStrictEqual(['ws://localhost:8080/game']);
+    expect(elements.get('#info')?.textContent).toBe('Connexion au serveur…');
+    expect(elements.get('#character')?.replaceChildren).toHaveBeenCalledWith({ name: 'Ladybug' });
   });
 
-  it('ne fait rien si la page n’a pas de zone de jeu', async () => {
+  it('signale un élément absent de la page', async () => {
     vi.stubGlobal('document', { querySelector: () => null });
 
-    await expect(import('./main')).resolves.toBeDefined();
+    await expect(import('./main')).rejects.toThrow('#info');
   });
 });

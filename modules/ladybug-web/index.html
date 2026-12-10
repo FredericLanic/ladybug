@@ -16,7 +16,16 @@
     </style>
   </head>
   <body>
-    <main id="app"></main>
+    <main>
+      <h1>Ladybug</h1>
+      <p id="info"></p>
+      <p>
+        <label for="character">Personnage</label>
+        <select id="character" disabled></select>
+        <button id="start" type="button" disabled>Lancer la partie</button>
+      </p>
+      <p id="notice" role="status"></p>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
