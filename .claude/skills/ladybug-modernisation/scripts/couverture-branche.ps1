@@ -12,7 +12,7 @@
 
 param([int]$Seuil = 80)
 
-# Depuis 8.5d-2, le rapport agrégé du desktop (tous les modules, parties complètes comprises) ;
+# Depuis 8.5d-2, le rapport agrégé de swing (tous les modules, parties complètes comprises) ;
 # sinon, un rapport par module, ou celui de la racine (avant les modules)
 $rapports = @(Get-ChildItem -Path 'modules/*/target/site/jacoco-aggregate/jacoco.csv' -ErrorAction SilentlyContinue)
 if ($rapports.Count -eq 0) {

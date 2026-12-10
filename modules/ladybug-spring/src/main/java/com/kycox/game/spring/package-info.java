@@ -18,7 +18,7 @@
  *
  * <p>{@code EventGameModel} reste dans {@code engine.event} : les vues l'importent, et le
  * mettre ici créerait une boucle entre {@code spring} et {@code engine}. Ce paquet
- * deviendra celui du module {@code ladybug-desktop} (8.5d).</p>
+ * est celui du module {@code ladybug-spring} (8.5d).</p>
  *
  * <p><b>Sens des dépendances</b> : il utilise le cœur ({@code engine.message}) ;
  * aucun paquet du cœur ne l'importe.</p>

@@ -113,7 +113,7 @@ Chacune a sa fiche, à trois niveaux de lecture (junior, confirmé, vétéran), 
 ## 6. Pour aller plus loin
 
 - **Le réseau** (étape 9) : héberger ou rejoindre une partie. La photo de la partie et les ordres des joueurs sont déjà les deux seules choses qui devront voyager.
-- **Un cœur sans Spring** (étape 8.5, en cours) : le cœur de jeu n'a plus de Spring ni de Swing (8.5c) ; le projet passe en modules Maven (8.5d) : `ladybug-core` (Java pur), `ladybug-spring` (assemblage partagé avec le futur serveur), `ladybug-desktop` (Swing). Il prépare Android et le serveur.
+- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-spring` (assemblage partagé avec le futur serveur), `ladybug-desktop` (socle des interfaces PC : lancement, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
 - **Un labyrinthe qui change en pleine partie** (idée I29) : murs mobiles, régénération.
 
 Le détail du chantier de modernisation, étape par étape, est dans le journal du projet (`.claude/skills/ladybug-modernisation/`).

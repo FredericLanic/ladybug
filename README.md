@@ -98,23 +98,25 @@ Depuis novembre 2026, **develop** est la branche par défaut du dépôt : les PR
 ## Builder et exécuter Ladybug
 Le build de ladybug est réalisé par "maven" par la commande "mvn clean package" (ou "mvn clean verify" pour lancer aussi les tests).
 
-En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances. Depuis l'étape 8.5, le projet est découpé en trois modules Maven, rangés dans `modules/` ; le `pom.xml` de la racine est le parent, et les commandes `mvn` se lancent toujours depuis la racine :
+En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances. Depuis l'étape 8.5, le projet est découpé en quatre modules Maven, rangés dans `modules/` ; le `pom.xml` de la racine est le parent, et les commandes `mvn` se lancent toujours depuis la racine :
 
 ```
 modules/ladybug-core      le cœur du jeu, en Java pur : règles, labyrinthe, fantômes, score
         ▲                 (ni Spring, ni Swing, ni son : le compilateur l'impose)
 modules/ladybug-spring    l'assemblage Spring : qui crée quoi, réglages, messages, application-context.xml
         ▲                 (partagé avec un futur serveur)
-modules/ladybug-desktop   le jeu sur ordinateur : écran Swing, son, manette, lancement
+modules/ladybug-desktop   le socle des interfaces PC : lancement, manette, sons, calculs de vue
+        ▲                 (ni Swing, ni libGDX)
+modules/ladybug-swing     l'interface Swing du jeu : écrans, vues, boucle, clavier
 ```
 
-Chaque module dépend de celui du dessus. Le jar du jeu se trouve dans `modules/ladybug-desktop/target/`.
+Chaque module dépend de celui du dessus. Le jar du jeu se trouve dans `modules/ladybug-swing/target/`.
 
-À ce jour (9 décembre 2026), le projet utilise **Java 21**, **Spring Boot 3.5** et Maven 3.9 (les dépendances viennent de Maven Central, réglage dans `.mvn/`).
+À ce jour (10 décembre 2026), le projet utilise **Java 21**, **Spring Boot 3.5** et Maven 3.9 (les dépendances viennent de Maven Central, réglage dans `.mvn/`).
 
 La commande pour lancer le jeu est :
 
-**java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar**
+**java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar**
 
 Le jeu s'ouvre sur l'écran où se trouve la souris.
 
@@ -134,7 +136,7 @@ Ce fichier Spring décrit les fantômes : leur classe, leur couleur, leur compor
 
 ```
 unzip -p modules/ladybug-spring/target/ladybug-spring-0.10.0-SNAPSHOT.jar application-context.xml > application-context.xml
-java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar
+java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar
 ```
 
 Exemple : retirer `<ref bean="Clyde" />` de la liste `GroupGhost` pour jouer contre trois fantômes. Pour utiliser un fichier placé ailleurs : `--ladybug.config=file:/chemin/vers/mon-context.xml`.
@@ -217,7 +219,7 @@ Le modèle MVC que j'ai essayé d'appliquer regroupe les classes suivantes :
 
 Ce qui relie le modèle aux vues, aux sons et à la manette, c'est un événement Spring (com.kycox.game.engine.event.EventGameModel, dans le module `ladybug-spring`), selon le design pattern Observer : le modèle publie la photo de la partie, et les vues et les sons la lisent. Ils ne touchent jamais au modèle lui-même ; une règle ArchUnit (ArchitectureTest) le vérifie à chaque build.
 
-Depuis l'étape 8.5, cette séparation est aussi une séparation en modules Maven : le modèle, le labyrinthe, les fantômes et le score vivent dans `ladybug-core`, qui ne connaît ni Spring ni Swing. Le module `ladybug-spring` assemble ces objets (c'est lui qui publie l'événement de la photo), et `ladybug-desktop` ne garde que ce qui touche l'écran, le son et la manette. L'idée : qu'un autre client, un serveur par exemple, puisse réutiliser le cœur et l'assemblage sans rien emprunter à Swing.
+Depuis l'étape 8.5, cette séparation est aussi une séparation en modules Maven : le modèle, le labyrinthe, les fantômes et le score vivent dans `ladybug-core`, qui ne connaît ni Spring ni Swing. Le module `ladybug-spring` assemble ces objets (c'est lui qui publie l'événement de la photo), `ladybug-desktop` garde ce qui est commun aux interfaces sur PC (son, manette, lancement) et `ladybug-swing` ce qui touche l'écran. L'idée : qu'un autre client, un serveur par exemple, puisse réutiliser le cœur et l'assemblage sans rien emprunter à Swing.
 
 Voir mon application du design pattern [mvc](/readme/architecture/mvc.jpg) pour ce projet (le schéma d'origine, d'avant la modernisation).
 
@@ -229,8 +231,8 @@ Voir mon application du design pattern [mvc](/readme/architecture/mvc.jpg) pour 
 ### Idées techniques
 * modifier le pattern Observer avec java 9+ (peut-être via des listeners) : **fait** (étape 4), ce sont maintenant les événements de Spring (`EventGameModel`) et la photo de la partie, voir [ARCHITECTURE.md](ARCHITECTURE.md)
 * revoir l'architecture de lancement du jeu. Ce n'est pas un mode très académique pour un projet Spring. **Fait** (étape 2) : démarrage par Spring Boot (`Application`, `MainLadybug`), réglages externalisés.
-* faire des tests unitaires avec JUnit : **fait**, plus de 1 100 tests (cœur, assemblage Spring, desktop), plus un golden master et un robot de nuit (voir [ARCHITECTURE.md](ARCHITECTURE.md))
-* préparer un cœur sans Spring ni Swing, en modules Maven : **fait** (étape 8.5), `ladybug-core`, `ladybug-spring` et `ladybug-desktop` ; le but est de pouvoir brancher un jour un serveur
+* faire des tests unitaires avec JUnit : **fait**, plus de 1 100 tests (cœur, assemblage Spring, desktop, swing), plus un golden master et un robot de nuit (voir [ARCHITECTURE.md](ARCHITECTURE.md))
+* préparer un cœur sans Spring ni Swing, en modules Maven : **fait** (étape 8.5), `ladybug-core`, `ladybug-spring`, `ladybug-desktop` et `ladybug-swing` ; le but est de pouvoir brancher un jour un serveur
 * vérifier le projet automatiquement : **fait**, à chaque pull request le build tourne sur Windows, Linux et macOS, avec Sonar (qualité et couverture) ; la nuit, des tests de mutation (PIT) et un robot qui joue 20 parties complètes ; CodeQL surveille la sécurité (voir [ARCHITECTURE.md](ARCHITECTURE.md))
 
 ### Améliorations / Bugs détectés

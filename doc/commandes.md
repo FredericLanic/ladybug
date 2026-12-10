@@ -24,8 +24,8 @@ Vérifier : `java -version` et `mvn -v` doivent annoncer la version 21.
 | `mvn -q test` | tous les tests : unitaires, architecture (ArchUnit), golden master |
 | `mvn -q test -Dtest=DoorsTest` | une seule classe de test |
 | `mvn -q test -Dtest=DoorsTest#nomDeLaMethode` | une seule méthode de test |
-| `mvn clean verify` | build complet comme sur GitHub, avec le rapport de couverture `modules/ladybug-desktop/target/site/jacoco-aggregate/index.html` (tous les modules) |
-| `mvn -q package -DskipTests` | fabrique le jar `modules/ladybug-desktop/target/ladybug-<version>.jar` sans relancer les tests |
+| `mvn clean verify` | build complet comme sur GitHub, avec le rapport de couverture `modules/ladybug-swing/target/site/jacoco-aggregate/index.html` (tous les modules) |
+| `mvn -q package -DskipTests` | fabrique le jar `modules/ladybug-swing/target/ladybug-<version>.jar` sans relancer les tests |
 
 `-q` (quiet) n'affiche que les erreurs. Pour garder une longue sortie sans encombrer l'écran :
 
@@ -39,13 +39,13 @@ Vérifier : `java -version` et `mvn -v` doivent annoncer la version 21.
 | Depuis | Commande |
 |---|---|
 | les sources | `mvn -q spring-boot:run` |
-| le jar | `java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar` |
+| le jar | `java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar` |
 | le robot (`BotDemo`) | `mvn -q test-compile exec:java -Dexec.mainClass=com.kycox.game.testutil.BotDemo -Dexec.classpathScope=test` |
 
 Rejouer la même partie dans le même style (graine et rendu imposés) :
 
 ```bash
-java -Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar
+java -Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar
 ```
 
 Toutes les options (`-Dladybug.…`, dossier de lancement, fichiers externes) : [outils-et-options.md](outils-et-options.md).
@@ -67,7 +67,7 @@ Format d'un niveau : [format-niveau.md](format-niveau.md).
 
 | Outil | Commande | Rapport |
 |---|---|---|
-| Couverture (JaCoCo) | `mvn clean verify` | `modules/ladybug-desktop/target/site/jacoco-aggregate/index.html` (tous les modules) |
+| Couverture (JaCoCo) | `mvn clean verify` | `modules/ladybug-swing/target/site/jacoco-aggregate/index.html` (tous les modules) |
 | Tests de mutation (PIT), lents | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` | `modules/<module>/target/pit-reports/index.html` (un rapport par module) |
 | SonarQube Cloud | lancé par GitHub à chaque push (`build.yml`) | page du projet sur sonarcloud.io |
 | Chiffres de santé | PC : `py .claude/skills/ladybug-modernisation/scripts/metrics.py` ; Mac : `python3 …` (même chemin) | dans le terminal |

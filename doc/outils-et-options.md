@@ -15,7 +15,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 
 | Depuis | Commande |
 |---|---|
-| le jar | `java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar` |
+| le jar | `java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar` |
 | les sources | `mvn -q spring-boot:run` |
 
 Le jeu cherche ses fichiers externes dans le **dossier de lancement** (le dossier courant) :
@@ -48,7 +48,7 @@ mvn -q spring-boot:run -Dspring-boot.run.workingDirectory=$HOME/Documents/perso/
 Les options `-D…` se placent **avant** `-jar` :
 
 ```bash
-java -Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar
+java -Dladybug.seed=123 -Dladybug.rendering=LINES_RENDERING -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar
 ```
 
 Depuis les sources, elles passent par `jvmArguments` :
@@ -92,7 +92,7 @@ Après le dernier niveau en fichier, le jeu invente lui-même les niveaux suivan
 | Commande | Ce qu'elle fait |
 |---|---|
 | `mvn -q test` | tous les tests : unitaires, architecture (ArchUnit), golden master |
-| `mvn clean verify` | build complet, tests, et rapport de couverture JaCoCo dans `modules/ladybug-desktop/target/site/jacoco-aggregate/index.html` (tous les modules) |
+| `mvn clean verify` | build complet, tests, et rapport de couverture JaCoCo dans `modules/ladybug-swing/target/site/jacoco-aggregate/index.html` (tous les modules) |
 | `mvn -q test -Dtest=DoorsTest` | une seule classe de test |
 | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` | tests de mutation (PIT), lents, à la demande ; rapport dans `modules/<module>/target/pit-reports/index.html` (un rapport par module) |
 
