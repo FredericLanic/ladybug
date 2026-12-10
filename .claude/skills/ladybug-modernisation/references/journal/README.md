@@ -131,3 +131,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 09/12/2026 — PC : 8.5b terminée (PR #163), script couverture-branche et règle « Sonar à chaque PR » (PR #164) ; clôture complète, 1038 tests
 - 09/12/2026 — PC : 8.5c-5 à 8.5e (PR #174 à #188) : cœur sans Spring, modules `ladybug-core` / `ladybug-spring` / `ladybug-desktop`, XML commun, CodeQL sans analyse pour la doc, Marathon 20/20 ; étape 8.5 terminée ; clôture complète, 1152 tests
 - 09/12/2026 — PC : I24 partie A (PR #190, victoire au niveau 30), 1164 tests ; Swing après I17 à confirmer ; clôture complète
+- 10/12/2026 — PC : mutation du cœur 65 → 87 % (PR #195), clôture complète, 1383 tests
