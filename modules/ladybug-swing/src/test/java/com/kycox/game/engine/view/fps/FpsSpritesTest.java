@@ -13,7 +13,7 @@ import com.kycox.game.body.ghost.Ghost.MoveStyle;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.constant.level.LevelRendering;
-import com.kycox.game.engine.view.VisibilityRule;
+import com.kycox.game.visibility.VisibilityRule;
 import com.kycox.game.engine.view.fps.FpsRenderer.Sprite;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;

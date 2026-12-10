@@ -1,4 +1,4 @@
-package com.kycox.game.engine.view;
+package com.kycox.game.visibility;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;

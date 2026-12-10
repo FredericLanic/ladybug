@@ -51,8 +51,8 @@ ghosts.stream().filter(ghost -> visibility.isGhostVisible(ghost.position(), !gho
 Les « observateurs » (Ladybug et les fantômes joués par un humain) sont la liste de personnages dont on calcule la vue. En écran partagé, la vue montre l'union de ce que voit chaque joueur local, comme avant.
 
 Où le trouver :
-- [`VisibilityRule`](../../src/main/java/com/kycox/game/engine/view/VisibilityRule.java) et [`Perception`](../../src/main/java/com/kycox/game/tools/Perception.java)
-- [`VisibilityRuleTest`](../../src/test/java/com/kycox/game/engine/view/VisibilityRuleTest.java)
+- [`VisibilityRule`](../../modules/ladybug-core/src/main/java/com/kycox/game/visibility/VisibilityRule.java) et [`Perception`](../../modules/ladybug-core/src/main/java/com/kycox/game/tools/Perception.java)
+- [`VisibilityRuleTest`](../../modules/ladybug-core/src/test/java/com/kycox/game/visibility/VisibilityRuleTest.java)
 
 **🟣 Le recul (senior / vétéran)**
 

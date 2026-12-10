@@ -30,7 +30,7 @@ class CoreIndependenceTest {
 	        "com.kycox.game.engine.message..", "com.kycox.game.engine.sound..", "com.kycox.game.maze..",
 	        "com.kycox.game.body..", "com.kycox.game.input..", "com.kycox.game.snapshot..",
 	        "com.kycox.game.preferences..", "com.kycox.game.properties..", "com.kycox.game.constant..",
-	        "com.kycox.game.tools.." };
+	        "com.kycox.game.tools..", "com.kycox.game.visibility.." };
 
 	@ArchTest
 	static final ArchRule coreIsFreeOfSpringScreenAndSound = noClasses().that()
