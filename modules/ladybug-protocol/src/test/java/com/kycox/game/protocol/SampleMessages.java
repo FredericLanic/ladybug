@@ -1,0 +1,61 @@
+package com.kycox.game.protocol;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+import com.kycox.game.body.ghost.Ghost.MoveStyle;
+import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ghost.GhostStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.DoorSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
+import com.kycox.game.snapshot.MessageType;
+import com.kycox.game.snapshot.ScoreMessageSnapshot;
+import com.kycox.game.tools.Position;
+
+/** Un exemple de chaque message, pour les tests du protocole. */
+final class SampleMessages {
+
+	private SampleMessages() {
+	}
+
+	static Stream<ClientMessage> client() {
+		return Stream.of(new ClientMessage.Hello(Protocol.VERSION), new ClientMessage.Move(MoveDirection.LEFT),
+		        new ClientMessage.ChooseCharacter("Cox"), new ClientMessage.ChooseCharacter(null),
+		        new ClientMessage.Ready(true), new ClientMessage.Start());
+	}
+
+	static Stream<ServerMessage> server() {
+		return Stream.of(new ServerMessage.Welcome(Protocol.VERSION, "Alex"),
+		        new ServerMessage.Rejected("version trop ancienne"), lobby(), layout(), frame(null),
+		        frame(new Position(3, 4)));
+	}
+
+	private static ServerMessage.LobbyState lobby() {
+		return new ServerMessage.LobbyState(List.of(new ServerMessage.Player("Alex", "Cox", true, true),
+		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Blinky"), true);
+	}
+
+	private static ServerMessage.Layout layout() {
+		return new ServerMessage.Layout(2, 1, 1, LevelRendering.LINES_RENDERING,
+		        List.of(new ServerMessage.CellShape(true, false, true, false, false, true, false)));
+	}
+
+	private static ServerMessage.Frame frame(Position target) {
+		var here = new Position(1, 2);
+		var ladybug = new LadybugSnapshot("Cox", here, here, new Position(1, 0), LadybugStatus.values()[0], 3, false,
+		        1, true, false, 120L);
+		var ghost = new GhostSnapshot("Blinky", GhostColor.values()[0], here, here, new Position(0, 1),
+		        GhostStatus.values()[0], true, 1, false, false, false, 2, MoveStyle.values()[0], 5, target);
+		var cell = new CellSnapshot(here, true, false, false, true, false, true, false, false, false, 0);
+		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, ladybug, List.of(ghost), false,
+		        List.of(new ServerMessage.CellContent(here, true, false, 0)), List.of(new DoorSnapshot(here, 0.5, true)),
+		        List.of(cell), List.of(new ScoreMessageSnapshot(here, "200", MessageType.POINT, 0.25)),
+		        List.of(Sounds.GHOST_EATEN));
+	}
+}

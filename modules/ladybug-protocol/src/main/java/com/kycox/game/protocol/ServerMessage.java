@@ -1,0 +1,99 @@
+package com.kycox.game.protocol;
+
+import java.util.List;
+import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.DoorSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
+import com.kycox.game.snapshot.ScoreMessageSnapshot;
+import com.kycox.game.tools.Position;
+
+/**
+ * Les messages du serveur vers le navigateur. La propriété JSON {@code type} dit de
+ * quel message il s'agit.
+ */
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
+@JsonSubTypes({ @JsonSubTypes.Type(value = ServerMessage.Welcome.class, name = "welcome"),
+        @JsonSubTypes.Type(value = ServerMessage.Rejected.class, name = "rejected"),
+        @JsonSubTypes.Type(value = ServerMessage.LobbyState.class, name = "lobby"),
+        @JsonSubTypes.Type(value = ServerMessage.Layout.class, name = "layout"),
+        @JsonSubTypes.Type(value = ServerMessage.Frame.class, name = "frame") })
+public sealed interface ServerMessage {
+
+	/** La connexion est acceptée. */
+	record Welcome(int protocolVersion, String playerName) implements ServerMessage {
+	}
+
+	/** La connexion ou la demande est refusée. */
+	record Rejected(String reason) implements ServerMessage {
+	}
+
+	/**
+	 * Le salon : qui est là, avec quel personnage.
+	 *
+	 * @param players    les personnes connectées
+	 * @param characters les personnages proposés
+	 * @param canStart   la partie peut être lancée
+	 */
+	record LobbyState(List<Player> players, List<String> characters, boolean canStart) implements ServerMessage {
+		public LobbyState {
+			players = List.copyOf(players);
+			characters = List.copyOf(characters);
+		}
+	}
+
+	/** Une personne du salon ; {@code character} vaut {@code null} pour un spectateur. */
+	record Player(String name, String character, boolean ready, boolean organizer) {
+	}
+
+	/**
+	 * La forme du labyrinthe, envoyée à la connexion puis quand {@code layoutVersion}
+	 * change. Les cases sont rangées ligne par ligne. Les zones cachées y sont
+	 * déguisées en murs.
+	 */
+	record Layout(int layoutVersion, int nbrBlocksByLine, int nbrLines, LevelRendering levelRendering,
+	        List<CellShape> cells) implements ServerMessage {
+		public Layout {
+			cells = List.copyOf(cells);
+		}
+	}
+
+	/** La forme d'une case : ses murs et ce qui ne bouge pas. */
+	record CellShape(boolean borderLeft, boolean borderUp, boolean borderRight, boolean borderDown,
+	        boolean notAccessible, boolean ghostReviver, boolean teleportation) {
+	}
+
+	/** Ce que porte une case : gomme, grosse gomme ou fruit. */
+	record CellContent(Position coordinate, boolean point, boolean megaPoint, int idRefFruit) {
+	}
+
+	/**
+	 * L'état de la partie à un battement.
+	 *
+	 * @param layoutVersion la forme du labyrinthe à laquelle ces données se rapportent
+	 * @param contents      toutes les cases qui portent quelque chose ; une case absente est
+	 *                      vide, et les zones cachées non révélées n'y figurent pas
+	 * @param revealedCells les vraies cases des zones cachées qui sont révélées
+	 */
+	record Frame(int layoutVersion, GameStatus status, int numLevel, int score, int nbrPlayers,
+	        LadybugSnapshot ladybug, List<GhostSnapshot> ghosts, boolean litLampMode, List<CellContent> contents,
+	        List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<ScoreMessageSnapshot> scoreMessages,
+	        List<Sounds> sounds) implements ServerMessage {
+		public Frame {
+			Objects.requireNonNull(status, "status");
+			ghosts = List.copyOf(ghosts);
+			contents = List.copyOf(contents);
+			doors = List.copyOf(doors);
+			revealedCells = List.copyOf(revealedCells);
+			scoreMessages = List.copyOf(scoreMessages);
+			sounds = List.copyOf(sounds);
+		}
+	}
+}
