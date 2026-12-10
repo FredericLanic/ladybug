@@ -110,12 +110,13 @@ Chacune a sa fiche, à trois niveaux de lecture (junior, confirmé, vétéran), 
 | Replis d'images, de stratégies | Une valeur de secours plutôt qu'un plantage | [Null Object](doc/patterns/null-object.md) |
 | `GeneratorSettings` | Régler par leur nom 8 paramètres | [Builder](doc/patterns/builder.md) |
 | `engine.loop` | Une seule horloge | [Game Loop](doc/patterns/game-loop.md), [Command](doc/patterns/command.md) |
+| `server.ClientConnection` | Envoyer sans faire attendre le jeu | [Producteur / consommateur](doc/patterns/producteur-consommateur.md) |
 | `maze.Maze` | Couper une classe qui fait deux métiers | [Extract Class](doc/patterns/extract-class.md) |
 
 ## 6. Pour aller plus loin
 
 - **Le réseau** (étape 9) : héberger ou rejoindre une partie. La photo de la partie et les ordres des joueurs sont déjà les deux seules choses qui devront voyager.
-- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-protocol` (les messages JSON entre le futur serveur web et le navigateur), `ladybug-spring` (assemblage partagé avec le serveur), `ladybug-server` (une partie sans écran, pour le serveur web ; le WebSocket reste à brancher), `ladybug-desktop` (socle des interfaces PC : lancement, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
+- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-protocol` (les messages JSON entre le futur serveur web et le navigateur), `ladybug-spring` (assemblage partagé avec le serveur), `ladybug-server` (une partie sans écran, que les navigateurs suivent et pilotent par WebSocket), `ladybug-desktop` (socle des interfaces PC : lancement, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
 - **Un labyrinthe qui change en pleine partie** (idée I29) : murs mobiles, régénération.
 
 Le détail du chantier de modernisation, étape par étape, est dans le journal du projet (`.claude/skills/ladybug-modernisation/`).

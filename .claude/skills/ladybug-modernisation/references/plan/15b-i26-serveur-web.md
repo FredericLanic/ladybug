@@ -82,6 +82,13 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - Filtré dès maintenant : murs, gommes, téléporteurs, fantômes et portes enfouies d'une zone non révélée. Reste en W9 : mode lampe, données de l'ordinateur dans `GhostSnapshot`.
 - Pour W3 : implémenter `MessageSink` ; envoyer le dernier `Layout` à chaque nouvel arrivant ; sauvegarde dans le dossier temporaire `ladybug-server`.
 
+#### W3 : fait (10/12/2026)
+- WebSocket sur `/game` : `GameWebSocketHandler`, `ClientSessions` (le `MessageSink`), `ClientConnection` (file d'envoi bornée à 100 messages, un fil virtuel ; remplace le décorateur de Spring, qui laisse le fil du jeu bloqué).
+- Sans comptes : noms `joueur-N`, serveur limité à `localhost` (**à ouvrir en W5 / W8**, avec le port de Render). `ChooseCharacter` et `Start` minimaux, `Ready` ignoré, `LobbyState` en W6.
+- Déconnexion : personnage libéré, rien de plus (C57 en W6).
+- Mesuré au niveau 1 : `Layout` 31,5 ko (une fois), `Frame` 12,3 ko, soit environ 307 ko/s et 1,1 Go par heure et par joueur. C'est du JSON brut (le client Java ne compresse pas) ; les fantômes n'en font que 1,2 ko, les données de l'ordinateur ne pèsent donc pas lourd. Mémoire : 98 Mo (serveur et client de test, sur PC). **À décider** après avoir mesuré en W4, dans le navigateur, ce qui passe vraiment : la compression `permessage-deflate` (à vérifier avec Tomcat) peut suffire, sinon différences entre deux `Frame`. Mémoire et processeur sur Render : reportés à W8.
+- La partie complète reste testée dans `ServerGameTest` (horloge simulée).
+
 #### Zones cachées et portes secrètes
 - Aujourd'hui, la règle « qui voit quoi » est dans la vue Swing (`ScreenBlockView#displayRevealed`, `DoorPainter`) et le `GameSnapshot` contient le vrai labyrinthe.
 - Proposition : règle de révélation déplacée dans le cœur (W2, golden master inchangé) ; `Layout` n'envoie que le labyrinthe déguisé ; chaque `Frame` ajoute `revealedCells` (vraies cases révélées, gommes comprises) ; `hiddenCells` jamais envoyé. La limite « lisibles jusqu'à W9 » disparaît alors pour les zones cachées.

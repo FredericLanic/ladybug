@@ -1,0 +1,154 @@
+package com.kycox.game.server;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.engine.model.GameLoop;
+import com.kycox.game.engine.model.GameModel;
+import com.kycox.game.engine.model.PlayerInputs;
+import com.kycox.game.protocol.ClientMessage;
+import com.kycox.game.protocol.MessageCodec;
+import com.kycox.game.protocol.MoveDirection;
+import com.kycox.game.protocol.Protocol;
+import com.kycox.game.protocol.ServerMessage;
+import com.kycox.game.tools.GameRandom;
+
+/**
+ * Une partie jouée à travers un vrai WebSocket (étape W3), avec la vraie boucle.
+ * Il note aussi la taille des messages, au niveau 1 (le plus de gommes).
+ */
+@Timeout(60)
+class WebSocketGameTest {
+	private static final Logger logger = LoggerFactory.getLogger(WebSocketGameTest.class);
+
+	@TempDir
+	private Path saveDirectory;
+
+	private final MessageCodec codec = new MessageCodec();
+
+	@Test
+	void aBrowserStartsAGameAndMovesLadybug() throws Exception {
+		GameRandom.reseed(42);
+		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory,
+		        "--ladybug.server.autostart=false", "--server.port=0")) {
+			var model = context.getBean(GameModel.class);
+			for (var beat = 0; beat < 500 && !model.isProgramPresentation(); beat++) {
+				model.beat();
+			}
+			var address = URI.create("ws://localhost:" + context.getEnvironment().getProperty("local.server.port")
+			        + WebSocketConfiguration.PATH);
+			var loop = new ScheduledGameLoop(context.getBean(GameLoop.class),
+			        Executors.newSingleThreadScheduledExecutor());
+			loop.start();
+			try (var client = HttpClient.newHttpClient()) {
+				playThrough(client, address);
+			} finally {
+				loop.stop();
+			}
+		}
+	}
+
+	private void playThrough(HttpClient client, URI address) throws Exception {
+		var player = new Browser(client, address);
+		player.send(new ClientMessage.Hello(Protocol.VERSION));
+		assertThat(player.next(ServerMessage.class))
+		        .isEqualTo(new ServerMessage.Welcome(Protocol.VERSION, "joueur-1"));
+		var layout = player.next(ServerMessage.Layout.class);
+		assertThat(layout.cells()).isNotEmpty();
+
+		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
+		player.send(new ClientMessage.Start());
+		var frame = player.frameWith(GameStatus.IN_GAME);
+		var start = frame.ladybug().position();
+		logger.info("Message sizes in bytes: layout {}, frame {}, ghosts in the frame {}", size(layout), size(frame),
+		        new ObjectMapper().writeValueAsBytes(frame.ghosts()).length);
+		var runtime = Runtime.getRuntime();
+		logger.info("Memory used by the running server and its test client: {} MB",
+		        (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
+
+		for (var turn = 0; turn < 40 && frame.ladybug().position().equals(start); turn++) {
+			player.send(new ClientMessage.Move(MoveDirection.values()[turn % 4]));
+			for (var i = 0; i < 5; i++) {
+				frame = player.next(ServerMessage.Frame.class);
+			}
+		}
+		assertThat(frame.ladybug().position()).isNotEqualTo(start);
+
+		// un second navigateur arrive en cours de partie : le labyrinthe d'abord
+		var late = new Browser(client, address);
+		late.send(new ClientMessage.Hello(Protocol.VERSION));
+		assertThat(late.next(ServerMessage.class)).isInstanceOf(ServerMessage.Welcome.class);
+		assertThat(late.next(ServerMessage.class)).isInstanceOf(ServerMessage.Layout.class);
+		late.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
+		player.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
+	}
+
+	private int size(ServerMessage message) {
+		return codec.encode(message).getBytes(StandardCharsets.UTF_8).length;
+	}
+
+	/** Le client Java de test : il range les messages reçus dans une file. */
+	private class Browser implements WebSocket.Listener {
+		private final BlockingQueue<ServerMessage> received = new LinkedBlockingQueue<>();
+		private final StringBuilder parts = new StringBuilder();
+		private final WebSocket socket;
+
+		Browser(HttpClient client, URI address) throws Exception {
+			socket = client.newWebSocketBuilder().connectTimeout(Duration.ofSeconds(5)).buildAsync(address, this)
+			        .get(10, TimeUnit.SECONDS);
+		}
+
+		@Override
+		public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+			parts.append(data);
+			if (last) {
+				received.add(codec.decodeFromServer(parts.toString()));
+				parts.setLength(0);
+			}
+			webSocket.request(1);
+			return null;
+		}
+
+		void send(ClientMessage message) throws Exception {
+			socket.sendText(codec.encode(message), true).get(5, TimeUnit.SECONDS);
+		}
+
+		/** Le prochain message de ce type ; les autres sont passés. */
+		<T extends ServerMessage> T next(Class<T> type) throws InterruptedException {
+			ServerMessage message;
+			do {
+				message = received.poll(20, TimeUnit.SECONDS);
+				assertThat(message).as("message %s", type.getSimpleName()).isNotNull();
+			} while (!type.isInstance(message));
+			return type.cast(message);
+		}
+
+		ServerMessage.Frame frameWith(GameStatus status) throws InterruptedException {
+			var frame = next(ServerMessage.Frame.class);
+			while (frame.status() != status) {
+				frame = next(ServerMessage.Frame.class);
+			}
+			return frame;
+		}
+	}
+}
