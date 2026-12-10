@@ -24,7 +24,7 @@ scoreTimer.launch(1000);
 
 Conséquence vue au robot le 19/11/2026 (dette D22) : une touche du clavier et une minuterie changeaient le statut **à la même milliseconde**, et l'ordre `GAME_START` / `LEVEL_START` dépendait du hasard. Impossible, aussi, de rejouer une partie à l'identique dans un test.
 
-*Après* : un seul battement, [`GameModel.beat()`](../../src/main/java/com/kycox/game/engine/model/GameModel.java#L166), qui fait avancer chacun dans un ordre fixe (c'est l'**Update Method** : chaque objet a sa méthode `tick()`).
+*Après* : un seul battement, [`GameModel.beat()`](../../modules/ladybug-core/src/main/java/com/kycox/game/engine/model/GameModel.java), qui fait avancer chacun dans un ordre fixe (c'est l'**Update Method** : chaque objet a sa méthode `tick()`).
 
 ```java
 public void beat() {
@@ -98,14 +98,14 @@ public class SwingGameLoop {
 
 `GameLoop` reçoit son horloge (`LongSupplier`) : un test avance le temps à la main, sans attendre. Elle exécute aussi, avant chaque battement, les actions venues d'autres fils : voir la fiche [Command](command.md).
 
-**Le piège qu'on a rencontré : le pas fixe.** Le timer Swing ne se réveille pas exactement toutes les 40 ms ; sur le Mac de Frédéric, c'était plutôt 43 ms. Comptées en battements, les attentes duraient donc 7 % de trop, et la musique du début de niveau (4,2 s) finissait avant la fin de l'attente, puis repartait. Frédéric l'a entendue deux fois. La correction est le cœur du pattern Game Loop : la boucle **rattrape son retard**. [`BeatPacer`](../../src/main/java/com/kycox/game/tools/timer/BeatPacer.java#L39) regarde l'heure réelle et dit combien de battements jouer (en général 0 ou 1, parfois 2), pour que le jeu avance de 25 battements par seconde, quelle que soit la machine.
+**Le piège qu'on a rencontré : le pas fixe.** Le timer Swing ne se réveille pas exactement toutes les 40 ms ; sur le Mac de Frédéric, c'était plutôt 43 ms. Comptées en battements, les attentes duraient donc 7 % de trop, et la musique du début de niveau (4,2 s) finissait avant la fin de l'attente, puis repartait. Frédéric l'a entendue deux fois. La correction est le cœur du pattern Game Loop : la boucle **rattrape son retard**. [`BeatPacer`](../../modules/ladybug-core/src/main/java/com/kycox/game/tools/timer/BeatPacer.java) regarde l'heure réelle et dit combien de battements jouer (en général 0 ou 1, parfois 2), pour que le jeu avance de 25 battements par seconde, quelle que soit la machine.
 
 Où le trouver dans le code :
-- [`GameModel.beat()`](../../src/main/java/com/kycox/game/engine/model/GameModel.java#L166) et [`SwingGameLoop`](../../src/main/java/com/kycox/game/engine/loop/SwingGameLoop.java) (étape 4.1)
-- [`BeatPacer.beatsDue()`](../../src/main/java/com/kycox/game/tools/timer/BeatPacer.java#L39)
-- [`TickScheduler`](../../src/main/java/com/kycox/game/tools/timer/TickScheduler.java#L40) et [`TickCountdown`](../../src/main/java/com/kycox/game/tools/timer/TickCountdown.java)
-- [`SuperPowerTimer`](../../src/main/java/com/kycox/game/tools/timer/SuperPowerTimer.java#L62)
-- [`LadybugDying.isEnd()`](../../src/main/java/com/kycox/game/body/ladybug/LadybugDying.java#L39) : Frédéric comptait déjà l'agonie de Ladybug en battements, bien avant ce refactoring.
+- [`GameModel.beat()`](../../modules/ladybug-core/src/main/java/com/kycox/game/engine/model/GameModel.java) et [`SwingGameLoop`](../../modules/ladybug-swing/src/main/java/com/kycox/game/engine/loop/SwingGameLoop.java) (étape 4.1)
+- [`BeatPacer.beatsDue()`](../../modules/ladybug-core/src/main/java/com/kycox/game/tools/timer/BeatPacer.java)
+- [`TickScheduler`](../../modules/ladybug-core/src/main/java/com/kycox/game/tools/timer/TickScheduler.java) et [`TickCountdown`](../../modules/ladybug-core/src/main/java/com/kycox/game/tools/timer/TickCountdown.java)
+- [`SuperPowerTimer`](../../modules/ladybug-core/src/main/java/com/kycox/game/tools/timer/SuperPowerTimer.java)
+- [`LadybugDying.isEnd()`](../../modules/ladybug-core/src/main/java/com/kycox/game/body/ladybug/LadybugDying.java) : Frédéric comptait déjà l'agonie de Ladybug en battements, bien avant ce refactoring.
 
 **🟣 Le recul (senior / vétéran)**
 
