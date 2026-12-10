@@ -37,7 +37,8 @@ class ArchitectureTest {
 	/** Le cœur du jeu : règles, personnages, labyrinthe, entrées, photo de la partie. */
 	private static final String[] GAME_CORE = { "com.kycox.game.engine.model..", "com.kycox.game.maze..",
 	        "com.kycox.game.engine.score..", "com.kycox.game.body..",
-	        "com.kycox.game.input..", "com.kycox.game.snapshot..", "com.kycox.game.preferences.." };
+	        "com.kycox.game.input..", "com.kycox.game.snapshot..", "com.kycox.game.preferences..",
+	        "com.kycox.game.visibility.." };
 
 	/** Les packages du modèle « vivant », celui que les vues ne doivent pas lire. */
 	private static final String LIVE_MODEL = "com\\.kycox\\.game\\.(engine\\.(model|score)|body|maze)(\\..*)?";

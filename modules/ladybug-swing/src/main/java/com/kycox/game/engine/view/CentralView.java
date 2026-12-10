@@ -49,6 +49,7 @@ import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.ScoreMessageSnapshot;
+import com.kycox.game.visibility.VisibilityRule;
 
 import javax.swing.*;
 import java.awt.*;

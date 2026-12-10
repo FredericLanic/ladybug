@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.engine.view.VisibilityRule;
+import com.kycox.game.visibility.VisibilityRule;
 import com.kycox.game.engine.view.fps.FpsRenderer.Kind;
 import com.kycox.game.engine.view.fps.FpsRenderer.Sprite;
 import com.kycox.game.engine.view.ghost.GhostPalette;

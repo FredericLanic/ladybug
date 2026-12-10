@@ -22,7 +22,7 @@ import com.kycox.game.maze.FileLevel;
 import com.kycox.game.constant.level.file.LevelParser;
 import com.kycox.game.maze.ManageLevel;
 import com.kycox.game.maze.Maze;
-import com.kycox.game.engine.view.VisibilityRule;
+import com.kycox.game.visibility.VisibilityRule;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;

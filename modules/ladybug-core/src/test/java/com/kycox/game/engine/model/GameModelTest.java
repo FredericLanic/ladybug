@@ -316,4 +316,17 @@ class GameModelTest {
 		model.manageGhostCamouflage();
 		assertThat(blinky.isCamouflage()).isFalse();
 	}
+
+	@Test
+	@DisplayName("des joueurs connectés démarrent au niveau 1, avec leurs fantômes (W2a)")
+	void connectedPlayersStartAtLevelOneWithTheirGhosts() {
+		status.updateNextLevel();
+		pinky.setComputed(false); // reste d'une partie précédente
+
+		model.startWithHumanGhosts(List.of("Blinky"));
+
+		assertThat(ghosts.getHumanGhosts()).containsExactly(blinky);
+		assertThat(status.getGameStatus()).isEqualTo(GameStatus.GAME_START);
+		verify(repository).saveNumLevel(0);
+	}
 }

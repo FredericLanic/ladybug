@@ -105,10 +105,10 @@ Chacune a sa fiche, à trois niveaux de lecture (junior, confirmé, vétéran), 
 | `body.ghost` | Plusieurs façons de choisir où aller | [Strategy](doc/patterns/strategy.md) |
 | `RageSpeed` | Un pouvoir qui emballe la vitesse standard | [Decorator](doc/patterns/decorator.md) |
 | `body.ghost.Ghost` | Un seul fantôme assemblé, plutôt qu'une classe par fantôme | [Composition](doc/patterns/composition-plutot-qu-heritage.md) |
-| `engine.view.VisibilityRule`, `tools.Perception` | Une règle isolée, testable sans fenêtre | [Specification](doc/patterns/specification.md) |
+| `visibility.VisibilityRule`, `tools.Perception` | Une règle isolée, testable sans fenêtre | [Specification](doc/patterns/specification.md) |
 | Replis d'images, de stratégies | Une valeur de secours plutôt qu'un plantage | [Null Object](doc/patterns/null-object.md) |
 | `GeneratorSettings` | Régler par leur nom 8 paramètres | [Builder](doc/patterns/builder.md) |
-| `engine.loop` | Une seule horloge | [Game Loop](doc/patterns/game-loop.md) |
+| `engine.loop` | Une seule horloge | [Game Loop](doc/patterns/game-loop.md), [Command](doc/patterns/command.md) |
 | `maze.Maze` | Couper une classe qui fait deux métiers | [Extract Class](doc/patterns/extract-class.md) |
 
 ## 6. Pour aller plus loin

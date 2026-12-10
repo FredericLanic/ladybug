@@ -1,0 +1,106 @@
+package com.kycox.game.engine.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * La boucle du jeu (étapes 4.1 et W2a) : un battement toutes les 40 ms, retards
+ * rattrapés dans la limite de {@link GameLoop#MAX_CATCH_UP}, et les commandes des
+ * autres fils exécutées avant le battement suivant.
+ */
+class GameLoopTest {
+	private static final long MS = 1_000_000L;
+
+	private final GameModel gameModel = mock(GameModel.class);
+	private long now;
+	private final GameLoop loop = new GameLoop(gameModel, () -> now);
+
+	private void wakeUpAt(long milliseconds) {
+		now = milliseconds * MS;
+		loop.wakeUp();
+	}
+
+	@Test
+	void theFirstWakeUpPlaysOneBeat() {
+		wakeUpAt(0);
+
+		verify(gameModel, times(1)).beat();
+	}
+
+	@Test
+	void aWakeUpBeforeTheNextBeatPlaysNothing() {
+		wakeUpAt(0);
+		wakeUpAt(20);
+
+		verify(gameModel, times(1)).beat();
+	}
+
+	@Test
+	void aLateWakeUpCatchesUpTheMissedBeats() {
+		wakeUpAt(0);
+		wakeUpAt(120); // battements dus à 40, 80 et 120 ms
+
+		verify(gameModel, times(4)).beat();
+	}
+
+	@Test
+	void aVeryLongDelayIsCappedSoTheGameDoesNotJump() {
+		wakeUpAt(0);
+		wakeUpAt(10_000); // retour de mise en veille
+
+		verify(gameModel, times(1 + GameLoop.MAX_CATCH_UP)).beat();
+	}
+
+	@Test
+	void creatingTheLoopDoesNotBeat() {
+		verify(gameModel, never()).beat();
+	}
+
+	@Test
+	void commandsRunInOrderBeforeTheNextBeat() {
+		var events = recordBeats();
+		loop.submit(() -> events.add("first"));
+		loop.submit(() -> events.add("second"));
+		assertThat(events).isEmpty();
+
+		wakeUpAt(0);
+		wakeUpAt(40);
+
+		assertThat(events).containsExactly("first", "second", "beat", "beat");
+	}
+
+	@Test
+	void aFailingCommandStopsNeitherTheNextOnesNorTheGame() {
+		var events = recordBeats();
+		loop.submit(() -> {
+			throw new IllegalStateException("broken command");
+		});
+		loop.submit(() -> events.add("next"));
+
+		wakeUpAt(0);
+
+		assertThat(events).containsExactly("next", "beat");
+	}
+
+	@Test
+	void theDefaultClockIsTheSystemOne() {
+		new GameLoop(gameModel).wakeUp();
+
+		verify(gameModel, times(1)).beat();
+	}
+
+	private List<String> recordBeats() {
+		var events = new ArrayList<String>();
+		doAnswer(invocation -> events.add("beat")).when(gameModel).beat();
+		return events;
+	}
+}

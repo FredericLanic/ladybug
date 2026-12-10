@@ -12,6 +12,7 @@ Les outils qui surveillent le code (ArchUnit, JaCoCo, SonarQube Cloud, CI, robot
 | Fiche | En une phrase | Étape |
 |---|---|---|
 | [Test unitaire](test-unitaire.md) | Vérifier automatiquement une petite partie du jeu, sans le lancer. | 3 |
+| [Command](command.md) | Une action venue d'ailleurs est mise de côté, puis jouée par la boucle au bon moment. | 15b (W2a) |
 | [Game Loop / Update Method](game-loop.md) | Une seule horloge, la boucle du jeu, fait avancer tout ce qui dépend du temps, battement par battement. | 3 (3.5.1) |
 | [Configuration externalisée](configuration-externalisee.md) | Régler le jeu (fantômes, apparence) avec des fichiers posés à côté, sans recompiler ; profil « gui » pour charger le jeu sans écran. | 2 |
 | [Golden master](golden-master.md) | Figer le journal d'une partie de référence pour voir tout changement de comportement, au battement près. | 3 (3.5.2) |

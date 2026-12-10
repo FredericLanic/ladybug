@@ -37,6 +37,7 @@ import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
 import com.kycox.game.engine.sound.NewSounds;
 import com.kycox.game.engine.sound.SoundDurations;
+import com.kycox.game.engine.sound.WavSoundDurations;
 import com.kycox.game.maze.ManageLevel;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.repo.LevelRepository;
@@ -128,6 +129,11 @@ public class CoreBeansConfiguration {
 	@Bean
 	public Score score(Fruits fruits) {
 		return new Score(fruits);
+	}
+
+	@Bean
+	public SoundDurations soundDurations() {
+		return new WavSoundDurations();
 	}
 
 	@Bean
