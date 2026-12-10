@@ -7,9 +7,8 @@ import com.kycox.game.constant.sounds.Sounds;
  *
  * <p>Certaines attentes du jeu durent exactement le temps d'un son : la musique
  * du début de niveau, l'intermède entre deux niveaux, l'agonie de Ladybug. Le
- * cœur demande ces durées sans savoir d'où elles viennent : sur le poste de
- * travail, {@code WavSoundDurations} les lit dans les fichiers {@code .wav} ;
- * une autre plateforme (Android, serveur) fournira sa propre implémentation.
+ * cœur demande ces durées sans savoir d'où elles viennent : {@code WavSoundDurations}
+ * les lit dans les fichiers {@code .wav}, et un test peut en fournir d'autres.
  */
 public interface SoundDurations {
 
