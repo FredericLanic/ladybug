@@ -38,6 +38,7 @@ import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Collection;
 import java.util.Optional;
 
 
@@ -317,12 +318,29 @@ public class GameModel implements GameModelForController {
 		if (!lobby.isReady()) {
 			return;
 		}
-		groupGhosts.setAllComputed();
-		lobby.rows().stream().filter(row -> row.isComplete() && !row.isLadybug())
-		        .forEach(row -> groupGhosts.getGhosts().stream().filter(g -> g.getName().equals(row.character()))
-		                .findFirst().ifPresent(groupGhosts::setHumanPlayer));
+		giveGhostsToHumans(lobby.rows().stream().filter(row -> row.isComplete() && !row.isLadybug())
+		        .map(Lobby.Row::character).toList());
 		playerInputs.assign(lobby.assignments());
 		startGame();
+	}
+
+	/**
+	 * Départ d'une partie entre joueurs connectés (étape W2a) : sans salon
+	 * d'appareils, et sans la question du niveau, la partie commence au niveau 1.
+	 *
+	 * @param ghostNames les fantômes joués par un humain, les autres restent à l'ordinateur
+	 */
+	public void startWithHumanGhosts(Collection<String> ghostNames) {
+		giveGhostsToHumans(ghostNames);
+		playerInputs.useDefaultAssignments();
+		startGame();
+		initializeLevelNumAndStartGame(true);
+	}
+
+	private void giveGhostsToHumans(Collection<String> ghostNames) {
+		groupGhosts.setAllComputed();
+		groupGhosts.getGhosts().stream().filter(ghost -> ghostNames.contains(ghost.getName()))
+		        .forEach(groupGhosts::setHumanPlayer);
 	}
 
 	@Override
