@@ -42,3 +42,4 @@
 - 08/12/2026 : quatre objectifs (LAN, back+front web, Android, FPS avec plan) ; ordre 8.5 → I17 → I27 → étape 9 → I18 → I26 ; prototype FPS fait avant tout le reste (PR #156).
 - 09/12/2026 : 8.5b terminée (PR #160 à #163) : futur cœur sans AWT, Swing ni javax.sound, 70 écarts Spring gelés ; prochaine : 8.5c.
 - 09/12/2026 : I24 partie A (PR #190) : `lastLevel` = 30, victoire et écran du score final, niveau enregistré effacé ; 1164 tests. Prochaine : I17 (client libGDX), puis I27, étape 9, I18, I26.
+- 10/12/2026 : tests du cœur (PR #195) : PIT 64,9 → 87,2 %, 1383 tests ; défaut probable du son de téléportation à confirmer. Prochaine : I17b.
