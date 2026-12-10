@@ -17,6 +17,7 @@
 package com.kycox.game.visibility;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -134,7 +135,7 @@ public final class VisibilityRule {
 		if (hiddenCells.isEmpty()) {
 			return Set.of();
 		}
-		var revealed = new java.util.HashSet<Position>();
+		var revealed = new HashSet<Position>();
 		for (var cell : hiddenCells) {
 			if (isHiddenCellRevealed(cell, hiddenCells)) {
 				revealed.add(cell);
