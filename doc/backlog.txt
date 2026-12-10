@@ -87,3 +87,5 @@ super pouvoir
 plus de vies soit pour pac man soit pour famtome
 bonus coeur pour famtome et pac man 
 famtome peut eviter de se faire manger
+
+refaire les sons et les images des fruits (creations personnelles, avant d ouvrir le web)
