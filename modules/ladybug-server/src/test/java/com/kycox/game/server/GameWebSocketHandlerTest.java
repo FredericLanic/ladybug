@@ -1,0 +1,170 @@
+package com.kycox.game.server;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+
+import com.kycox.game.engine.controller.NetworkController;
+import com.kycox.game.engine.model.GameLoop;
+import com.kycox.game.protocol.ClientMessage;
+import com.kycox.game.protocol.MessageCodec;
+import com.kycox.game.protocol.MoveDirection;
+import com.kycox.game.protocol.Protocol;
+import com.kycox.game.protocol.ServerMessage;
+
+/** Les messages reçus d'un navigateur et les cas de refus (étape W3). */
+class GameWebSocketHandlerTest {
+	private final NetworkController controller = mock(NetworkController.class);
+	private final GameLoop gameLoop = mock(GameLoop.class);
+	private final MessageCodec codec = new MessageCodec();
+	private final ClientSessions sessions = new ClientSessions(codec);
+	private final WebSocketSession session = mock(WebSocketSession.class);
+	private final GameWebSocketHandler handler = new GameWebSocketHandler(controller, gameLoop, sessions, codec,
+	        Runnable::run);
+
+	@BeforeEach
+	void connect() {
+		when(session.getId()).thenReturn("s1");
+		when(session.isOpen()).thenReturn(true);
+		doAnswer(invocation -> {
+			invocation.<Runnable>getArgument(0).run();
+			return null;
+		}).when(gameLoop).submit(any());
+		handler.afterConnectionEstablished(session);
+	}
+
+	private void receive(String json) throws Exception {
+		handler.handleMessage(session, new TextMessage(json));
+	}
+
+	private void receive(ClientMessage message) throws Exception {
+		receive(codec.encode(message));
+	}
+
+	private void hello() throws Exception {
+		receive(new ClientMessage.Hello(Protocol.VERSION));
+	}
+
+	private List<ServerMessage> sent() throws IOException {
+		var texts = ArgumentCaptor.forClass(TextMessage.class);
+		verify(session, atLeast(0)).sendMessage(texts.capture());
+		return texts.getAllValues().stream().map(text -> codec.decodeFromServer(text.getPayload())).toList();
+	}
+
+	private void assertDismissed(String reason) throws IOException {
+		assertThat(sent()).last().isEqualTo(new ServerMessage.Rejected(reason));
+		verify(session).close(CloseStatus.POLICY_VIOLATION);
+	}
+
+	@Test
+	void aHelloIsWelcomedWithATemporaryName() throws Exception {
+		hello();
+
+		assertThat(sent()).containsExactly(new ServerMessage.Welcome(Protocol.VERSION, "joueur-1"));
+	}
+
+	@Test
+	void anUnreadableMessageClosesTheConnectionAndWhatFollowsIsIgnored() throws Exception {
+		receive("pas du JSON");
+		hello();
+
+		assertDismissed("Message illisible");
+		assertThat(sent()).hasSize(1);
+	}
+
+	@Test
+	void anotherProtocolVersionIsRefused() throws Exception {
+		receive(new ClientMessage.Hello(Protocol.VERSION + 1));
+
+		assertDismissed("Version du protocole attendue : " + Protocol.VERSION);
+	}
+
+	@Test
+	void anOrderBeforeTheHelloIsRefused() throws Exception {
+		receive(new ClientMessage.Move(MoveDirection.UP));
+
+		assertDismissed("Bonjour attendu");
+		verifyNoInteractions(controller);
+	}
+
+	@Test
+	void aSecondHelloIsRefused() throws Exception {
+		hello();
+		hello();
+
+		assertDismissed("Bonjour déjà reçu");
+	}
+
+	@Test
+	void theOrdersReachTheController() throws Exception {
+		hello();
+
+		receive(new ClientMessage.Move(MoveDirection.LEFT));
+		receive(new ClientMessage.ChooseCharacter("Ladybug"));
+		receive(new ClientMessage.Start());
+		receive(new ClientMessage.Ready(true));
+
+		verify(controller).move("joueur-1", MoveDirection.LEFT);
+		verify(controller).choose(eq("joueur-1"), eq("Ladybug"), any());
+		verify(controller).start(eq("joueur-1"), any());
+	}
+
+	@Test
+	void aRefusedRequestKeepsThePlayerConnected() throws Exception {
+		doAnswer(invocation -> {
+			invocation.<Runnable>getArgument(2).run();
+			return null;
+		}).when(controller).choose(any(), any(), any());
+		doAnswer(invocation -> {
+			invocation.<Runnable>getArgument(1).run();
+			return null;
+		}).when(controller).start(any(), any());
+		hello();
+
+		receive(new ClientMessage.ChooseCharacter("Ladybug"));
+		receive(new ClientMessage.Start());
+
+		assertThat(sent()).contains(new ServerMessage.Rejected("Personnage indisponible"),
+		        new ServerMessage.Rejected("Impossible de lancer la partie"));
+		verify(session, never()).close(any());
+	}
+
+	@Test
+	void aPlayerWhoLeavesFreesTheCharacter() throws Exception {
+		hello();
+
+		handler.handleTransportError(session, new IOException("cut"));
+		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
+		sessions.send(new ServerMessage.Rejected("après le départ"));
+
+		verify(controller).leave("joueur-1");
+		assertThat(sent()).hasSize(1);
+	}
+
+	@Test
+	void leavingWithoutHelloOrTwiceDoesNothing() throws Exception {
+		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
+		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
+		hello();
+
+		verifyNoInteractions(controller);
+		assertThat(sent()).isEmpty();
+	}
+}
