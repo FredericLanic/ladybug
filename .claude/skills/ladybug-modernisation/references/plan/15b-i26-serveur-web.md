@@ -60,7 +60,7 @@
 Propositions à valider au début de chaque sous-étape. Décidé : les sons et les fruits, et les trois points de W1 ci-dessous (« Oui, vas-y » du 10/12).
 
 #### W1 : les messages
-- **Fait** (branche `etape-15b-w1-protocol`) : `LobbyState` (le nom `Lobby` est pris dans le cœur), `Frame.contents` (seulement les cases qui portent quelque chose), lecture stricte, référence `src/test/resources/protocol/contract-v1.json` (relisible par les tests du front, W4).
+- **Fait** (PR #201, fusionnée le 10/12) : `LobbyState` (le nom `Lobby` est pris dans le cœur), `Frame.contents` (seulement les cases qui portent quelque chose), lecture stricte, référence `src/test/resources/protocol/contract-v1.json` (relisible par les tests du front, W4).
 - Couverture : le rapport agrégé de swing ignore les modules dont swing ne dépend pas. Le rapport du protocole est ajouté à `sonar.coverage.jacoco.xmlReportPaths` et lu par `couverture-branche` ; **même chose à prévoir pour `ladybug-server`** (W3).
 - Réutiliser les records du cœur (`GhostSnapshot`, `LadybugSnapshot`, `Position`, enums). Un test de contrat compare le JSON à un fichier de référence : s'il change, la version du protocole augmente.
 - `CellSnapshot` mélange la forme de la case (bordures, mur, résurrection, téléportation) et son contenu (`point`, `megaPoint`, `idRefFruit`). Les séparer : `Layout` (formes, à la connexion et à chaque changement de `layoutVersion`) et `Frame` (à chaque battement, gommes et fruits en entier ; différences seulement si la taille mesurée en W3 l'impose).

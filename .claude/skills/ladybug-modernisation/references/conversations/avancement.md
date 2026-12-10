@@ -44,3 +44,4 @@
 - 09/12/2026 : I24 partie A (PR #190) : `lastLevel` = 30, victoire et écran du score final, niveau enregistré effacé ; 1164 tests. Prochaine : I17 (client libGDX), puis I27, étape 9, I18, I26.
 - 10/12/2026 : tests du cœur (PR #195) : PIT 64,9 → 87,2 %, 1383 tests ; défaut probable du son de téléportation à confirmer. Prochaine : I17b.
 - 10/12/2026 : serveur web (I26) avancé avant I17b : cadrage et conception au plan (`15b`, PR #197 à #199). Prochaine : W1 (module `ladybug-protocol`) ; I17b, I27, I18 attendent.
+- 10/12/2026 : W1 faite (PR #201) : module `ladybug-protocol` (messages, `MessageCodec`, test de contrat), 1416 tests. Prochaine : W2.
