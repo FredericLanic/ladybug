@@ -1,0 +1,86 @@
+package com.kycox.game.server;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
+
+import com.kycox.game.protocol.ServerMessage.CellContent;
+import com.kycox.game.protocol.ServerMessage.CellShape;
+import com.kycox.game.protocol.ServerMessage.Frame;
+import com.kycox.game.protocol.ServerMessage.Layout;
+import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.DoorSnapshot;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.MazeSnapshot;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Perception;
+import com.kycox.game.tools.Position;
+import com.kycox.game.visibility.VisibilityRule;
+
+/**
+ * Traduit la photo de la partie en messages pour le navigateur (étape W2b).
+ *
+ * <p><b>Rien de caché ne part</b> : un joueur curieux lit tout ce qu'il reçoit.
+ * Le labyrinthe envoyé est le labyrinthe déguisé ; les gommes, les portes et les
+ * fantômes d'une zone cachée ne sont envoyés qu'une fois la zone révélée, avec la
+ * même règle que le bureau ({@link VisibilityRule}). Le mode lampe n'est pas
+ * encore filtré (W9).
+ */
+public class MessageFactory {
+
+	/** La forme du labyrinthe, à envoyer quand {@code layoutVersion} change. */
+	public Layout layout(GameSnapshot snapshot) {
+		var maze = snapshot.maze();
+		return new Layout(maze.layoutVersion(), maze.nbrBlocksByLine(), maze.nbrLines(), snapshot.levelRendering(),
+		        IntStream.range(0, maze.cells().size()).mapToObj(index -> shape(maze, index)).toList());
+	}
+
+	/** L'état de la partie à ce battement. */
+	public Frame frame(GameSnapshot snapshot) {
+		var maze = snapshot.maze();
+		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		var revealed = visibility.revealedHiddenCells(maze.hiddenCells());
+		var ghosts = snapshot.ghosts().stream()
+		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), maze.hiddenCells()))
+		        .toList();
+		return new Frame(maze.layoutVersion(), snapshot.status(), snapshot.numLevel(), snapshot.score(),
+		        snapshot.nbrPlayers(), snapshot.ladybug(), ghosts, snapshot.litLampMode(), contents(maze),
+		        doors(maze, revealed), cells(maze, revealed), snapshot.scoreMessages(), snapshot.sounds());
+	}
+
+	/** La forme d'une case : murs du labyrinthe déguisé, décors seulement hors des zones cachées. */
+	private static CellShape shape(MazeSnapshot maze, int index) {
+		var real = maze.cells().get(index);
+		var shown = maze.disguisedCells().isEmpty() ? real : maze.disguisedCells().get(index);
+		var secret = maze.hiddenCells().contains(real.coordinate());
+		return new CellShape(shown.borderLeft(), shown.borderUp(), shown.borderRight(), shown.borderDown(),
+		        shown.notAccessible(), !secret && real.ghostReviver(), !secret && real.teleportation());
+	}
+
+	/** Les gommes et les fruits hors des zones cachées (ceux d'une case révélée voyagent avec elle). */
+	private static List<CellContent> contents(MazeSnapshot maze) {
+		return maze.cells().stream().filter(cell -> !maze.hiddenCells().contains(cell.coordinate()))
+		        .filter(MessageFactory::holdsSomething)
+		        .map(cell -> new CellContent(cell.coordinate(), cell.point(), cell.megaPoint(), cell.idRefFruit()))
+		        .toList();
+	}
+
+	private static boolean holdsSomething(CellSnapshot cell) {
+		return cell.point() || cell.megaPoint() || cell.idRefFruit() != GameMainConstants.NOFRUITID;
+	}
+
+	private static List<CellSnapshot> cells(MazeSnapshot maze, Set<Position> revealed) {
+		return maze.cells().stream().filter(cell -> revealed.contains(cell.coordinate())).toList();
+	}
+
+	/** Les portes, sauf celles enfermées dans une zone que personne ne voit. */
+	private static List<DoorSnapshot> doors(MazeSnapshot maze, Set<Position> revealed) {
+		return maze.doors().stream().filter(door -> !isBuried(door.cell(), maze.hiddenCells(), revealed)).toList();
+	}
+
+	/** Cette case et ses quatre voisines sont-elles toutes cachées et non révélées ? */
+	private static boolean isBuried(Position cell, Set<Position> hidden, Set<Position> revealed) {
+		return List.of(cell, cell.translate(-1, 0), cell.translate(1, 0), cell.translate(0, -1), cell.translate(0, 1))
+		        .stream().allMatch(near -> hidden.contains(near) && !revealed.contains(near));
+	}
+}

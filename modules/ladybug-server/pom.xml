@@ -1,0 +1,53 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Le serveur web (I26, étape W2b) : une partie sans écran, pilotée par des joueurs connectés.
+	     Le cœur, l'assemblage Spring et le protocole : ni desktop, ni Swing (voir ServerArchitectureTest). -->
+	<parent>
+		<groupId>com.kycox</groupId>
+		<artifactId>ladybug-parent</artifactId>
+		<version>0.10.0-SNAPSHOT</version>
+		<!-- le pom parent est deux dossiers plus haut (modules/ladybug-server) -->
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>ladybug-server</artifactId>
+	<packaging>jar</packaging>
+	<name>Ladybug server</name>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-core</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- le XML commun et les objets du jeu -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-spring</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- les messages échangés avec le navigateur -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-protocol</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+
+		<!-- tests : JUnit 5, AssertJ, Mockito (versions gérées par Spring Boot), ArchUnit -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+</project>
