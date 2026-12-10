@@ -108,7 +108,7 @@ Chacune a sa fiche, à trois niveaux de lecture (junior, confirmé, vétéran), 
 | `engine.view.VisibilityRule`, `tools.Perception` | Une règle isolée, testable sans fenêtre | [Specification](doc/patterns/specification.md) |
 | Replis d'images, de stratégies | Une valeur de secours plutôt qu'un plantage | [Null Object](doc/patterns/null-object.md) |
 | `GeneratorSettings` | Régler par leur nom 8 paramètres | [Builder](doc/patterns/builder.md) |
-| `engine.loop` | Une seule horloge | [Game Loop](doc/patterns/game-loop.md) |
+| `engine.loop` | Une seule horloge | [Game Loop](doc/patterns/game-loop.md), [Command](doc/patterns/command.md) |
 | `maze.Maze` | Couper une classe qui fait deux métiers | [Extract Class](doc/patterns/extract-class.md) |
 
 ## 6. Pour aller plus loin

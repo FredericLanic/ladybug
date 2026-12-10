@@ -83,6 +83,21 @@ public class SwingGameLoop {
 
 Elle démarre dans `MainLadybug.launchTheGame()`, une fois la fenêtre affichée. Bonus : avant, le timer partait pendant la construction du contexte Spring, et ses premiers battements créaient des beans depuis le fil Swing (avertissement « Obtaining singleton bean … while other thread holds singleton lock » dans les logs) ; c'est fini. Demain, un hôte réseau sans fenêtre aura sa propre boucle, sans toucher au modèle.
 
+**Étape W2a : la boucle quitte Swing.** Le serveur web a besoin du même rythme, sans écran. Le calcul est passé dans une classe du cœur, [`GameLoop`](../../modules/ladybug-core/src/main/java/com/kycox/game/engine/model/GameLoop.java) ; `SwingGameLoop` ne fait plus que la réveiller :
+
+```java
+public class SwingGameLoop {
+    private final GameLoop gameLoop;   // le rythme et les battements
+    private final Timer timer = new Timer(PACE / 2, event -> wakeUp());
+
+    void wakeUp() {
+        gameLoop.wakeUp();
+    }
+}
+```
+
+`GameLoop` reçoit son horloge (`LongSupplier`) : un test avance le temps à la main, sans attendre. Elle exécute aussi, avant chaque battement, les actions venues d'autres fils : voir la fiche [Command](command.md).
+
 **Le piège qu'on a rencontré : le pas fixe.** Le timer Swing ne se réveille pas exactement toutes les 40 ms ; sur le Mac de Frédéric, c'était plutôt 43 ms. Comptées en battements, les attentes duraient donc 7 % de trop, et la musique du début de niveau (4,2 s) finissait avant la fin de l'attente, puis repartait. Frédéric l'a entendue deux fois. La correction est le cœur du pattern Game Loop : la boucle **rattrape son retard**. [`BeatPacer`](../../src/main/java/com/kycox/game/tools/timer/BeatPacer.java#L39) regarde l'heure réelle et dit combien de battements jouer (en général 0 ou 1, parfois 2), pour que le jeu avance de 25 battements par seconde, quelle que soit la machine.
 
 Où le trouver dans le code :
