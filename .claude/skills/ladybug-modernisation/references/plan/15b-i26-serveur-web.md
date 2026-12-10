@@ -54,7 +54,9 @@
 | W9 | filtre anti-triche par perception (9.4) | tests de perception |
 
 ### À régler en route
-- Versions de PixiJS, Vite, TypeScript : Context7 (à autoriser avec `/mcp`) avant W4.
+- Versions (vérifiées le 10/12) : PixiJS 8.23, Vite 8.4, Vitest 5.1, TypeScript 6.0.3, Node v26.15.0 téléchargé par `frontend-maven-plugin` (construit sur les trois systèmes, pas seulement Ubuntu).
+- W4a (jouable) puis W4b (mouvement fluide, états des fantômes, mesure du réseau et compression).
+- Les trois rendus à tuiles : étape à part, avant la mise en ligne.
 - Branche que Render déploie (`develop` ou versions publiées) : à décider en W8.
 
 ### Réflexions de conception (10/12/2026, après la PR #197)

@@ -45,3 +45,4 @@
 - 10/12/2026 : tests du cœur (PR #195) : PIT 64,9 → 87,2 %, 1383 tests ; défaut probable du son de téléportation à confirmer. Prochaine : I17b.
 - 10/12/2026 : serveur web (I26) avancé avant I17b : cadrage et conception au plan (`15b`, PR #197 à #199). Prochaine : W1 (module `ladybug-protocol`) ; I17b, I27, I18 attendent.
 - 10/12/2026 : W1 faite (PR #201) : module `ladybug-protocol` (messages, `MessageCodec`, test de contrat), 1416 tests. Prochaine : W2.
+- 10/12/2026 : W2a, W2b et W3 faites (serveur WebSocket, PR #205) ; W4a commencée : la page se connecte, lance une partie et envoie les flèches (dessin à venir).

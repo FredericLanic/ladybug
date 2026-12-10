@@ -9,3 +9,6 @@ marathon*.log
 # Niveaux écrits par les mutants de PIT (LevelGeneratorTool écrit par défaut dans « levels »,
 # à partir du dossier du module) : jamais à commiter
 modules/*/levels/
+
+# Front web : dépendances téléchargées par npm
+modules/ladybug-web/node_modules/

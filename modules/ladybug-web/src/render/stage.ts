@@ -1,0 +1,136 @@
+/** Le dessin avec PixiJS : les murs une fois par labyrinthe, le reste à chaque image. */
+import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+
+import type { Frame, Layout } from '../protocol/messages';
+import { IMAGES, type ImageName } from './images';
+import { buildScene, shownCells, type Scene } from './scene';
+import { BLOCK_SIZE, wallStrokes, type Stroke } from './walls';
+
+export interface Screen {
+  draw(message: Layout | Frame): void;
+}
+
+/** Les traits épais des murs débordent du labyrinthe. */
+const MARGIN = 8;
+
+/** Les quatre couches du tube (MazeTheme.tubeLayers, trait de 2, murs #2121FF). */
+const TUBE = [
+  { color: 0x0a0a4d, width: 8, offset: 0 },
+  { color: 0x2121ff, width: 6, offset: 0 },
+  { color: 0x6464ff, width: 3, offset: 0 },
+  { color: 0xd3d3ff, width: 1, offset: 1 },
+];
+
+/** Couleur des portes en rendu en traits : les murs tirés vers le violet. */
+const DOOR_COLOR = 0x852bff;
+
+function wallsOf(strokes: Stroke[]): Container {
+  const walls = new Container();
+  for (const { color, width, offset } of TUBE) {
+    const layer = new Graphics();
+    for (const stroke of strokes) {
+      if (stroke.kind === 'line') {
+        layer.moveTo(stroke.x1, stroke.y1).lineTo(stroke.x2, stroke.y2);
+      } else {
+        const start = (stroke.start * Math.PI) / 180;
+        layer
+          .moveTo(stroke.x + stroke.radius * Math.cos(start), stroke.y + stroke.radius * Math.sin(start))
+          .arc(stroke.x, stroke.y, stroke.radius, start, (stroke.end * Math.PI) / 180);
+      }
+    }
+    layer.stroke({ color, width, cap: 'square' });
+    layer.position.set(-offset, -offset);
+    walls.addChild(layer);
+  }
+  return walls;
+}
+
+function paint(layer: Container, scene: Scene, textures: Record<ImageName, Texture>): void {
+  const flat = new Graphics();
+  for (const door of scene.doors) {
+    flat.rect(door.x, door.y, BLOCK_SIZE, BLOCK_SIZE).fill({ color: DOOR_COLOR, alpha: door.opacity * 0.6 });
+  }
+  for (const dot of scene.dots) {
+    flat.circle(dot.x, dot.y, dot.radius).fill(dot.color);
+  }
+  layer.addChild(flat);
+  for (const picture of scene.pictures) {
+    const sprite = new Sprite(textures[picture.image]);
+    sprite.anchor.set(0.5);
+    sprite.position.set(picture.x, picture.y);
+    sprite.rotation = (picture.quarterTurns * Math.PI) / 2;
+    layer.addChild(sprite);
+  }
+  for (const label of scene.labels) {
+    const text = new Text({ text: label.text, style: { fill: 0xffffff, fontSize: 14, fontWeight: 'bold' } });
+    text.anchor.set(0.5);
+    text.position.set(label.x, label.y);
+    text.alpha = label.opacity;
+    layer.addChild(text);
+  }
+}
+
+async function loadTextures(): Promise<Record<ImageName, Texture>> {
+  const names = Object.keys(IMAGES) as ImageName[];
+  const textures = await Promise.all(names.map((name) => Assets.load<Texture>(IMAGES[name])));
+  return Object.fromEntries(names.map((name, index) => [name, textures[index]])) as Record<ImageName, Texture>;
+}
+
+/**
+ * Prépare le dessin dans l'élément donné. Les images du serveur arrivées avant la fin du
+ * chargement ne sont pas perdues : la dernière est dessinée dès que tout est prêt.
+ */
+export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (reason: string) => void): Screen {
+  let layout: Layout | null = null;
+  let frame: Frame | null = null;
+  let ready: { app: Application; textures: Record<ImageName, Texture> } | null = null;
+  const world = new Container();
+  const walls = new Container();
+  const moving = new Container();
+  // ce qui a servi à dessiner les murs : ils ne sont refaits que si cela change
+  let drawn = '';
+
+  const render = () => {
+    // une image d'un autre labyrinthe attend que le sien soit arrivé
+    if (!ready || !layout || !frame || frame.layoutVersion !== layout.layoutVersion) {
+      return;
+    }
+    const { nbrBlocksByLine: columns, nbrLines: rows } = layout;
+    const key = `${layout.layoutVersion}:${frame.revealedCells.map((cell) => `${cell.coordinate.x},${cell.coordinate.y}`).join(' ')}`;
+    if (key !== drawn) {
+      drawn = key;
+      ready.app.renderer.resize(columns * BLOCK_SIZE + 2 * MARGIN, rows * BLOCK_SIZE + 2 * MARGIN);
+      walls.removeChildren().forEach((child) => child.destroy({ children: true, context: true }));
+      walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows)));
+    }
+    moving.removeChildren().forEach((child) => child.destroy());
+    paint(moving, buildScene(layout, frame), ready.textures);
+  };
+
+  const start = async () => {
+    const app = new Application();
+    await app.init({ width: BLOCK_SIZE, height: BLOCK_SIZE, background: 0x000000, antialias: true });
+    const textures = await loadTextures();
+    world.position.set(MARGIN, MARGIN);
+    world.addChild(walls, moving);
+    app.stage.addChild(world);
+    host.appendChild(app.canvas);
+    ready = { app, textures };
+    render();
+  };
+
+  start().catch((error: unknown) => failed(`Le dessin du jeu n'a pas pu démarrer : ${String(error)}`));
+
+  return {
+    draw(message) {
+      if (message.type === 'layout') {
+        layout = message;
+        // même numéro après un redémarrage du serveur : les murs sont refaits
+        drawn = '';
+      } else {
+        frame = message;
+      }
+      render();
+    },
+  };
+}

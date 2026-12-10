@@ -20,6 +20,7 @@
 		<module>modules/ladybug-core</module>
 		<module>modules/ladybug-protocol</module>
 		<module>modules/ladybug-spring</module>
+		<module>modules/ladybug-web</module>
 		<module>modules/ladybug-server</module>
 		<module>modules/ladybug-desktop</module>
 		<module>modules/ladybug-swing</module>

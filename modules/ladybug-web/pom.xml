@@ -1,0 +1,88 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Le front web (I26, étape W4) : TypeScript construit par Vite. Aucun code Java : le jar
+	     ne contient que les pages (dossier static/), que le serveur sert tel quel. -->
+	<parent>
+		<groupId>com.kycox</groupId>
+		<artifactId>ladybug-parent</artifactId>
+		<version>0.10.0-SNAPSHOT</version>
+		<!-- le pom parent est deux dossiers plus haut (modules/ladybug-web) -->
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>ladybug-web</artifactId>
+	<packaging>jar</packaging>
+	<name>Ladybug web</name>
+
+	<properties>
+		<!-- version de Node téléchargée par Maven : la même sur PC, Mac et GitHub -->
+		<node.version>v26.15.0</node.version>
+		<!-- SonarQube Cloud : ce module n'a pas de src/main/java, on lui montre le TypeScript. Les
+		     tests sont à côté du code ; src/testing (faux objets) compte comme du code de test -->
+		<sonar.sources>src</sonar.sources>
+		<sonar.tests>src</sonar.tests>
+		<sonar.exclusions>**/*.test.ts,src/testing/**</sonar.exclusions>
+		<sonar.test.inclusions>**/*.test.ts,src/testing/**</sonar.test.inclusions>
+		<!-- écrit par « npm test » (vite.config.ts) -->
+		<sonar.javascript.lcov.reportPaths>target/coverage/lcov.info</sonar.javascript.lcov.reportPaths>
+	</properties>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>com.github.eirslett</groupId>
+				<artifactId>frontend-maven-plugin</artifactId>
+				<version>2.0.2</version>
+				<configuration>
+					<nodeVersion>${node.version}</nodeVersion>
+					<!-- Node est installé dans target ; l'archive reste dans le dépôt Maven local,
+					     elle n'est donc téléchargée qu'une fois -->
+					<installDirectory>${project.build.directory}</installDirectory>
+				</configuration>
+				<executions>
+					<execution>
+						<id>install-node</id>
+						<goals>
+							<goal>install-node-and-npm</goal>
+						</goals>
+						<phase>generate-resources</phase>
+					</execution>
+					<!-- npm ci : exactement les versions de package-lock.json -->
+					<execution>
+						<id>npm-ci</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>generate-resources</phase>
+						<configuration>
+							<arguments>ci</arguments>
+						</configuration>
+					</execution>
+					<!-- vérification des types, puis construction dans target/classes/static -->
+					<execution>
+						<id>npm-build</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>generate-resources</phase>
+						<configuration>
+							<arguments>run build</arguments>
+						</configuration>
+					</execution>
+					<!-- tests Vitest et couverture ; sautés avec -DskipTests -->
+					<execution>
+						<id>npm-test</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>test</phase>
+						<configuration>
+							<arguments>test</arguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>

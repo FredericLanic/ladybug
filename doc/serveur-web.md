@@ -1,0 +1,169 @@
+# Le serveur web de Ladybug
+
+État décrit : étape W4a (protocole version 1).
+
+## 1. Vue d'ensemble
+
+```
+Navigateur                                Serveur (un seul jar)
+┌────────────────────┐   HTTP : la page   ┌─────────────────────────────┐
+│ FRONT (TypeScript) │ ◄───────────────── │ Tomcat intégré, port 8080   │
+│  dessin PixiJS     │                    ├─────────────────────────────┤
+│  clavier           │ ◄═══ WebSocket ══► │ BACK (Spring, Java)         │
+└────────────────────┘      /game         │  la partie, les fantômes    │
+                                          └─────────────────────────────┘
+```
+
+| Module | Rôle |
+|---|---|
+| `ladybug-server` | back : fait tourner la partie, tient le WebSocket |
+| `ladybug-web` | front : affiche ce qu'il reçoit, envoie les demandes |
+| `ladybug-protocol` | les messages échangés |
+| `ladybug-core`, `ladybug-spring` | les règles du jeu et leur assemblage |
+
+**Le serveur décide de tout.** Le navigateur envoie des demandes (« je veux aller à gauche »), jamais un état du jeu.
+
+## 2. Lancer
+
+Après `mvn clean verify` :
+
+```
+java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
+```
+
+- La page est sur http://localhost:8080, depuis ce poste seulement (pas encore de comptes : W5).
+- Le niveau sauvegardé va dans le dossier temporaire `ladybug-server`, à part de celui du bureau.
+- Développement du front : `npm run dev` dans `modules/ladybug-web`, avec le serveur lancé à côté. Vite relaie `/game` vers le port 8080.
+
+## 3. Le back
+
+Au démarrage, Spring charge le même `application-context.xml` que le jeu de bureau, sans fenêtre, son ni manette.
+
+| Classe | Rôle |
+|---|---|
+| `ServerApplication` | le point d'entrée |
+| `WebSocketConfiguration` | relie `/game` au gestionnaire |
+| `GameWebSocketHandler` | reçoit les messages des navigateurs |
+| `NetworkController` | transforme une demande en ordre pour le jeu |
+| `ScheduledGameLoop` | réveille le jeu à intervalle régulier |
+| `GameBroadcaster` | à chaque battement, prépare les messages |
+| `MessageFactory` | traduit la photo de la partie en message |
+| `ClientSessions` | la liste des navigateurs accueillis |
+| `ClientConnection` | la file d'envoi d'un navigateur |
+
+### Les trois sortes de fils
+
+C'est le point le plus important du serveur.
+
+| Fil | Ce qu'il fait | Ce qu'il ne fait pas |
+|---|---|---|
+| fils réseau (Tomcat) | lisent les messages | toucher au jeu |
+| **le fil du jeu** (un seul) | exécute les ordres, fait battre le jeu, prépare les messages | attendre le réseau |
+| un fil virtuel par file d'envoi | écrit vers un navigateur | toucher au jeu |
+
+Comme un seul fil touche au jeu, aucun verrou n'est nécessaire dans le modèle.
+
+### Le rythme
+
+Un battement dure 40 ms, soit 25 par seconde. Le fil du jeu se réveille toutes les 20 ms. Après un retard, il rattrape 5 battements au plus. Une erreur pendant un réveil est notée dans les logs, sans arrêter la boucle.
+
+## 4. Le front
+
+| Dossier | Rôle |
+|---|---|
+| `src/main.ts` | point d'entrée |
+| `src/ui` | la page et ses éléments |
+| `src/net` | la liaison WebSocket |
+| `src/protocol` | les messages, en TypeScript |
+| `src/game` | ce que la page sait de la partie |
+| `src/input` | le clavier |
+| `src/render` | le dessin avec PixiJS |
+
+La liste des personnages proposés contient Ladybug, puis les fantômes déjà vus dans la partie. Le vrai salon viendra en W6.
+
+## 5. Le WebSocket
+
+### Principe
+
+Une connexion HTTP ordinaire : le navigateur demande, le serveur répond, c'est fini. Un WebSocket reste **ouvert**, et chacun envoie quand il veut. Le jeu en a besoin : les fantômes bougent même si le joueur ne fait rien.
+
+La page se connecte à l'adresse qui l'a servie : `ws://` en HTTP, `wss://` (chiffré) en HTTPS.
+
+### Les messages
+
+Du texte JSON. La propriété `type` dit de quel message il s'agit.
+
+**Du navigateur vers le serveur**
+
+| `type` | Contenu | Quand |
+|---|---|---|
+| `hello` | `protocolVersion` | dès l'ouverture, obligatoire |
+| `chooseCharacter` | `character` (`null` : regarder) | avant la partie |
+| `start` | rien | pour lancer la partie |
+| `move` | `direction` : `UP`, `DOWN`, `LEFT`, `RIGHT` | à chaque touche |
+| `ready` | `ready` | défini, ignoré pour l'instant (W6) |
+
+**Du serveur vers le navigateur**
+
+| `type` | Contenu | Quand |
+|---|---|---|
+| `welcome` | version, nom provisoire `joueur-N` | après `hello` |
+| `layout` | la forme du labyrinthe | à l'arrivée, puis quand elle change |
+| `frame` | état, niveau, score, personnages, gommes, portes, messages, sons | à chaque battement |
+| `rejected` | `reason` | refus |
+| `lobby` | joueurs et personnages | défini, pas encore envoyé (W6) |
+
+Le labyrinthe est lourd et change rarement : il est séparé de la `frame`.
+
+### Une partie, du début à la fin
+
+```mermaid
+sequenceDiagram
+    participant N as Navigateur
+    participant S as Serveur
+    N->>S: ouverture sur /game
+    N->>S: hello (version 1)
+    S->>N: welcome (joueur-1)
+    S->>N: layout
+    loop 25 fois par seconde
+        S->>N: frame
+    end
+    N->>S: chooseCharacter (Ladybug)
+    N->>S: start
+    N->>S: move (LEFT)
+    N--xS: fermeture : le personnage est libéré
+```
+
+### Le trajet d'une touche
+
+1. Le front envoie `{"type":"move","direction":"LEFT"}`.
+2. `GameWebSocketHandler` le lit sur un fil réseau.
+3. `NetworkController` dépose un ordre dans la `GameLoop` (pattern **Command**).
+4. Au battement suivant, le fil du jeu exécute l'ordre, puis fait avancer le jeu.
+5. `GameBroadcaster` écoute le battement (pattern **Observer**) et prépare la `frame`.
+6. `ClientSessions` l'écrit en JSON **une seule fois** pour tous les navigateurs.
+7. `ClientConnection` la dépose dans la file de chaque navigateur ; un autre fil l'envoie ([producteur-consommateur](patterns/producteur-consommateur.md)).
+
+Une direction n'est prise en compte que pendant une partie, et si le joueur a un personnage.
+
+### Les refus et les erreurs
+
+| Cas | Effet |
+|---|---|
+| message illisible, `hello` absent ou répété, mauvaise version | `rejected`, puis connexion fermée (`POLICY_VIOLATION`) |
+| personnage pris, lancement impossible | `rejected`, le joueur reste connecté |
+| navigateur trop lent (100 messages en attente, soit 4 s) | déconnecté (`SESSION_NOT_RELIABLE`) |
+| échec d'un envoi | déconnecté (`SERVER_ERROR`) |
+
+La lecture est stricte : champ manquant, type inconnu ou texte en trop, le message est refusé.
+
+### La version du protocole
+
+Elle augmente dès qu'un message change de forme. Une page restée sur l'ancienne version est alors refusée. Les messages Java et TypeScript sont comparés à la même référence JSON dans les tests.
+
+## 6. Sécurité et limites actuelles
+
+- Le serveur n'écoute que sur `localhost`, sans comptes.
+- Ce qui est dans une zone cachée n'est pas envoyé : un joueur curieux ne peut pas le lire. Le **mode lampe** n'est pas encore filtré (W9).
+- Pas de prédiction côté navigateur : chaque touche fait l'aller-retour.
+- Une seule partie à la fois, partagée par tous les navigateurs connectés.

@@ -98,7 +98,7 @@ Depuis novembre 2026, **develop** est la branche par défaut du dépôt : les PR
 ## Builder et exécuter Ladybug
 Le build de ladybug est réalisé par "maven" par la commande "mvn clean package" (ou "mvn clean verify" pour lancer aussi les tests).
 
-En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances. Depuis l'étape 8.5, le projet est découpé en quatre modules Maven, rangés dans `modules/` ; le `pom.xml` de la racine est le parent, et les commandes `mvn` se lancent toujours depuis la racine :
+En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances. Depuis l'étape 8.5, le projet est découpé en modules Maven, rangés dans `modules/` ; le `pom.xml` de la racine est le parent, et les commandes `mvn` se lancent toujours depuis la racine. Ceux du jeu sur ordinateur :
 
 ```
 modules/ladybug-core      le cœur du jeu, en Java pur : règles, labyrinthe, fantômes, score
@@ -119,6 +119,17 @@ La commande pour lancer le jeu est :
 **java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar**
 
 Le jeu s'ouvre sur l'écran où se trouve la souris.
+
+### Le serveur web (en construction)
+Après le build, la commande pour lancer le serveur est :
+
+```
+java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
+```
+
+La page est alors sur http://localhost:8080, depuis la même machine seulement. Elle affiche le jeu en murs à traits ; les animations et les autres rendus viendront ensuite. `Ctrl+C` arrête le serveur.
+
+Le serveur utilise trois modules de plus : `ladybug-protocol` (les messages échangés avec le navigateur), `ladybug-web` (la page, en TypeScript) et `ladybug-server`. Maven télécharge Node au premier build : rien d'autre à installer.
 
 ## Personnaliser le jeu
 

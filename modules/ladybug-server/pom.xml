@@ -37,6 +37,13 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
 		</dependency>
+		<!-- les pages servies au navigateur (dossier static/ du jar) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-web</artifactId>
+			<version>${project.version}</version>
+			<scope>runtime</scope>
+		</dependency>
 		<!-- le serveur web embarqué (Tomcat) et le WebSocket -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -55,4 +62,14 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- jar exécutable avec ses dépendances : java -jar ladybug-server-….jar -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
 </project>

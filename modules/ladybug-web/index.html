@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ladybug by Kykox</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        font-family: sans-serif;
+        text-align: center;
+      }
+      /* le labyrinthe tient dans la fenêtre, sans être déformé */
+      #game canvas {
+        max-width: 100%;
+        max-height: 75vh;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Ladybug</h1>
+      <p id="info"></p>
+      <p>
+        <label for="character">Personnage</label>
+        <select id="character" disabled></select>
+        <button id="start" type="button" disabled>Lancer la partie</button>
+      </p>
+      <p id="notice" role="status"></p>
+      <div id="game"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
