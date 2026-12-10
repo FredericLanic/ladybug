@@ -1,0 +1,128 @@
+/**
+ * Le contour des murs en traits : la même table de règles que LinesRendering et WallSpot
+ * (rendu Swing). Aucun dessin ici : on rend une liste de traits, en pixels du labyrinthe.
+ */
+import type { CellShape } from '../protocol/messages';
+
+/** Côté d'une case, en pixels (GameMainConstants.BLOCK_SIZE). */
+export const BLOCK_SIZE = 48;
+
+export type Stroke =
+  | { kind: 'line'; x1: number; y1: number; x2: number; y2: number }
+  /** Un quart de cercle ; les angles sont en degrés, dans le sens des aiguilles d'une montre. */
+  | { kind: 'arc'; x: number; y: number; radius: number; start: number; end: number };
+
+type Make = (x: number, y: number) => Stroke;
+
+const HALF = BLOCK_SIZE / 2;
+
+/** Un trait entre deux points donnés en demi-cases à partir du coin haut-gauche de la case. */
+const line =
+  (x1: number, y1: number, x2: number, y2: number): Make =>
+  (x, y) => ({ kind: 'line', x1: x + x1 * HALF, y1: y + y1 * HALF, x2: x + x2 * HALF, y2: y + y2 * HALF });
+
+const arc =
+  (start: number): Make =>
+  (x, y) => ({ kind: 'arc', x: x + HALF, y: y + HALF, radius: HALF, start, end: start + 90 });
+
+const STROKES = {
+  leftSide: line(0, 0, 0, 2),
+  upSide: line(0, 0, 2, 0),
+  rightSide: line(2, 0, 2, 2),
+  downSide: line(0, 2, 2, 2),
+  arcLeftUp: arc(180),
+  arcLeftDown: arc(90),
+  arcUpRight: arc(270),
+  arcRightDown: arc(0),
+  leftTopHalf: line(0, 0, 0, 1),
+  leftBottomHalf: line(0, 1, 0, 2),
+  rightTopHalf: line(2, 0, 2, 1),
+  rightBottomHalf: line(2, 1, 2, 2),
+  upLeftHalf: line(0, 0, 1, 0),
+  upRightHalf: line(1, 0, 2, 0),
+  downLeftHalf: line(0, 2, 1, 2),
+  downRightHalf: line(1, 2, 2, 2),
+};
+
+/** La configuration d'une case : ses bordures, sa place et ses voisines. */
+function spotOf(cells: CellShape[], columns: number, rows: number, column: number, row: number) {
+  const cell = cells[row * columns + column];
+  return {
+    column,
+    row,
+    left: cell.borderLeft,
+    up: cell.borderUp,
+    right: cell.borderRight,
+    down: cell.borderDown,
+    hasWest: column > 0,
+    hasEast: column < columns - 1,
+    hasNorth: row > 0,
+    hasSouth: row < rows - 1,
+    /** Première colonne, dernière colonne, première et dernière rangée. */
+    first: column === 0,
+    last: column === columns - 1,
+    top: row === 0,
+    bottom: row === rows - 1,
+    /** La voisine décalée ; à n'appeler qu'après avoir vérifié qu'elle existe. */
+    at: (dColumn: number, dRow: number) => cells[(row + dRow) * columns + column + dColumn],
+  };
+}
+
+type Spot = ReturnType<typeof spotOf>;
+type Rule = [(s: Spot) => boolean, keyof typeof STROKES];
+
+/** L'ordre est celui de LinesRendering : un trait dessiné deux fois n'a pas la même teinte. */
+const RULES: Rule[] = [
+  [(s) => (s.left && !s.up && !s.down) || (s.first && !s.top && !s.bottom), 'leftSide'],
+  [(s) => (s.up && !s.left && !s.right) || (s.top && !s.first && !s.last), 'upSide'],
+  [(s) => (s.right && !s.up && !s.down) || (s.last && !s.top && !s.bottom), 'rightSide'],
+  [(s) => (s.down && !s.left && !s.right) || (s.bottom && !s.first && !s.last), 'downSide'],
+  [(s) => (s.left && s.up) || (s.first && s.top), 'arcLeftUp'],
+  [(s) => (s.left && s.top) || (s.first && s.bottom), 'leftTopHalf'],
+  [(s) => (s.right && s.top) || (s.last && s.bottom), 'rightTopHalf'],
+  [(s) => (s.right && s.bottom) || (s.last && s.top), 'rightBottomHalf'],
+  [(s) => (s.left && s.bottom) || (s.first && s.top), 'leftBottomHalf'],
+  [(s) => (s.up && s.first) || (s.last && s.top), 'upLeftHalf'],
+  [(s) => (s.down && s.first) || (s.last && s.bottom), 'downLeftHalf'],
+  [(s) => (s.up && s.last) || (s.first && s.top), 'upRightHalf'],
+  [(s) => (s.down && s.last) || (s.first && s.bottom), 'downRightHalf'],
+  [(s) => (s.left && s.down) || (s.first && s.bottom), 'arcLeftDown'],
+  [(s) => (s.right && s.up) || (s.last && s.top), 'arcUpRight'],
+  [(s) => (s.right && s.down) || (s.last && s.bottom), 'arcRightDown'],
+  // prolongements vers la voisine de droite
+  [(s) => s.left && s.up && s.hasEast && s.at(1, 0).borderUp, 'upRightHalf'],
+  [(s) => s.up && s.hasEast && s.row > 1 && s.at(1, -1).borderLeft, 'upRightHalf'],
+  [(s) => s.left && s.down && s.hasEast && s.at(1, 0).borderDown, 'downRightHalf'],
+  [(s) => s.down && s.hasEast && s.hasSouth && s.at(1, 1).borderLeft, 'downRightHalf'],
+  // vers la voisine de gauche
+  [(s) => s.right && s.up && s.hasWest && s.at(-1, 0).borderUp, 'upLeftHalf'],
+  [(s) => s.up && s.hasWest && s.row > 1 && s.at(-1, -1).borderRight, 'upLeftHalf'],
+  [(s) => s.right && s.down && s.hasWest && (s.at(-1, 0).borderDown || s.at(-1, 0).borderRight), 'downLeftHalf'],
+  [(s) => s.down && s.hasWest && s.hasSouth && (s.at(-1, 0).borderDown || s.at(-1, 1).borderRight), 'downLeftHalf'],
+  // vers la voisine du dessous
+  [(s) => s.right && s.up && s.hasSouth && s.at(0, 1).borderRight, 'rightBottomHalf'],
+  [(s) => s.right && s.hasSouth && s.hasEast && s.at(1, 1).borderUp, 'rightBottomHalf'],
+  [(s) => s.left && s.up && s.hasSouth && s.at(0, 1).borderLeft, 'leftBottomHalf'],
+  [(s) => s.left && s.hasSouth && s.hasWest && s.at(-1, 1).borderUp, 'leftBottomHalf'],
+  // vers la voisine du dessus
+  [(s) => s.right && s.down && s.hasNorth && s.at(0, -1).borderRight, 'rightTopHalf'],
+  [(s) => s.right && s.hasNorth && s.hasEast && s.at(1, -1).borderDown, 'rightTopHalf'],
+  [(s) => s.left && s.down && s.hasNorth && s.at(0, -1).borderLeft, 'leftTopHalf'],
+  [(s) => s.left && s.hasNorth && s.hasWest && s.at(-1, -1).borderDown, 'leftTopHalf'],
+];
+
+/** Tous les traits du labyrinthe, case après case ; les cases sont rangées ligne par ligne. */
+export function wallStrokes(cells: CellShape[], columns: number, rows: number): Stroke[] {
+  const strokes: Stroke[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const spot = spotOf(cells, columns, rows, column, row);
+      for (const [applies, stroke] of RULES) {
+        if (applies(spot)) {
+          strokes.push(STROKES[stroke](column * BLOCK_SIZE, row * BLOCK_SIZE));
+        }
+      }
+    }
+  }
+  return strokes;
+}

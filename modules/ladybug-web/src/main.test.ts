@@ -6,6 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeTarget } from './testing/fake-target';
 
+const createStage = vi.hoisted(() => vi.fn(() => ({ draw: vi.fn() })));
+vi.mock('./render/stage', () => ({ createStage }));
+
 function fakeElement() {
   return { ...fakeTarget(), textContent: '', value: '', disabled: false, replaceChildren: vi.fn() };
 }
@@ -45,11 +48,16 @@ describe('point d’entrée de la page', () => {
     expect(opened).toStrictEqual(['ws://localhost:8080/game']);
     expect(elements.get('#info')?.textContent).toBe('Connexion au serveur…');
     expect(elements.get('#character')?.replaceChildren).toHaveBeenCalledWith({ name: 'Ladybug' });
+    expect(createStage).toHaveBeenCalledWith(elements.get('#game'), expect.any(Function));
+    // une panne du dessin s'affiche dans la page
+    const [, failed] = createStage.mock.calls[0] as unknown as [unknown, (reason: string) => void];
+    failed('panne');
+    expect(elements.get('#notice')?.textContent).toBe('panne');
   });
 
   it('signale un élément absent de la page', async () => {
     vi.stubGlobal('document', { querySelector: () => null });
 
-    await expect(import('./main')).rejects.toThrow('#info');
+    await expect(import('./main')).rejects.toThrow('#notice');
   });
 });

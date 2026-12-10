@@ -2,6 +2,7 @@
 import { canStart, describeSession, disconnected, isPlaying, NEW_SESSION, receive, type Session } from '../game/session';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
+import type { Screen } from '../render/stage';
 
 export interface PageElements {
   info: Pick<HTMLElement, 'textContent'>;
@@ -11,7 +12,7 @@ export interface PageElements {
   newOption(name: string): HTMLOptionElement;
 }
 
-export function startPage(elements: PageElements, socket: SocketLike, keys: KeyTarget): void {
+export function startPage(elements: PageElements, socket: SocketLike, keys: KeyTarget, screen: Screen): void {
   let session = NEW_SESSION;
   let listed = '';
   // la partie est demandée : un second clic serait refusé par le serveur
@@ -38,6 +39,9 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
       // après un refus, on peut redemander
       asked = asked && message.type !== 'rejected';
       show(receive(session, message));
+      if (message.type === 'layout' || message.type === 'frame') {
+        screen.draw(message);
+      }
     },
     closed: () => show(disconnected(session)),
   });

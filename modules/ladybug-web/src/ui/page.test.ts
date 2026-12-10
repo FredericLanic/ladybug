@@ -15,11 +15,12 @@ function setUp() {
   const character = { value: '', disabled: false, replaceChildren: vi.fn() };
   const start = { ...fakeTarget(), disabled: false };
   const elements = { info, notice, character, start, newOption: (name: string) => name };
-  startPage(elements as unknown as PageElements, socket as unknown as SocketLike, keys as unknown as KeyTarget);
+  const screen = { draw: vi.fn() };
+  startPage(elements as unknown as PageElements, socket as unknown as SocketLike, keys as unknown as KeyTarget, screen);
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 1, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
-  return { socket, keys, info, notice, character, start, receive, welcome, sent };
+  return { socket, keys, info, notice, character, start, screen, receive, welcome, sent };
 }
 
 describe('page', () => {
@@ -79,6 +80,16 @@ describe('page', () => {
     keys.emit('keydown', { key: 'ArrowLeft', repeat: false, preventDefault: vi.fn() });
 
     expect(sent()).toStrictEqual([{ type: 'move', direction: 'LEFT' }]);
+  });
+
+  it('confie au dessin le labyrinthe et les images, et rien d’autre', () => {
+    const { screen, welcome, receive } = setUp();
+    const frame = sampleFrame('IN_GAME');
+
+    welcome();
+    receive(frame);
+
+    expect(screen.draw).toHaveBeenCalledExactlyOnceWith(frame);
   });
 
   it('signale la perte de la liaison', () => {
