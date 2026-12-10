@@ -1,0 +1,123 @@
+package com.kycox.game.engine.view.ladybug;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import com.kycox.game.engine.view.images.GameImages;
+import com.kycox.game.engine.view.images.LadybugImages;
+import com.kycox.game.properties.GameProperties;
+import com.kycox.game.tools.GameMainConstants;
+
+/**
+ * Vues de Ladybug (I17a) : l'animation de la bouche ({@link LadybugView}), l'agonie
+ * ({@link LadybugDyingView}) et la rotation selon la direction ({@link LadybugCommun}).
+ * Les méthodes {@code @PostConstruct}, appelées par Spring en jeu, sont appelées ici à la main.
+ */
+class LadybugViewsTest {
+
+	private static GameProperties properties(boolean skin) {
+		var properties = mock(GameProperties.class);
+		when(properties.hasLadybugSkin()).thenReturn(skin);
+		when(properties.hasSpritesVolume()).thenReturn(false);
+		return properties;
+	}
+
+	/** Prépare une vue comme le ferait Spring : réglages injectés, puis {@code @PostConstruct}. */
+	private static <T extends LadybugCommun> T prepared(T view, boolean skin, String... postConstructs) {
+		ReflectionTestUtils.setField(view, LadybugCommun.class, "gameProperties", properties(skin), GameProperties.class);
+		ReflectionTestUtils.invokeMethod(view, "initConvertPointToDegrees");
+		for (var method : postConstructs) {
+			ReflectionTestUtils.invokeMethod(view, method);
+		}
+		return view;
+	}
+
+	private static int[] pixels(Image image) {
+		var copy = new BufferedImage(image.getWidth(null), image.getHeight(null), BufferedImage.TYPE_INT_ARGB);
+		var graphics = copy.createGraphics();
+		graphics.drawImage(image, 0, 0, null);
+		graphics.dispose();
+		return copy.getRGB(0, 0, copy.getWidth(), copy.getHeight(), null, 0, copy.getWidth());
+	}
+
+	@Test
+	@DisplayName("Ladybug ouvre et ferme la bouche en cinq images, puis recommence")
+	void mouthAnimationLoopsOverFiveImages() {
+		var view = prepared(new LadybugView(), false, "initUpImages");
+		List<Image> images = new ArrayList<>();
+		for (var step = 0; step < 5; step++) {
+			images.add(view.getBodyUpCurrent().getImage());
+			view.doAction();
+		}
+		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(images.get(0));
+		assertThat(images).containsExactly(LadybugImages.LADYBUG_UP_FULL.getImage(),
+		        LadybugImages.LADYBUG_UP_1.getImage(), LadybugImages.LADYBUG_UP_2.getImage(),
+		        LadybugImages.LADYBUG_UP_1.getImage(), LadybugImages.LADYBUG_UP_FULL.getImage());
+	}
+
+	@Test
+	@DisplayName("Au démarrage, Ladybug part de l'image bouche fermée et lance son minuteur")
+	void initStartsFromFullImage() {
+		var view = prepared(new LadybugView(), false, "init");
+		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(LadybugImages.LADYBUG_UP_FULL.getImage());
+	}
+
+	@Test
+	@DisplayName("Chaque direction a son angle : gauche, droite, haut et bas donnent des dessins différents")
+	void eachDirectionIsRotated() {
+		var view = prepared(new LadybugView(), false, "initUpImages");
+		view.doAction(); // bouche ouverte : l'image n'est pas symétrique
+		var up = Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_UP)));
+		assertThat(Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_ZERO)))).isEqualTo(up);
+		assertThat(List.of(up, Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_LEFT))),
+		        Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_RIGHT))),
+		        Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_DOWN))))).doesNotHaveDuplicates();
+	}
+
+	@Test
+	@DisplayName("La vue fixe (écran de présentation) tient compte du skin")
+	void staticViewFollowsSkin() {
+		var plain = prepared(new LadybugView(), false, "initUpImages").getStaticView();
+		var withSkin = prepared(new LadybugView(), true, "initUpImages").getStaticView();
+		assertThat(plain.getWidth(null)).isEqualTo(LadybugImages.LADYBUG_UP_2.getImage().getWidth(null));
+		assertThat(pixels(withSkin)).isNotEqualTo(pixels(plain));
+	}
+
+	@Test
+	@DisplayName("Agonie : sans assez de battements, l'image ne change pas")
+	void dyingWaitsForEnoughBeats() {
+		var view = prepared(new LadybugDyingView(), false, "init", "initUpImages");
+		view.inProgress(GameMainConstants.PACE * 19L * 3);
+		view.getImage(GameMainConstants.POINT_UP);
+		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(LadybugImages.LADYBUG_UP_FULL.getImage());
+	}
+
+	@Test
+	@DisplayName("Agonie : dix images de plus en plus mangées, puis l'image vide pour toujours")
+	void dyingGoesThroughAllImagesThenStaysEmpty() {
+		var view = prepared(new LadybugDyingView(), false, "init", "initUpImages");
+		List<Image> images = new ArrayList<>();
+		for (var step = 0; step < 12; step++) {
+			images.add(view.getBodyUpCurrent().getImage());
+			view.inProgress(0);
+			assertThat(view.getImage(GameMainConstants.POINT_UP)).isNotNull();
+		}
+		assertThat(images).containsExactly(LadybugImages.LADYBUG_UP_FULL.getImage(),
+		        LadybugImages.LADYBUG_UP_1.getImage(), LadybugImages.LADYBUG_UP_2.getImage(),
+		        LadybugImages.LADYBUG_UP_3.getImage(), LadybugImages.LADYBUG_UP_4.getImage(),
+		        LadybugImages.LADYBUG_UP_5.getImage(), LadybugImages.LADYBUG_UP_6.getImage(),
+		        LadybugImages.LADYBUG_UP_7.getImage(), LadybugImages.LADYBUG_UP_8.getImage(),
+		        LadybugImages.LADYBUG_UP_9.getImage(), GameImages.EMPTY.getImage(), GameImages.EMPTY.getImage());
+	}
+}

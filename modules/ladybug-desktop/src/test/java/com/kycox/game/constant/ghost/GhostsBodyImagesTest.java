@@ -32,6 +32,19 @@ class GhostsBodyImagesTest {
 		assertThat(GhostsBodyImages.of(null)).isNotNull();
 	}
 
+	@ParameterizedTest
+	@EnumSource(GhostColor.class)
+	@DisplayName("Chaque couleur de fantôme a sa couleur de dessin, différente du blanc")
+	void everyColorHasItsPaint(GhostColor color) {
+		assertThat(GhostPalette.of(color)).isNotNull().isNotEqualTo(Color.WHITE);
+	}
+
+	@Test
+	@DisplayName("Les quatre couleurs de fantôme se dessinent chacune d'une couleur à elle")
+	void paintsAreAllDifferent() {
+		assertThat(java.util.Arrays.stream(GhostColor.values()).map(GhostPalette::of)).doesNotHaveDuplicates();
+	}
+
 	@Test
 	@DisplayName("Sans couleur, le debug dessine en blanc")
 	void missingColorIsWhiteInDebug() {

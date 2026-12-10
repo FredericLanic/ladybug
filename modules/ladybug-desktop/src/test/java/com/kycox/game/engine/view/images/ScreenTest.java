@@ -2,8 +2,13 @@ package com.kycox.game.engine.view.images;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+
+import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
 import java.awt.Rectangle;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -69,5 +74,24 @@ class ScreenTest {
 		var secondScreen = new Rectangle(-242, -1080, 1920, 1080);
 
 		assertThat(new Screen(secondScreen).getUsableBounds()).isEqualTo(secondScreen);
+	}
+
+	@Test
+	@DisplayName("La place disponible retire les marges de l'écran (barre de menus, Dock, barre des tâches)")
+	void usableAreaRemovesTheScreenInsets() {
+		var bounds = new Rectangle(-242, -1080, 1920, 1080);
+		var insets = new Insets(25, 10, 48, 5);
+
+		assertThat(Screen.insideInsets(bounds, insets)).isEqualTo(new Rectangle(-232, -1055, 1905, 1007));
+	}
+
+	@Test
+	@DisplayName("Sur un vrai écran, la zone de jeu est celle de l'écran de la souris (pas en intégration continue)")
+	void realScreenGivesAUsableArea() {
+		assumeFalse(GraphicsEnvironment.isHeadless(), "pas d'écran : machine sans affichage");
+		var screen = new Screen();
+
+		assertThat(screen.getScreenWidth()).isPositive();
+		assertThat(screen.getScreenHeight()).isPositive();
 	}
 }

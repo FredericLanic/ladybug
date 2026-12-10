@@ -2,6 +2,7 @@ package com.kycox.game.engine.view.images;
 
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
 import java.awt.MouseInfo;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
@@ -75,8 +76,11 @@ public class Screen {
 		GraphicsConfiguration configuration = pointer != null
 		        ? pointer.getDevice().getDefaultConfiguration()
 		        : GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
-		var bounds = configuration.getBounds();
-		var insets = Toolkit.getDefaultToolkit().getScreenInsets(configuration);
+		return insideInsets(configuration.getBounds(), Toolkit.getDefaultToolkit().getScreenInsets(configuration));
+	}
+
+	/** Bornes de l'écran moins ses marges (barre de menus, Dock, barre des tâches). */
+	static Rectangle insideInsets(Rectangle bounds, Insets insets) {
 		return new Rectangle(bounds.x + insets.left, bounds.y + insets.top,
 		        bounds.width - insets.left - insets.right, bounds.height - insets.top - insets.bottom);
 	}
