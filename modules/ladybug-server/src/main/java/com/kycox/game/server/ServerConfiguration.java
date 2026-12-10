@@ -1,5 +1,8 @@
 package com.kycox.game.server;
 
+import java.util.concurrent.Executors;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,6 +20,16 @@ public class ServerConfiguration {
 	@Bean
 	public GameLoop gameLoop(GameModel gameModel) {
 		return new GameLoop(gameModel);
+	}
+
+	/**
+	 * La boucle démarre avec le serveur et s'arrête avec lui. Les tests la coupent
+	 * avec {@code ladybug.server.autostart=false} pour rester maîtres du temps.
+	 */
+	@Bean(initMethod = "start", destroyMethod = "stop")
+	@ConditionalOnProperty(name = "ladybug.server.autostart", matchIfMissing = true)
+	public ScheduledGameLoop scheduledGameLoop(GameLoop gameLoop) {
+		return new ScheduledGameLoop(gameLoop, Executors.newSingleThreadScheduledExecutor());
 	}
 
 	@Bean

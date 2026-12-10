@@ -21,7 +21,9 @@ class ServerApplicationTest {
 
 	@Test
 	void theServerAssemblesAGameThatReachesThePresentation() {
-		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory)) {
+		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory,
+		        "--ladybug.server.autostart=false")) {
+			assertThat(context.getBeansOfType(ScheduledGameLoop.class)).isEmpty();
 			assertThat(context.getBean(GameLoop.class)).isNotNull();
 			assertThat(context.getBean(ConnectedPlayers.class)).isNotNull();
 			var model = context.getBean(GameModel.class);
@@ -36,8 +38,16 @@ class ServerApplicationTest {
 	}
 
 	@Test
+	void theLoopStartsWithTheServer() {
+		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory)) {
+			assertThat(context.getBeansOfType(ScheduledGameLoop.class)).hasSize(1);
+		}
+	}
+
+	@Test
 	void theMainMethodStartsTheServer() {
-		assertThatCode(() -> ServerApplication.main(new String[] { "--ladybug.save.dir=" + saveDirectory }))
+		assertThatCode(() -> ServerApplication.main(
+		        new String[] { "--ladybug.save.dir=" + saveDirectory, "--ladybug.server.autostart=false" }))
 		        .doesNotThrowAnyException();
 	}
 }
