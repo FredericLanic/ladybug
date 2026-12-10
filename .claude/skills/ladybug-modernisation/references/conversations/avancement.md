@@ -46,3 +46,4 @@
 - 10/12/2026 : serveur web (I26) avancé avant I17b : cadrage et conception au plan (`15b`, PR #197 à #199). Prochaine : W1 (module `ladybug-protocol`) ; I17b, I27, I18 attendent.
 - 10/12/2026 : W1 faite (PR #201) : module `ladybug-protocol` (messages, `MessageCodec`, test de contrat), 1416 tests. Prochaine : W2.
 - 10/12/2026 : W2a, W2b et W3 faites (serveur WebSocket, PR #205) ; W4a commencée : la page se connecte, lance une partie et envoie les flèches (dessin à venir).
+- 10/12/2026 : W4a terminée (PR #206) : le jeu se joue dans le navigateur, 1482 tests Java et 55 Vitest. Prochaine : W4b (mouvement fluide, états des fantômes, mesure du réseau).
