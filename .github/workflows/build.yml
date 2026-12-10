@@ -107,7 +107,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: jacoco-report
-        path: modules/ladybug-desktop/target/site/jacoco-aggregate/
+        path: modules/ladybug-swing/target/site/jacoco-aggregate/
 
     # Analyse de la qualité (SonarQube Cloud, étape 5 bis), sur Linux seulement,
     # après le build : elle relit les classes compilées et le rapport JaCoCo.

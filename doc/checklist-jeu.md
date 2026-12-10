@@ -11,7 +11,7 @@ Pour chaque point, notez `OK`, `KO` (avec ce qui se passe) ou `–` si le point 
 | Branche | `modernisation` (base `develop`, commit `f456c22`) |
 | JDK | Amazon Corretto 21.0.8 (arm64) |
 | Build | `mvn clean package -DskipTests` via Maven Central (refait le 18/11 au soir : contenu identique, test T7), **Lombok passé temporairement de 1.18.22 à 1.18.36** (1.18.22 ne compile pas en JDK 21), pom restauré ensuite |
-| Lancement | `java -jar modules/ladybug-desktop/target/ladybug-0.10.0-SNAPSHOT.jar` |
+| Lancement | `java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar` |
 | Machine | Mac Apple Silicon, sans manette |
 | Démarrage | ✅ sans erreur dans les logs, pas de plantage lié à la manette (constaté par Claude) |
 

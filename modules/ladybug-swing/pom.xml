@@ -1,0 +1,122 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- L'interface Swing du jeu (I17a) : écrans, vues, boucle, clavier, lancement. -->
+	<parent>
+		<groupId>com.kycox</groupId>
+		<artifactId>ladybug-parent</artifactId>
+		<version>0.10.0-SNAPSHOT</version>
+		<!-- le pom parent est deux dossiers plus haut (modules/ladybug-swing) -->
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>ladybug-swing</artifactId>
+	<packaging>jar</packaging>
+	<name>Ladybug swing</name>
+
+	<properties>
+		<start-class>com.kycox.game.Application</start-class>
+	</properties>
+
+	<dependencies>
+		<!-- le cœur du jeu, sans Spring ni Swing (8.5d-2) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-core</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- l'assemblage Spring du cœur, partagé avec le futur serveur (8.5d-3) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-spring</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- le socle commun aux interfaces (manette, sons, calculs de vue, lancement) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-desktop</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<!-- version gérée par Spring Boot -->
+			<scope>provided</scope>
+		</dependency>
+		<!-- tests : JUnit 5, AssertJ, Mockito (versions gérées par Spring Boot) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- outils et ressources de test du cœur (LevelFixtures, Ghosts, niveau de démonstration…) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-core</artifactId>
+			<version>${project.version}</version>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
+		<!-- outils et ressources de test du socle (GameJournal, GoldenMaster, AimingBot…) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-desktop</artifactId>
+			<version>${project.version}</version>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
+		<!-- ArchUnit (étape 5 bis) : règles d'architecture vérifiées comme des tests
+		     (qui a le droit de dépendre de qui) ; voir ArchitectureTest -->
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<!-- le jar garde son nom d'avant les modules : ladybug-<version>.jar -->
+		<finalName>ladybug-${project.version}</finalName>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- PIT : réglages dans le pom parent ; lancé à la demande -->
+			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+				<configuration>
+					<!-- la règle « socle sans Swing » vient du socle et ne vaut que là-bas -->
+					<excludedTestClasses>
+						<param>com.kycox.game.SocleSansSwingTest</param>
+					</excludedTestClasses>
+				</configuration>
+			</plugin>
+			<!-- Couverture de tous les modules (8.5d-2) : les classes du cœur sont surtout testées
+			     par les parties complètes, qui tournent ici. Le rapport agrégé compte, pour chaque
+			     classe, les tests de tous les modules ; Sonar et couverture-branche le lisent.
+			     Rapport : modules/ladybug-swing/target/site/jacoco-aggregate/ -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>report-aggregate</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report-aggregate</goal>
+						</goals>
+						<configuration>
+							<includeCurrentProject>true</includeCurrentProject>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>

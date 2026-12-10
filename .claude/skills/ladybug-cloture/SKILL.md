@@ -31,7 +31,7 @@ Faites d'abord la clôture légère, puis :
 
 4. **Mettez à jour TOUS les documents, sans en oublier un** (demande de Frédéric du 04/12/2026, après deux clôtures où des pages d'accueil étaient restées périmées). En fin d'étape, et à chaque PR fusionnée aussi (choix du 26/11/2026).
 
-   **a) Fixez d'abord les chiffres de référence, une seule fois**, puis recopiez-les à l'identique partout : dernière PR fusionnée et dernier commit de `develop` (`git log -1`), nombre de tests (derniers `mvn verify` ou journal), classes et lignes (`metrics.py`), couverture des lignes (JaCoCo, `modules/ladybug-desktop/target/site/jacoco-aggregate`, rapport agrégé de tous les modules), score de mutation (dernier PIT : CI nocturne `mutation.yml`, ou demandez à Frédéric de le relancer s'il date de plus d'une semaine), étape en cours, date du jour. Un chiffre qui n'a pas été remesuré garde sa date de mesure dans la phrase.
+   **a) Fixez d'abord les chiffres de référence, une seule fois**, puis recopiez-les à l'identique partout : dernière PR fusionnée et dernier commit de `develop` (`git log -1`), nombre de tests (derniers `mvn verify` ou journal), classes et lignes (`metrics.py`), couverture des lignes (JaCoCo, `modules/ladybug-swing/target/site/jacoco-aggregate`, rapport agrégé de tous les modules), score de mutation (dernier PIT : CI nocturne `mutation.yml`, ou demandez à Frédéric de le relancer s'il date de plus d'une semaine), étape en cours, date du jour. Un chiffre qui n'a pas été remesuré garde sa date de mesure dans la phrase.
 
    **b) Documents en ligne (claude.ai)**, par édition ciblée (`edit_version`, `db_write`, `update`) :
    | Document | Quoi mettre à jour |

@@ -29,7 +29,7 @@ import com.kycox.game.tools.Utils;
 
 /**
  * Règle de visibilité (étape 6.4) : pour des observateurs donnés, qu'est-ce qui
- * est visible ? Elle sort de {@link CentralView} les distances écrites en dur, et
+ * est visible ? Elle sort de {@code CentralView} (module {@code ladybug-swing}) les distances écrites en dur, et
  * se teste sans écran.
  * <p>
  * Les observateurs sont Ladybug et les fantômes joués par un humain. En écran

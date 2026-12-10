@@ -39,7 +39,7 @@ Résultat au 21/11/2026, 251 tests :
 Les vues sont faibles, et c'est normal : elles dessinent dans une fenêtre, et les tests tournent sans écran. C'est le [robot](robot.md) qui les vérifie.
 
 Où le trouver :
-- en local : `mvn verify`, puis ouvrir `modules/ladybug-desktop/target/site/jacoco-aggregate/index.html` (tous les modules) ;
+- en local : `mvn verify`, puis ouvrir `modules/ladybug-swing/target/site/jacoco-aggregate/index.html` (tous les modules) ;
 - dans la CI : sur la page d'un run de Build, onglet « Artifacts », fichier `jacoco-report` (Linux seulement) ;
 - dans [SonarQube Cloud](sonarqube-cloud.md), qui lit le même rapport (`jacoco.xml`).
 
