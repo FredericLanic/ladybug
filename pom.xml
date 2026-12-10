@@ -20,6 +20,7 @@
 		<module>modules/ladybug-core</module>
 		<module>modules/ladybug-spring</module>
 		<module>modules/ladybug-desktop</module>
+		<module>modules/ladybug-swing</module>
 	</modules>
 
 	<properties>
@@ -43,7 +44,7 @@
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
 		<!-- 8.5d-2 : tous les modules lisent le rapport agrégé du desktop, qui compte aussi
 		     les parties complètes pour les classes du cœur -->
-		<sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/modules/ladybug-desktop/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/modules/ladybug-swing/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
 	</properties>
 
 	<dependencyManagement>

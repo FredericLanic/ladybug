@@ -1,9 +1,8 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
-	<!-- Le jeu sur ordinateur : Swing, son, manette, lancement (étape 8.5d).
-	     En 8.5d-1, il contient encore tout le code ; le cœur (ladybug-core) et
-	     l'assemblage Spring (ladybug-spring) en sortiront en 8.5d-2 et 8.5d-3. -->
+	<!-- Le socle commun aux interfaces sur ordinateur : lancement, manette, sons, calculs de vue.
+	     Ni Swing ni libGDX ici (I17a) ; l'interface Swing est dans ladybug-swing. -->
 	<parent>
 		<groupId>com.kycox</groupId>
 		<artifactId>ladybug-parent</artifactId>
@@ -15,10 +14,6 @@
 	<artifactId>ladybug-desktop</artifactId>
 	<packaging>jar</packaging>
 	<name>Ladybug desktop</name>
-
-	<properties>
-		<start-class>com.kycox.game.Application</start-class>
-	</properties>
 
 	<dependencies>
 		<!-- le cœur du jeu, sans Spring ni Swing (8.5d-2) -->
@@ -64,8 +59,7 @@
 			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>
-		<!-- ArchUnit (étape 5 bis) : règles d'architecture vérifiées comme des tests
-		     (qui a le droit de dépendre de qui) ; voir ArchitectureTest -->
+		<!-- ArchUnit : le socle reste sans Swing (SocleSansSwingTest) -->
 		<dependency>
 			<groupId>com.tngtech.archunit</groupId>
 			<artifactId>archunit-junit5</artifactId>
@@ -74,37 +68,24 @@
 	</dependencies>
 
 	<build>
-		<!-- le jar garde son nom d'avant les modules : ladybug-<version>.jar -->
-		<finalName>ladybug-${project.version}</finalName>
 		<plugins>
+			<!-- les outils de test du socle (GameJournal, GoldenMaster, AimingBot…) et ses
+			     ressources de test sont partagés avec les interfaces par un « test-jar » -->
 			<plugin>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-maven-plugin</artifactId>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>test-jar</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<!-- PIT : réglages dans le pom parent ; lancé à la demande -->
 			<plugin>
 				<groupId>org.pitest</groupId>
 				<artifactId>pitest-maven</artifactId>
-			</plugin>
-			<!-- Couverture de tous les modules (8.5d-2) : les classes du cœur sont surtout testées
-			     par les parties complètes, qui tournent ici. Le rapport agrégé compte, pour chaque
-			     classe, les tests de tous les modules ; Sonar et couverture-branche le lisent.
-			     Rapport : modules/ladybug-desktop/target/site/jacoco-aggregate/ -->
-			<plugin>
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>report-aggregate</id>
-						<phase>verify</phase>
-						<goals>
-							<goal>report-aggregate</goal>
-						</goals>
-						<configuration>
-							<includeCurrentProject>true</includeCurrentProject>
-						</configuration>
-					</execution>
-				</executions>
 			</plugin>
 		</plugins>
 	</build>

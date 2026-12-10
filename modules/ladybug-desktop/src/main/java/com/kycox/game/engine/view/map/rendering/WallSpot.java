@@ -9,7 +9,7 @@ import com.kycox.game.tools.Utils;
 /**
  * La configuration d'une case à dessiner : ses bordures, sa place dans le
  * labyrinthe et ce que font ses voisines. C'est ce que lisent les règles de
- * {@link LinesRendering} pour décider quels traits tracer.
+ * {@code LinesRendering} (module {@code ladybug-swing}) pour décider quels traits tracer.
  *
  * <p>Deux repères coexistent, comme dans l'ancien code : la case (en cases :
  * {@link #column()}, {@link #row()}) pour les bords du labyrinthe, et le pixel
