@@ -12,6 +12,15 @@ import pink from '../../../ladybug-desktop/src/main/resources/images/ghosts/colo
 import red from '../../../ladybug-desktop/src/main/resources/images/ghosts/color/red.png';
 import hat from '../../../ladybug-desktop/src/main/resources/images/ghosts/hat/Hat.png';
 import ladybug from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/upFull.png';
+import ladybugUp1 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up1.png';
+import ladybugUp2 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up2.png';
+import ladybugUp3 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up3.png';
+import ladybugUp4 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up4.png';
+import ladybugUp5 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up5.png';
+import ladybugUp6 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up6.png';
+import ladybugUp7 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up7.png';
+import ladybugUp8 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up8.png';
+import ladybugUp9 from '../../../ladybug-desktop/src/main/resources/images/ladybug/color/blue/up9.png';
 import apple from '../../../ladybug-desktop/src/main/resources/images/fruits/apple.png';
 import banana from '../../../ladybug-desktop/src/main/resources/images/fruits/banana.png';
 import cherry from '../../../ladybug-desktop/src/main/resources/images/fruits/cherry.png';
@@ -36,6 +45,15 @@ export const IMAGES = {
   hat,
   heart,
   ladybug,
+  ladybugUp1,
+  ladybugUp2,
+  ladybugUp3,
+  ladybugUp4,
+  ladybugUp5,
+  ladybugUp6,
+  ladybugUp7,
+  ladybugUp8,
+  ladybugUp9,
   orange,
   orangeGhost,
   pear,

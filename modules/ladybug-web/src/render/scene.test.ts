@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { CellShape, Frame, Ghost, Layout } from '../protocol/messages';
 import { sampleFrame } from '../testing/sample-frame';
-import { buildScene, shownCells } from './scene';
+import type { Poses } from './animation';
+import { buildScene as sceneOf, shownCells } from './scene';
 
 const empty: CellShape = {
   borderLeft: false,
@@ -22,6 +23,9 @@ const layout: Layout = {
   levelRendering: 'LINES_RENDERING',
   cells: [{ ...empty, teleportation: true }, { ...empty, ghostReviver: true }, empty, empty],
 };
+
+const STILL: Poses = { ladybug: 'ladybug', flashGrey: true };
+const buildScene = (of: Layout, image: Frame, poses = STILL) => sceneOf(of, image, poses);
 
 const reference = sampleFrame('IN_GAME');
 const ghost: Ghost = { ...reference.ghosts[0], position: { x: 48, y: 0 }, direction: { x: 0, y: -1 }, camouflage: false };
@@ -142,5 +146,22 @@ describe('scène à dessiner', () => {
     expect(shownCells(layout, of)[3]).toBe(revealed);
     expect(layout.cells[3]).toBe(empty);
     expect(buildScene(layout, of).dots).toContainEqual({ x: 72, y: 72, radius: 5.5, color: 0xffc828 });
+  });
+
+  it('montre l’image de Ladybug demandée, ou rien quand son agonie est finie', () => {
+    const alive = frame({ ladybug: { ...reference.ladybug, status: 'DYING' } });
+    const shown = (ladybug: Poses['ladybug']) =>
+      buildScene(layout, alive, { ...STILL, ladybug }).pictures.filter((picture) => picture.key === 'ladybug');
+
+    expect(shown('ladybugUp7').map((picture) => picture.image)).toStrictEqual(['ladybugUp7']);
+    expect(shown(null)).toStrictEqual([]);
+  });
+
+  it('rend sa couleur à un fantôme qui clignote, un temps sur deux', () => {
+    const flashing = frame({ ghosts: [{ ...ghost, status: 'FLASH', color: 'RED' }] });
+    const body = (flashGrey: boolean) => buildScene(layout, flashing, { ...STILL, flashGrey }).pictures;
+
+    expect(body(true).map((picture) => picture.image)).toContain('grey');
+    expect(body(false).map((picture) => picture.image)).toContain('red');
   });
 });

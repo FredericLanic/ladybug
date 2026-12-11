@@ -6,6 +6,7 @@
 import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js';
 
 import type { Frame, Layout } from '../protocol/messages';
+import { agonyStart, posesAt } from './animation';
 import { IMAGES, type ImageName } from './images';
 import { frameAt, isMoving, startMotion, type Motion } from './motion';
 import { buildScene, shownCells, type Scene } from './scene';
@@ -94,6 +95,7 @@ export function createStage(
 ): Screen {
   let layout: Layout | null = null;
   let motion: Motion | null = null;
+  let agonySince: number | null = null;
   let ready: { app: Application; paint: Paint } | null = null;
   // quelque chose est arrivé depuis le dernier dessin
   let changed = false;
@@ -123,7 +125,7 @@ export function createStage(
       walls.removeChildren().forEach((child) => child.destroy({ children: true, context: true }));
       walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows)));
     }
-    ready.paint(buildScene(layout, frame), fresh);
+    ready.paint(buildScene(layout, frame, posesAt(time, frame.ladybug, agonySince)), fresh);
   };
 
   const start = async () => {
@@ -151,7 +153,9 @@ export function createStage(
         // même numéro après un redémarrage du serveur : les murs sont refaits
         drawn = '';
       } else {
-        motion = startMotion(motion, message, now());
+        const time = now();
+        motion = startMotion(motion, message, time);
+        agonySince = agonyStart(agonySince, message, time);
       }
       changed = true;
     },

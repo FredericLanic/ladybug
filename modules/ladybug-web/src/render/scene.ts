@@ -3,6 +3,7 @@
  * Aucun dessin ici : stage.ts met cette liste à l'écran.
  */
 import type { CellContent, CellShape, Frame, GameStatus, Ghost, Layout, Position } from '../protocol/messages';
+import type { Poses } from './animation';
 import type { ImageName } from './images';
 import { BLOCK_SIZE } from './walls';
 
@@ -101,8 +102,8 @@ function eyesOf(direction: Position): ImageName {
   return direction.y < 0 ? 'eyesUp' : 'eyesRight';
 }
 
-function bodyOf(ghost: Ghost): ImageName {
-  if (ghost.status === 'SCARED' || ghost.status === 'FLASH') {
+function bodyOf(ghost: Ghost, flashGrey: boolean): ImageName {
+  if (ghost.status === 'SCARED' || (ghost.status === 'FLASH' && flashGrey)) {
     return ghost.camouflage ? 'greyCamouflage' : 'grey';
   }
   if (ghost.camouflage) {
@@ -113,23 +114,23 @@ function bodyOf(ghost: Ghost): ImageName {
 }
 
 /** Corps, yeux et chapeau ; d'un fantôme mangé il ne reste que les yeux (et le chapeau). */
-function ghostPictures(ghost: Ghost): Picture[] {
+function ghostPictures(ghost: Ghost, flashGrey: boolean): Picture[] {
   const place = { ...middle(ghost.position), quarterTurns: 0 };
   const parts: ImageName[] =
-    ghost.status === 'DYING' ? [eyesOf(ghost.direction), 'hat'] : [bodyOf(ghost), eyesOf(ghost.direction), 'hat'];
+    ghost.status === 'DYING' ? [eyesOf(ghost.direction), 'hat'] : [bodyOf(ghost, flashGrey), eyesOf(ghost.direction), 'hat'];
   const keys = parts.length === 2 ? ['eyes', 'hat'] : ['body', 'eyes', 'hat'];
   return parts.map((image, index) => ({ key: `${ghost.name}:${keys[index]}`, image, ...place }));
 }
 
-function ladybugPictures(frame: Frame): Picture[] {
+function ladybugPictures(frame: Frame, image: ImageName | null): Picture[] {
   const { ladybug, status } = frame;
-  if (ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
+  if (image === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
     return [];
   }
   const { x, y } = ladybug.viewDirection;
   // l'image regarde vers le haut
   const quarterTurns = x > 0 ? 1 : x < 0 ? -1 : y > 0 ? 2 : 0;
-  return [{ key: 'ladybug', image: 'ladybug', ...middle(ladybug.position), quarterTurns }];
+  return [{ key: 'ladybug', image, ...middle(ladybug.position), quarterTurns }];
 }
 
 function contentDots(contents: CellContent[]): Dot[] {
@@ -149,7 +150,7 @@ function fruitPictures(contents: CellContent[]): Picture[] {
     }));
 }
 
-export function buildScene(layout: Layout, frame: Frame): Scene {
+export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
   const contents = [...frame.contents, ...frame.revealedCells];
   const dots: Dot[] = [];
   const pictures: Picture[] = [];
@@ -164,7 +165,11 @@ export function buildScene(layout: Layout, frame: Frame): Scene {
     }
   });
   dots.push(...contentDots(contents));
-  pictures.push(...fruitPictures(contents), ...ladybugPictures(frame), ...frame.ghosts.flatMap(ghostPictures));
+  pictures.push(
+    ...fruitPictures(contents),
+    ...ladybugPictures(frame, poses.ladybug),
+    ...frame.ghosts.flatMap((ghost) => ghostPictures(ghost, poses.flashGrey)),
+  );
   return {
     dots,
     // une porte est d'autant plus visible qu'elle est fermée
