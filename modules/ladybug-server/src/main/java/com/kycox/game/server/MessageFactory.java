@@ -3,12 +3,14 @@ package com.kycox.game.server;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import com.kycox.game.protocol.ServerMessage.CellContent;
 import com.kycox.game.protocol.ServerMessage.CellShape;
 import com.kycox.game.protocol.ServerMessage.Frame;
 import com.kycox.game.protocol.ServerMessage.Layout;
+import com.kycox.game.protocol.ServerMessage.RevealedWall;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -32,6 +34,9 @@ import com.kycox.game.visibility.VisibilityRule;
  * jamais le navigateur.
  */
 public class MessageFactory {
+	/** Ouverture à partir de laquelle une porte laisse passer, comme à l'écran du bureau. */
+	private static final double PASSABLE_FROM = 0.5;
+
 	private final boolean debug;
 
 	public MessageFactory(boolean debug) {
@@ -62,7 +67,30 @@ public class MessageFactory {
 		        .toList();
 		return new Frame(maze.layoutVersion(), snapshot.status(), snapshot.numLevel(), snapshot.score(),
 		        snapshot.nbrPlayers(), snapshot.ladybug(), ghosts, snapshot.litLampMode(), contents(maze),
-		        doors(maze, revealed), cells(maze, revealed), snapshot.scoreMessages(), snapshot.sounds());
+		        doors(maze, revealed), cells(maze, revealed), walls(maze, revealed), snapshot.scoreMessages(),
+		        snapshot.sounds());
+	}
+
+	/**
+	 * La vraie forme des cases hors zone cachée qui entourent une case révélée
+	 * (diagonales comprises, comme le déguisement), et des portes ouvertes qui
+	 * mènent à une zone : sans elles, les traits ne se raccordent pas.
+	 */
+	private static List<RevealedWall> walls(MazeSnapshot maze, Set<Position> revealed) {
+		var hidden = maze.hiddenCells();
+		var openDoors = maze.doors().stream().filter(door -> door.openness() >= PASSABLE_FROM).map(DoorSnapshot::cell)
+		        .filter(cell -> touches(cell, hidden)).collect(Collectors.toSet());
+		return maze.cells().stream().filter(cell -> !hidden.contains(cell.coordinate()))
+		        .filter(cell -> openDoors.contains(cell.coordinate()) || touches(cell.coordinate(), revealed))
+		        .map(cell -> new RevealedWall(cell.coordinate(), cell.borderLeft(), cell.borderUp(), cell.borderRight(),
+		                cell.borderDown(), cell.notAccessible()))
+		        .toList();
+	}
+
+	/** L'une des 8 cases autour de {@code cell} est dans {@code cells}. */
+	private static boolean touches(Position cell, Set<Position> cells) {
+		return cells.stream()
+		        .anyMatch(near -> Math.abs(near.x() - cell.x()) <= 1 && Math.abs(near.y() - cell.y()) <= 1);
 	}
 
 	/** La forme d'une case : murs du labyrinthe déguisé, décors seulement hors des zones cachées. */

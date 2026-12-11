@@ -174,7 +174,9 @@ export function createStage(
     const scene = buildScene(layout, frame, posesAt(time, frame.ladybug, agonySince, newLifeSince));
     const width = columns * BLOCK_SIZE;
     const height = rows * BLOCK_SIZE;
-    const revealed = frame.revealedCells.map((cell) => `${cell.coordinate.x},${cell.coordinate.y}`).join(' ');
+    const revealed = [...frame.revealedWalls, ...frame.revealedCells]
+      .map((cell) => `${cell.coordinate.x},${cell.coordinate.y}`)
+      .join(' ');
     const key = `${layout.layoutVersion}:${scene.golden}:${revealed}`;
     if (key !== drawn) {
       drawn = key;

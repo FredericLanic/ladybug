@@ -32,7 +32,7 @@ const reference = sampleFrame('IN_GAME');
 const ghost: Ghost = { ...reference.ghosts[0], position: { x: 48, y: 0 }, direction: { x: 0, y: -1 }, camouflage: false };
 
 function frame(changes: Partial<Frame> = {}): Frame {
-  return { ...reference, contents: [], doors: [], revealedCells: [], scoreMessages: [], ghosts: [], ...changes };
+  return { ...reference, contents: [], doors: [], revealedCells: [], revealedWalls: [], scoreMessages: [], ghosts: [], ...changes };
 }
 
 const names = (of: Frame) => buildScene(layout, of).pictures.map((picture) => picture.image);
@@ -142,9 +142,11 @@ describe('scène à dessiner', () => {
       megaPoint: false,
       idRefFruit: -1,
     };
-    const of = frame({ revealedCells: [revealed] });
+    const wall = { ...empty, borderLeft: true, notAccessible: true, coordinate: { x: 0, y: 0 } };
+    const of = frame({ revealedCells: [revealed], revealedWalls: [wall] });
 
-    expect(shownCells(layout, of)[3]).toBe(revealed);
+    expect(shownCells(layout, of)[3]).toStrictEqual(revealed);
+    expect(shownCells(layout, of)[0]).toStrictEqual(wall);
     expect(layout.cells[3]).toBe(empty);
     expect(buildScene(layout, of).dots).toContainEqual({ x: 72, y: 72, radius: 5.5, color: 0xffc828 });
   });

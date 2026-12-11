@@ -89,11 +89,12 @@ const centre = (block: Position) => ({
 /** Les images des personnages font 46 pixels, posées à 1 pixel du coin de la case. */
 const middle = (position: Position) => ({ x: position.x + BLOCK_SIZE / 2, y: position.y + BLOCK_SIZE / 2 });
 
-/** Le labyrinthe déguisé, corrigé par les vraies cases des zones révélées. */
+/** Le labyrinthe déguisé, corrigé par les vraies cases des zones révélées et de leur entourage. */
 export function shownCells(layout: Layout, frame: Frame): CellShape[] {
   const cells = [...layout.cells];
-  for (const revealed of frame.revealedCells) {
-    cells[revealed.coordinate.y * layout.nbrBlocksByLine + revealed.coordinate.x] = revealed;
+  for (const real of [...frame.revealedWalls, ...frame.revealedCells]) {
+    const index = real.coordinate.y * layout.nbrBlocksByLine + real.coordinate.x;
+    cells[index] = { ...cells[index], ...real };
   }
   return cells;
 }

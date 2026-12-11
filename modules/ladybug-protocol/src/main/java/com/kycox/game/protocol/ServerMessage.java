@@ -74,6 +74,14 @@ public sealed interface ServerMessage {
 	        boolean notAccessible, boolean ghostReviver, boolean teleportation) {
 	}
 
+	/**
+	 * La vraie forme d'une case qui entoure une zone révélée : dans le labyrinthe
+	 * déguisé, ses murs sont différents.
+	 */
+	record RevealedWall(Position coordinate, boolean borderLeft, boolean borderUp, boolean borderRight,
+	        boolean borderDown, boolean notAccessible) {
+	}
+
 	/** Ce que porte une case : gomme, grosse gomme ou fruit. */
 	record CellContent(Position coordinate, boolean point, boolean megaPoint, int idRefFruit) {
 	}
@@ -85,17 +93,20 @@ public sealed interface ServerMessage {
 	 * @param contents      toutes les cases qui portent quelque chose ; une case absente est
 	 *                      vide, et les zones cachées non révélées n'y figurent pas
 	 * @param revealedCells les vraies cases des zones cachées qui sont révélées
+	 * @param revealedWalls la vraie forme des cases, hors zone cachée, qui les entourent
+	 *                      (et des portes ouvertes qui y mènent)
 	 */
 	record Frame(int layoutVersion, GameStatus status, int numLevel, int score, int nbrPlayers,
 	        LadybugSnapshot ladybug, List<GhostSnapshot> ghosts, boolean litLampMode, List<CellContent> contents,
-	        List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<ScoreMessageSnapshot> scoreMessages,
-	        List<Sounds> sounds) implements ServerMessage {
+	        List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) implements ServerMessage {
 		public Frame {
 			Objects.requireNonNull(status, "status");
 			ghosts = List.copyOf(ghosts);
 			contents = List.copyOf(contents);
 			doors = List.copyOf(doors);
 			revealedCells = List.copyOf(revealedCells);
+			revealedWalls = List.copyOf(revealedWalls);
 			scoreMessages = List.copyOf(scoreMessages);
 			sounds = List.copyOf(sounds);
 		}

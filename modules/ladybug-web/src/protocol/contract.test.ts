@@ -90,6 +90,9 @@ const frame: Frame = {
       idRefFruit: 0,
     },
   ],
+  revealedWalls: [
+    { coordinate: here, borderLeft: false, borderUp: true, borderRight: false, borderDown: true, notAccessible: true },
+  ],
   scoreMessages: [{ position: here, value: '200', messageType: 'POINT', progress: 0.25 }],
   sounds: ['GHOST_EATEN'],
 };

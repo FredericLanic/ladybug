@@ -32,6 +32,7 @@ const frame: Frame = {
   ...sampleFrame('IN_GAME'),
   layoutVersion: 1,
   revealedCells: [],
+  revealedWalls: [],
   // dans l'image de référence, Ladybug est morte : on ne la verrait pas
   ladybug: { ...sampleFrame('IN_GAME').ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
   doors: [{ cell: { x: 1, y: 0 }, openness: 0, approached: false }],
