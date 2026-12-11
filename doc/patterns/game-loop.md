@@ -98,6 +98,18 @@ public class SwingGameLoop {
 
 `GameLoop` reçoit son horloge (`LongSupplier`) : un test avance le temps à la main, sans attendre. Elle exécute aussi, avant chaque battement, les actions venues d'autres fils : voir la fiche [Command](command.md).
 
+**Étape W4b : deux rythmes dans le navigateur.** Le serveur envoie 25 images par seconde, l'écran en affiche 60. La boucle d'affichage de PixiJS fait donc glisser les personnages entre deux images : c'est l'**interpolation**.
+
+```ts
+// Avant : le message remplace l'image à dessiner
+frame = message;
+// Après : on note d'où partent les personnages, puis chaque tour de boucle calcule la position
+motion = startMotion(motion, message, now());
+const frame = frameAt(motion, now());
+```
+
+[`motion.ts`](../../modules/ladybug-web/src/render/motion.ts) ne devine rien : l'affichage a jusqu'à une image de retard (40 ms). Il saute net après une téléportation (plus de 12 pixels d'un coup), un changement d'écran, de niveau ou de labyrinthe, et à la sortie d'une zone cachée. Limite connue : si une image arrive en avance pendant un virage, le personnage coupe légèrement le coin.
+
 **Le piège qu'on a rencontré : le pas fixe.** Le timer Swing ne se réveille pas exactement toutes les 40 ms ; sur le Mac de Frédéric, c'était plutôt 43 ms. Comptées en battements, les attentes duraient donc 7 % de trop, et la musique du début de niveau (4,2 s) finissait avant la fin de l'attente, puis repartait. Frédéric l'a entendue deux fois. La correction est le cœur du pattern Game Loop : la boucle **rattrape son retard**. [`BeatPacer`](../../modules/ladybug-core/src/main/java/com/kycox/game/tools/timer/BeatPacer.java) regarde l'heure réelle et dit combien de battements jouer (en général 0 ou 1, parfois 2), pour que le jeu avance de 25 battements par seconde, quelle que soit la machine.
 
 Où le trouver dans le code :

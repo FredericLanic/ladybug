@@ -30,6 +30,8 @@ const frame: Frame = {
   ...sampleFrame('IN_GAME'),
   layoutVersion: 1,
   revealedCells: [],
+  // dans l'image de référence, Ladybug est morte : on ne la verrait pas
+  ladybug: { ...sampleFrame('IN_GAME').ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
   doors: [{ cell: { x: 1, y: 0 }, openness: 0, approached: false }],
   scoreMessages: [{ position: { x: 0, y: 0 }, value: '10', messageType: 'POINT', progress: 0 }],
 };
@@ -37,12 +39,13 @@ const frame: Frame = {
 function setUp() {
   const host = { appendChild: vi.fn() };
   const failed = vi.fn();
-  const screen = createStage(host as unknown as HTMLElement, failed);
+  const clock = { now: 0 };
+  const screen = createStage(host as unknown as HTMLElement, failed, () => clock.now);
   const app = () => applications.at(-1)!;
   const shown = () => vi.waitFor(() => expect(host.appendChild).toHaveBeenCalled());
   /** Les deux calques posés sur la scène : les murs, puis ce qui bouge. */
   const layers = () => app().stage.children[0].children as unknown as Container[];
-  return { screen, failed, app, shown, layers };
+  return { screen, failed, app, shown, layers, clock };
 }
 
 describe('dessin', () => {
@@ -116,6 +119,34 @@ describe('dessin', () => {
     expect(clear).not.toHaveBeenCalled();
   });
 
+  it('fait glisser Ladybug entre deux images, sans refaire les pastilles', async () => {
+    const { screen, app, shown, layers, clock } = setUp();
+    await shown();
+    const at = (x: number) => ({ ...frame, ladybug: { ...frame.ladybug, position: { x, y: 0 } } });
+    screen.draw(layout);
+    screen.draw(at(0));
+    app().tick();
+    const [flat, pictures] = layers()[1].children as unknown as [Graphics, Container];
+    const ladybug = pictures.children.find((sprite) => sprite.position.x === 24 && sprite.position.y === 24)!;
+
+    screen.draw(at(8));
+    app().tick();
+    const clear = vi.spyOn(flat, 'clear');
+    clock.now = 20;
+    app().tick();
+
+    expect(ladybug.position.x).toBe(28);
+    expect(clear).not.toHaveBeenCalled();
+
+    clock.now = 60;
+    app().tick();
+
+    expect(ladybug.position.x).toBe(32);
+    const set = vi.spyOn(ladybug.position, 'set');
+    app().tick();
+    expect(set).not.toHaveBeenCalled();
+  });
+
   it('garde les images et les textes d’un dessin à l’autre', async () => {
     const { screen, app, shown, layers } = setUp();
     await shown();
@@ -129,6 +160,7 @@ describe('dessin', () => {
     const before = [...pictures.children];
     const [text] = labels.children;
 
+    // plus d'une case d'un coup : saut net, sans glissement
     draw({ ...frame, ladybug: { ...frame.ladybug, position: { x: 48, y: 0 } } });
 
     expect(pictures.children).toStrictEqual(before);
