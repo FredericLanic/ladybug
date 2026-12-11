@@ -123,6 +123,6 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 
 #### W4b : cadrage validé le 11/12/2026
 - **W4b** (front seul, aucun Java), branche `etape-15b-w4b-front-fluide` : 1. boucle de rendu et dessins conservés ; 2. interpolation ; 3. bouche de Ladybug, clignotement des fantômes, agonie ; 4. portes qui pulsent, murs dorés, voile du mode lampe.
-- **Interpolation avec une image de retard** (jusqu'à 40 ms) plutôt que deviner la suite. Saut sans glisser : téléportation, nouveau labyrinthe, réapparition, sortie d'une zone cachée, plus d'une case.
+- **Interpolation avec une image de retard** (jusqu'à 40 ms) plutôt que deviner la suite. Saut sans glisser : téléportation, nouveau labyrinthe, réapparition, sortie d'une zone cachée, plus d'un pas (12 pixels). Le mouvement n'est exact que si les images arrivent à l'heure : une image en avance dans un virage coupe le coin (à remesurer en W4c).
 - L'agonie reproduit la cadence du bureau telle quelle (finie vers la moitié, calculée pour 19 images).
 - **W4c** : mesure du réseau dans le navigateur (compression active ? octets reçus), puis décision sur les différences entre images.
