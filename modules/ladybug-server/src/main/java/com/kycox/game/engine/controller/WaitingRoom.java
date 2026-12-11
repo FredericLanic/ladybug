@@ -215,9 +215,18 @@ public class WaitingRoom {
 		members.stream().filter(member -> !watchers.contains(member))
 		        .filter(member -> players.characterOf(member).isEmpty()).forEach(member -> {
 			        if (hasFreeSeat()) {
-				        characters.stream().anyMatch(character -> players.choose(member, character));
+				        seat(member, characters);
 			        }
 		        });
+	}
+
+	/** Le compte prend le premier personnage qu'on lui accorde ; sinon, il regarde. */
+	private void seat(String member, List<String> characters) {
+		for (var character : characters) {
+			if (players.choose(member, character)) {
+				return;
+			}
+		}
 	}
 
 	private List<String> characters() {
