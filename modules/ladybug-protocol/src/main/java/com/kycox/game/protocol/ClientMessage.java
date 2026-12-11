@@ -14,7 +14,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ClientMessage.Move.class, name = "move"),
         @JsonSubTypes.Type(value = ClientMessage.ChooseCharacter.class, name = "chooseCharacter"),
         @JsonSubTypes.Type(value = ClientMessage.Ready.class, name = "ready"),
-        @JsonSubTypes.Type(value = ClientMessage.Start.class, name = "start") })
+        @JsonSubTypes.Type(value = ClientMessage.Start.class, name = "start"),
+        @JsonSubTypes.Type(value = ClientMessage.ExpectPlayers.class, name = "expectPlayers") })
 public sealed interface ClientMessage {
 
 	/** Premier message : la version du protocole que connaît la page. */
@@ -36,7 +37,11 @@ public sealed interface ClientMessage {
 	record Ready(boolean ready) implements ClientMessage {
 	}
 
-	/** Lancer la partie (accepté de l'organisateur seulement). */
+	/** Le nombre de joueurs attendus (accepté de l'organisateur seulement). */
+	record ExpectPlayers(int count) implements ClientMessage {
+	}
+
+	/** Lancer la partie sans attendre (accepté de l'organisateur seulement). */
 	record Start() implements ClientMessage {
 	}
 }

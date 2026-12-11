@@ -27,7 +27,8 @@ final class SampleMessages {
 	static Stream<ClientMessage> client() {
 		return Stream.of(new ClientMessage.Hello(Protocol.VERSION), new ClientMessage.Move(MoveDirection.LEFT),
 		        new ClientMessage.ChooseCharacter("Cox"), new ClientMessage.ChooseCharacter(null),
-		        new ClientMessage.Ready(true), new ClientMessage.Start());
+		        new ClientMessage.Ready(true), new ClientMessage.Start(),
+		        new ClientMessage.ExpectPlayers(3));
 	}
 
 	static Stream<ServerMessage> server() {
@@ -38,7 +39,7 @@ final class SampleMessages {
 
 	private static ServerMessage.LobbyState lobby() {
 		return new ServerMessage.LobbyState(List.of(new ServerMessage.Player("Alex", "Cox", true, true),
-		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Blinky"), true);
+		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Blinky"), true, 3, 4, 2);
 	}
 
 	private static ServerMessage.Layout layout() {
