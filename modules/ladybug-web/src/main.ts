@@ -23,6 +23,7 @@ startPage(
     character: element<HTMLSelectElement>('#character'),
     start: element<HTMLButtonElement>('#start'),
     newOption: (name) => new Option(name),
+    debug: element<HTMLElement>('#debug'),
   },
   new WebSocket(gameUrl(location)),
   window,

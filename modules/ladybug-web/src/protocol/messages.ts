@@ -164,6 +164,15 @@ export interface ScoreMessage {
 }
 
 /** Le labyrinthe : envoyé à la connexion et quand layoutVersion change. */
+export interface RevealedWall {
+  coordinate: Position;
+  borderLeft: boolean;
+  borderUp: boolean;
+  borderRight: boolean;
+  borderDown: boolean;
+  notAccessible: boolean;
+}
+
 export interface Layout {
   type: 'layout';
   layoutVersion: number;
@@ -171,6 +180,8 @@ export interface Layout {
   nbrLines: number;
   levelRendering: LevelRendering;
   cells: CellShape[];
+  /** Les cases des zones cachées ; vide sauf si le serveur autorise le mode debug. */
+  debugHiddenCells: Position[];
 }
 
 /** L'état de la partie à un battement. */
@@ -187,6 +198,8 @@ export interface Frame {
   contents: CellContent[];
   doors: Door[];
   revealedCells: RevealedCell[];
+  /** La vraie forme des cases qui entourent une zone révélée. */
+  revealedWalls: RevealedWall[];
   scoreMessages: ScoreMessage[];
   sounds: Sound[];
 }

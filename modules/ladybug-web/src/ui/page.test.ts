@@ -14,13 +14,14 @@ function setUp() {
   const notice = { textContent: '' };
   const character = { value: '', disabled: false, replaceChildren: vi.fn() };
   const start = { ...fakeTarget(), disabled: false };
-  const elements = { info, notice, character, start, newOption: (name: string) => name };
-  const screen = { draw: vi.fn() };
+  const debug = { textContent: '', hidden: true };
+  const elements = { info, notice, character, start, debug, newOption: (name: string) => name };
+  const screen = { draw: vi.fn(), setDebug: vi.fn() };
   startPage(elements as unknown as PageElements, socket as unknown as SocketLike, keys as unknown as KeyTarget, screen);
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 1, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
-  return { socket, keys, info, notice, character, start, screen, receive, welcome, sent };
+  return { socket, keys, info, notice, character, start, debug, screen, receive, welcome, sent };
 }
 
 describe('page', () => {
@@ -45,6 +46,23 @@ describe('page', () => {
     expect(character.replaceChildren).toHaveBeenCalledTimes(2);
     expect(character.replaceChildren).toHaveBeenLastCalledWith('Ladybug', 'Blinky');
     expect(character.value).toBe('Blinky');
+  });
+
+  it('montre puis cache le mode debug avec Entrée', () => {
+    const { keys, debug, screen, receive, welcome } = setUp();
+    welcome();
+
+    keys.emit('keydown', { key: 'Enter' });
+    receive(sampleFrame('IN_GAME'));
+
+    expect(debug.hidden).toBe(false);
+    expect(debug.textContent).toContain('pos: ');
+    expect(screen.setDebug).toHaveBeenLastCalledWith(true);
+
+    keys.emit('keydown', { key: 'Enter' });
+
+    expect(debug.hidden).toBe(true);
+    expect(screen.setDebug).toHaveBeenLastCalledWith(false);
   });
 
   it('choisit le personnage puis lance la partie', () => {

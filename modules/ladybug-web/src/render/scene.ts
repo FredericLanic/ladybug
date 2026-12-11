@@ -3,7 +3,11 @@
  * Aucun dessin ici : stage.ts met cette liste à l'écran.
  */
 import type { CellContent, CellShape, Frame, GameStatus, Ghost, Layout, Position } from '../protocol/messages';
+import type { Poses } from './animation';
+import { doorFaces, type DoorFace } from './doors';
+import { NEW_LIFE_GOLD } from './gold';
 import type { ImageName } from './images';
+import { isDetected, lightAt, observersOf } from './lamp';
 import { BLOCK_SIZE } from './walls';
 
 export interface Dot {
@@ -14,18 +18,18 @@ export interface Dot {
 }
 
 export interface Picture {
+  /** Qui est dessiné : la même clé d'une image du serveur à la suivante. */
+  key: string;
   image: ImageName;
   /** Le centre de l'image, en pixels du labyrinthe. */
   x: number;
   y: number;
   /** En quarts de tour, dans le sens des aiguilles d'une montre. */
   quarterTurns: number;
-}
-
-export interface Door {
-  x: number;
-  y: number;
-  opacity: number;
+  /** En mode lampe, moins de 1 hors du cercle de lumière. */
+  alpha?: number;
+  /** Réduite ou agrandie (mode debug). */
+  scale?: number;
 }
 
 export interface Label {
@@ -33,11 +37,16 @@ export interface Label {
   x: number;
   y: number;
   opacity: number;
+  color: number;
 }
 
 export interface Scene {
   dots: Dot[];
-  doors: Door[];
+  doors: DoorFace[];
+  /** Les observateurs du mode lampe (coin haut-gauche), null quand tout est visible. */
+  observers: Position[] | null;
+  /** Les murs dorés de la vie gagnée. */
+  golden: boolean;
   pictures: Picture[];
   labels: Label[];
 }
@@ -80,11 +89,12 @@ const centre = (block: Position) => ({
 /** Les images des personnages font 46 pixels, posées à 1 pixel du coin de la case. */
 const middle = (position: Position) => ({ x: position.x + BLOCK_SIZE / 2, y: position.y + BLOCK_SIZE / 2 });
 
-/** Le labyrinthe déguisé, corrigé par les vraies cases des zones révélées. */
+/** Le labyrinthe déguisé, corrigé par les vraies cases des zones révélées et de leur entourage. */
 export function shownCells(layout: Layout, frame: Frame): CellShape[] {
   const cells = [...layout.cells];
-  for (const revealed of frame.revealedCells) {
-    cells[revealed.coordinate.y * layout.nbrBlocksByLine + revealed.coordinate.x] = revealed;
+  for (const real of [...frame.revealedWalls, ...frame.revealedCells]) {
+    const index = real.coordinate.y * layout.nbrBlocksByLine + real.coordinate.x;
+    cells[index] = { ...cells[index], ...real };
   }
   return cells;
 }
@@ -99,34 +109,42 @@ function eyesOf(direction: Position): ImageName {
   return direction.y < 0 ? 'eyesUp' : 'eyesRight';
 }
 
-function bodyOf(ghost: Ghost): ImageName {
-  if (ghost.status === 'SCARED' || ghost.status === 'FLASH') {
+/** L'image de chaque fantôme ; « orange » est le fruit. */
+export const GHOST_BODIES = { CYAN: 'cyan', ORANGE: 'orangeGhost', PINK: 'pink', RED: 'red' } as const;
+
+function bodyOf(ghost: Ghost, flashGrey: boolean): ImageName {
+  if (ghost.status === 'SCARED' || (ghost.status === 'FLASH' && flashGrey)) {
     return ghost.camouflage ? 'greyCamouflage' : 'grey';
   }
   if (ghost.camouflage) {
     return 'camouflage';
   }
-  // « orange » est le fruit
-  return ({ CYAN: 'cyan', ORANGE: 'orangeGhost', PINK: 'pink', RED: 'red' } as const)[ghost.color];
+  return GHOST_BODIES[ghost.color];
 }
 
 /** Corps, yeux et chapeau ; d'un fantôme mangé il ne reste que les yeux (et le chapeau). */
-function ghostPictures(ghost: Ghost): Picture[] {
+function ghostPictures(ghost: Ghost, flashGrey: boolean): Picture[] {
   const place = { ...middle(ghost.position), quarterTurns: 0 };
   const parts: ImageName[] =
-    ghost.status === 'DYING' ? [eyesOf(ghost.direction), 'hat'] : [bodyOf(ghost), eyesOf(ghost.direction), 'hat'];
-  return parts.map((image) => ({ image, ...place }));
+    ghost.status === 'DYING' ? [eyesOf(ghost.direction), 'hat'] : [bodyOf(ghost, flashGrey), eyesOf(ghost.direction), 'hat'];
+  const keys = parts.length === 2 ? ['eyes', 'hat'] : ['body', 'eyes', 'hat'];
+  return parts.map((image, index) => ({ key: `${ghost.name}:${keys[index]}`, image, ...place }));
 }
 
-function ladybugPictures(frame: Frame): Picture[] {
+function ladybugPictures(frame: Frame, image: ImageName | null): Picture[] {
   const { ladybug, status } = frame;
-  if (ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
+  if (image === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
     return [];
   }
   const { x, y } = ladybug.viewDirection;
   // l'image regarde vers le haut
   const quarterTurns = x > 0 ? 1 : x < 0 ? -1 : y > 0 ? 2 : 0;
-  return [{ image: 'ladybug', ...middle(ladybug.position), quarterTurns }];
+  const place = { ...middle(ladybug.position), quarterTurns };
+  // le logo OX, posé par-dessus et tourné avec elle (réglage ladybug.skin du bureau, actif d'origine)
+  return [
+    { key: 'ladybug', image, ...place },
+    { key: 'ladybug:skin', image: 'ladybugLogo', ...place },
+  ];
 }
 
 function contentDots(contents: CellContent[]): Dot[] {
@@ -139,42 +157,81 @@ function fruitPictures(contents: CellContent[]): Picture[] {
   return contents
     .filter((content) => content.idRefFruit !== NO_FRUIT)
     .map((content) => ({
+      key: `fruit:${content.coordinate.x},${content.coordinate.y}`,
       image: FRUITS[content.idRefFruit] ?? 'cherry',
       ...centre(content.coordinate),
       quarterTurns: 0,
     }));
 }
 
-export function buildScene(layout: Layout, frame: Frame): Scene {
+/** La vie gagnée, au-dessus de Ladybug. */
+function newLifeLabels(frame: Frame, newLife: Poses['newLife']): Label[] {
+  if (newLife === null) {
+    return [];
+  }
+  const { x, y } = frame.ladybug.position;
+  return [
+    { text: '+1 VIE', x: x + BLOCK_SIZE / 2, y: y - newLife.rise, opacity: newLife.opacity, color: NEW_LIFE_GOLD },
+  ];
+}
+
+/** En mode lampe, ce qui est posé sur le labyrinthe reçoit la même lumière que lui. */
+function lit(pictures: Picture[], observers: Position[] | null): Picture[] {
+  return observers === null
+    ? pictures
+    : pictures.map((picture) => ({
+        ...picture,
+        alpha: lightAt(observers, { x: picture.x - BLOCK_SIZE / 2, y: picture.y - BLOCK_SIZE / 2 }),
+      }));
+}
+
+/** Un fantôme joué reste en pleine lumière ; celui de l'ordinateur n'est vu que de près. */
+function seenGhosts(frame: Frame, observers: Position[] | null, flashGrey: boolean): Picture[] {
+  return frame.ghosts.flatMap((ghost) => {
+    const pictures = ghostPictures(ghost, flashGrey);
+    if (!ghost.computed) {
+      return pictures;
+    }
+    return isDetected(observers, ghost.position) ? lit(pictures, observers) : [];
+  });
+}
+
+export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
   const contents = [...frame.contents, ...frame.revealedCells];
+  const cells = shownCells(layout, frame);
+  const observers = observersOf(frame);
   const dots: Dot[] = [];
-  const pictures: Picture[] = [];
-  shownCells(layout, frame).forEach((cell, index) => {
+  const decor: Picture[] = [];
+  cells.forEach((cell, index) => {
     const block = { x: index % layout.nbrBlocksByLine, y: Math.floor(index / layout.nbrBlocksByLine) };
     if (cell.teleportation) {
       dots.push({ ...centre(block), ...TELEPORTATION });
-      pictures.push({ image: 'teleportation', ...centre(block), quarterTurns: 0 });
+      decor.push({ key: `teleportation:${index}`, image: 'teleportation', ...centre(block), quarterTurns: 0 });
     }
     if (cell.ghostReviver) {
       dots.push({ ...centre(block), ...REVIVER });
     }
   });
   dots.push(...contentDots(contents));
-  pictures.push(...fruitPictures(contents), ...ladybugPictures(frame), ...frame.ghosts.flatMap(ghostPictures));
   return {
     dots,
-    // une porte est d'autant plus visible qu'elle est fermée
-    doors: frame.doors.map((door) => ({
-      x: door.cell.x * BLOCK_SIZE,
-      y: door.cell.y * BLOCK_SIZE,
-      opacity: 1 - door.openness,
-    })),
-    pictures,
-    labels: frame.scoreMessages.map((message) => ({
-      text: message.messageType === 'POINT' ? `${message.value} pt` : message.value,
-      x: message.position.x + BLOCK_SIZE / 2,
-      y: message.position.y + BLOCK_SIZE / 2 - message.progress * MESSAGE_RISE,
-      opacity: Math.max(0, Math.min(1, 1 - message.progress)),
-    })),
+    doors: doorFaces(cells, layout.nbrBlocksByLine, layout.nbrLines, frame.doors, poses.pulse),
+    observers,
+    golden: poses.newLife?.golden ?? false,
+    pictures: [
+      ...lit([...decor, ...fruitPictures(contents)], observers),
+      ...ladybugPictures(frame, poses.ladybug),
+      ...seenGhosts(frame, observers, poses.flashGrey),
+    ],
+    labels: [
+      ...frame.scoreMessages.map((message) => ({
+        text: message.messageType === 'POINT' ? `${message.value} pt` : message.value,
+        x: message.position.x + BLOCK_SIZE / 2,
+        y: message.position.y + BLOCK_SIZE / 2 - message.progress * MESSAGE_RISE,
+        opacity: Math.max(0, Math.min(1, 1 - message.progress)),
+        color: 0xffffff,
+      })),
+      ...newLifeLabels(frame, poses.newLife),
+    ],
   };
 }

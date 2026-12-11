@@ -43,7 +43,8 @@ final class SampleMessages {
 
 	private static ServerMessage.Layout layout() {
 		return new ServerMessage.Layout(2, 1, 1, LevelRendering.LINES_RENDERING,
-		        List.of(new ServerMessage.CellShape(true, false, true, false, false, true, false)));
+		        List.of(new ServerMessage.CellShape(true, false, true, false, false, true, false)),
+		        List.of(new Position(0, 0)));
 	}
 
 	private static ServerMessage.Frame frame(Position target) {
@@ -55,7 +56,8 @@ final class SampleMessages {
 		var cell = new CellSnapshot(here, true, false, false, true, false, true, false, false, false, 0);
 		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, ladybug, List.of(ghost), false,
 		        List.of(new ServerMessage.CellContent(here, true, false, 0)), List.of(new DoorSnapshot(here, 0.5, true)),
-		        List.of(cell), List.of(new ScoreMessageSnapshot(here, "200", MessageType.POINT, 0.25)),
+		        List.of(cell), List.of(new ServerMessage.RevealedWall(here, false, true, false, true, true)),
+		        List.of(new ScoreMessageSnapshot(here, "200", MessageType.POINT, 0.25)),
 		        List.of(Sounds.GHOST_EATEN));
 	}
 }

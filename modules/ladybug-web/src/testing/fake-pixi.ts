@@ -15,26 +15,45 @@ const point = () => ({
 export class Container {
   children: Container[] = [];
   position = point();
+  scale = point();
   alpha = 1;
   rotation = 0;
   destroyed = false;
+  zIndex = 0;
+  visible = true;
+  tint = 0xffffff;
+  sortableChildren = false;
+  parent: Container | null = null;
 
   addChild(...added: Container[]) {
+    added.forEach((child) => (child.parent = this));
     this.children.push(...added);
   }
 
   removeChildren() {
-    return this.children.splice(0);
+    const removed = this.children.splice(0);
+    removed.forEach((child) => (child.parent = null));
+    return removed;
   }
 
+  /** Comme PixiJS, un objet détruit quitte son parent. */
   destroy() {
     this.destroyed = true;
+    const index = this.parent?.children.indexOf(this) ?? -1;
+    if (index >= 0) {
+      this.parent!.children.splice(index, 1);
+    }
   }
 }
 
 export class Graphics extends Container {
   /** Les ordres de dessin, dans l'ordre : leur nom puis leurs valeurs. */
   calls: [string, ...unknown[]][] = [];
+
+  clear() {
+    this.calls = [];
+    return this;
+  }
 
   private note(name: string, values: unknown[]) {
     this.calls.push([name, ...values]);
@@ -73,7 +92,7 @@ export class Graphics extends Container {
 export class Sprite extends Container {
   anchor = point();
 
-  constructor(readonly texture: unknown) {
+  constructor(public texture: unknown) {
     super();
   }
 }
@@ -96,6 +115,13 @@ export class Application {
   canvas = { tag: 'canvas' };
   size = { width: 0, height: 0 };
   resizes = 0;
+  private loop: (() => void)[] = [];
+  ticker = { add: (step: () => void) => this.loop.push(step) };
+
+  /** Un tour de la boucle d'affichage. */
+  tick() {
+    this.loop.forEach((step) => step());
+  }
   renderer = {
     resize: (width: number, height: number) => {
       this.size = { width, height };
@@ -110,7 +136,20 @@ export class Application {
   async init() {}
 }
 
+/** Une texture tirée d'un canvas : on compte ses mises à jour. */
+export const Texture = {
+  from: (resource: unknown) => {
+    const source = {
+      updates: 0,
+      update() {
+        this.updates++;
+      },
+    };
+    return { resource, source };
+  },
+};
+
 export const Assets = {
   /** Une image « chargée » est remplacée par son adresse, ce qui permet de la reconnaître. */
-  load: async (url: string): Promise<unknown> => url,
+  load: async ({ src }: { src: string; parser: string }): Promise<unknown> => src,
 };

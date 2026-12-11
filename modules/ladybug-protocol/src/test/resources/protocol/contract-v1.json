@@ -53,6 +53,10 @@
       "notAccessible" : false,
       "ghostReviver" : true,
       "teleportation" : false
+    } ],
+    "debugHiddenCells" : [ {
+      "x" : 0,
+      "y" : 0
     } ]
   }, {
     "type" : "frame",
@@ -142,6 +146,17 @@
       "ghostReviver" : false,
       "teleportation" : false,
       "idRefFruit" : 0
+    } ],
+    "revealedWalls" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "borderLeft" : false,
+      "borderUp" : true,
+      "borderRight" : false,
+      "borderDown" : true,
+      "notAccessible" : true
     } ],
     "scoreMessages" : [ {
       "position" : {
@@ -244,6 +259,17 @@
       "ghostReviver" : false,
       "teleportation" : false,
       "idRefFruit" : 0
+    } ],
+    "revealedWalls" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "borderLeft" : false,
+      "borderUp" : true,
+      "borderRight" : false,
+      "borderDown" : true,
+      "notAccessible" : true
     } ],
     "scoreMessages" : [ {
       "position" : {

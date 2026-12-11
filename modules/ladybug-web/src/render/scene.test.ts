@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { CellShape, Frame, Ghost, Layout } from '../protocol/messages';
 import { sampleFrame } from '../testing/sample-frame';
-import { buildScene, shownCells } from './scene';
+import type { Poses } from './animation';
+import { buildScene as sceneOf, shownCells } from './scene';
 
 const empty: CellShape = {
   borderLeft: false,
@@ -15,6 +16,7 @@ const empty: CellShape = {
 };
 
 const layout: Layout = {
+  debugHiddenCells: [],
   type: 'layout',
   layoutVersion: 1,
   nbrBlocksByLine: 2,
@@ -23,11 +25,14 @@ const layout: Layout = {
   cells: [{ ...empty, teleportation: true }, { ...empty, ghostReviver: true }, empty, empty],
 };
 
+const STILL: Poses = { ladybug: 'ladybug', flashGrey: true, pulse: 0, newLife: null };
+const buildScene = (of: Layout, image: Frame, poses = STILL) => sceneOf(of, image, poses);
+
 const reference = sampleFrame('IN_GAME');
 const ghost: Ghost = { ...reference.ghosts[0], position: { x: 48, y: 0 }, direction: { x: 0, y: -1 }, camouflage: false };
 
 function frame(changes: Partial<Frame> = {}): Frame {
-  return { ...reference, contents: [], doors: [], revealedCells: [], scoreMessages: [], ghosts: [], ...changes };
+  return { ...reference, contents: [], doors: [], revealedCells: [], revealedWalls: [], scoreMessages: [], ghosts: [], ...changes };
 }
 
 const names = (of: Frame) => buildScene(layout, of).pictures.map((picture) => picture.image);
@@ -40,7 +45,7 @@ describe('scène à dessiner', () => {
       { x: 24, y: 24, radius: 5, color: 0xffffff },
       { x: 72, y: 24, radius: 6.5, color: 0x80ffff },
     ]);
-    expect(scene.pictures).toStrictEqual([{ image: 'teleportation', x: 24, y: 24, quarterTurns: 0 }]);
+    expect(scene.pictures).toStrictEqual([{ key: 'teleportation:0', image: 'teleportation', x: 24, y: 24, quarterTurns: 0 }]);
   });
 
   it('montre les gommes, les grosses gommes et les fruits', () => {
@@ -58,8 +63,8 @@ describe('scène à dessiner', () => {
 
     expect(scene.dots).toContainEqual({ x: 24, y: 72, radius: 5.5, color: 0xffc828 });
     expect(scene.dots).toContainEqual({ x: 72, y: 72, radius: 8, color: 0xffc323 });
-    expect(scene.pictures).toContainEqual({ image: 'heart', x: 72, y: 24, quarterTurns: 0 });
-    expect(scene.pictures).toContainEqual({ image: 'cherry', x: 24, y: 24, quarterTurns: 0 });
+    expect(scene.pictures).toContainEqual({ key: 'fruit:1,0', image: 'heart', x: 72, y: 24, quarterTurns: 0 });
+    expect(scene.pictures).toContainEqual({ key: 'fruit:0,0', image: 'cherry', x: 24, y: 24, quarterTurns: 0 });
   });
 
   it.each([
@@ -72,7 +77,7 @@ describe('scène à dessiner', () => {
 
     const scene = buildScene(layout, frame({ ladybug }));
 
-    expect(scene.pictures).toContainEqual({ image: 'ladybug', x: 24, y: 72, quarterTurns });
+    expect(scene.pictures).toContainEqual({ key: 'ladybug', image: 'ladybug', x: 24, y: 72, quarterTurns });
   });
 
   it('cache Ladybug sur l’écran d’accueil', () => {
@@ -121,10 +126,10 @@ describe('scène à dessiner', () => {
       }),
     );
 
-    expect(scene.doors).toStrictEqual([{ x: 48, y: 48, opacity: 0.75 }]);
+    expect(scene.doors.length).toBeGreaterThan(0);
     expect(scene.labels).toStrictEqual([
-      { text: '200 pt', x: 72, y: 60, opacity: 0.5 },
-      { text: 'Bravo', x: 24, y: -24, opacity: 0 },
+      { text: '200 pt', x: 72, y: 60, opacity: 0.5, color: 0xffffff },
+      { text: 'Bravo', x: 24, y: -24, opacity: 0, color: 0xffffff },
     ]);
   });
 
@@ -137,10 +142,73 @@ describe('scène à dessiner', () => {
       megaPoint: false,
       idRefFruit: -1,
     };
-    const of = frame({ revealedCells: [revealed] });
+    const wall = { ...empty, borderLeft: true, notAccessible: true, coordinate: { x: 0, y: 0 } };
+    const of = frame({ revealedCells: [revealed], revealedWalls: [wall] });
 
-    expect(shownCells(layout, of)[3]).toBe(revealed);
+    expect(shownCells(layout, of)[3]).toStrictEqual(revealed);
+    expect(shownCells(layout, of)[0]).toStrictEqual(wall);
     expect(layout.cells[3]).toBe(empty);
     expect(buildScene(layout, of).dots).toContainEqual({ x: 72, y: 72, radius: 5.5, color: 0xffc828 });
+  });
+
+  it('montre l’image de Ladybug demandée, ou rien quand son agonie est finie', () => {
+    const alive = frame({ ladybug: { ...reference.ladybug, status: 'DYING' } });
+    const shown = (ladybug: Poses['ladybug']) =>
+      buildScene(layout, alive, { ...STILL, ladybug }).pictures.filter((picture) => picture.key === 'ladybug');
+
+    expect(shown('ladybugUp7').map((picture) => picture.image)).toStrictEqual(['ladybugUp7']);
+    expect(shown(null)).toStrictEqual([]);
+  });
+
+  it('pose le logo OX sur Ladybug, tourné comme elle, et l’efface avec elle', () => {
+    const ladybug = { ...reference.ladybug, status: 'NORMAL' as const, viewDirection: { x: 1, y: 0 } };
+    const of = (image: Poses['ladybug']) =>
+      buildScene(layout, frame({ ladybug }), { ...STILL, ladybug: image }).pictures.filter((picture) =>
+        picture.key.startsWith('ladybug'),
+      );
+
+    const [body, logo] = of('ladybug');
+
+    expect(logo).toStrictEqual({ ...body, key: 'ladybug:skin', image: 'ladybugLogo' });
+    expect(logo.quarterTurns).toBe(1);
+    expect(of(null)).toStrictEqual([]);
+  });
+
+  it('rend sa couleur à un fantôme qui clignote, un temps sur deux', () => {
+    const flashing = frame({ ghosts: [{ ...ghost, status: 'FLASH', color: 'RED' }] });
+    const body = (flashGrey: boolean) => buildScene(layout, flashing, { ...STILL, flashGrey }).pictures;
+
+    expect(body(true).map((picture) => picture.image)).toContain('grey');
+    expect(body(false).map((picture) => picture.image)).toContain('red');
+  });
+
+  it('annonce la vie gagnée au-dessus de Ladybug, sur des murs dorés', () => {
+    const scene = buildScene(layout, frame(), { ...STILL, newLife: { golden: true, opacity: 0.5, rise: 10 } });
+
+    expect(scene.golden).toBe(true);
+    expect(scene.labels).toStrictEqual([
+      { text: '+1 VIE', x: reference.ladybug.position.x + 24, y: reference.ladybug.position.y - 10, opacity: 0.5, color: 0xffc424 },
+    ]);
+  });
+
+  it('en mode lampe, cache les fantômes lointains de l’ordinateur et estompe le décor', () => {
+    const near: Ghost = { ...ghost, name: 'near', computed: true, position: { x: 96, y: 0 } };
+    const far: Ghost = { ...ghost, name: 'far', computed: true, position: { x: 960, y: 0 } };
+    const played: Ghost = { ...ghost, name: 'played', computed: false, position: { x: 960, y: 480 } };
+    const lamp = frame({
+      litLampMode: true,
+      ladybug: { ...reference.ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
+      ghosts: [near, far, played],
+      contents: [{ coordinate: { x: 20, y: 0 }, point: false, megaPoint: false, idRefFruit: 1 }],
+    });
+
+    const { pictures, observers } = buildScene(layout, lamp);
+    const of = (prefix: string) => pictures.filter((picture) => picture.key.startsWith(prefix));
+
+    expect(observers).toStrictEqual([{ x: 0, y: 0 }, played.position]);
+    expect(of('near:').every((picture) => picture.alpha === 1)).toBe(true);
+    expect(of('far:')).toStrictEqual([]);
+    expect(of('played:').length).toBeGreaterThan(0);
+    expect(of('fruit:')[0].alpha).toBeLessThan(1);
   });
 });

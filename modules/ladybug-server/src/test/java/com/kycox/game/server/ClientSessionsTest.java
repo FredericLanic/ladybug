@@ -23,7 +23,7 @@ class ClientSessionsTest {
 	private final MessageCodec codec = new MessageCodec();
 	private final ClientSessions sessions = new ClientSessions(codec);
 	private final ServerMessage.Welcome welcome = new ServerMessage.Welcome(1, "joueur-1");
-	private final ServerMessage.Layout layout = new ServerMessage.Layout(0, 0, 0, null, List.of());
+	private final ServerMessage.Layout layout = new ServerMessage.Layout(0, 0, 0, null, List.of(), List.of());
 	private final ServerMessage.Rejected other = new ServerMessage.Rejected("état");
 
 	private List<ServerMessage> receivedBy(ClientConnection connection) {

@@ -41,7 +41,9 @@ mvn -q spring-boot:run -Dspring-boot.run.workingDirectory=$HOME/Documents/perso/
 | `--ladybug.mode=LOCAL` | mode de lancement (seul mode pour l'instant) |
 | `-Dladybug.seed=123` | rejoue le même hasard : la graine est écrite dans les logs à chaque partie (`Random seed …`) |
 | `-Dladybug.rendering=LINES_RENDERING` | impose le style des murs au lieu du tirage au hasard : `LINES_RENDERING`, `TILES_RENDERING_492`, `TILES_RENDERING_584` ou `TILES_RENDERING_REDLINES` (une valeur inconnue revient au hasard) |
+| `-Dladybug.startLevel=9` | la partie démarre au plus tôt à ce niveau (utile pour essayer les portes, à partir du 4, ou les niveaux inventés, à partir du 9) |
 | `-Dladybug.litLamp=true` | impose le mode lampe à chaque niveau : `true` (allumée) ou `false` (éteinte). Sans l'option, tirage au hasard (F6 change ensuite en cours de niveau) |
+| `-Dladybug.debug=true` | serveur web seulement : autorise l'envoi des zones cachées au mode debug du navigateur (touche `Entrée`). Coupé d'origine, à ne jamais activer en ligne |
 | `-Dladybug.generator.secretDoors=2` | nombre de raccourcis secrets (portes) dans les niveaux inventés par le jeu ; 0 par défaut |
 | `-Dladybug.generator.hiddenPockets=2` | nombre de cachettes (case cachée avec gomme et porte) dans les niveaux inventés ; 0 par défaut |
 

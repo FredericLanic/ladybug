@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CellShape } from '../protocol/messages';
-import { wallStrokes } from './walls';
+import { outlineOf, wallStrokes } from './walls';
 
 const empty: CellShape = {
   borderLeft: false,
@@ -53,5 +53,35 @@ describe('murs en traits', () => {
     expect(strokes).toContainEqual(arc(120, 120, 180));
     expect(strokes).toContainEqual(line(120, 96, 144, 96));
     expect(strokes).toContainEqual(line(96, 120, 96, 144));
+  });
+
+  it('ne double pas l’arrondi d’un mur par le bord droit de la case voisine', () => {
+    const wall = { notAccessible: true, borderLeft: true, borderUp: true, borderRight: true, borderDown: true };
+    // un mur seul au milieu de 5 × 5, et ses quatre voisines qui portent le bord commun
+    const cells = maze(5, 5, {
+      12: wall,
+      7: { borderDown: true },
+      17: { borderUp: true },
+      11: { borderRight: true },
+      13: { borderLeft: true },
+    });
+
+    const strokes = wallStrokes(cells, 5, 5);
+
+    expect(strokes).toContainEqual(arc(120, 120, 180));
+    expect(strokes).not.toContainEqual(line(96, 96, 96, 144));
+    expect(strokes).not.toContainEqual(line(96, 96, 144, 96));
+    expect(outlineOf(cells, 5, 5)[11].borderRight).toBe(false);
+    // le labyrinthe reçu n'est pas modifié
+    expect(cells[11].borderRight).toBe(true);
+  });
+
+  it('retire les bords extérieurs, dessinés à part', () => {
+    const all = { borderLeft: true, borderUp: true, borderRight: true, borderDown: true };
+
+    const [first, , , , , , , , last] = outlineOf(maze(3, 3, { 0: all, 8: all }), 3, 3);
+
+    expect(first).toMatchObject({ borderLeft: false, borderUp: false, borderRight: true, borderDown: true });
+    expect(last).toMatchObject({ borderLeft: true, borderUp: true, borderRight: false, borderDown: false });
   });
 });

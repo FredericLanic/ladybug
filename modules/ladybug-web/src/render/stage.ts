@@ -1,13 +1,24 @@
-/** Le dessin avec PixiJS : les murs une fois par labyrinthe, le reste à chaque image. */
-import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+/**
+ * Le dessin avec PixiJS : les murs une fois par labyrinthe, le reste à chaque image du serveur.
+ * Les messages ne font que noter ce qui est arrivé ; c'est la boucle de PixiJS qui dessine
+ * (pattern « Game Loop »). Entre deux images du serveur, les personnages glissent (motion.ts).
+ */
+import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js';
 
 import type { Frame, Layout } from '../protocol/messages';
+import { agonyStart, newLifeStart, posesAt } from './animation';
+import { debugShapes, type DebugShapes } from './debug';
+import { toGold } from './gold';
 import { IMAGES, type ImageName } from './images';
+import { frameAt, isMoving, startMotion, type Motion } from './motion';
 import { buildScene, shownCells, type Scene } from './scene';
+import { labelPool, spritePool } from './sprites';
+import { createVeil, type CanvasFactory } from './veil';
 import { BLOCK_SIZE, wallStrokes, type Stroke } from './walls';
 
 export interface Screen {
   draw(message: Layout | Frame): void;
+  setDebug(on: boolean): void;
 }
 
 /** Les traits épais des murs débordent du labyrinthe. */
@@ -23,8 +34,11 @@ const TUBE = [
 
 /** Couleur des portes en rendu en traits : les murs tirés vers le violet. */
 const DOOR_COLOR = 0x852bff;
+/** En murs « tube », le trait du mur est large : on efface large et on pointille épais. */
+const DOOR_ERASER = 10;
+const DOOR_LINE = 4;
 
-function wallsOf(strokes: Stroke[]): Container {
+function wallsOf(strokes: Stroke[], golden: boolean): Container {
   const walls = new Container();
   for (const { color, width, offset } of TUBE) {
     const layer = new Graphics();
@@ -38,41 +52,85 @@ function wallsOf(strokes: Stroke[]): Container {
           .arc(stroke.x, stroke.y, stroke.radius, start, (stroke.end * Math.PI) / 180);
       }
     }
-    layer.stroke({ color, width, cap: 'square' });
+    layer.stroke({ color: golden ? toGold(color) : color, width, cap: 'square' });
     layer.position.set(-offset, -offset);
     walls.addChild(layer);
   }
   return walls;
 }
 
-function paint(layer: Container, scene: Scene, textures: Record<ImageName, Texture>): void {
+/** `fresh` : une image du serveur est arrivée, les portes et les pastilles sont à refaire. */
+type Paint = (scene: Scene, fresh: boolean, width: number, height: number, debug: DebugShapes | null) => void;
+
+/** Les formes du mode debug, par-dessus le voile de la lampe. */
+function paintDebug(layer: Graphics, debug: DebugShapes): void {
+  for (const { x, y } of debug.hidden) {
+    layer.rect(x + 0.5, y + 0.5, BLOCK_SIZE - 1, BLOCK_SIZE - 1).stroke({ color: 0xff0000, width: 1 });
+  }
+  for (const { x, y, radius } of debug.circles) {
+    layer.circle(x, y, radius).stroke({ color: 0xff0000, width: 1 });
+  }
+  for (const { color, dashes } of debug.lines) {
+    for (const [x1, y1, x2, y2] of dashes) {
+      layer.moveTo(x1, y1).lineTo(x2, y2);
+    }
+    layer.stroke({ color, width: 2 });
+  }
+}
+
+/** Les calques de ce qui bouge, du fond vers le devant. */
+function movingLayers(parent: Container, textures: Record<ImageName, Texture>, createCanvas: CanvasFactory): Paint {
   const flat = new Graphics();
-  for (const door of scene.doors) {
-    flat.rect(door.x, door.y, BLOCK_SIZE, BLOCK_SIZE).fill({ color: DOOR_COLOR, alpha: door.opacity * 0.6 });
-  }
-  for (const dot of scene.dots) {
-    flat.circle(dot.x, dot.y, dot.radius).fill(dot.color);
-  }
-  layer.addChild(flat);
-  for (const picture of scene.pictures) {
-    const sprite = new Sprite(textures[picture.image]);
-    sprite.anchor.set(0.5);
-    sprite.position.set(picture.x, picture.y);
-    sprite.rotation = (picture.quarterTurns * Math.PI) / 2;
-    layer.addChild(sprite);
-  }
-  for (const label of scene.labels) {
-    const text = new Text({ text: label.text, style: { fill: 0xffffff, fontSize: 14, fontWeight: 'bold' } });
-    text.anchor.set(0.5);
-    text.position.set(label.x, label.y);
-    text.alpha = label.opacity;
-    layer.addChild(text);
-  }
+  const veilLayer = new Container();
+  const pictureLayer = new Container();
+  const labelLayer = new Container();
+  const overlay = new Graphics();
+  const targetLayer = new Container();
+  parent.addChild(flat, veilLayer, pictureLayer, labelLayer, overlay, targetLayer);
+  const targets = spritePool(targetLayer, textures);
+  const veil = createVeil(veilLayer, createCanvas);
+  const pictures = spritePool(pictureLayer, textures);
+  const labels = labelPool(labelLayer);
+  return (scene, fresh, width, height, debug) => {
+    if (fresh) {
+      overlay.clear();
+      if (debug) {
+        paintDebug(overlay, debug);
+      }
+      targets.show(debug?.targets ?? []);
+      flat.clear();
+      for (const door of scene.doors) {
+        if (door.erase) {
+          const [x1, y1, x2, y2] = door.erase;
+          flat.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x000000, width: DOOR_ERASER });
+        }
+        for (const [x1, y1, x2, y2] of door.dashes) {
+          flat.moveTo(x1, y1).lineTo(x2, y2);
+        }
+        flat.stroke({ color: DOOR_COLOR, width: DOOR_LINE, alpha: door.alpha });
+      }
+      for (const dot of scene.dots) {
+        flat.circle(dot.x, dot.y, dot.radius).fill(dot.color);
+      }
+    }
+    veil.show(scene.observers, width, height);
+    pictures.show(scene.pictures);
+    labels.show(scene.labels);
+  };
 }
 
 async function loadTextures(): Promise<Record<ImageName, Texture>> {
   const names = Object.keys(IMAGES) as ImageName[];
-  const textures = await Promise.all(names.map((name) => Assets.load<Texture>(IMAGES[name])));
+  const textures = await Promise.all(
+    names.map(async (name) => {
+      // PixiJS ne reconnaît pas le .gif du logo, et rend alors null sans erreur
+      const texture = await Assets.load<Texture>({ src: IMAGES[name], parser: 'texture' });
+      if (!texture) {
+        throw new Error(`image illisible : ${name}`);
+      }
+      return texture;
+    }),
+  );
   return Object.fromEntries(names.map((name, index) => [name, textures[index]])) as Record<ImageName, Texture>;
 }
 
@@ -80,10 +138,22 @@ async function loadTextures(): Promise<Record<ImageName, Texture>> {
  * Prépare le dessin dans l'élément donné. Les images du serveur arrivées avant la fin du
  * chargement ne sont pas perdues : la dernière est dessinée dès que tout est prêt.
  */
-export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (reason: string) => void): Screen {
+export function createStage(
+  host: Pick<HTMLElement, 'appendChild'>,
+  failed: (reason: string) => void,
+  now: () => number = () => performance.now(),
+  createCanvas: CanvasFactory = () => document.createElement('canvas'),
+): Screen {
   let layout: Layout | null = null;
-  let frame: Frame | null = null;
-  let ready: { app: Application; textures: Record<ImageName, Texture> } | null = null;
+  let motion: Motion | null = null;
+  let agonySince: number | null = null;
+  let newLifeSince: number | null = null;
+  let ready: { app: Application; paint: Paint } | null = null;
+  // quelque chose est arrivé depuis le dernier dessin
+  let changed = false;
+  // les personnages n'ont pas fini de glisser
+  let gliding = false;
+  let debugOn = false;
   const world = new Container();
   const walls = new Container();
   const moving = new Container();
@@ -92,19 +162,29 @@ export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (rea
 
   const render = () => {
     // une image d'un autre labyrinthe attend que le sien soit arrivé
-    if (!ready || !layout || !frame || frame.layoutVersion !== layout.layoutVersion) {
+    if (!ready || !layout || !motion || motion.target.layoutVersion !== layout.layoutVersion) {
       return;
     }
+    const time = now();
+    const frame = frameAt(motion, time);
+    const fresh = changed;
+    changed = false;
+    gliding = isMoving(motion, time);
     const { nbrBlocksByLine: columns, nbrLines: rows } = layout;
-    const key = `${layout.layoutVersion}:${frame.revealedCells.map((cell) => `${cell.coordinate.x},${cell.coordinate.y}`).join(' ')}`;
+    const scene = buildScene(layout, frame, posesAt(time, frame.ladybug, agonySince, newLifeSince));
+    const width = columns * BLOCK_SIZE;
+    const height = rows * BLOCK_SIZE;
+    const revealed = [...frame.revealedWalls, ...frame.revealedCells]
+      .map((cell) => `${cell.coordinate.x},${cell.coordinate.y}`)
+      .join(' ');
+    const key = `${layout.layoutVersion}:${scene.golden}:${revealed}`;
     if (key !== drawn) {
       drawn = key;
-      ready.app.renderer.resize(columns * BLOCK_SIZE + 2 * MARGIN, rows * BLOCK_SIZE + 2 * MARGIN);
+      ready.app.renderer.resize(width + 2 * MARGIN, height + 2 * MARGIN);
       walls.removeChildren().forEach((child) => child.destroy({ children: true, context: true }));
-      walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows)));
+      walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows), scene.golden));
     }
-    moving.removeChildren().forEach((child) => child.destroy());
-    paint(moving, buildScene(layout, frame), ready.textures);
+    ready.paint(scene, fresh, width, height, debugOn ? debugShapes(layout, frame) : null);
   };
 
   const start = async () => {
@@ -115,22 +195,33 @@ export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (rea
     world.addChild(walls, moving);
     app.stage.addChild(world);
     host.appendChild(app.canvas);
-    ready = { app, textures };
-    render();
+    ready = { app, paint: movingLayers(moving, textures, createCanvas) };
+    app.ticker.add(() => {
+      if (changed || gliding) {
+        render();
+      }
+    });
   };
 
   start().catch((error: unknown) => failed(`Le dessin du jeu n'a pas pu démarrer : ${String(error)}`));
 
   return {
+    setDebug(on) {
+      debugOn = on;
+      changed = true;
+    },
     draw(message) {
       if (message.type === 'layout') {
         layout = message;
         // même numéro après un redémarrage du serveur : les murs sont refaits
         drawn = '';
       } else {
-        frame = message;
+        const time = now();
+        motion = startMotion(motion, message, time);
+        agonySince = agonyStart(agonySince, message, time);
+        newLifeSince = newLifeStart(newLifeSince, message, time);
       }
-      render();
+      changed = true;
     },
   };
 }

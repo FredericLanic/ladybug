@@ -25,6 +25,8 @@ import org.slf4j.LoggerFactory;
 
 public class CurrentProgramStatus {
 	private static final Logger logger = LoggerFactory.getLogger(CurrentProgramStatus.class);
+	/** Option de lancement {@code -Dladybug.startLevel=N} : la partie ne démarre pas avant le niveau N. */
+	static final String START_LEVEL_PROPERTY = "ladybug.startLevel";
 
 	@Setter
 	@Getter
@@ -56,8 +58,12 @@ public class CurrentProgramStatus {
 		levelRepository.saveNumLevel(numLevel);
 	}
 
+	/**
+	 * Passe au niveau suivant, jamais en dessous du niveau de départ demandé par
+	 * {@value #START_LEVEL_PROPERTY} (une valeur absente ou illisible vaut 1).
+	 */
 	public void updateNextLevel() {
-		numLevel++;
+		numLevel = Math.max(numLevel + 1, Integer.getInteger(START_LEVEL_PROPERTY, 1));
 	}
 
 	public boolean isGameEnd() {

@@ -7,9 +7,10 @@ function press(key: string, { playing = true } = {}) {
   const target = fakeTarget();
   const move = vi.fn();
   const preventDefault = vi.fn();
-  listenKeyboard(target as unknown as KeyTarget, () => playing, move);
+  const debug = vi.fn();
+  listenKeyboard(target as unknown as KeyTarget, () => playing, move, debug);
   target.emit('keydown', { key, preventDefault });
-  return { move, preventDefault };
+  return { move, preventDefault, debug, target };
 }
 
 describe('clavier', () => {
@@ -23,6 +24,15 @@ describe('clavier', () => {
 
     expect(move).toHaveBeenCalledWith(direction);
     expect(preventDefault).toHaveBeenCalled();
+  });
+
+  it('bascule le mode debug avec Entrée, une fois par appui', () => {
+    const { debug, move, target } = press('Enter', { playing: false });
+
+    target.emit('keydown', { key: 'Enter', repeat: true });
+
+    expect(debug).toHaveBeenCalledOnce();
+    expect(move).not.toHaveBeenCalled();
   });
 
   it('laisse les autres touches au navigateur', () => {
@@ -43,7 +53,7 @@ describe('clavier', () => {
     const target = fakeTarget();
     const move = vi.fn();
     let playing = false;
-    listenKeyboard(target as unknown as KeyTarget, () => playing, move);
+    listenKeyboard(target as unknown as KeyTarget, () => playing, move, vi.fn());
     const held = { key: 'ArrowUp', repeat: true, preventDefault: vi.fn() };
 
     target.emit('keydown', held);

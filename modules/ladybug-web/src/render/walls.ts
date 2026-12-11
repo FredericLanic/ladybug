@@ -1,6 +1,6 @@
 /**
- * Le contour des murs en traits : la même table de règles que LinesRendering et WallSpot
- * (rendu Swing). Aucun dessin ici : on rend une liste de traits, en pixels du labyrinthe.
+ * Le contour des murs en traits : le même contour que MazeOutline et la même table de règles que
+ * LinesRendering et WallSpot (rendu Swing). Aucun dessin ici : on rend une liste de traits, en pixels du labyrinthe.
  */
 import type { CellShape } from '../protocol/messages';
 
@@ -43,6 +43,47 @@ const STROKES = {
   downLeftHalf: line(0, 2, 1, 2),
   downRightHalf: line(1, 2, 2, 2),
 };
+
+/**
+ * Le contour à dessiner (MazeOutline du bureau). Les bords d'une case ne sont pas tous tracés :
+ * une case voisine d'un mur perd le bord qu'elle partage avec lui, sinon ce trait droit double
+ * l'arrondi du mur ; le bord extérieur du labyrinthe est dessiné à part, par les règles de place.
+ */
+export function outlineOf(cells: CellShape[], columns: number, rows: number): CellShape[] {
+  const outline = cells.map((cell) => ({ ...cell }));
+  // colonne après colonne, comme au bureau : un bord retiré n'est plus lu par les cases suivantes
+  for (let column = 0; column < columns; column++) {
+    for (let row = 0; row < rows; row++) {
+      const index = row * columns + column;
+      const cell = outline[index];
+      if (cell.notAccessible) {
+        if (cell.borderUp && row > 0) {
+          outline[index - columns].borderDown = false;
+        }
+        if (cell.borderDown && row < rows - 1) {
+          outline[index + columns].borderUp = false;
+        }
+        if (cell.borderLeft && column > 0) {
+          outline[index - 1].borderRight = false;
+        }
+        if (cell.borderRight && column < columns - 1) {
+          outline[index + 1].borderLeft = false;
+        }
+      }
+      if (column === 0) {
+        cell.borderLeft = false;
+      } else if (column === columns - 1) {
+        cell.borderRight = false;
+      }
+      if (row === 0) {
+        cell.borderUp = false;
+      } else if (row === rows - 1) {
+        cell.borderDown = false;
+      }
+    }
+  }
+  return outline;
+}
 
 /** La configuration d'une case : ses bordures, sa place et ses voisines. */
 function spotOf(cells: CellShape[], columns: number, rows: number, column: number, row: number) {
@@ -114,9 +155,10 @@ const RULES: Rule[] = [
 /** Tous les traits du labyrinthe, case après case ; les cases sont rangées ligne par ligne. */
 export function wallStrokes(cells: CellShape[], columns: number, rows: number): Stroke[] {
   const strokes: Stroke[] = [];
+  const outline = outlineOf(cells, columns, rows);
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
-      const spot = spotOf(cells, columns, rows, column, row);
+      const spot = spotOf(outline, columns, rows, column, row);
       for (const [applies, stroke] of RULES) {
         if (applies(spot)) {
           strokes.push(STROKES[stroke](column * BLOCK_SIZE, row * BLOCK_SIZE));

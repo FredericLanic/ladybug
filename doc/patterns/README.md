@@ -14,7 +14,7 @@ Les outils qui surveillent le code (ArchUnit, JaCoCo, SonarQube Cloud, CI, robot
 | [Test unitaire](test-unitaire.md) | Vérifier automatiquement une petite partie du jeu, sans le lancer. | 3 |
 | [Command](command.md) | Une action venue d'ailleurs est mise de côté, puis jouée par la boucle au bon moment. | 15b (W2a) |
 | [Producteur / consommateur](producteur-consommateur.md) | Le jeu dépose les messages dans une file, un autre fil les envoie : un navigateur lent ne fige rien. | 15b (W3) |
-| [Game Loop / Update Method](game-loop.md) | Une seule horloge, la boucle du jeu, fait avancer tout ce qui dépend du temps, battement par battement. | 3 (3.5.1) |
+| [Game Loop / Update Method](game-loop.md) | Une seule horloge, la boucle du jeu, fait avancer tout ce qui dépend du temps, battement par battement. | 3 (3.5.1), 15b (W4b) |
 | [Configuration externalisée](configuration-externalisee.md) | Régler le jeu (fantômes, apparence) avec des fichiers posés à côté, sans recompiler ; profil « gui » pour charger le jeu sans écran. | 2 |
 | [Golden master](golden-master.md) | Figer le journal d'une partie de référence pour voir tout changement de comportement, au battement près. | 3 (3.5.2) |
 | [Test de mutation](test-de-mutation.md) | Glisser de petites erreurs dans le code pour vérifier que les tests les détectent : tester les tests. | 3 (3.5.5) |
@@ -28,3 +28,4 @@ Les outils qui surveillent le code (ArchUnit, JaCoCo, SonarQube Cloud, CI, robot
 | [Null Object](null-object.md) | Une valeur de repli (image, stratégie, échelle de difficulté) plutôt qu'un plantage, et le danger d'un repli qui masque une erreur. | 6 (6.1, 6.6, I24) |
 | [Builder](builder.md) | Les 8 réglages du générateur de niveaux se donnent par leur nom (`GeneratorSettings.builder().secretDoors(2).build()`) au lieu de 8 nombres à la suite. | 7 bis (7 bis.3) |
 | [Raycasting](raycasting.md) | Fabriquer une vue 3D à la première personne avec un rayon par colonne d'écran sur le plan 2D (`RayCaster`, `FpsRenderer`). | 10 (I27) |
+| [Object Pool](object-pool.md) | Garder les images et les textes du navigateur et les déplacer, au lieu de les recréer à chaque message. | 15b (W4b) |

@@ -50,8 +50,8 @@
 | W5 | comptes et connexion | tests des refus |
 | W6 | salon à plusieurs, spectateurs, joueur déconnecté (reprendre la règle C57 des manettes, à confirmer) | deux navigateurs |
 | W7 | sons et écrans | essai à la main |
-| W8 | mise en ligne : Dockerfile, Render, revue de sécurité | partie depuis l'extérieur |
-| W9 | filtre anti-triche par perception (9.4) | tests de perception |
+| W8 | mise en ligne : Dockerfile, Render, revue de sécurité (vérifier que ni `ladybug.debug` ni `LADYBUG_DEBUG` ne sont définis) | partie depuis l'extérieur |
+| W9 | filtre anti-triche par perception (9.4) ; réduire alors `lamp.ts`, copie de `VisibilityRule` dans le front | tests de perception |
 
 ### À régler en route
 - Versions (vérifiées le 10/12) : PixiJS 8.23, Vite 8.4, Vitest 5.1, TypeScript 6.0.3, Node v26.15.0 téléchargé par `frontend-maven-plugin` (construit sur les trois systèmes, pas seulement Ubuntu).
@@ -120,3 +120,10 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - Les sons sont ceux du Pac-Man d'origine (classicgaming.cc), les fruits viennent d'un visuel Dribbble retouché ; les autres images sont de Frédéric.
 - **Décidé** : Frédéric refera les sons et les fruits (mêmes noms de fichiers, même taille d'image : aucun code à changer).
 - En attendant, W8 : images et sons servis seulement aux comptes connectés.
+
+#### W4b : cadrage validé le 11/12/2026
+- **W4b** (branche `etape-15b-w4b-front-fluide` ; front seul, puis le mode debug ajouté en route, avec `debugHiddenCells` dans `Layout`) : 1. boucle de rendu et dessins conservés ; 2. interpolation ; 3. bouche de Ladybug, clignotement des fantômes, agonie ; 4. portes qui pulsent, murs dorés, voile du mode lampe.
+- **Interpolation avec une image de retard** (jusqu'à 40 ms) plutôt que deviner la suite. Saut sans glisser : téléportation, nouveau labyrinthe, réapparition, sortie d'une zone cachée, plus d'un pas (12 pixels). Le mouvement n'est exact que si les images arrivent à l'heure : une image en avance dans un virage coupe le coin (à remesurer en W4c).
+- L'agonie reproduit la cadence du bureau telle quelle (finie vers la moitié, calculée pour 19 images).
+- **W4c** : mesure du réseau dans le navigateur (compression active ? octets reçus), puis décision sur les différences entre images.
+- À régler (vu le 11/12 en W4b) : le navigateur garde `index.html` en cache et demande alors un script qui n'existe plus (404). En-tête `Cache-Control: no-cache` sur la page, côté serveur (au plus tard en W8).

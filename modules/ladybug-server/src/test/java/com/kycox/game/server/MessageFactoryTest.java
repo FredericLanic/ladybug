@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.protocol.ServerMessage.CellContent;
+import com.kycox.game.protocol.ServerMessage.RevealedWall;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -32,7 +34,7 @@ class MessageFactoryTest {
 	private static final Set<Position> HIDDEN = IntStream.range(10, WIDTH).mapToObj(x -> new Position(x, 0))
 	        .collect(Collectors.toSet());
 
-	private final MessageFactory factory = new MessageFactory();
+	private final MessageFactory factory = new MessageFactory(false);
 
 	/** Une gomme et un téléporteur partout ; déguisé, le côté caché est un mur. */
 	private static MazeSnapshot corridor(List<DoorSnapshot> doors) {
@@ -77,6 +79,15 @@ class MessageFactoryTest {
 	}
 
 	@Test
+	void theHiddenCellsLeaveOnlyWhenTheServerAllowsDebug() {
+		var snapshot = snapshot(corridor(List.of()), 0);
+
+		assertThat(factory.layout(snapshot).debugHiddenCells()).isEmpty();
+		assertThat(new MessageFactory(true).layout(snapshot).debugHiddenCells())
+		        .containsExactlyElementsOf(HIDDEN.stream().sorted(Comparator.comparingInt(Position::x)).toList());
+	}
+
+	@Test
 	void aMazeWithoutHiddenZoneIsSentAsItIs() {
 		var maze = new MazeSnapshot(1, 1, 1, List.of(cell(0, false, true)));
 
@@ -91,6 +102,7 @@ class MessageFactoryTest {
 
 		assertThat(frame.contents()).hasSize(10).extracting(CellContent::coordinate).doesNotContainAnyElementsOf(HIDDEN);
 		assertThat(frame.revealedCells()).isEmpty();
+		assertThat(frame.revealedWalls()).isEmpty();
 		assertThat(frame.ghosts()).singleElement()
 		        .satisfies(ghost -> assertThat(ghost.position()).isEqualTo(pixels(5)));
 	}
@@ -104,6 +116,25 @@ class MessageFactoryTest {
 		assertThat(frame.revealedCells()).allMatch(CellSnapshot::point);
 		assertThat(frame.ghosts()).singleElement()
 		        .satisfies(ghost -> assertThat(ghost.position()).isEqualTo(pixels(11)));
+	}
+
+	@Test
+	void theRealShapeOfTheCellsAroundARevealedZoneLeavesWithIt() {
+		var frame = factory.frame(snapshot(corridor(List.of()), 10, 11, 19));
+
+		// la case 9 touche la zone : sa vraie forme, et rien de la zone elle-même
+		assertThat(frame.revealedWalls())
+		        .containsExactly(new RevealedWall(new Position(9, 0), false, true, false, true, false));
+	}
+
+	@Test
+	void anOpenDoorIntoTheZoneShowsItsShapeEvenWhenNobodyIsInside() {
+		var open = new DoorSnapshot(new Position(9, 0), 1);
+		var far = new DoorSnapshot(new Position(2, 0), 1);
+
+		var frame = factory.frame(snapshot(corridor(List.of(open, far)), 0));
+
+		assertThat(frame.revealedWalls()).extracting(RevealedWall::coordinate).containsExactly(new Position(9, 0));
 	}
 
 	@Test
