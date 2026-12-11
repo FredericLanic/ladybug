@@ -18,6 +18,10 @@
         max-width: 100%;
         max-height: 75vh;
       }
+      /* une ligne par personne dans la salle */
+      #players {
+        white-space: pre-line;
+      }
       #debug {
         position: fixed;
         top: 0;
@@ -32,11 +36,16 @@
     <main>
       <h1>Ladybug</h1>
       <p id="info"></p>
-      <p>
-        <label for="character">Personnage</label>
-        <select id="character" disabled></select>
-        <button id="start" type="button" disabled>Lancer la partie</button>
-      </p>
+      <section id="room" hidden>
+        <p>
+          <label for="size">Joueurs attendus</label>
+          <select id="size" disabled></select>
+          <label for="character">Personnage</label>
+          <select id="character" disabled></select>
+        </p>
+        <p id="players"></p>
+        <p><button id="start" type="button" disabled>Lancer maintenant</button></p>
+      </section>
       <p id="notice" role="status"></p>
       <div id="game"></div>
       <pre id="debug" hidden></pre>

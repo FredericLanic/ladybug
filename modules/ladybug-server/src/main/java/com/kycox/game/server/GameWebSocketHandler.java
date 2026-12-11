@@ -13,6 +13,7 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import com.kycox.game.engine.controller.NetworkController;
+import com.kycox.game.engine.controller.WaitingRoom;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.ClientMessage;
 import com.kycox.game.protocol.MessageCodec;
@@ -22,7 +23,7 @@ import com.kycox.game.protocol.ServerMessage;
 
 /**
  * Ce qui arrive par le WebSocket (étape W3) : le bonjour, puis les ordres du
- * joueur, confiés au {@link NetworkController}. Les méthodes tournent sur les
+ * joueur, confiés au {@link NetworkController} et à la {@link WaitingRoom}. Les méthodes tournent sur les
  * fils du réseau : elles ne touchent jamais au jeu directement.
  *
  * <p>Sans comptes (W5), chaque navigateur reçoit un nom provisoire
@@ -32,6 +33,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	private static final Logger logger = LoggerFactory.getLogger(GameWebSocketHandler.class);
 
 	private final NetworkController controller;
+	private final WaitingRoom room;
 	private final GameLoop gameLoop;
 	private final ClientSessions sessions;
 	private final MessageCodec codec;
@@ -39,9 +41,10 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	private final Map<String, Client> clients = new ConcurrentHashMap<>();
 	private final AtomicInteger playerNumber = new AtomicInteger();
 
-	public GameWebSocketHandler(NetworkController controller, GameLoop gameLoop, ClientSessions sessions,
-	        MessageCodec codec, Executor sender) {
+	public GameWebSocketHandler(NetworkController controller, WaitingRoom room, GameLoop gameLoop,
+	        ClientSessions sessions, MessageCodec codec, Executor sender) {
 		this.controller = controller;
+		this.room = room;
 		this.gameLoop = gameLoop;
 		this.sessions = sessions;
 		this.codec = codec;
@@ -88,7 +91,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			return;
 		}
 		gameLoop.submit(() -> sessions.leave(client.connection));
-		controller.leave(client.name);
+		room.leave(client.name);
 	}
 
 	private void greet(Client client, ClientMessage.Hello hello) {
@@ -100,6 +103,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			client.name = "joueur-" + playerNumber.incrementAndGet();
 			var welcome = new ServerMessage.Welcome(Protocol.VERSION, client.name);
 			gameLoop.submit(() -> sessions.join(client.connection, welcome));
+			room.join(client.name);
 		}
 	}
 
@@ -107,11 +111,13 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		if (message instanceof ClientMessage.Move move) {
 			controller.move(client.name, move.direction());
 		} else if (message instanceof ClientMessage.ChooseCharacter choice) {
-			controller.choose(client.name, choice.character(), () -> refuse(client, "Personnage indisponible"));
+			room.choose(client.name, choice.character(), () -> refuse(client, "Personnage indisponible"));
+		} else if (message instanceof ClientMessage.ExpectPlayers expected) {
+			room.expect(client.name, expected.count(), () -> refuse(client, "Nombre de joueurs refusé"));
 		} else if (message instanceof ClientMessage.Start) {
-			controller.start(client.name, () -> refuse(client, "Impossible de lancer la partie"));
+			room.start(client.name, () -> refuse(client, "Impossible de lancer la partie"));
 		}
-		// Ready attend le salon à plusieurs (W6)
+		// Ready ne sert pas : la partie part quand le nombre de joueurs est atteint
 	}
 
 	/** Une demande refusée : le joueur reste connecté. */

@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeTarget } from './testing/fake-target';
+import { sampleLobby } from './testing/sample-lobby';
 
 const createStage = vi.hoisted(() => vi.fn(() => ({ draw: vi.fn(), setDebug: vi.fn() })));
 vi.mock('./render/stage', () => ({ createStage }));
@@ -15,18 +16,20 @@ function fakeElement() {
 
 describe('point d’entrée de la page', () => {
   const opened: string[] = [];
+  let socket = fakeTarget();
 
   beforeEach(() => {
     vi.resetModules();
     opened.length = 0;
     vi.stubGlobal('location', { protocol: 'http:', host: 'localhost:8080' });
     vi.stubGlobal('window', fakeTarget());
-    vi.stubGlobal('Option', function Option(name: string) {
-      return { name };
+    vi.stubGlobal('Option', function Option(label: string, value: string) {
+      return { label, value };
     });
     vi.stubGlobal('WebSocket', function WebSocket(url: string) {
       opened.push(url);
-      return { ...fakeTarget(), send: vi.fn() };
+      socket = fakeTarget();
+      return { ...socket, send: vi.fn() };
     });
   });
 
@@ -47,7 +50,16 @@ describe('point d’entrée de la page', () => {
 
     expect(opened).toStrictEqual(['ws://localhost:8080/game']);
     expect(elements.get('#info')?.textContent).toBe('Connexion au serveur…');
-    expect(elements.get('#character')?.replaceChildren).toHaveBeenCalledWith({ name: 'Ladybug' });
+    expect(elements.get('#room')).toHaveProperty('hidden', true);
+    // la salle remplit les listes
+    socket.emit('message', { data: JSON.stringify(sampleLobby()) });
+    expect(elements.get('#size')?.replaceChildren).toHaveBeenCalledWith(
+      { label: 'Choisir…', value: '0' },
+      { label: '1', value: '1' },
+      { label: '2', value: '2' },
+      { label: '3', value: '3' },
+      { label: '4', value: '4' },
+    );
     expect(createStage).toHaveBeenCalledWith(elements.get('#game'), expect.any(Function));
     // une panne du dessin s'affiche dans la page
     const [, failed] = createStage.mock.calls[0] as unknown as [unknown, (reason: string) => void];

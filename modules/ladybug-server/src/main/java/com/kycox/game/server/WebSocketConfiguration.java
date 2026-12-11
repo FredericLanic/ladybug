@@ -9,6 +9,7 @@ import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 
 import com.kycox.game.engine.controller.NetworkController;
+import com.kycox.game.engine.controller.WaitingRoom;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.MessageCodec;
 
@@ -35,9 +36,11 @@ public class WebSocketConfiguration {
 	}
 
 	@Bean
-	public GameWebSocketHandler gameWebSocketHandler(NetworkController networkController, GameLoop gameLoop,
-	        ClientSessions clientSessions, MessageCodec messageCodec, ExecutorService messageSender) {
-		return new GameWebSocketHandler(networkController, gameLoop, clientSessions, messageCodec, messageSender);
+	public GameWebSocketHandler gameWebSocketHandler(NetworkController networkController, WaitingRoom waitingRoom,
+	        GameLoop gameLoop, ClientSessions clientSessions, MessageCodec messageCodec,
+	        ExecutorService messageSender) {
+		return new GameWebSocketHandler(networkController, waitingRoom, gameLoop, clientSessions, messageCodec,
+		        messageSender);
 	}
 
 	@Bean

@@ -87,13 +87,27 @@ export type ClientMessage =
   /** character à null : le joueur rend son personnage. */
   | { type: 'chooseCharacter'; character: string | null }
   | { type: 'ready'; ready: boolean }
-  | { type: 'start' };
+  | { type: 'start' }
+  | { type: 'expectPlayers'; count: number };
 
 export interface Player {
   name: string;
   character: string | null;
   ready: boolean;
   organizer: boolean;
+}
+
+/** La salle d'attente. */
+export interface LobbyState {
+  type: 'lobby';
+  players: Player[];
+  characters: string[];
+  canStart: boolean;
+  /** Le nombre de joueurs attendus ; 0 : pas encore choisi. */
+  expectedPlayers: number;
+  maxPlayers: number;
+  /** Les secondes avant le départ ; 0 : pas de décompte. */
+  countdown: number;
 }
 
 /** La forme d'une case, envoyée avec le labyrinthe. */
@@ -207,6 +221,6 @@ export interface Frame {
 export type ServerMessage =
   | { type: 'welcome'; protocolVersion: number; playerName: string }
   | { type: 'rejected'; reason: string }
-  | { type: 'lobby'; players: Player[]; characters: string[]; canStart: boolean }
+  | LobbyState
   | Layout
   | Frame;

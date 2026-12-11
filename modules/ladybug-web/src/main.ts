@@ -20,9 +20,12 @@ startPage(
   {
     info: element<HTMLElement>('#info'),
     notice,
+    room: element<HTMLElement>('#room'),
+    players: element<HTMLElement>('#players'),
+    size: element<HTMLSelectElement>('#size'),
     character: element<HTMLSelectElement>('#character'),
     start: element<HTMLButtonElement>('#start'),
-    newOption: (name) => new Option(name),
+    newOption: (value, label) => new Option(label, value),
     debug: element<HTMLElement>('#debug'),
   },
   new WebSocket(gameUrl(location)),

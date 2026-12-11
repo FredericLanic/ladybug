@@ -2,6 +2,7 @@ package com.kycox.game.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.doAnswer;
@@ -22,6 +23,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import com.kycox.game.engine.controller.NetworkController;
+import com.kycox.game.engine.controller.WaitingRoom;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.ClientMessage;
 import com.kycox.game.protocol.MessageCodec;
@@ -32,12 +34,13 @@ import com.kycox.game.protocol.ServerMessage;
 /** Les messages reçus d'un navigateur et les cas de refus (étape W3). */
 class GameWebSocketHandlerTest {
 	private final NetworkController controller = mock(NetworkController.class);
+	private final WaitingRoom room = mock(WaitingRoom.class);
 	private final GameLoop gameLoop = mock(GameLoop.class);
 	private final MessageCodec codec = new MessageCodec();
 	private final ClientSessions sessions = new ClientSessions(codec);
 	private final WebSocketSession session = mock(WebSocketSession.class);
-	private final GameWebSocketHandler handler = new GameWebSocketHandler(controller, gameLoop, sessions, codec,
-	        Runnable::run);
+	private final GameWebSocketHandler handler = new GameWebSocketHandler(controller, room, gameLoop, sessions,
+	        codec, Runnable::run);
 
 	@BeforeEach
 	void connect() {
@@ -120,10 +123,13 @@ class GameWebSocketHandlerTest {
 		receive(new ClientMessage.ChooseCharacter("Ladybug"));
 		receive(new ClientMessage.Start());
 		receive(new ClientMessage.Ready(true));
+		receive(new ClientMessage.ExpectPlayers(2));
 
 		verify(controller).move("joueur-1", MoveDirection.LEFT);
-		verify(controller).choose(eq("joueur-1"), eq("Ladybug"), any());
-		verify(controller).start(eq("joueur-1"), any());
+		verify(room).join("joueur-1");
+		verify(room).choose(eq("joueur-1"), eq("Ladybug"), any());
+		verify(room).expect(eq("joueur-1"), eq(2), any());
+		verify(room).start(eq("joueur-1"), any());
 	}
 
 	@Test
@@ -131,17 +137,23 @@ class GameWebSocketHandlerTest {
 		doAnswer(invocation -> {
 			invocation.<Runnable>getArgument(2).run();
 			return null;
-		}).when(controller).choose(any(), any(), any());
+		}).when(room).choose(any(), any(), any());
+		doAnswer(invocation -> {
+			invocation.<Runnable>getArgument(2).run();
+			return null;
+		}).when(room).expect(any(), anyInt(), any());
 		doAnswer(invocation -> {
 			invocation.<Runnable>getArgument(1).run();
 			return null;
-		}).when(controller).start(any(), any());
+		}).when(room).start(any(), any());
 		hello();
 
 		receive(new ClientMessage.ChooseCharacter("Ladybug"));
 		receive(new ClientMessage.Start());
+		receive(new ClientMessage.ExpectPlayers(9));
 
 		assertThat(sent()).contains(new ServerMessage.Rejected("Personnage indisponible"),
+		        new ServerMessage.Rejected("Nombre de joueurs refusé"),
 		        new ServerMessage.Rejected("Impossible de lancer la partie"));
 		verify(session, never()).close(any());
 	}
@@ -154,7 +166,7 @@ class GameWebSocketHandlerTest {
 		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
 		sessions.send(new ServerMessage.Rejected("après le départ"));
 
-		verify(controller).leave("joueur-1");
+		verify(room).leave("joueur-1");
 		assertThat(sent()).hasSize(1);
 	}
 

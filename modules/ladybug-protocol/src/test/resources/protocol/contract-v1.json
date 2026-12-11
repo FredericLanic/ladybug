@@ -16,6 +16,9 @@
     "ready" : true
   }, {
     "type" : "start"
+  }, {
+    "type" : "expectPlayers",
+    "count" : 3
   } ],
   "server" : [ {
     "type" : "welcome",
@@ -38,7 +41,10 @@
       "organizer" : false
     } ],
     "characters" : [ "Cox", "Blinky" ],
-    "canStart" : true
+    "canStart" : true,
+    "expectedPlayers" : 3,
+    "maxPlayers" : 4,
+    "countdown" : 2
   }, {
     "type" : "layout",
     "layoutVersion" : 2,

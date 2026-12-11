@@ -128,3 +128,8 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - **W4c, fait le 11/12** : `permessage-deflate` est déjà actif (Tomcat), environ 12,4 ko par image en texte, 0,2 ko estimés une fois compressée avec les précédentes, soit 5 ko/s au lieu de 309. **Pas de différences entre images.** À revérifier sur Render (W8).
 - Arrivée des images mesurée sur PC (500 images) : 40 ms en moyenne, de 12 à 66 ms, 8 % sous 25 ms et 8 % au-delà de 55 ms (sans doute la précision de l’horloge de Windows, non vérifié). Rien de changé tant que cela ne se voit pas ; à remesurer sur Render.
 - Réglé en W4c : les pages sont servies avec `Cache-Control: no-cache` (le navigateur ne garde plus un ancien `index.html`).
+
+#### W6a : salle d'attente, avant W5 (décidé le 11/12/2026)
+- Une seule salle, sans compte : le premier arrivé choisit le nombre de joueurs, chacun reçoit un personnage libre, décompte de 3 s, « Lancer maintenant », les autres regardent.
+- Au plus 4 humains (C52 : un fantôme reste à l'ordinateur).
+- Remis à plus tard : comptes (W5), base et Flyway, plusieurs salles, prénoms, reconnexion (C57).

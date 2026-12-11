@@ -41,8 +41,12 @@ public sealed interface ServerMessage {
 	 * @param players    les personnes connectées
 	 * @param characters les personnages proposés
 	 * @param canStart   la partie peut être lancée
+	 * @param expectedPlayers le nombre de joueurs attendus ; 0 : pas encore choisi
+	 * @param maxPlayers le plus grand nombre de joueurs possible
+	 * @param countdown  les secondes avant le départ ; 0 : pas de décompte
 	 */
-	record LobbyState(List<Player> players, List<String> characters, boolean canStart) implements ServerMessage {
+	record LobbyState(List<Player> players, List<String> characters, boolean canStart, int expectedPlayers,
+	        int maxPlayers, int countdown) implements ServerMessage {
 		public LobbyState {
 			players = List.copyOf(players);
 			characters = List.copyOf(characters);

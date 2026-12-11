@@ -29,6 +29,7 @@ const client: ClientMessage[] = [
   { type: 'chooseCharacter', character: null },
   { type: 'ready', ready: true },
   { type: 'start' },
+  { type: 'expectPlayers', count: 3 },
 ];
 
 const here = { x: 1, y: 2 };
@@ -108,6 +109,9 @@ const server: ServerMessage[] = [
     ],
     characters: ['Cox', 'Blinky'],
     canStart: true,
+    expectedPlayers: 3,
+    maxPlayers: 4,
+    countdown: 2,
   },
   {
     type: 'layout',
