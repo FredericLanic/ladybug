@@ -51,7 +51,7 @@
 | W6 | salon à plusieurs, spectateurs, joueur déconnecté (reprendre la règle C57 des manettes, à confirmer) | deux navigateurs |
 | W7 | sons et écrans | essai à la main |
 | W8 | mise en ligne : Dockerfile, Render, revue de sécurité | partie depuis l'extérieur |
-| W9 | filtre anti-triche par perception (9.4) | tests de perception |
+| W9 | filtre anti-triche par perception (9.4) ; réduire alors `lamp.ts`, copie de `VisibilityRule` dans le front | tests de perception |
 
 ### À régler en route
 - Versions (vérifiées le 10/12) : PixiJS 8.23, Vite 8.4, Vitest 5.1, TypeScript 6.0.3, Node v26.15.0 téléchargé par `frontend-maven-plugin` (construit sur les trois systèmes, pas seulement Ubuntu).
