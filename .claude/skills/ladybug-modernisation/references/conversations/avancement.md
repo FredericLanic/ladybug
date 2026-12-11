@@ -49,3 +49,4 @@
 - 10/12/2026 : W4a terminée (PR #206) : le jeu se joue dans le navigateur, 1482 tests Java et 55 Vitest. Prochaine : W4b (mouvement fluide, états des fantômes, mesure du réseau).
 - 11/12/2026 : W4b terminée (PR #209) : front web fluide, animations, portes, lampe, mode debug, couloirs cachés ; 1489 tests Java et 101 Vitest. Prochaine : W4c (réseau).
 - 11/12/2026 : W4c faite (PR #211) : compression déjà active (environ 5 ko/s), page en `no-cache` ; W4 terminée. Prochaine : W5 (comptes).
+- 11/12/2026 : W6a faite (salle d’attente web, PR #214), jeu essayé sur PC et Mac en réseau local ; fantômes renommés (PR #215).

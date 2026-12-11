@@ -57,3 +57,4 @@
 - 10/12/2026 leçon : une CI qui ne construit pas le front partout (`-Dskip.npm`) doit être essayée en local avec la même option avant de pousser ; le build complet ne voyait pas l'échec Windows.
 - 11/12/2026 leçon : les tests avec un faux PixiJS ne voient ni un `.gif` illisible ni des traits mal raccordés ; c’est l’œil de Frédéric qui a trouvé les coins doublés et le couloir caché. Faire jouer le navigateur à une scène précise avant de conclure.
 - 11/12/2026 succès : mesurer avant de coder a évité d’écrire un envoi des différences entre images, la compression faisait déjà le travail.
+- 11/12/2026 leçon : certains Wi-Fi isolent les appareils ; le partage de connexion d’un téléphone a permis de jouer entre le PC et le Mac.

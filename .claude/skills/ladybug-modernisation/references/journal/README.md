@@ -140,3 +140,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 11/12/2026 — PC : W4b terminée (PR #209), mode debug, `ladybug.startLevel`, couloir caché corrigé, clôture légère, 1489 tests
 - 11/12/2026 — PC : W4c (PR #211), réseau mesuré, W4 terminée, clôture légère
 - 11/12/2026 — PC : clôture complète après W4 (develop 70159ae)
+- 11/12/2026 — PC : W6a salle d’attente web (PR #214) et nouveaux noms des fantômes (PR #215), réseau local validé, comptes remis à plus tard, clôture légère
