@@ -9,7 +9,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.engine.controller.NetworkController;
+import com.kycox.game.engine.controller.WaitingRoom;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
@@ -39,6 +41,14 @@ public class ServerConfiguration {
 	public NetworkController networkController(GameLoop gameLoop, ConnectedPlayers connectedPlayers,
 	        GameModel gameModel) {
 		return new NetworkController(gameLoop, connectedPlayers, gameModel);
+	}
+
+	@Bean
+	public WaitingRoom waitingRoom(GameLoop gameLoop, ConnectedPlayers connectedPlayers, GameModel gameModel,
+	        GhostsGroup groupGhosts, Lobby lobby, List<MessageSink> sinks) {
+		return new WaitingRoom(gameLoop, connectedPlayers, gameModel,
+		        () -> groupGhosts.getGhosts().stream().map(Ghost::getName).toList(), 1 + lobby.maxHumanGhosts(),
+		        message -> sinks.forEach(sink -> sink.send(message)));
 	}
 
 	@Bean

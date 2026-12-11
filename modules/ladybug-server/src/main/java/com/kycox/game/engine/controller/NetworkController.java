@@ -11,6 +11,8 @@ import com.kycox.game.tools.Position;
  * Le clavier des joueurs connectés (étape W2b). Les messages arrivent sur les
  * fils du réseau : rien n'est touché sur place, l'ordre est déposé dans la
  * {@link GameLoop}, qui l'exécute sur le fil du jeu (pattern <b>Command</b>).
+ * Les arrivées, les personnages et le départ sont l'affaire de la
+ * {@link WaitingRoom}.
  */
 public class NetworkController {
 	private final GameLoop gameLoop;
@@ -33,40 +35,6 @@ public class NetworkController {
 				players.inputOf(account).ifPresent(input -> input.request(positionOf(direction)));
 			}
 		});
-	}
-
-	/**
-	 * Le compte prend un personnage ({@code null} : il regarde).
-	 *
-	 * @param onRefused appelé, sur le fil du jeu, si le personnage n'est pas libre
-	 */
-	public void choose(String account, String character, Runnable onRefused) {
-		gameLoop.submit(() -> {
-			if (!players.choose(account, character)) {
-				onRefused.run();
-			}
-		});
-	}
-
-	/**
-	 * Lancer la partie : accepté d'un compte qui joue un personnage, depuis l'écran
-	 * de présentation. Le salon à plusieurs viendra en W6.
-	 *
-	 * @param onRefused appelé, sur le fil du jeu, sinon
-	 */
-	public void start(String account, Runnable onRefused) {
-		gameLoop.submit(() -> {
-			if (gameModel.isProgramPresentation() && players.characterOf(account).isPresent()) {
-				gameModel.startWithHumanGhosts(players.humanGhosts());
-			} else {
-				onRefused.run();
-			}
-		});
-	}
-
-	/** Le compte s'est déconnecté : son personnage est libéré. */
-	public void leave(String account) {
-		gameLoop.submit(() -> players.leave(account));
 	}
 
 	private static Position positionOf(MoveDirection direction) {
