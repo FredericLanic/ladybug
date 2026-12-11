@@ -126,3 +126,4 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - **Interpolation avec une image de retard** (jusqu'à 40 ms) plutôt que deviner la suite. Saut sans glisser : téléportation, nouveau labyrinthe, réapparition, sortie d'une zone cachée, plus d'un pas (12 pixels). Le mouvement n'est exact que si les images arrivent à l'heure : une image en avance dans un virage coupe le coin (à remesurer en W4c).
 - L'agonie reproduit la cadence du bureau telle quelle (finie vers la moitié, calculée pour 19 images).
 - **W4c** : mesure du réseau dans le navigateur (compression active ? octets reçus), puis décision sur les différences entre images.
+- À régler (vu le 11/12 en W4b) : le navigateur garde `index.html` en cache et demande alors un script qui n'existe plus (404). En-tête `Cache-Control: no-cache` sur la page, côté serveur (au plus tard en W8).
