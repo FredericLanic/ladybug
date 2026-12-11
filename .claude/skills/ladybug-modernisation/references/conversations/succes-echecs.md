@@ -55,3 +55,4 @@
 - 10/12/2026 leçon : un module dont `ladybug-swing` ne dépend pas manque au rapport JaCoCo agrégé, et `couverture-branche` passait sans le signaler ; repéré à la préparation de W1, avant la PR. À refaire pour `ladybug-server` (propriété Sonar).
 - 10/12/2026 leçon : avec TypeScript, « n'envoyer que quand la touche change » (ignorer la répétition) perdait une flèche tenue à chaque début de niveau ; repéré à la relecture, un test le fige.
 - 10/12/2026 leçon : une CI qui ne construit pas le front partout (`-Dskip.npm`) doit être essayée en local avec la même option avant de pousser ; le build complet ne voyait pas l'échec Windows.
+- 11/12/2026 leçon : les tests avec un faux PixiJS ne voient ni un `.gif` illisible ni des traits mal raccordés ; c’est l’œil de Frédéric qui a trouvé les coins doublés et le couloir caché. Faire jouer le navigateur à une scène précise avant de conclure.
