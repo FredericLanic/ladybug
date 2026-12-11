@@ -16,6 +16,7 @@ const empty: CellShape = {
 };
 
 const layout: Layout = {
+  debugHiddenCells: [],
   type: 'layout',
   layoutVersion: 1,
   nbrBlocksByLine: 2,

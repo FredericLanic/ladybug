@@ -171,6 +171,8 @@ export interface Layout {
   nbrLines: number;
   levelRendering: LevelRendering;
   cells: CellShape[];
+  /** Les cases des zones cachées ; vide sauf si le serveur autorise le mode debug. */
+  debugHiddenCells: Position[];
 }
 
 /** L'état de la partie à un battement. */

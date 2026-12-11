@@ -1,5 +1,6 @@
 package com.kycox.game.server;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -25,14 +26,30 @@ import com.kycox.game.visibility.VisibilityRule;
  * fantômes d'une zone cachée ne sont envoyés qu'une fois la zone révélée, avec la
  * même règle que le bureau ({@link VisibilityRule}). Le mode lampe n'est pas
  * encore filtré (W9).
+ *
+ * <p>Seule exception, le mode debug ({@code ladybug.debug}, coupé d'origine) :
+ * les cases des zones cachées partent aussi. C'est le serveur qui l'autorise,
+ * jamais le navigateur.
  */
 public class MessageFactory {
+	private final boolean debug;
+
+	public MessageFactory(boolean debug) {
+		this.debug = debug;
+	}
 
 	/** La forme du labyrinthe, à envoyer quand {@code layoutVersion} change. */
 	public Layout layout(GameSnapshot snapshot) {
 		var maze = snapshot.maze();
 		return new Layout(maze.layoutVersion(), maze.nbrBlocksByLine(), maze.nbrLines(), snapshot.levelRendering(),
-		        IntStream.range(0, maze.cells().size()).mapToObj(index -> shape(maze, index)).toList());
+		        IntStream.range(0, maze.cells().size()).mapToObj(index -> shape(maze, index)).toList(),
+		        debug ? debugHiddenCells(maze) : List.of());
+	}
+
+	/** Les cases cachées, ligne par ligne. */
+	private static List<Position> debugHiddenCells(MazeSnapshot maze) {
+		return maze.hiddenCells().stream().sorted(Comparator.comparingInt(Position::y).thenComparingInt(Position::x))
+		        .toList();
 	}
 
 	/** L'état de la partie à ce battement. */

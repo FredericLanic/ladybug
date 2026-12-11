@@ -57,11 +57,15 @@ public sealed interface ServerMessage {
 	 * La forme du labyrinthe, envoyée à la connexion puis quand {@code layoutVersion}
 	 * change. Les cases sont rangées ligne par ligne. Les zones cachées y sont
 	 * déguisées en murs.
+	 *
+	 * @param debugHiddenCells les cases des zones cachées, pour le mode debug : vide
+	 *                         sauf si le serveur est lancé avec {@code ladybug.debug}
 	 */
 	record Layout(int layoutVersion, int nbrBlocksByLine, int nbrLines, LevelRendering levelRendering,
-	        List<CellShape> cells) implements ServerMessage {
+	        List<CellShape> cells, List<Position> debugHiddenCells) implements ServerMessage {
 		public Layout {
 			cells = List.copyOf(cells);
+			debugHiddenCells = List.copyOf(debugHiddenCells);
 		}
 	}
 

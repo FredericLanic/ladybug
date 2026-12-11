@@ -112,6 +112,7 @@ const server: ServerMessage[] = [
     nbrBlocksByLine: 1,
     nbrLines: 1,
     levelRendering: 'LINES_RENDERING',
+    debugHiddenCells: [{ x: 0, y: 0 }],
     cells: [
       {
         borderLeft: true,

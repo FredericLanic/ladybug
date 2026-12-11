@@ -53,6 +53,10 @@
       "notAccessible" : false,
       "ghostReviver" : true,
       "teleportation" : false
+    } ],
+    "debugHiddenCells" : [ {
+      "x" : 0,
+      "y" : 0
     } ]
   }, {
     "type" : "frame",

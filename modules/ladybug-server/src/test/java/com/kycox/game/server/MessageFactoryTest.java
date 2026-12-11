@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -32,7 +33,7 @@ class MessageFactoryTest {
 	private static final Set<Position> HIDDEN = IntStream.range(10, WIDTH).mapToObj(x -> new Position(x, 0))
 	        .collect(Collectors.toSet());
 
-	private final MessageFactory factory = new MessageFactory();
+	private final MessageFactory factory = new MessageFactory(false);
 
 	/** Une gomme et un téléporteur partout ; déguisé, le côté caché est un mur. */
 	private static MazeSnapshot corridor(List<DoorSnapshot> doors) {
@@ -74,6 +75,15 @@ class MessageFactoryTest {
 		assertThat(layout.cells().get(15).notAccessible()).isTrue();
 		assertThat(layout.cells().get(15).teleportation()).isFalse();
 		assertThat(layout.cells().get(15).ghostReviver()).isFalse();
+	}
+
+	@Test
+	void theHiddenCellsLeaveOnlyWhenTheServerAllowsDebug() {
+		var snapshot = snapshot(corridor(List.of()), 0);
+
+		assertThat(factory.layout(snapshot).debugHiddenCells()).isEmpty();
+		assertThat(new MessageFactory(true).layout(snapshot).debugHiddenCells())
+		        .containsExactlyElementsOf(HIDDEN.stream().sorted(Comparator.comparingInt(Position::x)).toList());
 	}
 
 	@Test

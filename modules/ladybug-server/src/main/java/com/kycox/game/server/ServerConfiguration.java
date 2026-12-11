@@ -3,6 +3,7 @@ package com.kycox.game.server;
 import java.util.List;
 import java.util.concurrent.Executors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,8 +42,8 @@ public class ServerConfiguration {
 	}
 
 	@Bean
-	public MessageFactory messageFactory() {
-		return new MessageFactory();
+	public MessageFactory messageFactory(@Value("${ladybug.debug:false}") boolean debug) {
+		return new MessageFactory(debug);
 	}
 
 	@Bean

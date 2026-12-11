@@ -25,6 +25,7 @@ const layout: Layout = {
   nbrLines: 2,
   levelRendering: 'LINES_RENDERING',
   cells: Array.from({ length: 6 }, () => cell),
+  debugHiddenCells: [{ x: 2, y: 1 }],
 };
 
 const frame: Frame = {

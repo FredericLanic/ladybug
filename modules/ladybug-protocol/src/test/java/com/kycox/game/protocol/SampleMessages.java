@@ -43,7 +43,8 @@ final class SampleMessages {
 
 	private static ServerMessage.Layout layout() {
 		return new ServerMessage.Layout(2, 1, 1, LevelRendering.LINES_RENDERING,
-		        List.of(new ServerMessage.CellShape(true, false, true, false, false, true, false)));
+		        List.of(new ServerMessage.CellShape(true, false, true, false, false, true, false)),
+		        List.of(new Position(0, 0)));
 	}
 
 	private static ServerMessage.Frame frame(Position target) {
