@@ -265,4 +265,34 @@ describe('dessin', () => {
     expect(canvases).toHaveLength(2);
     expect(veil()).toHaveLength(1);
   });
+
+  it('dessine les repères du mode debug, puis les retire', async () => {
+    const { screen, app, shown, layers } = setUp();
+    await shown();
+    const ghost = { ...frame.ghosts[0], maximumAttackDist: 50, target: { x: 1, y: 1 } };
+    screen.draw(layout);
+    screen.draw({ ...frame, ghosts: [ghost] });
+    app().tick();
+    const [, , , , overlay, targets] = layers()[1].children as unknown as [
+      Graphics,
+      Container,
+      Container,
+      Container,
+      Graphics,
+      Container,
+    ];
+    expect(overlay.calls).toStrictEqual([]);
+
+    screen.setDebug(true);
+    app().tick();
+
+    expect(overlay.calls.map(([name]) => name)).toEqual(expect.arrayContaining(['rect', 'circle', 'lineTo']));
+    expect(targets.children).toHaveLength(1);
+
+    screen.setDebug(false);
+    app().tick();
+
+    expect(overlay.calls).toStrictEqual([]);
+    expect(targets.children).toHaveLength(0);
+  });
 });

@@ -15,6 +15,7 @@ const point = () => ({
 export class Container {
   children: Container[] = [];
   position = point();
+  scale = point();
   alpha = 1;
   rotation = 0;
   destroyed = false;

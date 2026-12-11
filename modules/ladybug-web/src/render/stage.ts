@@ -7,6 +7,7 @@ import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js'
 
 import type { Frame, Layout } from '../protocol/messages';
 import { agonyStart, newLifeStart, posesAt } from './animation';
+import { debugShapes, type DebugShapes } from './debug';
 import { toGold } from './gold';
 import { IMAGES, type ImageName } from './images';
 import { frameAt, isMoving, startMotion, type Motion } from './motion';
@@ -17,6 +18,7 @@ import { BLOCK_SIZE, wallStrokes, type Stroke } from './walls';
 
 export interface Screen {
   draw(message: Layout | Frame): void;
+  setDebug(on: boolean): void;
 }
 
 /** Les traits épais des murs débordent du labyrinthe. */
@@ -58,7 +60,23 @@ function wallsOf(strokes: Stroke[], golden: boolean): Container {
 }
 
 /** `fresh` : une image du serveur est arrivée, les portes et les pastilles sont à refaire. */
-type Paint = (scene: Scene, fresh: boolean, width: number, height: number) => void;
+type Paint = (scene: Scene, fresh: boolean, width: number, height: number, debug: DebugShapes | null) => void;
+
+/** Les formes du mode debug, par-dessus le voile de la lampe. */
+function paintDebug(layer: Graphics, debug: DebugShapes): void {
+  for (const { x, y } of debug.hidden) {
+    layer.rect(x + 0.5, y + 0.5, BLOCK_SIZE - 1, BLOCK_SIZE - 1).stroke({ color: 0xff0000, width: 1 });
+  }
+  for (const { x, y, radius } of debug.circles) {
+    layer.circle(x, y, radius).stroke({ color: 0xff0000, width: 1 });
+  }
+  for (const { color, dashes } of debug.lines) {
+    for (const [x1, y1, x2, y2] of dashes) {
+      layer.moveTo(x1, y1).lineTo(x2, y2);
+    }
+    layer.stroke({ color, width: 2 });
+  }
+}
 
 /** Les calques de ce qui bouge, du fond vers le devant. */
 function movingLayers(parent: Container, textures: Record<ImageName, Texture>, createCanvas: CanvasFactory): Paint {
@@ -66,12 +84,20 @@ function movingLayers(parent: Container, textures: Record<ImageName, Texture>, c
   const veilLayer = new Container();
   const pictureLayer = new Container();
   const labelLayer = new Container();
-  parent.addChild(flat, veilLayer, pictureLayer, labelLayer);
+  const overlay = new Graphics();
+  const targetLayer = new Container();
+  parent.addChild(flat, veilLayer, pictureLayer, labelLayer, overlay, targetLayer);
+  const targets = spritePool(targetLayer, textures);
   const veil = createVeil(veilLayer, createCanvas);
   const pictures = spritePool(pictureLayer, textures);
   const labels = labelPool(labelLayer);
-  return (scene, fresh, width, height) => {
+  return (scene, fresh, width, height, debug) => {
     if (fresh) {
+      overlay.clear();
+      if (debug) {
+        paintDebug(overlay, debug);
+      }
+      targets.show(debug?.targets ?? []);
       flat.clear();
       for (const door of scene.doors) {
         if (door.erase) {
@@ -127,6 +153,7 @@ export function createStage(
   let changed = false;
   // les personnages n'ont pas fini de glisser
   let gliding = false;
+  let debugOn = false;
   const world = new Container();
   const walls = new Container();
   const moving = new Container();
@@ -155,7 +182,7 @@ export function createStage(
       walls.removeChildren().forEach((child) => child.destroy({ children: true, context: true }));
       walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows), scene.golden));
     }
-    ready.paint(scene, fresh, width, height);
+    ready.paint(scene, fresh, width, height, debugOn ? debugShapes(layout, frame) : null);
   };
 
   const start = async () => {
@@ -177,6 +204,10 @@ export function createStage(
   start().catch((error: unknown) => failed(`Le dessin du jeu n'a pas pu démarrer : ${String(error)}`));
 
   return {
+    setDebug(on) {
+      debugOn = on;
+      changed = true;
+    },
     draw(message) {
       if (message.type === 'layout') {
         layout = message;

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeTarget } from './testing/fake-target';
 
-const createStage = vi.hoisted(() => vi.fn(() => ({ draw: vi.fn() })));
+const createStage = vi.hoisted(() => vi.fn(() => ({ draw: vi.fn(), setDebug: vi.fn() })));
 vi.mock('./render/stage', () => ({ createStage }));
 
 function fakeElement() {

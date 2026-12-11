@@ -3,12 +3,14 @@ import { canStart, describeSession, disconnected, isPlaying, NEW_SESSION, receiv
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
 import type { Screen } from '../render/stage';
+import { describeDebug } from './debug-panel';
 
 export interface PageElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
   character: Pick<HTMLSelectElement, 'value' | 'disabled' | 'replaceChildren'>;
   start: Pick<HTMLButtonElement, 'disabled' | 'addEventListener'>;
+  debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
   newOption(name: string): HTMLOptionElement;
 }
 
@@ -17,6 +19,7 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
   let listed = '';
   // la partie est demandée : un second clic serait refusé par le serveur
   let asked = false;
+  let debug = false;
 
   const show = (next: Session) => {
     session = next;
@@ -42,6 +45,9 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
       if (message.type === 'layout' || message.type === 'frame') {
         screen.draw(message);
       }
+      if (debug && message.type === 'frame') {
+        elements.debug.textContent = describeDebug(message);
+      }
     },
     closed: () => show(disconnected(session)),
   });
@@ -53,7 +59,16 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     show({ ...session, notice: '' });
   });
 
-  listenKeyboard(keys, () => isPlaying(session), (direction) => send({ type: 'move', direction }));
+  listenKeyboard(
+    keys,
+    () => isPlaying(session),
+    (direction) => send({ type: 'move', direction }),
+    () => {
+      debug = !debug;
+      elements.debug.hidden = !debug;
+      screen.setDebug(debug);
+    },
+  );
 
   show(session);
 }

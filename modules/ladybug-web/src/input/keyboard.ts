@@ -1,4 +1,4 @@
-/** Les flèches du clavier, envoyées au serveur pendant la partie. */
+/** Les flèches du clavier, envoyées au serveur pendant la partie ; Entrée pour le mode debug. */
 import type { MoveDirection } from '../protocol/messages';
 
 const DIRECTIONS: Record<string, MoveDirection> = {
@@ -10,8 +10,20 @@ const DIRECTIONS: Record<string, MoveDirection> = {
 
 export type KeyTarget = Pick<Window, 'addEventListener'>;
 
-export function listenKeyboard(target: KeyTarget, isPlaying: () => boolean, move: (direction: MoveDirection) => void) {
+export function listenKeyboard(
+  target: KeyTarget,
+  isPlaying: () => boolean,
+  move: (direction: MoveDirection) => void,
+  toggleDebug: () => void,
+) {
   target.addEventListener('keydown', (event) => {
+    // comme au bureau, Entrée montre ou cache le mode debug
+    if (event.key === 'Enter') {
+      if (!event.repeat) {
+        toggleDebug();
+      }
+      return;
+    }
     const direction = DIRECTIONS[event.key];
     if (direction === undefined || !isPlaying()) {
       return;

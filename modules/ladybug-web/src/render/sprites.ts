@@ -33,6 +33,7 @@ export function spritePool(layer: Container, textures: Record<ImageName, Texture
         sprite.rotation = (picture.quarterTurns * Math.PI) / 2;
         sprite.zIndex = index;
         sprite.alpha = picture.alpha ?? 1;
+        sprite.scale.set(picture.scale ?? 1);
       });
       for (const key of gone) {
         sprites.get(key)!.destroy();

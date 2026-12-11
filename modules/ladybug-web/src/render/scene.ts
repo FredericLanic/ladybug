@@ -28,6 +28,8 @@ export interface Picture {
   quarterTurns: number;
   /** En mode lampe, moins de 1 hors du cercle de lumière. */
   alpha?: number;
+  /** Réduite ou agrandie (mode debug). */
+  scale?: number;
 }
 
 export interface Label {
@@ -106,6 +108,9 @@ function eyesOf(direction: Position): ImageName {
   return direction.y < 0 ? 'eyesUp' : 'eyesRight';
 }
 
+/** L'image de chaque fantôme ; « orange » est le fruit. */
+export const GHOST_BODIES = { CYAN: 'cyan', ORANGE: 'orangeGhost', PINK: 'pink', RED: 'red' } as const;
+
 function bodyOf(ghost: Ghost, flashGrey: boolean): ImageName {
   if (ghost.status === 'SCARED' || (ghost.status === 'FLASH' && flashGrey)) {
     return ghost.camouflage ? 'greyCamouflage' : 'grey';
@@ -113,8 +118,7 @@ function bodyOf(ghost: Ghost, flashGrey: boolean): ImageName {
   if (ghost.camouflage) {
     return 'camouflage';
   }
-  // « orange » est le fruit
-  return ({ CYAN: 'cyan', ORANGE: 'orangeGhost', PINK: 'pink', RED: 'red' } as const)[ghost.color];
+  return GHOST_BODIES[ghost.color];
 }
 
 /** Corps, yeux et chapeau ; d'un fantôme mangé il ne reste que les yeux (et le chapeau). */
