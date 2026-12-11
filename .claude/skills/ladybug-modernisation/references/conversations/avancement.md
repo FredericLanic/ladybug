@@ -48,3 +48,4 @@
 - 10/12/2026 : W2a, W2b et W3 faites (serveur WebSocket, PR #205) ; W4a commencée : la page se connecte, lance une partie et envoie les flèches (dessin à venir).
 - 10/12/2026 : W4a terminée (PR #206) : le jeu se joue dans le navigateur, 1482 tests Java et 55 Vitest. Prochaine : W4b (mouvement fluide, états des fantômes, mesure du réseau).
 - 11/12/2026 : W4b terminée (PR #209) : front web fluide, animations, portes, lampe, mode debug, couloirs cachés ; 1489 tests Java et 101 Vitest. Prochaine : W4c (réseau).
+- 11/12/2026 : W4c faite (PR #211) : compression déjà active (environ 5 ko/s), page en `no-cache` ; W4 terminée. Prochaine : W5 (comptes).

@@ -46,3 +46,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 10/12/2026 : web avant I17b ; une partie à la fois, comptes créés par Frédéric, Render gratuit (« je ne veux rien administrer »), TypeScript + PixiJS ; sons et fruits à refaire par Frédéric.
 - 10/12/2026 : front web (W4) : TypeScript 6.0.3, Node téléchargé par Maven, personnages tirés des fantômes de la partie, rendu en traits d'abord (les trois autres avant la mise en ligne), `main.ts` testé comme le reste.
 - 11/12/2026 : W4b : interpolation avec une image de retard ; réseau à part (W4c) ; mode debug autorisé par le serveur seul ; `ladybug.startLevel` ; version du protocole inchangée.
+- 11/12/2026 : W4c : pas d’envoi des seules différences entre images ; irrégularité d’arrivée laissée en l’état tant qu’elle ne se voit pas.
