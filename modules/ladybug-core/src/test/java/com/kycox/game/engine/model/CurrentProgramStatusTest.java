@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.kycox.game.constant.game.GameStatus;
@@ -133,5 +134,21 @@ class CurrentProgramStatusTest {
 
 		assertThat(status.getNumLevel()).isEqualTo(3);
 		verify(repository).saveNumLevel(3);
+	}
+
+	@ParameterizedTest(name = "{0} : après le niveau {1}, niveau {2}")
+	@CsvSource({ "9, 0, 9", "9, 9, 10", "abc, 0, 1", "-3, 2, 3" })
+	@DisplayName("ladybug.startLevel impose le niveau de départ, sans jamais faire reculer")
+	void startLevelCanBeForced(String forced, int previous, int expected) {
+		var status = new CurrentProgramStatus(mock(LevelRepository.class));
+		status.setNumLevel(previous);
+		System.setProperty(CurrentProgramStatus.START_LEVEL_PROPERTY, forced);
+		try {
+			status.updateNextLevel();
+		} finally {
+			System.clearProperty(CurrentProgramStatus.START_LEVEL_PROPERTY);
+		}
+
+		assertThat(status.getNumLevel()).isEqualTo(expected);
 	}
 }
