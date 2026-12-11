@@ -6,11 +6,13 @@
 import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js';
 
 import type { Frame, Layout } from '../protocol/messages';
-import { agonyStart, posesAt } from './animation';
+import { agonyStart, newLifeStart, posesAt } from './animation';
+import { toGold } from './gold';
 import { IMAGES, type ImageName } from './images';
 import { frameAt, isMoving, startMotion, type Motion } from './motion';
 import { buildScene, shownCells, type Scene } from './scene';
 import { labelPool, spritePool } from './sprites';
+import { createVeil, type CanvasFactory } from './veil';
 import { BLOCK_SIZE, wallStrokes, type Stroke } from './walls';
 
 export interface Screen {
@@ -30,8 +32,11 @@ const TUBE = [
 
 /** Couleur des portes en rendu en traits : les murs tirés vers le violet. */
 const DOOR_COLOR = 0x852bff;
+/** En murs « tube », le trait du mur est large : on efface large et on pointille épais. */
+const DOOR_ERASER = 10;
+const DOOR_LINE = 4;
 
-function wallsOf(strokes: Stroke[]): Container {
+function wallsOf(strokes: Stroke[], golden: boolean): Container {
   const walls = new Container();
   for (const { color, width, offset } of TUBE) {
     const layer = new Graphics();
@@ -45,7 +50,7 @@ function wallsOf(strokes: Stroke[]): Container {
           .arc(stroke.x, stroke.y, stroke.radius, start, (stroke.end * Math.PI) / 180);
       }
     }
-    layer.stroke({ color, width, cap: 'square' });
+    layer.stroke({ color: golden ? toGold(color) : color, width, cap: 'square' });
     layer.position.set(-offset, -offset);
     walls.addChild(layer);
   }
@@ -53,26 +58,36 @@ function wallsOf(strokes: Stroke[]): Container {
 }
 
 /** `fresh` : une image du serveur est arrivée, les portes et les pastilles sont à refaire. */
-type Paint = (scene: Scene, fresh: boolean) => void;
+type Paint = (scene: Scene, fresh: boolean, width: number, height: number) => void;
 
 /** Les calques de ce qui bouge, du fond vers le devant. */
-function movingLayers(parent: Container, textures: Record<ImageName, Texture>): Paint {
+function movingLayers(parent: Container, textures: Record<ImageName, Texture>, createCanvas: CanvasFactory): Paint {
   const flat = new Graphics();
+  const veilLayer = new Container();
   const pictureLayer = new Container();
   const labelLayer = new Container();
-  parent.addChild(flat, pictureLayer, labelLayer);
+  parent.addChild(flat, veilLayer, pictureLayer, labelLayer);
+  const veil = createVeil(veilLayer, createCanvas);
   const pictures = spritePool(pictureLayer, textures);
   const labels = labelPool(labelLayer);
-  return (scene, fresh) => {
+  return (scene, fresh, width, height) => {
     if (fresh) {
       flat.clear();
       for (const door of scene.doors) {
-        flat.rect(door.x, door.y, BLOCK_SIZE, BLOCK_SIZE).fill({ color: DOOR_COLOR, alpha: door.opacity * 0.6 });
+        if (door.erase) {
+          const [x1, y1, x2, y2] = door.erase;
+          flat.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x000000, width: DOOR_ERASER });
+        }
+        for (const [x1, y1, x2, y2] of door.dashes) {
+          flat.moveTo(x1, y1).lineTo(x2, y2);
+        }
+        flat.stroke({ color: DOOR_COLOR, width: DOOR_LINE, alpha: door.alpha });
       }
       for (const dot of scene.dots) {
         flat.circle(dot.x, dot.y, dot.radius).fill(dot.color);
       }
     }
+    veil.show(scene.observers, width, height);
     pictures.show(scene.pictures);
     labels.show(scene.labels);
   };
@@ -101,10 +116,12 @@ export function createStage(
   host: Pick<HTMLElement, 'appendChild'>,
   failed: (reason: string) => void,
   now: () => number = () => performance.now(),
+  createCanvas: CanvasFactory = () => document.createElement('canvas'),
 ): Screen {
   let layout: Layout | null = null;
   let motion: Motion | null = null;
   let agonySince: number | null = null;
+  let newLifeSince: number | null = null;
   let ready: { app: Application; paint: Paint } | null = null;
   // quelque chose est arrivé depuis le dernier dessin
   let changed = false;
@@ -127,14 +144,18 @@ export function createStage(
     changed = false;
     gliding = isMoving(motion, time);
     const { nbrBlocksByLine: columns, nbrLines: rows } = layout;
-    const key = `${layout.layoutVersion}:${frame.revealedCells.map((cell) => `${cell.coordinate.x},${cell.coordinate.y}`).join(' ')}`;
+    const scene = buildScene(layout, frame, posesAt(time, frame.ladybug, agonySince, newLifeSince));
+    const width = columns * BLOCK_SIZE;
+    const height = rows * BLOCK_SIZE;
+    const revealed = frame.revealedCells.map((cell) => `${cell.coordinate.x},${cell.coordinate.y}`).join(' ');
+    const key = `${layout.layoutVersion}:${scene.golden}:${revealed}`;
     if (key !== drawn) {
       drawn = key;
-      ready.app.renderer.resize(columns * BLOCK_SIZE + 2 * MARGIN, rows * BLOCK_SIZE + 2 * MARGIN);
+      ready.app.renderer.resize(width + 2 * MARGIN, height + 2 * MARGIN);
       walls.removeChildren().forEach((child) => child.destroy({ children: true, context: true }));
-      walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows)));
+      walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows), scene.golden));
     }
-    ready.paint(buildScene(layout, frame, posesAt(time, frame.ladybug, agonySince)), fresh);
+    ready.paint(scene, fresh, width, height);
   };
 
   const start = async () => {
@@ -145,7 +166,7 @@ export function createStage(
     world.addChild(walls, moving);
     app.stage.addChild(world);
     host.appendChild(app.canvas);
-    ready = { app, paint: movingLayers(moving, textures) };
+    ready = { app, paint: movingLayers(moving, textures, createCanvas) };
     app.ticker.add(() => {
       if (changed || gliding) {
         render();
@@ -165,6 +186,7 @@ export function createStage(
         const time = now();
         motion = startMotion(motion, message, time);
         agonySince = agonyStart(agonySince, message, time);
+        newLifeSince = newLifeStart(newLifeSince, message, time);
       }
       changed = true;
     },

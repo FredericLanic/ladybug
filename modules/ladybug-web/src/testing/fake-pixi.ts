@@ -19,6 +19,8 @@ export class Container {
   rotation = 0;
   destroyed = false;
   zIndex = 0;
+  visible = true;
+  tint = 0xffffff;
   sortableChildren = false;
   parent: Container | null = null;
 
@@ -132,6 +134,19 @@ export class Application {
 
   async init() {}
 }
+
+/** Une texture tirée d'un canvas : on compte ses mises à jour. */
+export const Texture = {
+  from: (resource: unknown) => {
+    const source = {
+      updates: 0,
+      update() {
+        this.updates++;
+      },
+    };
+    return { resource, source };
+  },
+};
 
 export const Assets = {
   /** Une image « chargée » est remplacée par son adresse, ce qui permet de la reconnaître. */

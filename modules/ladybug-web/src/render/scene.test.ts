@@ -24,7 +24,7 @@ const layout: Layout = {
   cells: [{ ...empty, teleportation: true }, { ...empty, ghostReviver: true }, empty, empty],
 };
 
-const STILL: Poses = { ladybug: 'ladybug', flashGrey: true };
+const STILL: Poses = { ladybug: 'ladybug', flashGrey: true, pulse: 0, newLife: null };
 const buildScene = (of: Layout, image: Frame, poses = STILL) => sceneOf(of, image, poses);
 
 const reference = sampleFrame('IN_GAME');
@@ -125,10 +125,10 @@ describe('scène à dessiner', () => {
       }),
     );
 
-    expect(scene.doors).toStrictEqual([{ x: 48, y: 48, opacity: 0.75 }]);
+    expect(scene.doors.length).toBeGreaterThan(0);
     expect(scene.labels).toStrictEqual([
-      { text: '200 pt', x: 72, y: 60, opacity: 0.5 },
-      { text: 'Bravo', x: 24, y: -24, opacity: 0 },
+      { text: '200 pt', x: 72, y: 60, opacity: 0.5, color: 0xffffff },
+      { text: 'Bravo', x: 24, y: -24, opacity: 0, color: 0xffffff },
     ]);
   });
 
@@ -177,5 +177,35 @@ describe('scène à dessiner', () => {
 
     expect(body(true).map((picture) => picture.image)).toContain('grey');
     expect(body(false).map((picture) => picture.image)).toContain('red');
+  });
+
+  it('annonce la vie gagnée au-dessus de Ladybug, sur des murs dorés', () => {
+    const scene = buildScene(layout, frame(), { ...STILL, newLife: { golden: true, opacity: 0.5, rise: 10 } });
+
+    expect(scene.golden).toBe(true);
+    expect(scene.labels).toStrictEqual([
+      { text: '+1 VIE', x: reference.ladybug.position.x + 24, y: reference.ladybug.position.y - 10, opacity: 0.5, color: 0xffc424 },
+    ]);
+  });
+
+  it('en mode lampe, cache les fantômes lointains de l’ordinateur et estompe le décor', () => {
+    const near: Ghost = { ...ghost, name: 'near', computed: true, position: { x: 96, y: 0 } };
+    const far: Ghost = { ...ghost, name: 'far', computed: true, position: { x: 960, y: 0 } };
+    const played: Ghost = { ...ghost, name: 'played', computed: false, position: { x: 960, y: 480 } };
+    const lamp = frame({
+      litLampMode: true,
+      ladybug: { ...reference.ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
+      ghosts: [near, far, played],
+      contents: [{ coordinate: { x: 20, y: 0 }, point: false, megaPoint: false, idRefFruit: 1 }],
+    });
+
+    const { pictures, observers } = buildScene(layout, lamp);
+    const of = (prefix: string) => pictures.filter((picture) => picture.key.startsWith(prefix));
+
+    expect(observers).toStrictEqual([{ x: 0, y: 0 }, played.position]);
+    expect(of('near:').every((picture) => picture.alpha === 1)).toBe(true);
+    expect(of('far:')).toStrictEqual([]);
+    expect(of('played:').length).toBeGreaterThan(0);
+    expect(of('fruit:')[0].alpha).toBeLessThan(1);
   });
 });

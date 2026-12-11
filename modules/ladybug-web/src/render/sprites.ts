@@ -32,6 +32,7 @@ export function spritePool(layer: Container, textures: Record<ImageName, Texture
         sprite.position.set(picture.x, picture.y);
         sprite.rotation = (picture.quarterTurns * Math.PI) / 2;
         sprite.zIndex = index;
+        sprite.alpha = picture.alpha ?? 1;
       });
       for (const key of gone) {
         sprites.get(key)!.destroy();
@@ -57,6 +58,8 @@ export function labelPool(layer: Container): Pool<Label> {
         text.text = label.text;
         text.position.set(label.x, label.y);
         text.alpha = label.opacity;
+        // le texte est blanc : la teinte lui donne sa couleur
+        text.tint = label.color;
       });
       texts.splice(labels.length).forEach((text) => text.destroy());
     },
