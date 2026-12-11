@@ -53,10 +53,10 @@
 		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 
-	<bean id="Clyde"
+	<bean id="Zorg"
 		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
-		<property name="name" value="Clyde" />
+		<property name="name" value="Zorg" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="NORMAL" />
@@ -69,10 +69,10 @@
 		<property name="maximumAttackDist" value="96"/>
 	</bean>
 
-	<bean id="Blinky"
+	<bean id="Krok"
 		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
-		<property name="name" value="Blinky" />
+		<property name="name" value="Krok" />
 		<property name="color" value="RED" />
 		<property name="behaviour" value="AGGRESSIVE" />
 		<property name="speedFunction" ref="SpeedFunctionGhost" />
@@ -90,10 +90,10 @@
 		</property>
 	</bean>
 
-	<bean id="Inky"
+	<bean id="Blub"
 		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
-		<property name="name" value="Inky" />
+		<property name="name" value="Blub" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="MINUS" />
@@ -106,10 +106,10 @@
 		<property name="maximumAttackDist" value="120"/>
 	</bean>
 
-	<bean id="Pinky"
+	<bean id="Fizz"
 		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
-		<property name="name" value="Pinky" />
+		<property name="name" value="Fizz" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="MINUS" />
@@ -125,10 +125,10 @@
 		class="com.kycox.game.body.GhostsGroup">
 		<property name="ghosts">
 			<list>
-				<ref bean="Clyde" />
-				<ref bean="Blinky" />
-				<ref bean="Inky" />
-				<ref bean="Pinky" />
+				<ref bean="Zorg" />
+				<ref bean="Krok" />
+				<ref bean="Blub" />
+				<ref bean="Fizz" />
 			</list>
 		</property>
 	</bean>

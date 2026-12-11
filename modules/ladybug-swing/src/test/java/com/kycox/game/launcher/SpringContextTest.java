@@ -30,7 +30,7 @@ class SpringContextTest {
 	@Test
 	void theXmlCreatesTheFourGhosts() {
 		assertThat(ghostsGroup.getGhosts()).extracting(Ghost::getName)
-		        .containsExactly("Clyde", "Blinky", "Inky", "Pinky");
+		        .containsExactly("Zorg", "Krok", "Blub", "Fizz");
 	}
 
 	@Test
