@@ -25,10 +25,14 @@ public class ServerApplication {
 	 *
 	 * <p>Tant qu'il n'y a pas de comptes (W5), le serveur n'écoute que sur ce poste
 	 * ({@code localhost}).
+	 *
+	 * <p>La page est redemandée à chaque fois ({@code no-cache}) : après une mise à
+	 * jour, un navigateur qui garde l'ancienne réclamerait un script disparu.
 	 */
 	static SpringApplicationBuilder builder() {
 		var saveDirectory = Path.of(System.getProperty("java.io.tmpdir"), "ladybug-server");
 		return new SpringApplicationBuilder(ServerApplication.class).web(WebApplicationType.SERVLET)
-		        .properties("ladybug.save.dir=" + saveDirectory, "server.address=localhost");
+		        .properties("ladybug.save.dir=" + saveDirectory, "server.address=localhost",
+		                "spring.web.resources.cache.cachecontrol.no-cache=true");
 	}
 }
