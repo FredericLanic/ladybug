@@ -26,6 +26,7 @@ import banana from '../../../ladybug-desktop/src/main/resources/images/fruits/ba
 import cherry from '../../../ladybug-desktop/src/main/resources/images/fruits/cherry.png';
 import heart from '../../../ladybug-desktop/src/main/resources/images/fruits/heart.png';
 import orange from '../../../ladybug-desktop/src/main/resources/images/fruits/orange.png';
+import ladybugLogo from '../../../ladybug-desktop/src/main/resources/images/ladybug/skin/OXiane/OXup.gif';
 import pear from '../../../ladybug-desktop/src/main/resources/images/fruits/pear.png';
 import strawberry from '../../../ladybug-desktop/src/main/resources/images/fruits/strawberry.png';
 import teleportation from '../../../ladybug-desktop/src/main/resources/images/Teleportation.png';
@@ -45,6 +46,7 @@ export const IMAGES = {
   hat,
   heart,
   ladybug,
+  ladybugLogo,
   ladybugUp1,
   ladybugUp2,
   ladybugUp3,

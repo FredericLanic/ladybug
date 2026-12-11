@@ -130,7 +130,12 @@ function ladybugPictures(frame: Frame, image: ImageName | null): Picture[] {
   const { x, y } = ladybug.viewDirection;
   // l'image regarde vers le haut
   const quarterTurns = x > 0 ? 1 : x < 0 ? -1 : y > 0 ? 2 : 0;
-  return [{ key: 'ladybug', image, ...middle(ladybug.position), quarterTurns }];
+  const place = { ...middle(ladybug.position), quarterTurns };
+  // le logo OX, posé par-dessus et tourné avec elle (réglage ladybug.skin du bureau, actif d'origine)
+  return [
+    { key: 'ladybug', image, ...place },
+    { key: 'ladybug:skin', image: 'ladybugLogo', ...place },
+  ];
 }
 
 function contentDots(contents: CellContent[]): Dot[] {

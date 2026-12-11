@@ -135,5 +135,5 @@ export class Application {
 
 export const Assets = {
   /** Une image « chargée » est remplacée par son adresse, ce qui permet de la reconnaître. */
-  load: async (url: string): Promise<unknown> => url,
+  load: async ({ src }: { src: string; parser: string }): Promise<unknown> => src,
 };

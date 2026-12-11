@@ -80,7 +80,16 @@ function movingLayers(parent: Container, textures: Record<ImageName, Texture>): 
 
 async function loadTextures(): Promise<Record<ImageName, Texture>> {
   const names = Object.keys(IMAGES) as ImageName[];
-  const textures = await Promise.all(names.map((name) => Assets.load<Texture>(IMAGES[name])));
+  const textures = await Promise.all(
+    names.map(async (name) => {
+      // PixiJS ne reconnaît pas le .gif du logo, et rend alors null sans erreur
+      const texture = await Assets.load<Texture>({ src: IMAGES[name], parser: 'texture' });
+      if (!texture) {
+        throw new Error(`image illisible : ${name}`);
+      }
+      return texture;
+    }),
+  );
   return Object.fromEntries(names.map((name, index) => [name, textures[index]])) as Record<ImageName, Texture>;
 }
 

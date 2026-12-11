@@ -157,6 +157,20 @@ describe('scène à dessiner', () => {
     expect(shown(null)).toStrictEqual([]);
   });
 
+  it('pose le logo OX sur Ladybug, tourné comme elle, et l’efface avec elle', () => {
+    const ladybug = { ...reference.ladybug, status: 'NORMAL' as const, viewDirection: { x: 1, y: 0 } };
+    const of = (image: Poses['ladybug']) =>
+      buildScene(layout, frame({ ladybug }), { ...STILL, ladybug: image }).pictures.filter((picture) =>
+        picture.key.startsWith('ladybug'),
+      );
+
+    const [body, logo] = of('ladybug');
+
+    expect(logo).toStrictEqual({ ...body, key: 'ladybug:skin', image: 'ladybugLogo' });
+    expect(logo.quarterTurns).toBe(1);
+    expect(of(null)).toStrictEqual([]);
+  });
+
   it('rend sa couleur à un fantôme qui clignote, un temps sur deux', () => {
     const flashing = frame({ ghosts: [{ ...ghost, status: 'FLASH', color: 'RED' }] });
     const body = (flashGrey: boolean) => buildScene(layout, flashing, { ...STILL, flashGrey }).pictures;

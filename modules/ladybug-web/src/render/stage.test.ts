@@ -186,6 +186,15 @@ describe('dessin', () => {
     expect(app().resizes).toBe(0);
   });
 
+  it('force le lecteur d’images, et signale une image illisible', async () => {
+    const load = vi.spyOn(Assets, 'load').mockResolvedValue(null);
+
+    const { failed } = setUp();
+
+    await vi.waitFor(() => expect(failed).toHaveBeenCalledWith(expect.stringContaining('image illisible')));
+    expect(load).toHaveBeenCalledWith(expect.objectContaining({ parser: 'texture' }));
+  });
+
   it('dit pourquoi le dessin n’a pas démarré', async () => {
     vi.spyOn(Assets, 'load').mockRejectedValue(new Error('image absente'));
 
