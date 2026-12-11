@@ -32,6 +32,9 @@ java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 ```
 
 - La page est sur http://localhost:8080, depuis ce poste seulement (pas encore de comptes : W5).
+- Pour jouer à plusieurs sur le même Wi-Fi, ajouter `--server.address=0.0.0.0` ; les autres ouvrent `http://<adresse du poste>:8080`. Certains Wi-Fi empêchent les appareils de se voir : le partage de connexion d'un téléphone passe alors. L'adresse du poste : `ipconfig` sur PC, `ipconfig getifaddr en0` sur Mac.
+- Avec `0.0.0.0`, **toute personne du même réseau peut jouer** (pas de compte) : seulement sur un Wi-Fi privé, et sans jamais ouvrir de port sur la box.
+- **Salle d'attente** (une seule) : le premier arrivé choisit le nombre de joueurs (4 au plus, un fantôme reste à l'ordinateur), chacun reçoit un personnage libre, la partie part après 3 secondes. Les autres regardent. Après une partie, l'organisateur relance.
 - Le niveau sauvegardé va dans le dossier temporaire `ladybug-server`, à part de celui du bureau.
 - Développement du front : `npm run dev` dans `modules/ladybug-web`, avec le serveur lancé à côté. Vite relaie `/game` vers le port 8080.
 
@@ -163,7 +166,7 @@ Elle augmente dès qu'un message change de forme. Une page restée sur l'ancienn
 
 ## 6. Sécurité et limites actuelles
 
-- Le serveur n'écoute que sur `localhost`, sans comptes.
+- Le serveur n'écoute que sur `localhost` sauf réglage contraire (`--server.address`), sans comptes.
 - Ce qui est dans une zone cachée n'est pas envoyé : un joueur curieux ne peut pas le lire. Le **mode lampe** n'est pas encore filtré (W9). Seule exception : un serveur lancé avec `-Dladybug.debug=true` envoie les cases cachées au mode debug ; ce réglage reste coupé en ligne.
 - Pas de prédiction côté navigateur : chaque touche fait l'aller-retour.
 - Une seule partie à la fois, partagée par tous les navigateurs connectés.
