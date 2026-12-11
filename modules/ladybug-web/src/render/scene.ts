@@ -14,6 +14,8 @@ export interface Dot {
 }
 
 export interface Picture {
+  /** Qui est dessiné : la même clé d'une image du serveur à la suivante. */
+  key: string;
   image: ImageName;
   /** Le centre de l'image, en pixels du labyrinthe. */
   x: number;
@@ -115,7 +117,8 @@ function ghostPictures(ghost: Ghost): Picture[] {
   const place = { ...middle(ghost.position), quarterTurns: 0 };
   const parts: ImageName[] =
     ghost.status === 'DYING' ? [eyesOf(ghost.direction), 'hat'] : [bodyOf(ghost), eyesOf(ghost.direction), 'hat'];
-  return parts.map((image) => ({ image, ...place }));
+  const keys = parts.length === 2 ? ['eyes', 'hat'] : ['body', 'eyes', 'hat'];
+  return parts.map((image, index) => ({ key: `${ghost.name}:${keys[index]}`, image, ...place }));
 }
 
 function ladybugPictures(frame: Frame): Picture[] {
@@ -126,7 +129,7 @@ function ladybugPictures(frame: Frame): Picture[] {
   const { x, y } = ladybug.viewDirection;
   // l'image regarde vers le haut
   const quarterTurns = x > 0 ? 1 : x < 0 ? -1 : y > 0 ? 2 : 0;
-  return [{ image: 'ladybug', ...middle(ladybug.position), quarterTurns }];
+  return [{ key: 'ladybug', image: 'ladybug', ...middle(ladybug.position), quarterTurns }];
 }
 
 function contentDots(contents: CellContent[]): Dot[] {
@@ -139,6 +142,7 @@ function fruitPictures(contents: CellContent[]): Picture[] {
   return contents
     .filter((content) => content.idRefFruit !== NO_FRUIT)
     .map((content) => ({
+      key: `fruit:${content.coordinate.x},${content.coordinate.y}`,
       image: FRUITS[content.idRefFruit] ?? 'cherry',
       ...centre(content.coordinate),
       quarterTurns: 0,
@@ -153,7 +157,7 @@ export function buildScene(layout: Layout, frame: Frame): Scene {
     const block = { x: index % layout.nbrBlocksByLine, y: Math.floor(index / layout.nbrBlocksByLine) };
     if (cell.teleportation) {
       dots.push({ ...centre(block), ...TELEPORTATION });
-      pictures.push({ image: 'teleportation', ...centre(block), quarterTurns: 0 });
+      pictures.push({ key: `teleportation:${index}`, image: 'teleportation', ...centre(block), quarterTurns: 0 });
     }
     if (cell.ghostReviver) {
       dots.push({ ...centre(block), ...REVIVER });

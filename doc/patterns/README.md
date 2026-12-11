@@ -28,3 +28,4 @@ Les outils qui surveillent le code (ArchUnit, JaCoCo, SonarQube Cloud, CI, robot
 | [Null Object](null-object.md) | Une valeur de repli (image, stratégie, échelle de difficulté) plutôt qu'un plantage, et le danger d'un repli qui masque une erreur. | 6 (6.1, 6.6, I24) |
 | [Builder](builder.md) | Les 8 réglages du générateur de niveaux se donnent par leur nom (`GeneratorSettings.builder().secretDoors(2).build()`) au lieu de 8 nombres à la suite. | 7 bis (7 bis.3) |
 | [Raycasting](raycasting.md) | Fabriquer une vue 3D à la première personne avec un rayon par colonne d'écran sur le plan 2D (`RayCaster`, `FpsRenderer`). | 10 (I27) |
+| [Object Pool](object-pool.md) | Garder les images et les textes du navigateur et les déplacer, au lieu de les recréer à chaque message. | 15b (W4b) |

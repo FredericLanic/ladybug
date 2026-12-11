@@ -1,9 +1,14 @@
-/** Le dessin avec PixiJS : les murs une fois par labyrinthe, le reste à chaque image. */
-import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+/**
+ * Le dessin avec PixiJS : les murs une fois par labyrinthe, le reste à chaque image du serveur.
+ * Les messages ne font que noter ce qui est arrivé ; c'est la boucle de PixiJS qui dessine
+ * (pattern « Game Loop »).
+ */
+import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js';
 
 import type { Frame, Layout } from '../protocol/messages';
 import { IMAGES, type ImageName } from './images';
 import { buildScene, shownCells, type Scene } from './scene';
+import { labelPool, spritePool } from './sprites';
 import { BLOCK_SIZE, wallStrokes, type Stroke } from './walls';
 
 export interface Screen {
@@ -45,29 +50,25 @@ function wallsOf(strokes: Stroke[]): Container {
   return walls;
 }
 
-function paint(layer: Container, scene: Scene, textures: Record<ImageName, Texture>): void {
+/** Les calques de ce qui bouge, du fond vers le devant. */
+function movingLayers(parent: Container, textures: Record<ImageName, Texture>): (scene: Scene) => void {
   const flat = new Graphics();
-  for (const door of scene.doors) {
-    flat.rect(door.x, door.y, BLOCK_SIZE, BLOCK_SIZE).fill({ color: DOOR_COLOR, alpha: door.opacity * 0.6 });
-  }
-  for (const dot of scene.dots) {
-    flat.circle(dot.x, dot.y, dot.radius).fill(dot.color);
-  }
-  layer.addChild(flat);
-  for (const picture of scene.pictures) {
-    const sprite = new Sprite(textures[picture.image]);
-    sprite.anchor.set(0.5);
-    sprite.position.set(picture.x, picture.y);
-    sprite.rotation = (picture.quarterTurns * Math.PI) / 2;
-    layer.addChild(sprite);
-  }
-  for (const label of scene.labels) {
-    const text = new Text({ text: label.text, style: { fill: 0xffffff, fontSize: 14, fontWeight: 'bold' } });
-    text.anchor.set(0.5);
-    text.position.set(label.x, label.y);
-    text.alpha = label.opacity;
-    layer.addChild(text);
-  }
+  const pictureLayer = new Container();
+  const labelLayer = new Container();
+  parent.addChild(flat, pictureLayer, labelLayer);
+  const pictures = spritePool(pictureLayer, textures);
+  const labels = labelPool(labelLayer);
+  return (scene) => {
+    flat.clear();
+    for (const door of scene.doors) {
+      flat.rect(door.x, door.y, BLOCK_SIZE, BLOCK_SIZE).fill({ color: DOOR_COLOR, alpha: door.opacity * 0.6 });
+    }
+    for (const dot of scene.dots) {
+      flat.circle(dot.x, dot.y, dot.radius).fill(dot.color);
+    }
+    pictures.show(scene.pictures);
+    labels.show(scene.labels);
+  };
 }
 
 async function loadTextures(): Promise<Record<ImageName, Texture>> {
@@ -83,7 +84,9 @@ async function loadTextures(): Promise<Record<ImageName, Texture>> {
 export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (reason: string) => void): Screen {
   let layout: Layout | null = null;
   let frame: Frame | null = null;
-  let ready: { app: Application; textures: Record<ImageName, Texture> } | null = null;
+  let ready: { app: Application; paint: (scene: Scene) => void } | null = null;
+  // quelque chose est arrivé depuis le dernier dessin
+  let changed = false;
   const world = new Container();
   const walls = new Container();
   const moving = new Container();
@@ -95,6 +98,7 @@ export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (rea
     if (!ready || !layout || !frame || frame.layoutVersion !== layout.layoutVersion) {
       return;
     }
+    changed = false;
     const { nbrBlocksByLine: columns, nbrLines: rows } = layout;
     const key = `${layout.layoutVersion}:${frame.revealedCells.map((cell) => `${cell.coordinate.x},${cell.coordinate.y}`).join(' ')}`;
     if (key !== drawn) {
@@ -103,8 +107,7 @@ export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (rea
       walls.removeChildren().forEach((child) => child.destroy({ children: true, context: true }));
       walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows)));
     }
-    moving.removeChildren().forEach((child) => child.destroy());
-    paint(moving, buildScene(layout, frame), ready.textures);
+    ready.paint(buildScene(layout, frame));
   };
 
   const start = async () => {
@@ -115,8 +118,12 @@ export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (rea
     world.addChild(walls, moving);
     app.stage.addChild(world);
     host.appendChild(app.canvas);
-    ready = { app, textures };
-    render();
+    ready = { app, paint: movingLayers(moving, textures) };
+    app.ticker.add(() => {
+      if (changed) {
+        render();
+      }
+    });
   };
 
   start().catch((error: unknown) => failed(`Le dessin du jeu n'a pas pu démarrer : ${String(error)}`));
@@ -130,7 +137,7 @@ export function createStage(host: Pick<HTMLElement, 'appendChild'>, failed: (rea
       } else {
         frame = message;
       }
-      render();
+      changed = true;
     },
   };
 }

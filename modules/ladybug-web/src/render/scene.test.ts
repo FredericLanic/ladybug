@@ -40,7 +40,7 @@ describe('scène à dessiner', () => {
       { x: 24, y: 24, radius: 5, color: 0xffffff },
       { x: 72, y: 24, radius: 6.5, color: 0x80ffff },
     ]);
-    expect(scene.pictures).toStrictEqual([{ image: 'teleportation', x: 24, y: 24, quarterTurns: 0 }]);
+    expect(scene.pictures).toStrictEqual([{ key: 'teleportation:0', image: 'teleportation', x: 24, y: 24, quarterTurns: 0 }]);
   });
 
   it('montre les gommes, les grosses gommes et les fruits', () => {
@@ -58,8 +58,8 @@ describe('scène à dessiner', () => {
 
     expect(scene.dots).toContainEqual({ x: 24, y: 72, radius: 5.5, color: 0xffc828 });
     expect(scene.dots).toContainEqual({ x: 72, y: 72, radius: 8, color: 0xffc323 });
-    expect(scene.pictures).toContainEqual({ image: 'heart', x: 72, y: 24, quarterTurns: 0 });
-    expect(scene.pictures).toContainEqual({ image: 'cherry', x: 24, y: 24, quarterTurns: 0 });
+    expect(scene.pictures).toContainEqual({ key: 'fruit:1,0', image: 'heart', x: 72, y: 24, quarterTurns: 0 });
+    expect(scene.pictures).toContainEqual({ key: 'fruit:0,0', image: 'cherry', x: 24, y: 24, quarterTurns: 0 });
   });
 
   it.each([
@@ -72,7 +72,7 @@ describe('scène à dessiner', () => {
 
     const scene = buildScene(layout, frame({ ladybug }));
 
-    expect(scene.pictures).toContainEqual({ image: 'ladybug', x: 24, y: 72, quarterTurns });
+    expect(scene.pictures).toContainEqual({ key: 'ladybug', image: 'ladybug', x: 24, y: 72, quarterTurns });
   });
 
   it('cache Ladybug sur l’écran d’accueil', () => {
