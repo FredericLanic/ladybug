@@ -127,7 +127,7 @@ Après le build, la commande pour lancer le serveur est :
 java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 ```
 
-La page est alors sur http://localhost:8080, depuis la même machine seulement. Elle affiche le jeu en murs à traits ; les animations et les autres rendus viendront ensuite. `Ctrl+C` arrête le serveur.
+La page est alors sur http://localhost:8080, depuis la même machine seulement. Elle affiche le jeu en murs à traits, avec ses animations ; les rendus à tuiles et les sons viendront ensuite. La touche `Entrée` montre le mode debug (les zones cachées seulement si le serveur est lancé avec `-Dladybug.debug=true`, à ne pas faire en ligne). `Ctrl+C` arrête le serveur.
 
 Le serveur utilise trois modules de plus : `ladybug-protocol` (les messages échangés avec le navigateur), `ladybug-web` (la page, en TypeScript) et `ladybug-server`. Maven télécharge Node au premier build : rien d'autre à installer.
 

@@ -164,6 +164,6 @@ Elle augmente dès qu'un message change de forme. Une page restée sur l'ancienn
 ## 6. Sécurité et limites actuelles
 
 - Le serveur n'écoute que sur `localhost`, sans comptes.
-- Ce qui est dans une zone cachée n'est pas envoyé : un joueur curieux ne peut pas le lire. Le **mode lampe** n'est pas encore filtré (W9).
+- Ce qui est dans une zone cachée n'est pas envoyé : un joueur curieux ne peut pas le lire. Le **mode lampe** n'est pas encore filtré (W9). Seule exception : un serveur lancé avec `-Dladybug.debug=true` envoie les cases cachées au mode debug ; ce réglage reste coupé en ligne.
 - Pas de prédiction côté navigateur : chaque touche fait l'aller-retour.
 - Une seule partie à la fois, partagée par tous les navigateurs connectés.
