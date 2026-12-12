@@ -21,8 +21,8 @@ import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ServerMessage;
 
 /**
- * La salle d'attente (étape W6a), une seule pour tout le serveur : qui est là,
- * avec quel personnage, et quand la partie part.
+ * La salle d'attente (étapes W6a et W6b), une seule pour tout le serveur : qui
+ * est là, avec quel personnage, et quand la partie part.
  *
  * <p>Les règles :
  * <ul>
@@ -30,10 +30,13 @@ import com.kycox.game.protocol.ServerMessage;
  * remplace ;</li>
  * <li>chacun reçoit le premier personnage libre, Ladybug d'abord, tant que le
  * nombre attendu n'est pas atteint ; les autres regardent ;</li>
- * <li>quand le nombre choisi par l'organisateur est atteint et que quelqu'un
- * tient Ladybug, la partie part après {@value #COUNTDOWN_SECONDS} secondes ;</li>
- * <li>après une partie, rien ne repart tout seul : le décompte ne s'arme qu'à un
- * changement dans la salle.</li>
+ * <li>chaque joueur confirme son personnage avec « Prêt » ; en changer annule
+ * la confirmation ;</li>
+ * <li>rien ne part tout seul : quand quelqu'un tient Ladybug et que tous les
+ * joueurs sont prêts, l'organisateur lance, et la partie part après
+ * {@value #COUNTDOWN_SECONDS} secondes ;</li>
+ * <li>un changement parmi les joueurs pendant le décompte l'annule ;</li>
+ * <li>après une partie, chacun confirme de nouveau.</li>
  * </ul>
  *
  * <p>Comme le {@link NetworkController}, ses demandes arrivent sur les fils du
@@ -53,6 +56,8 @@ public class WaitingRoom {
 	private final Set<String> members = new LinkedHashSet<>();
 	/** Ceux qui ont demandé à regarder : on ne leur redonne pas de personnage. */
 	private final Set<String> watchers = new LinkedHashSet<>();
+	/** Les joueurs qui ont confirmé leur personnage. */
+	private final Set<String> readyMembers = new LinkedHashSet<>();
 	private int expectedPlayers;
 	private int countdownBeats;
 	private boolean gameRunning;
@@ -87,6 +92,7 @@ public class WaitingRoom {
 		gameLoop.submit(() -> {
 			members.remove(account);
 			watchers.remove(account);
+			readyMembers.remove(account);
 			players.leave(account);
 			if (members.isEmpty()) {
 				expectedPlayers = 0;
@@ -119,6 +125,25 @@ public class WaitingRoom {
 				watchers.remove(account);
 			}
 			if (!Objects.equals(previous.orElse(null), character)) {
+				readyMembers.remove(account);
+				changed();
+			}
+		});
+	}
+
+	/**
+	 * Le joueur confirme son personnage, ou retire sa confirmation.
+	 *
+	 * @param onRefused appelé, sur le fil du jeu, pendant une partie ou si le
+	 *                  compte n'a pas de personnage
+	 */
+	public void ready(String account, boolean ready, Runnable onRefused) {
+		gameLoop.submit(() -> {
+			if (gameRunning || players.characterOf(account).isEmpty()) {
+				onRefused.run();
+				return;
+			}
+			if (ready ? readyMembers.add(account) : readyMembers.remove(account)) {
 				changed();
 			}
 		});
@@ -144,18 +169,19 @@ public class WaitingRoom {
 	}
 
 	/**
-	 * Lancer sans attendre : accepté de l'organisateur, depuis l'écran de
-	 * présentation, si quelqu'un tient Ladybug.
+	 * Lancer le décompte : accepté de l'organisateur, depuis l'écran de
+	 * présentation, si quelqu'un tient Ladybug et que tous les joueurs sont prêts.
 	 *
 	 * @param onRefused appelé, sur le fil du jeu, sinon
 	 */
 	public void start(String account, Runnable onRefused) {
 		gameLoop.submit(() -> {
-			if (!isOrganizer(account) || !canStart() || !gameModel.isProgramPresentation()) {
+			if (!isOrganizer(account) || countdownBeats > 0 || !canStart() || !gameModel.isProgramPresentation()) {
 				onRefused.run();
 				return;
 			}
-			launch();
+			countdownBeats = COUNTDOWN_SECONDS * BEATS_PER_SECOND;
+			publish();
 		});
 	}
 
@@ -165,21 +191,23 @@ public class WaitingRoom {
 		if (gameRunning) {
 			if (gameModel.isProgramPresentation()) {
 				gameRunning = false;
+				readyMembers.clear();
 				fillSeats();
 				publish();
 			}
 		} else if (countdownBeats > 0 && gameModel.isProgramPresentation()) {
 			countdownBeats--;
 			if (countdownBeats == 0) {
-				gameLoop.submit(this::launchIfComplete);
+				gameLoop.submit(this::launchIfStillReady);
 			} else if (countdownBeats % BEATS_PER_SECOND == 0) {
 				publish();
 			}
 		}
 	}
 
-	private void launchIfComplete() {
-		if (isComplete() && gameModel.isProgramPresentation()) {
+	/** Un départ a pu être traité entre la fin du décompte et cet ordre. */
+	private void launchIfStillReady() {
+		if (canStart() && gameModel.isProgramPresentation()) {
 			launch();
 		}
 	}
@@ -191,9 +219,14 @@ public class WaitingRoom {
 		gameModel.startWithHumanGhosts(players.humanGhosts());
 	}
 
-	/** La salle a changé : le décompte est armé ou annulé, puis tous sont prévenus. */
+	/**
+	 * La salle a changé : le décompte est annulé si tous ne sont plus prêts, puis
+	 * tous sont prévenus.
+	 */
 	private void changed() {
-		countdownBeats = !gameRunning && isComplete() ? COUNTDOWN_SECONDS * BEATS_PER_SECOND : 0;
+		if (!canStart()) {
+			countdownBeats = 0;
+		}
 		publish();
 	}
 
@@ -205,7 +238,9 @@ public class WaitingRoom {
 		var extras = new ArrayList<>(members.stream().filter(member -> players.characterOf(member)
 		        .filter(character -> !PlayerInputs.LADYBUG.equals(character)).isPresent()).toList());
 		while (seated() > expectedPlayers && !extras.isEmpty()) {
-			players.leave(extras.remove(extras.size() - 1));
+			var extra = extras.remove(extras.size() - 1);
+			readyMembers.remove(extra);
+			players.leave(extra);
 		}
 	}
 
@@ -244,13 +279,13 @@ public class WaitingRoom {
 		return expectedPlayers == 0 || seated() < expectedPlayers;
 	}
 
+	/** Quelqu'un tient Ladybug et chaque joueur a confirmé son personnage. */
 	private boolean canStart() {
-		return !gameRunning && members.stream().map(players::characterOf)
-		        .anyMatch(character -> character.filter(PlayerInputs.LADYBUG::equals).isPresent());
-	}
-
-	private boolean isComplete() {
-		return expectedPlayers > 0 && seated() >= expectedPlayers && canStart();
+		return !gameRunning
+		        && members.stream().map(players::characterOf)
+		                .anyMatch(character -> character.filter(PlayerInputs.LADYBUG::equals).isPresent())
+		        && members.stream().filter(member -> players.characterOf(member).isPresent())
+		                .allMatch(readyMembers::contains);
 	}
 
 	private boolean isOrganizer(String account) {
@@ -259,7 +294,7 @@ public class WaitingRoom {
 
 	private void publish() {
 		var list = members.stream().map(member -> new ServerMessage.Player(member,
-		        players.characterOf(member).orElse(null), false, isOrganizer(member))).toList();
+		        players.characterOf(member).orElse(null), readyMembers.contains(member), isOrganizer(member))).toList();
 		var countdown = (countdownBeats + BEATS_PER_SECOND - 1) / BEATS_PER_SECOND;
 		publisher.accept(new ServerMessage.LobbyState(list, characters(), canStart(), expectedPlayers, maxPlayers,
 		        countdown));

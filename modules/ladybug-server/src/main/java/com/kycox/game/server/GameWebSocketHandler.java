@@ -116,8 +116,9 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			room.expect(client.name, expected.count(), () -> refuse(client, "Nombre de joueurs refusé"));
 		} else if (message instanceof ClientMessage.Start) {
 			room.start(client.name, () -> refuse(client, "Impossible de lancer la partie"));
+		} else if (message instanceof ClientMessage.Ready confirmation) {
+			room.ready(client.name, confirmation.ready(), () -> refuse(client, "Confirmation refusée"));
 		}
-		// Ready ne sert pas : la partie part quand le nombre de joueurs est atteint
 	}
 
 	/** Une demande refusée : le joueur reste connecté. */

@@ -2,6 +2,7 @@ package com.kycox.game.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeast;
@@ -130,6 +131,7 @@ class GameWebSocketHandlerTest {
 		verify(room).choose(eq("joueur-1"), eq("Ladybug"), any());
 		verify(room).expect(eq("joueur-1"), eq(2), any());
 		verify(room).start(eq("joueur-1"), any());
+		verify(room).ready(eq("joueur-1"), eq(true), any());
 	}
 
 	@Test
@@ -146,15 +148,21 @@ class GameWebSocketHandlerTest {
 			invocation.<Runnable>getArgument(1).run();
 			return null;
 		}).when(room).start(any(), any());
+		doAnswer(invocation -> {
+			invocation.<Runnable>getArgument(2).run();
+			return null;
+		}).when(room).ready(any(), anyBoolean(), any());
 		hello();
 
 		receive(new ClientMessage.ChooseCharacter("Ladybug"));
 		receive(new ClientMessage.Start());
 		receive(new ClientMessage.ExpectPlayers(9));
+		receive(new ClientMessage.Ready(true));
 
 		assertThat(sent()).contains(new ServerMessage.Rejected("Personnage indisponible"),
 		        new ServerMessage.Rejected("Nombre de joueurs refusé"),
-		        new ServerMessage.Rejected("Impossible de lancer la partie"));
+		        new ServerMessage.Rejected("Impossible de lancer la partie"),
+		        new ServerMessage.Rejected("Confirmation refusée"));
 		verify(session, never()).close(any());
 	}
 
