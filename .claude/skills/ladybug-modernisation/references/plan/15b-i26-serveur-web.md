@@ -133,3 +133,7 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - Une seule salle, sans compte : le premier arrivé choisit le nombre de joueurs, chacun reçoit un personnage libre, décompte de 3 s, « Lancer maintenant », les autres regardent.
 - Au plus 4 humains (C52 : un fantôme reste à l'ordinateur).
 - Remis à plus tard : comptes (W5), base et Flyway, plusieurs salles, prénoms, reconnexion (C57).
+
+#### W6b : bouton « Prêt » (décidé le 12/12/2026, après l'essai à deux PC)
+- L'arrivant recevait un fantôme et n'avait que 3 s pour en changer.
+- Chaque joueur confirme avec « Prêt » ; départ au clic de l'organisateur seulement (quand tous les présents sont prêts et que Ladybug est tenue), puis décompte 3, 2, 1. Remplace le départ automatique de W6a.
