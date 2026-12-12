@@ -26,7 +26,7 @@ import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ServerMessage;
 
-/** La salle d'attente (étape W6a). */
+/** La salle d'attente (étapes W6a et W6b). */
 class WaitingRoomTest {
 	private static final int COUNTDOWN_BEATS = 75;
 	private static final List<String> GHOSTS = List.of("Blinky", "Pinky", "Inky", "Clyde");
@@ -77,6 +77,23 @@ class WaitingRoomTest {
 		run();
 	}
 
+	private void ready(String... accounts) {
+		for (var account : accounts) {
+			room.ready(account, true, refused);
+		}
+		run();
+	}
+
+	private void notReady(String account) {
+		room.ready(account, false, refused);
+		run();
+	}
+
+	private void start(String account) {
+		room.start(account, refused);
+		run();
+	}
+
 	private void beats(int count) {
 		for (var i = 0; i < count; i++) {
 			room.onBeat();
@@ -100,14 +117,16 @@ class WaitingRoomTest {
 		        new ServerMessage.Player("anna", PlayerInputs.LADYBUG, false, true),
 		        new ServerMessage.Player("bob", "Blinky", false, false));
 		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG, "Blinky");
-		assertThat(state().canStart()).isTrue();
+		assertThat(state().canStart()).isFalse();
 		assertThat(state().expectedPlayers()).isZero();
 		assertThat(state().maxPlayers()).isEqualTo(4);
 	}
 
 	@Test
-	void nothingStartsBeforeTheCountIsChosen() {
+	void nothingStartsByItself() {
 		join("anna");
+		expect("anna", 1);
+		ready("anna");
 
 		beats(COUNTDOWN_BEATS * 2);
 
@@ -115,12 +134,13 @@ class WaitingRoomTest {
 	}
 
 	@Test
-	void theGameStartsThreeSecondsAfterTheCountIsReached() {
-		join("anna");
-		expect("anna", 2);
+	void theGameStartsThreeSecondsAfterTheOrganizerAsks() {
+		join("anna", "bob");
+		ready("anna", "bob");
+		assertThat(state().players()).extracting(ServerMessage.Player::ready).containsExactly(true, true);
 		assertThat(state().countdown()).isZero();
 
-		join("bob");
+		start("anna");
 		assertThat(state().countdown()).isEqualTo(3);
 		beats(25);
 		assertThat(state().countdown()).isEqualTo(2);
@@ -137,7 +157,9 @@ class WaitingRoomTest {
 	void theCountdownWaitsForThePresentationScreen() {
 		when(gameModel.isProgramPresentation()).thenReturn(false);
 		join("anna");
-		expect("anna", 1);
+		ready("anna");
+		when(gameModel.isProgramPresentation()).thenReturn(true, false);
+		start("anna");
 
 		beats(COUNTDOWN_BEATS * 2);
 
@@ -145,12 +167,12 @@ class WaitingRoomTest {
 	}
 
 	@Test
-	void aDepartureCancelsTheCountdown() {
-		join("anna", "bob");
-		expect("anna", 2);
+	void aNewPlayerCancelsTheCountdown() {
+		join("anna");
+		ready("anna");
+		start("anna");
 
-		room.leave("bob");
-		run();
+		join("bob");
 		beats(COUNTDOWN_BEATS);
 
 		assertThat(state().countdown()).isZero();
@@ -160,12 +182,13 @@ class WaitingRoomTest {
 	@Test
 	void aDepartureJustBeforeTheStartCancelsIt() {
 		join("anna", "bob");
-		expect("anna", 2);
+		ready("anna", "bob");
+		start("anna");
 		beats(COUNTDOWN_BEATS - 1);
 
 		room.onBeat();
 		var launch = commands.poll();
-		room.leave("bob");
+		room.leave("anna");
 		run();
 		launch.run();
 
@@ -273,17 +296,82 @@ class WaitingRoomTest {
 	}
 
 	@Test
-	void theOrganizerMayStartWithoutWaiting() {
+	void theOrganizerStartsOnlyWhenEveryPlayerIsReady() {
 		join("anna", "bob");
 		expect("anna", 4);
+		ready("anna");
 
-		room.start("bob", refused);
-		run();
-		verify(refused).run();
-		room.start("anna", refused);
-		run();
+		start("anna");
+		assertThat(state().canStart()).isFalse();
+		ready("bob");
+		start("bob");
+		verify(refused, times(2)).run();
+		start("anna");
+		assertThat(state().canStart()).isTrue();
+		start("anna");
+		verify(refused, times(3)).run();
+		beats(COUNTDOWN_BEATS);
 
 		verify(gameModel).startWithHumanGhosts(List.of("Blinky"));
+	}
+
+	@Test
+	void aPlayerWhoIsNoLongerReadyCancelsTheCountdown() {
+		join("anna", "bob");
+		ready("anna", "bob");
+		start("anna");
+
+		notReady("bob");
+		beats(COUNTDOWN_BEATS);
+
+		assertThat(state().countdown()).isZero();
+		verify(gameModel, never()).startWithHumanGhosts(any());
+	}
+
+	@Test
+	void changingTheCharacterCancelsTheConfirmation() {
+		join("anna", "bob");
+		ready("anna", "bob");
+
+		choose("bob", "Pinky");
+
+		assertThat(state().players()).extracting(ServerMessage.Player::ready).containsExactly(true, false);
+		assertThat(state().canStart()).isFalse();
+	}
+
+	@Test
+	void aSpectatorNeverConfirmsAndDoesNotStopTheStart() {
+		join("anna", "bob");
+		ready("bob");
+		choose("bob", null);
+		ready("bob");
+
+		verify(refused).run();
+		ready("anna");
+		assertThat(state().players()).extracting(ServerMessage.Player::ready).containsExactly(true, false);
+		assertThat(state().canStart()).isTrue();
+	}
+
+	@Test
+	void confirmingTwiceChangesNothing() {
+		join("anna");
+		ready("anna");
+		var messages = published.size();
+
+		ready("anna");
+
+		assertThat(published).hasSize(messages);
+	}
+
+	@Test
+	void aSeatTakenBackLosesItsConfirmation() {
+		join("anna", "bob");
+		ready("anna", "bob");
+
+		expect("anna", 1);
+		expect("anna", 2);
+
+		assertThat(state().players()).extracting(ServerMessage.Player::ready).containsExactly(true, false);
 	}
 
 	@Test
@@ -294,6 +382,7 @@ class WaitingRoomTest {
 		run();
 		assertThat(state().canStart()).isFalse();
 		choose("anna", PlayerInputs.LADYBUG);
+		ready("anna");
 		when(gameModel.isProgramPresentation()).thenReturn(false);
 		room.start("anna", refused);
 		run();
@@ -303,26 +392,29 @@ class WaitingRoomTest {
 	}
 
 	@Test
-	void duringAGameNothingChangesAndTheRoomDoesNotRestartByItself() {
+	void duringAGameNothingChangesAndEveryoneConfirmsAgainAfterIt() {
 		join("anna");
 		expect("anna", 1);
+		ready("anna");
+		start("anna");
 		beats(COUNTDOWN_BEATS);
 		when(gameModel.isProgramPresentation()).thenReturn(false);
 
 		join("bob");
 		choose("anna", "Blinky");
 		expect("anna", 2);
-		room.start("anna", refused);
-		run();
+		ready("anna");
+		start("anna");
 		beats(1);
 
-		verify(refused, times(3)).run();
+		verify(refused, times(4)).run();
 		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, null);
 
 		when(gameModel.isProgramPresentation()).thenReturn(true);
 		beats(COUNTDOWN_BEATS * 2);
 
 		assertThat(state().countdown()).isZero();
+		assertThat(state().players()).extracting(ServerMessage.Player::ready).containsExactly(false, false);
 		verify(gameModel, times(1)).startWithHumanGhosts(any());
 	}
 
@@ -331,6 +423,8 @@ class WaitingRoomTest {
 		join("anna");
 		expect("anna", 1);
 		join("bob");
+		ready("anna");
+		start("anna");
 		beats(COUNTDOWN_BEATS);
 		when(gameModel.isProgramPresentation()).thenReturn(false);
 

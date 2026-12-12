@@ -5,6 +5,7 @@ import {
   disconnected,
   isOrganizer,
   isPlaying,
+  isReady,
   isWaiting,
   myCharacter,
   NEW_SESSION,
@@ -24,9 +25,12 @@ export interface PageElements {
   notice: Pick<HTMLElement, 'textContent'>;
   room: Pick<HTMLElement, 'hidden'>;
   players: Pick<HTMLElement, 'textContent'>;
+  /** Le nombre de joueurs et son libellé, réservés à l'organisateur. */
+  sizeField: Pick<HTMLElement, 'hidden'>;
   size: Choice;
   character: Choice;
-  start: Pick<HTMLButtonElement, 'disabled' | 'addEventListener'>;
+  ready: Pick<HTMLButtonElement, 'disabled' | 'textContent' | 'addEventListener'>;
+  start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
   newOption(value: string, label: string): HTMLOptionElement;
 }
@@ -60,9 +64,14 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     elements.info.textContent = describeSession(session);
     elements.notice.textContent = session.notice;
     elements.room.hidden = !waiting;
+    elements.sizeField.hidden = !organizer;
+    elements.start.hidden = !organizer;
     elements.size.disabled = !waiting || !organizer;
     elements.character.disabled = !waiting;
-    elements.start.disabled = asked || !waiting || !organizer || !session.lobby?.canStart;
+    elements.ready.disabled = !waiting || !myCharacter(session);
+    elements.ready.textContent = isReady(session) ? 'Pas prêt' : 'Prêt';
+    const counting = (session.lobby?.countdown ?? 0) > 0;
+    elements.start.disabled = asked || counting || !waiting || !organizer || !session.lobby?.canStart;
   };
 
   const send = connect(socket, {
@@ -89,6 +98,9 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
   });
   elements.character.addEventListener('change', () => {
     send({ type: 'chooseCharacter', character: elements.character.value || null });
+  });
+  elements.ready.addEventListener('click', () => {
+    send({ type: 'ready', ready: !isReady(session) });
   });
   elements.start.addEventListener('click', () => {
     send({ type: 'start' });

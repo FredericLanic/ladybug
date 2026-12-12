@@ -77,6 +77,7 @@ class WebSocketGameTest {
 		assertThat(layout.cells()).isNotEmpty();
 
 		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
+		player.send(new ClientMessage.Ready(true));
 		player.send(new ClientMessage.Start());
 		var frame = player.frameWith(GameStatus.IN_GAME);
 		var start = frame.ladybug().position();

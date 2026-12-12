@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étape W4a (protocole version 1).
+État décrit : étapes W4a et W6b (protocole version 1).
 
 ## 1. Vue d'ensemble
 
@@ -34,7 +34,7 @@ java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 - La page est sur http://localhost:8080, depuis ce poste seulement (pas encore de comptes : W5).
 - Pour jouer à plusieurs sur le même Wi-Fi, ajouter `--server.address=0.0.0.0` ; les autres ouvrent `http://<adresse du poste>:8080`. Certains Wi-Fi empêchent les appareils de se voir : le partage de connexion d'un téléphone passe alors. L'adresse du poste : `ipconfig` sur PC, `ipconfig getifaddr en0` sur Mac.
 - Avec `0.0.0.0`, **toute personne du même réseau peut jouer** (pas de compte) : seulement sur un Wi-Fi privé, et sans jamais ouvrir de port sur la box.
-- **Salle d'attente** (une seule) : le premier arrivé choisit le nombre de joueurs (4 au plus, un fantôme reste à l'ordinateur), chacun reçoit un personnage libre, la partie part après 3 secondes. Les autres regardent. Après une partie, l'organisateur relance.
+- **Salle d'attente** (une seule) : le premier arrivé, l'organisateur, choisit le nombre de joueurs (4 au plus, un fantôme reste à l'ordinateur) ; lui seul voit ce choix et le bouton « Lancer maintenant », chacun reçoit un personnage libre, peut en changer, puis clique sur « Prêt ». Les autres regardent. Rien ne part tout seul : quand tous les joueurs présents sont prêts et que l'un d'eux tient Ladybug, l'organisateur clique sur « Lancer maintenant », et la partie part après le décompte 3, 2, 1. Changer de personnage ou retirer son « Prêt » annule le décompte. Après une partie, chacun confirme de nouveau.
 - Le niveau sauvegardé va dans le dossier temporaire `ladybug-server`, à part de celui du bureau.
 - Développement du front : `npm run dev` dans `modules/ladybug-web`, avec le serveur lancé à côté. Vite relaie `/game` vers le port 8080.
 
@@ -110,7 +110,7 @@ Un battement dure 40 ms, soit 25 par seconde. Le fil du jeu se réveille toutes 
 | `src/input` | le clavier |
 | `src/render` | le dessin avec PixiJS |
 
-La liste des personnages proposés contient Ladybug, puis les fantômes déjà vus dans la partie. Le vrai salon viendra en W6.
+La liste des personnages proposés contient Ladybug, puis les fantômes, tels que la salle d'attente les envoie.
 
 ## 5. Le WebSocket
 
@@ -132,7 +132,7 @@ Du texte JSON. La propriété `type` dit de quel message il s'agit.
 | `chooseCharacter` | `character` (`null` : regarder) | avant la partie |
 | `start` | rien | pour lancer la partie |
 | `move` | `direction` : `UP`, `DOWN`, `LEFT`, `RIGHT` | à chaque touche |
-| `ready` | `ready` | défini, ignoré pour l'instant (W6) |
+| `ready` | `ready` | avant la partie : confirmer son personnage, ou se dédire |
 
 **Du serveur vers le navigateur**
 
@@ -142,7 +142,7 @@ Du texte JSON. La propriété `type` dit de quel message il s'agit.
 | `layout` | la forme du labyrinthe | à l'arrivée, puis quand elle change |
 | `frame` | état, niveau, score, personnages, gommes, portes, messages, sons | à chaque battement |
 | `rejected` | `reason` | refus |
-| `lobby` | joueurs et personnages | défini, pas encore envoyé (W6) |
+| `lobby` | joueurs, personnages, « prêt », décompte | à chaque changement dans la salle |
 
 Le labyrinthe est lourd et change rarement : il est séparé de la `frame`.
 
@@ -160,6 +160,7 @@ sequenceDiagram
         S->>N: frame
     end
     N->>S: chooseCharacter (Ladybug)
+    N->>S: ready
     N->>S: start
     N->>S: move (LEFT)
     N--xS: fermeture : le personnage est libéré
@@ -182,7 +183,7 @@ Une direction n'est prise en compte que pendant une partie, et si le joueur a un
 | Cas | Effet |
 |---|---|
 | message illisible, `hello` absent ou répété, mauvaise version | `rejected`, puis connexion fermée (`POLICY_VIOLATION`) |
-| personnage pris, lancement impossible | `rejected`, le joueur reste connecté |
+| personnage pris, lancement impossible, « Prêt » sans personnage | `rejected`, le joueur reste connecté |
 | navigateur trop lent (100 messages en attente, soit 4 s) | déconnecté (`SESSION_NOT_RELIABLE`) |
 | échec d'un envoi | déconnecté (`SERVER_ERROR`) |
 

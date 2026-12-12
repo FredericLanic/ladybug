@@ -39,13 +39,23 @@ describe('état de la partie', () => {
     expect(describePlayers(session)).toBe('joueur-1 (toi) : Ladybug\njoueur-2 : regarde');
   });
 
+  it('dit qui est prêt', () => {
+    const session = inRoom({ players: [{ ...guest, character: 'Blinky', ready: true }] });
+
+    expect(describePlayers(session)).toBe('joueur-2 : Blinky, prêt');
+  });
+
   it('suit la salle jusqu’au départ', () => {
-    expect(describeSession(inRoom())).toBe('Choisis le nombre de joueurs.');
-    expect(describeSession(inRoom({ players: [guest] }))).toBe('L’organisateur choisit le nombre de joueurs.');
-    expect(describeSession(inRoom({ expectedPlayers: 2 }))).toBe('En attente : 1 / 2 joueurs');
-    expect(describeSession(inRoom({ expectedPlayers: 1 }))).toBe('Tout le monde est là : l’organisateur peut lancer.');
+    expect(describeSession(inRoom({ canStart: false }))).toBe('Choisis le nombre de joueurs.');
+    expect(describeSession(inRoom({ players: [guest], canStart: false }))).toBe('L’organisateur choisit le nombre de joueurs.');
+    expect(describeSession(inRoom({ expectedPlayers: 2, canStart: false }))).toBe('En attente : 1 / 2 joueurs');
+    expect(describeSession(inRoom({ expectedPlayers: 1 }))).toBe('Tout le monde est prêt : l’organisateur peut lancer.');
     expect(describeSession(inRoom({ expectedPlayers: 1, countdown: 3 }))).toBe('Départ dans 3…');
-    expect(describeSession(inRoom({ expectedPlayers: 1, canStart: false }))).toBe('Personne ne joue Ladybug.');
+    expect(describeSession(inRoom({ expectedPlayers: 1, canStart: false }))).toBe('En attente : 0 / 1 joueurs prêts');
+    const blinky = { name: 'joueur-1', character: 'Blinky', ready: true, organizer: true };
+    expect(describeSession(inRoom({ expectedPlayers: 1, canStart: false, players: [blinky] }))).toBe(
+      'Personne ne joue Ladybug.',
+    );
   });
 
   it('affiche le niveau, le score et les vies pendant la partie', () => {
