@@ -38,6 +38,34 @@ java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 - Le niveau sauvegardé va dans le dossier temporaire `ladybug-server`, à part de celui du bureau.
 - Développement du front : `npm run dev` dans `modules/ladybug-web`, avec le serveur lancé à côté. Vite relaie `/game` vers le port 8080.
 
+### Jouer depuis un autre ordinateur de la maison
+
+Sur le poste qui fait serveur, lancer après `mvn clean verify` :
+
+```
+java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar --server.address=0.0.0.0
+```
+
+**PC (Windows)** : le pare-feu peut bloquer le port, par exemple quand le Wi-Fi est classé « Privé » et que la règle de Java ne vaut que pour « Public ». Dans un PowerShell **administrateur**, une seule fois :
+
+```powershell
+New-NetFirewallRule -DisplayName "Ladybug 8080 LAN" -Direction Inbound -Protocol TCP -LocalPort 8080 -Profile Private -RemoteAddress LocalSubnet -Action Allow
+```
+
+Pour refermer l'accès :
+
+```powershell
+Remove-NetFirewallRule -DisplayName "Ladybug 8080 LAN"
+```
+
+**Mac** : si le pare-feu demande d'autoriser les connexions entrantes pour `java`, accepter.
+
+Sur l'autre ordinateur, ouvrir `http://<adresse du poste>:8080`. Si la page ne s'affiche pas :
+
+- tester le port depuis cet ordinateur : `Test-NetConnection <adresse du poste> -Port 8080` (PC) ou `nc -vz <adresse du poste> 8080` (Mac) ;
+- vérifier sur le poste serveur que le programme écoute : `netstat -ano | findstr :8080` (PC) ou `lsof -iTCP:8080 -sTCP:LISTEN` (Mac) ;
+- un antivirus qui a son propre pare-feu (Bitdefender) peut aussi bloquer : y classer le Wi-Fi en « Home/Office ».
+
 ## 3. Le back
 
 Au démarrage, Spring charge le même `application-context.xml` que le jeu de bureau, sans fenêtre, son ni manette.
