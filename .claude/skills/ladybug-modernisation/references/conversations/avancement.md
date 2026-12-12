@@ -50,3 +50,4 @@
 - 11/12/2026 : W4b terminée (PR #209) : front web fluide, animations, portes, lampe, mode debug, couloirs cachés ; 1489 tests Java et 101 Vitest. Prochaine : W4c (réseau).
 - 11/12/2026 : W4c faite (PR #211) : compression déjà active (environ 5 ko/s), page en `no-cache` ; W4 terminée. Prochaine : W5 (comptes).
 - 11/12/2026 : W6a faite (salle d’attente web, PR #214), jeu essayé sur PC et Mac en réseau local ; fantômes renommés (PR #215).
+- 12/12/2026 : W6b faite (bouton « Prêt », PR #218), essai réussi sur deux PC Windows 11.

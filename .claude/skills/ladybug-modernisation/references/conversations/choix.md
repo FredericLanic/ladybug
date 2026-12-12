@@ -48,3 +48,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 11/12/2026 : W4b : interpolation avec une image de retard ; réseau à part (W4c) ; mode debug autorisé par le serveur seul ; `ladybug.startLevel` ; version du protocole inchangée.
 - 11/12/2026 : W4c : pas d’envoi des seules différences entre images ; irrégularité d’arrivée laissée en l’état tant qu’elle ne se voit pas.
 - 11/12/2026 : pour le web, Frédéric veut « très simple » : après avoir envisagé comptes, base et scores, il choisit une salle d’attente sans compte.
+- 12/12/2026 : départ au clic de l’organisateur seulement, plutôt qu’automatique, après que le second joueur n’a pas eu le temps de choisir.
