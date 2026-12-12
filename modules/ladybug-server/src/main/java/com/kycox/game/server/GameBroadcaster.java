@@ -9,7 +9,8 @@ import com.kycox.game.protocol.ServerMessage;
 
 /**
  * Écoute chaque battement (pattern <b>Observer</b>, comme les vues du bureau) et
- * envoie les messages : le labyrinthe quand il change, puis l'état de la partie.
+ * envoie les messages : le labyrinthe quand il change, puis l'état de la partie
+ * (en mode lampe, un par point de vue).
  */
 public class GameBroadcaster {
 	private final MessageFactory messageFactory;
@@ -28,7 +29,11 @@ public class GameBroadcaster {
 			sentLayoutVersion = snapshot.maze().layoutVersion();
 			send(messageFactory.layout(snapshot));
 		}
-		send(messageFactory.frame(snapshot));
+		if (messageFactory.isVeiled(snapshot)) {
+			sinks.forEach(sink -> sink.sendToEach(character -> messageFactory.frame(snapshot, character)));
+		} else {
+			send(messageFactory.frame(snapshot));
+		}
 	}
 
 	private void send(ServerMessage message) {

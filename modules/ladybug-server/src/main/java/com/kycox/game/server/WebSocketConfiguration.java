@@ -10,6 +10,7 @@ import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 
 import com.kycox.game.engine.controller.NetworkController;
 import com.kycox.game.engine.controller.WaitingRoom;
+import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.MessageCodec;
 
@@ -25,8 +26,8 @@ public class WebSocketConfiguration {
 	}
 
 	@Bean
-	public ClientSessions clientSessions(MessageCodec messageCodec) {
-		return new ClientSessions(messageCodec);
+	public ClientSessions clientSessions(MessageCodec messageCodec, ConnectedPlayers connectedPlayers) {
+		return new ClientSessions(messageCodec, player -> connectedPlayers.characterOf(player).orElse(null));
 	}
 
 	/** Les fils qui écrivent vers les navigateurs : un fil virtuel par file à vider. */

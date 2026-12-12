@@ -38,7 +38,7 @@ class GameWebSocketHandlerTest {
 	private final WaitingRoom room = mock(WaitingRoom.class);
 	private final GameLoop gameLoop = mock(GameLoop.class);
 	private final MessageCodec codec = new MessageCodec();
-	private final ClientSessions sessions = new ClientSessions(codec);
+	private final ClientSessions sessions = new ClientSessions(codec, player -> null);
 	private final WebSocketSession session = mock(WebSocketSession.class);
 	private final GameWebSocketHandler handler = new GameWebSocketHandler(controller, room, gameLoop, sessions,
 	        codec, Runnable::run);

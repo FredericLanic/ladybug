@@ -2,12 +2,15 @@ package com.kycox.game.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.protocol.ServerMessage;
@@ -21,6 +24,22 @@ class GameBroadcasterTest {
 	private final GameBroadcaster broadcaster = new GameBroadcaster(factory, List.of(sent::add));
 	private final ServerMessage.Layout layout = mock(ServerMessage.Layout.class);
 	private final ServerMessage.Frame frame = mock(ServerMessage.Frame.class);
+
+	@Test
+	void underTheLampEachPointOfViewGetsItsOwnFrame() {
+		var sink = mock(MessageSink.class);
+		var veiled = new GameBroadcaster(factory, List.of(sink));
+		var event = beatWithLayout(0);
+		when(factory.isVeiled(event.getSnapshot())).thenReturn(true);
+		when(factory.frame(event.getSnapshot(), "Blinky")).thenReturn(frame);
+		ArgumentCaptor<Function<String, ServerMessage>> views = ArgumentCaptor.captor();
+
+		veiled.onBeat(event);
+
+		verify(sink).send(layout);
+		verify(sink).sendToEach(views.capture());
+		assertThat(views.getValue().apply("Blinky")).isSameAs(frame);
+	}
 
 	private EventGameModel beatWithLayout(int version) {
 		var snapshot = mock(GameSnapshot.class);

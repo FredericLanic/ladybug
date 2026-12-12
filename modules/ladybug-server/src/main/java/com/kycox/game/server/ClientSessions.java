@@ -1,7 +1,10 @@
 package com.kycox.game.server;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import org.springframework.web.socket.TextMessage;
 
@@ -14,14 +17,20 @@ import com.kycox.game.protocol.ServerMessage;
  * <p>Toutes les méthodes sont appelées par le <b>fil du jeu</b> : une arrivée
  * passe par la {@code GameLoop}, entre deux diffusions. Le nouvel arrivant reçoit
  * ainsi le dernier labyrinthe avant le moindre état de la partie.
+ *
+ * <p>En mode lampe, chacun reçoit l'image de son personnage (étape W9a).
  */
 public class ClientSessions implements MessageSink {
 	private final MessageCodec codec;
-	private final Set<ClientConnection> connections = new LinkedHashSet<>();
+	/** Le personnage tenu par un joueur, {@code null} pour un spectateur. */
+	private final UnaryOperator<String> characterOf;
+	/** Les connexions et le nom du joueur de chacune. */
+	private final Map<ClientConnection, String> connections = new LinkedHashMap<>();
 	private TextMessage layout;
 
-	public ClientSessions(MessageCodec codec) {
+	public ClientSessions(MessageCodec codec, UnaryOperator<String> characterOf) {
 		this.codec = codec;
+		this.characterOf = characterOf;
 	}
 
 	void join(ClientConnection connection, ServerMessage.Welcome welcome) {
@@ -29,7 +38,7 @@ public class ClientSessions implements MessageSink {
 		if (layout != null) {
 			connection.send(layout);
 		}
-		connections.add(connection);
+		connections.put(connection, welcome.playerName());
 	}
 
 	void leave(ClientConnection connection) {
@@ -46,10 +55,18 @@ public class ClientSessions implements MessageSink {
 		if (isLayout) {
 			layout = text;
 		}
-		connections.forEach(connection -> connection.send(text));
+		connections.keySet().forEach(connection -> connection.send(text));
 	}
 
-	/** Le message n'est écrit en JSON qu'une fois, quel que soit le nombre de navigateurs. */
+	@Override
+	public void sendToEach(Function<String, ServerMessage> messageFor) {
+		// chaque point de vue n'est écrit en JSON qu'une fois
+		var texts = new HashMap<String, TextMessage>();
+		connections.forEach((connection, player) -> connection
+		        .send(texts.computeIfAbsent(characterOf.apply(player), character -> text(messageFor.apply(character)))));
+	}
+
+	/** Le message commun n'est écrit en JSON qu'une fois, quel que soit le nombre de navigateurs. */
 	private TextMessage text(ServerMessage message) {
 		return new TextMessage(codec.encode(message));
 	}

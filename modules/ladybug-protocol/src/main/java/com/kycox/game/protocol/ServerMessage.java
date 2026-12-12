@@ -91,9 +91,14 @@ public sealed interface ServerMessage {
 	}
 
 	/**
-	 * L'état de la partie à un battement.
+	 * L'état de la partie à un battement. En mode lampe, chaque joueur reçoit sa
+	 * propre image : elle ne porte que ce que sa lampe lui montre.
 	 *
 	 * @param layoutVersion la forme du labyrinthe à laquelle ces données se rapportent
+	 * @param ladybugVisible faux quand Ladybug est hors de la lampe du destinataire : sa
+	 *                      position n'est alors pas envoyée (elle vaut 0, 0)
+	 * @param lamps         les lampes à dessiner (coin haut gauche, en pixels) ; vide quand
+	 *                      tout est visible
 	 * @param contents      toutes les cases qui portent quelque chose ; une case absente est
 	 *                      vide, et les zones cachées non révélées n'y figurent pas
 	 * @param revealedCells les vraies cases des zones cachées qui sont révélées
@@ -101,12 +106,13 @@ public sealed interface ServerMessage {
 	 *                      (et des portes ouvertes qui y mènent)
 	 */
 	record Frame(int layoutVersion, GameStatus status, int numLevel, int score, int nbrPlayers,
-	        LadybugSnapshot ladybug, List<GhostSnapshot> ghosts, boolean litLampMode, List<CellContent> contents,
-	        List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
+	        LadybugSnapshot ladybug, List<GhostSnapshot> ghosts, boolean litLampMode, boolean ladybugVisible,
+	        List<Position> lamps, List<CellContent> contents, List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
 	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) implements ServerMessage {
 		public Frame {
 			Objects.requireNonNull(status, "status");
 			ghosts = List.copyOf(ghosts);
+			lamps = List.copyOf(lamps);
 			contents = List.copyOf(contents);
 			doors = List.copyOf(doors);
 			revealedCells = List.copyOf(revealedCells);
