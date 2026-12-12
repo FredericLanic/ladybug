@@ -38,13 +38,18 @@
       <p id="info"></p>
       <section id="room" hidden>
         <p>
-          <label for="size">Joueurs attendus</label>
-          <select id="size" disabled></select>
+          <span id="size-field" hidden>
+            <label for="size">Joueurs attendus</label>
+            <select id="size" disabled></select>
+          </span>
           <label for="character">Personnage</label>
           <select id="character" disabled></select>
         </p>
         <p id="players"></p>
-        <p><button id="start" type="button" disabled>Lancer maintenant</button></p>
+        <p>
+          <button id="ready" type="button" disabled>Prêt</button>
+          <button id="start" type="button" disabled hidden>Lancer maintenant</button>
+        </p>
       </section>
       <p id="notice" role="status"></p>
       <div id="game"></div>

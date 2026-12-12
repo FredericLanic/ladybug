@@ -69,12 +69,18 @@ export function myCharacter(session: Session): string {
   return session.lobby?.players.find((player) => player.name === session.playerName)?.character ?? '';
 }
 
+/** Ce navigateur a confirmé son personnage. */
+export function isReady(session: Session): boolean {
+  return session.lobby?.players.some((player) => player.ready && player.name === session.playerName) ?? false;
+}
+
 /** Une ligne par personne présente. */
 export function describePlayers(session: Session): string {
   return (session.lobby?.players ?? [])
     .map((player) => {
       const you = player.name === session.playerName ? ' (toi)' : '';
-      return `${player.name}${you} : ${player.character ?? 'regarde'}`;
+      const ready = player.ready ? ', prêt' : '';
+      return `${player.name}${you} : ${player.character ?? 'regarde'}${ready}`;
     })
     .join('\n');
 }
@@ -87,19 +93,23 @@ function describeWaiting(session: Session): string {
   if (lobby.countdown > 0) {
     return `Départ dans ${lobby.countdown}…`;
   }
+  if (lobby.canStart) {
+    return 'Tout le monde est prêt : l’organisateur peut lancer.';
+  }
   if (lobby.expectedPlayers === 0) {
     return isOrganizer(session)
       ? 'Choisis le nombre de joueurs.'
       : 'L’organisateur choisit le nombre de joueurs.';
   }
-  const seated = lobby.players.filter((player) => player.character !== null).length;
-  if (seated >= lobby.expectedPlayers) {
-    if (!lobby.canStart) {
-      return 'Personne ne joue Ladybug.';
-    }
-    return 'Tout le monde est là : l’organisateur peut lancer.';
+  const seated = lobby.players.filter((player) => player.character !== null);
+  if (seated.length < lobby.expectedPlayers) {
+    return `En attente : ${seated.length} / ${lobby.expectedPlayers} joueurs`;
   }
-  return `En attente : ${seated} / ${lobby.expectedPlayers} joueurs`;
+  if (!seated.some((player) => player.character === 'Ladybug')) {
+    return 'Personne ne joue Ladybug.';
+  }
+  const ready = seated.filter((player) => player.ready).length;
+  return `En attente : ${ready} / ${seated.length} joueurs prêts`;
 }
 
 export function describeSession(session: Session): string {

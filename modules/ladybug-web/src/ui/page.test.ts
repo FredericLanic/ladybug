@@ -16,18 +16,20 @@ function setUp() {
   const choice = () => ({ ...fakeTarget(), value: '', disabled: false, replaceChildren: vi.fn() });
   const room = { hidden: false };
   const players = { textContent: '' };
+  const sizeField = { hidden: false };
   const size = choice();
   const character = choice();
-  const start = { ...fakeTarget(), disabled: false };
+  const start = { ...fakeTarget(), disabled: false, hidden: false };
+  const ready = { ...fakeTarget(), disabled: false, textContent: '' };
   const debug = { textContent: '', hidden: true };
   const newOption = (value: string, label: string) => `${value}:${label}`;
-  const elements = { info, notice, room, players, size, character, start, debug, newOption };
+  const elements = { info, notice, room, players, sizeField, size, character, ready, start, debug, newOption };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   startPage(elements as unknown as PageElements, socket as unknown as SocketLike, keys as unknown as KeyTarget, screen);
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 1, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
-  return { socket, keys, info, notice, room, players, size, character, start, debug, screen, receive, welcome, sent };
+  return { socket, keys, info, notice, room, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
 }
 
 describe('page', () => {
@@ -42,7 +44,7 @@ describe('page', () => {
   });
 
   it('montre la salle et ne refait les listes qu’avec elle', () => {
-    const { room, players, size, character, start, welcome, receive } = setUp();
+    const { room, players, sizeField, size, character, start, welcome, receive } = setUp();
 
     welcome();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
@@ -57,15 +59,19 @@ describe('page', () => {
     expect(character.value).toBe('Ladybug');
     expect(character.replaceChildren).toHaveBeenCalledExactlyOnceWith('Ladybug:Ladybug', 'Blinky:Blinky', ':Regarder');
     expect(start.disabled).toBe(false);
+    expect(sizeField.hidden).toBe(false);
+    expect(start.hidden).toBe(false);
   });
 
-  it('ne laisse régler la salle qu’à l’organisateur', () => {
-    const { size, start, character, welcome, receive } = setUp();
+  it('ne montre le réglage et le départ qu’à l’organisateur', () => {
+    const { sizeField, size, start, character, welcome, receive } = setUp();
     welcome();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
     receive(sampleLobby({ players: [{ name: 'joueur-1', character: null, ready: false, organizer: false }] }));
 
+    expect(sizeField.hidden).toBe(true);
+    expect(start.hidden).toBe(true);
     expect(size.disabled).toBe(true);
     expect(start.disabled).toBe(true);
     expect(character.disabled).toBe(false);
@@ -87,6 +93,46 @@ describe('page', () => {
 
     expect(debug.hidden).toBe(true);
     expect(screen.setDebug).toHaveBeenLastCalledWith(false);
+  });
+
+  it('confirme puis retire la confirmation', () => {
+    const { ready, welcome, receive, sent } = setUp();
+    welcome();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    receive(sampleLobby());
+    expect(ready.disabled).toBe(false);
+    expect(ready.textContent).toBe('Prêt');
+
+    ready.emit('click');
+    receive(sampleLobby({ players: [{ name: 'joueur-1', character: 'Ladybug', ready: true, organizer: true }] }));
+    expect(ready.textContent).toBe('Pas prêt');
+    ready.emit('click');
+
+    expect(sent()).toStrictEqual([
+      { type: 'ready', ready: true },
+      { type: 'ready', ready: false },
+    ]);
+  });
+
+  it('ne laisse pas un spectateur se déclarer prêt', () => {
+    const { ready, welcome, receive } = setUp();
+    welcome();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+
+    receive(sampleLobby({ players: [{ name: 'joueur-1', character: null, ready: false, organizer: true }] }));
+
+    expect(ready.disabled).toBe(true);
+  });
+
+  it('bloque le lancement pendant le décompte', () => {
+    const { info, start, welcome, receive } = setUp();
+    welcome();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+
+    receive(sampleLobby({ countdown: 3 }));
+
+    expect(info.textContent).toBe('Départ dans 3…');
+    expect(start.disabled).toBe(true);
   });
 
   it('envoie le nombre, le personnage et le départ', () => {
