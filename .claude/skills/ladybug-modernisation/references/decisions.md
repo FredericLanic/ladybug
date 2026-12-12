@@ -54,3 +54,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Réseau, W4c** (11/12/2026) : compression `permessage-deflate` suffisante (environ 5 ko/s par joueur), pas d’envoi des seules différences entre images. Détail : `plan/15b-i26-serveur-web.md`.
 - **Salle d’attente avant les comptes** (11/12/2026, Frédéric) : sur le web, rien à créer ni à saisir ; une seule salle d’abord, comptes (W5), base et Flyway remis à plus tard ; aucun score pour une partie à plusieurs. Remplace en partie « comptes créés par Frédéric » du 10/12.
 - **Noms des fantômes** (11/12/2026, Frédéric) : Zorg (orange), Krok (rouge), Blub (cyan), Fizz (rose).
+- **Salle d’attente, « Prêt »** (12/12/2026, Frédéric) : un « Prêt » par joueur ; rien ne part tout seul, l’organisateur lance quand tous les présents sont prêts, puis 3, 2, 1 ; nombre de joueurs et lancement visibles de lui seul. Remplace le départ automatique de W6a.

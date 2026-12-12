@@ -141,3 +141,6 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 11/12/2026 — PC : W4c (PR #211), réseau mesuré, W4 terminée, clôture légère
 - 11/12/2026 — PC : clôture complète après W4 (develop 70159ae)
 - 11/12/2026 — PC : W6a salle d’attente web (PR #214) et nouveaux noms des fantômes (PR #215), réseau local validé, comptes remis à plus tard, clôture légère
+
+## 2026-12-12.md
+- 12/12/2026 — PC : essai à deux PC, W6b bouton « Prêt » (PR #218), clôture légère
