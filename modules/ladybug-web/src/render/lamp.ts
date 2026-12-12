@@ -1,7 +1,7 @@
 /**
  * Le mode lampe (VisibilityRule et LampVeil du bureau) : le labyrinthe est noir sauf un cercle
- * autour de chaque personnage joué. Le serveur envoie tout : ce voile n'est pas encore un filtre
- * anti-triche (étape W9).
+ * autour de chaque lampe reçue. C'est le serveur qui filtre (étape W9a) : un joueur ne reçoit
+ * que sa lampe et ce qu'elle montre, un spectateur reçoit toutes les lampes.
  */
 import type { Frame, Position } from '../protocol/messages';
 import { BLOCK_SIZE } from './walls';
@@ -15,11 +15,7 @@ const CORE = 0.6;
 
 /** Les observateurs (coin haut-gauche), ou null quand tout est visible. */
 export function observersOf(frame: Frame): Position[] | null {
-  const veiled = frame.status === 'IN_GAME' || frame.status === 'LEVEL_STARTING';
-  if (!veiled || !frame.litLampMode) {
-    return null;
-  }
-  return [frame.ladybug.position, ...frame.ghosts.filter((ghost) => !ghost.computed).map((ghost) => ghost.position)];
+  return frame.lamps.length > 0 ? frame.lamps : null;
 }
 
 const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);

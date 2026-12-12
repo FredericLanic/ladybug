@@ -191,12 +191,39 @@ describe('scène à dessiner', () => {
     ]);
   });
 
+  it('ne dessine ni Ladybug ni sa vie gagnée quand elle est hors de la lampe', () => {
+    const unseen = frame({ ladybugVisible: false });
+
+    const { pictures, labels } = buildScene(layout, unseen, { ...STILL, newLife: { golden: true, opacity: 0.5, rise: 10 } });
+
+    expect(pictures.filter((picture) => picture.key.startsWith('ladybug'))).toStrictEqual([]);
+    expect(labels.map((label) => label.text)).not.toContain('+1 VIE');
+  });
+
+  it('estompe au bord de la lumière un personnage joué, pas celui qui porte la lampe', () => {
+    const edge: Ghost = { ...ghost, name: 'edge', computed: false, position: { x: 160, y: 0 } };
+    const lamp = frame({
+      litLampMode: true,
+      lamps: [{ x: 0, y: 0 }],
+      ladybug: { ...reference.ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
+      ghosts: [edge],
+    });
+
+    const { pictures } = buildScene(layout, lamp, STILL);
+    const of = (prefix: string) => pictures.filter((picture) => picture.key.startsWith(prefix));
+
+    expect(of('ladybug').every((picture) => picture.alpha === 1)).toBe(true);
+    expect(of('edge:')[0].alpha).toBeGreaterThan(0);
+    expect(of('edge:')[0].alpha).toBeLessThan(1);
+  });
+
   it('en mode lampe, cache les fantômes lointains de l’ordinateur et estompe le décor', () => {
     const near: Ghost = { ...ghost, name: 'near', computed: true, position: { x: 96, y: 0 } };
     const far: Ghost = { ...ghost, name: 'far', computed: true, position: { x: 960, y: 0 } };
     const played: Ghost = { ...ghost, name: 'played', computed: false, position: { x: 960, y: 480 } };
     const lamp = frame({
       litLampMode: true,
+      lamps: [{ x: 0, y: 0 }, played.position],
       ladybug: { ...reference.ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
       ghosts: [near, far, played],
       contents: [{ coordinate: { x: 20, y: 0 }, point: false, megaPoint: false, idRefFruit: 1 }],

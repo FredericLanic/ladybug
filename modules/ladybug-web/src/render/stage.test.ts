@@ -248,8 +248,8 @@ describe('dessin', () => {
     draw(frame);
     expect(canvases).toHaveLength(0);
 
-    draw({ ...frame, litLampMode: true });
-    draw({ ...frame, litLampMode: true });
+    draw({ ...frame, litLampMode: true, lamps: [{ x: 0, y: 0 }] });
+    draw({ ...frame, litLampMode: true, lamps: [{ x: 0, y: 0 }] });
 
     expect(canvases).toHaveLength(1);
     expect(canvases[0]).toMatchObject({ width: 160, height: 112 });
@@ -261,7 +261,7 @@ describe('dessin', () => {
 
     // un labyrinthe plus grand : un nouveau canvas remplace l'ancien
     draw({ ...layout, layoutVersion: 2, nbrBlocksByLine: 4, cells: Array.from({ length: 8 }, () => cell) });
-    draw({ ...frame, layoutVersion: 2, litLampMode: true });
+    draw({ ...frame, layoutVersion: 2, litLampMode: true, lamps: [{ x: 0, y: 0 }] });
 
     expect(canvases).toHaveLength(2);
     expect(veil()).toHaveLength(1);

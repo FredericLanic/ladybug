@@ -4,7 +4,7 @@
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -159,7 +159,8 @@ export interface Ghost {
   dying: boolean;
   toBeTeleported: boolean;
   speedIndex: number;
-  moveStyle: MoveStyle;
+  /** null en mode lampe : le serveur ne dit pas comment il chasse. */
+  moveStyle: MoveStyle | null;
   maximumAttackDist: number;
   target: Position | null;
 }
@@ -209,6 +210,10 @@ export interface Frame {
   ladybug: Ladybug;
   ghosts: Ghost[];
   litLampMode: boolean;
+  /** Faux quand Ladybug est hors de notre lampe : sa position n’est pas envoyée. */
+  ladybugVisible: boolean;
+  /** Les lampes à dessiner (coin haut-gauche) ; vide quand tout est visible. */
+  lamps: Position[];
   contents: CellContent[];
   doors: Door[];
   revealedCells: RevealedCell[];

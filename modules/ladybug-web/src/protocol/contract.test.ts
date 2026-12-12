@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v1.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v2.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -74,6 +74,8 @@ const frame: Frame = {
     },
   ],
   litLampMode: false,
+  ladybugVisible: true,
+  lamps: [here],
   contents: [{ coordinate: here, point: true, megaPoint: false, idRefFruit: 0 }],
   doors: [{ cell: here, openness: 0.5, approached: true }],
   revealedCells: [

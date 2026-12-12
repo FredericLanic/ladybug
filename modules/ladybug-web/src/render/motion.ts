@@ -45,6 +45,10 @@ export function startMotion(previous: Motion | null, next: Frame, now: number): 
   const from = new Map(targets);
   if (previous && sameScene(previous.target, next)) {
     const received = positions(previous.target);
+    if (!previous.target.ladybugVisible) {
+      // elle revient dans la lumière : saut net, sa dernière place connue ne veut rien dire
+      received.delete(LADYBUG);
+    }
     // on repart de ce qui est à l'écran : une image arrivée en avance ne fait pas de saccade
     const shown = positions(frameAt(previous, now));
     for (const [name, target] of targets) {
@@ -69,10 +73,17 @@ export function frameAt(motion: Motion, now: number): Frame {
     const start = motion.from.get(name)!;
     return { x: start.x + (to.x - start.x) * done, y: start.y + (to.y - start.y) * done };
   };
-  const { ladybug, ghosts } = motion.target;
+  const { ladybug, ghosts, lamps } = motion.target;
+  const targets = [...positions(motion.target)];
+  // une lampe glisse avec le personnage qui la porte
+  const carried = (lamp: Position) => {
+    const bearer = targets.find(([, at]) => at.x === lamp.x && at.y === lamp.y);
+    return bearer ? between(bearer[0], lamp) : lamp;
+  };
   return {
     ...motion.target,
     ladybug: { ...ladybug, position: between(LADYBUG, ladybug.position) },
     ghosts: ghosts.map((ghost) => ({ ...ghost, position: between(ghost.name, ghost.position) })),
+    lamps: lamps.map(carried),
   };
 }

@@ -55,7 +55,8 @@ final class SampleMessages {
 		var ghost = new GhostSnapshot("Blinky", GhostColor.values()[0], here, here, new Position(0, 1),
 		        GhostStatus.values()[0], true, 1, false, false, false, 2, MoveStyle.values()[0], 5, target);
 		var cell = new CellSnapshot(here, true, false, false, true, false, true, false, false, false, 0);
-		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, ladybug, List.of(ghost), false,
+		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, ladybug, List.of(ghost), false, true,
+		        List.of(here),
 		        List.of(new ServerMessage.CellContent(here, true, false, 0)), List.of(new DoorSnapshot(here, 0.5, true)),
 		        List.of(cell), List.of(new ServerMessage.RevealedWall(here, false, true, false, true, true)),
 		        List.of(new ScoreMessageSnapshot(here, "200", MessageType.POINT, 0.25)),

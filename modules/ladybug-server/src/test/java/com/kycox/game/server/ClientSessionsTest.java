@@ -21,7 +21,7 @@ import com.kycox.game.protocol.ServerMessage;
 /** Qui reçoit quoi, et dans quel ordre (étape W3). */
 class ClientSessionsTest {
 	private final MessageCodec codec = new MessageCodec();
-	private final ClientSessions sessions = new ClientSessions(codec);
+	private final ClientSessions sessions = new ClientSessions(codec, player -> null);
 	private final ServerMessage.Welcome welcome = new ServerMessage.Welcome(1, "joueur-1");
 	private final ServerMessage.Layout layout = new ServerMessage.Layout(0, 0, 0, null, List.of(), List.of());
 	private final ServerMessage.Rejected other = new ServerMessage.Rejected("état");
@@ -66,11 +66,42 @@ class ClientSessionsTest {
 	}
 
 	@Test
+	void eachPlayerGetsTheViewOfTheCharacter() {
+		var lamps = new ClientSessions(codec, player -> player.startsWith("joueur") ? "Ladybug" : null);
+		var first = mock(ClientConnection.class);
+		var second = mock(ClientConnection.class);
+		var watcher = mock(ClientConnection.class);
+		lamps.join(first, welcome);
+		lamps.join(second, new ServerMessage.Welcome(1, "joueur-2"));
+		lamps.join(watcher, new ServerMessage.Welcome(1, "curieux"));
+		var written = new ArrayList<String>();
+
+		lamps.sendToEach(character -> {
+			written.add(character);
+			return new ServerMessage.Rejected("vue de " + character);
+		});
+
+		assertThat(written).containsExactlyInAnyOrder("Ladybug", null);
+		assertThat(receivedBy(second)).contains(new ServerMessage.Rejected("vue de Ladybug"));
+		assertThat(receivedBy(watcher)).contains(new ServerMessage.Rejected("vue de null"));
+	}
+
+	@Test
+	void aSimpleSinkGivesTheSpectatorView() {
+		var sent = new ArrayList<ServerMessage>();
+		MessageSink sink = sent::add;
+
+		sink.sendToEach(character -> new ServerMessage.Rejected("vue de " + character));
+
+		assertThat(sent).containsExactly(new ServerMessage.Rejected("vue de null"));
+	}
+
+	@Test
 	void nothingIsWrittenWhenNobodyListens() {
 		var silent = mock(MessageCodec.class);
 		when(silent.encode(any(ServerMessage.class))).thenReturn("{}");
 
-		new ClientSessions(silent).send(other);
+		new ClientSessions(silent, player -> null).send(other);
 
 		verify(silent, never()).encode(any(ServerMessage.class));
 	}

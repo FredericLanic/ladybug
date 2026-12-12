@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étapes W4a et W6b (protocole version 1).
+État décrit : étapes W4a, W6b et W9a (protocole version 2).
 
 ## 1. Vue d'ensemble
 
@@ -153,7 +153,7 @@ sequenceDiagram
     participant N as Navigateur
     participant S as Serveur
     N->>S: ouverture sur /game
-    N->>S: hello (version 1)
+    N->>S: hello (version 2)
     S->>N: welcome (joueur-1)
     S->>N: layout
     loop 25 fois par seconde
@@ -173,7 +173,7 @@ sequenceDiagram
 3. `NetworkController` dépose un ordre dans la `GameLoop` (pattern **Command**).
 4. Au battement suivant, le fil du jeu exécute l'ordre, puis fait avancer le jeu.
 5. `GameBroadcaster` écoute le battement (pattern **Observer**) et prépare la `frame`.
-6. `ClientSessions` l'écrit en JSON **une seule fois** pour tous les navigateurs.
+6. `ClientSessions` l'écrit en JSON **une seule fois** pour tous les navigateurs (en mode lampe, une fois par personnage joué, plus une pour les spectateurs).
 7. `ClientConnection` la dépose dans la file de chaque navigateur ; un autre fil l'envoie ([producteur-consommateur](patterns/producteur-consommateur.md)).
 
 Une direction n'est prise en compte que pendant une partie, et si le joueur a un personnage.
@@ -196,6 +196,8 @@ Elle augmente dès qu'un message change de forme. Une page restée sur l'ancienn
 ## 6. Sécurité et limites actuelles
 
 - Le serveur n'écoute que sur `localhost` sauf réglage contraire (`--server.address`), sans comptes.
-- Ce qui est dans une zone cachée n'est pas envoyé : un joueur curieux ne peut pas le lire. Le **mode lampe** n'est pas encore filtré (W9). Seule exception : un serveur lancé avec `-Dladybug.debug=true` envoie les cases cachées au mode debug ; ce réglage reste coupé en ligne.
+- Ce qui est dans une zone cachée n'est pas envoyé : un joueur curieux ne peut pas le lire. Seule exception : un serveur lancé avec `-Dladybug.debug=true` envoie les cases cachées et les données internes des fantômes ; ce réglage reste coupé en ligne.
+- En **mode lampe**, chaque joueur reçoit sa propre image (`frame`) : sa seule lampe (`lamps`), et les personnages, gommes, fruits, portes et messages à 4 cases ou moins. Ladybug hors de vue n'a pas de position (`ladybugVisible` faux). Un spectateur, ou un fantôme éliminé, reçoit tout.
+- Restent connus de tous : les murs (envoyés en entier, hors zones cachées), les sons, le score et les vies. Sans comptes, un joueur qui ouvre un second onglet en spectateur voit tout (choix assumé).
 - Pas de prédiction côté navigateur : chaque touche fait l'aller-retour.
 - Une seule partie à la fois, partagée par tous les navigateurs connectés.

@@ -21,6 +21,21 @@ const start = startMotion(null, frame({ x: 0, y: 0 }), 0);
 const ladybugAt = (motion: typeof start, now: number) => frameAt(motion, now).ladybug.position;
 
 describe('glissement entre deux images', () => {
+  it('fait glisser la lampe avec celui qui la porte', () => {
+    const lamps = [{ x: 8, y: 0 }, { x: 500, y: 500 }];
+    const motion = startMotion(start, frame({ x: 8, y: 0 }, { x: 96, y: 0 }, { lamps }), 100);
+
+    expect(frameAt(motion, 120).lamps).toStrictEqual([{ x: 4, y: 0 }, { x: 500, y: 500 }]);
+  });
+
+  it('fait sauter Ladybug quand elle revient dans la lumière', () => {
+    const unseen = startMotion(null, frame({ x: 0, y: 0 }, { x: 96, y: 0 }, { ladybugVisible: false }), 0);
+
+    const motion = startMotion(unseen, frame({ x: 8, y: 0 }), 100);
+
+    expect(ladybugAt(motion, 100)).toStrictEqual({ x: 8, y: 0 });
+  });
+
   it('montre la première image telle quelle', () => {
     expect(ladybugAt(start, 0)).toStrictEqual({ x: 0, y: 0 });
   });

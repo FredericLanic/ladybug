@@ -133,7 +133,7 @@ function ghostPictures(ghost: Ghost, flashGrey: boolean): Picture[] {
 
 function ladybugPictures(frame: Frame, image: ImageName | null): Picture[] {
   const { ladybug, status } = frame;
-  if (image === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
+  if (!frame.ladybugVisible || image === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
     return [];
   }
   const { x, y } = ladybug.viewDirection;
@@ -166,7 +166,7 @@ function fruitPictures(contents: CellContent[]): Picture[] {
 
 /** La vie gagnée, au-dessus de Ladybug. */
 function newLifeLabels(frame: Frame, newLife: Poses['newLife']): Label[] {
-  if (newLife === null) {
+  if (newLife === null || !frame.ladybugVisible) {
     return [];
   }
   const { x, y } = frame.ladybug.position;
@@ -185,15 +185,11 @@ function lit(pictures: Picture[], observers: Position[] | null): Picture[] {
       }));
 }
 
-/** Un fantôme joué reste en pleine lumière ; celui de l'ordinateur n'est vu que de près. */
+/** Un fantôme n'est vu que de près, et s'estompe au bord de la lumière. */
 function seenGhosts(frame: Frame, observers: Position[] | null, flashGrey: boolean): Picture[] {
-  return frame.ghosts.flatMap((ghost) => {
-    const pictures = ghostPictures(ghost, flashGrey);
-    if (!ghost.computed) {
-      return pictures;
-    }
-    return isDetected(observers, ghost.position) ? lit(pictures, observers) : [];
-  });
+  return frame.ghosts.flatMap((ghost) =>
+    isDetected(observers, ghost.position) ? lit(ghostPictures(ghost, flashGrey), observers) : [],
+  );
 }
 
 export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
@@ -220,7 +216,7 @@ export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
     golden: poses.newLife?.golden ?? false,
     pictures: [
       ...lit([...decor, ...fruitPictures(contents)], observers),
-      ...ladybugPictures(frame, poses.ladybug),
+      ...lit(ladybugPictures(frame, poses.ladybug), observers),
       ...seenGhosts(frame, observers, poses.flashGrey),
     ],
     labels: [

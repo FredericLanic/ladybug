@@ -1,7 +1,7 @@
 {
   "client" : [ {
     "type" : "hello",
-    "protocolVersion" : 1
+    "protocolVersion" : 2
   }, {
     "type" : "move",
     "direction" : "LEFT"
@@ -22,7 +22,7 @@
   } ],
   "server" : [ {
     "type" : "welcome",
-    "protocolVersion" : 1,
+    "protocolVersion" : 2,
     "playerName" : "Alex"
   }, {
     "type" : "rejected",
@@ -120,6 +120,11 @@
       "target" : null
     } ],
     "litLampMode" : false,
+    "ladybugVisible" : true,
+    "lamps" : [ {
+      "x" : 1,
+      "y" : 2
+    } ],
     "contents" : [ {
       "coordinate" : {
         "x" : 1,
@@ -233,6 +238,11 @@
       }
     } ],
     "litLampMode" : false,
+    "ladybugVisible" : true,
+    "lamps" : [ {
+      "x" : 1,
+      "y" : 2
+    } ],
     "contents" : [ {
       "coordinate" : {
         "x" : 1,

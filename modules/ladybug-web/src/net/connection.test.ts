@@ -21,7 +21,7 @@ describe('liaison avec le serveur', () => {
 
     socket.emit('open');
 
-    expect(socket.send).toHaveBeenCalledWith('{"type":"hello","protocolVersion":1}');
+    expect(socket.send).toHaveBeenCalledWith('{"type":"hello","protocolVersion":2}');
   });
 
   it('envoie les messages en JSON', () => {

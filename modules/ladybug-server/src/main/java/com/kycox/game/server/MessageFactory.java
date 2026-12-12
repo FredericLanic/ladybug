@@ -2,10 +2,15 @@ package com.kycox.game.server;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import com.kycox.game.tools.Utils;
+import com.kycox.game.snapshot.LadybugSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ServerMessage.CellContent;
 import com.kycox.game.protocol.ServerMessage.CellShape;
 import com.kycox.game.protocol.ServerMessage.Frame;
@@ -26,11 +31,14 @@ import com.kycox.game.visibility.VisibilityRule;
  * <p><b>Rien de caché ne part</b> : un joueur curieux lit tout ce qu'il reçoit.
  * Le labyrinthe envoyé est le labyrinthe déguisé ; les gommes, les portes et les
  * fantômes d'une zone cachée ne sont envoyés qu'une fois la zone révélée, avec la
- * même règle que le bureau ({@link VisibilityRule}). Le mode lampe n'est pas
- * encore filtré (W9).
+ * même règle que le bureau ({@link VisibilityRule}).
+ *
+ * <p>En mode lampe, un joueur ne reçoit que ce que sa propre lampe lui montre ;
+ * un spectateur reçoit tout.
  *
  * <p>Seule exception, le mode debug ({@code ladybug.debug}, coupé d'origine) :
- * les cases des zones cachées partent aussi. C'est le serveur qui l'autorise,
+ * les cases des zones cachées et les données internes des fantômes partent aussi.
+ * C'est le serveur qui l'autorise,
  * jamais le navigateur.
  */
 public class MessageFactory {
@@ -57,18 +65,79 @@ public class MessageFactory {
 		        .toList();
 	}
 
-	/** L'état de la partie à ce battement. */
+	/** Le voile du mode lampe est-il posé ? Alors chaque point de vue a sa propre image. */
+	public boolean isVeiled(GameSnapshot snapshot) {
+		return !VisibilityRule.of(snapshot, Perception.STANDARD).isEverythingVisible();
+	}
+
+	/** L'état de la partie à ce battement, tel qu'un spectateur le voit. */
 	public Frame frame(GameSnapshot snapshot) {
+		return frame(snapshot, null);
+	}
+
+	/**
+	 * L'état de la partie à ce battement, pour le joueur d'un personnage.
+	 *
+	 * @param character le personnage tenu, ou {@code null} pour un spectateur ; un
+	 *                  personnage qui n'est plus joué (fantôme éliminé) voit comme
+	 *                  un spectateur
+	 */
+	public Frame frame(GameSnapshot snapshot, String character) {
 		var maze = snapshot.maze();
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
 		var revealed = visibility.revealedHiddenCells(maze.hiddenCells());
 		var ghosts = snapshot.ghosts().stream()
 		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), maze.hiddenCells()))
 		        .toList();
-		return new Frame(maze.layoutVersion(), snapshot.status(), snapshot.numLevel(), snapshot.score(),
-		        snapshot.nbrPlayers(), snapshot.ladybug(), ghosts, snapshot.litLampMode(), contents(maze),
+		var frame = new Frame(maze.layoutVersion(), snapshot.status(), snapshot.numLevel(), snapshot.score(),
+		        snapshot.nbrPlayers(), snapshot.ladybug(), ghosts, snapshot.litLampMode(), true,
+		        visibility.isEverythingVisible() ? List.of() : visibility.observers(), contents(maze),
 		        doors(maze, revealed), cells(maze, revealed), walls(maze, revealed), snapshot.scoreMessages(),
 		        snapshot.sounds());
+		var own = visibility.isEverythingVisible() ? null : positionOf(snapshot, character);
+		return own == null ? frame : seenFrom(own, character, frame);
+	}
+
+	/** Où est le personnage joué ; {@code null} s'il n'y en a pas. */
+	private static Position positionOf(GameSnapshot snapshot, String character) {
+		if (PlayerInputs.LADYBUG.equals(character)) {
+			return snapshot.ladybug().position();
+		}
+		return snapshot.ghosts().stream().filter(ghost -> !ghost.computed() && ghost.name().equals(character))
+		        .map(GhostSnapshot::position).findFirst().orElse(null);
+	}
+
+	/** L'image réduite à ce que montre une seule lampe, celle du personnage en {@code own}. */
+	private Frame seenFrom(Position own, String character, Frame all) {
+		var lamp = new VisibilityRule(false, List.of(own), Perception.STANDARD);
+		Predicate<Position> lit = pixels -> own.distance(pixels) <= lamp.lightRadiusInPixels();
+		Predicate<Position> litCell = cell -> lit.test(Utils.convertBlockPointToGraphicPoint(cell));
+		var ladybugVisible = PlayerInputs.LADYBUG.equals(character)
+		        || lamp.isGhostVisible(all.ladybug().position(), false);
+		var ghosts = all.ghosts().stream()
+		        .filter(ghost -> ghost.name().equals(character) || lamp.isGhostVisible(ghost.position(), false))
+		        .map(ghost -> debug ? ghost : withoutSecrets(ghost)).toList();
+		return new Frame(all.layoutVersion(), all.status(), all.numLevel(), all.score(), all.nbrPlayers(),
+		        ladybugVisible ? all.ladybug() : unseen(all.ladybug()), ghosts, all.litLampMode(), ladybugVisible,
+		        List.of(own), all.contents().stream().filter(content -> litCell.test(content.coordinate())).toList(),
+		        all.doors().stream().filter(door -> litCell.test(door.cell())).toList(),
+		        all.revealedCells().stream().filter(cell -> litCell.test(cell.coordinate())).toList(),
+		        all.revealedWalls().stream().filter(wall -> litCell.test(wall.coordinate())).toList(),
+		        all.scoreMessages().stream().filter(message -> lit.test(message.position())).toList(), all.sounds());
+	}
+
+	/** Sans ce que l'ordinateur prévoit pour ce fantôme : sa cible et sa façon de chasser. */
+	private static GhostSnapshot withoutSecrets(GhostSnapshot ghost) {
+		return new GhostSnapshot(ghost.name(), ghost.color(), ghost.position(), ghost.block(), ghost.direction(),
+		        ghost.status(), ghost.computed(), ghost.leftLifes(), ghost.camouflage(), ghost.dying(),
+		        ghost.toBeTeleported(), ghost.speedIndex(), null, 0, null);
+	}
+
+	/** Ladybug hors de vue : ses vies restent affichées, mais rien ne dit où elle est. */
+	private static LadybugSnapshot unseen(LadybugSnapshot ladybug) {
+		var nowhere = new Position(0, 0);
+		return new LadybugSnapshot(ladybug.name(), nowhere, nowhere, nowhere, ladybug.status(), ladybug.leftLifes(),
+		        ladybug.newLife(), ladybug.speedIndex(), false, false, ladybug.agonyDuration());
 	}
 
 	/**

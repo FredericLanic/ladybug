@@ -4,24 +4,12 @@ import { sampleFrame } from '../testing/sample-frame';
 import { fakeContext } from '../testing/fake-canvas';
 import { isDetected, lightAt, observersOf, paintVeil, type VeilContext } from './lamp';
 
-const frame = { ...sampleFrame('IN_GAME'), litLampMode: true };
-const [ghost] = frame.ghosts;
+const frame = sampleFrame('IN_GAME');
 
 describe('mode lampe', () => {
-  it('voile la partie et l’annonce du niveau, avec la lampe seulement', () => {
-    expect(observersOf(frame)).toContainEqual(frame.ladybug.position);
-    expect(observersOf({ ...frame, status: 'LEVEL_STARTING' })).not.toBeNull();
-    expect(observersOf({ ...frame, status: 'PROGRAM_PRESENTATION' })).toBeNull();
-    expect(observersOf({ ...frame, litLampMode: false })).toBeNull();
-  });
-
-  it('éclaire autour des fantômes joués, pas de ceux de l’ordinateur', () => {
-    const played = { ...ghost, computed: false, position: { x: 480, y: 0 } };
-
-    expect(observersOf({ ...frame, ghosts: [played, { ...ghost, computed: true }] })).toStrictEqual([
-      frame.ladybug.position,
-      played.position,
-    ]);
+  it('éclaire les lampes envoyées par le serveur, et elles seules', () => {
+    expect(observersOf({ ...frame, lamps: [{ x: 480, y: 0 }] })).toStrictEqual([{ x: 480, y: 0 }]);
+    expect(observersOf({ ...frame, lamps: [] })).toBeNull();
   });
 
   it('s’estompe entre le cœur du cercle et son bord', () => {

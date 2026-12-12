@@ -27,7 +27,7 @@ function setUp() {
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   startPage(elements as unknown as PageElements, socket as unknown as SocketLike, keys as unknown as KeyTarget, screen);
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
-  const welcome = () => receive({ type: 'welcome', protocolVersion: 1, playerName: 'joueur-1' });
+  const welcome = () => receive({ type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
   return { socket, keys, info, notice, room, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
 }
