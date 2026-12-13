@@ -1,8 +1,25 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ServerMessage } from '../protocol/messages';
 import type { KeyTarget } from '../input/keyboard';
 import type { SocketLike } from '../net/connection';
+import { fakeMenu } from '../testing/fake-menu';
 import { fakeTarget } from '../testing/fake-target';
 import { sampleFrame } from '../testing/sample-frame';
 import { sampleLobby } from '../testing/sample-lobby';
@@ -15,7 +32,7 @@ function setUp() {
   const notice = { textContent: '' };
   const choice = () => ({ ...fakeTarget(), value: '', disabled: false, replaceChildren: vi.fn() });
   const room = { hidden: false };
-  const panel = { className: '' };
+  const menu = fakeMenu();
   const players = { replaceChildren: vi.fn() };
   const portrait = { replaceChildren: vi.fn() };
   const sizeField = { hidden: false };
@@ -32,26 +49,29 @@ function setUp() {
   const newOption = (value: string, label: string) => `${value}:${label}`;
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
-  const elements = { info, notice, panel, room,me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
+  const elements = { info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   startPage(elements as unknown as PageElements, socket as unknown as SocketLike, keys as unknown as KeyTarget, screen);
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
-  return { portrait, socket, keys, info, notice, panel, room,me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
+  return { portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
 }
 
 describe('page', () => {
-  it('ne met le cadre en bandeau que pendant la partie', () => {
-    const { panel, welcome, receive } = setUp();
-    expect(panel.className).toBe('');
-
+  it('cache la salle sous les autres rubriques', () => {
+    const { menu, room, welcome, receive } = setUp();
     welcome();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
-    expect(panel.className).toBe('');
+    expect(room.hidden).toBe(false);
 
-    receive(sampleFrame('IN_GAME'));
-    expect(panel.className).toBe('banner');
+    menu.credits.emit('click', {});
+    expect(room.hidden).toBe(true);
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    expect(room.hidden).toBe(true);
+
+    menu.multiplayer.emit('click', {});
+    expect(room.hidden).toBe(false);
   });
 
   it('commence en attente, sans pouvoir lancer de partie', () => {

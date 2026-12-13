@@ -116,6 +116,8 @@ Un battement dure 40 ms, soit 25 par seconde. Le fil du jeu se réveille toutes 
 
 La liste des personnages proposés contient Ladybug, puis les fantômes, tels que la salle d'attente les envoie.
 
+À gauche, le menu (`src/ui/menu.ts`) ; à droite, le jeu. « Multijoueur », ouvert à l'arrivée, montre la salle d'attente. « Paramètres » retient le mode lampe et le niveau de départ dans la page, qui ne les envoie pas encore. « Solo » est grisé ; « Quitter » viendra avec lui.
+
 ## 5. Le WebSocket
 
 ### Principe
