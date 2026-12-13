@@ -59,3 +59,4 @@
 - 11/12/2026 succès : mesurer avant de coder a évité d’écrire un envoi des différences entre images, la compression faisait déjà le travail.
 - 11/12/2026 leçon : certains Wi-Fi isolent les appareils ; le partage de connexion d’un téléphone a permis de jouer entre le PC et le Mac.
 - 12/12/2026 leçon : l’essai à deux postes a révélé un défaut que les tests ne pouvaient pas voir (3 s pour choisir un personnage).
+- 13/12/2026 : la page web est embarquée dans le jar du serveur (reconstruire pour voir un changement) ; un Vite resté ouvert fait échouer `npm ci` (EPERM).

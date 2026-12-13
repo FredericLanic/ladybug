@@ -52,3 +52,4 @@
 - 11/12/2026 : W6a faite (salle d’attente web, PR #214), jeu essayé sur PC et Mac en réseau local ; fantômes renommés (PR #215).
 - 12/12/2026 : W6b faite (bouton « Prêt », PR #218), essai réussi sur deux PC Windows 11.
 - 12/12/2026 : W9a faite (lampe filtrée par le serveur, protocole 2, PR #220) et bannières de démarrage (PR #221).
+- 13/12/2026 : salle d’attente allégée (une ligne par joueur, cadre au centre ; fantômes rendus à l’ordinateur après une partie, PR #223).

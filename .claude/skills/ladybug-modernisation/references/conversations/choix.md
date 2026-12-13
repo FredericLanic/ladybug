@@ -50,3 +50,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 11/12/2026 : pour le web, Frédéric veut « très simple » : après avoir envisagé comptes, base et scores, il choisit une salle d’attente sans compte.
 - 12/12/2026 : départ au clic de l’organisateur seulement, plutôt qu’automatique, après que le second joueur n’a pas eu le temps de choisir.
 - 12/12/2026 : lampe : chaque joueur ne voit que la sienne et c'est le serveur qui décide, pour empêcher la triche ; un spectateur voit tout, comme avant.
+- 13/12/2026 (Frédéric) : salle web sans petit nom, seul le personnage s’affiche ; boy-scout automatique à chaque tâche qui modifie du code.
