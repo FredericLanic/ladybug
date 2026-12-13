@@ -53,3 +53,4 @@
 - 12/12/2026 : W6b faite (bouton « Prêt », PR #218), essai réussi sur deux PC Windows 11.
 - 12/12/2026 : W9a faite (lampe filtrée par le serveur, protocole 2, PR #220) et bannières de démarrage (PR #221).
 - 13/12/2026 : salle d’attente allégée (une ligne par joueur, cadre au centre ; fantômes rendus à l’ordinateur après une partie, PR #223).
+- 13/12/2026 : menu et sessions web cadrés (S1 à S8) ; S1 faite, plusieurs parties sur le serveur (PR #226).
