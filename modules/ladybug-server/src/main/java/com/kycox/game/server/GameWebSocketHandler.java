@@ -111,13 +111,9 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		} else if (hello.protocolVersion() != Protocol.VERSION) {
 			dismiss(client, "Version du protocole attendue : " + Protocol.VERSION);
 		} else {
-			games.joinShared().ifPresentOrElse(game -> enter(client, game), () -> dismiss(client, FULL));
+			client.name = "joueur-" + playerNumber.incrementAndGet();
+			welcome(client, games.shared());
 		}
-	}
-
-	private void enter(Client client, GameSession game) {
-		client.name = "joueur-" + playerNumber.incrementAndGet();
-		welcome(client, game);
 	}
 
 	/** Le navigateur entre dans cette partie : accueil, labyrinthe, puis la salle. */
@@ -189,7 +185,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			games.joinFrom(client.game, request.code()).ifPresentOrElse(game -> move(client, game),
 			        () -> refuse(client, "Session inconnue"));
 		} else if (message instanceof ClientMessage.Leave) {
-			games.sharedFrom(client.game).ifPresentOrElse(game -> move(client, game), () -> refuse(client, FULL));
+			move(client, games.sharedFrom(client.game));
 		} else if (message instanceof ClientMessage.ChangeSettings change) {
 			changeSettings(client, change.settings());
 		}

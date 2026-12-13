@@ -29,7 +29,7 @@ import java.util.function.IntFunction;
 
 import org.junit.jupiter.api.Test;
 
-/** Les places, la limite et la fermeture des parties (étape S1). */
+/** La partie commune, les places, la limite et la fermeture des parties (étapes S1 et S4). */
 class GameRegistryTest {
 	private final ArrayList<Integer> places = new ArrayList<>();
 	private final IntFunction<GameSession> factory = place -> {
@@ -39,25 +39,24 @@ class GameRegistryTest {
 	private final GameRegistry games = new GameRegistry(2, factory);
 
 	@Test
-	void everyBrowserJoinsTheSameGame() {
-		var first = games.joinShared().orElseThrow();
-		var second = games.joinShared().orElseThrow();
+	void theSharedGameIsOpenedOnceOutsideThePlaces() {
+		var first = games.shared();
 
-		assertThat(second).isSameAs(first);
-		assertThat(places).containsExactly(1);
+		assertThat(games.shared()).isSameAs(first);
+		assertThat(games.open()).isPresent();
+		assertThat(games.open()).isPresent();
+		assertThat(places).containsExactly(GameRegistry.SHARED_PLACE, 1, 2);
+		assertThat(games.codeOf(first)).isNull();
 	}
 
 	@Test
-	void theLastBrowserToLeaveClosesTheGame() {
-		var game = games.joinShared().orElseThrow();
-		games.joinShared();
+	void theSharedGameStaysOpenWithoutAnyBrowser() {
+		var common = games.shared();
 
-		games.quit(game);
-		verify(game, never()).close();
-		games.quit(game);
-		verify(game).close();
+		games.quit(common);
 
-		assertThat(games.joinShared().orElseThrow()).isNotSameAs(game);
+		verify(common, never()).close();
+		assertThat(games.shared()).isSameAs(common);
 	}
 
 	@Test
@@ -87,11 +86,13 @@ class GameRegistryTest {
 
 	@Test
 	void closingTheServerClosesEveryGame() {
+		var common = games.shared();
 		var first = games.open().orElseThrow();
 		var second = games.open().orElseThrow();
 
 		games.close();
 
+		verify(common).close();
 		verify(first).close();
 		verify(second).close();
 	}
@@ -99,7 +100,7 @@ class GameRegistryTest {
 	@Test
 	void aNewGameGetsAFourLetterCodeThatLetsOthersIn() {
 		var mine = games.open().orElseThrow();
-		var other = games.joinShared().orElseThrow();
+		var other = games.open().orElseThrow();
 		var code = games.codeOf(mine);
 
 		assertThat(code).hasSize(GameRegistry.CODE_LENGTH)
@@ -121,7 +122,7 @@ class GameRegistryTest {
 
 	@Test
 	void aBrowserAloneCanSwapItsPlaceForANewGame() {
-		var alone = games.joinShared().orElseThrow();
+		var alone = games.open().orElseThrow();
 		games.open();
 
 		var next = games.openFrom(alone).orElseThrow();
@@ -132,44 +133,22 @@ class GameRegistryTest {
 
 	@Test
 	void aBrowserStaysWhereItIsWhenNoPlaceIsFree() {
-		var common = games.joinShared().orElseThrow();
-		games.joinShared();
+		var common = games.shared();
+		games.open();
 		games.open();
 
 		assertThat(games.openFrom(common)).isEmpty();
-		verify(common, never()).close();
 	}
 
 	@Test
-	void leavingGoesBackToTheSharedGame() {
-		var common = games.joinShared().orElseThrow();
-		games.joinShared();
-		assertThat(games.sharedFrom(common)).containsSame(common);
+	void leavingGoesBackToTheSharedGameAndFreesThePlace() {
+		var common = games.shared();
 		var mine = games.openFrom(common).orElseThrow();
 
-		assertThat(games.sharedFrom(mine)).containsSame(common);
+		assertThat(games.sharedFrom(mine)).isSameAs(common);
 		verify(mine).close();
-	}
-
-	@Test
-	void leavingOpensTheSharedGameAgainWhenThereIsRoom() {
-		var mine = games.open().orElseThrow();
-
-		var common = games.sharedFrom(mine).orElseThrow();
-
-		assertThat(common).isNotSameAs(mine);
-		verify(mine).close();
-	}
-
-	@Test
-	void leavingIsRefusedWhenTheSharedGameCannotOpen() {
-		var mine = games.open().orElseThrow();
-		var code = games.codeOf(mine);
-		games.open();
-		// un second navigateur dans cette partie : la quitter ne libère pas de place
-		games.joinFrom(mock(GameSession.class), code);
-
-		assertThat(games.sharedFrom(mine)).isEmpty();
+		assertThat(games.sharedFrom(common)).isSameAs(common);
+		verify(common, never()).close();
 	}
 
 	@Test

@@ -20,7 +20,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
@@ -42,6 +44,12 @@ public class WebSocketConfiguration {
 	@Bean(destroyMethod = "close")
 	public GameRegistry gameRegistry(ApplicationContext server, @Value("${ladybug.maxGames:3}") int maxGames) {
 		return new GameRegistry(maxGames, new GameFactory(server));
+	}
+
+	/** La partie commune tourne dès que le serveur est prêt, avant le premier navigateur. */
+	@Bean
+	public ApplicationListener<ApplicationReadyEvent> sharedGameOpening(GameRegistry gameRegistry) {
+		return ready -> gameRegistry.shared();
 	}
 
 	/** Les fils qui écrivent vers les navigateurs : un fil virtuel par file à vider. */

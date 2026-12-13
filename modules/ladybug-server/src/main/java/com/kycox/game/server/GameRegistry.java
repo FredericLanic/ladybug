@@ -32,7 +32,8 @@ import java.util.stream.IntStream;
  * chacune. Une partie sans navigateur est fermée et rend sa place.
  *
  * <p>La <b>partie commune</b> accueille les navigateurs qui n'ont rien choisi ;
- * les autres sont privées : seul leur code permet d'y entrer.
+ * elle tient hors des places et reste ouverte. Les autres sont privées : seul
+ * leur code permet d'y entrer.
  *
  * <p>Appelé par les fils du réseau : chaque méthode est synchronisée.
  */
@@ -40,6 +41,8 @@ public class GameRegistry implements AutoCloseable {
 	/** Sans O, 0, I ni 1, qui se confondent quand on dicte un code. */
 	static final String CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 	static final int CODE_LENGTH = 4;
+	/** La partie commune a son numéro à part : les places commencent à 1. */
+	static final int SHARED_PLACE = 0;
 	/** Un seul générateur pour le serveur : un code ne doit pas se deviner. */
 	private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -80,15 +83,20 @@ public class GameRegistry implements AutoCloseable {
 		return Optional.of(game);
 	}
 
-	/** La partie commune, ouverte au besoin. */
-	public synchronized Optional<GameSession> joinShared() {
-		if (shared != null) {
-			browsers.merge(shared, 1, Integer::sum);
-			return Optional.of(shared);
+	/**
+	 * La partie commune (la vitrine) : hors limite, sans code, ouverte au premier
+	 * appel puis gardée jusqu'à l'arrêt du serveur, même sans personne.
+	 */
+	public synchronized GameSession shared() {
+		if (shared == null) {
+			shared = factory.apply(SHARED_PLACE);
 		}
-		var opened = open();
-		shared = opened.orElse(null);
-		return opened;
+		return shared;
+	}
+
+	/** Pour les tests du démarrage : {@link #shared()} ouvrirait la partie en la demandant. */
+	synchronized boolean isSharedOpen() {
+		return shared != null;
 	}
 
 	/** Passe de sa partie à une nouvelle partie privée ; vide, sans bouger, s'il n'y a pas de place. */
@@ -112,16 +120,10 @@ public class GameRegistry implements AutoCloseable {
 		return target;
 	}
 
-	/** Revient à la partie commune ; vide, sans bouger, s'il faut l'ouvrir et qu'il n'y a pas de place. */
-	public synchronized Optional<GameSession> sharedFrom(GameSession current) {
-		if (current == shared) {
-			return Optional.of(current);
-		}
-		if (shared == null && !hasRoomFor(current)) {
-			return Optional.empty();
-		}
+	/** Quitte sa partie pour revenir à la partie commune, toujours ouverte à tous. */
+	public synchronized GameSession sharedFrom(GameSession current) {
 		quit(current);
-		return joinShared();
+		return shared();
 	}
 
 	/** Le code d'une partie ouverte. */
@@ -129,7 +131,7 @@ public class GameRegistry implements AutoCloseable {
 		return codes.get(game);
 	}
 
-	/** Un navigateur part ; le dernier ferme la partie. */
+	/** Un navigateur part ; le dernier ferme la partie, sauf la partie commune. */
 	public synchronized void quit(GameSession game) {
 		if (!browsers.containsKey(game)) {
 			return;
@@ -138,9 +140,6 @@ public class GameRegistry implements AutoCloseable {
 			browsers.remove(game);
 			places.remove(game);
 			codes.remove(game);
-			if (game == shared) {
-				shared = null;
-			}
 			game.close();
 		}
 	}
@@ -149,6 +148,9 @@ public class GameRegistry implements AutoCloseable {
 	@Override
 	public synchronized void close() {
 		places.keySet().forEach(GameSession::close);
+		if (shared != null) {
+			shared.close();
+		}
 		places.clear();
 		browsers.clear();
 		codes.clear();
