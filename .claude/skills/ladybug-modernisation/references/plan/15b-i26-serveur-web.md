@@ -137,3 +137,4 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 #### W6b : bouton « Prêt » (décidé le 12/12/2026, après l'essai à deux PC)
 - L'arrivant recevait un fantôme et n'avait que 3 s pour en changer.
 - Chaque joueur confirme avec « Prêt » ; départ au clic de l'organisateur seulement (quand tous les présents sont prêts et que Ladybug est tenue), puis décompte 3, 2, 1. Remplace le départ automatique de W6a.
+- Salle allégée (13/12/2026, PR #223) : petit nom retiré, une ligne par joueur avec image, coche et « Changer » ; cadre au milieu du niveau. Protocole 2 inchangé.
