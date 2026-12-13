@@ -66,8 +66,8 @@ class WebSocketGameTest {
 		GameRandom.reseed(42);
 		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory,
 		        "--ladybug.server.autostart=false", "--server.port=0")) {
-			// la partie commune, ouverte d'avance pour faire tourner sa boucle depuis le test
-			var game = context.getBean(GameRegistry.class).joinShared().orElseThrow();
+			// la partie commune, ouverte au démarrage : le test fait tourner sa boucle
+			var game = context.getBean(GameRegistry.class).shared();
 			var address = URI.create("ws://localhost:" + context.getEnvironment().getProperty("local.server.port")
 			        + WebSocketConfiguration.PATH);
 			var loop = new ScheduledGameLoop(game.gameLoop(),
@@ -91,7 +91,7 @@ class WebSocketGameTest {
 			host.send(new ClientMessage.Hello(Protocol.VERSION));
 			host.next(ServerMessage.Welcome.class);
 
-			// seul dans la partie commune : elle se ferme quand il la quitte
+			// il quitte la partie commune pour une session à code
 			host.send(new ClientMessage.CreateSession(2, new GameSettings(false, 1)));
 			var code = host.next(ServerMessage.SessionCreated.class).code();
 			var guest = new Browser(client, address);

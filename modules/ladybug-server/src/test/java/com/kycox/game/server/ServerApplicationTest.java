@@ -87,6 +87,26 @@ class ServerApplicationTest {
 	}
 
 	@Test
+	void theSharedGameRunsBeforeAnyBrowserArrives() {
+		try (var context = start("--ladybug.maxGames=1")) {
+			var games = context.getBean(GameRegistry.class);
+			// ouverte par le démarrage, avant tout appel
+			assertThat(games.isSharedOpen()).isTrue();
+			var common = games.shared();
+			var model = common.bean(GameModel.class);
+			common.bean(LevelRepository.class).saveNumLevel(2);
+
+			for (var beat = 0; beat < 2000; beat++) {
+				model.beat();
+			}
+
+			assertThat(model.isProgramPresentation()).isTrue();
+			assertThat(saveDirectory.resolve("game-0").resolve("numLevel.txt")).exists();
+			assertThat(games.open()).isPresent();
+		}
+	}
+
+	@Test
 	void theLoopRunsUnlessTheServerSaysOtherwise() {
 		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory, "--server.port=0")) {
 			var game = context.getBean(GameRegistry.class).open().orElseThrow();

@@ -47,7 +47,10 @@ public class GameFactory implements IntFunction<GameSession> {
 		this.server = server;
 	}
 
-	/** @param place le numéro de la place libre, à partir de 1 */
+	/**
+	 * @param place le numéro de la place libre, à partir de 1 ;
+	 *              {@value GameRegistry#SHARED_PLACE} pour la partie commune
+	 */
 	@Override
 	public GameSession apply(int place) {
 		var context = new GenericApplicationContext();

@@ -68,7 +68,7 @@ class GameWebSocketHandlerTest {
 		when(game.room()).thenReturn(room);
 		when(game.gameLoop()).thenReturn(gameLoop);
 		when(game.clients()).thenReturn(sessions);
-		when(games.joinShared()).thenReturn(Optional.of(game));
+		when(games.shared()).thenReturn(game);
 		when(session.getId()).thenReturn("s1");
 		when(session.isOpen()).thenReturn(true);
 		doAnswer(invocation -> {
@@ -109,13 +109,9 @@ class GameWebSocketHandlerTest {
 	}
 
 	@Test
-	void aBrowserIsRefusedWhenEveryPlaceIsTaken() throws Exception {
-		when(games.joinShared()).thenReturn(Optional.empty());
-
-		hello();
+	void aBrowserThatNeverSaidHelloHasNoPlaceToGiveBack() {
 		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
 
-		assertDismissed("Serveur complet");
 		verify(games, never()).quit(any());
 	}
 
@@ -275,7 +271,7 @@ class GameWebSocketHandlerTest {
 	void joiningAndLeavingMoveTheBrowser() throws Exception {
 		prepareTarget();
 		when(games.joinFrom(game, "K7F2")).thenReturn(Optional.of(target));
-		when(games.sharedFrom(target)).thenReturn(Optional.of(target));
+		when(games.sharedFrom(target)).thenReturn(target);
 		hello();
 
 		receive(new ClientMessage.JoinSession("K7F2"));
@@ -290,13 +286,11 @@ class GameWebSocketHandlerTest {
 	void aMoveIsRefusedWithoutAPlaceOrAKnownCode() throws Exception {
 		when(games.openFrom(game)).thenReturn(Optional.empty());
 		when(games.joinFrom(game, "ZZZZ")).thenReturn(Optional.empty());
-		when(games.sharedFrom(game)).thenReturn(Optional.empty());
 		hello();
 
 		receive(new ClientMessage.PlaySolo(new GameSettings(false, 1)));
 		receive(new ClientMessage.CreateSession(2, new GameSettings(false, 1)));
 		receive(new ClientMessage.JoinSession("ZZZZ"));
-		receive(new ClientMessage.Leave());
 
 		assertThat(sent()).contains(new ServerMessage.Rejected("Serveur complet"),
 		        new ServerMessage.Rejected("Session inconnue"));
