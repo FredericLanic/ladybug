@@ -151,3 +151,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 13/12/2026 — PC : S3 solo, sessions à code et réglages (PR #230), clôture légère
 - 13/12/2026 — PC : S4 partie commune permanente (PR #232), clôture légère
 - 13/12/2026 — PC : S5 menu web (PR #234), clôture légère
+- 13/12/2026 — PC : S6 Solo et « Quitter » (PR #237), jar du serveur (PR #236), clôture légère
