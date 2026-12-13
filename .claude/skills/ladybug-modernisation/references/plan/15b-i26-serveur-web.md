@@ -154,9 +154,9 @@ Menu à gauche (Solo, Multijoueur, Paramètres, Crédits, Quitter), jeu de prés
 | S2 | protocole 3 : `playSolo`, `createSession`, `joinSession`, `leave`, `settings`, `sessionCreated`, refus | tests aller-retour |
 | S3 | réglages par partie, hôte transmis, spectateurs, retour dans la salle | tests de `WaitingRoom` |
 | S4 | vitrine : une partie de présentation partagée | tourne sans joueur |
-| S5 | web : menu, vitrine, Paramètres, Crédits, Quitter | Vitest, essai à l’écran |
-| S6 | web : Solo | partie jouée |
-| S7 | web : Multijoueur | essai à deux PC |
+| S5 | web : menu, vitrine, Paramètres, Crédits ; la salle d’attente reste sous « Multijoueur » | Vitest, essai à l’écran |
+| S6 | web : Solo, « Quitter » | partie jouée |
+| S7 | web : Multijoueur ; partie commune en lecture seule (reportée de S4 et S5) | essai à deux PC |
 | S8 | doc, plan, clôture | – |
 
 Ensuite : plusieurs Ladybug (rouge, vert, violet) en même temps, questions puis plan ; puis W7.
