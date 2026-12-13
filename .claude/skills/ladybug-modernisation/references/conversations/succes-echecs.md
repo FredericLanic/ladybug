@@ -61,3 +61,4 @@
 - 12/12/2026 leçon : l’essai à deux postes a révélé un défaut que les tests ne pouvaient pas voir (3 s pour choisir un personnage).
 - 13/12/2026 : la page web est embarquée dans le jar du serveur (reconstruire pour voir un changement) ; un Vite resté ouvert fait échouer `npm ci` (EPERM).
 - 13/12/2026 : contexte Spring enfant réussi avec le XML existant, à condition d’exclure le paquet serveur du scan et d’y remettre un résolveur de `${…}`.
+- 13/12/2026 : des doublures de test cachaient un appel à une partie déjà fermée ; seul l’essai de bout en bout l’a montré.
