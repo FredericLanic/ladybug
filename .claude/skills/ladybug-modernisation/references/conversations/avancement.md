@@ -61,3 +61,4 @@
 - 13/12/2026 : S6 faite, Solo, « Rejouer » et « Quitter » dans le navigateur (PR #237) ; jar du serveur réécrit à chaque build (PR #236).
 - 13/12/2026 : S7 faite, sessions à code dans le navigateur, partie commune en lecture seule, menu et bandeau de jeu retouchés (PR #239 à #241) ; essai à deux PC à faire.
 - 13/12/2026 : S8 faite, « menu et sessions » web terminé, essai à deux PC réussi ; suite : plusieurs Ladybug.
+- 13/12/2026 : README en anglais et noms des fantômes du jeu partout (PR #243 et #244) ; clôture complète.
