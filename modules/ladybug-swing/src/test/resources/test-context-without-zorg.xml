@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Copie de application-context.xml sans Clyde dans le groupe : sert au test 3.3
+<!--
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ -->
+<!-- Copie de application-context.xml sans Zorg dans le groupe : sert au test 3.3
      « un XML imposé par ladybug.config remplace celui du jar ». -->
 <beans xmlns="http://www.springframework.org/schema/beans"
 	   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -24,13 +40,13 @@
 		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 
-	<!-- Rage de Blinky : Tmin = seuil de la rage (en % de gommes mangées) au dernier niveau -->
-	<bean id="BlinkySpeedIndex" class="com.kycox.game.tools.maths.BlinkySpeedIndex">
+	<!-- Rage de Krok : Tmin = seuil de la rage (en % de gommes mangées) au dernier niveau -->
+	<bean id="RageSpeedIndex" class="com.kycox.game.tools.maths.RageSpeedIndex">
 		<property name="minimumThreshold" value="65" />
 		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 
-	<!-- Vitesse de base de Ladybug : référence du maximum de la rage de Blinky -->
+	<!-- Vitesse de base de Ladybug : référence du maximum de la rage de Krok -->
 	<bean id="SpeedFunctionLadybug" class="com.kycox.game.tools.maths.SpeedFunction" init-method="init">
 		<property name="lowLimit" value="4" />
 		<property name="difficultyScale" ref="DifficultyScale" />
@@ -44,10 +60,10 @@
 		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 
-	<bean id="Clyde"
+	<bean id="Zorg"
 		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
-		<property name="name" value="Clyde" />
+		<property name="name" value="Zorg" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="NORMAL" />
@@ -60,10 +76,10 @@
 		<property name="maximumAttackDist" value="96"/>
 	</bean>
 
-	<bean id="Blinky"
+	<bean id="Krok"
 		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
-		<property name="name" value="Blinky" />
+		<property name="name" value="Krok" />
 		<property name="color" value="RED" />
 		<property name="behaviour" value="AGGRESSIVE" />
 		<property name="speedFunction" ref="SpeedFunctionGhost" />
@@ -75,16 +91,16 @@
 						<constructor-arg value="MINUS" />
 					</bean>
 				</constructor-arg>
-				<constructor-arg ref="BlinkySpeedIndex" />
+				<constructor-arg ref="RageSpeedIndex" />
 				<constructor-arg ref="SpeedFunctionLadybug" />
 			</bean>
 		</property>
 	</bean>
 
-	<bean id="Inky"
+	<bean id="Blub"
 		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
-		<property name="name" value="Inky" />
+		<property name="name" value="Blub" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="MINUS" />
@@ -97,10 +113,10 @@
 		<property name="maximumAttackDist" value="120"/>
 	</bean>
 
-	<bean id="Pinky"
+	<bean id="Fizz"
 		  class="com.kycox.game.body.ghost.Ghost"
 		  scope="prototype">
-		<property name="name" value="Pinky" />
+		<property name="name" value="Fizz" />
 		<property name="speedPolicy">
 			<bean class="com.kycox.game.body.ghost.StandardSpeed">
 				<constructor-arg value="MINUS" />
@@ -116,9 +132,9 @@
 		class="com.kycox.game.body.GhostsGroup">
 		<property name="ghosts">
 			<list>
-				<ref bean="Blinky" />
-				<ref bean="Inky" />
-				<ref bean="Pinky" />
+				<ref bean="Krok" />
+				<ref bean="Blub" />
+				<ref bean="Fizz" />
 			</list>
 		</property>
 	</bean>

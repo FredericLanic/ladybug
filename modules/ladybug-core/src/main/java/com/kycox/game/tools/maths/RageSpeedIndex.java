@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -19,14 +19,14 @@ package com.kycox.game.tools.maths;
 import lombok.Setter;
 
 /**
- * Bonus de vitesse de la rage de Blinky, selon le pourcentage de gommes mangées.
+ * Bonus de vitesse de la rage de Krok, selon le pourcentage de gommes mangées.
  * <p>
  * Parabole aX²+bX (c=0) qui passe par (0, 0), (R, 1) et (100, 3), avec R = 80.
  * La rage arrive de plus en plus tôt avec le niveau : le pourcentage est ramené
  * au seuil {@code T} du niveau, qui va de 100 % (niveau 1) à {@code Tmin} au
  * dernier niveau de l'échelle de difficulté ; au-delà de T, c'est un plateau.
  */
-public class BlinkySpeedIndex {
+public class RageSpeedIndex {
 	private static final double CENT_PER_CENT = 100.0;
 	private static final double LEVEL_PER_CENT = 80.0;
 	private static final double A = (CENT_PER_CENT - 3 * LEVEL_PER_CENT)

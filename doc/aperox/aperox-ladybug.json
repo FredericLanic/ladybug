@@ -818,7 +818,7 @@
       "pos": "tl"
      },
      "label": {
-      "text": "AVANT : Blinky.java (2019)",
+      "text": "AVANT : Krok.java (2019)",
       "align": {
        "horizontal": "left",
        "vertical": "top"
@@ -874,7 +874,7 @@
    ],
    "tp": "",
    "comments": [
-    "Avant/après 1. Avant : un singleton SpeedFunction appelé directement dans Blinky (2019). Après : une politique de vitesse injectée (Strategy).",
+    "Avant/après 1. Avant : un singleton SpeedFunction appelé directement dans Krok (2019). Après : une politique de vitesse injectée (Strategy).",
     "Gain : on peut varier la vitesse par fantôme et la tester sans tout démarrer.",
     "Claude a proposé le pattern, c'est moi qui ai demandé de l'expliquer avant de valider : règle pédagogique du projet."
    ]

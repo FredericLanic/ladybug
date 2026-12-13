@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.launcher;
 
 import java.awt.GraphicsEnvironment;
@@ -28,7 +44,7 @@ public final class StartupFailure {
 	/** Explique l'échec et arrête le jeu (code de sortie 1). */
 	public static void reportAndExit(Throwable failure, String springXml) {
 		var cause = NestedExceptionUtils.getMostSpecificCause(failure);
-		// ex. « java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Clydee »
+		// ex. « java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Zorge »
 		var causeText = cause.toString();
 		var message = "Ladybug n'a pas pu démarrer.\n\n"
 		        + "Configuration Spring : " + springXml + "\n"

@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.tools.maths;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,7 +25,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class DoorPowerPolicyTest {
-	private static final List<String> GHOSTS = List.of("Blinky", "Pinky", "Inky", "Clyde");
+	private static final List<String> GHOSTS = List.of("Krok", "Fizz", "Blub", "Zorg");
 	private final DoorPowerPolicy policy = DoorPowerPolicy.DEFAULT;
 
 	@Test
@@ -44,7 +60,7 @@ class DoorPowerPolicyTest {
 	@Test
 	void theDrawIsTheSameForTheSameLevelWhateverTheOrderOfTheNames() {
 		var first = policy.bearersAt(10, GHOSTS);
-		var again = policy.bearersAt(10, List.of("Clyde", "Inky", "Pinky", "Blinky"));
+		var again = policy.bearersAt(10, List.of("Zorg", "Blub", "Fizz", "Krok"));
 
 		assertThat(again).isEqualTo(first);
 		assertThat(GHOSTS).containsAll(first.ghosts());

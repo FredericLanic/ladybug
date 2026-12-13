@@ -24,9 +24,9 @@ try (var game = GameDriver.start(42, saveDirectory)) {   // graine 42
 2. **`GameJournal`** : il observe le modèle après chaque battement et note ce qui change.
 ```
 b0241 STATUS IN_GAME
-b0722 GHOST Clyde SCARED        ← méga-gomme
-b0761 GHOST Clyde DYING         ← Clyde mangé
-b0750 STATE ladybug=(6,4) NORMAL | Clyde=(7,2) SCARED | …   ← positions, chaque seconde
+b0722 GHOST Zorg SCARED        ← méga-gomme
+b0761 GHOST Zorg DYING         ← Zorg mangé
+b0750 STATE ladybug=(6,4) NORMAL | Zorg=(7,2) SCARED | …   ← positions, chaque seconde
 ```
 3. **`GameScript`** et **`AimingBot`** : des touches écrites à l'avance, ou un bot qui vise (fuir, chasser, manger la gomme la plus proche), sans aucun hasard.
 4. **`GoldenMaster`** : la comparaison avec la référence de `src/test/resources/golden/`.
@@ -37,10 +37,10 @@ En cas d'écart :
 ```
 Golden master 'bot-seed42' differs from its reference.
 First difference at line 87:
-    b0722 GHOST Inky SCARED
-    b0722 GHOST Pinky SCARED
-  - expected: b0761 GHOST Clyde DYING
-  + actual:   b0763 GHOST Clyde DYING
+    b0722 GHOST Blub SCARED
+    b0722 GHOST Fizz SCARED
+  - expected: b0761 GHOST Zorg DYING
+  + actual:   b0763 GHOST Zorg DYING
 ```
 
 ```mermaid
@@ -58,7 +58,7 @@ Trois références, validées une à une par Frédéric (décision C32) :
 | Référence | Partie | Ce qu'elle couvre |
 |---|---|---|
 | `solo-seed42` | touches écrites, 2 min | écrans et durées, déplacements, hasard des fantômes, morts, fin de partie |
-| `two-players-seed42` | idem, mode 2 joueurs | fantôme humain (Pinky), touches ZQSD |
+| `two-players-seed42` | idem, mode 2 joueurs | fantôme humain (Fizz), touches ZQSD |
 | `bot-seed42` | bot qui vise, jusqu'au niveau 2 | méga-gommes, fantômes mangés et régénérés, fruits, téléportations, vie gagnée, fin de niveau |
 
 Pendant la partie du bot, [`GameRules`](../../src/test/java/com/kycox/game/testutil/GameRules.java) vérifie aussi des règles à chaque battement : score jamais en baisse, jamais dans un mur, jamais 60 s sans progrès.

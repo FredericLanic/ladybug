@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.body.ghost;
 
 import com.kycox.game.maze.LevelStructure;
@@ -24,9 +40,9 @@ import com.kycox.game.maze.path.Dijkstra;
  * Comportement commun des fantômes calculés par l'ordinateur
  * ({@link Ghost#moveComputedGhost}).
  * <p>
- * Blinky, Pinky, Inky et Clyde ne visent pas chacun une case différente : ils
+ * Krok, Fizz, Blub et Zorg ne visent pas chacun une case différente : ils
  * poursuivent tous Ladybug elle-même et ne diffèrent que par leur vitesse. On
- * teste donc ce comportement commun avec un seul d'entre eux (Pinky).
+ * teste donc ce comportement commun avec un seul d'entre eux (Fizz).
  * <p>
  * Niveau utilisé : le niveau 1 ({@code levels/level-1.txt}). Ladybug est un mock immobile.
  */
@@ -57,7 +73,7 @@ class GhostMovementTest {
 	}
 
 	private static Ghost ghostAt(Position block, GhostStatus status) {
-		var ghost = Ghosts.named("Pinky");
+		var ghost = Ghosts.named("Fizz");
 		// toujours un nouveau Position : move() modifie la position sur place
 		ghost.setPosition(Utils.convertBlockPointToGraphicPoint(block));
 		ghost.setStatus(status);

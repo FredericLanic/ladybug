@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.body.ghost;
 
 import com.kycox.game.testutil.Ghosts;
@@ -17,7 +33,7 @@ import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.tools.Position;
-import com.kycox.game.tools.maths.BlinkySpeedIndex;
+import com.kycox.game.tools.maths.RageSpeedIndex;
 import com.kycox.game.tools.maths.SpeedFunction;
 
 /**
@@ -25,9 +41,9 @@ import com.kycox.game.tools.maths.SpeedFunction;
  * le code dans une politique de vitesse : jusqu'ici, seul le « golden master »
  * la verrouillait, sur trois parties.
  * <p>
- * Règles vérifiées : vitesse de départ (Blinky, Pinky, Inky : un cran de moins
- * que la base du niveau ; Clyde : la base), fantôme effrayé (départ − 1), rage de
- * Blinky (ordinateur, pas effrayé), et règle 1 : au début de chaque niveau,
+ * Règles vérifiées : vitesse de départ (Krok, Fizz, Blub : un cran de moins
+ * que la base du niveau ; Zorg : la base), fantôme effrayé (départ − 1), rage de
+ * Krok (ordinateur, pas effrayé), et règle 1 : au début de chaque niveau,
  * Ladybug n'est jamais moins rapide qu'un fantôme.
  */
 class GhostSpeedTest {
@@ -56,19 +72,19 @@ class GhostSpeedTest {
 		return ghost;
 	}
 
-	private Ghost blinky(int numLevel) {
-		var blinky = Ghosts.named("Blinky");
-		var rage = new RageSpeed(new StandardSpeed(StandardSpeed.Mode.MINUS), new BlinkySpeedIndex(),
+	private Ghost krok(int numLevel) {
+		var krok = Ghosts.named("Krok");
+		var rage = new RageSpeed(new StandardSpeed(StandardSpeed.Mode.MINUS), new RageSpeedIndex(),
 		        speedFunction(LADYBUG_LOW_LIMIT));
-		blinky.setSpeedPolicy(rage);
-		withSpeed(blinky);
-		blinky.setInitSpeed(numLevel);
-		return blinky;
+		krok.setSpeedPolicy(rage);
+		withSpeed(krok);
+		krok.setInitSpeed(numLevel);
+		return krok;
 	}
 
-	/** Même réglage que le XML : Clyde à la base du niveau, les autres un cran dessous. */
+	/** Même réglage que le XML : Zorg à la base du niveau, les autres un cran dessous. */
 	private Ghost standard(Ghost ghost, int numLevel) {
-		var mode = "Clyde".equals(ghost.getName()) ? StandardSpeed.Mode.NORMAL : StandardSpeed.Mode.MINUS;
+		var mode = "Zorg".equals(ghost.getName()) ? StandardSpeed.Mode.NORMAL : StandardSpeed.Mode.MINUS;
 		ghost.setSpeedPolicy(new StandardSpeed(mode));
 		withSpeed(ghost);
 		ghost.setInitSpeed(numLevel);
@@ -77,30 +93,30 @@ class GhostSpeedTest {
 
 	@ParameterizedTest(name = "niveau {0}")
 	@CsvSource({ "1", "5", "15", "30" })
-	@DisplayName("Départ : Blinky, Pinky et Inky un cran sous la base, Clyde à la base")
+	@DisplayName("Départ : Krok, Fizz et Blub un cran sous la base, Zorg à la base")
 	void startSpeedFollowsTheLevel(int numLevel) {
 		var base = ghostSpeedFunction.getRealIndexSpeed(numLevel);
 
-		assertThat(blinky(numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
-		assertThat(standard(Ghosts.named("Pinky"), numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
-		assertThat(standard(Ghosts.named("Inky"), numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
-		assertThat(standard(Ghosts.named("Clyde"), numLevel).getStartSpeedIndex()).isEqualTo(base);
+		assertThat(krok(numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
+		assertThat(standard(Ghosts.named("Fizz"), numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
+		assertThat(standard(Ghosts.named("Blub"), numLevel).getStartSpeedIndex()).isEqualTo(base - 1);
+		assertThat(standard(Ghosts.named("Zorg"), numLevel).getStartSpeedIndex()).isEqualTo(base);
 	}
 
 	@Test
-	@DisplayName("Au niveau 1, la base des fantômes est l'indice 2 : départ 1 (MINUS) ou 2 (Clyde)")
+	@DisplayName("Au niveau 1, la base des fantômes est l'indice 2 : départ 1 (MINUS) ou 2 (Zorg)")
 	void levelOneAbsoluteValues() {
-		assertThat(standard(Ghosts.named("Pinky"), 1).getStartSpeedIndex()).isEqualTo(1);
-		assertThat(standard(Ghosts.named("Clyde"), 1).getStartSpeedIndex()).isEqualTo(2);
+		assertThat(standard(Ghosts.named("Fizz"), 1).getStartSpeedIndex()).isEqualTo(1);
+		assertThat(standard(Ghosts.named("Zorg"), 1).getStartSpeedIndex()).isEqualTo(2);
 	}
 
 	static Stream<Ghost> standardGhosts() {
-		return Stream.of(Ghosts.named("Pinky"), Ghosts.named("Inky"), Ghosts.named("Clyde"));
+		return Stream.of(Ghosts.named("Fizz"), Ghosts.named("Blub"), Ghosts.named("Zorg"));
 	}
 
 	@ParameterizedTest
 	@MethodSource("standardGhosts")
-	@DisplayName("Pinky, Inky, Clyde : normal ou joué par un humain, la vitesse reste celle du départ")
+	@DisplayName("Fizz, Blub, Zorg : normal ou joué par un humain, la vitesse reste celle du départ")
 	void standardGhostKeepsStartSpeed(Ghost ghost) {
 		standard(ghost, 10);
 		var start = ghost.getStartSpeedIndex();
@@ -117,7 +133,7 @@ class GhostSpeedTest {
 
 	@ParameterizedTest
 	@MethodSource("standardGhosts")
-	@DisplayName("Pinky, Inky, Clyde : effrayé, un cran de moins que le départ")
+	@DisplayName("Fizz, Blub, Zorg : effrayé, un cran de moins que le départ")
 	void standardGhostIsSlowerWhenScared(Ghost ghost) {
 		standard(ghost, 10);
 		ghost.setStatus(GhostStatus.SCARED);
@@ -142,94 +158,94 @@ class GhostSpeedTest {
 	}
 
 	@Test
-	@DisplayName("Blinky effrayé : un cran de moins que le départ, sans rage")
-	void blinkyScaredHasNoRage() {
-		var blinky = blinky(10);
-		blinky.setStatus(GhostStatus.SCARED);
+	@DisplayName("Krok effrayé : un cran de moins que le départ, sans rage")
+	void krokScaredHasNoRage() {
+		var krok = krok(10);
+		krok.setStatus(GhostStatus.SCARED);
 
-		blinky.setSpeed(10, 100);
+		krok.setSpeed(10, 100);
 
-		assertThat(blinky.getSpeedIndex()).isEqualTo(blinky.getStartSpeedIndex() - 1);
+		assertThat(krok.getSpeedIndex()).isEqualTo(krok.getStartSpeedIndex() - 1);
 	}
 
 	@Test
-	@DisplayName("Blinky joué par un humain : pas de rage")
-	void blinkyHumanHasNoRage() {
-		var blinky = blinky(10);
-		blinky.setComputed(false);
+	@DisplayName("Krok joué par un humain : pas de rage")
+	void krokHumanHasNoRage() {
+		var krok = krok(10);
+		krok.setComputed(false);
 
-		blinky.setSpeed(10, 100);
+		krok.setSpeed(10, 100);
 
-		assertThat(blinky.getSpeedIndex()).isEqualTo(blinky.getStartSpeedIndex());
+		assertThat(krok.getSpeedIndex()).isEqualTo(krok.getStartSpeedIndex());
 	}
 
 	@ParameterizedTest(name = "{0} % mangé -> départ + {1}")
 	@CsvSource({ "0, 0", "79, 0", "80, 1", "99, 2", "100, 3" })
-	@DisplayName("Blinky à l'ordinateur, niveau 1 : la rage ajoute +1 à 80 % et +3 à 100 %")
-	void blinkyRageFollowsEatenPercentage(int perCent, int expectedBonus) {
-		var blinky = blinky(1);
-		blinky.setStatus(GhostStatus.NORMAL);
+	@DisplayName("Krok à l'ordinateur, niveau 1 : la rage ajoute +1 à 80 % et +3 à 100 %")
+	void krokRageFollowsEatenPercentage(int perCent, int expectedBonus) {
+		var krok = krok(1);
+		krok.setStatus(GhostStatus.NORMAL);
 
-		blinky.setSpeed(1, perCent);
+		krok.setSpeed(1, perCent);
 
-		assertThat(blinky.getSpeedIndex()).isEqualTo(blinky.getStartSpeedIndex() + expectedBonus);
+		assertThat(krok.getSpeedIndex()).isEqualTo(krok.getStartSpeedIndex() + expectedBonus);
 	}
 
 	@Test
 	@DisplayName("Au dernier niveau, la rage est à fond dès 65 % mangé, et plafonnée à la vitesse de Ladybug")
-	void blinkyRageIsEarlierAndCappedByLadybugAtTheLastLevel() {
-		var blinky = blinky(GameMainConstants.NBR_LEVELS);
-		blinky.setStatus(GhostStatus.NORMAL);
+	void krokRageIsEarlierAndCappedByLadybugAtTheLastLevel() {
+		var krok = krok(GameMainConstants.NBR_LEVELS);
+		krok.setStatus(GhostStatus.NORMAL);
 		var ladybugIndex = speedFunction(LADYBUG_LOW_LIMIT).getRealIndexSpeed(GameMainConstants.NBR_LEVELS);
 
-		blinky.setSpeed(GameMainConstants.NBR_LEVELS, 40);
-		assertThat(blinky.getSpeedIndex()).isEqualTo(blinky.getStartSpeedIndex());
+		krok.setSpeed(GameMainConstants.NBR_LEVELS, 40);
+		assertThat(krok.getSpeedIndex()).isEqualTo(krok.getStartSpeedIndex());
 
-		blinky.setSpeed(GameMainConstants.NBR_LEVELS, 65);
-		assertThat(blinky.getSpeedIndex()).isEqualTo(ladybugIndex);
+		krok.setSpeed(GameMainConstants.NBR_LEVELS, 65);
+		assertThat(krok.getSpeedIndex()).isEqualTo(ladybugIndex);
 
-		blinky.setSpeed(GameMainConstants.NBR_LEVELS, 100);
-		assertThat(blinky.getSpeedIndex()).isEqualTo(ladybugIndex);
+		krok.setSpeed(GameMainConstants.NBR_LEVELS, 100);
+		assertThat(krok.getSpeedIndex()).isEqualTo(ladybugIndex);
 	}
 
 	@ParameterizedTest(name = "niveau {0}")
 	@ValueSource(ints = { 1, 5, 10, 20, 25, 30 })
-	@DisplayName("Règle 3 : la rage de Blinky ne dépasse jamais la vitesse de base de Ladybug")
-	void blinkyNeverOutrunsLadybug(int numLevel) {
-		var blinky = blinky(numLevel);
-		blinky.setStatus(GhostStatus.NORMAL);
+	@DisplayName("Règle 3 : la rage de Krok ne dépasse jamais la vitesse de base de Ladybug")
+	void krokNeverOutrunsLadybug(int numLevel) {
+		var krok = krok(numLevel);
+		krok.setStatus(GhostStatus.NORMAL);
 		var ladybugIndex = speedFunction(LADYBUG_LOW_LIMIT).getRealIndexSpeed(numLevel);
 
-		blinky.setSpeed(numLevel, 100);
+		krok.setSpeed(numLevel, 100);
 
-		assertThat(blinky.getSpeedIndex()).isLessThanOrEqualTo(ladybugIndex);
+		assertThat(krok.getSpeedIndex()).isLessThanOrEqualTo(ladybugIndex);
 	}
 
 	@Test
 	@DisplayName("Fantôme mangé : un cran de plus que la base du niveau")
 	void eatenGhostRunsHomeFaster() {
-		var pinky = standard(Ghosts.named("Pinky"), 10);
+		var fizz = standard(Ghosts.named("Fizz"), 10);
 
-		pinky.setSettingAfterBeEaten(10);
+		fizz.setSettingAfterBeEaten(10);
 
-		assertThat(pinky.getStatus()).isEqualTo(GhostStatus.DYING);
-		assertThat(pinky.getSpeedIndex()).isEqualTo(ghostSpeedFunction.getRealIndexSpeedPlus(10));
+		assertThat(fizz.getStatus()).isEqualTo(GhostStatus.DYING);
+		assertThat(fizz.getSpeedIndex()).isEqualTo(ghostSpeedFunction.getRealIndexSpeedPlus(10));
 	}
 
 	@ParameterizedTest(name = "niveau {0}")
 	@ValueSource(ints = { 1, 2, 3, 5, 10, 15, 18, 19, 20, 25, 29, 30 })
 	@DisplayName("Règle 1 : au début du niveau, aucun fantôme n'est plus rapide que Ladybug (l'égalité est permise)")
 	// Décision du 28/11/2026 : un fantôme peut avoir la même vitesse que Ladybug
-	// (c'est le cas de Clyde dès le niveau 19), jamais plus.
+	// (c'est le cas de Zorg dès le niveau 19), jamais plus.
 	void ladybugIsFasterThanGhostsAtLevelStart(int numLevel) {
 		var ladybug = new Ladybug();
 		ladybug.setSpeedFunction(speedFunction(LADYBUG_LOW_LIMIT));
 		ladybug.setSpeedIndex(ladybug.getSpeedFunction().getRealIndexSpeed(numLevel));
 
-		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(blinky(numLevel)));
-		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Pinky"), numLevel)));
-		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Inky"), numLevel)));
-		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Clyde"), numLevel)));
+		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(krok(numLevel)));
+		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Fizz"), numLevel)));
+		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Blub"), numLevel)));
+		assertThat(ladybug.getSpeed()).isGreaterThanOrEqualTo(speedAtStart(standard(Ghosts.named("Zorg"), numLevel)));
 	}
 
 	private static int speedAtStart(Ghost ghost) {

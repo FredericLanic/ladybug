@@ -45,7 +45,7 @@ import com.kycox.game.protocol.ServerMessage;
 /** La salle d'attente (étapes W6a et W6b). */
 class WaitingRoomTest {
 	private static final int COUNTDOWN_BEATS = 75;
-	private static final List<String> GHOSTS = List.of("Blinky", "Pinky", "Inky", "Clyde");
+	private static final List<String> GHOSTS = List.of("Krok", "Fizz", "Blub", "Zorg");
 
 	private final GameLoop gameLoop = mock(GameLoop.class);
 	private final GameModel gameModel = mock(GameModel.class);
@@ -131,8 +131,8 @@ class WaitingRoomTest {
 
 		assertThat(state().players()).containsExactly(
 		        new ServerMessage.Player("anna", PlayerInputs.LADYBUG, false, true),
-		        new ServerMessage.Player("bob", "Blinky", false, false));
-		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG, "Blinky");
+		        new ServerMessage.Player("bob", "Krok", false, false));
+		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG, "Krok");
 		assertThat(state().canStart()).isFalse();
 		assertThat(state().expectedPlayers()).isZero();
 		assertThat(state().maxPlayers()).isEqualTo(4);
@@ -164,7 +164,7 @@ class WaitingRoomTest {
 		verify(gameModel, never()).startWithHumanGhosts(any());
 		beats(1);
 
-		verify(gameModel).startWithHumanGhosts(List.of("Blinky"));
+		verify(gameModel).startWithHumanGhosts(List.of("Krok"));
 		assertThat(state().countdown()).isZero();
 		assertThat(state().canStart()).isFalse();
 	}
@@ -217,14 +217,14 @@ class WaitingRoomTest {
 		expect("anna", 2);
 		join("bob", "carl");
 
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Blinky", null);
-		choose("carl", "Pinky");
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok", null);
+		choose("carl", "Fizz");
 		verify(refused).run();
 
 		room.leave("bob");
 		run();
 
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Blinky");
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok");
 	}
 
 	@Test
@@ -235,7 +235,7 @@ class WaitingRoomTest {
 
 		expect("anna", 2);
 
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Blinky");
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok");
 	}
 
 	@Test
@@ -243,7 +243,7 @@ class WaitingRoomTest {
 		join("anna", "bob", "carl");
 
 		expect("anna", 2);
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Blinky", null);
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok", null);
 
 		expect("anna", 1);
 		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, null, null);
@@ -257,8 +257,8 @@ class WaitingRoomTest {
 		expect("anna", 3);
 
 		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, null);
-		choose("bob", "Pinky");
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Pinky");
+		choose("bob", "Fizz");
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Fizz");
 		verify(refused, never()).run();
 	}
 
@@ -279,7 +279,7 @@ class WaitingRoomTest {
 		var messages = published.size();
 
 		choose("bob", PlayerInputs.LADYBUG);
-		choose("bob", "Blinky");
+		choose("bob", "Krok");
 
 		verify(refused).run();
 		assertThat(published).hasSize(messages);
@@ -328,7 +328,7 @@ class WaitingRoomTest {
 		verify(refused, times(3)).run();
 		beats(COUNTDOWN_BEATS);
 
-		verify(gameModel).startWithHumanGhosts(List.of("Blinky"));
+		verify(gameModel).startWithHumanGhosts(List.of("Krok"));
 	}
 
 	@Test
@@ -349,7 +349,7 @@ class WaitingRoomTest {
 		join("anna", "bob");
 		ready("anna", "bob");
 
-		choose("bob", "Pinky");
+		choose("bob", "Fizz");
 
 		assertThat(state().players()).extracting(ServerMessage.Player::ready).containsExactly(true, false);
 		assertThat(state().canStart()).isFalse();
@@ -393,7 +393,7 @@ class WaitingRoomTest {
 	@Test
 	void noGameStartsWithoutLadybugOrOutsideThePresentation() {
 		join("anna");
-		choose("anna", "Blinky");
+		choose("anna", "Krok");
 		room.start("anna", refused);
 		run();
 		assertThat(state().canStart()).isFalse();
@@ -417,7 +417,7 @@ class WaitingRoomTest {
 		when(gameModel.isProgramPresentation()).thenReturn(false);
 
 		join("bob");
-		choose("anna", "Blinky");
+		choose("anna", "Krok");
 		expect("anna", 2);
 		ready("anna");
 		start("anna");

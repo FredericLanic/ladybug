@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.testutil;
 
 import com.kycox.game.tools.Position;
@@ -22,9 +38,9 @@ import com.kycox.game.snapshot.GameSnapshot;
  * <pre>
  * b0064 STATUS PROGRAM_PRESENTATION
  * b0233 SCORE 1 (+1)
- * b0250 STATE ladybug=(6,11) NORMAL | Clyde=(7,7) NORMAL | Blinky=(7,6) NORMAL | …
- * b0412 GHOST Pinky SCARED
- * b0070 GHOST Inky NORMAL (human)      ← mode 2 joueurs
+ * b0250 STATE ladybug=(6,11) NORMAL | Zorg=(7,7) NORMAL | Krok=(7,6) NORMAL | …
+ * b0412 GHOST Fizz SCARED
+ * b0070 GHOST Blub NORMAL (human)      ← mode 2 joueurs
  * b0530 LIVES 2
  * b0722 SOUND GHOST_SCARED              ← son demandé (seulement quand il commence)
  * </pre>

@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,13 +94,13 @@ class LobbyDrawingTest {
 	@Test
 	void aRowWithoutCharacterOrDeviceIsDrawn() {
 		var rows = List.of(new RowSnapshot(null, null, false), new RowSnapshot("Ladybug", "ARROWS", false),
-		        new RowSnapshot("Inky", null, true));
+		        new RowSnapshot("Blub", null, true));
 		assertThat(colouredPixels(draw(lobby(rows, 0, "CHARACTER", false), sprite()))).isPositive();
 	}
 
 	@Test
 	void theActiveCellsChangeTheDrawing() {
-		var rows = List.of(new RowSnapshot("Ladybug", "ARROWS", false), new RowSnapshot("Inky", "ZQSD", false));
+		var rows = List.of(new RowSnapshot("Ladybug", "ARROWS", false), new RowSnapshot("Blub", "ZQSD", false));
 		var character = draw(lobby(rows, 0, "CHARACTER", true), sprite());
 		var controls = draw(lobby(rows, 0, "CONTROLS", true), sprite());
 		var otherRow = draw(lobby(rows, 1, "CHARACTER", true), sprite());
@@ -104,7 +120,7 @@ class LobbyDrawingTest {
 
 	@Test
 	void theMessageTellsWhatIsStillMissing() {
-		var withoutLadybug = List.of(new RowSnapshot("Inky", "ZQSD", false));
+		var withoutLadybug = List.of(new RowSnapshot("Blub", "ZQSD", false));
 		var withoutDevice = List.of(new RowSnapshot("Ladybug", null, false));
 		var ready = List.of(new RowSnapshot("Ladybug", "ARROWS", false));
 		var needLadybug = draw(lobby(withoutLadybug, 0, "CHARACTER", false), sprite());
@@ -124,7 +140,7 @@ class LobbyDrawingTest {
 
 	@Test
 	void aGhostNameIsWrittenLikeTheGameFont() {
-		assertThat(LobbyDrawing.label("Clyde", MESSAGES)).isEqualTo("cLYDE");
+		assertThat(LobbyDrawing.label("Zorg", MESSAGES)).isEqualTo("zORG");
 		assertThat(LobbyDrawing.label("Ladybug", MESSAGES)).isEqualTo("lobby.ladybug");
 	}
 }

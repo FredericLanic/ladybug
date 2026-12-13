@@ -60,7 +60,7 @@ spring.config.import=optional:file:./ladybug.properties,optional:file:./config/l
 
 Deux règles complètent le pattern :
 - **dire ce qui est utilisé** : au démarrage, [`StartupReport`](../../src/main/java/com/kycox/game/launcher/StartupReport.java#L32) écrit dans les logs le XML et les propriétés réellement chargés ;
-- **échouer clairement** (décision C27) : un XML externe invalide n'est pas remplacé en silence par celui du jar. [`StartupFailure`](../../src/main/java/com/kycox/game/launcher/StartupFailure.java#L21) affiche `Cause : java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Clydee`, puis le jeu s'arrête.
+- **échouer clairement** (décision C27) : un XML externe invalide n'est pas remplacé en silence par celui du jar. [`StartupFailure`](../../src/main/java/com/kycox/game/launcher/StartupFailure.java#L21) affiche `Cause : java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Zorge`, puis le jeu s'arrête.
 
 *Le complément : profil et méta-annotation.* Pour charger le contexte dans un test, sans écran (test 3.3), il fallait que les 21 classes d'interface ne soient pas créées. Elles portent désormais [`@GuiComponent`](../../src/main/java/com/kycox/game/launcher/GuiComponent.java#L28), qui regroupe deux annotations sous un nom parlant :
 
@@ -96,4 +96,4 @@ Où le trouver dans le code :
 
 **✏️ Exercice**
 
-Créez un `config/ladybug.properties` qui enlève le chapeau des fantômes (`ghosts.hat=0`), puis un `application-context.xml` où Blinky est `CALM` au lieu d'`AGGRESSIVE`. Lancez le jeu et vérifiez, dans les logs, les deux lignes du `StartupReport`. Bonus : écrivez le test qui prouve que le `config/` l'emporte sur le dossier courant pour `ladybug.properties` (indice : `ConfigLocationsTest`).
+Créez un `config/ladybug.properties` qui enlève le chapeau des fantômes (`ghosts.hat=0`), puis un `application-context.xml` où Krok est `CALM` au lieu d'`AGGRESSIVE`. Lancez le jeu et vérifiez, dans les logs, les deux lignes du `StartupReport`. Bonus : écrivez le test qui prouve que le `config/` l'emporte sur le dossier courant pour `ladybug.properties` (indice : `ConfigLocationsTest`).

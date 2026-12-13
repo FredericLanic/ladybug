@@ -52,13 +52,13 @@
 		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 
-	<!-- Rage de Blinky : Tmin = seuil de la rage (en % de gommes mangées) au dernier niveau -->
-	<bean id="BlinkySpeedIndex" class="com.kycox.game.tools.maths.BlinkySpeedIndex">
+	<!-- Rage de Krok : Tmin = seuil de la rage (en % de gommes mangées) au dernier niveau -->
+	<bean id="RageSpeedIndex" class="com.kycox.game.tools.maths.RageSpeedIndex">
 		<property name="minimumThreshold" value="65" />
 		<property name="difficultyScale" ref="DifficultyScale" />
 	</bean>
 
-	<!-- Vitesse de base de Ladybug : référence du maximum de la rage de Blinky -->
+	<!-- Vitesse de base de Ladybug : référence du maximum de la rage de Krok -->
 	<bean id="SpeedFunctionLadybug" class="com.kycox.game.tools.maths.SpeedFunction" init-method="init">
 		<property name="lowLimit" value="4" />
 		<property name="difficultyScale" ref="DifficultyScale" />
@@ -103,7 +103,7 @@
 						<constructor-arg value="MINUS" />
 					</bean>
 				</constructor-arg>
-				<constructor-arg ref="BlinkySpeedIndex" />
+				<constructor-arg ref="RageSpeedIndex" />
 				<constructor-arg ref="SpeedFunctionLadybug" />
 			</bean>
 		</property>

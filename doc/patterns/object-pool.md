@@ -20,7 +20,7 @@ for (const picture of scene.pictures) {
 
 *Après* : [`sprites.ts`](../../modules/ladybug-web/src/render/sprites.ts) garde les images et les textes, et ne fait que les mettre à jour. Cela recouvre deux idées différentes :
 
-- `spritePool` : **un dessin par personnage**, retrouvé par sa clé (`Blinky:body`, `ladybug`, `fruit:3,4`). C'est le principe du « dessin conservé » (*retained mode*), avec une table clé → objet. Le dessin est créé à l'apparition et détruit à la disparition.
+- `spritePool` : **un dessin par personnage**, retrouvé par sa clé (`Krok:body`, `ladybug`, `fruit:3,4`). C'est le principe du « dessin conservé » (*retained mode*), avec une table clé → objet. Le dessin est créé à l'apparition et détruit à la disparition.
 - `labelPool` : un vrai **Object Pool**. Les messages de points sont interchangeables, un texte est donc repris pour le message suivant.
 
 ```ts

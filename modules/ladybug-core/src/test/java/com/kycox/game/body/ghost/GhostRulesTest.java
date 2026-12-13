@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.body.ghost;
 
 import static com.kycox.game.tools.GameMainConstants.POINT_DOWN;
@@ -45,7 +61,7 @@ import com.kycox.game.tools.maths.SpeedFunction;
 class GhostRulesTest {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 
-	private final Ghost ghost = Ghosts.named("Blinky");
+	private final Ghost ghost = Ghosts.named("Krok");
 	private final Maze maze = mock(Maze.class);
 	private final Ladybug ladybug = mock(Ladybug.class);
 	private final Position onABlock = new Position(2 * BLOCK, 3 * BLOCK);
@@ -430,7 +446,7 @@ class GhostRulesTest {
 		assertThat(ghost.isCamouflage()).isFalse();
 		ghost.setCamouflage(true);
 		assertThat(ghost.isCamouflage()).isTrue();
-		assertThat(ghost.getName()).isEqualTo("Blinky");
+		assertThat(ghost.getName()).isEqualTo("Krok");
 		assertThat(new Ghost().getName()).isEqualTo("Ghost");
 	}
 }

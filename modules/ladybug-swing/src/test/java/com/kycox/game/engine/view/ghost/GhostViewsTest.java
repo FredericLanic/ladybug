@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view.ghost;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,7 +53,7 @@ import com.kycox.game.tools.Position;
 class GhostViewsTest {
 
 	private static GhostSnapshot ghost(GhostStatus status, Position direction, boolean camouflage) {
-		return new GhostSnapshot("Blinky", GhostColor.RED, new Position(0, 0), new Position(0, 0), direction, status,
+		return new GhostSnapshot("Krok", GhostColor.RED, new Position(0, 0), new Position(0, 0), direction, status,
 		        true, 3, camouflage, false, false, 0, MoveStyle.MOVE_DEFAULT, 0, null);
 	}
 

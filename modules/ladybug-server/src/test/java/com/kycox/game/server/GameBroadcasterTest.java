@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,14 +47,14 @@ class GameBroadcasterTest {
 		var veiled = new GameBroadcaster(factory, List.of(sink));
 		var event = beatWithLayout(0);
 		when(factory.isVeiled(event.getSnapshot())).thenReturn(true);
-		when(factory.frame(event.getSnapshot(), "Blinky")).thenReturn(frame);
+		when(factory.frame(event.getSnapshot(), "Krok")).thenReturn(frame);
 		ArgumentCaptor<Function<String, ServerMessage>> views = ArgumentCaptor.captor();
 
 		veiled.onBeat(event);
 
 		verify(sink).send(layout);
 		verify(sink).sendToEach(views.capture());
-		assertThat(views.getValue().apply("Blinky")).isSameAs(frame);
+		assertThat(views.getValue().apply("Krok")).isSameAs(frame);
 	}
 
 	private EventGameModel beatWithLayout(int version) {

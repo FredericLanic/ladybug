@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model.strategy.actions;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -69,7 +85,7 @@ class GameModelGameIsPlayingTest {
 	private final Score score = new Score(fruits);
 	private final ScreenBlock block = new ScreenBlock(0, EnumSet.noneOf(Border.class));
 	private final LadybugActions actions = new LadybugActions();
-	private final Ghost blinky = Ghosts.named("Blinky");
+	private final Ghost krok = Ghosts.named("Krok");
 	private GameModelGameIsPlaying playing;
 	private LogCapture logs;
 
@@ -82,7 +98,7 @@ class GameModelGameIsPlayingTest {
 		when(ladybug.getPositionBlock()).thenReturn(new Position(2, 3));
 		when(ladybug.getStatus()).thenReturn(LadybugStatus.NORMAL);
 		when(maze.getNbrBlocksWithPoint()).thenReturn(10);
-		when(ghosts.getGhosts()).thenReturn(List.of(blinky));
+		when(ghosts.getGhosts()).thenReturn(List.of(krok));
 		when(status.getNumLevel()).thenReturn(4);
 		when(status.isInGame()).thenReturn(true);
 		var dependencies = new GameModelDependencies(status, messaging, score, ghosts, groupMessages, ladybug,
@@ -156,7 +172,7 @@ class GameModelGameIsPlayingTest {
 	@Test
 	@DisplayName("touchée par un fantôme, Ladybug commence son agonie")
 	void ladybugStartsDyingWhenAGhostEatsHer() {
-		blinky.getGhostActions().setEatLadybug(true);
+		krok.getGhostActions().setEatLadybug(true);
 		when(ghosts.eatLadybug()).thenReturn(true);
 
 		playing.programBeat();
@@ -164,19 +180,19 @@ class GameModelGameIsPlayingTest {
 		verify(ladybug).setStatus(LadybugStatus.DYING);
 		verify(ladybugDying).initBip();
 		verify(ghosts).manageNewLifeUnComputedGhost();
-		assertThat(logs.messages()).contains("Ladybug is eaten by Blinky (computer)");
+		assertThat(logs.messages()).contains("Ladybug is eaten by Krok (computer)");
 	}
 
 	@Test
 	@DisplayName("le journal dit si le fantôme vainqueur était joué par un humain")
 	void theLogSaysWhetherTheGhostWasHuman() {
-		blinky.setComputed(false);
-		blinky.getGhostActions().setEatLadybug(true);
+		krok.setComputed(false);
+		krok.getGhostActions().setEatLadybug(true);
 		when(ghosts.eatLadybug()).thenReturn(true);
 
 		playing.programBeat();
 
-		assertThat(logs.messages()).contains("Ladybug is eaten by Blinky (human player)");
+		assertThat(logs.messages()).contains("Ladybug is eaten by Krok (human player)");
 	}
 
 	@Test
@@ -338,16 +354,16 @@ class GameModelGameIsPlayingTest {
 	@DisplayName("les téléportations, les fantômes mangés et régénérés sont inscrits dans le journal")
 	void teleportsAndGhostEventsAreLogged() {
 		when(ladybug.isToBeTeleported()).thenReturn(true);
-		blinky.getGhostActions().setEatenByLadybug(true);
-		blinky.getGhostActions().setToBeTeleported(true);
-		blinky.setStatus(GhostStatus.REGENERATED);
-		blinky.setPosition(new Position(GameMainConstants.BLOCK_SIZE, 2 * GameMainConstants.BLOCK_SIZE));
+		krok.getGhostActions().setEatenByLadybug(true);
+		krok.getGhostActions().setToBeTeleported(true);
+		krok.setStatus(GhostStatus.REGENERATED);
+		krok.setPosition(new Position(GameMainConstants.BLOCK_SIZE, 2 * GameMainConstants.BLOCK_SIZE));
 
 		playing.programBeat();
 
-		assertThat(logs.messages()).contains("Ladybug is teleported from (2,3)", "Blinky is teleported",
-		        "Blinky is regenerated at (1,2)")
-		        .anySatisfy(message -> assertThat(message).startsWith("Blinky is eaten by Ladybug, score "));
+		assertThat(logs.messages()).contains("Ladybug is teleported from (2,3)", "Krok is teleported",
+		        "Krok is regenerated at (1,2)")
+		        .anySatisfy(message -> assertThat(message).startsWith("Krok is eaten by Ladybug, score "));
 	}
 
 	@Test

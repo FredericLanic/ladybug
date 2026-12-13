@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,7 +38,7 @@ import com.kycox.game.input.InputSource;
  * appuyant sur A.
  */
 class LobbyTest {
-	private static final List<String> FOUR_GHOSTS = List.of("Clyde", "Blinky", "Inky", "Pinky");
+	private static final List<String> FOUR_GHOSTS = List.of("Zorg", "Krok", "Blub", "Fizz");
 
 	private final Lobby lobby = new Lobby(() -> FOUR_GHOSTS);
 
@@ -72,7 +88,7 @@ class LobbyTest {
 	void playIsGreyedUntilTheLobbyIsReady() {
 		lobby.setConnectedPads(java.util.Set.of(InputSource.XBOX_PAD_2));
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new LobbyCommand.ChangeCharacter(1)); // Clyde, ZQSD
+		lobby.apply(new LobbyCommand.ChangeCharacter(1)); // Zorg, ZQSD
 		lobby.apply(new LobbyCommand.ChangeControls(-1)); // ZQSD -> (flèches de Cox) -> « appuie sur A »
 		assertThat(lobby.isReady()).isFalse();
 
@@ -104,16 +120,16 @@ class LobbyTest {
 	@Test
 	void choosingACharacterSkipsTheTakenOnes() {
 		lobby.apply(new MoveRow(1)); // ligne 2, vide
-		lobby.apply(new ChangeValue(1)); // --- -> (Cox pris) -> Clyde
-		assertThat(lobby.rows().get(1).character()).isEqualTo("Clyde");
-		lobby.apply(new ChangeValue(-1)); // Clyde -> (Cox pris) -> ---
+		lobby.apply(new ChangeValue(1)); // --- -> (Cox pris) -> Zorg
+		assertThat(lobby.rows().get(1).character()).isEqualTo("Zorg");
+		lobby.apply(new ChangeValue(-1)); // Zorg -> (Cox pris) -> ---
 		assertThat(lobby.rows().get(1).character()).isNull();
 	}
 
 	@Test
 	void choosingAGhostGivesTheRowFreeControls() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new ChangeValue(1)); // Clyde
+		lobby.apply(new ChangeValue(1)); // Zorg
 		assertThat(lobby.rows().get(1).device()).as("des commandes libres, pas les flèches de Cox")
 		        .isEqualTo(InputSource.KEYBOARD_ZQSD);
 	}
@@ -121,7 +137,7 @@ class LobbyTest {
 	@Test
 	void choosingControlsSkipsTheTakenOnes() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new ChangeValue(1)); // Clyde, ZQSD
+		lobby.apply(new ChangeValue(1)); // Zorg, ZQSD
 		lobby.apply(new SwitchColumn());
 		lobby.apply(new ChangeValue(1)); // ZQSD -> IJKL
 		assertThat(lobby.rows().get(1).device()).isEqualTo(InputSource.KEYBOARD_IJKL);
@@ -133,13 +149,13 @@ class LobbyTest {
 	@Test
 	void aPadPressingAClaimsTheWaitingRow() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new ChangeValue(1)); // Clyde
+		lobby.apply(new ChangeValue(1)); // Zorg
 		lobby.apply(new SwitchColumn());
 		lobby.apply(new ChangeValue(-1)); // « appuie sur A »
 		assertThat(lobby.isReady()).as("une ligne attend sa manette").isFalse();
 
 		lobby.apply(new Claim(InputSource.XBOX_PAD_2));
-		assertThat(lobby.rows().get(1)).isEqualTo(new Lobby.Row("Clyde", InputSource.XBOX_PAD_2, false));
+		assertThat(lobby.rows().get(1)).isEqualTo(new Lobby.Row("Zorg", InputSource.XBOX_PAD_2, false));
 		assertThat(lobby.isReady()).isTrue();
 	}
 
@@ -151,11 +167,11 @@ class LobbyTest {
 
 	@Test
 	void aPadAlreadyUsedMovesToTheWaitingRow() {
-		// Cox à la manette 1, puis la manette 1 réclame la ligne de Clyde : elle quitte Cox
+		// Cox à la manette 1, puis la manette 1 réclame la ligne de Zorg : elle quitte Cox
 		lobby.apply(new ChangeValue(-1)); // Cox (colonne commandes) : flèches -> « appuie sur A »
 		lobby.apply(new Claim(InputSource.XBOX_PAD_1));
 		lobby.apply(new MoveRow(1)); // ligne 2, colonne personnage
-		lobby.apply(new ChangeValue(1)); // Clyde, ZQSD
+		lobby.apply(new ChangeValue(1)); // Zorg, ZQSD
 		lobby.apply(new SwitchColumn());
 		lobby.apply(new ChangeValue(-1)); // « appuie sur A »
 		lobby.apply(new Claim(InputSource.XBOX_PAD_1));
@@ -169,15 +185,15 @@ class LobbyTest {
 			lobby.apply(new MoveRow(1));
 			lobby.apply(new ChangeValue(1)); // le premier fantôme libre
 		}
-		assertThat(lobby.rows()).extracting(Lobby.Row::character).containsExactly("Ladybug", "Clyde", "Blinky",
-		        "Inky");
-		lobby.apply(new ChangeValue(1)); // Inky -> Pinky : permis (un fantôme pour un autre)
-		assertThat(lobby.rows().get(3).character()).isEqualTo("Pinky");
+		assertThat(lobby.rows()).extracting(Lobby.Row::character).containsExactly("Ladybug", "Zorg", "Krok",
+		        "Blub");
+		lobby.apply(new ChangeValue(1)); // Blub -> Fizz : permis (un fantôme pour un autre)
+		assertThat(lobby.rows().get(3).character()).isEqualTo("Fizz");
 	}
 
 	@Test
 	void withTwoGhostsOnlyTwoRows() {
-		var small = new Lobby(() -> List.of("Blinky", "Pinky"));
+		var small = new Lobby(() -> List.of("Krok", "Fizz"));
 		assertThat(small.rows()).hasSize(2); // Cox et un fantôme humain au plus
 	}
 
@@ -202,27 +218,27 @@ class LobbyTest {
 	@Test
 	void assignmentsTellWhichDeviceDrivesWhichCharacter() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new ChangeValue(1)); // Clyde, ZQSD
+		lobby.apply(new ChangeValue(1)); // Zorg, ZQSD
 		assertThat(lobby.assignments()).isEqualTo(
-		        Map.of(InputSource.KEYBOARD_ARROWS, Lobby.LADYBUG, InputSource.KEYBOARD_ZQSD, "Clyde"));
+		        Map.of(InputSource.KEYBOARD_ARROWS, Lobby.LADYBUG, InputSource.KEYBOARD_ZQSD, "Zorg"));
 	}
 
 	@Test
 	void theStickChangesCharacterOrControlsWhateverTheColumn() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new LobbyCommand.ChangeCharacter(1)); // Clyde, ZQSD
+		lobby.apply(new LobbyCommand.ChangeCharacter(1)); // Zorg, ZQSD
 		lobby.apply(new LobbyCommand.ChangeControls(1)); // ZQSD -> IJKL, sans changer de colonne
-		assertThat(lobby.rows().get(1)).isEqualTo(new Lobby.Row("Clyde", InputSource.KEYBOARD_IJKL, false));
+		assertThat(lobby.rows().get(1)).isEqualTo(new Lobby.Row("Zorg", InputSource.KEYBOARD_IJKL, false));
 		assertThat(lobby.activeColumn()).isEqualTo(Column.CHARACTER);
 	}
 
 	@Test
 	void undoCancelsTheLastChoiceOfTheActiveRow() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new LobbyCommand.ChangeCharacter(1)); // Clyde, ZQSD
+		lobby.apply(new LobbyCommand.ChangeCharacter(1)); // Zorg, ZQSD
 		lobby.apply(new LobbyCommand.ChangeControls(1)); // IJKL
 		lobby.apply(new LobbyCommand.Undo());
-		assertThat(lobby.rows().get(1)).isEqualTo(new Lobby.Row("Clyde", InputSource.KEYBOARD_ZQSD, false));
+		assertThat(lobby.rows().get(1)).isEqualTo(new Lobby.Row("Zorg", InputSource.KEYBOARD_ZQSD, false));
 		lobby.apply(new LobbyCommand.Undo());
 		assertThat(lobby.rows().get(1).isEmpty()).isTrue();
 		lobby.apply(new LobbyCommand.Undo()); // plus rien à annuler
@@ -263,20 +279,20 @@ class LobbyTest {
 	@Test
 	void aRowIsDoneInTwoStepsCharacterThenControls() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new ChangeValue(1)); // Clyde
+		lobby.apply(new ChangeValue(1)); // Zorg
 		lobby.apply(new LobbyCommand.Confirm()); // personnage validé
 		assertThat(lobby.activeColumn()).isEqualTo(Column.CONTROLS);
 		lobby.apply(new ChangeValue(1)); // ZQSD -> IJKL
 		lobby.apply(new LobbyCommand.Confirm()); // commandes validées : ligne suivante
 		assertThat(lobby.activeRow()).isEqualTo(2);
 		assertThat(lobby.activeColumn()).isEqualTo(Column.CHARACTER);
-		assertThat(lobby.rows().get(1)).isEqualTo(new Lobby.Row("Clyde", InputSource.KEYBOARD_IJKL, false));
+		assertThat(lobby.rows().get(1)).isEqualTo(new Lobby.Row("Zorg", InputSource.KEYBOARD_IJKL, false));
 	}
 
 	@Test
 	void confirmingWhileWaitingForAPadWaits() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new ChangeValue(1)); // Clyde
+		lobby.apply(new ChangeValue(1)); // Zorg
 		lobby.apply(new LobbyCommand.Confirm());
 		lobby.apply(new ChangeValue(-1)); // ZQSD -> (flèches prises) -> « appuie sur A »
 		lobby.apply(new LobbyCommand.Confirm());
@@ -286,11 +302,11 @@ class LobbyTest {
 	@Test
 	void backGoesFromControlsToCharacterThenUndoes() {
 		lobby.apply(new MoveRow(1));
-		lobby.apply(new ChangeValue(1)); // Clyde
+		lobby.apply(new ChangeValue(1)); // Zorg
 		lobby.apply(new LobbyCommand.Confirm());
 		lobby.apply(new LobbyCommand.Back());
 		assertThat(lobby.activeColumn()).isEqualTo(Column.CHARACTER);
-		lobby.apply(new LobbyCommand.Back()); // annule Clyde
+		lobby.apply(new LobbyCommand.Back()); // annule Zorg
 		assertThat(lobby.rows().get(1).isEmpty()).isTrue();
 	}
 }

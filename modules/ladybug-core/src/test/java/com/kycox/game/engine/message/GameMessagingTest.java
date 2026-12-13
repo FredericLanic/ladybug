@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.message;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,8 +97,8 @@ class GameMessagingTest {
 	void aLostPadNamesAGhostInLowerCase() {
 		when(bundle.getMessage("msg.padLost")).thenReturn("manette {0} : {1} attend");
 
-		messaging.addPadLost(3, "Inky");
+		messaging.addPadLost(3, "Blub");
 
-		assertThat(messaging.get()).isEqualTo("manette 3 : inky attend");
+		assertThat(messaging.get()).isEqualTo("manette 3 : blub attend");
 	}
 }

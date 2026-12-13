@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -26,7 +26,7 @@ import java.util.Optional;
 /**
  * Un fantôme à un battement donné (étape 4.6).
  *
- * @param name              nom (Blinky, Pinky…)
+ * @param name              nom (Krok, Fizz…)
  * @param color             couleur ; la vue en déduit l'image
  * @param position          position en pixels
  * @param block             case occupée

@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.controller;
 
 import com.kycox.game.body.ghost.Ghost;
@@ -49,7 +65,7 @@ class XboxOneControllerTest {
 	/** La boîte aux lettres de Ladybug (5.1) : la manette y écrit directement. */
 	private final PlayerInput ladybugInput = new PlayerInput(() -> "Ladybug");
 	/** La boîte aux lettres du fantôme humain (5.2) : la manette 2 y écrit directement. */
-	private final PlayerInput ghostInput = new PlayerInput(() -> "Blinky");
+	private final PlayerInput ghostInput = new PlayerInput(() -> "Krok");
 	private final GhostsGroup ghostsGroup = mock(GhostsGroup.class);
 	private final PlayerInputs playerInputs = new PlayerInputs(ladybug, ghostsGroup);
 	private XboxOneController controller;
@@ -61,7 +77,7 @@ class XboxOneControllerTest {
 		when(ladybug.getPlayerInput()).thenReturn(ladybugInput);
 		var humanGhost = mock(Ghost.class);
 		when(humanGhost.getPlayerInput()).thenReturn(ghostInput);
-		when(humanGhost.getName()).thenReturn("Blinky"); // la table du salon trouve les fantômes par leur nom (20.4)
+		when(humanGhost.getName()).thenReturn("Krok"); // la table du salon trouve les fantômes par leur nom (20.4)
 		when(ghostsGroup.getHumanGhosts()).thenReturn(List.of(humanGhost));
 		controller = new XboxOneController(padManager, messaging, properties, preferences,
 		        playerInputs, ladybugPad, ghostPad);
@@ -237,7 +253,7 @@ class XboxOneControllerTest {
 	@Test
 	void theLobbyWithAPad() {
 		// les deux manettes restent branchées : l'une agit, l'autre est au repos
-		var lobby = new com.kycox.game.engine.model.Lobby(() -> List.of("Clyde", "Blinky", "Inky", "Pinky"));
+		var lobby = new com.kycox.game.engine.model.Lobby(() -> List.of("Zorg", "Krok", "Blub", "Fizz"));
 		when(model.isProgramLobby()).thenReturn(true);
 		when(model.getLobby()).thenReturn(lobby);
 		org.mockito.Mockito.doCallRealMethod().when(model).applyLobbyCommand(any());
@@ -246,7 +262,7 @@ class XboxOneControllerTest {
 		press(Pad.connected().rightStick(0, -1f).build(), rest); // stick droit en bas : ligne 2
 		press(Pad.connected().dpadDown().build(), rest); // la croix n'agit pas dans le salon
 		assertThat(lobby.activeRow()).isEqualTo(1);
-		press(Pad.connected().leftStick(1f, 0).build(), rest); // stick gauche à droite : Clyde, ZQSD
+		press(Pad.connected().leftStick(1f, 0).build(), rest); // stick gauche à droite : Zorg, ZQSD
 		press(Pad.connected().a().build(), rest); // personnage validé : place aux commandes
 		assertThat(lobby.activeColumn()).isEqualTo(com.kycox.game.engine.model.Lobby.Column.CONTROLS);
 		press(Pad.connected().b().build(), rest); // B : retour au personnage
@@ -327,7 +343,7 @@ class XboxOneControllerTest {
 	 */
 	@Test
 	void theThirdPadClaimsALobbyRow() {
-		var lobby = new com.kycox.game.engine.model.Lobby(() -> List.of("Clyde", "Blinky", "Inky", "Pinky"));
+		var lobby = new com.kycox.game.engine.model.Lobby(() -> List.of("Zorg", "Krok", "Blub", "Fizz"));
 		when(model.isProgramLobby()).thenReturn(true);
 		when(model.getLobby()).thenReturn(lobby);
 		org.mockito.Mockito.doCallRealMethod().when(model).applyLobbyCommand(any());
@@ -336,7 +352,7 @@ class XboxOneControllerTest {
 
 		readPads(rest, rest); // branchement : un bouton déjà enfoncé ne compterait pas (D28)
 		readPads(Pad.connected().rightStick(0, -1f).build(), rest); // la manette 1 descend à la ligne 2
-		readPads(Pad.connected().leftStick(1f, 0).build(), rest); // Clyde
+		readPads(Pad.connected().leftStick(1f, 0).build(), rest); // Zorg
 		readPads(Pad.connected().a().build(), rest); // personnage validé : place aux commandes
 		readPads(Pad.connected().leftStick(-1f, 0).build(), rest); // « appuie sur A »
 		assertThat(lobby.rows().get(1).waitingForPad()).isTrue();
@@ -362,15 +378,15 @@ class XboxOneControllerTest {
 	@Test
 	void aLostPadThatDrivesACharacterPausesTheGame() {
 		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG, InputSource.XBOX_PAD_2,
-		        "Blinky"));
+		        "Krok"));
 		when(model.isInGame()).thenReturn(true);
 		press(PadState.disconnected(), Pad.connected().build()); // la manette 1 pilote Ladybug
 		verify(model).pauseGame();
 		verify(messaging).addPadLost(1, PlayerInputs.LADYBUG);
 
 		press(Pad.connected().build(), Pad.connected().build()); // rebranchée
-		press(Pad.connected().build(), PadState.disconnected()); // la manette 2 (Blinky) part
-		verify(messaging).addPadLost(2, "Blinky");
+		press(Pad.connected().build(), PadState.disconnected()); // la manette 2 (Krok) part
+		verify(messaging).addPadLost(2, "Krok");
 	}
 
 	@Test

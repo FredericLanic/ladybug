@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view;
 
 import java.awt.AlphaComposite;
@@ -172,7 +188,7 @@ public final class LobbyDrawing {
 		PadIcons.draw(g2d, line, (width - PadIcons.width(line, metrics)) / 2, baseline, metrics);
 	}
 
-	/** Le nom à la façon de la police du jeu : « Clyde » devient « cLYDE » ; Ladybug est Cox. */
+	/** Le nom à la façon de la police du jeu : « Zorg » devient « zORG » ; Ladybug est Cox. */
 	static String label(String character, Function<String, String> messages) {
 		if ("Ladybug".equals(character)) {
 			return messages.apply("lobby.ladybug");

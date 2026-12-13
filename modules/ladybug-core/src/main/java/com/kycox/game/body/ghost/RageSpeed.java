@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,22 +16,22 @@
  */
 package com.kycox.game.body.ghost;
 
-import com.kycox.game.tools.maths.BlinkySpeedIndex;
+import com.kycox.game.tools.maths.RageSpeedIndex;
 import com.kycox.game.tools.maths.SpeedFunction;
 
 /**
- * Décorateur de {@link StandardSpeed} : ajoute la rage de Blinky. Quand le
+ * Décorateur de {@link StandardSpeed} : ajoute la rage de Krok. Quand le
  * fantôme est à l'ordinateur et pas effrayé, il accélère selon le pourcentage de
  * gommes mangées ; sinon la vitesse est celle du décoré. Son maximum est la
  * vitesse de base de Ladybug au niveau (les effets temporaires de Ladybug sont
- * ignorés) : Blinky peut égaler Ladybug, jamais la dépasser.
+ * ignorés) : Krok peut égaler Ladybug, jamais la dépasser.
  */
 public final class RageSpeed implements GhostSpeedPolicy {
 	private final GhostSpeedPolicy decorated;
-	private final BlinkySpeedIndex rage;
+	private final RageSpeedIndex rage;
 	private final SpeedFunction ladybugSpeedFunction;
 
-	public RageSpeed(GhostSpeedPolicy decorated, BlinkySpeedIndex rage, SpeedFunction ladybugSpeedFunction) {
+	public RageSpeed(GhostSpeedPolicy decorated, RageSpeedIndex rage, SpeedFunction ladybugSpeedFunction) {
 		this.decorated = decorated;
 		this.rage = rage;
 		this.ladybugSpeedFunction = ladybugSpeedFunction;
