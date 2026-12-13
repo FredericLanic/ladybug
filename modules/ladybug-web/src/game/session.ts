@@ -23,6 +23,8 @@ export type Place = 'shared' | 'solo' | 'session';
 
 export interface Session {
   connected: boolean;
+  /** La liaison avec le serveur est coupée. */
+  lost: boolean;
   playerName: string | null;
   status: GameStatus | null;
   numLevel: number;
@@ -48,6 +50,7 @@ export interface Session {
 
 export const NEW_SESSION: Session = {
   connected: false,
+  lost: false,
   playerName: null,
   status: null,
   numLevel: 0,
@@ -109,7 +112,8 @@ export function receive(session: Session, message: ServerMessage): Session {
 
 /** La liaison est coupée : plus rien à attendre du serveur. */
 export function disconnected(session: Session): Session {
-  return { ...session, connected: false, notice: 'Connexion perdue : recharge la page.' };
+  // le message de la perte remplace le dernier refus
+  return { ...session, connected: false, lost: true, notice: '' };
 }
 
 /** La salle d'attente s'affiche sur l'écran de présentation du jeu. */
@@ -170,7 +174,7 @@ function describeWaiting(session: Session): string {
   return '';
 }
 
-/** La phrase d'état : connexion, salle d'attente, ou niveau, score et vies. */
+/** La phrase sous le menu : la connexion ou la salle d'attente ; pendant la partie, rien. */
 export function describeSession(session: Session): string {
   if (session.playerName === null) {
     return 'Connexion au serveur…';
@@ -179,8 +183,6 @@ export function describeSession(session: Session): string {
     // en solo, le décompte suffit ; la partie commune ne fait que présenter le jeu
     return session.place === 'session' ? describeWaiting(session) : '';
   }
-  if (isPlaying(session)) {
-    return `Niveau ${session.numLevel}, score ${session.score}, vies ${session.lifes}`;
-  }
-  return session.status ?? '';
+  // partie lancée : le bandeau sous le labyrinthe dit tout
+  return '';
 }

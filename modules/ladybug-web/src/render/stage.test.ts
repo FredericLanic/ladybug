@@ -40,7 +40,8 @@ const frame: Frame = {
 };
 
 function setUp() {
-  const host = { appendChild: vi.fn() };
+  const setProperty = vi.fn();
+  const host = { appendChild: vi.fn(), parentElement: { style: { setProperty } } };
   const failed = vi.fn();
   const clock = { now: 0 };
   const canvases: ReturnType<typeof fakeCanvas>[] = [];
@@ -57,7 +58,7 @@ function setUp() {
   const shown = () => vi.waitFor(() => expect(host.appendChild).toHaveBeenCalled());
   /** Les deux calques posés sur la scène : les murs, puis ce qui bouge. */
   const layers = () => app().stage.children[0].children as unknown as Container[];
-  return { screen, failed, app, shown, layers, clock, canvases };
+  return { screen, failed, app, shown, layers, clock, canvases, setProperty };
 }
 
 describe('dessin', () => {
@@ -88,7 +89,7 @@ describe('dessin', () => {
   });
 
   it('ne refait les murs que si le labyrinthe change', async () => {
-    const { screen, app, shown, layers } = setUp();
+    const { screen, app, shown, layers, setProperty } = setUp();
     await shown();
     const draw = (message: Layout | Frame) => {
       screen.draw(message);
@@ -102,6 +103,8 @@ describe('dessin', () => {
 
     expect(app().resizes).toBe(1);
     expect(layers()[0].children[0]).toBe(walls);
+    // la largeur du dessin part avec lui : les cases, et la marge de 8 de chaque côté
+    expect(setProperty).toHaveBeenCalledExactlyOnceWith('--maze-points', String(layout.nbrBlocksByLine * 48 + 16));
 
     const revealed = { ...cell, coordinate: { x: 0, y: 0 }, point: false, megaPoint: false, idRefFruit: -1 };
     draw({ ...frame, revealedCells: [revealed] });

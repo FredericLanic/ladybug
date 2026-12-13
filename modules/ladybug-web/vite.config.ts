@@ -1,6 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 
+/** La version du jeu, celle du pom.xml : la page la montre dans les Crédits. */
+const version = /<parent>[\s\S]*?<version>([^<]+)<\/version>/.exec(readFileSync('pom.xml', 'utf8'))![1];
+
 export default defineConfig({
+  define: { __VERSION__: JSON.stringify(version) },
   test: {
     coverage: {
       include: ['src/**/*.ts'],

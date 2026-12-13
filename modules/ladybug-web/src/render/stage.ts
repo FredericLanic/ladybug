@@ -139,7 +139,7 @@ async function loadTextures(): Promise<Record<ImageName, Texture>> {
  * chargement ne sont pas perdues : la dernière est dessinée dès que tout est prêt.
  */
 export function createStage(
-  host: Pick<HTMLElement, 'appendChild'>,
+  host: Pick<HTMLElement, 'appendChild' | 'parentElement'>,
   failed: (reason: string) => void,
   now: () => number = () => performance.now(),
   createCanvas: CanvasFactory = () => document.createElement('canvas'),
@@ -181,6 +181,8 @@ export function createStage(
     if (key !== drawn) {
       drawn = key;
       ready.app.renderer.resize(width + 2 * MARGIN, height + 2 * MARGIN);
+      // la largeur du dessin, en points : le cadre du bandeau en tire l'épaisseur de son trait
+      host.parentElement?.style.setProperty('--maze-points', String(width + 2 * MARGIN));
       walls.removeChildren().forEach((child) => child.destroy({ children: true, context: true }));
       walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows), scene.golden));
     }

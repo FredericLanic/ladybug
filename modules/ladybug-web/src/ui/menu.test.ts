@@ -19,7 +19,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fakeMenu } from '../testing/fake-menu';
 import { startMenu, type MenuElements, type MenuState } from './menu';
 
-const shared: MenuState = { connected: true, place: 'shared', pending: false, over: false };
+const shared: MenuState = { connected: true, place: 'shared', pending: false, over: false, locked: false };
 const solo: MenuState = { ...shared, place: 'solo' };
 const session: MenuState = { ...shared, place: 'session' };
 
@@ -39,6 +39,17 @@ describe('menu', () => {
     expect(multiplayer.ariaPressed).toBe('true');
     expect(settingsView.hidden).toBe(true);
     expect(creditsView.hidden).toBe(true);
+  });
+
+  it('ferme et bloque les paramètres quand ils ne se changent pas', () => {
+    const { menu, settings, settingsView } = setUp();
+    settings.emit('click', {});
+    menu.render(shared);
+    expect(settings.disabled).toBe(false);
+
+    expect(menu.render({ ...shared, locked: true })).toBe(true);
+    expect(settings.disabled).toBe(true);
+    expect(settingsView.hidden).toBe(true);
   });
 
   it('montre une seule rubrique à la fois', () => {

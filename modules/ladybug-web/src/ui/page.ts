@@ -45,6 +45,14 @@ type Choice = Pick<HTMLSelectElement, 'value' | 'disabled' | 'replaceChildren' |
 /** L'adresse de la page : elle donne le lien d'invitation et la session à rejoindre. */
 export type Address = Pick<Location, 'origin' | 'search'>;
 
+type CopyButton = Pick<HTMLButtonElement, 'addEventListener'> & { classList: Pick<DOMTokenList, 'add' | 'remove'> };
+
+/** Le temps pendant lequel l'icône de copie reste une coche. */
+const COPIED_MS = 1500;
+
+/** Au-delà, les vies s'écrivent : leur nombre, puis un seul rond. */
+const SHOWN_LIVES = 5;
+
 export interface PageElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
@@ -62,12 +70,26 @@ export interface PageElements {
   invite: Pick<HTMLElement, 'hidden'>;
   sessionCode: Pick<HTMLElement, 'textContent'>;
   link: Pick<HTMLElement, 'textContent'>;
+  copyCode: CopyButton;
+  copyLink: CopyButton;
+  /** Met un texte dans le presse-papiers ; faux s'il n'a pas pu. */
+  copy(text: string): Promise<boolean>;
   /** La ligne de ce navigateur, affichée une fois le nombre de joueurs choisi. */
   me: Pick<HTMLElement, 'hidden'>;
   /** Le personnage confirmé, écrit à la place de la liste. */
   chosen: Pick<HTMLElement, 'textContent' | 'hidden'>;
   confirmed: Pick<HTMLElement, 'hidden'>;
   change: Pick<HTMLButtonElement, 'hidden' | 'addEventListener'>;
+  /** « Connexion perdue », au milieu du niveau. */
+  lost: Pick<HTMLElement, 'hidden'>;
+  /** Le bandeau de la partie, sous le labyrinthe. */
+  hud: Pick<HTMLElement, 'hidden'>;
+  hudLevel: Pick<HTMLElement, 'textContent'>;
+  hudScore: Pick<HTMLElement, 'textContent'>;
+  /** Le nombre de vies, écrit quand il y en a trop pour les montrer une à une. */
+  livesCount: Pick<HTMLElement, 'textContent'>;
+  lives: Pick<HTMLElement, 'replaceChildren' | 'ariaLabel'>;
+  newLife(): Node;
   /** Le décompte, au milieu du niveau. */
   countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
   players: Pick<HTMLElement, 'replaceChildren'>;
@@ -130,19 +152,32 @@ export function startPage(
     const waiting = isWaiting(session);
     const organizer = isOrganizer(session);
     elements.info.textContent = describeSession(session);
+    // de la première image après la présentation jusqu'au retour à celle-ci
+    const launched = session.status !== null && session.status !== 'PROGRAM_PRESENTATION';
     elements.notice.textContent = session.notice;
+    elements.lost.hidden = !session.lost;
+    elements.hud.hidden = !launched;
+    elements.hudLevel.textContent = String(session.numLevel);
+    elements.hudScore.textContent = String(session.score);
+    const many = session.lifes > SHOWN_LIVES;
+    elements.livesCount.textContent = many ? String(session.lifes) : '';
+    elements.lives.ariaLabel = `${session.lifes} vies`;
+    elements.lives.replaceChildren(...Array.from({ length: many ? 1 : session.lifes }, () => elements.newLife()));
     const pending = session.requested !== null;
     const multiplayer = menu.render({
       connected: session.connected,
       place: session.place,
       pending,
       over: isOver(session),
+      // seul l'organisateur règle sa session, et plus personne une fois la partie lancée
+      locked: launched || (session.lobby?.countdown ?? 0) > 0 || (session.place === 'session' && !organizer),
     });
     const inSession = session.place === 'session';
     elements.lobbyForm.hidden = !multiplayer || session.place !== 'shared' || !session.connected;
     elements.create.disabled = pending;
     elements.join.disabled = pending;
-    elements.invite.hidden = !multiplayer || !inSession || session.code === '';
+    // le code ne sert qu'à inviter : seul l'organisateur le voit, avant de lancer la partie
+    elements.invite.hidden = !multiplayer || !inSession || !organizer || launched || session.code === '';
     elements.sessionCode.textContent = session.code;
     elements.link.textContent = `${address.origin}/?session=${session.code}`;
     elements.room.hidden = !multiplayer || !inSession || !waiting;
@@ -161,7 +196,7 @@ export function startPage(
     elements.change.hidden = !ready;
     const count = session.lobby?.countdown ?? 0;
     const counting = count > 0;
-    elements.countdown.hidden = !waiting || !counting;
+    elements.countdown.hidden = !waiting || !counting || session.lost;
     elements.countdown.textContent = String(count);
     elements.start.disabled = asked || counting || !waiting || !organizer || !session.lobby?.canStart;
   };
@@ -216,6 +251,19 @@ export function startPage(
       }
     },
   });
+
+  const copies = (button: CopyButton, shown: Pick<HTMLElement, 'textContent'>) => {
+    button.addEventListener('click', async () => {
+      if (await elements.copy(shown.textContent ?? '')) {
+        button.classList.add('done');
+        setTimeout(() => button.classList.remove('done'), COPIED_MS);
+      } else {
+        show({ ...session, notice: 'Copie impossible : sélectionne le texte à la main.' });
+      }
+    });
+  };
+  copies(elements.copyCode, elements.sessionCode);
+  copies(elements.copyLink, elements.link);
 
   elements.newSize.replaceChildren(...['1', '2', '3', '4'].map((size) => elements.newOption(size, size)));
   elements.newSize.value = '2';
