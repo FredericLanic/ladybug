@@ -29,6 +29,7 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import com.kycox.game.protocol.ClientMessage;
+import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.Protocol;
 import com.kycox.game.protocol.ProtocolException;
@@ -44,6 +45,8 @@ import com.kycox.game.protocol.ServerMessage;
  */
 public class GameWebSocketHandler extends TextWebSocketHandler {
 	private static final Logger logger = LoggerFactory.getLogger(GameWebSocketHandler.class);
+
+	private static final String FULL = "Serveur complet";
 
 	private final GameRegistry games;
 	private final MessageCodec codec;
@@ -108,16 +111,62 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		} else if (hello.protocolVersion() != Protocol.VERSION) {
 			dismiss(client, "Version du protocole attendue : " + Protocol.VERSION);
 		} else {
-			games.joinShared().ifPresentOrElse(game -> enter(client, game), () -> dismiss(client, "Serveur complet"));
+			games.joinShared().ifPresentOrElse(game -> enter(client, game), () -> dismiss(client, FULL));
 		}
 	}
 
 	private void enter(Client client, GameSession game) {
 		client.name = "joueur-" + playerNumber.incrementAndGet();
+		welcome(client, game);
+	}
+
+	/** Le navigateur entre dans cette partie : accueil, labyrinthe, puis la salle. */
+	private void welcome(Client client, GameSession game) {
 		client.game = game;
 		var welcome = new ServerMessage.Welcome(Protocol.VERSION, client.name);
 		game.gameLoop().submit(() -> game.clients().join(client.connection, welcome));
 		game.room().join(client.name);
+	}
+
+	/** Le navigateur quitte sa partie pour celle-ci, sans couper la liaison. */
+	private void move(Client client, GameSession target) {
+		var old = client.game;
+		if (old == target) {
+			return;
+		}
+		old.gameLoop().submit(() -> old.clients().leave(client.connection));
+		old.room().leave(client.name);
+		welcome(client, target);
+	}
+
+	/** Une partie privée où le joueur est Ladybug, lancée aussitôt. */
+	private void playSolo(Client client, GameSettings settings) {
+		games.openFrom(client.game).ifPresentOrElse(game -> {
+			move(client, game);
+			var room = game.room();
+			changeSettings(client, settings);
+			room.expect(client.name, 1, () -> refuse(client, "Nombre de joueurs refusé"));
+			room.ready(client.name, true, () -> refuse(client, "Confirmation refusée"));
+			room.start(client.name, () -> refuse(client, "Impossible de lancer la partie"));
+		}, () -> refuse(client, FULL));
+	}
+
+	/** Une session à plusieurs, dont le navigateur est l'organisateur. */
+	private void createSession(Client client, ClientMessage.CreateSession request) {
+		games.openFrom(client.game).ifPresentOrElse(game -> {
+			move(client, game);
+			changeSettings(client, request.settings());
+			game.room().expect(client.name, request.expectedPlayers(),
+			        () -> refuse(client, "Nombre de joueurs refusé"));
+			var created = new ServerMessage.SessionCreated(games.codeOf(game));
+			// après l'accueil, qui passe lui aussi par la boucle de la partie
+			game.gameLoop().submit(() -> client.connection.send(new TextMessage(codec.encode(created))));
+		}, () -> refuse(client, FULL));
+	}
+
+	private void changeSettings(Client client, GameSettings settings) {
+		client.game.room().settings(client.name, settings.litLamp(), settings.startLevel(),
+		        () -> refuse(client, "Réglages refusés"));
 	}
 
 	private void obey(Client client, ClientMessage message) {
@@ -132,6 +181,17 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			room.start(client.name, () -> refuse(client, "Impossible de lancer la partie"));
 		} else if (message instanceof ClientMessage.Ready confirmation) {
 			room.ready(client.name, confirmation.ready(), () -> refuse(client, "Confirmation refusée"));
+		} else if (message instanceof ClientMessage.PlaySolo solo) {
+			playSolo(client, solo.settings());
+		} else if (message instanceof ClientMessage.CreateSession request) {
+			createSession(client, request);
+		} else if (message instanceof ClientMessage.JoinSession request) {
+			games.joinFrom(client.game, request.code()).ifPresentOrElse(game -> move(client, game),
+			        () -> refuse(client, "Session inconnue"));
+		} else if (message instanceof ClientMessage.Leave) {
+			games.sharedFrom(client.game).ifPresentOrElse(game -> move(client, game), () -> refuse(client, FULL));
+		} else if (message instanceof ClientMessage.ChangeSettings change) {
+			changeSettings(client, change.settings());
 		}
 	}
 

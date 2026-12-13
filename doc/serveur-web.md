@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étapes W4a, W6b, W9a et salle allégée (protocole version 3 ; les messages de session ne sont pas encore traités).
+État décrit : étapes W4a, W6b, W9a et salle allégée (protocole version 3).
 
 ## 1. Vue d'ensemble
 
@@ -68,7 +68,7 @@ Sur l'autre ordinateur, ouvrir `http://<adresse du poste>:8080`. Si la page ne s
 
 ## 3. Le back
 
-Au démarrage, le serveur ne contient que le web. Chaque **partie** a son propre contexte Spring, enfant de celui du serveur, qui charge le même `application-context.xml` que le jeu de bureau, sans fenêtre, son ni manette. 3 parties au plus (`ladybug.maxGames`) ; une partie sans navigateur est fermée. Pour l'instant, tous les navigateurs rejoignent la même partie (les codes de session viendront ensuite). Chaque place a son dossier de sauvegarde (`game-1`, `game-2`…).
+Au démarrage, le serveur ne contient que le web. Chaque **partie** a son propre contexte Spring, enfant de celui du serveur, qui charge le même `application-context.xml` que le jeu de bureau, sans fenêtre, son ni manette. 3 parties au plus (`ladybug.maxGames`) ; une partie sans navigateur est fermée. Un navigateur rejoint d'abord la partie commune. Il peut ensuite jouer seul (`playSolo`), créer une session et recevoir son code de 4 caractères (`createSession`), en rejoindre une (`joinSession`) ou revenir à la partie commune (`leave`). Le mode lampe et le niveau de départ se règlent par partie ; la page ne propose pas encore ces actions. Chaque place a son dossier de sauvegarde (`game-1`, `game-2`…).
 
 | Classe | Rôle |
 |---|---|

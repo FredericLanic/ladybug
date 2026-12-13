@@ -44,6 +44,7 @@ import com.kycox.game.engine.controller.NetworkController;
 import com.kycox.game.engine.controller.WaitingRoom;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.ClientMessage;
+import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.MoveDirection;
 import com.kycox.game.protocol.Protocol;
@@ -230,5 +231,88 @@ class GameWebSocketHandlerTest {
 
 		verifyNoInteractions(controller);
 		assertThat(sent()).isEmpty();
+	}
+
+	private final GameSession target = mock(GameSession.class);
+	private final WaitingRoom targetRoom = mock(WaitingRoom.class);
+
+	private void prepareTarget() {
+		when(target.room()).thenReturn(targetRoom);
+		when(target.gameLoop()).thenReturn(gameLoop);
+		when(target.clients()).thenReturn(new ClientSessions(codec, player -> null));
+	}
+
+	@Test
+	void soloOpensAPrivateGameAndStartsIt() throws Exception {
+		prepareTarget();
+		when(games.openFrom(game)).thenReturn(Optional.of(target));
+		hello();
+
+		receive(new ClientMessage.PlaySolo(new GameSettings(true, 2)));
+
+		verify(room).leave("joueur-1");
+		verify(targetRoom).join("joueur-1");
+		verify(targetRoom).settings(eq("joueur-1"), eq(true), eq(2), any());
+		verify(targetRoom).expect(eq("joueur-1"), eq(1), any());
+		verify(targetRoom).ready(eq("joueur-1"), eq(true), any());
+		verify(targetRoom).start(eq("joueur-1"), any());
+	}
+
+	@Test
+	void creatingASessionSendsItsCode() throws Exception {
+		prepareTarget();
+		when(games.openFrom(game)).thenReturn(Optional.of(target));
+		when(games.codeOf(target)).thenReturn("K7F2");
+		hello();
+
+		receive(new ClientMessage.CreateSession(3, new GameSettings(false, 1)));
+
+		verify(targetRoom).expect(eq("joueur-1"), eq(3), any());
+		assertThat(sent()).contains(new ServerMessage.SessionCreated("K7F2"));
+	}
+
+	@Test
+	void joiningAndLeavingMoveTheBrowser() throws Exception {
+		prepareTarget();
+		when(games.joinFrom(game, "K7F2")).thenReturn(Optional.of(target));
+		when(games.sharedFrom(target)).thenReturn(Optional.of(target));
+		hello();
+
+		receive(new ClientMessage.JoinSession("K7F2"));
+		receive(new ClientMessage.Leave());
+
+		verify(room).leave("joueur-1");
+		verify(targetRoom).join("joueur-1");
+		verify(targetRoom, never()).leave(any());
+	}
+
+	@Test
+	void aMoveIsRefusedWithoutAPlaceOrAKnownCode() throws Exception {
+		when(games.openFrom(game)).thenReturn(Optional.empty());
+		when(games.joinFrom(game, "ZZZZ")).thenReturn(Optional.empty());
+		when(games.sharedFrom(game)).thenReturn(Optional.empty());
+		hello();
+
+		receive(new ClientMessage.PlaySolo(new GameSettings(false, 1)));
+		receive(new ClientMessage.CreateSession(2, new GameSettings(false, 1)));
+		receive(new ClientMessage.JoinSession("ZZZZ"));
+		receive(new ClientMessage.Leave());
+
+		assertThat(sent()).contains(new ServerMessage.Rejected("Serveur complet"),
+		        new ServerMessage.Rejected("Session inconnue"));
+		verify(room, never()).leave(any());
+	}
+
+	@Test
+	void refusedSettingsAreReported() throws Exception {
+		doAnswer(invocation -> {
+			invocation.<Runnable>getArgument(3).run();
+			return null;
+		}).when(room).settings(any(), anyBoolean(), anyInt(), any());
+		hello();
+
+		receive(new ClientMessage.ChangeSettings(new GameSettings(false, 99)));
+
+		assertThat(sent()).contains(new ServerMessage.Rejected("Réglages refusés"));
 	}
 }

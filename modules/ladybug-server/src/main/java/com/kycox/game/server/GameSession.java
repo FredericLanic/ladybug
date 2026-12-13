@@ -25,25 +25,37 @@ import com.kycox.game.engine.model.GameLoop;
 /** Une partie du serveur : son contexte Spring, et ce que le réseau y appelle. */
 public class GameSession implements AutoCloseable {
 	private final ConfigurableApplicationContext context;
+	/*
+	 * Pris à l'ouverture : après la fermeture le contexte ne les donne plus, alors
+	 * qu'un navigateur qui vient de partir les appelle encore.
+	 */
+	private final GameLoop gameLoop;
+	private final NetworkController controller;
+	private final WaitingRoom room;
+	private final ClientSessions clients;
 
 	public GameSession(ConfigurableApplicationContext context) {
 		this.context = context;
+		this.gameLoop = context.getBean(GameLoop.class);
+		this.controller = context.getBean(NetworkController.class);
+		this.room = context.getBean(WaitingRoom.class);
+		this.clients = context.getBean(ClientSessions.class);
 	}
 
 	public GameLoop gameLoop() {
-		return bean(GameLoop.class);
+		return gameLoop;
 	}
 
 	public NetworkController controller() {
-		return bean(NetworkController.class);
+		return controller;
 	}
 
 	public WaitingRoom room() {
-		return bean(WaitingRoom.class);
+		return room;
 	}
 
 	public ClientSessions clients() {
-		return bean(ClientSessions.class);
+		return clients;
 	}
 
 	/** Un objet du jeu de cette partie. */

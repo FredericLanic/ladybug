@@ -186,6 +186,20 @@ public class WaitingRoom {
 	}
 
 	/**
+	 * Les réglages de la partie.
+	 *
+	 * @param onRefused appelé si le compte n'est pas l'organisateur, pendant une
+	 *                  partie, ou si le niveau n'existe pas
+	 */
+	public void settings(String account, boolean litLamp, int startLevel, Runnable onRefused) {
+		gameLoop.submit(() -> {
+			if (gameRunning || !isOrganizer(account) || !gameModel.chooseSettings(litLamp, startLevel)) {
+				onRefused.run();
+			}
+		});
+	}
+
+	/**
 	 * Lancer le décompte : accepté de l'organisateur, depuis l'écran de
 	 * présentation, si quelqu'un tient Ladybug et que tous les joueurs sont prêts.
 	 *

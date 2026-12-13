@@ -180,6 +180,22 @@ public class GameModel implements GameModelForController {
 		});
 	}
 
+	/**
+	 * Les réglages de la partie, à choisir avant son départ.
+	 *
+	 * @param litLamp    la lampe à chaque niveau
+	 * @param startLevel le niveau de départ
+	 * @return faux, sans rien changer, si le niveau dépasse le dernier
+	 */
+	public boolean chooseSettings(boolean litLamp, int startLevel) {
+		if (startLevel > levelState.lastLevel()) {
+			return false;
+		}
+		levelState.chooseLitLamp(litLamp);
+		currentProgramStatus.chooseStartLevel(startLevel);
+		return true;
+	}
+
 	@Override
 	public void changeLitLampMode() {
 		levelState.toggleLitLampMode();

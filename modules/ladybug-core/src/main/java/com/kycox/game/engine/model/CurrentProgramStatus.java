@@ -38,6 +38,8 @@ public class CurrentProgramStatus {
 	private int numLevel;
 
 	private final LevelRepository levelRepository;
+	/** Le niveau de départ choisi pour cette partie (« Paramètres » du web). */
+	private int chosenStartLevel = 1;
 
 	public CurrentProgramStatus(LevelRepository levelRepository) {
 		this.levelRepository = levelRepository;
@@ -58,12 +60,17 @@ public class CurrentProgramStatus {
 		levelRepository.saveNumLevel(numLevel);
 	}
 
+	/** @param startLevel le niveau en dessous duquel la partie ne démarre pas */
+	public void chooseStartLevel(int startLevel) {
+		chosenStartLevel = startLevel;
+	}
+
 	/**
 	 * Passe au niveau suivant, jamais en dessous du niveau de départ demandé par
 	 * {@value #START_LEVEL_PROPERTY} (une valeur absente ou illisible vaut 1).
 	 */
 	public void updateNextLevel() {
-		numLevel = Math.max(numLevel + 1, Integer.getInteger(START_LEVEL_PROPERTY, 1));
+		numLevel = Math.max(numLevel + 1, Math.max(chosenStartLevel, Integer.getInteger(START_LEVEL_PROPERTY, 1)));
 	}
 
 	public boolean isGameEnd() {

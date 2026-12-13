@@ -22,7 +22,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.function.IntFunction;
 
 import org.junit.jupiter.api.Test;
@@ -92,5 +94,91 @@ class GameRegistryTest {
 
 		verify(first).close();
 		verify(second).close();
+	}
+
+	@Test
+	void aNewGameGetsAFourLetterCodeThatLetsOthersIn() {
+		var mine = games.open().orElseThrow();
+		var other = games.joinShared().orElseThrow();
+		var code = games.codeOf(mine);
+
+		assertThat(code).hasSize(GameRegistry.CODE_LENGTH)
+		        .matches("[" + GameRegistry.CODE_LETTERS + "]+");
+		assertThat(games.joinFrom(other, " " + code.toLowerCase() + " ")).containsSame(mine);
+		verify(other).close();
+		assertThat(games.joinFrom(mine, code)).containsSame(mine);
+		assertThat(games.joinFrom(mine, "0000")).isEmpty();
+	}
+
+	@Test
+	void twoGamesNeverShareACode() {
+		var proposed = new ArrayDeque<>(List.of("AAAA", "AAAA", "BBBB"));
+		var registry = new GameRegistry(2, factory, proposed::poll);
+
+		assertThat(registry.codeOf(registry.open().orElseThrow())).isEqualTo("AAAA");
+		assertThat(registry.codeOf(registry.open().orElseThrow())).isEqualTo("BBBB");
+	}
+
+	@Test
+	void aBrowserAloneCanSwapItsPlaceForANewGame() {
+		var alone = games.joinShared().orElseThrow();
+		games.open();
+
+		var next = games.openFrom(alone).orElseThrow();
+
+		verify(alone).close();
+		assertThat(next).isNotSameAs(alone);
+	}
+
+	@Test
+	void aBrowserStaysWhereItIsWhenNoPlaceIsFree() {
+		var common = games.joinShared().orElseThrow();
+		games.joinShared();
+		games.open();
+
+		assertThat(games.openFrom(common)).isEmpty();
+		verify(common, never()).close();
+	}
+
+	@Test
+	void leavingGoesBackToTheSharedGame() {
+		var common = games.joinShared().orElseThrow();
+		games.joinShared();
+		assertThat(games.sharedFrom(common)).containsSame(common);
+		var mine = games.openFrom(common).orElseThrow();
+
+		assertThat(games.sharedFrom(mine)).containsSame(common);
+		verify(mine).close();
+	}
+
+	@Test
+	void leavingOpensTheSharedGameAgainWhenThereIsRoom() {
+		var mine = games.open().orElseThrow();
+
+		var common = games.sharedFrom(mine).orElseThrow();
+
+		assertThat(common).isNotSameAs(mine);
+		verify(mine).close();
+	}
+
+	@Test
+	void leavingIsRefusedWhenTheSharedGameCannotOpen() {
+		var mine = games.open().orElseThrow();
+		var code = games.codeOf(mine);
+		games.open();
+		// un second navigateur dans cette partie : la quitter ne libère pas de place
+		games.joinFrom(mock(GameSession.class), code);
+
+		assertThat(games.sharedFrom(mine)).isEmpty();
+	}
+
+	@Test
+	void quittingAClosedGameAgainDoesNothing() {
+		var game = games.open().orElseThrow();
+
+		games.quit(game);
+		games.quit(game);
+
+		verify(game).close();
 	}
 }

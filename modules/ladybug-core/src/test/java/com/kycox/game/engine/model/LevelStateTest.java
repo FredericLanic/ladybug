@@ -54,4 +54,15 @@ class LevelStateTest {
 		levelState.toggleLitLampMode();
 		assertThat(levelState.isLitLampMode()).isEqualTo(before);
 	}
+
+	@Test
+	void aChosenLampStaysLitAtEveryLevel() {
+		System.setProperty(LevelState.LIT_LAMP_PROPERTY, "false");
+		levelState.chooseLitLamp(true);
+
+		levelState.drawLitLampMode(1);
+
+		assertThat(levelState.isLitLampMode()).isTrue();
+		assertThat(levelState.lastLevel()).isPositive();
+	}
 }

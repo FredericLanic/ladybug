@@ -329,4 +329,14 @@ class GameModelTest {
 		assertThat(status.getGameStatus()).isEqualTo(GameStatus.GAME_START);
 		verify(repository).saveNumLevel(0);
 	}
+
+	@Test
+	void settingsBeyondTheLastLevelAreRefused() {
+		when(levelState.lastLevel()).thenReturn(30);
+
+		assertThat(model.chooseSettings(true, 31)).isFalse();
+		verify(levelState, never()).chooseLitLamp(true);
+		assertThat(model.chooseSettings(true, 30)).isTrue();
+		verify(levelState).chooseLitLamp(true);
+	}
 }

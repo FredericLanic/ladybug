@@ -151,4 +151,15 @@ class CurrentProgramStatusTest {
 
 		assertThat(status.getNumLevel()).isEqualTo(expected);
 	}
+
+	@Test
+	void theNextLevelNeverFallsBelowTheChosenStartLevel() {
+		var status = new CurrentProgramStatus(mock(LevelRepository.class));
+		status.chooseStartLevel(4);
+
+		status.updateNextLevel();
+		assertThat(status.getNumLevel()).isEqualTo(4);
+		status.updateNextLevel();
+		assertThat(status.getNumLevel()).isEqualTo(5);
+	}
 }
