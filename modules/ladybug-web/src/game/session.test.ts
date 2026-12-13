@@ -15,7 +15,7 @@ import {
   receive,
 } from './session';
 
-const welcomed = receive(NEW_SESSION, { type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' });
+const welcomed = receive(NEW_SESSION, { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' });
 const waiting = receive(welcomed, sampleFrame('PROGRAM_PRESENTATION'));
 const inRoom = (changes: Partial<LobbyState> = {}) => receive(waiting, sampleLobby(changes));
 const guest: Player = { name: 'joueur-2', character: null, ready: false, organizer: false };

@@ -7,7 +7,7 @@ public final class Protocol {
 	 * Version annoncée à la connexion ; elle augmente dès que la forme d'un message
 	 * change, pour qu'un navigateur resté sur l'ancienne page soit refusé.
 	 */
-	public static final int VERSION = 2;
+	public static final int VERSION = 3;
 
 	private Protocol() {
 	}

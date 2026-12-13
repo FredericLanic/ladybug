@@ -24,11 +24,19 @@ import com.kycox.game.tools.Position;
         @JsonSubTypes.Type(value = ServerMessage.Rejected.class, name = "rejected"),
         @JsonSubTypes.Type(value = ServerMessage.LobbyState.class, name = "lobby"),
         @JsonSubTypes.Type(value = ServerMessage.Layout.class, name = "layout"),
-        @JsonSubTypes.Type(value = ServerMessage.Frame.class, name = "frame") })
+        @JsonSubTypes.Type(value = ServerMessage.Frame.class, name = "frame"),
+        @JsonSubTypes.Type(value = ServerMessage.SessionCreated.class, name = "sessionCreated") })
 public sealed interface ServerMessage {
 
 	/** La connexion est acceptée. */
 	record Welcome(int protocolVersion, String playerName) implements ServerMessage {
+	}
+
+	/** La session demandée est ouverte : le code à donner aux invités. */
+	record SessionCreated(String code) implements ServerMessage {
+		public SessionCreated {
+			Objects.requireNonNull(code, "code");
+		}
 	}
 
 	/** La connexion ou la demande est refusée. */

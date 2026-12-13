@@ -28,11 +28,14 @@ final class SampleMessages {
 		return Stream.of(new ClientMessage.Hello(Protocol.VERSION), new ClientMessage.Move(MoveDirection.LEFT),
 		        new ClientMessage.ChooseCharacter("Cox"), new ClientMessage.ChooseCharacter(null),
 		        new ClientMessage.Ready(true), new ClientMessage.Start(),
-		        new ClientMessage.ExpectPlayers(3));
+		        new ClientMessage.ExpectPlayers(3), new ClientMessage.PlaySolo(new GameSettings(true, 2)),
+		        new ClientMessage.CreateSession(3, new GameSettings(false, 1)), new ClientMessage.JoinSession("K7F2"),
+		        new ClientMessage.Leave(), new ClientMessage.ChangeSettings(new GameSettings(true, 5)));
 	}
 
 	static Stream<ServerMessage> server() {
 		return Stream.of(new ServerMessage.Welcome(Protocol.VERSION, "Alex"),
+		        new ServerMessage.SessionCreated("K7F2"),
 		        new ServerMessage.Rejected("version trop ancienne"), lobby(), layout(), frame(null),
 		        frame(new Position(3, 4)));
 	}

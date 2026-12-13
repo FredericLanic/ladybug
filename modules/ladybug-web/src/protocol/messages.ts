@@ -4,7 +4,7 @@
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -81,6 +81,12 @@ export interface Position {
   y: number;
 }
 
+/** Les réglages d'une partie, choisis dans « Paramètres ». */
+export interface GameSettings {
+  litLamp: boolean;
+  startLevel: number;
+}
+
 export type ClientMessage =
   | { type: 'hello'; protocolVersion: number }
   | { type: 'move'; direction: MoveDirection }
@@ -88,7 +94,12 @@ export type ClientMessage =
   | { type: 'chooseCharacter'; character: string | null }
   | { type: 'ready'; ready: boolean }
   | { type: 'start' }
-  | { type: 'expectPlayers'; count: number };
+  | { type: 'expectPlayers'; count: number }
+  | { type: 'playSolo'; settings: GameSettings }
+  | { type: 'createSession'; expectedPlayers: number; settings: GameSettings }
+  | { type: 'joinSession'; code: string }
+  | { type: 'leave' }
+  | { type: 'settings'; settings: GameSettings };
 
 export interface Player {
   name: string;
@@ -226,6 +237,8 @@ export interface Frame {
 export type ServerMessage =
   | { type: 'welcome'; protocolVersion: number; playerName: string }
   | { type: 'rejected'; reason: string }
+  /** La session demandée est ouverte : le code à donner aux invités. */
+  | { type: 'sessionCreated'; code: string }
   | LobbyState
   | Layout
   | Frame;

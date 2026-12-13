@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v2.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v3.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -30,6 +30,11 @@ const client: ClientMessage[] = [
   { type: 'ready', ready: true },
   { type: 'start' },
   { type: 'expectPlayers', count: 3 },
+  { type: 'playSolo', settings: { litLamp: true, startLevel: 2 } },
+  { type: 'createSession', expectedPlayers: 3, settings: { litLamp: false, startLevel: 1 } },
+  { type: 'joinSession', code: 'K7F2' },
+  { type: 'leave' },
+  { type: 'settings', settings: { litLamp: true, startLevel: 5 } },
 ];
 
 const here = { x: 1, y: 2 };
@@ -102,6 +107,7 @@ const frame: Frame = {
 
 const server: ServerMessage[] = [
   { type: 'welcome', protocolVersion: PROTOCOL_VERSION, playerName: 'Alex' },
+  { type: 'sessionCreated', code: 'K7F2' },
   { type: 'rejected', reason: 'version trop ancienne' },
   {
     type: 'lobby',

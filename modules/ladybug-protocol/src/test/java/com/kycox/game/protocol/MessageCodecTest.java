@@ -1,5 +1,6 @@
 package com.kycox.game.protocol;
 
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -68,5 +69,17 @@ class MessageCodecTest {
 		assertThatThrownBy(() -> new MessageCodec(mapper).encode(new ClientMessage.Start()))
 		        .isInstanceOf(ProtocolException.class).hasMessageContaining("Start")
 		        .hasCauseInstanceOf(JsonMappingException.class);
+	}
+
+	@Test
+	void theNewRequestsRefuseMissingOrImpossibleValues() {
+		var refused = List.of("{\"type\":\"playSolo\",\"settings\":null}",
+		        "{\"type\":\"createSession\",\"expectedPlayers\":2,\"settings\":null}",
+		        "{\"type\":\"settings\",\"settings\":null}", "{\"type\":\"joinSession\",\"code\":null}",
+		        "{\"type\":\"playSolo\",\"settings\":{\"litLamp\":true,\"startLevel\":0}}");
+
+		assertThat(refused).allSatisfy(json -> assertThatThrownBy(() -> new MessageCodec().decodeFromClient(json))
+		        .isInstanceOf(ProtocolException.class));
+		assertThatThrownBy(() -> new ServerMessage.SessionCreated(null)).isInstanceOf(NullPointerException.class);
 	}
 }

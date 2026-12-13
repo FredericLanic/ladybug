@@ -56,7 +56,7 @@ describe('point d’entrée de la page', () => {
     expect(elements.get('#info')?.textContent).toBe('Connexion au serveur…');
     expect(elements.get('#room')).toHaveProperty('hidden', true);
     // la salle remplit les listes
-    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' }) });
+    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' }) });
     socket.emit('message', { data: JSON.stringify(sampleLobby()) });
     expect(elements.get('#size')?.replaceChildren).toHaveBeenCalledWith(
       { label: 'Choisir…', value: '0' },
