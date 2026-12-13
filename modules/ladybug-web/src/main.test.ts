@@ -44,7 +44,11 @@ describe('point d’entrée de la page', () => {
       elements.set(selector, element);
       return element;
     };
-    vi.stubGlobal('document', { querySelector });
+    const createElement = (tag: string) => ({ tag, className: '', parts: [] as unknown[], append(...parts: unknown[]) { this.parts.push(...parts); } });
+    vi.stubGlobal('Image', function Image() {
+      return { src: '', alt: 'x' };
+    });
+    vi.stubGlobal('document', { querySelector, createElement });
 
     await import('./main');
 
@@ -52,6 +56,7 @@ describe('point d’entrée de la page', () => {
     expect(elements.get('#info')?.textContent).toBe('Connexion au serveur…');
     expect(elements.get('#room')).toHaveProperty('hidden', true);
     // la salle remplit les listes
+    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' }) });
     socket.emit('message', { data: JSON.stringify(sampleLobby()) });
     expect(elements.get('#size')?.replaceChildren).toHaveBeenCalledWith(
       { label: 'Choisir…', value: '0' },
@@ -59,6 +64,16 @@ describe('point d’entrée de la page', () => {
       { label: '2', value: '2' },
       { label: '3', value: '3' },
       { label: '4', value: '4' },
+    );
+    // mon image, et une ligne par autre personne avec la sienne
+    expect(elements.get('#portrait')?.replaceChildren).toHaveBeenCalledWith(
+      expect.objectContaining({ tag: 'span', className: 'portrait', parts: [expect.objectContaining({ alt: '' }), expect.objectContaining({ alt: '' })] }),
+    );
+    socket.emit('message', {
+      data: JSON.stringify(sampleLobby({ players: [{ name: 'joueur-2', character: null, ready: false, organizer: true }] })),
+    });
+    expect(elements.get('#players')?.replaceChildren).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tag: 'div', parts: ['Spectateur'] }),
     );
     expect(createStage).toHaveBeenCalledWith(elements.get('#game'), expect.any(Function));
     // une panne du dessin s'affiche dans la page

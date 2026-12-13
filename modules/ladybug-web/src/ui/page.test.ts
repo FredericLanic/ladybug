@@ -15,24 +15,45 @@ function setUp() {
   const notice = { textContent: '' };
   const choice = () => ({ ...fakeTarget(), value: '', disabled: false, replaceChildren: vi.fn() });
   const room = { hidden: false };
-  const players = { textContent: '' };
+  const panel = { className: '' };
+  const players = { replaceChildren: vi.fn() };
+  const portrait = { replaceChildren: vi.fn() };
   const sizeField = { hidden: false };
   const size = choice();
-  const character = choice();
+  const character = { ...choice(), hidden: false };
   const start = { ...fakeTarget(), disabled: false, hidden: false };
-  const ready = { ...fakeTarget(), disabled: false, textContent: '' };
+  const ready = { ...fakeTarget(), disabled: false, hidden: false };
+  const me = { hidden: false };
+  const chosen = { textContent: '', hidden: false };
+  const confirmed = { hidden: false };
+  const change = { ...fakeTarget(), hidden: false };
+  const countdown = { textContent: '', hidden: false };
   const debug = { textContent: '', hidden: true };
   const newOption = (value: string, label: string) => `${value}:${label}`;
-  const elements = { info, notice, room, players, sizeField, size, character, ready, start, debug, newOption };
+  const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
+  const newLine = (...parts: string[]) => parts.join(' ');
+  const elements = { info, notice, panel, room,me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   startPage(elements as unknown as PageElements, socket as unknown as SocketLike, keys as unknown as KeyTarget, screen);
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
-  return { socket, keys, info, notice, room, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
+  return { portrait, socket, keys, info, notice, panel, room,me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
 }
 
 describe('page', () => {
+  it('ne met le cadre en bandeau que pendant la partie', () => {
+    const { panel, welcome, receive } = setUp();
+    expect(panel.className).toBe('');
+
+    welcome();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    expect(panel.className).toBe('');
+
+    receive(sampleFrame('IN_GAME'));
+    expect(panel.className).toBe('banner');
+  });
+
   it('commence en attente, sans pouvoir lancer de partie', () => {
     const { info, start, character, size, room } = setUp();
 
@@ -52,7 +73,7 @@ describe('page', () => {
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
     expect(room.hidden).toBe(false);
-    expect(players.textContent).toBe('joueur-1 (toi) : Ladybug');
+    expect(players.replaceChildren).toHaveBeenLastCalledWith();
     expect(size.disabled).toBe(false);
     expect(size.value).toBe('2');
     expect(size.replaceChildren).toHaveBeenCalledExactlyOnceWith('0:Choisir…', '1:1', '2:2', '3:3', '4:4');
@@ -95,23 +116,55 @@ describe('page', () => {
     expect(screen.setDebug).toHaveBeenLastCalledWith(false);
   });
 
-  it('confirme puis retire la confirmation', () => {
-    const { ready, welcome, receive, sent } = setUp();
+  it('confirme : le personnage s’écrit à la place de la liste, et « Changer » retire la confirmation', () => {
+    const { ready, confirmed, change, chosen, character, welcome, receive, sent } = setUp();
     welcome();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
-    receive(sampleLobby());
+    receive(sampleLobby({ expectedPlayers: 1 }));
     expect(ready.disabled).toBe(false);
-    expect(ready.textContent).toBe('Prêt');
+    expect(ready.hidden).toBe(false);
+    expect(confirmed.hidden).toBe(true);
+    expect(change.hidden).toBe(true);
 
     ready.emit('click');
     receive(sampleLobby({ players: [{ name: 'joueur-1', character: 'Ladybug', ready: true, organizer: true }] }));
-    expect(ready.textContent).toBe('Pas prêt');
-    ready.emit('click');
+    expect(ready.hidden).toBe(true);
+    expect(confirmed.hidden).toBe(false);
+    expect(change.hidden).toBe(false);
+    expect(character.hidden).toBe(true);
+    expect(chosen.hidden).toBe(false);
+    expect(chosen.textContent).toBe('Ladybug');
+    change.emit('click');
 
     expect(sent()).toStrictEqual([
       { type: 'ready', ready: true },
       { type: 'ready', ready: false },
     ]);
+  });
+
+  it('met l’image à côté de chaque nom, dès que la couleur du fantôme est connue', () => {
+    const { portrait, players, welcome, receive } = setUp();
+    const guest = { name: 'joueur-2', character: 'Blinky', ready: true, organizer: false };
+    const watcher = { name: 'joueur-3', character: null, ready: false, organizer: false };
+    welcome();
+    receive(sampleLobby({ players: [...sampleLobby().players, guest, watcher] }));
+    expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[ladybug+ladybugLogo]');
+    expect(players.replaceChildren).toHaveBeenLastCalledWith('[] Blinky ✅ prêt', 'Spectateur');
+
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+
+    expect(players.replaceChildren).toHaveBeenLastCalledWith(expect.stringContaining('+eyesRight+hat] Blinky'), 'Spectateur');
+  });
+
+  it('cache ma ligne tant que le nombre de joueurs n’est pas choisi', () => {
+    const { me, welcome, receive } = setUp();
+    welcome();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+
+    receive(sampleLobby());
+    expect(me.hidden).toBe(true);
+    receive(sampleLobby({ expectedPlayers: 2 }));
+    expect(me.hidden).toBe(false);
   });
 
   it('ne laisse pas un spectateur se déclarer prêt', () => {
@@ -125,13 +178,16 @@ describe('page', () => {
   });
 
   it('bloque le lancement pendant le décompte', () => {
-    const { info, start, welcome, receive } = setUp();
+    const { countdown, start, welcome, receive } = setUp();
     welcome();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
+    receive(sampleLobby());
+    expect(countdown.hidden).toBe(true);
 
     receive(sampleLobby({ countdown: 3 }));
 
-    expect(info.textContent).toBe('Départ dans 3…');
+    expect(countdown.hidden).toBe(false);
+    expect(countdown.textContent).toBe('3');
     expect(start.disabled).toBe(true);
   });
 

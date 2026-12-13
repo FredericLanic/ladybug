@@ -1,5 +1,6 @@
 /** Ce que la page sait de la partie, mis à jour à chaque message du serveur. */
 import type { GameStatus, LobbyState, ServerMessage } from '../protocol/messages';
+import type { GhostColors } from '../ui/portrait';
 
 export interface Session {
   connected: boolean;
@@ -10,6 +11,8 @@ export interface Session {
   lifes: number;
   /** La salle d'attente. */
   lobby: LobbyState | null;
+  /** La couleur de chaque fantôme déjà vu, pour son image dans la salle. */
+  ghostColors: GhostColors;
   /** Le dernier refus du serveur, ou la perte de la liaison. */
   notice: string;
 }
@@ -22,6 +25,7 @@ export const NEW_SESSION: Session = {
   score: 0,
   lifes: 0,
   lobby: null,
+  ghostColors: {},
   notice: '',
 };
 
@@ -40,6 +44,10 @@ export function receive(session: Session, message: ServerMessage): Session {
         numLevel: message.numLevel,
         score: message.score,
         lifes: message.ladybug.leftLifes,
+        ghostColors: {
+          ...session.ghostColors,
+          ...Object.fromEntries(message.ghosts.map((ghost) => [ghost.name, ghost.color])),
+        },
       };
     default:
       return session;
@@ -74,42 +82,32 @@ export function isReady(session: Session): boolean {
   return session.lobby?.players.some((player) => player.ready && player.name === session.playerName) ?? false;
 }
 
-/** Une ligne par personne présente. */
-export function describePlayers(session: Session): string {
+/** Une ligne par autre personne présente : ce navigateur a ses propres boutons. */
+export function listOthers(session: Session): { character: string | null; text: string }[] {
   return (session.lobby?.players ?? [])
+    .filter((player) => player.name !== session.playerName)
     .map((player) => {
-      const you = player.name === session.playerName ? ' (toi)' : '';
-      const ready = player.ready ? ', prêt' : '';
-      return `${player.name}${you} : ${player.character ?? 'regarde'}${ready}`;
-    })
-    .join('\n');
+      if (player.character === null) {
+        return { character: null, text: 'Spectateur' };
+      }
+      const state = player.ready ? '✅ prêt' : '⏳ pas prêt';
+      return { character: player.character, text: `${player.character} ${state}` };
+    });
 }
 
+/** Seulement ce que les boutons ne disent pas déjà. */
 function describeWaiting(session: Session): string {
   const lobby = session.lobby;
   if (lobby === null) {
     return 'Entrée dans la salle…';
   }
-  if (lobby.countdown > 0) {
-    return `Départ dans ${lobby.countdown}…`;
-  }
-  if (lobby.canStart) {
-    return 'Tout le monde est prêt : l’organisateur peut lancer.';
-  }
   if (lobby.expectedPlayers === 0) {
-    return isOrganizer(session)
-      ? 'Choisis le nombre de joueurs.'
-      : 'L’organisateur choisit le nombre de joueurs.';
+    return isOrganizer(session) ? '' : 'L’organisateur choisit le nombre de joueurs.';
   }
-  const seated = lobby.players.filter((player) => player.character !== null);
-  if (seated.length < lobby.expectedPlayers) {
-    return `En attente : ${seated.length} / ${lobby.expectedPlayers} joueurs`;
-  }
-  if (!seated.some((player) => player.character === 'Ladybug')) {
+  if (!lobby.players.some((player) => player.character === 'Ladybug')) {
     return 'Personne ne joue Ladybug.';
   }
-  const ready = seated.filter((player) => player.ready).length;
-  return `En attente : ${ready} / ${seated.length} joueurs prêts`;
+  return '';
 }
 
 export function describeSession(session: Session): string {
