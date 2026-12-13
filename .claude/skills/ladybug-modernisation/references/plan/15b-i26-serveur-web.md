@@ -159,4 +159,6 @@ Menu à gauche (Solo, Multijoueur, Paramètres, Crédits, Quitter), jeu de prés
 | S7 | web : Multijoueur ; partie commune en lecture seule (reportée de S4 et S5) | essai à deux PC |
 | S8 | doc, plan, clôture | – |
 
+**Chantier terminé le 13/12/2026** (PR #226 à #242, puis S8), essai à deux PC réussi. Écarts par rapport au cadrage : « Rejouer » à la fin d'un solo (au lieu d'un retour) ; code et lien vus de l'organisateur seul, avant le lancement ; « Paramètres » bloqués pour les invités et en jeu ; largeur du jeu fixe, bandeau niveau, score et vies sous le labyrinthe.
+
 Ensuite : plusieurs Ladybug (rouge, vert, violet) en même temps, questions puis plan ; puis W7.
