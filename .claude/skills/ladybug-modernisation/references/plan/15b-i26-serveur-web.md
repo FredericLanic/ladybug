@@ -138,3 +138,25 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - L'arrivant recevait un fantôme et n'avait que 3 s pour en changer.
 - Chaque joueur confirme avec « Prêt » ; départ au clic de l'organisateur seulement (quand tous les présents sont prêts et que Ladybug est tenue), puis décompte 3, 2, 1. Remplace le départ automatique de W6a.
 - Salle allégée (13/12/2026, PR #223) : petit nom retiré, une ligne par joueur avec image, coche et « Changer » ; cadre au milieu du niveau. Protocole 2 inchangé.
+
+### Menu et sessions (validé le 13/12/2026, avant W7)
+Menu à gauche (Solo, Multijoueur, Paramètres, Crédits, Quitter), jeu de présentation à droite ; il remplace la salle d'attente actuelle. Web seulement, joueurs anonymes.
+- Solo : partie privée, le joueur est Ladybug, fantômes à l’ordinateur, départ direct avec 3, 2, 1.
+- Multijoueur : hôte ou invité. L’hôte choisit le nombre de joueurs puis « Créer » : code de 4 à 6 caractères (sans O/0 ni I/1), lien `?session=CODE`, salle (Prêt, icônes), « Lancer » avec décompte. L’invité saisit le code ou ouvre le lien. Pas de liste des sessions.
+- Hôte : choisit son personnage ou « Regarder » ; s’il part, le plus ancien le remplace. Nombre, lampe et niveau modifiables jusqu’au lancement.
+- Session pleine ou partie lancée : l’arrivant est spectateur. Fin de partie : retour dans la salle de la même session.
+- Paramètres : mode lampe et niveau de départ, par partie (plus par serveur). « Quitter » : quitte la partie ou la salle.
+- Limite : 3 parties en même temps par défaut (`ladybug.maxGames`), la vitrine ne compte pas.
+
+| Étape | Contenu | Vérification |
+|---|---|---|
+| S1 | serveur : fabrique et registre de parties, un contexte Spring par partie (option A), limite, fermeture quand le dernier joueur part ; écran inchangé | deux parties sans se gêner, refus au-delà |
+| S2 | protocole 3 : `playSolo`, `createSession`, `joinSession`, `leave`, `settings`, `sessionCreated`, refus | tests aller-retour |
+| S3 | réglages par partie, hôte transmis, spectateurs, retour dans la salle | tests de `WaitingRoom` |
+| S4 | vitrine : une partie de présentation partagée | tourne sans joueur |
+| S5 | web : menu, vitrine, Paramètres, Crédits, Quitter | Vitest, essai à l’écran |
+| S6 | web : Solo | partie jouée |
+| S7 | web : Multijoueur | essai à deux PC |
+| S8 | doc, plan, clôture | – |
+
+Ensuite : plusieurs Ladybug (rouge, vert, violet) en même temps, questions puis plan ; puis W7.
