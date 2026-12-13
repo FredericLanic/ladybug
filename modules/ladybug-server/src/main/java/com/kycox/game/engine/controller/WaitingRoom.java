@@ -104,10 +104,15 @@ public class WaitingRoom {
 		});
 	}
 
-	/** Le compte s'est déconnecté : son personnage est libéré. */
+	/**
+	 * Le compte s'est déconnecté : son personnage est libéré. Rien ne change pour
+	 * un compte qui n'est pas entré (celui qui regarde la partie commune).
+	 */
 	public void leave(String account) {
 		gameLoop.submit(() -> {
-			members.remove(account);
+			if (!members.remove(account)) {
+				return;
+			}
 			watchers.remove(account);
 			readyMembers.remove(account);
 			players.leave(account);
@@ -123,14 +128,16 @@ public class WaitingRoom {
 	/**
 	 * Le compte prend un personnage ({@code null} : il regarde).
 	 *
-	 * @param onRefused appelé, sur le fil du jeu, pendant une partie, si la salle
-	 *                  est complète ou si le personnage n'est pas libre
+	 * @param onRefused appelé, sur le fil du jeu, si le compte n'est pas dans la
+	 *                  salle, pendant une partie, si la salle est complète ou si le
+	 *                  personnage n'est pas libre
 	 */
 	public void choose(String account, String character, Runnable onRefused) {
 		gameLoop.submit(() -> {
 			var previous = players.characterOf(account);
 			var newSeat = character != null && previous.isEmpty();
-			if (gameRunning || newSeat && !hasFreeSeat() || !players.choose(account, character)) {
+			if (!members.contains(account) || gameRunning || newSeat && !hasFreeSeat()
+			        || !players.choose(account, character)) {
 				onRefused.run();
 				return;
 			}

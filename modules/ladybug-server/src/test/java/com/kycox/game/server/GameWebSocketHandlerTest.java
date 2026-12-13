@@ -109,6 +109,16 @@ class GameWebSocketHandlerTest {
 	}
 
 	@Test
+	void aBrowserDoesNotEnterTheRoomOfTheSharedGame() throws Exception {
+		when(games.isShared(game)).thenReturn(true);
+
+		hello();
+
+		assertThat(sent()).first().isInstanceOf(ServerMessage.Welcome.class);
+		verify(room, never()).join(any());
+	}
+
+	@Test
 	void aBrowserThatNeverSaidHelloHasNoPlaceToGiveBack() {
 		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
 

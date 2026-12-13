@@ -50,6 +50,16 @@ class GameRegistryTest {
 	}
 
 	@Test
+	void onlyTheSharedGameIsShared() {
+		assertThat(games.isShared(null)).isFalse();
+
+		var common = games.shared();
+
+		assertThat(games.isShared(common)).isTrue();
+		assertThat(games.isShared(games.open().orElseThrow())).isFalse();
+	}
+
+	@Test
 	void theSharedGameStaysOpenWithoutAnyBrowser() {
 		var common = games.shared();
 

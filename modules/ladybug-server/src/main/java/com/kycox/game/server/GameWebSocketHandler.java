@@ -116,12 +116,18 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		}
 	}
 
-	/** Le navigateur entre dans cette partie : accueil, labyrinthe, puis la salle. */
+	/**
+	 * Le navigateur entre dans cette partie : accueil, labyrinthe, puis la salle.
+	 * La partie commune se regarde seulement : sans entrer dans sa salle, il n'y
+	 * obtient ni personnage ni rôle d'organisateur.
+	 */
 	private void welcome(Client client, GameSession game) {
 		client.game = game;
 		var welcome = new ServerMessage.Welcome(Protocol.VERSION, client.name);
 		game.gameLoop().submit(() -> game.clients().join(client.connection, welcome));
-		game.room().join(client.name);
+		if (!games.isShared(game)) {
+			game.room().join(client.name);
+		}
 	}
 
 	/** Le navigateur quitte sa partie pour celle-ci, sans couper la liaison. */

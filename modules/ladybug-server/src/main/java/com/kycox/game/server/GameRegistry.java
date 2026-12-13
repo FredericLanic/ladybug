@@ -94,6 +94,11 @@ public class GameRegistry implements AutoCloseable {
 		return shared;
 	}
 
+	/** La partie commune ne fait que présenter le jeu : personne n'entre dans sa salle. */
+	public synchronized boolean isShared(GameSession game) {
+		return shared != null && game == shared;
+	}
+
 	/** Pour les tests du démarrage : {@link #shared()} ouvrirait la partie en la demandant. */
 	synchronized boolean isSharedOpen() {
 		return shared != null;
