@@ -10,15 +10,18 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.model.ConnectedPlayers;
-import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
+import com.kycox.game.maze.repo.LevelRepository;
 
 /** Le serveur assemble un jeu complet sans le bureau (étape W2b). */
 class ServerApplicationTest {
@@ -27,28 +30,60 @@ class ServerApplicationTest {
 	private Path saveDirectory;
 
 	@Test
-	void theServerAssemblesAGameThatReachesThePresentation() {
-		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory,
-		        "--ladybug.server.autostart=false", "--server.port=0")) {
-			assertThat(context.getBeansOfType(ScheduledGameLoop.class)).isEmpty();
-			assertThat(context.getBean(GameLoop.class)).isNotNull();
-			assertThat(context.getBean(ConnectedPlayers.class)).isNotNull();
-			var model = context.getBean(GameModel.class);
+	void theServerAloneHoldsNoGame() {
+		try (var context = start()) {
+			assertThat(context.getBeansOfType(GameModel.class)).isEmpty();
+		}
+	}
 
-			for (var beat = 0; beat < 500 && !model.isProgramPresentation(); beat++) {
-				model.beat();
-			}
+	@Test
+	void aNewGameIsAlreadyOnThePresentation() {
+		try (var context = start()) {
+			var game = context.getBean(GameRegistry.class).open().orElseThrow();
+			var model = game.bean(GameModel.class);
 
+			assertThat(game.gameLoop()).isNotNull();
 			assertThat(model.isProgramPresentation()).isTrue();
 			assertThat(model.getCurrentProgramStatus().getGameStatus()).isNotEqualTo(GameStatus.PROGRAM_START);
 		}
 	}
 
 	@Test
-	void theLoopStartsWithTheServer() {
-		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory, "--server.port=0")) {
-			assertThat(context.getBeansOfType(ScheduledGameLoop.class)).hasSize(1);
+	void eachGameHasItsOwnObjectsUpToTheLimit() {
+		try (var context = start("--ladybug.maxGames=2")) {
+			var games = context.getBean(GameRegistry.class);
+			var first = games.open().orElseThrow();
+			var second = games.open().orElseThrow();
+
+			assertThat(second.bean(GameModel.class)).isNotSameAs(first.bean(GameModel.class));
+			assertThat(second.clients()).isNotSameAs(first.clients());
+			assertThat(second.room()).isNotSameAs(first.room());
+			assertThat(second.bean(ConnectedPlayers.class)).isNotSameAs(first.bean(ConnectedPlayers.class));
+			assertThat(games.open()).isEmpty();
+			first.bean(LevelRepository.class).saveNumLevel(3);
+			assertThat(saveDirectory.resolve("game-1").resolve("numLevel.txt")).exists();
+			assertThat(second.bean(LevelRepository.class).getNumLevel()).isZero();
+
+			games.quit(first);
+
+			assertThat(games.open()).isPresent();
 		}
+	}
+
+	@Test
+	void theLoopRunsUnlessTheServerSaysOtherwise() {
+		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory, "--server.port=0")) {
+			var game = context.getBean(GameRegistry.class).open().orElseThrow();
+
+			assertThat(game.bean(ScheduledGameLoop.class)).isNotNull();
+		}
+	}
+
+	private ConfigurableApplicationContext start(String... options) {
+		var arguments = new ArrayList<>(List.of("--ladybug.save.dir=" + saveDirectory,
+		        "--ladybug.server.autostart=false", "--server.port=0"));
+		arguments.addAll(List.of(options));
+		return ServerApplication.builder().run(arguments.toArray(String[]::new));
 	}
 
 	/**

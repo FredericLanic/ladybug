@@ -23,8 +23,6 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.kycox.game.constant.game.GameStatus;
-import com.kycox.game.engine.model.GameLoop;
-import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ClientMessage;
 import com.kycox.game.protocol.MessageCodec;
@@ -51,13 +49,11 @@ class WebSocketGameTest {
 		GameRandom.reseed(42);
 		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory,
 		        "--ladybug.server.autostart=false", "--server.port=0")) {
-			var model = context.getBean(GameModel.class);
-			for (var beat = 0; beat < 500 && !model.isProgramPresentation(); beat++) {
-				model.beat();
-			}
+			// la partie commune, ouverte d'avance pour faire tourner sa boucle depuis le test
+			var game = context.getBean(GameRegistry.class).open().orElseThrow();
 			var address = URI.create("ws://localhost:" + context.getEnvironment().getProperty("local.server.port")
 			        + WebSocketConfiguration.PATH);
-			var loop = new ScheduledGameLoop(context.getBean(GameLoop.class),
+			var loop = new ScheduledGameLoop(game.gameLoop(),
 			        Executors.newSingleThreadScheduledExecutor());
 			loop.start();
 			try (var client = HttpClient.newHttpClient()) {

@@ -46,8 +46,9 @@ class ServerGameTest {
 		try (var context = ServerApplication.builder().initializers(recordMessages)
 		        .run("--ladybug.save.dir=" + saveDirectory, "--ladybug.server.autostart=false",
 		        "--server.port=0")) {
-			var model = context.getBean(GameModel.class);
-			var players = context.getBean(ConnectedPlayers.class);
+			var game = context.getBean(GameRegistry.class).open().orElseThrow();
+			var model = game.bean(GameModel.class);
+			var players = game.bean(ConnectedPlayers.class);
 			var loop = new GameLoop(model, () -> now);
 			var controller = new NetworkController(loop, players, model);
 

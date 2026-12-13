@@ -68,13 +68,17 @@ Sur l'autre ordinateur, ouvrir `http://<adresse du poste>:8080`. Si la page ne s
 
 ## 3. Le back
 
-Au démarrage, Spring charge le même `application-context.xml` que le jeu de bureau, sans fenêtre, son ni manette.
+Au démarrage, le serveur ne contient que le web. Chaque **partie** a son propre contexte Spring, enfant de celui du serveur, qui charge le même `application-context.xml` que le jeu de bureau, sans fenêtre, son ni manette. 3 parties au plus (`ladybug.maxGames`) ; une partie sans navigateur est fermée. Pour l'instant, tous les navigateurs rejoignent la même partie (les codes de session viendront ensuite). Chaque place a son dossier de sauvegarde (`game-1`, `game-2`…).
 
 | Classe | Rôle |
 |---|---|
 | `ServerApplication` | le point d'entrée |
 | `WebSocketConfiguration` | relie `/game` au gestionnaire |
 | `GameWebSocketHandler` | reçoit les messages des navigateurs |
+| `GameRegistry` | les parties en cours et leur limite |
+| `GameFactory` | fabrique une partie |
+| `GameSession` | une partie et ses objets |
+| `GameConfiguration` | les objets du serveur propres à une partie |
 | `NetworkController` | transforme une demande en ordre pour le jeu |
 | `ScheduledGameLoop` | réveille le jeu à intervalle régulier |
 | `GameBroadcaster` | à chaque battement, prépare les messages |
@@ -89,10 +93,10 @@ C'est le point le plus important du serveur.
 | Fil | Ce qu'il fait | Ce qu'il ne fait pas |
 |---|---|---|
 | fils réseau (Tomcat) | lisent les messages | toucher au jeu |
-| **le fil du jeu** (un seul) | exécute les ordres, fait battre le jeu, prépare les messages | attendre le réseau |
+| **le fil du jeu** (un par partie) | exécute les ordres, fait battre le jeu, prépare les messages | attendre le réseau |
 | un fil virtuel par file d'envoi | écrit vers un navigateur | toucher au jeu |
 
-Comme un seul fil touche au jeu, aucun verrou n'est nécessaire dans le modèle.
+Comme un seul fil touche à chaque partie, aucun verrou n'est nécessaire dans le modèle.
 
 ### Le rythme
 

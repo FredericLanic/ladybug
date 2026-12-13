@@ -5,14 +5,13 @@ import java.nio.file.Path;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.context.annotation.ImportResource;
 
 /**
- * Lancement du serveur : le même XML que le jeu de bureau, sans fenêtre, son ni
- * manette (étape W2b), avec un serveur web pour le WebSocket (étape W3).
+ * Lancement du serveur : un serveur web pour le WebSocket (étape W3). Chaque
+ * partie charge ensuite le même XML que le jeu de bureau, sans fenêtre, son ni
+ * manette ({@link GameFactory}).
  */
 @SpringBootApplication
-@ImportResource("classpath:application-context.xml")
 public class ServerApplication {
 
 	public static void main(String[] args) {

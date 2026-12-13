@@ -3,15 +3,13 @@ package com.kycox.game.server;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 
-import com.kycox.game.engine.controller.NetworkController;
-import com.kycox.game.engine.controller.WaitingRoom;
-import com.kycox.game.engine.model.ConnectedPlayers;
-import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.MessageCodec;
 
 /** Branchement du WebSocket (étape W3) : l'adresse {@value #PATH}. */
@@ -25,9 +23,9 @@ public class WebSocketConfiguration {
 		return new MessageCodec();
 	}
 
-	@Bean
-	public ClientSessions clientSessions(MessageCodec messageCodec, ConnectedPlayers connectedPlayers) {
-		return new ClientSessions(messageCodec, player -> connectedPlayers.characterOf(player).orElse(null));
+	@Bean(destroyMethod = "close")
+	public GameRegistry gameRegistry(ApplicationContext server, @Value("${ladybug.maxGames:3}") int maxGames) {
+		return new GameRegistry(maxGames, new GameFactory(server));
 	}
 
 	/** Les fils qui écrivent vers les navigateurs : un fil virtuel par file à vider. */
@@ -37,11 +35,9 @@ public class WebSocketConfiguration {
 	}
 
 	@Bean
-	public GameWebSocketHandler gameWebSocketHandler(NetworkController networkController, WaitingRoom waitingRoom,
-	        GameLoop gameLoop, ClientSessions clientSessions, MessageCodec messageCodec,
+	public GameWebSocketHandler gameWebSocketHandler(GameRegistry gameRegistry, MessageCodec messageCodec,
 	        ExecutorService messageSender) {
-		return new GameWebSocketHandler(networkController, waitingRoom, gameLoop, clientSessions, messageCodec,
-		        messageSender);
+		return new GameWebSocketHandler(gameRegistry, messageCodec, messageSender);
 	}
 
 	@Bean

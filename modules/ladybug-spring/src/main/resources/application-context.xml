@@ -8,7 +8,10 @@
 		http://www.springframework.org/schema/context/spring-context-4.0.xsd"
 	   default-lazy-init="false">
 	<context:annotation-config />
-	<context:component-scan base-package="com.kycox" />
+	<!-- Le paquet du serveur web est à part : il contient le serveur lui-même, pas les objets d'une partie. -->
+	<context:component-scan base-package="com.kycox">
+		<context:exclude-filter type="regex" expression="com\.kycox\.game\.server\..*" />
+	</context:component-scan>
 
 	<!-- Idée I24 : niveau à partir duquel la difficulté ne monte plus (maxDifficultyLevel),
 	     puis dernier niveau de la partie (lastLevel) : le réussir gagne la partie.

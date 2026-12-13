@@ -6,7 +6,7 @@ import java.util.concurrent.Executors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
@@ -17,10 +17,26 @@ import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.PlayerInputs;
+import com.kycox.game.protocol.MessageCodec;
 
-/** Les objets propres au serveur, en plus de ceux du jeu. */
-@Configuration
-public class ServerConfiguration {
+/**
+ * Les objets propres à une partie du serveur, en plus de ceux du jeu.
+ *
+ * <p>Sans {@code @Configuration} : le serveur ne doit pas la trouver par son
+ * scan, {@link GameFactory} l'ajoute au contexte de chaque partie.
+ */
+public class GameConfiguration {
+
+	/** Résout les {@code ${…}} du XML : un contexte enfant n’hérite pas de celui du serveur. */
+	@Bean
+	public static PropertySourcesPlaceholderConfigurer placeholders() {
+		return new PropertySourcesPlaceholderConfigurer();
+	}
+
+	@Bean
+	public ClientSessions clientSessions(MessageCodec messageCodec, ConnectedPlayers connectedPlayers) {
+		return new ClientSessions(messageCodec, player -> connectedPlayers.characterOf(player).orElse(null));
+	}
 
 	@Bean
 	public GameLoop gameLoop(GameModel gameModel) {
@@ -28,10 +44,10 @@ public class ServerConfiguration {
 	}
 
 	/**
-	 * La boucle démarre avec le serveur et s'arrête avec lui. Les tests la coupent
+	 * La boucle est lancée par {@link GameFactory} et s'arrête avec la partie. Les tests la coupent
 	 * avec {@code ladybug.server.autostart=false} pour rester maîtres du temps.
 	 */
-	@Bean(initMethod = "start", destroyMethod = "stop")
+	@Bean(destroyMethod = "stop")
 	@ConditionalOnProperty(name = "ladybug.server.autostart", matchIfMissing = true)
 	public ScheduledGameLoop scheduledGameLoop(GameLoop gameLoop) {
 		return new ScheduledGameLoop(gameLoop, Executors.newSingleThreadScheduledExecutor());

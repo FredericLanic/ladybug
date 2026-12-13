@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,11 +41,17 @@ class GameWebSocketHandlerTest {
 	private final MessageCodec codec = new MessageCodec();
 	private final ClientSessions sessions = new ClientSessions(codec, player -> null);
 	private final WebSocketSession session = mock(WebSocketSession.class);
-	private final GameWebSocketHandler handler = new GameWebSocketHandler(controller, room, gameLoop, sessions,
-	        codec, Runnable::run);
+	private final GameSession game = mock(GameSession.class);
+	private final GameRegistry games = mock(GameRegistry.class);
+	private final GameWebSocketHandler handler = new GameWebSocketHandler(games, codec, Runnable::run);
 
 	@BeforeEach
 	void connect() {
+		when(game.controller()).thenReturn(controller);
+		when(game.room()).thenReturn(room);
+		when(game.gameLoop()).thenReturn(gameLoop);
+		when(game.clients()).thenReturn(sessions);
+		when(games.joinShared()).thenReturn(Optional.of(game));
 		when(session.getId()).thenReturn("s1");
 		when(session.isOpen()).thenReturn(true);
 		doAnswer(invocation -> {
@@ -82,6 +89,27 @@ class GameWebSocketHandlerTest {
 		hello();
 
 		assertThat(sent()).containsExactly(new ServerMessage.Welcome(Protocol.VERSION, "joueur-1"));
+	}
+
+	@Test
+	void aBrowserIsRefusedWhenEveryPlaceIsTaken() throws Exception {
+		when(games.joinShared()).thenReturn(Optional.empty());
+
+		hello();
+		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
+
+		assertDismissed("Serveur complet");
+		verify(games, never()).quit(any());
+	}
+
+	@Test
+	void aBrowserThatLeavesGivesItsPlaceBack() throws Exception {
+		hello();
+
+		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
+
+		verify(room).leave("joueur-1");
+		verify(games).quit(game);
 	}
 
 	@Test
