@@ -147,3 +147,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 12/12/2026 — PC : lampe filtrée par le serveur (PR #220), bannières bureau et serveur (PR #221), clôture légère
 - 13/12/2026 — PC : salle d’attente allégée, cadre au centre (PR #223), clôture légère
 - 13/12/2026 — PC : plan du menu et des sessions (PR #225), S1 plusieurs parties (PR #226), clôture légère
+- 13/12/2026 — PC : S2 protocole version 3 (PR #228), clôture légère
