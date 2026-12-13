@@ -89,3 +89,5 @@ bonus coeur pour famtome et pac man
 famtome peut eviter de se faire manger
 
 refaire les sons et les images des fruits (creations personnelles, avant d ouvrir le web)
+
+plusieurs ladybug en meme temps (rouge, vert, violet), jusqu a 4 joueurs ; apres le menu et les sessions web (13/12/2026)
