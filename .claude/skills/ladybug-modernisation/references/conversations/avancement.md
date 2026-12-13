@@ -56,3 +56,4 @@
 - 13/12/2026 : menu et sessions web cadrés (S1 à S8) ; S1 faite, plusieurs parties sur le serveur (PR #226).
 - 13/12/2026 : S2 faite, protocole version 3 pour le solo et les sessions (PR #228).
 - 13/12/2026 : S3 faite, le serveur gère le solo, les sessions à code et les réglages par partie (PR #230).
+- 13/12/2026 : S4 faite, partie commune permanente hors limite ; lecture seule reportée en S5 (PR #232).
