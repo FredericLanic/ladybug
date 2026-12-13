@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -328,5 +344,15 @@ class GameModelTest {
 		assertThat(ghosts.getHumanGhosts()).containsExactly(blinky);
 		assertThat(status.getGameStatus()).isEqualTo(GameStatus.GAME_START);
 		verify(repository).saveNumLevel(0);
+	}
+
+	@Test
+	void settingsBeyondTheLastLevelAreRefused() {
+		when(levelState.lastLevel()).thenReturn(30);
+
+		assertThat(model.chooseSettings(true, 31)).isFalse();
+		verify(levelState, never()).chooseLitLamp(true);
+		assertThat(model.chooseSettings(true, 30)).isTrue();
+		verify(levelState).chooseLitLamp(true);
 	}
 }

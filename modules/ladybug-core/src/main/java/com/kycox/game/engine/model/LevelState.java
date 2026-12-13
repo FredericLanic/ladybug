@@ -36,6 +36,8 @@ public class LevelState {
 	private final DifficultyScale difficultyScale;
 	@Getter
 	private boolean litLampMode = false;
+	/** La lampe demandée pour chaque niveau de cette partie (« Paramètres » du web). */
+	private boolean lampChosen;
 	@Getter
 	private LevelRendering levelRendering = LevelRendering.getDefaultLevelRendering();
 
@@ -65,11 +67,25 @@ public class LevelState {
 	 */
 	public void drawLitLampMode(int numLevel) {
 		var forced = System.getProperty(LIT_LAMP_PROPERTY);
-		if ("true".equalsIgnoreCase(forced) || "false".equalsIgnoreCase(forced)) {
+		if (lampChosen) {
+			litLampMode = true;
+		} else if ("true".equalsIgnoreCase(forced) || "false".equalsIgnoreCase(forced)) {
 			litLampMode = Boolean.parseBoolean(forced);
 		} else {
 			litLampMode = LitLampMode.isLitLampMode(numLevel, difficultyScale);
 		}
+	}
+
+	/**
+	 * @param chosen vrai : la lampe à chaque niveau ; faux : la règle habituelle
+	 */
+	public void chooseLitLamp(boolean chosen) {
+		lampChosen = chosen;
+	}
+
+	/** Le dernier niveau de la partie. */
+	public int lastLevel() {
+		return difficultyScale.lastLevel();
 	}
 
 	/** Touche F6 : allume ou éteint la lampe. */

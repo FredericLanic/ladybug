@@ -41,6 +41,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ClientMessage;
+import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.MoveDirection;
 import com.kycox.game.protocol.Protocol;
@@ -66,7 +67,7 @@ class WebSocketGameTest {
 		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory,
 		        "--ladybug.server.autostart=false", "--server.port=0")) {
 			// la partie commune, ouverte d'avance pour faire tourner sa boucle depuis le test
-			var game = context.getBean(GameRegistry.class).open().orElseThrow();
+			var game = context.getBean(GameRegistry.class).joinShared().orElseThrow();
 			var address = URI.create("ws://localhost:" + context.getEnvironment().getProperty("local.server.port")
 			        + WebSocketConfiguration.PATH);
 			var loop = new ScheduledGameLoop(game.gameLoop(),
@@ -77,6 +78,39 @@ class WebSocketGameTest {
 			} finally {
 				loop.stop();
 			}
+		}
+	}
+
+	@Test
+	void twoBrowsersShareASessionThenOneGoesSolo() throws Exception {
+		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory, "--server.port=0");
+		        var client = HttpClient.newHttpClient()) {
+			var address = URI.create("ws://localhost:" + context.getEnvironment().getProperty("local.server.port")
+			        + WebSocketConfiguration.PATH);
+			var host = new Browser(client, address);
+			host.send(new ClientMessage.Hello(Protocol.VERSION));
+			host.next(ServerMessage.Welcome.class);
+
+			// seul dans la partie commune : elle se ferme quand il la quitte
+			host.send(new ClientMessage.CreateSession(2, new GameSettings(false, 1)));
+			var code = host.next(ServerMessage.SessionCreated.class).code();
+			var guest = new Browser(client, address);
+			guest.send(new ClientMessage.Hello(Protocol.VERSION));
+			guest.send(new ClientMessage.JoinSession(code));
+
+			assertThat(host.lobbyWith(2).players()).extracting(ServerMessage.Player::name)
+			        .containsExactly("joueur-1", "joueur-2");
+			host.send(new ClientMessage.Leave());
+			assertThat(guest.lobbyWith(1).players()).singleElement()
+			        .satisfies(player -> assertThat(player.organizer()).isTrue());
+
+			guest.send(new ClientMessage.PlaySolo(new GameSettings(true, 3)));
+
+			var frame = guest.frameWith(GameStatus.IN_GAME);
+			assertThat(frame.numLevel()).isEqualTo(3);
+			assertThat(frame.litLampMode()).isTrue();
+			host.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
+			guest.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
 		}
 	}
 
@@ -154,6 +188,15 @@ class WebSocketGameTest {
 				assertThat(message).as("message %s", type.getSimpleName()).isNotNull();
 			} while (!type.isInstance(message));
 			return type.cast(message);
+		}
+
+		/** La prochaine salle qui compte ce nombre de personnes. */
+		ServerMessage.LobbyState lobbyWith(int players) throws InterruptedException {
+			var lobby = next(ServerMessage.LobbyState.class);
+			while (lobby.players().size() != players) {
+				lobby = next(ServerMessage.LobbyState.class);
+			}
+			return lobby;
 		}
 
 		ServerMessage.Frame frameWith(GameStatus status) throws InterruptedException {

@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,5 +69,16 @@ class LevelStateTest {
 		assertThat(levelState.isLitLampMode()).isNotEqualTo(before);
 		levelState.toggleLitLampMode();
 		assertThat(levelState.isLitLampMode()).isEqualTo(before);
+	}
+
+	@Test
+	void aChosenLampStaysLitAtEveryLevel() {
+		System.setProperty(LevelState.LIT_LAMP_PROPERTY, "false");
+		levelState.chooseLitLamp(true);
+
+		levelState.drawLitLampMode(1);
+
+		assertThat(levelState.isLitLampMode()).isTrue();
+		assertThat(levelState.lastLevel()).isPositive();
 	}
 }
