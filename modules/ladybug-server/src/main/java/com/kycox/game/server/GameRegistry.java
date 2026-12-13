@@ -40,6 +40,8 @@ public class GameRegistry implements AutoCloseable {
 	/** Sans O, 0, I ni 1, qui se confondent quand on dicte un code. */
 	static final String CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 	static final int CODE_LENGTH = 4;
+	/** Un seul générateur pour le serveur : un code ne doit pas se deviner. */
+	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final int maxGames;
 	private final IntFunction<GameSession> factory;
@@ -61,8 +63,7 @@ public class GameRegistry implements AutoCloseable {
 	}
 
 	private static Supplier<String> randomCodes() {
-		var random = new SecureRandom();
-		return () -> random.ints(CODE_LENGTH, 0, CODE_LETTERS.length())
+		return () -> RANDOM.ints(CODE_LENGTH, 0, CODE_LETTERS.length())
 		        .mapToObj(index -> String.valueOf(CODE_LETTERS.charAt(index))).collect(Collectors.joining());
 	}
 
