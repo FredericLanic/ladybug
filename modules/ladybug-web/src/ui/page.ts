@@ -34,6 +34,7 @@ import type { LobbyState } from '../protocol/messages';
 import type { ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { describeDebug } from './debug-panel';
+import { startMenu, type MenuElements } from './menu';
 import { portraitOf } from './portrait';
 
 /** Ce que la page attend d'une liste déroulante. */
@@ -42,8 +43,7 @@ type Choice = Pick<HTMLSelectElement, 'value' | 'disabled' | 'replaceChildren' |
 export interface PageElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
-  /** Le cadre des messages : au milieu, ou en bandeau au-dessus du niveau pendant la partie. */
-  panel: Pick<HTMLElement, 'className'>;
+  menu: MenuElements;
   room: Pick<HTMLElement, 'hidden'>;
   /** La ligne de ce navigateur, affichée une fois le nombre de joueurs choisi. */
   me: Pick<HTMLElement, 'hidden'>;
@@ -106,9 +106,7 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     const organizer = isOrganizer(session);
     elements.info.textContent = describeSession(session);
     elements.notice.textContent = session.notice;
-    elements.room.hidden = !waiting;
-    const inGame = session.status !== null && session.status !== 'PROGRAM_PRESENTATION';
-    elements.panel.className = inGame ? 'banner' : '';
+    elements.room.hidden = !menu.render(waiting);
     elements.sizeField.hidden = !organizer;
     elements.start.hidden = !organizer;
     elements.size.disabled = !waiting || !organizer;
@@ -148,6 +146,8 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     },
     closed: () => show(disconnected(session)),
   });
+
+  const menu = startMenu(elements.menu, () => show(session));
 
   elements.size.addEventListener('change', () => {
     send({ type: 'expectPlayers', count: Number(elements.size.value) });

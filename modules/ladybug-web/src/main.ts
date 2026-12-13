@@ -37,7 +37,15 @@ startPage(
   {
     info: element<HTMLElement>('#info'),
     notice,
-    panel: element<HTMLElement>('#panel'),
+    menu: {
+      multiplayer: element<HTMLButtonElement>('#menu-multiplayer'),
+      settings: element<HTMLButtonElement>('#menu-settings'),
+      credits: element<HTMLButtonElement>('#menu-credits'),
+      settingsView: element<HTMLElement>('#settings'),
+      creditsView: element<HTMLElement>('#credits'),
+      startLevel: element<HTMLSelectElement>('#start-level'),
+      newOption: (value, label) => new Option(label, value),
+    },
     room: element<HTMLElement>('#room'),
     players: element<HTMLElement>('#players'),
     me: element<HTMLElement>('#me'),

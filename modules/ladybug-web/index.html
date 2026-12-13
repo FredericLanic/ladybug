@@ -13,13 +13,47 @@
         font-family: sans-serif;
         text-align: center;
       }
+      /* le menu à gauche, le jeu à droite ; l'un sous l'autre dans une fenêtre étroite */
+      main {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 24px;
+        padding: 0 16px;
+      }
+      aside {
+        width: 300px;
+      }
+      nav button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 8px;
+        border: 2px solid #6464ff;
+        border-radius: 8px;
+        background: #000;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      nav button[aria-pressed='true'] {
+        background: #6464ff;
+      }
+      nav button:disabled {
+        border-color: #444;
+        color: #888;
+        cursor: default;
+      }
       /* le labyrinthe tient dans la fenêtre, sans être déformé */
       #game canvas {
         max-width: 100%;
-        max-height: 75vh;
+        max-height: 95vh;
       }
       /* le décompte se pose au milieu du niveau */
       #stage {
+        flex: 1 1 480px;
+        min-width: 0;
         position: relative;
       }
       #countdown {
@@ -52,26 +86,7 @@
         color: #888;
         cursor: default;
       }
-      /* le cadre de la salle et de ses messages, au milieu de la fenêtre dès le chargement : le niveau n'est pas encore dessiné */
-      #panel {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        min-width: 260px;
-        padding: 0 24px;
-        background: #000;
-        border: 2px solid #6464ff;
-        border-radius: 16px;
-        white-space: nowrap;
-      }
-      /* pendant la partie, les messages reviennent au-dessus du niveau */
-      #panel.banner {
-        position: static;
-        transform: none;
-        border: 0;
-      }
-      #panel p:empty {
+      aside p:empty {
         display: none;
       }
       #players div {
@@ -94,7 +109,7 @@
       #debug {
         position: fixed;
         top: 0;
-        left: 0;
+        right: 0;
         margin: 8px;
         text-align: left;
         font-size: 12px;
@@ -103,11 +118,16 @@
   </head>
   <body>
     <main>
-      <h1>Ladybug</h1>
-      <div id="stage">
-        <div id="panel">
-          <p id="info"></p>
-          <section id="room" hidden>
+      <aside>
+        <h1>Ladybug</h1>
+        <nav>
+          <button type="button" disabled title="Bientôt">Solo</button>
+          <button id="menu-multiplayer" type="button">Multijoueur</button>
+          <button id="menu-settings" type="button">Paramètres</button>
+          <button id="menu-credits" type="button">Crédits</button>
+        </nav>
+        <p id="info"></p>
+        <section id="room" hidden>
             <p id="size-field" hidden>
               <label for="size">Nombre</label>
               <select id="size" disabled></select>
@@ -122,9 +142,19 @@
               <button id="change" type="button" hidden>Changer</button>
             </p>
             <div id="players"></div>
-          </section>
-          <p id="notice" role="status"></p>
-        </div>
+        </section>
+        <section id="settings" hidden>
+          <p><label><input id="lit-lamp" type="checkbox" /> Mode lampe</label></p>
+          <p><label>Niveau de départ <select id="start-level"></select></label></p>
+          <p>Ces réglages serviront aux parties Solo et aux sessions, bientôt disponibles.</p>
+        </section>
+        <section id="credits" hidden>
+          <p>Jeu et images : Frédéric Lanic.</p>
+          <p>Licence GPL v3.</p>
+        </section>
+        <p id="notice" role="status"></p>
+      </aside>
+      <div id="stage">
         <div id="game"></div>
         <p id="countdown" role="status" hidden></p>
       </div>
