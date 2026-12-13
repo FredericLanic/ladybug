@@ -58,3 +58,4 @@
 - 13/12/2026 : S3 faite, le serveur gère le solo, les sessions à code et les réglages par partie (PR #230).
 - 13/12/2026 : S4 faite, partie commune permanente hors limite ; lecture seule reportée en S5 (PR #232).
 - 13/12/2026 : S5 faite, menu web, Paramètres et Crédits ; lecture seule reportée en S7, « Quitter » en S6 (PR #234).
+- 13/12/2026 : S6 faite, Solo, « Rejouer » et « Quitter » dans le navigateur (PR #237) ; jar du serveur réécrit à chaque build (PR #236).
