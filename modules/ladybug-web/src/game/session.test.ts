@@ -33,8 +33,10 @@ import {
   request,
 } from './session';
 
-const welcomed = receive(NEW_SESSION, { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' });
-const waiting = receive(welcomed, sampleFrame('PROGRAM_PRESENTATION'));
+const welcome = { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' } as const;
+const welcomed = receive(NEW_SESSION, welcome);
+const inSession = receive(request(welcomed, 'session'), welcome);
+const waiting = receive(inSession, sampleFrame('PROGRAM_PRESENTATION'));
 const inRoom = (changes: Partial<LobbyState> = {}) => receive(waiting, sampleLobby(changes));
 const guest: Player = { name: 'joueur-2', character: null, ready: false, organizer: false };
 
@@ -43,6 +45,7 @@ describe('état de la partie', () => {
     expect(describeSession(NEW_SESSION)).toBe('Connexion au serveur…');
     expect(isWaiting(NEW_SESSION)).toBe(false);
     expect(describeSession(welcomed)).toBe('');
+    expect(describeSession(receive(welcomed, sampleFrame('PROGRAM_PRESENTATION')))).toBe('');
     expect(describeSession(waiting)).toBe('Entrée dans la salle…');
     expect(isOrganizer(waiting)).toBe(false);
     expect(myCharacter(waiting)).toBe('');
@@ -96,26 +99,34 @@ describe('état de la partie', () => {
   });
 
   it('entre en solo à l’accueil qui suit la demande, sans rien garder de l’autre salle', () => {
-    const welcome = { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' } as const;
     const solo = receive(request(inRoom(), 'solo'), welcome);
 
-    expect(solo.solo).toBe(true);
+    expect(solo.place).toBe('solo');
     expect(solo.lobby).toBeNull();
     expect(solo.status).toBeNull();
     expect(solo.requested).toBeNull();
     expect(solo.ghostColors).toStrictEqual(waiting.ghostColors);
-    expect(receive(request(solo, 'shared'), welcome).solo).toBe(false);
+    expect(receive(request(solo, 'shared'), welcome).place).toBe('shared');
     expect(receive(request(solo, 'solo'), { type: 'rejected', reason: 'non' }).requested).toBeNull();
   });
 
   it('dit quand la partie solo est finie', () => {
-    const solo = receive(request(welcomed, 'solo'), { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' });
+    const solo = receive(request(welcomed, 'solo'), welcome);
     const started = receive(receive(solo, sampleLobby()), sampleFrame('IN_GAME'));
 
     expect(isOver(receive(solo, sampleFrame('PROGRAM_PRESENTATION')))).toBe(false);
     expect(isOver(started)).toBe(false);
     expect(isOver(receive(started, sampleFrame('PROGRAM_PRESENTATION')))).toBe(true);
     expect(describeSession(receive(solo, sampleFrame('PROGRAM_PRESENTATION')))).toBe('');
+  });
+
+  it('retient le code de la session, créée ou rejointe', () => {
+    const joined = receive(request(welcomed, 'session', 'K7PM'), welcome);
+
+    expect(joined.place).toBe('session');
+    expect(joined.code).toBe('K7PM');
+    expect(receive(inSession, { type: 'sessionCreated', code: 'AB23' }).code).toBe('AB23');
+    expect(receive(request(joined, 'shared'), welcome).code).toBe('');
   });
 
   it('ignore le labyrinthe, qui ne la concerne pas', () => {

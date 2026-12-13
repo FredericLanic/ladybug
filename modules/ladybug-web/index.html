@@ -90,6 +90,14 @@
         color: #888;
         cursor: default;
       }
+      /* le lien d'invitation se sélectionne d'un clic, sans déborder du menu */
+      #link {
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      #code {
+        text-transform: uppercase;
+      }
       aside p:empty {
         display: none;
       }
@@ -132,6 +140,24 @@
           <button id="menu-quit" type="button" hidden>Quitter</button>
         </nav>
         <p id="info"></p>
+        <section id="lobby-form" hidden>
+          <p>
+            <label for="new-size">Joueurs</label>
+            <select id="new-size"></select>
+            <button id="create" type="button">Créer</button>
+          </p>
+          <form id="join-form">
+            <p>
+              <label for="code">Code</label>
+              <input id="code" type="text" size="6" maxlength="6" autocomplete="off" />
+              <button id="join" type="submit">Rejoindre</button>
+            </p>
+          </form>
+        </section>
+        <section id="invite" hidden>
+          <p>Code de la session : <strong id="session-code"></strong></p>
+          <p>Lien à envoyer : <span id="link"></span></p>
+        </section>
         <section id="room" hidden>
             <p id="size-field" hidden>
               <label for="size">Nombre</label>
@@ -151,7 +177,7 @@
         <section id="settings" hidden>
           <p><label><input id="lit-lamp" type="checkbox" /> Mode lampe</label></p>
           <p><label>Niveau de départ <select id="start-level"></select></label></p>
-          <p>Réglages lus au lancement d’une partie Solo.</p>
+          <p>Pour une partie Solo, ou pour la session que tu organises.</p>
         </section>
         <section id="credits" hidden>
           <p>Jeu et images : Frédéric Lanic.</p>

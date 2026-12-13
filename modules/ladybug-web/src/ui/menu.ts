@@ -15,6 +15,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** Le menu à gauche : ses boutons, et ce qu'il montre dessous. */
+import type { Place } from '../game/session';
 import type { GameSettings } from '../protocol/messages';
 
 /** La rubrique ouverte ; « play » : le jeu, solo ou à plusieurs selon la partie. */
@@ -33,8 +34,8 @@ export interface MenuElements {
   settingsView: Panel;
   creditsView: Panel;
   /** Les réglages, dans les paramètres. */
-  litLamp: Pick<HTMLInputElement, 'checked'>;
-  startLevel: Pick<HTMLSelectElement, 'value' | 'replaceChildren'>;
+  litLamp: Pick<HTMLInputElement, 'checked' | 'addEventListener'>;
+  startLevel: Pick<HTMLSelectElement, 'value' | 'replaceChildren' | 'addEventListener'>;
   newOption(value: string, label: string): HTMLOptionElement;
 }
 
@@ -44,10 +45,8 @@ const LAST_LEVEL = 30;
 /** Ce que la page sait et dont le menu dépend. */
 export interface MenuState {
   connected: boolean;
-  /** Le serveur montre l'écran de présentation : on attend le départ. */
-  waiting: boolean;
-  /** Ce navigateur est dans sa partie solo. */
-  solo: boolean;
+  /** La partie où se trouve ce navigateur. */
+  place: Place;
   /** Un changement de partie est demandé, sans réponse pour l'instant. */
   pending: boolean;
   /** La partie solo est finie : on peut la rejouer. */
@@ -58,10 +57,12 @@ export interface MenuState {
 export interface MenuActions {
   playSolo(): void;
   leave(): void;
+  /** Un réglage de « Paramètres » a changé. */
+  settingsChanged(): void;
 }
 
 export interface Menu {
-  /** Met le menu à jour et dit si la salle d'attente doit être montrée. */
+  /** Met le menu à jour et dit si la rubrique « Multijoueur » doit être montrée. */
   render(state: MenuState): boolean;
   /** Les réglages choisis dans « Paramètres ». */
   settings(): GameSettings;
@@ -88,27 +89,31 @@ export function startMenu(elements: MenuElements, changed: () => void, actions: 
   elements.settings.addEventListener('click', () => open('settings'));
   elements.credits.addEventListener('click', () => open('credits'));
 
+  elements.litLamp.addEventListener('change', () => actions.settingsChanged());
+  elements.startLevel.addEventListener('change', () => actions.settingsChanged());
+
   elements.startLevel.replaceChildren(
     ...Array.from({ length: LAST_LEVEL }, (_, index) => elements.newOption(String(index + 1), String(index + 1))),
   );
 
   return {
-    render({ connected, waiting, solo, pending, over }) {
+    render({ connected, place, pending, over }) {
       const playing = view === 'play';
+      const solo = place === 'solo';
       elements.solo.ariaPressed = String(playing && solo);
       // pendant sa partie, un second clic la remplacerait par une neuve
-      elements.solo.disabled = !connected || pending || (solo && !over);
+      elements.solo.disabled = !connected || pending || place === 'session' || (solo && !over);
       elements.solo.textContent = solo && over ? 'Rejouer' : 'Solo';
       elements.multiplayer.ariaPressed = String(playing && !solo);
       // on sort de sa partie par « Quitter », pas par un clic de trop
       elements.multiplayer.disabled = solo;
-      elements.quit.hidden = !solo;
+      elements.quit.hidden = place === 'shared';
       elements.quit.disabled = !connected || pending;
       elements.settings.ariaPressed = String(view === 'settings');
       elements.credits.ariaPressed = String(view === 'credits');
       elements.settingsView.hidden = view !== 'settings';
       elements.creditsView.hidden = view !== 'credits';
-      return waiting && playing && !solo;
+      return playing && !solo;
     },
     settings() {
       return { litLamp: elements.litLamp.checked, startLevel: Number(elements.startLevel.value) };

@@ -18,6 +18,9 @@
 import type { GameStatus, LobbyState, ServerMessage } from '../protocol/messages';
 import type { GhostColors } from '../ui/portrait';
 
+/** La partie commune, sa partie solo, ou une session à plusieurs. */
+export type Place = 'shared' | 'solo' | 'session';
+
 export interface Session {
   connected: boolean;
   playerName: string | null;
@@ -31,10 +34,14 @@ export interface Session {
   ghostColors: GhostColors;
   /** Le dernier refus du serveur, ou la perte de la liaison. */
   notice: string;
-  /** Ce navigateur est dans sa partie solo, et non dans la partie commune. */
-  solo: boolean;
+  /** La partie où se trouve ce navigateur. */
+  place: Place;
   /** Le changement de partie demandé, en attente de la réponse du serveur. */
-  requested: 'solo' | 'shared' | null;
+  requested: Place | null;
+  /** Le code de la session ; vide hors session. */
+  code: string;
+  /** Le code tapé pour rejoindre une session, en attente de la réponse. */
+  requestedCode: string;
   /** La partie de ce navigateur a commencé. */
   played: boolean;
 }
@@ -49,14 +56,16 @@ export const NEW_SESSION: Session = {
   lobby: null,
   ghostColors: {},
   notice: '',
-  solo: false,
+  place: 'shared',
   requested: null,
+  code: '',
+  requestedCode: '',
   played: false,
 };
 
-/** Une partie solo, ou le retour à la partie commune, est demandé au serveur. */
-export function request(session: Session, place: 'solo' | 'shared'): Session {
-  return { ...session, requested: place, notice: '' };
+/** Un changement de partie est demandé au serveur ; `code` : la session à rejoindre. */
+export function request(session: Session, place: Place, code = ''): Session {
+  return { ...session, requested: place, requestedCode: code, notice: '' };
 }
 
 /** Ce que la page sait après ce message ; la session d'avant n'est pas modifiée. */
@@ -69,8 +78,12 @@ export function receive(session: Session, message: ServerMessage): Session {
         connected: true,
         playerName: message.playerName,
         ghostColors: session.ghostColors,
-        solo: session.requested === 'solo',
+        place: session.requested ?? 'shared',
+        code: session.requestedCode,
       };
+    // le code d'une session créée ; il arrive après son accueil
+    case 'sessionCreated':
+      return { ...session, code: message.code };
     case 'rejected':
       return { ...session, notice: message.reason, requested: null };
     case 'lobby':
@@ -111,7 +124,7 @@ export function isPlaying(session: Session): boolean {
 
 /** La partie solo est finie : le serveur est revenu à l'écran de présentation. */
 export function isOver(session: Session): boolean {
-  return session.solo && session.played && isWaiting(session);
+  return session.place === 'solo' && session.played && isWaiting(session);
 }
 
 /** Ce navigateur est le premier arrivé : il règle la salle. */
@@ -163,8 +176,8 @@ export function describeSession(session: Session): string {
     return 'Connexion au serveur…';
   }
   if (isWaiting(session)) {
-    // en solo, rien à choisir : le décompte suffit
-    return session.solo ? '' : describeWaiting(session);
+    // en solo, le décompte suffit ; la partie commune ne fait que présenter le jeu
+    return session.place === 'session' ? describeWaiting(session) : '';
   }
   if (isPlaying(session)) {
     return `Niveau ${session.numLevel}, score ${session.score}, vies ${session.lifes}`;
