@@ -68,7 +68,7 @@ Sur l'autre ordinateur, ouvrir `http://<adresse du poste>:8080`. Si la page ne s
 
 ## 3. Le back
 
-Au démarrage, le serveur ne contient que le web. Chaque **partie** a son propre contexte Spring, enfant de celui du serveur, qui charge le même `application-context.xml` que le jeu de bureau, sans fenêtre, son ni manette. 3 parties au plus (`ladybug.maxGames`) ; une partie sans navigateur est fermée. La **partie commune** est à part : ouverte au démarrage du serveur, elle ne compte pas dans la limite et ne se ferme qu'à son arrêt. Un navigateur la rejoint d'abord. Il peut ensuite jouer seul (`playSolo`), créer une session et recevoir son code de 4 caractères (`createSession`), en rejoindre une (`joinSession`) ou revenir à la partie commune (`leave`). Le mode lampe et le niveau de départ se règlent par partie ; la page propose pour l’instant le solo et le retour à la partie commune. Chaque place a son dossier de sauvegarde (`game-1`, `game-2`…), la partie commune aussi (`game-0`).
+Au démarrage, le serveur ne contient que le web. Chaque **partie** a son propre contexte Spring, enfant de celui du serveur, qui charge le même `application-context.xml` que le jeu de bureau, sans fenêtre, son ni manette. 3 parties au plus (`ladybug.maxGames`) ; une partie sans navigateur est fermée. La **partie commune** est à part : ouverte au démarrage du serveur, elle ne compte pas dans la limite et ne se ferme qu'à son arrêt. Un navigateur la rejoint d'abord. Il peut ensuite jouer seul (`playSolo`), créer une session et recevoir son code de 4 caractères (`createSession`), en rejoindre une (`joinSession`) ou revenir à la partie commune (`leave`). Le mode lampe et le niveau de départ se règlent par partie ; la page propose toutes ces actions. Chaque place a son dossier de sauvegarde (`game-1`, `game-2`…), la partie commune aussi (`game-0`).
 
 | Classe | Rôle |
 |---|---|
@@ -116,7 +116,7 @@ Un battement dure 40 ms, soit 25 par seconde. Le fil du jeu se réveille toutes 
 
 La liste des personnages proposés contient Ladybug, puis les fantômes, tels que la salle d'attente les envoie.
 
-À gauche, le menu (`src/ui/menu.ts`) ; à droite, le jeu. « Multijoueur », ouvert à l'arrivée, montre la salle d'attente. « Paramètres » retient le mode lampe et le niveau de départ, envoyés au clic sur « Solo ». « Solo » ouvre une partie privée ; « Quitter », montré seulement dans celle-ci, ramène à la partie commune, et « Multijoueur » reste grisé d’ici là. La partie finie, « Solo » devient « Rejouer ». Le serveur ne dit pas dans quelle partie on est : la page le déduit de l’accueil (`welcome`) qui suit sa demande.
+À gauche, le menu (`src/ui/menu.ts`) ; à droite, le jeu. « Multijoueur », ouvert à l'arrivée, propose dans la partie commune de créer une session (1 à 4 joueurs) ou d'en rejoindre une par son code ; dans une session, il montre son code, son lien (`?session=CODE`, suivi une seule fois par chargement de la page) et la salle d'attente. « Paramètres » retient le mode lampe et le niveau de départ, envoyés au clic sur « Solo » ou « Créer » ; l'organisateur d'une session les change jusqu'au lancement, sans que ses invités les voient. « Solo » ouvre une partie privée et, la partie finie, devient « Rejouer ». « Quitter », montré hors de la partie commune, y ramène ; en solo « Multijoueur » est grisé, en session c'est « Solo ». Le serveur ne dit pas dans quelle partie on est : la page le déduit de l’accueil (`welcome`) qui suit sa demande.
 
 ## 5. Le WebSocket
 

@@ -42,11 +42,26 @@ import { portraitOf } from './portrait';
 /** Ce que la page attend d'une liste déroulante. */
 type Choice = Pick<HTMLSelectElement, 'value' | 'disabled' | 'replaceChildren' | 'addEventListener'>;
 
+/** L'adresse de la page : elle donne le lien d'invitation et la session à rejoindre. */
+export type Address = Pick<Location, 'origin' | 'search'>;
+
 export interface PageElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
   menu: MenuElements;
   room: Pick<HTMLElement, 'hidden'>;
+  /** Dans la partie commune : créer une session ou en rejoindre une. */
+  lobbyForm: Pick<HTMLElement, 'hidden'>;
+  /** Le nombre de joueurs de la session à créer. */
+  newSize: Pick<HTMLSelectElement, 'value' | 'replaceChildren'>;
+  create: Pick<HTMLButtonElement, 'disabled' | 'addEventListener'>;
+  joinForm: Pick<HTMLFormElement, 'addEventListener'>;
+  code: Pick<HTMLInputElement, 'value'>;
+  join: Pick<HTMLButtonElement, 'disabled'>;
+  /** Dans une session : le code et le lien à donner aux invités. */
+  invite: Pick<HTMLElement, 'hidden'>;
+  sessionCode: Pick<HTMLElement, 'textContent'>;
+  link: Pick<HTMLElement, 'textContent'>;
   /** La ligne de ce navigateur, affichée une fois le nombre de joueurs choisi. */
   me: Pick<HTMLElement, 'hidden'>;
   /** Le personnage confirmé, écrit à la place de la liste. */
@@ -71,8 +86,16 @@ export interface PageElements {
 }
 
 /** Branche la page : les messages du serveur la mettent à jour, ses boutons envoient les demandes. */
-export function startPage(elements: PageElements, socket: SocketLike, keys: KeyTarget, screen: Screen): void {
+export function startPage(
+  elements: PageElements,
+  socket: SocketLike,
+  keys: KeyTarget,
+  screen: Screen,
+  address: Address,
+): void {
   let session = NEW_SESSION;
+  // le code du lien d'invitation, suivi une seule fois : « Quitter » ne doit pas y ramener
+  let invitation = new URLSearchParams(address.search).get('session') ?? '';
   let debug = false;
   // la partie est demandée : un second clic serait refusé par le serveur
   let asked = false;
@@ -108,13 +131,21 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     const organizer = isOrganizer(session);
     elements.info.textContent = describeSession(session);
     elements.notice.textContent = session.notice;
-    elements.room.hidden = !menu.render({
+    const pending = session.requested !== null;
+    const multiplayer = menu.render({
       connected: session.connected,
-      waiting,
-      solo: session.solo,
-      pending: session.requested !== null,
+      place: session.place,
+      pending,
       over: isOver(session),
     });
+    const inSession = session.place === 'session';
+    elements.lobbyForm.hidden = !multiplayer || session.place !== 'shared' || !session.connected;
+    elements.create.disabled = pending;
+    elements.join.disabled = pending;
+    elements.invite.hidden = !multiplayer || !inSession || session.code === '';
+    elements.sessionCode.textContent = session.code;
+    elements.link.textContent = `${address.origin}/?session=${session.code}`;
+    elements.room.hidden = !multiplayer || !inSession || !waiting;
     elements.sizeField.hidden = !organizer;
     elements.start.hidden = !organizer;
     elements.size.disabled = !waiting || !organizer;
@@ -135,11 +166,25 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     elements.start.disabled = asked || counting || !waiting || !organizer || !session.lobby?.canStart;
   };
 
+  const joinSession = (typed: string) => {
+    // comme le serveur, sans les espaces et en majuscules
+    const code = typed.trim().toUpperCase();
+    if (code !== '') {
+      send({ type: 'joinSession', code });
+      show(request(session, 'session', code));
+    }
+  };
+
   const send = connect(socket, {
     received: (message) => {
       // la salle a répondu (ou refusé) : on peut redemander
       asked = asked && message.type !== 'welcome' && message.type !== 'lobby' && message.type !== 'rejected';
       show(receive(session, message));
+      if (message.type === 'welcome' && invitation !== '') {
+        const code = invitation;
+        invitation = '';
+        joinSession(code);
+      }
       // après un refus, les listes reprennent ce que dit le serveur
       const newColors = message.type === 'frame' && Object.keys(session.ghostColors).join() !== drawnColors;
       if ((message.type === 'lobby' || message.type === 'rejected' || newColors) && session.lobby !== null) {
@@ -164,6 +209,24 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
       send({ type: 'leave' });
       show(request(session, 'shared'));
     },
+    // l'organisateur peut changer les réglages de sa session jusqu'au lancement
+    settingsChanged: () => {
+      if (session.place === 'session' && isWaiting(session) && isOrganizer(session)) {
+        send({ type: 'settings', settings: menu.settings() });
+      }
+    },
+  });
+
+  elements.newSize.replaceChildren(...['1', '2', '3', '4'].map((size) => elements.newOption(size, size)));
+  elements.newSize.value = '2';
+  elements.create.addEventListener('click', () => {
+    send({ type: 'createSession', expectedPlayers: Number(elements.newSize.value), settings: menu.settings() });
+    show(request(session, 'session'));
+  });
+  elements.joinForm.addEventListener('submit', (event) => {
+    // sans cela le formulaire recharge la page
+    event.preventDefault();
+    joinSession(elements.code.value);
   });
 
   elements.size.addEventListener('change', () => {

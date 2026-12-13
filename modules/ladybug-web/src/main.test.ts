@@ -37,7 +37,12 @@ describe('point d’entrée de la page', () => {
   beforeEach(() => {
     vi.resetModules();
     opened.length = 0;
-    vi.stubGlobal('location', { protocol: 'http:', host: 'localhost:8080' });
+    vi.stubGlobal('location', {
+      protocol: 'http:',
+      host: 'localhost:8080',
+      origin: 'http://localhost:8080',
+      search: '',
+    });
     vi.stubGlobal('window', fakeTarget());
     vi.stubGlobal('Option', function Option(label: string, value: string) {
       return { label, value };

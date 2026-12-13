@@ -56,6 +56,16 @@ describe('clavier', () => {
     expect(press('Enter', { playing: false }).preventDefault).not.toHaveBeenCalled();
   });
 
+  it('laisse Entrée à la saisie du code', () => {
+    const target = fakeTarget();
+    const debug = vi.fn();
+    listenKeyboard(target as unknown as KeyTarget, () => false, vi.fn(), debug);
+
+    target.emit('keydown', { key: 'Enter', target: { type: 'text' } });
+
+    expect(debug).not.toHaveBeenCalled();
+  });
+
   it('laisse les autres touches au navigateur', () => {
     const { move, preventDefault } = press('a');
 

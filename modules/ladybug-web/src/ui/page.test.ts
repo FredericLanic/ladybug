@@ -25,13 +25,22 @@ import { sampleFrame } from '../testing/sample-frame';
 import { sampleLobby } from '../testing/sample-lobby';
 import { startPage, type PageElements } from './page';
 
-function setUp() {
+function setUp(search = '') {
   const socket = { ...fakeTarget(), send: vi.fn() };
   const keys = fakeTarget();
   const info = { textContent: '' };
   const notice = { textContent: '' };
   const choice = () => ({ ...fakeTarget(), value: '', disabled: false, replaceChildren: vi.fn() });
   const room = { hidden: false };
+  const lobbyForm = { hidden: false };
+  const newSize = choice();
+  const create = { ...fakeTarget(), disabled: false };
+  const joinForm = fakeTarget();
+  const code = { value: '' };
+  const join = { disabled: false };
+  const invite = { hidden: false };
+  const sessionCode = { textContent: '' };
+  const link = { textContent: '' };
   const menu = fakeMenu();
   const players = { replaceChildren: vi.fn() };
   const portrait = { replaceChildren: vi.fn() };
@@ -49,19 +58,34 @@ function setUp() {
   const newOption = (value: string, label: string) => `${value}:${label}`;
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
-  const elements = { info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
+  const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link };
+  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
-  startPage(elements as unknown as PageElements, socket as unknown as SocketLike, keys as unknown as KeyTarget, screen);
+  const address = { origin: 'http://pc:8080', search };
+  startPage(
+    elements as unknown as PageElements,
+    socket as unknown as SocketLike,
+    keys as unknown as KeyTarget,
+    screen,
+    address,
+  );
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
-  return { portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
+  /** Arrive dans une session : la salle n'existe que là. */
+  const enter = () => {
+    welcome();
+    create.emit('click');
+    welcome();
+    socket.send.mockClear();
+  };
+  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
 }
 
 describe('page', () => {
   it('cache la salle sous les autres rubriques', () => {
-    const { menu, room, welcome, receive } = setUp();
-    welcome();
+    const { menu, room, enter, receive } = setUp();
+    enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     expect(room.hidden).toBe(false);
 
@@ -85,9 +109,9 @@ describe('page', () => {
   });
 
   it('montre la salle et ne refait les listes qu’avec elle', () => {
-    const { room, players, sizeField, size, character, start, welcome, receive } = setUp();
+    const { room, players, sizeField, size, character, start, enter, receive } = setUp();
 
-    welcome();
+    enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     receive(sampleLobby({ expectedPlayers: 2 }));
     receive(sampleFrame('PROGRAM_PRESENTATION'));
@@ -105,8 +129,8 @@ describe('page', () => {
   });
 
   it('ne montre le réglage et le départ qu’à l’organisateur', () => {
-    const { sizeField, size, start, character, welcome, receive } = setUp();
-    welcome();
+    const { sizeField, size, start, character, enter, receive } = setUp();
+    enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
     receive(sampleLobby({ players: [{ name: 'joueur-1', character: null, ready: false, organizer: false }] }));
@@ -137,8 +161,8 @@ describe('page', () => {
   });
 
   it('confirme : le personnage s’écrit à la place de la liste, et « Changer » retire la confirmation', () => {
-    const { ready, confirmed, change, chosen, character, welcome, receive, sent } = setUp();
-    welcome();
+    const { ready, confirmed, change, chosen, character, enter, receive, sent } = setUp();
+    enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     receive(sampleLobby({ expectedPlayers: 1 }));
     expect(ready.disabled).toBe(false);
@@ -163,10 +187,10 @@ describe('page', () => {
   });
 
   it('met l’image à côté de chaque nom, dès que la couleur du fantôme est connue', () => {
-    const { portrait, players, welcome, receive } = setUp();
+    const { portrait, players, enter, receive } = setUp();
     const guest = { name: 'joueur-2', character: 'Blinky', ready: true, organizer: false };
     const watcher = { name: 'joueur-3', character: null, ready: false, organizer: false };
-    welcome();
+    enter();
     receive(sampleLobby({ players: [...sampleLobby().players, guest, watcher] }));
     expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[ladybug+ladybugLogo]');
     expect(players.replaceChildren).toHaveBeenLastCalledWith('[] Blinky ✅ prêt', 'Spectateur');
@@ -177,8 +201,8 @@ describe('page', () => {
   });
 
   it('cache ma ligne tant que le nombre de joueurs n’est pas choisi', () => {
-    const { me, welcome, receive } = setUp();
-    welcome();
+    const { me, enter, receive } = setUp();
+    enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
     receive(sampleLobby());
@@ -188,8 +212,8 @@ describe('page', () => {
   });
 
   it('ne laisse pas un spectateur se déclarer prêt', () => {
-    const { ready, welcome, receive } = setUp();
-    welcome();
+    const { ready, enter, receive } = setUp();
+    enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
     receive(sampleLobby({ players: [{ name: 'joueur-1', character: null, ready: false, organizer: true }] }));
@@ -198,8 +222,8 @@ describe('page', () => {
   });
 
   it('bloque le lancement pendant le décompte', () => {
-    const { countdown, start, welcome, receive } = setUp();
-    welcome();
+    const { countdown, start, enter, receive } = setUp();
+    enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     receive(sampleLobby());
     expect(countdown.hidden).toBe(true);
@@ -212,8 +236,8 @@ describe('page', () => {
   });
 
   it('envoie le nombre, le personnage et le départ', () => {
-    const { size, character, notice, start, welcome, receive, sent } = setUp();
-    welcome();
+    const { size, character, notice, start, enter, receive, sent } = setUp();
+    enter();
     receive({ type: 'rejected', reason: 'Impossible de lancer la partie' });
     expect(notice.textContent).toBe('Impossible de lancer la partie');
 
@@ -235,8 +259,8 @@ describe('page', () => {
   });
 
   it('bloque le bouton après la demande, jusqu’à la réponse', () => {
-    const { start, welcome, receive } = setUp();
-    welcome();
+    const { start, enter, receive } = setUp();
+    enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     receive(sampleLobby());
 
@@ -249,8 +273,8 @@ describe('page', () => {
   });
 
   it('remet le choix du serveur après un refus', () => {
-    const { character, welcome, receive } = setUp();
-    welcome();
+    const { character, enter, receive } = setUp();
+    enter();
     receive(sampleLobby());
 
     character.value = 'Blinky';
@@ -280,7 +304,7 @@ describe('page', () => {
   });
 
   it('joue en solo avec les réglages, rejoue, puis revient à la partie commune', () => {
-    const { menu, room, info, countdown, welcome, receive, sent } = setUp();
+    const { menu, room, lobbyForm, info, countdown, welcome, receive, sent } = setUp();
     const mine = sampleLobby({ expectedPlayers: 1 });
     welcome();
     receive(mine);
@@ -321,13 +345,13 @@ describe('page', () => {
 
     expect(menu.quit.hidden).toBe(true);
     expect(menu.solo.disabled).toBe(false);
-    expect(room.hidden).toBe(false);
+    expect(lobbyForm.hidden).toBe(false);
     const settings = { litLamp: true, startLevel: 4 };
     expect(sent()).toStrictEqual([{ type: 'playSolo', settings }, { type: 'playSolo', settings }, { type: 'leave' }]);
   });
 
   it('reste dans la partie commune quand le serveur est complet', () => {
-    const { menu, room, notice, welcome, receive } = setUp();
+    const { menu, lobbyForm, notice, welcome, receive } = setUp();
     welcome();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
@@ -337,7 +361,97 @@ describe('page', () => {
     expect(notice.textContent).toBe('Serveur complet');
     expect(menu.quit.hidden).toBe(true);
     expect(menu.solo.disabled).toBe(false);
+    expect(lobbyForm.hidden).toBe(false);
+  });
+
+  it('propose de créer ou rejoindre dans la partie commune, sans salle', () => {
+    const { lobbyForm, newSize, invite, room, welcome, receive } = setUp();
+    expect(lobbyForm.hidden).toBe(true);
+
+    welcome();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    receive(sampleLobby());
+
+    expect(lobbyForm.hidden).toBe(false);
+    expect(invite.hidden).toBe(true);
+    expect(room.hidden).toBe(true);
+    expect(newSize.replaceChildren).toHaveBeenCalledWith('1:1', '2:2', '3:3', '4:4');
+    expect(newSize.value).toBe('2');
+  });
+
+  it('crée une session, montre son code et son lien, et envoie les réglages changés', () => {
+    const { menu, create, join, newSize, lobbyForm, invite, sessionCode, link, room, welcome, receive, sent } = setUp();
+    welcome();
+    newSize.value = '3';
+    menu.startLevel.value = '2';
+    menu.litLamp.emit('change');
+
+    create.emit('click');
+    expect(create.disabled).toBe(true);
+    expect(join.disabled).toBe(true);
+    welcome();
+    receive({ type: 'sessionCreated', code: 'K7PM' });
+    receive(sampleLobby({ expectedPlayers: 3 }));
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+
+    expect(lobbyForm.hidden).toBe(true);
+    expect(invite.hidden).toBe(false);
+    expect(sessionCode.textContent).toBe('K7PM');
+    expect(link.textContent).toBe('http://pc:8080/?session=K7PM');
     expect(room.hidden).toBe(false);
+    expect(menu.quit.hidden).toBe(false);
+    expect(menu.solo.disabled).toBe(true);
+
+    menu.litLamp.checked = true;
+    menu.litLamp.emit('change');
+    receive(sampleFrame('IN_GAME'));
+    menu.litLamp.emit('change');
+
+    expect(sent()).toStrictEqual([
+      { type: 'createSession', expectedPlayers: 3, settings: { litLamp: false, startLevel: 2 } },
+      { type: 'settings', settings: { litLamp: true, startLevel: 2 } },
+    ]);
+
+    menu.quit.emit('click', {});
+    welcome();
+    expect(invite.hidden).toBe(true);
+    expect(lobbyForm.hidden).toBe(false);
+  });
+
+  it('rejoint avec le code tapé, et reste dans la partie commune s’il est inconnu', () => {
+    const { joinForm, code, invite, sessionCode, notice, lobbyForm, welcome, receive, sent } = setUp();
+    const preventDefault = vi.fn();
+    welcome();
+    joinForm.emit('submit', { preventDefault });
+
+    code.value = ' k7pm ';
+    joinForm.emit('submit', { preventDefault });
+    receive({ type: 'rejected', reason: 'Session inconnue' });
+
+    expect(notice.textContent).toBe('Session inconnue');
+    expect(lobbyForm.hidden).toBe(false);
+    expect(preventDefault).toHaveBeenCalledTimes(2);
+
+    joinForm.emit('submit', { preventDefault });
+    welcome();
+
+    expect(invite.hidden).toBe(false);
+    expect(sessionCode.textContent).toBe('K7PM');
+    const wanted = { type: 'joinSession', code: 'K7PM' };
+    expect(sent()).toStrictEqual([wanted, wanted]);
+  });
+
+  it('suit le lien d’invitation une seule fois', () => {
+    const { menu, sessionCode, lobbyForm, welcome, sent } = setUp('?session=k7pm');
+
+    welcome();
+    welcome();
+    expect(sessionCode.textContent).toBe('K7PM');
+    menu.quit.emit('click', {});
+    welcome();
+
+    expect(lobbyForm.hidden).toBe(false);
+    expect(sent()).toStrictEqual([{ type: 'joinSession', code: 'K7PM' }, { type: 'leave' }]);
   });
 
   it('signale la perte de la liaison', () => {

@@ -19,22 +19,22 @@ import { describe, expect, it, vi } from 'vitest';
 import { fakeMenu } from '../testing/fake-menu';
 import { startMenu, type MenuElements, type MenuState } from './menu';
 
-const shared: MenuState = { connected: true, waiting: true, solo: false, pending: false, over: false };
-const solo: MenuState = { ...shared, solo: true };
+const shared: MenuState = { connected: true, place: 'shared', pending: false, over: false };
+const solo: MenuState = { ...shared, place: 'solo' };
+const session: MenuState = { ...shared, place: 'session' };
 
 function setUp() {
   const elements = fakeMenu();
   const changed = vi.fn();
-  const actions = { playSolo: vi.fn(), leave: vi.fn() };
+  const actions = { playSolo: vi.fn(), leave: vi.fn(), settingsChanged: vi.fn() };
   const menu = startMenu(elements as unknown as MenuElements, changed, actions);
   return { ...elements, menu, changed, actions };
 }
 
 describe('menu', () => {
-  it('ouvre le multijoueur à l’arrivée, et la salle seulement en attente', () => {
+  it('ouvre le multijoueur à l’arrivée', () => {
     const { menu, multiplayer, settingsView, creditsView } = setUp();
 
-    expect(menu.render({ ...shared, waiting: false })).toBe(false);
     expect(menu.render(shared)).toBe(true);
     expect(multiplayer.ariaPressed).toBe('true');
     expect(settingsView.hidden).toBe(true);
@@ -89,6 +89,25 @@ describe('menu', () => {
     expect(button.disabled).toBe(true);
     expect(multiplayer.disabled).toBe(true);
     expect(multiplayer.ariaPressed).toBe('false');
+  });
+
+  it('garde le multijoueur ouvert en session, avec « Quitter » et sans « Solo »', () => {
+    const { menu, solo: button, multiplayer, quit } = setUp();
+
+    expect(menu.render(session)).toBe(true);
+    expect(quit.hidden).toBe(false);
+    expect(button.disabled).toBe(true);
+    expect(multiplayer.disabled).toBe(false);
+    expect(multiplayer.ariaPressed).toBe('true');
+  });
+
+  it('signale un réglage changé', () => {
+    const { litLamp, startLevel, actions } = setUp();
+
+    litLamp.emit('change');
+    startLevel.emit('change');
+
+    expect(actions.settingsChanged).toHaveBeenCalledTimes(2);
   });
 
   it('propose de rejouer une partie solo finie', () => {
