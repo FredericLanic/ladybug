@@ -27,7 +27,14 @@ const createStage = vi.hoisted(() => vi.fn(() => ({ draw: vi.fn(), setDebug: vi.
 vi.mock('./render/stage', () => ({ createStage }));
 
 function fakeElement() {
-  return { ...fakeTarget(), textContent: '', value: '', disabled: false, replaceChildren: vi.fn() };
+  return {
+    ...fakeTarget(),
+    textContent: '',
+    value: '',
+    disabled: false,
+    replaceChildren: vi.fn(),
+    classList: { add: vi.fn(), remove: vi.fn() },
+  };
 }
 
 describe('point d’entrée de la page', () => {
@@ -76,6 +83,13 @@ describe('point d’entrée de la page', () => {
     expect(opened).toStrictEqual(['ws://localhost:8080/game']);
     expect(elements.get('#info')?.textContent).toBe('Connexion au serveur…');
     expect(elements.get('#room')).toHaveProperty('hidden', true);
+    // les Crédits donnent la version du pom.xml
+    expect(elements.get('#version')?.textContent).toMatch(/^Version \d+\.\d+\.\d+/);
+    // l'icône de copie passe par le presse-papiers du navigateur
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    elements.get('#copy-code')?.emit('click');
+    expect(writeText).toHaveBeenCalledWith('');
     // la salle remplit les listes
     socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' }) });
     socket.emit('message', { data: JSON.stringify(sampleLobby()) });

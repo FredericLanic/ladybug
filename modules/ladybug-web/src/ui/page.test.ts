@@ -41,6 +41,10 @@ function setUp(search = '') {
   const invite = { hidden: false };
   const sessionCode = { textContent: '' };
   const link = { textContent: '' };
+  const copyButton = () => ({ ...fakeTarget(), classList: { add: vi.fn(), remove: vi.fn() } });
+  const copyCode = copyButton();
+  const copyLink = copyButton();
+  const copy = vi.fn().mockResolvedValue(true);
   const menu = fakeMenu();
   const players = { replaceChildren: vi.fn() };
   const portrait = { replaceChildren: vi.fn() };
@@ -54,11 +58,18 @@ function setUp(search = '') {
   const confirmed = { hidden: false };
   const change = { ...fakeTarget(), hidden: false };
   const countdown = { textContent: '', hidden: false };
+  const lost = { hidden: false };
+  const hud = { hidden: false };
+  const hudLevel = { textContent: '' };
+  const hudScore = { textContent: '' };
+  const livesCount = { textContent: '' };
+  const lives = { replaceChildren: vi.fn(), ariaLabel: '' };
+  const newLife = () => 'rond';
   const debug = { textContent: '', hidden: true };
   const newOption = (value: string, label: string) => `${value}:${label}`;
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
-  const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link };
+  const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
   const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
@@ -406,6 +417,8 @@ describe('page', () => {
     menu.litLamp.emit('change');
     receive(sampleFrame('IN_GAME'));
     menu.litLamp.emit('change');
+    // la partie lancée, plus personne n'est attendu : le code s'efface
+    expect(invite.hidden).toBe(true);
 
     expect(sent()).toStrictEqual([
       { type: 'createSession', expectedPlayers: 3, settings: { litLamp: false, startLevel: 2 } },
@@ -416,6 +429,54 @@ describe('page', () => {
     welcome();
     expect(invite.hidden).toBe(true);
     expect(lobbyForm.hidden).toBe(false);
+  });
+
+  it('montre le bandeau pendant la partie : un rond par vie, un nombre au-delà de 5', () => {
+    const { hud, hudLevel, hudScore, livesCount, lives, welcome, receive, enter } = setUp();
+    welcome();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    expect(hud.hidden).toBe(true);
+
+    const playing = sampleFrame('IN_GAME');
+    const withLives = (leftLifes: number) => ({ ...playing, numLevel: 2, score: 500, ladybug: { ...playing.ladybug, leftLifes } });
+    receive(withLives(5));
+
+    expect(hud.hidden).toBe(false);
+    expect(hudLevel.textContent).toBe('2');
+    expect(hudScore.textContent).toBe('500');
+    expect(livesCount.textContent).toBe('');
+    expect(lives.ariaLabel).toBe('5 vies');
+    expect(lives.replaceChildren).toHaveBeenLastCalledWith('rond', 'rond', 'rond', 'rond', 'rond');
+
+    receive(withLives(8));
+
+    expect(livesCount.textContent).toBe('8');
+    expect(lives.replaceChildren).toHaveBeenLastCalledWith('rond');
+  });
+
+  it('copie le code et le lien, et le montre par une coche', async () => {
+    vi.useFakeTimers();
+    const { copy, copyCode, copyLink, notice, welcome, receive, enter } = setUp();
+    enter();
+    receive({ type: 'sessionCreated', code: 'K7PM' });
+
+    copyCode.emit('click');
+    copyLink.emit('click');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(copy.mock.calls).toStrictEqual([['K7PM'], ['http://pc:8080/?session=K7PM']]);
+    expect(copyCode.classList.add).toHaveBeenCalledWith('done');
+    expect(copyCode.classList.remove).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(copyCode.classList.remove).toHaveBeenCalledWith('done');
+
+    copy.mockResolvedValue(false);
+    welcome();
+    copyCode.emit('click');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(notice.textContent).toContain('Copie impossible');
+    vi.useRealTimers();
   });
 
   it('rejoint avec le code tapé, et reste dans la partie commune s’il est inconnu', () => {
@@ -435,7 +496,8 @@ describe('page', () => {
     joinForm.emit('submit', { preventDefault });
     welcome();
 
-    expect(invite.hidden).toBe(false);
+    // un invité n'a personne à inviter : le code reste caché
+    expect(invite.hidden).toBe(true);
     expect(sessionCode.textContent).toBe('K7PM');
     const wanted = { type: 'joinSession', code: 'K7PM' };
     expect(sent()).toStrictEqual([wanted, wanted]);
@@ -455,11 +517,12 @@ describe('page', () => {
   });
 
   it('signale la perte de la liaison', () => {
-    const { socket, notice, start } = setUp();
+    const { socket, lost, start } = setUp();
+    expect(lost.hidden).toBe(true);
 
     socket.emit('close');
 
-    expect(notice.textContent).toContain('Connexion perdue');
+    expect(lost.hidden).toBe(false);
     expect(start.disabled).toBe(true);
   });
 });

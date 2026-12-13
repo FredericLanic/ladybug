@@ -78,13 +78,13 @@ describe('état de la partie', () => {
     expect(describeSession(inRoom({ expectedPlayers: 1, players: [guest] }))).toBe('Personne ne joue Ladybug.');
   });
 
-  it('affiche le niveau, le score et les vies pendant la partie', () => {
+  it('ne dit rien une fois la partie lancée : le bandeau s’en charge', () => {
     const playing = receive(welcomed, sampleFrame('IN_GAME'));
 
     expect(isPlaying(playing)).toBe(true);
     expect(isWaiting(playing)).toBe(false);
-    expect(describeSession(playing)).toBe('Niveau 1, score 500, vies 3');
-    expect(describeSession(receive(welcomed, sampleFrame('LEVEL_END')))).toBe('LEVEL_END');
+    expect(describeSession(playing)).toBe('');
+    expect(describeSession(receive(welcomed, sampleFrame('LEVEL_END')))).toBe('');
   });
 
   it('retient un refus, que la salle efface, et la perte de la liaison', () => {
@@ -95,7 +95,8 @@ describe('état de la partie', () => {
     const lost = disconnected(receive(welcomed, sampleFrame('IN_GAME')));
 
     expect(isPlaying(lost)).toBe(false);
-    expect(lost.notice).toContain('Connexion perdue');
+    expect(lost.lost).toBe(true);
+    expect(lost.notice).toBe('');
   });
 
   it('entre en solo à l’accueil qui suit la demande, sans rien garder de l’autre salle', () => {

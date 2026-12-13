@@ -18,7 +18,11 @@
 import { gameUrl } from './net/connection';
 import { IMAGES } from './render/images';
 import { createStage } from './render/stage';
+import { copyText } from './ui/copy';
 import { startPage } from './ui/page';
+
+/** Remplacé à la construction par la version du pom.xml (voir vite.config.ts). */
+declare const __VERSION__: string;
 
 function element<T extends Element>(selector: string): T {
   const found = document.querySelector<T>(selector);
@@ -33,6 +37,7 @@ const screen = createStage(element<HTMLElement>('#game'), (reason) => {
   notice.textContent = reason;
 });
 
+element<HTMLElement>('#version').textContent = `Version ${__VERSION__}`;
 startPage(
   {
     info: element<HTMLElement>('#info'),
@@ -59,12 +64,26 @@ startPage(
     invite: element<HTMLElement>('#invite'),
     sessionCode: element<HTMLElement>('#session-code'),
     link: element<HTMLElement>('#link'),
+    copyCode: element<HTMLButtonElement>('#copy-code'),
+    copyLink: element<HTMLButtonElement>('#copy-link'),
+    copy: (text) => copyText(text, navigator.clipboard, document),
     players: element<HTMLElement>('#players'),
     me: element<HTMLElement>('#me'),
     chosen: element<HTMLElement>('#chosen'),
     confirmed: element<HTMLElement>('#confirmed'),
     change: element<HTMLButtonElement>('#change'),
     countdown: element<HTMLElement>('#countdown'),
+    hud: element<HTMLElement>('#hud'),
+    hudLevel: element<HTMLElement>('#hud-level'),
+    hudScore: element<HTMLElement>('#hud-score'),
+    livesCount: element<HTMLElement>('#lives-count'),
+    lives: element<HTMLElement>('#lives'),
+    newLife: () => {
+      const life = document.createElement('span');
+      life.className = 'life';
+      return life;
+    },
+    lost: element<HTMLElement>('#lost'),
     sizeField: element<HTMLElement>('#size-field'),
     size: element<HTMLSelectElement>('#size'),
     character: element<HTMLSelectElement>('#character'),

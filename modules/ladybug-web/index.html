@@ -49,10 +49,91 @@
         color: #888;
         cursor: default;
       }
-      /* le labyrinthe tient dans la fenêtre, sans être déformé */
+      /* le labyrinthe remplit la largeur du jeu, sans être déformé */
       #game canvas {
-        max-width: 100%;
-        max-height: 95vh;
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      /*
+       * La largeur du jeu est fixe, quel que soit le nombre de cases : un labyrinthe plus large est
+       * réduit. Elle ne cède qu'à une fenêtre trop petite, en laissant la place du bandeau dessous.
+       */
+      #board {
+        width: min(736px, 100%, calc(95vh - 70px));
+        margin: 0 auto;
+      }
+      /* le niveau, le score et les vies, sous le labyrinthe */
+      #hud {
+        position: relative;
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: center;
+        margin: 4px 0;
+        padding: 12px 0;
+        /* le cadre se mesure sur la largeur du bandeau, celle du labyrinthe */
+        container-type: inline-size;
+      }
+      /*
+       * Le cadre reprend le « tube » des murs (render/stage.ts) : mêmes couleurs et mêmes
+       * épaisseurs, à l'échelle du dessin, dont stage.ts donne la largeur en points (736 pour
+       * 15 cases). Comme le mur extérieur, son axe est à 8 points du bord.
+       */
+      #hud::before,
+      #hud::after {
+        --u: calc(100cqw / var(--maze-points, 736));
+        content: '';
+        position: absolute;
+        pointer-events: none;
+        border-style: solid;
+      }
+      #hud::before {
+        inset: calc(6.5 * var(--u));
+        border-width: calc(3 * var(--u));
+        border-color: #6464ff;
+        border-radius: calc(25.5 * var(--u));
+        box-shadow:
+          0 0 0 calc(1.5 * var(--u)) #2121ff,
+          0 0 0 calc(2.5 * var(--u)) #0a0a4d,
+          inset 0 0 0 calc(1.5 * var(--u)) #2121ff,
+          inset 0 0 0 calc(2.5 * var(--u)) #0a0a4d;
+      }
+      /* le filet clair, décalé d'un point vers le haut et la gauche comme sur les murs */
+      #hud::after {
+        top: calc(6.5 * var(--u));
+        left: calc(6.5 * var(--u));
+        right: calc(8.5 * var(--u));
+        bottom: calc(8.5 * var(--u));
+        border-width: var(--u);
+        border-color: #d3d3ff;
+        border-radius: calc(24.5 * var(--u));
+      }
+      /* sinon « display: grid » montrerait un bandeau caché */
+      #hud[hidden] {
+        display: none;
+      }
+      #hud .label {
+        display: block;
+        color: #aab;
+        font-size: 12px;
+      }
+      #hud strong {
+        font-size: 20px;
+      }
+      .lives,
+      #lives {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        min-height: 24px;
+      }
+      .life {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #3553a4;
       }
       /* le décompte se pose au milieu du niveau */
       #stage {
@@ -71,29 +152,146 @@
         text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
         pointer-events: none;
       }
-      /* le rond vert qui lance la partie, gris tant qu'elle ne peut pas l'être */
-      #start {
-        width: 40px;
-        height: 40px;
-        margin-left: 12px;
-        border: 0;
-        border-radius: 50%;
-        background: #1fae3d;
+      /* la perte de la liaison s'annonce au milieu du labyrinthe, là où l'on regarde */
+      #lost {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 90%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 16px 24px;
+        border: 2px solid #6464ff;
+        border-radius: 10px;
+        background: #000;
+        font-size: 20px;
+      }
+      /* un même cadre pour chaque bloc, aussi large que les boutons du menu */
+      .frame {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 8px 0;
+        padding: 12px 10px;
+        border: 2px solid #6464ff;
+        border-radius: 8px;
+      }
+      /* le même espace en haut et en bas : un écart fixe entre les lignes, sans marges aux bords */
+      .frame:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      p.frame:not([hidden]) {
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+      }
+      .frame p,
+      #players div:first-child {
+        margin-top: 0;
+      }
+      .frame p,
+      #players div:last-child {
+        margin-bottom: 0;
+      }
+      #size {
+        width: 56px;
+      }
+      #players:empty {
+        display: none;
+      }
+      /* les boutons, listes et champs ont le rendu des boutons du menu */
+      #create,
+      #join,
+      #ready,
+      #change,
+      #start,
+      aside select,
+      aside input[type='text'] {
+        /* dans les zones, les boutons ont la hauteur des listes et du champ */
+        box-sizing: border-box;
+        height: 28px;
+        padding: 0 10px;
+        border: 2px solid #6464ff;
+        border-radius: 8px;
+        background: #000;
         color: #fff;
         font-size: 14px;
-        font-weight: bold;
-        vertical-align: middle;
+      }
+      #create,
+      #join,
+      #ready,
+      #change,
+      #start,
+      aside select {
         cursor: pointer;
       }
-      #start:disabled {
-        background: #444;
+      #create:disabled,
+      #join:disabled,
+      #ready:disabled,
+      #start:disabled,
+      aside select:disabled {
+        border-color: #444;
         color: #888;
         cursor: default;
       }
-      /* le lien d'invitation se sélectionne d'un clic, sans déborder du menu */
+      aside input[type='checkbox'] {
+        accent-color: #6464ff;
+      }
+      /* une ligne par chose à copier : son nom, sa valeur, son icône */
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      .value {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-align: left;
+        text-overflow: ellipsis;
+      }
+      #session-code {
+        /* centré dans la place que laissent son nom et son icône */
+        text-align: center;
+        font-size: 20px;
+        letter-spacing: 3px;
+      }
+      /* le lien se sélectionne aussi d'un clic */
       #link {
-        overflow-wrap: anywhere;
+        font-size: 12px;
         user-select: all;
+      }
+      .copy {
+        display: inline-flex;
+        flex: none;
+        padding: 4px;
+        border: 2px solid #6464ff;
+        border-radius: 8px;
+        background: #000;
+        color: #fff;
+        cursor: pointer;
+      }
+      .copy svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      /* l'icône de copie devient un moment une coche */
+      .copy .check,
+      .copy.done .sheets {
+        display: none;
+      }
+      .copy.done .check {
+        display: inline;
       }
       #code {
         text-transform: uppercase;
@@ -118,6 +316,10 @@
         height: 100%;
         object-fit: contain;
       }
+      /* le logo est dessiné pour une coccinelle qui monte : un quart de tour le rend lisible, à gauche */
+      .portrait img[src*='OXup'] {
+        transform: rotate(90deg);
+      }
       #debug {
         position: fixed;
         top: 0;
@@ -141,53 +343,84 @@
         </nav>
         <p id="info"></p>
         <section id="lobby-form" hidden>
-          <p>
+          <p class="frame">
             <label for="new-size">Joueurs</label>
             <select id="new-size"></select>
             <button id="create" type="button">Créer</button>
           </p>
           <form id="join-form">
-            <p>
+            <p class="frame">
               <label for="code">Code</label>
               <input id="code" type="text" size="6" maxlength="6" autocomplete="off" />
               <button id="join" type="submit">Rejoindre</button>
             </p>
           </form>
         </section>
-        <section id="invite" hidden>
-          <p>Code de la session : <strong id="session-code"></strong></p>
-          <p>Lien à envoyer : <span id="link"></span></p>
+        <section id="invite" class="frame" hidden>
+          <div class="row">
+            <span class="label">Code de la session</span>
+            <strong id="session-code" class="value"></strong>
+            <button id="copy-code" class="copy" type="button" aria-label="Copier le code" title="Copier le code">
+              <svg class="sheets" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15H4V4h11v1" />
+              </svg>
+              <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+            </button>
+          </div>
+          <div class="row">
+            <span class="label">Invitation</span>
+            <span id="link" class="value"></span>
+            <button id="copy-link" class="copy" type="button" aria-label="Copier le lien d’invitation" title="Copier le lien d’invitation">
+              <svg class="sheets" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15H4V4h11v1" />
+              </svg>
+              <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+            </button>
+          </div>
         </section>
-        <section id="room" hidden>
-            <p id="size-field" hidden>
-              <label for="size">Nombre</label>
-              <select id="size" disabled></select>
-              <button id="start" type="button" aria-label="Lancer le jeu" disabled hidden>GO</button>
-            </p>
-            <p id="me" hidden>
-              <span id="portrait"></span>
-              <select id="character" aria-label="Personnage" disabled></select>
-              <span id="chosen" hidden></span>
-              <button id="ready" type="button" disabled>Prêt</button>
-              <span id="confirmed" role="img" aria-label="Prêt" hidden>✅</span>
-              <button id="change" type="button" hidden>Changer</button>
-            </p>
-            <div id="players"></div>
+        <section id="room" class="frame" hidden>
+          <p id="size-field" hidden>
+            <label for="size">Nombre de joueurs</label>
+            <select id="size" disabled></select>
+          </p>
+          <p id="me" hidden>
+            <span id="portrait"></span>
+            <select id="character" aria-label="Personnage" disabled></select>
+            <span id="chosen" hidden></span>
+            <button id="ready" type="button" disabled>Prêt</button>
+            <span id="confirmed" role="img" aria-label="Prêt" hidden>✅</span>
+            <button id="change" type="button" hidden>Changer</button>
+          </p>
+          <div id="players"></div>
+          <button id="start" type="button" disabled hidden>Lancer</button>
         </section>
-        <section id="settings" hidden>
+        <section id="settings" class="frame" hidden>
           <p><label><input id="lit-lamp" type="checkbox" /> Mode lampe</label></p>
           <p><label>Niveau de départ <select id="start-level"></select></label></p>
-          <p>Pour une partie Solo, ou pour la session que tu organises.</p>
         </section>
-        <section id="credits" hidden>
+        <section id="credits" class="frame" hidden>
           <p>Jeu et images : Frédéric Lanic.</p>
           <p>Licence GPL v3.</p>
+          <p id="version"></p>
         </section>
         <p id="notice" role="status"></p>
       </aside>
       <div id="stage">
+        <div id="board">
         <div id="game"></div>
+        <div id="hud" hidden>
+          <div><span class="label">Niveau</span><strong id="hud-level"></strong></div>
+          <div><span class="label">Score</span><strong id="hud-score"></strong></div>
+          <div>
+            <span class="label">Vies</span>
+            <span class="lives"><strong id="lives-count"></strong><span id="lives" role="img"></span></span>
+          </div>
+        </div>
+        </div>
         <p id="countdown" role="status" hidden></p>
+        <p id="lost" role="alert" hidden>Connexion perdue</p>
       </div>
       <pre id="debug" hidden></pre>
     </main>

@@ -24,7 +24,7 @@ export function fakeMenu() {
   return {
     solo: { ...button(), disabled: false, textContent: 'Solo' },
     multiplayer: { ...button(), disabled: false },
-    settings: button(),
+    settings: { ...button(), disabled: false },
     credits: button(),
     quit: { ...fakeTarget(), hidden: false, disabled: false },
     settingsView: { hidden: false },

@@ -22,12 +22,13 @@ import type { GameSettings } from '../protocol/messages';
 type View = 'play' | 'settings' | 'credits';
 
 type Button = Pick<HTMLButtonElement, 'ariaPressed' | 'addEventListener'>;
+type Lockable = Button & Pick<HTMLButtonElement, 'disabled'>;
 type Panel = Pick<HTMLElement, 'hidden'>;
 
 export interface MenuElements {
   solo: Button & Pick<HTMLButtonElement, 'disabled' | 'textContent'>;
   multiplayer: Button & Pick<HTMLButtonElement, 'disabled'>;
-  settings: Button;
+  settings: Lockable;
   credits: Button;
   /** « Quitter », montré seulement dans une partie privée. */
   quit: Pick<HTMLButtonElement, 'hidden' | 'disabled' | 'addEventListener'>;
@@ -51,6 +52,8 @@ export interface MenuState {
   pending: boolean;
   /** La partie solo est finie : on peut la rejouer. */
   over: boolean;
+  /** Les réglages ne se changent pas : partie lancée, ou session organisée par un autre. */
+  locked: boolean;
 }
 
 /** Les demandes faites au serveur par les boutons du menu. */
@@ -97,7 +100,10 @@ export function startMenu(elements: MenuElements, changed: () => void, actions: 
   );
 
   return {
-    render({ connected, place, pending, over }) {
+    render({ connected, place, pending, over, locked }) {
+      if (locked && view === 'settings') {
+        view = 'play';
+      }
       const playing = view === 'play';
       const solo = place === 'solo';
       elements.solo.ariaPressed = String(playing && solo);
@@ -110,6 +116,7 @@ export function startMenu(elements: MenuElements, changed: () => void, actions: 
       elements.quit.hidden = place === 'shared';
       elements.quit.disabled = !connected || pending;
       elements.settings.ariaPressed = String(view === 'settings');
+      elements.settings.disabled = locked;
       elements.credits.ariaPressed = String(view === 'credits');
       elements.settingsView.hidden = view !== 'settings';
       elements.creditsView.hidden = view !== 'credits';
