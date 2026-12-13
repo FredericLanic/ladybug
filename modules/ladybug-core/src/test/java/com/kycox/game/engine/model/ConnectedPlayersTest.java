@@ -67,6 +67,17 @@ class ConnectedPlayersTest {
 	}
 
 	@Test
+	void theComputerTakesBackEveryGhostAndTheChoicesRemain() {
+		players.choose("ben", "Blinky");
+		ghosts.setHumanPlayer(blinky);
+
+		players.releaseGhosts();
+
+		assertThat(ghosts.getHumanGhosts()).isEmpty();
+		assertThat(players.characterOf("ben")).contains("Blinky");
+	}
+
+	@Test
 	void eachAccountReachesItsOwnCharacter() {
 		players.choose("anna", PlayerInputs.LADYBUG);
 		players.choose("ben", "Blinky");

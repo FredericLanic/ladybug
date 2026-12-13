@@ -1,12 +1,12 @@
 /** La page : relie le serveur, le clavier et les éléments affichés. */
 import {
-  describePlayers,
   describeSession,
   disconnected,
   isOrganizer,
   isPlaying,
   isReady,
   isWaiting,
+  listOthers,
   myCharacter,
   NEW_SESSION,
   receive,
@@ -15,33 +15,53 @@ import {
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
 import type { LobbyState } from '../protocol/messages';
+import type { ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { describeDebug } from './debug-panel';
+import { portraitOf } from './portrait';
 
+/** Ce que la page attend d'une liste déroulante. */
 type Choice = Pick<HTMLSelectElement, 'value' | 'disabled' | 'replaceChildren' | 'addEventListener'>;
 
 export interface PageElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
+  /** Le cadre des messages : au milieu, ou en bandeau au-dessus du niveau pendant la partie. */
+  panel: Pick<HTMLElement, 'className'>;
   room: Pick<HTMLElement, 'hidden'>;
-  players: Pick<HTMLElement, 'textContent'>;
+  /** La ligne de ce navigateur, affichée une fois le nombre de joueurs choisi. */
+  me: Pick<HTMLElement, 'hidden'>;
+  /** Le personnage confirmé, écrit à la place de la liste. */
+  chosen: Pick<HTMLElement, 'textContent' | 'hidden'>;
+  confirmed: Pick<HTMLElement, 'hidden'>;
+  change: Pick<HTMLButtonElement, 'hidden' | 'addEventListener'>;
+  /** Le décompte, au milieu du niveau. */
+  countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
+  players: Pick<HTMLElement, 'replaceChildren'>;
+  /** L'image de mon personnage. */
+  portrait: Pick<HTMLElement, 'replaceChildren'>;
   /** Le nombre de joueurs et son libellé, réservés à l'organisateur. */
   sizeField: Pick<HTMLElement, 'hidden'>;
   size: Choice;
-  character: Choice;
-  ready: Pick<HTMLButtonElement, 'disabled' | 'textContent' | 'addEventListener'>;
+  character: Choice & Pick<HTMLSelectElement, 'hidden'>;
+  ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
   newOption(value: string, label: string): HTMLOptionElement;
+  newPortrait(layers: ImageName[]): Node;
+  newLine(...parts: (Node | string)[]): Node;
 }
 
+/** Branche la page : les messages du serveur la mettent à jour, ses boutons envoient les demandes. */
 export function startPage(elements: PageElements, socket: SocketLike, keys: KeyTarget, screen: Screen): void {
   let session = NEW_SESSION;
   let debug = false;
   // la partie est demandée : un second clic serait refusé par le serveur
   let asked = false;
+  // les images ne sont refaites que si un fantôme de plus est connu
+  let drawnColors = '';
 
-  // les listes ne sont refaites qu'avec la salle : 25 fois par seconde, le choix serait perdu
+  // les listes ne sont pas refaites à chaque image : 25 fois par seconde, le choix serait perdu
   const listRoom = (room: LobbyState) => {
     const sizes = Array.from({ length: room.maxPlayers }, (_, index) => String(index + 1));
     elements.size.replaceChildren(
@@ -54,7 +74,14 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
       elements.newOption('', 'Regarder'),
     );
     elements.character.value = myCharacter(session);
-    elements.players.textContent = describePlayers(session);
+    const portrait = (character: string) => elements.newPortrait(portraitOf(character, session.ghostColors));
+    elements.portrait.replaceChildren(portrait(myCharacter(session)));
+    elements.players.replaceChildren(
+      ...listOthers(session).map(({ character, text }) =>
+        character === null ? elements.newLine(text) : elements.newLine(portrait(character), text),
+      ),
+    );
+    drawnColors = Object.keys(session.ghostColors).join();
   };
 
   const show = (next: Session) => {
@@ -64,13 +91,25 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     elements.info.textContent = describeSession(session);
     elements.notice.textContent = session.notice;
     elements.room.hidden = !waiting;
+    const inGame = session.status !== null && session.status !== 'PROGRAM_PRESENTATION';
+    elements.panel.className = inGame ? 'banner' : '';
     elements.sizeField.hidden = !organizer;
     elements.start.hidden = !organizer;
     elements.size.disabled = !waiting || !organizer;
+    const ready = isReady(session);
+    elements.me.hidden = (session.lobby?.expectedPlayers ?? 0) === 0;
     elements.character.disabled = !waiting;
+    elements.character.hidden = ready;
+    elements.chosen.hidden = !ready;
+    elements.chosen.textContent = myCharacter(session);
     elements.ready.disabled = !waiting || !myCharacter(session);
-    elements.ready.textContent = isReady(session) ? 'Pas prêt' : 'Prêt';
-    const counting = (session.lobby?.countdown ?? 0) > 0;
+    elements.ready.hidden = ready;
+    elements.confirmed.hidden = !ready;
+    elements.change.hidden = !ready;
+    const count = session.lobby?.countdown ?? 0;
+    const counting = count > 0;
+    elements.countdown.hidden = !waiting || !counting;
+    elements.countdown.textContent = String(count);
     elements.start.disabled = asked || counting || !waiting || !organizer || !session.lobby?.canStart;
   };
 
@@ -80,7 +119,8 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
       asked = asked && message.type !== 'lobby' && message.type !== 'rejected';
       show(receive(session, message));
       // après un refus, les listes reprennent ce que dit le serveur
-      if ((message.type === 'lobby' || message.type === 'rejected') && session.lobby !== null) {
+      const newColors = message.type === 'frame' && Object.keys(session.ghostColors).join() !== drawnColors;
+      if ((message.type === 'lobby' || message.type === 'rejected' || newColors) && session.lobby !== null) {
         listRoom(session.lobby);
       }
       if (message.type === 'layout' || message.type === 'frame') {
@@ -100,7 +140,10 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     send({ type: 'chooseCharacter', character: elements.character.value || null });
   });
   elements.ready.addEventListener('click', () => {
-    send({ type: 'ready', ready: !isReady(session) });
+    send({ type: 'ready', ready: true });
+  });
+  elements.change.addEventListener('click', () => {
+    send({ type: 'ready', ready: false });
   });
   elements.start.addEventListener('click', () => {
     send({ type: 'start' });

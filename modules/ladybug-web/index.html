@@ -18,9 +18,78 @@
         max-width: 100%;
         max-height: 75vh;
       }
-      /* une ligne par personne dans la salle */
-      #players {
-        white-space: pre-line;
+      /* le décompte se pose au milieu du niveau */
+      #stage {
+        position: relative;
+      }
+      #countdown {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        margin: 0;
+        font-size: 15vh;
+        font-weight: bold;
+        text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
+        pointer-events: none;
+      }
+      /* le rond vert qui lance la partie, gris tant qu'elle ne peut pas l'être */
+      #start {
+        width: 40px;
+        height: 40px;
+        margin-left: 12px;
+        border: 0;
+        border-radius: 50%;
+        background: #1fae3d;
+        color: #fff;
+        font-size: 14px;
+        font-weight: bold;
+        vertical-align: middle;
+        cursor: pointer;
+      }
+      #start:disabled {
+        background: #444;
+        color: #888;
+        cursor: default;
+      }
+      /* le cadre de la salle et de ses messages, au milieu de la fenêtre dès le chargement : le niveau n'est pas encore dessiné */
+      #panel {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        min-width: 260px;
+        padding: 0 24px;
+        background: #000;
+        border: 2px solid #6464ff;
+        border-radius: 16px;
+        white-space: nowrap;
+      }
+      /* pendant la partie, les messages reviennent au-dessus du niveau */
+      #panel.banner {
+        position: static;
+        transform: none;
+        border: 0;
+      }
+      #panel p:empty {
+        display: none;
+      }
+      #players div {
+        margin: 12px 0;
+      }
+      /* l'image d'un personnage : corps, yeux et chapeau l'un sur l'autre */
+      .portrait {
+        display: inline-grid;
+        width: 32px;
+        height: 32px;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      .portrait img {
+        grid-area: 1 / 1;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
       #debug {
         position: fixed;
@@ -35,24 +104,30 @@
   <body>
     <main>
       <h1>Ladybug</h1>
-      <p id="info"></p>
-      <section id="room" hidden>
-        <p>
-          <span id="size-field" hidden>
-            <label for="size">Joueurs attendus</label>
-            <select id="size" disabled></select>
-          </span>
-          <label for="character">Personnage</label>
-          <select id="character" disabled></select>
-        </p>
-        <p id="players"></p>
-        <p>
-          <button id="ready" type="button" disabled>Prêt</button>
-          <button id="start" type="button" disabled hidden>Lancer maintenant</button>
-        </p>
-      </section>
-      <p id="notice" role="status"></p>
-      <div id="game"></div>
+      <div id="stage">
+        <div id="panel">
+          <p id="info"></p>
+          <section id="room" hidden>
+            <p id="size-field" hidden>
+              <label for="size">Nombre</label>
+              <select id="size" disabled></select>
+              <button id="start" type="button" aria-label="Lancer le jeu" disabled hidden>GO</button>
+            </p>
+            <p id="me" hidden>
+              <span id="portrait"></span>
+              <select id="character" aria-label="Personnage" disabled></select>
+              <span id="chosen" hidden></span>
+              <button id="ready" type="button" disabled>Prêt</button>
+              <span id="confirmed" role="img" aria-label="Prêt" hidden>✅</span>
+              <button id="change" type="button" hidden>Changer</button>
+            </p>
+            <div id="players"></div>
+          </section>
+          <p id="notice" role="status"></p>
+        </div>
+        <div id="game"></div>
+        <p id="countdown" role="status" hidden></p>
+      </div>
       <pre id="debug" hidden></pre>
     </main>
     <script type="module" src="/src/main.ts"></script>

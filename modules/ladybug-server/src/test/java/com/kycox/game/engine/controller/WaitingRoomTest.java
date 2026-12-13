@@ -416,6 +416,8 @@ class WaitingRoomTest {
 		assertThat(state().countdown()).isZero();
 		assertThat(state().players()).extracting(ServerMessage.Player::ready).containsExactly(false, false);
 		verify(gameModel, times(1)).startWithHumanGhosts(any());
+		// l'ordinateur a repris les fantômes, une seule fois, au retour dans la salle
+		verify(ghostsGroup).setAllComputed();
 	}
 
 	@Test

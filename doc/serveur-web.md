@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étapes W4a, W6b et W9a (protocole version 2).
+État décrit : étapes W4a, W6b, W9a et salle allégée (protocole version 2).
 
 ## 1. Vue d'ensemble
 
@@ -34,7 +34,7 @@ java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 - La page est sur http://localhost:8080, depuis ce poste seulement (pas encore de comptes : W5).
 - Pour jouer à plusieurs sur le même Wi-Fi, ajouter `--server.address=0.0.0.0` ; les autres ouvrent `http://<adresse du poste>:8080`. Certains Wi-Fi empêchent les appareils de se voir : le partage de connexion d'un téléphone passe alors. L'adresse du poste : `ipconfig` sur PC, `ipconfig getifaddr en0` sur Mac.
 - Avec `0.0.0.0`, **toute personne du même réseau peut jouer** (pas de compte) : seulement sur un Wi-Fi privé, et sans jamais ouvrir de port sur la box.
-- **Salle d'attente** (une seule) : le premier arrivé, l'organisateur, choisit le nombre de joueurs (4 au plus, un fantôme reste à l'ordinateur) ; lui seul voit ce choix et le bouton « Lancer maintenant », chacun reçoit un personnage libre, peut en changer, puis clique sur « Prêt ». Les autres regardent. Rien ne part tout seul : quand tous les joueurs présents sont prêts et que l'un d'eux tient Ladybug, l'organisateur clique sur « Lancer maintenant », et la partie part après le décompte 3, 2, 1. Changer de personnage ou retirer son « Prêt » annule le décompte. Après une partie, chacun confirme de nouveau.
+- **Salle d'attente** (une seule) : le premier arrivé, l'organisateur, choisit d'abord le nombre de joueurs (4 au plus, un fantôme reste à l'ordinateur) ; les autres attendent ce choix. Chacun a alors sa ligne : un personnage libre (modifiable) et « Prêt ». Après « Prêt », le nom du personnage remplace la liste, avec une coche verte et le bouton « Changer ». Chacun voit les autres et s'ils sont prêts ; l'image de chaque personnage accompagne son nom, le tout, messages compris, dans un cadre au centre du niveau. Rien ne part tout seul : Le rond vert « GO », à côté du nombre dans le même cadre et visible de l'organisateur seul, se dégrise quand tous les joueurs présents sont prêts et que l'un d'eux tient Ladybug ; la partie part après le décompte 3, 2, 1, affiché au milieu du niveau. « Changer » ou un nouveau joueur annule le décompte. Après une partie, l'ordinateur reprend tous les fantômes, qui bougent sur l'écran de présentation, et chacun confirme de nouveau.
 - Le niveau sauvegardé va dans le dossier temporaire `ladybug-server`, à part de celui du bureau.
 - Développement du front : `npm run dev` dans `modules/ladybug-web`, avec le serveur lancé à côté. Vite relaie `/game` vers le port 8080.
 
