@@ -14,43 +14,77 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/** Le menu à gauche : ce qu'il montre sous ses boutons. */
+/** Le menu à gauche : ses boutons, et ce qu'il montre dessous. */
+import type { GameSettings } from '../protocol/messages';
 
-/** La rubrique ouverte. */
-type View = 'multiplayer' | 'settings' | 'credits';
+/** La rubrique ouverte ; « play » : le jeu, solo ou à plusieurs selon la partie. */
+type View = 'play' | 'settings' | 'credits';
 
 type Button = Pick<HTMLButtonElement, 'ariaPressed' | 'addEventListener'>;
 type Panel = Pick<HTMLElement, 'hidden'>;
 
 export interface MenuElements {
-  multiplayer: Button;
+  solo: Button & Pick<HTMLButtonElement, 'disabled' | 'textContent'>;
+  multiplayer: Button & Pick<HTMLButtonElement, 'disabled'>;
   settings: Button;
   credits: Button;
+  /** « Quitter », montré seulement dans une partie privée. */
+  quit: Pick<HTMLButtonElement, 'hidden' | 'disabled' | 'addEventListener'>;
   settingsView: Panel;
   creditsView: Panel;
-  /** Le niveau de départ, dans les paramètres. */
-  startLevel: Pick<HTMLSelectElement, 'replaceChildren'>;
+  /** Les réglages, dans les paramètres. */
+  litLamp: Pick<HTMLInputElement, 'checked'>;
+  startLevel: Pick<HTMLSelectElement, 'value' | 'replaceChildren'>;
   newOption(value: string, label: string): HTMLOptionElement;
 }
 
 /** Le dernier niveau du jeu ; le serveur refuse au-delà. */
 const LAST_LEVEL = 30;
 
+/** Ce que la page sait et dont le menu dépend. */
+export interface MenuState {
+  connected: boolean;
+  /** Le serveur montre l'écran de présentation : on attend le départ. */
+  waiting: boolean;
+  /** Ce navigateur est dans sa partie solo. */
+  solo: boolean;
+  /** Un changement de partie est demandé, sans réponse pour l'instant. */
+  pending: boolean;
+  /** La partie solo est finie : on peut la rejouer. */
+  over: boolean;
+}
+
+/** Les demandes faites au serveur par les boutons du menu. */
+export interface MenuActions {
+  playSolo(): void;
+  leave(): void;
+}
+
 export interface Menu {
   /** Met le menu à jour et dit si la salle d'attente doit être montrée. */
-  render(waiting: boolean): boolean;
+  render(state: MenuState): boolean;
+  /** Les réglages choisis dans « Paramètres ». */
+  settings(): GameSettings;
 }
 
 /** @param changed appelé quand la rubrique change */
-export function startMenu(elements: MenuElements, changed: () => void): Menu {
+export function startMenu(elements: MenuElements, changed: () => void, actions: MenuActions): Menu {
   // la salle est ouverte d'entrée : le serveur y compte le navigateur dès son arrivée
-  let view: View = 'multiplayer';
+  let view: View = 'play';
 
   const open = (next: View) => {
     view = next;
     changed();
   };
-  elements.multiplayer.addEventListener('click', () => open('multiplayer'));
+  elements.solo.addEventListener('click', () => {
+    open('play');
+    actions.playSolo();
+  });
+  elements.multiplayer.addEventListener('click', () => open('play'));
+  elements.quit.addEventListener('click', () => {
+    open('play');
+    actions.leave();
+  });
   elements.settings.addEventListener('click', () => open('settings'));
   elements.credits.addEventListener('click', () => open('credits'));
 
@@ -59,13 +93,25 @@ export function startMenu(elements: MenuElements, changed: () => void): Menu {
   );
 
   return {
-    render(waiting) {
-      elements.multiplayer.ariaPressed = String(view === 'multiplayer');
+    render({ connected, waiting, solo, pending, over }) {
+      const playing = view === 'play';
+      elements.solo.ariaPressed = String(playing && solo);
+      // pendant sa partie, un second clic la remplacerait par une neuve
+      elements.solo.disabled = !connected || pending || (solo && !over);
+      elements.solo.textContent = solo && over ? 'Rejouer' : 'Solo';
+      elements.multiplayer.ariaPressed = String(playing && !solo);
+      // on sort de sa partie par « Quitter », pas par un clic de trop
+      elements.multiplayer.disabled = solo;
+      elements.quit.hidden = !solo;
+      elements.quit.disabled = !connected || pending;
       elements.settings.ariaPressed = String(view === 'settings');
       elements.credits.ariaPressed = String(view === 'credits');
       elements.settingsView.hidden = view !== 'settings';
       elements.creditsView.hidden = view !== 'credits';
-      return waiting && view === 'multiplayer';
+      return waiting && playing && !solo;
+    },
+    settings() {
+      return { litLamp: elements.litLamp.checked, startLevel: Number(elements.startLevel.value) };
     },
   };
 }

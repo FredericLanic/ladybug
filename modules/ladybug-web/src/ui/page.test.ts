@@ -130,7 +130,7 @@ describe('page', () => {
     expect(debug.textContent).toContain('pos: ');
     expect(screen.setDebug).toHaveBeenLastCalledWith(true);
 
-    keys.emit('keydown', { key: 'Enter' });
+    keys.emit('keydown', { key: 'Enter', preventDefault: vi.fn() });
 
     expect(debug.hidden).toBe(true);
     expect(screen.setDebug).toHaveBeenLastCalledWith(false);
@@ -277,6 +277,67 @@ describe('page', () => {
     receive(frame);
 
     expect(screen.draw).toHaveBeenCalledExactlyOnceWith(frame);
+  });
+
+  it('joue en solo avec les réglages, rejoue, puis revient à la partie commune', () => {
+    const { menu, room, info, countdown, welcome, receive, sent } = setUp();
+    const mine = sampleLobby({ expectedPlayers: 1 });
+    welcome();
+    receive(mine);
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    menu.litLamp.checked = true;
+    menu.startLevel.value = '4';
+
+    menu.solo.emit('click', {});
+    expect(menu.solo.disabled).toBe(true);
+    expect(menu.quit.hidden).toBe(true);
+    welcome();
+    // une dernière image de l'ancienne partie ne fait pas croire que la nouvelle a été jouée
+    receive(sampleFrame('IN_GAME'));
+    receive(sampleLobby({ expectedPlayers: 1, countdown: 3 }));
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+
+    expect(room.hidden).toBe(true);
+    expect(info.textContent).toBe('');
+    expect(countdown.hidden).toBe(false);
+    expect(menu.quit.hidden).toBe(false);
+    expect(menu.solo.textContent).toBe('Solo');
+
+    receive(sampleFrame('IN_GAME'));
+    expect(menu.solo.disabled).toBe(true);
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    expect(menu.solo.textContent).toBe('Rejouer');
+    expect(menu.solo.disabled).toBe(false);
+
+    menu.solo.emit('click', {});
+    welcome();
+    expect(menu.solo.textContent).toBe('Solo');
+
+    menu.quit.emit('click', {});
+    expect(menu.quit.disabled).toBe(true);
+    welcome();
+    receive(mine);
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+
+    expect(menu.quit.hidden).toBe(true);
+    expect(menu.solo.disabled).toBe(false);
+    expect(room.hidden).toBe(false);
+    const settings = { litLamp: true, startLevel: 4 };
+    expect(sent()).toStrictEqual([{ type: 'playSolo', settings }, { type: 'playSolo', settings }, { type: 'leave' }]);
+  });
+
+  it('reste dans la partie commune quand le serveur est complet', () => {
+    const { menu, room, notice, welcome, receive } = setUp();
+    welcome();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+
+    menu.solo.emit('click', {});
+    receive({ type: 'rejected', reason: 'Serveur complet' });
+
+    expect(notice.textContent).toBe('Serveur complet');
+    expect(menu.quit.hidden).toBe(true);
+    expect(menu.solo.disabled).toBe(false);
+    expect(room.hidden).toBe(false);
   });
 
   it('signale la perte de la liaison', () => {

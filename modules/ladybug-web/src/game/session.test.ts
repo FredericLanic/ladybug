@@ -23,12 +23,14 @@ import {
   describeSession,
   disconnected,
   isOrganizer,
+  isOver,
   isPlaying,
   isWaiting,
   listOthers,
   myCharacter,
   NEW_SESSION,
   receive,
+  request,
 } from './session';
 
 const welcomed = receive(NEW_SESSION, { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' });
@@ -91,6 +93,29 @@ describe('état de la partie', () => {
 
     expect(isPlaying(lost)).toBe(false);
     expect(lost.notice).toContain('Connexion perdue');
+  });
+
+  it('entre en solo à l’accueil qui suit la demande, sans rien garder de l’autre salle', () => {
+    const welcome = { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' } as const;
+    const solo = receive(request(inRoom(), 'solo'), welcome);
+
+    expect(solo.solo).toBe(true);
+    expect(solo.lobby).toBeNull();
+    expect(solo.status).toBeNull();
+    expect(solo.requested).toBeNull();
+    expect(solo.ghostColors).toStrictEqual(waiting.ghostColors);
+    expect(receive(request(solo, 'shared'), welcome).solo).toBe(false);
+    expect(receive(request(solo, 'solo'), { type: 'rejected', reason: 'non' }).requested).toBeNull();
+  });
+
+  it('dit quand la partie solo est finie', () => {
+    const solo = receive(request(welcomed, 'solo'), { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' });
+    const started = receive(receive(solo, sampleLobby()), sampleFrame('IN_GAME'));
+
+    expect(isOver(receive(solo, sampleFrame('PROGRAM_PRESENTATION')))).toBe(false);
+    expect(isOver(started)).toBe(false);
+    expect(isOver(receive(started, sampleFrame('PROGRAM_PRESENTATION')))).toBe(true);
+    expect(describeSession(receive(solo, sampleFrame('PROGRAM_PRESENTATION')))).toBe('');
   });
 
   it('ignore le labyrinthe, qui ne la concerne pas', () => {
