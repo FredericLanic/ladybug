@@ -154,3 +154,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 13/12/2026 — PC : S6 Solo et « Quitter » (PR #237), jar du serveur (PR #236), clôture légère
 - 13/12/2026 — PC : S7 Multijoueur web (PR #239, #240, #241), clôture légère
 - 13/12/2026 — PC : S8, fin de « menu et sessions », essai à deux PC réussi
+- 13/12/2026 — PC : README en anglais (PR #243), noms des fantômes (PR #244), clôture complète, 1555 tests
