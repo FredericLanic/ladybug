@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.server;
 
 import java.util.Map;
@@ -12,9 +28,6 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
-import com.kycox.game.engine.controller.NetworkController;
-import com.kycox.game.engine.controller.WaitingRoom;
-import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.ClientMessage;
 import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.Protocol;
@@ -23,7 +36,7 @@ import com.kycox.game.protocol.ServerMessage;
 
 /**
  * Ce qui arrive par le WebSocket (étape W3) : le bonjour, puis les ordres du
- * joueur, confiés au {@link NetworkController} et à la {@link WaitingRoom}. Les méthodes tournent sur les
+ * joueur, confiés à sa partie ({@link GameSession}). Les méthodes tournent sur les
  * fils du réseau : elles ne touchent jamais au jeu directement.
  *
  * <p>Sans comptes (W5), chaque navigateur reçoit un nom provisoire
@@ -32,21 +45,14 @@ import com.kycox.game.protocol.ServerMessage;
 public class GameWebSocketHandler extends TextWebSocketHandler {
 	private static final Logger logger = LoggerFactory.getLogger(GameWebSocketHandler.class);
 
-	private final NetworkController controller;
-	private final WaitingRoom room;
-	private final GameLoop gameLoop;
-	private final ClientSessions sessions;
+	private final GameRegistry games;
 	private final MessageCodec codec;
 	private final Executor sender;
 	private final Map<String, Client> clients = new ConcurrentHashMap<>();
 	private final AtomicInteger playerNumber = new AtomicInteger();
 
-	public GameWebSocketHandler(NetworkController controller, WaitingRoom room, GameLoop gameLoop,
-	        ClientSessions sessions, MessageCodec codec, Executor sender) {
-		this.controller = controller;
-		this.room = room;
-		this.gameLoop = gameLoop;
-		this.sessions = sessions;
+	public GameWebSocketHandler(GameRegistry games, MessageCodec codec, Executor sender) {
+		this.games = games;
 		this.codec = codec;
 		this.sender = sender;
 	}
@@ -87,11 +93,13 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	@Override
 	public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
 		var client = clients.remove(session.getId());
-		if (client == null || client.name == null) {
+		if (client == null || client.game == null) {
 			return;
 		}
-		gameLoop.submit(() -> sessions.leave(client.connection));
-		room.leave(client.name);
+		var game = client.game;
+		game.gameLoop().submit(() -> game.clients().leave(client.connection));
+		game.room().leave(client.name);
+		games.quit(game);
 	}
 
 	private void greet(Client client, ClientMessage.Hello hello) {
@@ -100,16 +108,22 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		} else if (hello.protocolVersion() != Protocol.VERSION) {
 			dismiss(client, "Version du protocole attendue : " + Protocol.VERSION);
 		} else {
-			client.name = "joueur-" + playerNumber.incrementAndGet();
-			var welcome = new ServerMessage.Welcome(Protocol.VERSION, client.name);
-			gameLoop.submit(() -> sessions.join(client.connection, welcome));
-			room.join(client.name);
+			games.joinShared().ifPresentOrElse(game -> enter(client, game), () -> dismiss(client, "Serveur complet"));
 		}
 	}
 
+	private void enter(Client client, GameSession game) {
+		client.name = "joueur-" + playerNumber.incrementAndGet();
+		client.game = game;
+		var welcome = new ServerMessage.Welcome(Protocol.VERSION, client.name);
+		game.gameLoop().submit(() -> game.clients().join(client.connection, welcome));
+		game.room().join(client.name);
+	}
+
 	private void obey(Client client, ClientMessage message) {
+		var room = client.game.room();
 		if (message instanceof ClientMessage.Move move) {
-			controller.move(client.name, move.direction());
+			client.game.controller().move(client.name, move.direction());
 		} else if (message instanceof ClientMessage.ChooseCharacter choice) {
 			room.choose(client.name, choice.character(), () -> refuse(client, "Personnage indisponible"));
 		} else if (message instanceof ClientMessage.ExpectPlayers expected) {
@@ -137,6 +151,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	private static final class Client {
 		private final ClientConnection connection;
 		private volatile String name;
+		private volatile GameSession game;
 		private volatile boolean dismissed;
 
 		private Client(ClientConnection connection) {

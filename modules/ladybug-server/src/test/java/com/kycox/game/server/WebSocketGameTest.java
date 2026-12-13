@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,8 +39,6 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.kycox.game.constant.game.GameStatus;
-import com.kycox.game.engine.model.GameLoop;
-import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ClientMessage;
 import com.kycox.game.protocol.MessageCodec;
@@ -51,13 +65,11 @@ class WebSocketGameTest {
 		GameRandom.reseed(42);
 		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory,
 		        "--ladybug.server.autostart=false", "--server.port=0")) {
-			var model = context.getBean(GameModel.class);
-			for (var beat = 0; beat < 500 && !model.isProgramPresentation(); beat++) {
-				model.beat();
-			}
+			// la partie commune, ouverte d'avance pour faire tourner sa boucle depuis le test
+			var game = context.getBean(GameRegistry.class).open().orElseThrow();
 			var address = URI.create("ws://localhost:" + context.getEnvironment().getProperty("local.server.port")
 			        + WebSocketConfiguration.PATH);
-			var loop = new ScheduledGameLoop(context.getBean(GameLoop.class),
+			var loop = new ScheduledGameLoop(game.gameLoop(),
 			        Executors.newSingleThreadScheduledExecutor());
 			loop.start();
 			try (var client = HttpClient.newHttpClient()) {
