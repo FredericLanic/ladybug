@@ -29,6 +29,7 @@ export const NEW_SESSION: Session = {
   notice: '',
 };
 
+/** Ce que la page sait après ce message ; la session d'avant n'est pas modifiée. */
 export function receive(session: Session, message: ServerMessage): Session {
   switch (message.type) {
     case 'welcome':
@@ -54,6 +55,7 @@ export function receive(session: Session, message: ServerMessage): Session {
   }
 }
 
+/** La liaison est coupée : plus rien à attendre du serveur. */
 export function disconnected(session: Session): Session {
   return { ...session, connected: false, notice: 'Connexion perdue : recharge la page.' };
 }
@@ -63,6 +65,7 @@ export function isWaiting(session: Session): boolean {
   return session.connected && session.status === 'PROGRAM_PRESENTATION';
 }
 
+/** Une partie est en cours : les flèches sont envoyées au serveur. */
 export function isPlaying(session: Session): boolean {
   return session.connected && session.status === 'IN_GAME';
 }
@@ -110,6 +113,7 @@ function describeWaiting(session: Session): string {
   return '';
 }
 
+/** La phrase d'état : connexion, salle d'attente, ou niveau, score et vies. */
 export function describeSession(session: Session): string {
   if (session.playerName === null) {
     return 'Connexion au serveur…';

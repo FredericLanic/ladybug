@@ -64,6 +64,7 @@ public class ConnectedPlayers {
 		ghostsGroup.setAllComputed();
 	}
 
+	/** Le personnage du compte ; vide s'il regarde ou n'est pas connecté. */
 	public Optional<String> characterOf(String account) {
 		return Optional.ofNullable(characters.get(account));
 	}

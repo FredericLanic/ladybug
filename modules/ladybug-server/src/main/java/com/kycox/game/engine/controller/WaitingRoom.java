@@ -77,6 +77,7 @@ public class WaitingRoom {
 		this.publisher = publisher;
 	}
 
+	/** Le compte entre dans la salle ; hors partie, il reçoit un personnage libre. */
 	public void join(String account) {
 		gameLoop.submit(() -> {
 			members.add(account);

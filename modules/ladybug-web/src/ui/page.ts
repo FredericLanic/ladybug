@@ -20,6 +20,7 @@ import type { Screen } from '../render/stage';
 import { describeDebug } from './debug-panel';
 import { portraitOf } from './portrait';
 
+/** Ce que la page attend d'une liste déroulante. */
 type Choice = Pick<HTMLSelectElement, 'value' | 'disabled' | 'replaceChildren' | 'addEventListener'>;
 
 export interface PageElements {
@@ -51,6 +52,7 @@ export interface PageElements {
   newLine(...parts: (Node | string)[]): Node;
 }
 
+/** Branche la page : les messages du serveur la mettent à jour, ses boutons envoient les demandes. */
 export function startPage(elements: PageElements, socket: SocketLike, keys: KeyTarget, screen: Screen): void {
   let session = NEW_SESSION;
   let debug = false;
@@ -59,7 +61,7 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
   // les images ne sont refaites que si un fantôme de plus est connu
   let drawnColors = '';
 
-  // les listes ne sont refaites qu'avec la salle : 25 fois par seconde, le choix serait perdu
+  // les listes ne sont pas refaites à chaque image : 25 fois par seconde, le choix serait perdu
   const listRoom = (room: LobbyState) => {
     const sizes = Array.from({ length: room.maxPlayers }, (_, index) => String(index + 1));
     elements.size.replaceChildren(
