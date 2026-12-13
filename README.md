@@ -1,139 +1,139 @@
-# Ladybug, "encore" un autre Pacman.
-J'ai réalisé le programme "Ladybug" dans une optique de créer une application Java pour ré-apprendre et connaitre mieux Java en m'amusant.
+# Ladybug, "yet" another Pacman.
+I wrote "Ladybug" as a Java application to relearn Java and get to know it better while having fun.
 
-J'ai essayé d'appliquer quelques trucs de programmation sympas : le motif d'architecture MVC, le framework Spring, l'utilisation des designs patterns, la hiérarchie des classes, le polymorphisme, les threads....
+I tried to apply a few nice programming techniques: the MVC architecture pattern, the Spring framework, design patterns, class hierarchies, polymorphism, threads....
 
-# C'est quoi le but du jeu ?
+# What is the goal of the game?
 
-Vous êtes Ladybug, une cousine bien lointaine de Pacman, et vous n'avez qu'un seul but dans la vie : manger des gommes. Vous avez faim de gommes. Pour cela, vous avez mis votre OX-Tshirt bleu préféré, qui vous donne la force et l'envie d'avancer dans les niveaux.
+You are Ladybug, a very distant cousin of Pacman, and you have only one goal in life: eating pellets. You are hungry for pellets. To do so, you put on your favourite blue OX T-shirt, which gives you the strength and the will to move through the levels.
 
-Bien sûr, la vie serait bien trop simple, et peut être ennuyante, si vous étiez seule dans votre monde à déguster paisiblement les gommes : des fantômes rodent sur votre parcours, et malheureusement, leur contact peut être mortel. 
+Of course, life would be far too simple, and maybe boring, if you were alone in your world quietly enjoying your pellets: ghosts are prowling on your path and, unfortunately, touching them can be deadly.
 
 ![Introduction](/readme/introduction.png)
 
-Heureusement, si un fantôme assez futé vous touche, vous avez la chance et la capacité de vous régénérer à votre point de départ du niveau. Dès le lancement de votre partie, le destin vous donne la possibilité de commettre 3 erreurs. Au fur et à mesure de votre expérience et de votre appétit, vous allez pouvoir augmenter le nombre d'erreurs possibles : votre XP augmente, votre nombre de vos vies aussi.
+Luckily, if a clever enough ghost touches you, you have the chance and the ability to come back to life at your starting point in the level. When your game starts, fate allows you 3 mistakes. As your experience and your appetite grow, you can increase the number of mistakes you are allowed: your XP goes up, and so does your number of lives.
 
-Vous finirez chaque niveau lorsque vous aurez mangé l'ensemble des gommes et des méga-gommes, peu importe le nombre de fruits restants. Regardez bien partout dans le niveau. 
+You finish a level once you have eaten all the pellets and mega-pellets, however many fruits are left. Look carefully everywhere in the level.
 
-Astuce : il se peut qu'il y ait des gommes plus ou moins cachées, notamment sur les points de téléportation ^^.
+Tip: some pellets may be more or less hidden, especially on the teleport points ^^.
 
-## Les fantômes
-Les fantômes sont rancuniers ; ils se souviennent de leurs trop nombreuses expériences, souvent agaçantes, avec Pacman. Leur unique but est de vous empêcher, vous, Ladybug, la cousine lointaine de Pacman, de manger les gommes.
+## The ghosts
+Ghosts hold grudges; they remember their far too many, often annoying, encounters with Pacman. Their only goal is to stop you, Ladybug, Pacman's distant cousin, from eating the pellets.
 
-La nature étant imparfaite, les fantômes ont plus ou moins un tempérament intelligent, agressif voire négligeant ; ils ont aussi des facultés de déplacement plus ou moins rapide et progressif à chaque niveau.
+Nature being imperfect, ghosts have a more or less smart, aggressive or even careless temper; they also move more or less fast, and faster at each level.
 
-| Hey ! Photo  | Description                                                                                                                                                                                                                                                                                             |
-| ------------- |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ![I'm Blinky](/readme/ghosts/blinky.png) | Blinky, le fantôme rouge est celui que vous devriez vous méfier le plus. Plus votre niveau est élevé, plus il est agressif et vous pourchasse. <br/>De plus, plus vous mangez de gommes dans le niveau, plus il s'énerve et il se déplace de plus en plus vite.                                         |
-| ![I'm Inky](/readme/ghosts/inky.png) | Inky, le fantôme vert-bleu, lui est bien différent. Le destin lui a apporté un comportement négligeant ; il mène son parcours comme bon lui semble, sans prendre en compte le monde extérieur. <br/>Tout en étant tranquille, son chemin peut être surprenant. surtout lorsque Ladybug s'approche trop. |
-| ![I'm Pinky](/readme/ghosts/pinky.png) | Pinky, avec sa tenue rose, est du genre futée. Plus votre niveau est important, plus elle aura tendance à aller à votre rencontre, devant vous, et peut être vous prendre en tenaille avec Blinky.                                                                                                      |
-| ![I'm Clyde](/readme/ghosts/clyde.png) | Clyde, le fantôme orange, est plutôt du genre pépère, comme Inky. Il se réveillera rien qu'à l'approche de Ladybug....                                                                                                                                                                                 |
+| Hey! Picture | Description |
+| ------------- |-------------|
+| ![I'm Krok](/readme/ghosts/krok.png) | Krok, the red ghost, is the one you should fear most. The higher your level, the more aggressive it is and the harder it chases you. <br/>Besides, the more pellets you eat in the level, the angrier it gets and the faster it moves. |
+| ![I'm Blub](/readme/ghosts/blub.png) | Blub, the blue-green ghost, is very different. Fate made it careless; it goes wherever it likes, without paying attention to the outside world. <br/>Although it is quiet, its path can be surprising, especially when Ladybug gets too close. |
+| ![I'm Fizz](/readme/ghosts/fizz.png) | Fizz, in her pink outfit, is the clever kind. The higher your level, the more she tends to come and meet you, ahead of you, and maybe catch you in a pincer move with Krok. |
+| ![I'm Zorg](/readme/ghosts/zorg.png) | Zorg, the orange ghost, is rather the laid-back kind, like Blub. It only wakes up when Ladybug comes near.... |
 
-Évidemment, plus vous montez dans les niveaux, plus leurs comportements personnel se dévoilent et leurs rapidités de déplacement accroissent.
+Obviously, the higher you climb in the levels, the more their personalities show and the faster they move.
 
-## Allez, on joue !
-Lorsqu'un niveau débute, vous, Ladybug, êtes assez loin de fantômes. 
+## Let's play!
+When a level starts, you, Ladybug, are quite far from the ghosts.
 
-Ils débutent tous regroupés sur un point précis : ![Ghost regeneration point](/readme/gamePoint/ghostRegenerationPoint.png), leur point de départ qui est aussi leur point de regénération. 
-Vous pouvez alors commencer tranquillement à vous régaler des gommes qui sont tout autour de vous. Mais attention, les fantômes arrivent vite !!
+They all start gathered on one precise spot: ![Ghost regeneration point](/readme/gamePoint/ghostRegenerationPoint.png), their starting point, which is also their regeneration point.
+You can then calmly start enjoying the pellets all around you. But watch out, the ghosts arrive fast!!
 
-Pour vous défendre, vous avez une arme forte : la méga-gomme ![mega gum](/readme/gamePoint/megaGum.png). Il y en a quelques-unes par niveau. 
+To defend yourself, you have a powerful weapon: the mega-pellet ![mega gum](/readme/gamePoint/megaGum.png). There are a few in each level.
 
-Lorsque vous mangez une méga-gomme, vous obtenez, pendant un laps de temps le pouvoir de manger l'enveloppe "corporelle" des fantômes. Les fantômes deviennent alors ultras stressés d'être absorbés ; tellement stressés qu'il en change de couleur, qu'ils essaient de s'éloigner de vous. Leur stress est tellement important qu'il en est affaiblissant : leur vitesse alors diminue. 
+When you eat a mega-pellet, you get, for a while, the power to eat the "bodily" envelope of the ghosts. The ghosts then become extremely stressed at the idea of being swallowed; so stressed that they change colour and try to get away from you. Their stress is so strong that it weakens them: their speed drops.
 
-Si vous n'arrivez pas à les manger, petit à petit, ils se calment et regagnent confiance. Leurs états "initial" et "stressé" alternent, et c'est pour ça qu'ils se mettent à clignoter, avant de reprendre leur comportement et leur vitesse de déplacement initiaux. Quand ils sont redevenus "normaux", les effets de la méga-gomme ont disparu.
+If you do not manage to eat them, little by little they calm down and regain confidence. Their "initial" and "stressed" states alternate, which is why they start blinking, before going back to their initial behaviour and speed. Once they are "normal" again, the effects of the mega-pellet are gone.
 
-Voici un fantôme stressé : ![Scared ghost](/readme/ghosts/scared.png)
+Here is a stressed ghost: ![Scared ghost](/readme/ghosts/scared.png)
 
-Lorsque les fantômes sont dans cet état de stress avancé, même s'ils clignotent, vous pouvez manger leur enveloppe "corporelle". Après avoir été croqués, ils deviennent alors totalement inoffensifs et se dirigent instinctivement vers leur point de regénération dans le but de récupérer leur état initial et leur instinct envers vous.
+While the ghosts are in this advanced state of stress, even when they blink, you can eat their "bodily" envelope. Once crunched, they become completely harmless and instinctively head to their regeneration point to get back their initial state and their instinct towards you.
 
-## Les élements importants du jeu
+## The important elements of the game
 
-Pour vous aider dans votre quête de gommes, voici les principaux éléments graphiques du jeu
+To help you in your quest for pellets, here are the main graphical elements of the game
 
 | | Description |
 |-----|--------|
-|![simple gum](/readme/gamePoint/simpleGum.png)| Gomme à manger. L'ensemble des gommes de chaque niveau est votre quête |
-|![mega gum](/readme/gamePoint/megaGum.png)| Méga gomme : idéal pour stresser les fantômes |
-|![teleport point](/readme/gamePoint/teleportPoint.png)| Point de téléportation : il vous mènera automatiquement à un autre point de téléportation. Attention, ces points de téléportation sont également utilisés par les fantômes |
-|![Ghost regeneration point](/readme/gamePoint/ghostRegenerationPoint.png)| Point de départ des fantômes en début de niveau. Il sert aussi aux fantômes de point de regénération pour leur restituer leur état initial après que vous les ayez mangés |
-|![All fruits](/readme/gamePoint/allFruits.png)| Les fruits apparaissent durant chaque niveau. Ils vous servent à augmenter votre expérience, et donc, à vous faciliter à récupérer de nouvelles vies|
+|![simple gum](/readme/gamePoint/simpleGum.png)| A pellet to eat. All the pellets of each level are your quest |
+|![mega gum](/readme/gamePoint/megaGum.png)| Mega-pellet: ideal to stress the ghosts |
+|![teleport point](/readme/gamePoint/teleportPoint.png)| Teleport point: it automatically takes you to another teleport point. Beware, the ghosts use these teleport points too |
+|![Ghost regeneration point](/readme/gamePoint/ghostRegenerationPoint.png)| Starting point of the ghosts at the beginning of a level. It is also their regeneration point, where they get back their initial state after you have eaten them |
+|![All fruits](/readme/gamePoint/allFruits.png)| Fruits appear during each level. They increase your experience, and so make it easier to win new lives |
 
-## Les commandes du clavier
+## Keyboard controls
 
-Voici les commandes du clavier que vous utiliserez 
+Here are the keyboard controls you will use
 
-| Touches du clavier | Description                                                      |
-|--------------------|------------------------------------------------------------------|
-| Les flèches        | Permet à Ladybug de changer de direction                         |
-| Z Q S D            | Permet au fantôme de changer de direction (en mode deux joueurs) |
-| 1 ou 2             | Définition du mode du jeu : 1 ou 2 joueurs - avant la partie     |
-| S                  | Lancer la partie (écran de présentation)                         |
-| F1                 | Affichage de l'aide                                              |
-| F2                 | Gestion du son (modes on/off)                                    |
-| F3                 | Retirer/ afficher le logo du TShirt de Ladybug                   |
-| F4                 | Porter / enlever le bandeau des fantômes                         |
-| F5                 | Porter / enlever le chapeau des fantômes                         |
-| F6                 | Gestion du mode "lampe allumée" (modes on/off) lors du jeu       |
-| F7                 | Camouflage des fantômes (modes on/off)                           |
-| P ou Pause         | Mise en pause / Reprise du niveau (P : pour les claviers Mac)    |
-| ESC                | Fin du niveau ou Sortie du jeu                                   |
-| Enter              | Passage du jeu en mode "debug"                                    |
+| Keys | Description |
+|------|-------------|
+| Arrows | Change Ladybug's direction |
+| Z Q S D | Change the ghost's direction (two-player mode) |
+| 1 or 2 | Choose the game mode: 1 or 2 players - before the game |
+| S | Start the game (presentation screen) |
+| F1 | Show the help |
+| F2 | Sound (on/off) |
+| F3 | Remove / show the logo on Ladybug's T-shirt |
+| F4 | Put on / take off the ghosts' headband |
+| F5 | Put on / take off the ghosts' hat |
+| F6 | "Lamp on" mode (on/off) during the game |
+| F7 | Ghost camouflage (on/off) |
+| P or Pause | Pause / resume the level (P: for Mac keyboards) |
+| ESC | End the level or leave the game |
+| Enter | Switch the game to "debug" mode |
 
-Je vous laisse le plaisir de deviner les boutons de la manette XboxOne associés à ces actions.
+I leave you the pleasure of guessing which XboxOne gamepad buttons go with these actions.
 
-Astuce : si vous utilisez une manette XboxOne, veuillez la brancher en USB. Vous pouvez brancher deux manettes XboxOne et les utiliser en mode deux joueurs.
+Tip: if you use an XboxOne gamepad, plug it in with USB. You can plug in two XboxOne gamepads and use them in two-player mode.
 
-# Quelques mots sur le projet en tant que tel
+# A few words about the project itself
 
-## Les branches sous GitHub
-Dans GitHub, le projet Ladybug possède deux branches : une branche **master** et une branche **develop**
+## The GitHub branches
+On GitHub, the Ladybug project has two branches: a **master** branch and a **develop** branch
 
-La branche **master** est en théorie la branche qui contient les versions (releases) taguées.
+The **master** branch is, in theory, the one holding the tagged versions (releases).
 
-La branche **develop** est la branche en développement ; en bref, elle contient la prochaine version en mode draft : le développement en cours, et potentiellement aussi, quelques nouveaux bugs restant à corriger.
+The **develop** branch is the one under development; in short, it holds the next version as a draft: the work in progress, and possibly also a few new bugs still to be fixed.
 
-Depuis novembre 2026, **develop** est la branche par défaut du dépôt : les PR y arrivent, et les tests de mutation (PIT) y tournent chaque nuit.
+Since November 2026, **develop** is the default branch of the repository: pull requests land there, and mutation tests (PIT) run on it every night.
 
-## Builder et exécuter Ladybug
-Le build de ladybug est réalisé par "maven" par la commande "mvn clean package" (ou "mvn clean verify" pour lancer aussi les tests).
+## Build and run Ladybug
+Ladybug is built by Maven with the command "mvn clean package" (or "mvn clean verify" to run the tests as well).
 
-En résumé, le build génère un fat jar Spring Boot : un jar qui contient toutes les dépendances. Depuis l'étape 8.5, le projet est découpé en modules Maven, rangés dans `modules/` ; le `pom.xml` de la racine est le parent, et les commandes `mvn` se lancent toujours depuis la racine. Ceux du jeu sur ordinateur :
+In short, the build produces a Spring Boot fat jar: a jar containing all the dependencies. Since step 8.5, the project is split into Maven modules, stored in `modules/`; the root `pom.xml` is the parent, and the `mvn` commands are always run from the root. Those of the desktop game:
 
 ```
-modules/ladybug-core      le cœur du jeu, en Java pur : règles, labyrinthe, fantômes, score
-        ▲                 (ni Spring, ni Swing, ni son : le compilateur l'impose)
-modules/ladybug-spring    l'assemblage Spring : qui crée quoi, réglages, messages, application-context.xml
-        ▲                 (partagé avec un futur serveur)
-modules/ladybug-desktop   le socle des interfaces PC : lancement, manette, sons, calculs de vue
-        ▲                 (ni Swing, ni libGDX)
-modules/ladybug-swing     l'interface Swing du jeu : écrans, vues, boucle, clavier
+modules/ladybug-core      the heart of the game, in pure Java: rules, maze, ghosts, score
+        ▲                 (no Spring, no Swing, no sound: the compiler enforces it)
+modules/ladybug-spring    the Spring assembly: who creates what, settings, messages, application-context.xml
+        ▲                 (shared with a future server)
+modules/ladybug-desktop   the base of the PC user interfaces: launch, gamepad, sounds, view computations
+        ▲                 (no Swing, no libGDX)
+modules/ladybug-swing     the Swing user interface of the game: screens, views, loop, keyboard
 ```
 
-Chaque module dépend de celui du dessus. Le jar du jeu se trouve dans `modules/ladybug-swing/target/`.
+Each module depends on the one above it. The game jar is in `modules/ladybug-swing/target/`.
 
-À ce jour (10 décembre 2026), le projet utilise **Java 21**, **Spring Boot 3.5** et Maven 3.9 (les dépendances viennent de Maven Central, réglage dans `.mvn/`).
+As of today (December 10, 2026), the project uses **Java 21**, **Spring Boot 3.5** and Maven 3.9 (dependencies come from Maven Central, set up in `.mvn/`).
 
-La commande pour lancer le jeu est :
+The command to start the game is:
 
 **java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar**
 
-Le jeu s'ouvre sur l'écran où se trouve la souris.
+The game opens on the screen where the mouse is.
 
-### Le serveur web (en construction)
-Après le build, la commande pour lancer le serveur est :
+### The web server (work in progress)
+After the build, the command to start the server is:
 
 ```
 java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 ```
 
-La page est alors sur http://localhost:8080, depuis la même machine seulement. Elle affiche le jeu en murs à traits, avec ses animations ; les rendus à tuiles et les sons viendront ensuite. La touche `Entrée` montre le mode debug (les zones cachées seulement si le serveur est lancé avec `-Dladybug.debug=true`, à ne pas faire en ligne). `Ctrl+C` arrête le serveur.
+The page is then at http://localhost:8080, from the same machine only. It shows the game with line walls and its animations; tile renderings and sounds will come later. The menu offers a Solo game, or a game with friends: you create a session and send its code or its link ([details, and playing on the same Wi-Fi](doc/serveur-web.md), in French). The `Enter` key shows the debug mode (hidden areas only if the server is started with `-Dladybug.debug=true`, not to be done online). `Ctrl+C` stops the server.
 
-Le serveur utilise trois modules de plus : `ladybug-protocol` (les messages échangés avec le navigateur), `ladybug-web` (la page, en TypeScript) et `ladybug-server`. Maven télécharge Node au premier build : rien d'autre à installer.
+The server uses three more modules: `ladybug-protocol` (the messages exchanged with the browser), `ladybug-web` (the page, in TypeScript) and `ladybug-server`. Maven downloads Node on the first build: nothing else to install.
 
-## Personnaliser le jeu
+## Customise the game
 
-Tout se règle **sans recompiler**, en posant des fichiers à côté du jeu. Ladybug suit la convention de Spring Boot : un fichier posé dans le **dossier d'où l'on lance le jeu**, ou dans son sous-dossier `config/`, remplace celui du jar (`config/` passe en premier). Au démarrage, les logs indiquent les fichiers réellement utilisés :
+Everything can be set **without recompiling**, by putting files next to the game. Ladybug follows the Spring Boot convention: a file placed in the **folder you start the game from**, or in its `config/` subfolder, replaces the one in the jar (`config/` wins). At startup, the logs tell which files are really used:
 
 ```
 Launch mode: LOCAL
@@ -141,127 +141,128 @@ Spring XML configuration: file:/Users/moi/ladybug/application-context.xml
 Game properties: /Users/moi/ladybug/ladybug.properties (external, overrides the jar)
 ```
 
-### Les fantômes : `application-context.xml`
+### The ghosts: `application-context.xml`
 
-Ce fichier Spring décrit les fantômes : leur classe, leur couleur, leur comportement (`CALM`, `AGGRESSIVE`, `SMART`), leur vitesse et la liste du groupe (`GroupGhost`). Pour le modifier, récupérez celui du jar, puis lancez le jeu depuis le même dossier :
+This Spring file describes the ghosts: their class, colour, behaviour (`CALM`, `AGGRESSIVE`, `SMART`), speed and the list of the group (`GroupGhost`). To change it, take the one in the jar, then start the game from the same folder:
 
 ```
 unzip -p modules/ladybug-spring/target/ladybug-spring-0.10.0-SNAPSHOT.jar application-context.xml > application-context.xml
 java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar
 ```
 
-Exemple : retirer `<ref bean="Clyde" />` de la liste `GroupGhost` pour jouer contre trois fantômes. Pour utiliser un fichier placé ailleurs : `--ladybug.config=file:/chemin/vers/mon-context.xml`.
+Example: remove `<ref bean="Zorg" />` from the `GroupGhost` list to play against three ghosts. To use a file stored elsewhere: `--ladybug.config=file:/path/to/my-context.xml`.
 
-Si le fichier contient une erreur (classe mal écrite, fantôme mal câblé), le jeu l'explique dans une fenêtre et dans les logs, puis s'arrête : il ne revient pas en silence à la configuration du jar.
+If the file contains a mistake (misspelt class, badly wired ghost), the game explains it in a window and in the logs, then stops: it does not silently fall back to the jar's configuration.
 
-### L'apparence : `ladybug.properties`
+### The look: `ladybug.properties`
 
-| Propriété | Valeurs | Effet |
+| Property | Values | Effect |
 |---|---|---|
-| `ghosts.hat` | `1` / `0` | chapeau des fantômes |
-| `ghosts.headband` | `1` / `0` | bandeau des fantômes |
-| `ladybug.skin` | `1` / `0` | peau de Ladybug |
-| `maze.theme.wall`, `maze.theme.new-life-gold`, `maze.theme.ghost-reviver`, `maze.theme.teleportation` | `#RRGGBB` | couleurs du labyrinthe (murs, or de la vie gagnée, point de régénération, point de téléportation) ; le thème se règle ici depuis 8.5d-3, plus dans le XML || `maze.theme.stroke-width`, `maze.theme.lamp-softness`, `maze.theme.tube-walls` | pixels, `0` à `1`, `true` / `false` | épaisseur des murs, adoucissement de la lampe, murs en tube |
+| `ghosts.hat` | `1` / `0` | ghosts' hat |
+| `ghosts.headband` | `1` / `0` | ghosts' headband |
+| `ladybug.skin` | `1` / `0` | Ladybug's skin |
+| `maze.theme.wall`, `maze.theme.new-life-gold`, `maze.theme.ghost-reviver`, `maze.theme.teleportation` | `#RRGGBB` | maze colours (walls, gold of a won life, regeneration point, teleport point); the theme is set here since 8.5d-3, no longer in the XML |
+| `maze.theme.stroke-width`, `maze.theme.lamp-softness`, `maze.theme.tube-walls` | pixels, `0` to `1`, `true` / `false` | wall thickness, lamp softness, tube walls |
 
-Seules les propriétés à changer sont nécessaires, par exemple un fichier qui ne contient que `ghosts.hat=0`.
+Only the properties to change are needed, for instance a file containing just `ghosts.hat=0`.
 
-### Le reste : `application.properties` et options de lancement
+### The rest: `application.properties` and launch options
 
-Un `application.properties` posé à côté du jeu accepte tous les réglages de Spring Boot (par exemple le format des logs : `logging.pattern.console`).
+An `application.properties` file placed next to the game accepts all Spring Boot settings (for instance the log format: `logging.pattern.console`).
 
-| Option | Rôle |
+| Option | Role |
 |---|---|
-| `--ladybug.config=file:…` | impose un fichier `application-context.xml` |
-| `--ladybug.mode=LOCAL` | mode de lancement (seul mode pour l'instant ; héberger et rejoindre une partie viendront plus tard) |
-| `-Dladybug.seed=123` (avant `-jar`) | rejoue le même hasard : la graine est écrite dans les logs à chaque partie |
-| `-Dladybug.rendering=LINES_RENDERING` (avant `-jar`) | impose le style des murs au lieu du tirage au hasard |
+| `--ladybug.config=file:…` | forces an `application-context.xml` file |
+| `--ladybug.mode=LOCAL` | launch mode (the only one for now; hosting and joining a game will come later) |
+| `-Dladybug.seed=123` (before `-jar`) | replays the same randomness: the seed is written in the logs for each game |
+| `-Dladybug.rendering=LINES_RENDERING` (before `-jar`) | forces the wall style instead of picking it at random |
 
-Un dossier `levels/` posé à côté du jeu remplace ou ajoute des niveaux (`level-N.txt`). Le générateur de niveaux, toutes les options et les commandes de test sont décrits dans [doc/outils-et-options.md](doc/outils-et-options.md). Toutes les commandes du projet (build, tests, marathon, Git, passage d'un poste à l'autre), en version PC et Mac : [doc/commandes.md](doc/commandes.md).
+A `levels/` folder placed next to the game replaces or adds levels (`level-N.txt`). The level generator, all the options and the test commands are described in [doc/outils-et-options.md](doc/outils-et-options.md). All the project commands (build, tests, marathon, Git, moving from one computer to another), for PC and Mac: [doc/commandes.md](doc/commandes.md).
 
-Pour en savoir plus : [doc/patterns/configuration-externalisee.md](doc/patterns/configuration-externalisee.md).
+To learn more: [doc/patterns/configuration-externalisee.md](doc/patterns/configuration-externalisee.md). These documents are in French.
 
-## Publier une version
-Une version se publie depuis GitHub, sans rien installer : onglet **Actions**, workflow **Maven Release**, bouton **Run workflow**.
+## Publish a version
+A version is published from GitHub, without installing anything: **Actions** tab, **Maven Release** workflow, **Run workflow** button.
 
-1. Ramener d'abord `develop` dans `master` (une PR de `develop` vers `master`, fusionnée en merge commit).
-2. Lancer le workflow **sur `master`**, avec la version à publier (ex. `0.8.0`) et la suivante (ex. `0.9.0-SNAPSHOT`).
-3. Laisser coché **« Essai à blanc »** pour un premier passage : tout est simulé, rien n'est poussé. Le décocher ensuite pour publier pour de vrai.
-4. Ramener `master` dans `develop` : le pom y passe à la version suivante.
+1. First bring `develop` into `master` (a pull request from `develop` to `master`, merged with a merge commit).
+2. Run the workflow **on `master`**, with the version to publish (e.g. `0.8.0`) and the next one (e.g. `0.9.0-SNAPSHOT`).
+3. Keep **"Dry run"** (« Essai à blanc ») ticked for a first pass: everything is simulated, nothing is pushed. Untick it afterwards to publish for real.
+4. Bring `master` back into `develop`: the pom moves to the next version there.
 
-Le workflow lance les tests, pose le tag `v0.8.0`, puis crée la page de la version dans **Releases**, avec le jar à télécharger. Les joueurs n'ont besoin que de Java 21 : `java -jar ladybug-0.8.0.jar`.
+The workflow runs the tests, puts the `v0.8.0` tag, then creates the version page in **Releases**, with the jar to download. Players only need Java 21: `java -jar ladybug-0.8.0.jar`.
 
-## Pour développer Ladybug
-Je l'ai développé sous Eclipse ; actuellement, j'utilise la version 2022-03. Je ne pense pas que la version soit très importante en fait.
+## Developing Ladybug
+I developed it with Eclipse; I currently use version 2022-03. I do not think the version matters much.
 
-Pour limiter les longueurs de code dues aux Getter et Setter, j'ai fait le choix d'utiliser Lombok. Je n'ai pas eu de retours super positifs au sujet de lombok dans le cadre professionnel ; pour ma petite application, ça fait le job et ça ne me pose pas de soucis majeurs, plutôt le contraire : mon code s'éclaircit.
+To limit the amount of code due to getters and setters, I chose to use Lombok. I have not had very positive feedback about Lombok in a professional context; for my small application, it does the job and causes me no major trouble, quite the opposite: my code gets clearer.
 
-Installation de "Lombok Eclipse" : voir http://www.jouvinio.net/wiki/index.php/Lombok_Eclipse J'ai suivi les indications du site. 
+Installing "Lombok Eclipse": see http://www.jouvinio.net/wiki/index.php/Lombok_Eclipse I followed the instructions of that site.
 
-J'ai également modifié le "pom.xml" pour que maven puisse builder de son côté en prenant compte des dépendances liées à Lombok. 
+I also changed the "pom.xml" so that Maven can build on its own, taking the Lombok dependencies into account.
 
-/!\ n'oubliez pas de faire un clean sous Eclipse => Menu "Projet -> clean" puis faire un "rebuild".
+/!\ do not forget to clean in Eclipse => "Project -> Clean" menu, then "rebuild".
 
-Voir aussi https://www.baeldung.com/intro-to-project-lombok
+See also https://www.baeldung.com/intro-to-project-lombok
 
-### Passage en mode "debug"
+### Switching to "debug" mode
 
-Afin de vérifier les données au cours du jeu, j'ai rajouté un mode "debug". Vous pouvez ainsi avoir des inforrmations visuelles dans la map et des infos des données en temps réel sur les données des personnages.
+To check the data during the game, I added a "debug" mode. It gives you visual information in the map and real-time data about the characters.
 
-![simple gum](/readme/mode_debug.png)
+![Debug mode](/readme/mode_debug.png)
 
-### Quels mots sur l'architecture du projet
+### A few words about the architecture of the project
 
-Pour rentrer dans le code de Ladybug, je vais vous donner mon point de vue. Le détail (les paquets, le chemin d'un battement de jeu, les garde-fous) est dans [ARCHITECTURE.md](ARCHITECTURE.md) ; voici l'essentiel.
+To get into Ladybug's code, here is my point of view. The details (the packages, the path of a game tick, the safeguards) are in [ARCHITECTURE.md](ARCHITECTURE.md) (in French); here is the essential.
 
-Le modèle MVC que j'ai essayé d'appliquer regroupe les classes suivantes :
+The MVC model I tried to apply gathers the following classes:
 
-1. Le modèle : com.kycox.game.engine.model.GameModel
+1. The model: com.kycox.game.engine.model.GameModel
 
-  C'est le cœur du jeu. Son battement (25 par seconde) est donné par la boucle du jeu, com.kycox.game.engine.loop.SwingGameLoop. À chaque battement, il publie une « photo » de la partie (com.kycox.game.snapshot.GameSnapshot).
+  It is the heart of the game. Its tick (25 per second) is given by the game loop, com.kycox.game.engine.loop.SwingGameLoop. At each tick, it publishes a "picture" of the game (com.kycox.game.snapshot.GameSnapshot).
 
-2. Les contrôleurs : com.kycox.game.engine.controller.KeyboardController et com.kycox.game.engine.controller.XboxOneController
+2. The controllers: com.kycox.game.engine.controller.KeyboardController and com.kycox.game.engine.controller.XboxOneController
 
-  Ce sont les commandes du clavier et de la manette des joueurs.
+  These are the keyboard and gamepad controls of the players.
 
-3. Les vues :
-  * com.kycox.game.engine.sound.GameSounds (les sons du jeu)
-  * com.kycox.game.engine.view.CentralView (l'affichage du niveau du jeu)
-  * com.kycox.game.engine.view.down.PageEndView (l'affichage du statut du jeu)
+3. The views:
+  * com.kycox.game.engine.sound.GameSounds (the game sounds)
+  * com.kycox.game.engine.view.CentralView (the display of the game level)
+  * com.kycox.game.engine.view.down.PageEndView (the display of the game status)
 
-Ce qui relie le modèle aux vues, aux sons et à la manette, c'est un événement Spring (com.kycox.game.engine.event.EventGameModel, dans le module `ladybug-spring`), selon le design pattern Observer : le modèle publie la photo de la partie, et les vues et les sons la lisent. Ils ne touchent jamais au modèle lui-même ; une règle ArchUnit (ArchitectureTest) le vérifie à chaque build.
+What links the model to the views, the sounds and the gamepad is a Spring event (com.kycox.game.engine.event.EventGameModel, in the `ladybug-spring` module), following the Observer design pattern: the model publishes the picture of the game, and the views and sounds read it. They never touch the model itself; an ArchUnit rule (ArchitectureTest) checks it at each build.
 
-Depuis l'étape 8.5, cette séparation est aussi une séparation en modules Maven : le modèle, le labyrinthe, les fantômes et le score vivent dans `ladybug-core`, qui ne connaît ni Spring ni Swing. Le module `ladybug-spring` assemble ces objets (c'est lui qui publie l'événement de la photo), `ladybug-desktop` garde ce qui est commun aux interfaces sur PC (son, manette, lancement) et `ladybug-swing` ce qui touche l'écran. L'idée : qu'un autre client, un serveur par exemple, puisse réutiliser le cœur et l'assemblage sans rien emprunter à Swing.
+Since step 8.5, this separation is also a separation into Maven modules: the model, the maze, the ghosts and the score live in `ladybug-core`, which knows neither Spring nor Swing. The `ladybug-spring` module assembles these objects (it is the one publishing the picture event), `ladybug-desktop` keeps what the PC interfaces share (sound, gamepad, launch) and `ladybug-swing` what touches the screen. The idea: that another client, a server for instance, can reuse the core and the assembly without borrowing anything from Swing.
 
-Voir mon application du design pattern [mvc](/readme/architecture/mvc.jpg) pour ce projet (le schéma d'origine, d'avant la modernisation).
+See my application of the [mvc](/readme/architecture/mvc.jpg) design pattern to this project (the original diagram, from before the modernisation).
 
-> Je trouve que la mise en place du framework Spring ne met pas en avant l'architecture MVC en tant que telle. Elle l'a plutôt diluée. Il y a, me semble-t-il, du travail à faire dans ce sens.
+> I find that setting up the Spring framework does not highlight the MVC architecture as such. It rather diluted it. It seems to me there is work to do in that direction.
 
-### Idées du jeu à approfondir
-* rajouter dans le Jpanel à droite les remerciements (hors-jeu)
+### Game ideas to dig into
+* add the acknowledgements to the right-hand JPanel (outside the game)
 
-### Idées techniques
-* modifier le pattern Observer avec java 9+ (peut-être via des listeners) : **fait** (étape 4), ce sont maintenant les événements de Spring (`EventGameModel`) et la photo de la partie, voir [ARCHITECTURE.md](ARCHITECTURE.md)
-* revoir l'architecture de lancement du jeu. Ce n'est pas un mode très académique pour un projet Spring. **Fait** (étape 2) : démarrage par Spring Boot (`Application`, `MainLadybug`), réglages externalisés.
-* faire des tests unitaires avec JUnit : **fait**, plus de 1 100 tests (cœur, assemblage Spring, desktop, swing), plus un golden master et un robot de nuit (voir [ARCHITECTURE.md](ARCHITECTURE.md))
-* préparer un cœur sans Spring ni Swing, en modules Maven : **fait** (étape 8.5), `ladybug-core`, `ladybug-spring`, `ladybug-desktop` et `ladybug-swing` ; le but est de pouvoir brancher un jour un serveur
-* vérifier le projet automatiquement : **fait**, à chaque pull request le build tourne sur Windows, Linux et macOS, avec Sonar (qualité et couverture) ; la nuit, des tests de mutation (PIT) et un robot qui joue 20 parties complètes ; CodeQL surveille la sécurité (voir [ARCHITECTURE.md](ARCHITECTURE.md))
+### Technical ideas
+* change the Observer pattern with Java 9+ (maybe with listeners): **done** (step 4), it is now Spring events (`EventGameModel`) and the picture of the game, see [ARCHITECTURE.md](ARCHITECTURE.md)
+* review how the game is launched. It is not a very academic way for a Spring project. **Done** (step 2): startup by Spring Boot (`Application`, `MainLadybug`), externalised settings.
+* write unit tests with JUnit: **done**, more than 1,100 tests (core, Spring assembly, desktop, swing), plus a golden master and a nightly robot (see [ARCHITECTURE.md](ARCHITECTURE.md))
+* prepare a core without Spring or Swing, as Maven modules: **done** (step 8.5), `ladybug-core`, `ladybug-spring`, `ladybug-desktop` and `ladybug-swing`; the goal is to be able to plug in a server one day
+* check the project automatically: **done**, on each pull request the build runs on Windows, Linux and macOS, with Sonar (quality and coverage); at night, mutation tests (PIT) and a robot playing 20 complete games; CodeQL watches security (see [ARCHITECTURE.md](ARCHITECTURE.md))
 
-### Améliorations / Bugs détectés
-* J'ai défini dans le fichier  [backlog.txt](/doc/backlog.txt) les différentes améliorations techniques et fonctionnelles du projet. Ce fichier me sert de base pour gérer les évolutions. (c'est le Jira du pauvre ;) )
+### Improvements / bugs found
+* I listed the technical and functional improvements of the project in [backlog.txt](/doc/backlog.txt). I use this file as a base to manage changes. (it is the poor man's Jira ;) )
 
-## Les ressources extérieures utilisées
-* les sons : les sons utilisés dans ce jeu proviennent du site web https://www.classicgaming.cc/classics/pac-man/sounds
-* les images : j'ai réalisé toutes les images de Ladybug, des fantômes... avec Gimp. Les sources, tout ou partie, se trouvent dans le dossier `images-sources/` (à la racine du dépôt, hors du jar), à l'exception des images des fruits : https://dribbble.com/shots/3217754-Ms-Pac-Man# que j'ai un peu remaniées.
-* la police de caractères utilisée provient du site https://www.dafont.com/pacfont.font
-* la gestion des manettes XboxOne : la dépendance utilisée pour connecter les manettes XboxOne provient du repo GitHub https://github.com/williamahartman/Jamepad
+## External resources used
+* sounds: the sounds used in this game come from https://www.classicgaming.cc/classics/pac-man/sounds
+* images: I made all the images of Ladybug, the ghosts... with Gimp. The sources, all or part of them, are in the `images-sources/` folder (at the root of the repository, outside the jar), except for the fruit images: https://dribbble.com/shots/3217754-Ms-Pac-Man# which I reworked a little.
+* the font used comes from https://www.dafont.com/pacfont.font
+* XboxOne gamepad handling: the dependency used to connect XboxOne gamepads comes from the GitHub repository https://github.com/williamahartman/Jamepad
 
-# Remerciements
-Je remercie en premier Alex pour m'avoir apporté sa confiance en ma remise à niveau en java, Jean-Michel pour son aide à l'interconnexion des classes principales du projet, à Cyril pour m'avoir aidé à faciliter la création des nouveaux niveaux.
+# Acknowledgements
+First I thank Alex for trusting me in getting back up to speed in Java, Jean-Michel for his help connecting the main classes of the project, and Cyril for helping me make it easier to create new levels.
 
-Je tiens à apporter mes remerciements à [Jim](https://github.com/jimetevenard) et à [Christophe](https://github.com/cmarchand) pour leurs actuelles précieuses aides; Jim pour le CI/CD avec les GitHub actions, Christophe pour ses remarques pertinentes.
+I want to thank [Jim](https://github.com/jimetevenard) and [Christophe](https://github.com/cmarchand) for their current precious help: Jim for the CI/CD with GitHub Actions, Christophe for his relevant remarks.
 
-Un dernier remerciement, et par des moindres, à Kylian pour le temps qu'il investit à réaliser les nombreuses parties dans le but de tester et à valider les nouvelles versions du jeu. Il apporte également des idées, plus ou moins pertinentes mais toujours très intéressantes, pour ajouter de nouvelles fonctionnalités. 
+One last thank you, and not the least, to Kylian for the time he spends playing many games to test and validate the new versions of the game. He also brings ideas, more or less relevant but always very interesting, to add new features.
 
-**Son aide m'est très précieuse.**
+**His help is very precious to me.**
 
-Portez-vous bien !
+Take care!
