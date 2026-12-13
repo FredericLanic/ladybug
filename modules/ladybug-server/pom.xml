@@ -81,6 +81,15 @@
 
 	<build>
 		<plugins>
+			<!-- jar réécrit à chaque build : sinon, quand seul le front change, Maven garde l'ancien
+			     jar déjà assemblé par Spring Boot, avec les anciennes pages dedans -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<forceCreation>true</forceCreation>
+				</configuration>
+			</plugin>
 			<!-- jar exécutable avec ses dépendances : java -jar ladybug-server-….jar -->
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
