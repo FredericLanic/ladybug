@@ -56,6 +56,14 @@ public class ConnectedPlayers {
 		characters.remove(account);
 	}
 
+	/**
+	 * La partie est finie : l'ordinateur reprend tous les fantômes, qui bougent
+	 * tous à la présentation. Les choix des joueurs sont gardés.
+	 */
+	public void releaseGhosts() {
+		ghostsGroup.setAllComputed();
+	}
+
 	public Optional<String> characterOf(String account) {
 		return Optional.ofNullable(characters.get(account));
 	}

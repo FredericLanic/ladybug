@@ -192,6 +192,7 @@ public class WaitingRoom {
 			if (gameModel.isProgramPresentation()) {
 				gameRunning = false;
 				readyMembers.clear();
+				players.releaseGhosts();
 				fillSeats();
 				publish();
 			}
