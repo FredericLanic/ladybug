@@ -19,6 +19,7 @@ import {
   describeSession,
   disconnected,
   isOrganizer,
+  isOver,
   isPlaying,
   isReady,
   isWaiting,
@@ -26,6 +27,7 @@ import {
   myCharacter,
   NEW_SESSION,
   receive,
+  request,
   type Session,
 } from '../game/session';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
@@ -106,7 +108,13 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     const organizer = isOrganizer(session);
     elements.info.textContent = describeSession(session);
     elements.notice.textContent = session.notice;
-    elements.room.hidden = !menu.render(waiting);
+    elements.room.hidden = !menu.render({
+      connected: session.connected,
+      waiting,
+      solo: session.solo,
+      pending: session.requested !== null,
+      over: isOver(session),
+    });
     elements.sizeField.hidden = !organizer;
     elements.start.hidden = !organizer;
     elements.size.disabled = !waiting || !organizer;
@@ -130,7 +138,7 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
   const send = connect(socket, {
     received: (message) => {
       // la salle a répondu (ou refusé) : on peut redemander
-      asked = asked && message.type !== 'lobby' && message.type !== 'rejected';
+      asked = asked && message.type !== 'welcome' && message.type !== 'lobby' && message.type !== 'rejected';
       show(receive(session, message));
       // après un refus, les listes reprennent ce que dit le serveur
       const newColors = message.type === 'frame' && Object.keys(session.ghostColors).join() !== drawnColors;
@@ -147,7 +155,16 @@ export function startPage(elements: PageElements, socket: SocketLike, keys: KeyT
     closed: () => show(disconnected(session)),
   });
 
-  const menu = startMenu(elements.menu, () => show(session));
+  const menu = startMenu(elements.menu, () => show(session), {
+    playSolo: () => {
+      send({ type: 'playSolo', settings: menu.settings() });
+      show(request(session, 'solo'));
+    },
+    leave: () => {
+      send({ type: 'leave' });
+      show(request(session, 'shared'));
+    },
+  });
 
   elements.size.addEventListener('change', () => {
     send({ type: 'expectPlayers', count: Number(elements.size.value) });

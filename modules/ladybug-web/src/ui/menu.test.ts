@@ -17,21 +17,25 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeMenu } from '../testing/fake-menu';
-import { startMenu, type MenuElements } from './menu';
+import { startMenu, type MenuElements, type MenuState } from './menu';
+
+const shared: MenuState = { connected: true, waiting: true, solo: false, pending: false, over: false };
+const solo: MenuState = { ...shared, solo: true };
 
 function setUp() {
   const elements = fakeMenu();
   const changed = vi.fn();
-  const menu = startMenu(elements as unknown as MenuElements, changed);
-  return { ...elements, menu, changed };
+  const actions = { playSolo: vi.fn(), leave: vi.fn() };
+  const menu = startMenu(elements as unknown as MenuElements, changed, actions);
+  return { ...elements, menu, changed, actions };
 }
 
 describe('menu', () => {
   it('ouvre le multijoueur à l’arrivée, et la salle seulement en attente', () => {
     const { menu, multiplayer, settingsView, creditsView } = setUp();
 
-    expect(menu.render(false)).toBe(false);
-    expect(menu.render(true)).toBe(true);
+    expect(menu.render({ ...shared, waiting: false })).toBe(false);
+    expect(menu.render(shared)).toBe(true);
     expect(multiplayer.ariaPressed).toBe('true');
     expect(settingsView.hidden).toBe(true);
     expect(creditsView.hidden).toBe(true);
@@ -41,20 +45,78 @@ describe('menu', () => {
     const { menu, multiplayer, settings, credits, settingsView, creditsView, changed } = setUp();
 
     settings.emit('click', {});
-    expect(menu.render(true)).toBe(false);
+    expect(menu.render(shared)).toBe(false);
     expect(settingsView.hidden).toBe(false);
     expect(settings.ariaPressed).toBe('true');
     expect(multiplayer.ariaPressed).toBe('false');
 
     credits.emit('click', {});
-    menu.render(true);
+    menu.render(shared);
     expect(creditsView.hidden).toBe(false);
     expect(settingsView.hidden).toBe(true);
     expect(credits.ariaPressed).toBe('true');
 
     multiplayer.emit('click', {});
-    expect(menu.render(true)).toBe(true);
+    expect(menu.render(shared)).toBe(true);
     expect(changed).toHaveBeenCalledTimes(3);
+  });
+
+  it('demande une partie solo et le départ, depuis n’importe quelle rubrique', () => {
+    const { menu, solo: button, quit, settings, settingsView, actions } = setUp();
+
+    settings.emit('click', {});
+    button.emit('click', {});
+    menu.render(shared);
+    expect(settingsView.hidden).toBe(true);
+    expect(actions.playSolo).toHaveBeenCalledOnce();
+
+    quit.emit('click', {});
+    expect(actions.leave).toHaveBeenCalledOnce();
+  });
+
+  it('ne propose « Quitter » que dans sa partie, sans salle ni multijoueur', () => {
+    const { menu, solo: button, multiplayer, quit } = setUp();
+
+    menu.render(shared);
+    expect(quit.hidden).toBe(true);
+    expect(button.disabled).toBe(false);
+    expect(multiplayer.disabled).toBe(false);
+
+    expect(menu.render(solo)).toBe(false);
+    expect(quit.hidden).toBe(false);
+    expect(quit.disabled).toBe(false);
+    expect(button.ariaPressed).toBe('true');
+    expect(button.disabled).toBe(true);
+    expect(multiplayer.disabled).toBe(true);
+    expect(multiplayer.ariaPressed).toBe('false');
+  });
+
+  it('propose de rejouer une partie solo finie', () => {
+    const { menu, solo: button } = setUp();
+
+    menu.render({ ...solo, over: true });
+
+    expect(button.textContent).toBe('Rejouer');
+    expect(button.disabled).toBe(false);
+  });
+
+  it('bloque les boutons sans serveur ou en attendant sa réponse', () => {
+    const { menu, solo: button, quit } = setUp();
+
+    menu.render({ ...shared, connected: false });
+    expect(button.disabled).toBe(true);
+    menu.render({ ...solo, over: true, pending: true });
+    expect(button.disabled).toBe(true);
+    expect(quit.disabled).toBe(true);
+  });
+
+  it('rend les réglages choisis', () => {
+    const { menu, litLamp, startLevel } = setUp();
+
+    litLamp.checked = true;
+    startLevel.value = '12';
+
+    expect(menu.settings()).toStrictEqual({ litLamp: true, startLevel: 12 });
   });
 
   it('propose les niveaux de départ de 1 à 30', () => {

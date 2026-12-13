@@ -51,6 +51,11 @@ describe('clavier', () => {
     expect(move).not.toHaveBeenCalled();
   });
 
+  it('n’actionne pas le bouton sélectionné quand Entrée est tapée en pleine partie', () => {
+    expect(press('Enter').preventDefault).toHaveBeenCalled();
+    expect(press('Enter', { playing: false }).preventDefault).not.toHaveBeenCalled();
+  });
+
   it('laisse les autres touches au navigateur', () => {
     const { move, preventDefault } = press('a');
 

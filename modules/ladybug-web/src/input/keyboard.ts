@@ -35,6 +35,10 @@ export function listenKeyboard(
   target.addEventListener('keydown', (event) => {
     // comme au bureau, Entrée montre ou cache le mode debug
     if (event.key === 'Enter') {
+      // pendant la partie, Entrée ne doit pas en plus actionner le bouton sélectionné
+      if (isPlaying()) {
+        event.preventDefault();
+      }
       if (!event.repeat) {
         toggleDebug();
       }

@@ -22,12 +22,15 @@ import { fakeTarget } from './fake-target';
 export function fakeMenu() {
   const button = () => ({ ...fakeTarget(), ariaPressed: '' });
   return {
-    multiplayer: button(),
+    solo: { ...button(), disabled: false, textContent: 'Solo' },
+    multiplayer: { ...button(), disabled: false },
     settings: button(),
     credits: button(),
+    quit: { ...fakeTarget(), hidden: false, disabled: false },
     settingsView: { hidden: false },
     creditsView: { hidden: false },
-    startLevel: { replaceChildren: vi.fn() },
+    litLamp: { checked: false },
+    startLevel: { value: '1', replaceChildren: vi.fn() },
     newOption: (value: string, label: string) => `${value}:${label}`,
   };
 }

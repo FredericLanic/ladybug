@@ -37,6 +37,10 @@
         font-size: 16px;
         cursor: pointer;
       }
+      /* sinon « display: block » montrerait un bouton caché */
+      nav button[hidden] {
+        display: none;
+      }
       nav button[aria-pressed='true'] {
         background: #6464ff;
       }
@@ -121,10 +125,11 @@
       <aside>
         <h1>Ladybug</h1>
         <nav>
-          <button type="button" disabled title="Bientôt">Solo</button>
+          <button id="menu-solo" type="button" disabled>Solo</button>
           <button id="menu-multiplayer" type="button">Multijoueur</button>
           <button id="menu-settings" type="button">Paramètres</button>
           <button id="menu-credits" type="button">Crédits</button>
+          <button id="menu-quit" type="button" hidden>Quitter</button>
         </nav>
         <p id="info"></p>
         <section id="room" hidden>
@@ -146,7 +151,7 @@
         <section id="settings" hidden>
           <p><label><input id="lit-lamp" type="checkbox" /> Mode lampe</label></p>
           <p><label>Niveau de départ <select id="start-level"></select></label></p>
-          <p>Ces réglages serviront aux parties Solo et aux sessions, bientôt disponibles.</p>
+          <p>Réglages lus au lancement d’une partie Solo.</p>
         </section>
         <section id="credits" hidden>
           <p>Jeu et images : Frédéric Lanic.</p>
