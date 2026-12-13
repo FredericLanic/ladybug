@@ -87,13 +87,9 @@ Tip: if you use an XboxOne gamepad, plug it in with USB. You can plug in two Xbo
 # A few words about the project itself
 
 ## The GitHub branches
-On GitHub, the Ladybug project has two branches: a **master** branch and a **develop** branch
+The Ladybug repository has one permanent branch, **develop**. It holds the next version: the work in progress, and possibly also a few new bugs still to be fixed. Published versions are marked by tags (`vX.Y.Z`).
 
-The **master** branch is, in theory, the one holding the tagged versions (releases).
-
-The **develop** branch is the one under development; in short, it holds the next version as a draft: the work in progress, and possibly also a few new bugs still to be fixed.
-
-Since November 2026, **develop** is the default branch of the repository: pull requests land there, and mutation tests (PIT) run on it every night.
+**develop** is protected: changes only arrive through pull requests, and mutation tests (PIT) run on it every night.
 
 ## Build and run Ladybug
 Ladybug is built by Maven with the command "mvn clean package" (or "mvn clean verify" to run the tests as well).
@@ -184,10 +180,9 @@ To learn more: [doc/patterns/configuration-externalisee.md](doc/patterns/configu
 ## Publish a version
 A version is published from GitHub, without installing anything: **Actions** tab, **Maven Release** workflow, **Run workflow** button.
 
-1. First bring `develop` into `master` (a pull request from `develop` to `master`, merged with a merge commit).
-2. Run the workflow **on `master`**, with the version to publish (e.g. `0.8.0`) and the next one (e.g. `0.9.0-SNAPSHOT`).
-3. Keep **"Dry run"** (« Essai à blanc ») ticked for a first pass: everything is simulated, nothing is pushed. Untick it afterwards to publish for real.
-4. Bring `master` back into `develop`: the pom moves to the next version there.
+1. Run the workflow **on `develop`**, with the version to publish (e.g. `0.8.0`) and the next one (e.g. `0.9.0-SNAPSHOT`).
+2. Keep **"Dry run"** (« Essai à blanc ») ticked for a first pass: everything is simulated, nothing is pushed. Untick it afterwards to publish for real.
+3. The workflow pushes a `release-X.Y.Z` branch: open a pull request from it to `develop`, and merge it. The pom moves to the next version there.
 
 The workflow runs the tests, puts the `v0.8.0` tag, then creates the version page in **Releases**, with the jar to download. Players only need Java 21: `java -jar ladybug-0.8.0.jar`.
 
