@@ -470,4 +470,17 @@ class WaitingRoomTest {
 		run();
 		verify(refused, times(2)).run();
 	}
+
+	@Test
+	void someoneWhoNeverEnteredTakesNoSeatAndChangesNothingByLeaving() {
+		choose("visitor", PlayerInputs.LADYBUG);
+
+		verify(refused).run();
+		assertThat(players.characterOf("visitor")).isEmpty();
+
+		room.leave("visitor");
+		run();
+
+		assertThat(published).isEmpty();
+	}
 }

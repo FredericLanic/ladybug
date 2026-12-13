@@ -26,7 +26,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
@@ -65,19 +64,10 @@ class WebSocketGameTest {
 	void aBrowserStartsAGameAndMovesLadybug() throws Exception {
 		GameRandom.reseed(42);
 		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory,
-		        "--ladybug.server.autostart=false", "--server.port=0")) {
-			// la partie commune, ouverte au démarrage : le test fait tourner sa boucle
-			var game = context.getBean(GameRegistry.class).shared();
+		        "--server.port=0"); var client = HttpClient.newHttpClient()) {
 			var address = URI.create("ws://localhost:" + context.getEnvironment().getProperty("local.server.port")
 			        + WebSocketConfiguration.PATH);
-			var loop = new ScheduledGameLoop(game.gameLoop(),
-			        Executors.newSingleThreadScheduledExecutor());
-			loop.start();
-			try (var client = HttpClient.newHttpClient()) {
-				playThrough(client, address);
-			} finally {
-				loop.stop();
-			}
+			playThrough(client, address);
 		}
 	}
 
@@ -119,9 +109,15 @@ class WebSocketGameTest {
 		player.send(new ClientMessage.Hello(Protocol.VERSION));
 		assertThat(player.next(ServerMessage.class))
 		        .isEqualTo(new ServerMessage.Welcome(Protocol.VERSION, "joueur-1"));
-		var layout = player.next(ServerMessage.Layout.class);
-		assertThat(layout.cells()).isNotEmpty();
+		assertThat(player.next(ServerMessage.Layout.class).cells()).isNotEmpty();
 
+		// la partie commune se regarde seulement
+		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
+		assertThat(player.next(ServerMessage.Rejected.class).reason()).isEqualTo("Personnage indisponible");
+
+		player.send(new ClientMessage.CreateSession(1, new GameSettings(false, 1)));
+		var layout = player.next(ServerMessage.Layout.class);
+		var code = player.next(ServerMessage.SessionCreated.class).code();
 		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
 		player.send(new ClientMessage.Ready(true));
 		player.send(new ClientMessage.Start());
@@ -141,11 +137,15 @@ class WebSocketGameTest {
 		}
 		assertThat(frame.ladybug().position()).isNotEqualTo(start);
 
-		// un second navigateur arrive en cours de partie : le labyrinthe d'abord
+		// un second navigateur rejoint la session en cours de partie : accueil, labyrinthe, puis l'état
 		var late = new Browser(client, address);
 		late.send(new ClientMessage.Hello(Protocol.VERSION));
 		assertThat(late.next(ServerMessage.class)).isInstanceOf(ServerMessage.Welcome.class);
 		assertThat(late.next(ServerMessage.class)).isInstanceOf(ServerMessage.Layout.class);
+		late.send(new ClientMessage.JoinSession(code));
+		late.next(ServerMessage.Welcome.class);
+		assertThat(late.next(ServerMessage.Layout.class).cells()).isNotEmpty();
+		late.frameWith(GameStatus.IN_GAME);
 		late.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
 		player.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
 	}
