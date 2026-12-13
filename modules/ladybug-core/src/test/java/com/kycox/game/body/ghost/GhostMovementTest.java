@@ -24,9 +24,9 @@ import com.kycox.game.maze.path.Dijkstra;
  * Comportement commun des fantômes calculés par l'ordinateur
  * ({@link Ghost#moveComputedGhost}).
  * <p>
- * Blinky, Pinky, Inky et Clyde ne visent pas chacun une case différente : ils
+ * Krok, Fizz, Blub et Zorg ne visent pas chacun une case différente : ils
  * poursuivent tous Ladybug elle-même et ne diffèrent que par leur vitesse. On
- * teste donc ce comportement commun avec un seul d'entre eux (Pinky).
+ * teste donc ce comportement commun avec un seul d'entre eux (Fizz).
  * <p>
  * Niveau utilisé : le niveau 1 ({@code levels/level-1.txt}). Ladybug est un mock immobile.
  */
@@ -57,7 +57,7 @@ class GhostMovementTest {
 	}
 
 	private static Ghost ghostAt(Position block, GhostStatus status) {
-		var ghost = Ghosts.named("Pinky");
+		var ghost = Ghosts.named("Fizz");
 		// toujours un nouveau Position : move() modifie la position sur place
 		ghost.setPosition(Utils.convertBlockPointToGraphicPoint(block));
 		ghost.setStatus(status);

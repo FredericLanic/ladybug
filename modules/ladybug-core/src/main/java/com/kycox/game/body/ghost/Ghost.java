@@ -37,8 +37,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Un fantôme. Classe concrète depuis l'étape 6.5 : ce qui distinguait Blinky,
- * Pinky, Inky et Clyde (nom, couleur, comportement, vitesse) se règle dans le XML.
+ * Un fantôme. Classe concrète depuis l'étape 6.5 : ce qui distinguait Krok,
+ * Fizz, Blub et Zorg (nom, couleur, comportement, vitesse) se règle dans le XML.
  */
 public class Ghost extends UserBody {
 	private static final Logger logger = LoggerFactory.getLogger(Ghost.class);
@@ -49,7 +49,7 @@ public class Ghost extends UserBody {
 	@Getter
 	@Setter
 	private GhostColor color;
-	/** Nom affiché (Blinky, Pinky…), réglé dans le XML. */
+	/** Nom affiché (Krok, Fizz…), réglé dans le XML. */
 	@Setter
 	private String name;
 	/**

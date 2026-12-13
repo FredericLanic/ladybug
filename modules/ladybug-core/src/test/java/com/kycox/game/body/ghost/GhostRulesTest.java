@@ -45,7 +45,7 @@ import com.kycox.game.tools.maths.SpeedFunction;
 class GhostRulesTest {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 
-	private final Ghost ghost = Ghosts.named("Blinky");
+	private final Ghost ghost = Ghosts.named("Krok");
 	private final Maze maze = mock(Maze.class);
 	private final Ladybug ladybug = mock(Ladybug.class);
 	private final Position onABlock = new Position(2 * BLOCK, 3 * BLOCK);
@@ -430,7 +430,7 @@ class GhostRulesTest {
 		assertThat(ghost.isCamouflage()).isFalse();
 		ghost.setCamouflage(true);
 		assertThat(ghost.isCamouflage()).isTrue();
-		assertThat(ghost.getName()).isEqualTo("Blinky");
+		assertThat(ghost.getName()).isEqualTo("Krok");
 		assertThat(new Ghost().getName()).isEqualTo("Ghost");
 	}
 }

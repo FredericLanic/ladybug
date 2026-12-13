@@ -77,7 +77,7 @@ const frame: Frame = {
   },
   ghosts: [
     {
-      name: 'Blinky',
+      name: 'Krok',
       color: 'CYAN',
       position: here,
       block: here,
@@ -131,7 +131,7 @@ const server: ServerMessage[] = [
       { name: 'Alex', character: 'Cox', ready: true, organizer: true },
       { name: 'Sam', character: null, ready: false, organizer: false },
     ],
-    characters: ['Cox', 'Blinky'],
+    characters: ['Cox', 'Krok'],
     canStart: true,
     expectedPlayers: 3,
     maxPlayers: 4,

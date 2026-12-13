@@ -67,7 +67,7 @@
       "ready" : false,
       "organizer" : false
     } ],
-    "characters" : [ "Cox", "Blinky" ],
+    "characters" : [ "Cox", "Krok" ],
     "canStart" : true,
     "expectedPlayers" : 3,
     "maxPlayers" : 4,
@@ -121,7 +121,7 @@
       "agonyDuration" : 120
     },
     "ghosts" : [ {
-      "name" : "Blinky",
+      "name" : "Krok",
       "color" : "CYAN",
       "position" : {
         "x" : 1,
@@ -236,7 +236,7 @@
       "agonyDuration" : 120
     },
     "ghosts" : [ {
-      "name" : "Blinky",
+      "name" : "Krok",
       "color" : "CYAN",
       "position" : {
         "x" : 1,

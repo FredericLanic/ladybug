@@ -45,9 +45,9 @@ Astuce : **Entrée** (mode debug) affiche à gauche, pour chaque fantôme, son s
 
 | # | Vérification | Avant (18/11) | Après étape 1 |
 |---|---|---|---|
-| 3.1 | Blinky (rouge) poursuit Ladybug et accélère quand il reste peu de gommes | OK (Frédéric 18/11, panneau debug) | OK (Frédéric 18/11) |
-| 3.2 | Pinky (rose) cherche à passer devant Ladybug | OK (Frédéric 18/11, panneau debug) | OK (Frédéric 18/11) |
-| 3.3 | Inky (cyan) et Clyde (orange) errent, puis réagissent quand Ladybug approche | OK (Frédéric 18/11, panneau debug) | OK (Frédéric 18/11) |
+| 3.1 | Krok (rouge) poursuit Ladybug et accélère quand il reste peu de gommes | OK (Frédéric 18/11, panneau debug) | OK (Frédéric 18/11) |
+| 3.2 | Fizz (rose) cherche à passer devant Ladybug | OK (Frédéric 18/11, panneau debug) | OK (Frédéric 18/11) |
+| 3.3 | Blub (cyan) et Zorg (orange) errent, puis réagissent quand Ladybug approche | OK (Frédéric 18/11, panneau debug) | OK (Frédéric 18/11) |
 
 ## 4. Mode 2 joueurs
 

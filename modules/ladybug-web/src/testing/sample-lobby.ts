@@ -5,7 +5,7 @@ export function sampleLobby(changes: Partial<LobbyState> = {}): LobbyState {
   return {
     type: 'lobby',
     players: [{ name: 'joueur-1', character: 'Ladybug', ready: false, organizer: true }],
-    characters: ['Ladybug', 'Blinky'],
+    characters: ['Ladybug', 'Krok'],
     canStart: true,
     expectedPlayers: 0,
     maxPlayers: 4,

@@ -6,7 +6,7 @@
 
 Un GPS propose plusieurs façons d'aller au même endroit : « le plus rapide », « le plus court », « sans péage ». Vous ne changez pas de voiture pour autant : vous changez **la façon de calculer l'itinéraire**, et le reste du voyage ne bouge pas.
 
-Dans Ladybug, un fantôme sait « se déplacer ». Mais Blinky fonce sur Ladybug, Pinky lui tend une embuscade, Clyde erre au hasard. Chaque façon de choisir où aller est une **stratégie** : un petit objet qu'on branche sur le fantôme. Le fantôme, lui, ne sait plus laquelle il utilise : il appelle `move(...)` et la stratégie fait le travail.
+Dans Ladybug, un fantôme sait « se déplacer ». Mais Krok fonce sur Ladybug, Fizz lui tend une embuscade, Zorg erre au hasard. Chaque façon de choisir où aller est une **stratégie** : un petit objet qu'on branche sur le fantôme. Le fantôme, lui, ne sait plus laquelle il utilise : il appelle `move(...)` et la stratégie fait le travail.
 
 **🔵 Dans Ladybug (confirmé)**
 
@@ -63,7 +63,7 @@ public void setBehaviour(GhostBehaviour behaviour) {
 moveStrategy.move(this, ladybug, maze);
 ```
 
-La **vitesse** a suivi le même chemin (6.2a) : `GhostSpeedPolicy` (`StandardSpeed`, et `RageSpeed` : voir la fiche [Decorator](decorator.md)) remplace trois copies du même code de vitesse dans `Pinky`, `Inky` et `Clyde`. Le XML choisit la politique de chaque fantôme.
+La **vitesse** a suivi le même chemin (6.2a) : `GhostSpeedPolicy` (`StandardSpeed`, et `RageSpeed` : voir la fiche [Decorator](decorator.md)) remplace trois copies du même code de vitesse dans `Fizz`, `Blub` et `Zorg`. Le XML choisit la politique de chaque fantôme.
 
 Où le trouver :
 - [`GhostMoveStrategy`](../../src/main/java/com/kycox/game/body/ghost/GhostMoveStrategy.java), [`ChaseStrategy`](../../src/main/java/com/kycox/game/body/ghost/ChaseStrategy.java), [`AmbushStrategy`](../../src/main/java/com/kycox/game/body/ghost/AmbushStrategy.java), [`WanderStrategy`](../../src/main/java/com/kycox/game/body/ghost/WanderStrategy.java)

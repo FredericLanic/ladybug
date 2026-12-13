@@ -46,7 +46,7 @@ class GhostMoveStrategyTest {
 	}
 
 	private Ghost ghost() {
-		var ghost = Ghosts.named("Pinky");
+		var ghost = Ghosts.named("Fizz");
 		ghost.setPosition(Utils.convertBlockPointToGraphicPoint(ghostBlock));
 		ghost.setSpeedIndex(3);
 		return ghost;

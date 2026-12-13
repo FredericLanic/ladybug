@@ -81,8 +81,8 @@ class GameMessagingTest {
 	void aLostPadNamesAGhostInLowerCase() {
 		when(bundle.getMessage("msg.padLost")).thenReturn("manette {0} : {1} attend");
 
-		messaging.addPadLost(3, "Inky");
+		messaging.addPadLost(3, "Blub");
 
-		assertThat(messaging.get()).isEqualTo("manette 3 : inky attend");
+		assertThat(messaging.get()).isEqualTo("manette 3 : blub attend");
 	}
 }

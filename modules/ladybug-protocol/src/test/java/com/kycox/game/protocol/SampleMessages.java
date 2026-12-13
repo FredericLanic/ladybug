@@ -58,7 +58,7 @@ final class SampleMessages {
 
 	private static ServerMessage.LobbyState lobby() {
 		return new ServerMessage.LobbyState(List.of(new ServerMessage.Player("Alex", "Cox", true, true),
-		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Blinky"), true, 3, 4, 2);
+		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Krok"), true, 3, 4, 2);
 	}
 
 	private static ServerMessage.Layout layout() {
@@ -71,7 +71,7 @@ final class SampleMessages {
 		var here = new Position(1, 2);
 		var ladybug = new LadybugSnapshot("Cox", here, here, new Position(1, 0), LadybugStatus.values()[0], 3, false,
 		        1, true, false, 120L);
-		var ghost = new GhostSnapshot("Blinky", GhostColor.values()[0], here, here, new Position(0, 1),
+		var ghost = new GhostSnapshot("Krok", GhostColor.values()[0], here, here, new Position(0, 1),
 		        GhostStatus.values()[0], true, 1, false, false, false, 2, MoveStyle.values()[0], 5, target);
 		var cell = new CellSnapshot(here, true, false, false, true, false, true, false, false, false, 0);
 		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, ladybug, List.of(ghost), false, true,

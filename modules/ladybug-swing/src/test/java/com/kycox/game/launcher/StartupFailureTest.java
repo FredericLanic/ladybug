@@ -45,14 +45,14 @@ class StartupFailureTest {
 	@DisplayName("XML externe faux : la cause la plus précise est donnée, avec le conseil de corriger le fichier")
 	void anExternalFileFailureExplainsHowToFixIt() {
 		var failure = new IllegalStateException("wrapper",
-		        new ClassNotFoundException("com.kycox.game.body.ghost.Clydee"));
+		        new ClassNotFoundException("com.kycox.game.body.ghost.Zorge"));
 
 		StartupFailure.reportAndExit(failure, "file:config/application-context.xml");
 
 		assertThat(exitCode).hasValue(1);
 		// la boîte n'est montrée que si la machine a un écran
 		assertThat(shown).allSatisfy(message -> assertThat(message)
-		        .contains("java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Clydee")
+		        .contains("java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Zorge")
 		        .contains("file:config/application-context.xml").contains("Corrigez ce fichier"));
 	}
 

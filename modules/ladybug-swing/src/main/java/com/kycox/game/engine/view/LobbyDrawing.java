@@ -172,7 +172,7 @@ public final class LobbyDrawing {
 		PadIcons.draw(g2d, line, (width - PadIcons.width(line, metrics)) / 2, baseline, metrics);
 	}
 
-	/** Le nom à la façon de la police du jeu : « Clyde » devient « cLYDE » ; Ladybug est Cox. */
+	/** Le nom à la façon de la police du jeu : « Zorg » devient « zORG » ; Ladybug est Cox. */
 	static String label(String character, Function<String, String> messages) {
 		if ("Ladybug".equals(character)) {
 			return messages.apply("lobby.ladybug");

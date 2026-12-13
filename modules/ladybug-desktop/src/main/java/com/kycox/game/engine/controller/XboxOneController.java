@@ -175,7 +175,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 
 	/**
 	 * Règle C57 : une manette qui pilote un personnage vient d'être débranchée en
-	 * partie → pause et message « manette 2 deconnectee : inky attend ».
+	 * partie → pause et message « manette 2 deconnectee : blub attend ».
 	 */
 	private void pauseIfPadLost(int padIndex) {
 		if (!pads.get(padIndex).isHasBeenDisConnected()) {

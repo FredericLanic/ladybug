@@ -108,8 +108,8 @@ class AbstratGameModelTest {
 	@Test
 	@DisplayName("reprendre le niveau replace les personnages ; le fantôme d'un joueur va à la vitesse de Ladybug")
 	void continuingTheLevelPlacesTheBodies() {
-		var computed = Ghosts.named("Blinky");
-		var human = Ghosts.named("Pinky");
+		var computed = Ghosts.named("Krok");
+		var human = Ghosts.named("Fizz");
 		human.setComputed(false);
 		when(ghosts.getGhosts()).thenReturn(List.<Ghost>of(computed, human));
 		when(ladybug.getSpeedIndex()).thenReturn(4);

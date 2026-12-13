@@ -4,7 +4,7 @@ import { portraitOf } from './portrait';
 
 describe('image d’un personnage', () => {
   it('empile le corps, les yeux et le chapeau d’un fantôme', () => {
-    expect(portraitOf('Blinky', { Blinky: 'RED' })).toStrictEqual(['red', 'eyesRight', 'hat']);
+    expect(portraitOf('Krok', { Krok: 'RED' })).toStrictEqual(['red', 'eyesRight', 'hat']);
   });
 
   it('montre la coccinelle', () => {
@@ -12,6 +12,6 @@ describe('image d’un personnage', () => {
   });
 
   it('ne montre rien tant que la couleur est inconnue', () => {
-    expect(portraitOf('Blinky', {})).toStrictEqual([]);
+    expect(portraitOf('Krok', {})).toStrictEqual([]);
   });
 });

@@ -133,7 +133,7 @@ describe('page', () => {
     expect(size.value).toBe('2');
     expect(size.replaceChildren).toHaveBeenCalledExactlyOnceWith('0:Choisir…', '1:1', '2:2', '3:3', '4:4');
     expect(character.value).toBe('Ladybug');
-    expect(character.replaceChildren).toHaveBeenCalledExactlyOnceWith('Ladybug:Ladybug', 'Blinky:Blinky', ':Regarder');
+    expect(character.replaceChildren).toHaveBeenCalledExactlyOnceWith('Ladybug:Ladybug', 'Krok:Krok', ':Regarder');
     expect(start.disabled).toBe(false);
     expect(sizeField.hidden).toBe(false);
     expect(start.hidden).toBe(false);
@@ -199,16 +199,16 @@ describe('page', () => {
 
   it('met l’image à côté de chaque nom, dès que la couleur du fantôme est connue', () => {
     const { portrait, players, enter, receive } = setUp();
-    const guest = { name: 'joueur-2', character: 'Blinky', ready: true, organizer: false };
+    const guest = { name: 'joueur-2', character: 'Krok', ready: true, organizer: false };
     const watcher = { name: 'joueur-3', character: null, ready: false, organizer: false };
     enter();
     receive(sampleLobby({ players: [...sampleLobby().players, guest, watcher] }));
     expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[ladybug+ladybugLogo]');
-    expect(players.replaceChildren).toHaveBeenLastCalledWith('[] Blinky ✅ prêt', 'Spectateur');
+    expect(players.replaceChildren).toHaveBeenLastCalledWith('[] Krok ✅ prêt', 'Spectateur');
 
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
-    expect(players.replaceChildren).toHaveBeenLastCalledWith(expect.stringContaining('+eyesRight+hat] Blinky'), 'Spectateur');
+    expect(players.replaceChildren).toHaveBeenLastCalledWith(expect.stringContaining('+eyesRight+hat] Krok'), 'Spectateur');
   });
 
   it('cache ma ligne tant que le nombre de joueurs n’est pas choisi', () => {
@@ -254,7 +254,7 @@ describe('page', () => {
 
     size.value = '3';
     size.emit('change');
-    character.value = 'Blinky';
+    character.value = 'Krok';
     character.emit('change');
     character.value = '';
     character.emit('change');
@@ -263,7 +263,7 @@ describe('page', () => {
     expect(notice.textContent).toBe('');
     expect(sent()).toStrictEqual([
       { type: 'expectPlayers', count: 3 },
-      { type: 'chooseCharacter', character: 'Blinky' },
+      { type: 'chooseCharacter', character: 'Krok' },
       { type: 'chooseCharacter', character: null },
       { type: 'start' },
     ]);
@@ -288,7 +288,7 @@ describe('page', () => {
     enter();
     receive(sampleLobby());
 
-    character.value = 'Blinky';
+    character.value = 'Krok';
     receive({ type: 'rejected', reason: 'Personnage indisponible' });
 
     expect(character.value).toBe('Ladybug');

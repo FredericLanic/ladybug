@@ -41,7 +41,7 @@ class GhostTargetDrawingTest {
 
 	private static GhostSnapshot redGhostAtOrigin(Position target) {
 		var origin = new Position(0, 0);
-		return new GhostSnapshot("Blinky", GhostColor.RED, origin, origin, origin, GhostStatus.NORMAL, true, 0,
+		return new GhostSnapshot("Krok", GhostColor.RED, origin, origin, origin, GhostStatus.NORMAL, true, 0,
 		        false, false, false, 0, MoveStyle.MOVE_TO, 0, target);
 	}
 

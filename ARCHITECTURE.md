@@ -75,7 +75,7 @@ Beaucoup de choses sont des **données**, pas du code. On les change à côté d
 
 Un fichier posé dans le dossier courant (ou son sous-dossier `config/`) l'emporte sur celui du jar (`launcher.ConfigLocations`).
 
-Les **fantômes** ne sont pas des classes (`Blinky`, `Pinky`…) : il n'y a qu'une classe `Ghost`, assemblée par le XML à partir d'une stratégie de déplacement et d'une politique de vitesse. Voir [Strategy](doc/patterns/strategy.md), [Decorator](doc/patterns/decorator.md) et [Composition plutôt qu'héritage](doc/patterns/composition-plutot-qu-heritage.md).
+Les **fantômes** ne sont pas des classes (`Krok`, `Fizz`…) : il n'y a qu'une classe `Ghost`, assemblée par le XML à partir d'une stratégie de déplacement et d'une politique de vitesse. Voir [Strategy](doc/patterns/strategy.md), [Decorator](doc/patterns/decorator.md) et [Composition plutôt qu'héritage](doc/patterns/composition-plutot-qu-heritage.md).
 
 Les **niveaux** viennent de fichiers (`constant.level.file`), puis de niveaux inventés par un générateur (`constant.level.generator`) une fois les fichiers épuisés. Un même format décrit aussi les murs qui changent pendant la partie (portes, chemins cachés), pilotés par `maze.MazeChange` et `maze.MazeChangeScheduler`.
 

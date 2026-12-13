@@ -37,7 +37,7 @@ import com.kycox.game.tools.Position;
 class GhostViewsTest {
 
 	private static GhostSnapshot ghost(GhostStatus status, Position direction, boolean camouflage) {
-		return new GhostSnapshot("Blinky", GhostColor.RED, new Position(0, 0), new Position(0, 0), direction, status,
+		return new GhostSnapshot("Krok", GhostColor.RED, new Position(0, 0), new Position(0, 0), direction, status,
 		        true, 3, camouflage, false, false, 0, MoveStyle.MOVE_DEFAULT, 0, null);
 	}
 

@@ -30,7 +30,7 @@ public class GameMessaging {
 		addMessage(gameInPause ? "msg.gameInPause" : "msg.heyWeGo");
 	}
 
-	/** « manette 2 deconnectee : inky attend » (C57) : la partie est mise en pause. */
+	/** « manette 2 deconnectee : blub attend » (C57) : la partie est mise en pause. */
 	public void addPadLost(int padNumber, String character) {
 		// dans le jeu, Ladybug s'appelle « cox » (comme dans « je suis cox »)
 		var name = "Ladybug".equals(character) ? "cox" : character.toLowerCase();

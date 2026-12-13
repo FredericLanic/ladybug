@@ -37,7 +37,7 @@ class GhostUnreachableLadybugTest {
 	@DisplayName("Ladybug enfermée derrière une porte fermée : le fantôme se promène au lieu de planter")
 	void ghostKeepsWanderingWhenLadybugIsShutIn() {
 		var maze = LevelFixtures.mazeOf(new FileLevel(LevelParser.parse("test", LEVEL)));
-		var ghost = Ghosts.named("Pinky");
+		var ghost = Ghosts.named("Fizz");
 		var start = Utils.convertBlockPointToGraphicPoint(new Position(1, 1));
 		ghost.setPosition(start);
 		ghost.setDirection(GameMainConstants.POINT_RIGHT);

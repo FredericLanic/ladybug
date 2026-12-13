@@ -28,7 +28,7 @@ public final class StartupFailure {
 	/** Explique l'échec et arrête le jeu (code de sortie 1). */
 	public static void reportAndExit(Throwable failure, String springXml) {
 		var cause = NestedExceptionUtils.getMostSpecificCause(failure);
-		// ex. « java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Clydee »
+		// ex. « java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Zorge »
 		var causeText = cause.toString();
 		var message = "Ladybug n'a pas pu démarrer.\n\n"
 		        + "Configuration Spring : " + springXml + "\n"

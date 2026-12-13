@@ -78,13 +78,13 @@ class LobbyDrawingTest {
 	@Test
 	void aRowWithoutCharacterOrDeviceIsDrawn() {
 		var rows = List.of(new RowSnapshot(null, null, false), new RowSnapshot("Ladybug", "ARROWS", false),
-		        new RowSnapshot("Inky", null, true));
+		        new RowSnapshot("Blub", null, true));
 		assertThat(colouredPixels(draw(lobby(rows, 0, "CHARACTER", false), sprite()))).isPositive();
 	}
 
 	@Test
 	void theActiveCellsChangeTheDrawing() {
-		var rows = List.of(new RowSnapshot("Ladybug", "ARROWS", false), new RowSnapshot("Inky", "ZQSD", false));
+		var rows = List.of(new RowSnapshot("Ladybug", "ARROWS", false), new RowSnapshot("Blub", "ZQSD", false));
 		var character = draw(lobby(rows, 0, "CHARACTER", true), sprite());
 		var controls = draw(lobby(rows, 0, "CONTROLS", true), sprite());
 		var otherRow = draw(lobby(rows, 1, "CHARACTER", true), sprite());
@@ -104,7 +104,7 @@ class LobbyDrawingTest {
 
 	@Test
 	void theMessageTellsWhatIsStillMissing() {
-		var withoutLadybug = List.of(new RowSnapshot("Inky", "ZQSD", false));
+		var withoutLadybug = List.of(new RowSnapshot("Blub", "ZQSD", false));
 		var withoutDevice = List.of(new RowSnapshot("Ladybug", null, false));
 		var ready = List.of(new RowSnapshot("Ladybug", "ARROWS", false));
 		var needLadybug = draw(lobby(withoutLadybug, 0, "CHARACTER", false), sprite());
@@ -124,7 +124,7 @@ class LobbyDrawingTest {
 
 	@Test
 	void aGhostNameIsWrittenLikeTheGameFont() {
-		assertThat(LobbyDrawing.label("Clyde", MESSAGES)).isEqualTo("cLYDE");
+		assertThat(LobbyDrawing.label("Zorg", MESSAGES)).isEqualTo("zORG");
 		assertThat(LobbyDrawing.label("Ladybug", MESSAGES)).isEqualTo("lobby.ladybug");
 	}
 }

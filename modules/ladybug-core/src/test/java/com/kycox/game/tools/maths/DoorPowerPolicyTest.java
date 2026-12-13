@@ -9,7 +9,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class DoorPowerPolicyTest {
-	private static final List<String> GHOSTS = List.of("Blinky", "Pinky", "Inky", "Clyde");
+	private static final List<String> GHOSTS = List.of("Krok", "Fizz", "Blub", "Zorg");
 	private final DoorPowerPolicy policy = DoorPowerPolicy.DEFAULT;
 
 	@Test
@@ -44,7 +44,7 @@ class DoorPowerPolicyTest {
 	@Test
 	void theDrawIsTheSameForTheSameLevelWhateverTheOrderOfTheNames() {
 		var first = policy.bearersAt(10, GHOSTS);
-		var again = policy.bearersAt(10, List.of("Clyde", "Inky", "Pinky", "Blinky"));
+		var again = policy.bearersAt(10, List.of("Zorg", "Blub", "Fizz", "Krok"));
 
 		assertThat(again).isEqualTo(first);
 		assertThat(GHOSTS).containsAll(first.ghosts());

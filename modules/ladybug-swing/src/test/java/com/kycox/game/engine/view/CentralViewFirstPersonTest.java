@@ -165,7 +165,7 @@ class CentralViewFirstPersonTest {
 	@DisplayName("le plan montre chaque fantôme visible par un disque de sa couleur")
 	void mapShowsGhostsAsColouredDiscs() {
 		preferences.toggleFpsView();
-		var ghost = new GhostSnapshot("Blinky", GhostColor.RED, new Position(BLOCK, BLOCK), new Position(1, 1),
+		var ghost = new GhostSnapshot("Krok", GhostColor.RED, new Position(BLOCK, BLOCK), new Position(1, 1),
 		        GameMainConstants.POINT_ZERO, GhostStatus.NORMAL, true, 3, false, false, false, 0, MoveStyle.MOVE_DEFAULT,
 		        0, null);
 
@@ -178,7 +178,7 @@ class CentralViewFirstPersonTest {
 	@DisplayName("sur le plan, un fantôme effrayé est blanc")
 	void mapShowsScaredGhostsInWhite() {
 		preferences.toggleFpsView();
-		var scared = new GhostSnapshot("Blinky", GhostColor.RED, new Position(BLOCK, BLOCK), new Position(1, 1),
+		var scared = new GhostSnapshot("Krok", GhostColor.RED, new Position(BLOCK, BLOCK), new Position(1, 1),
 		        GameMainConstants.POINT_ZERO, GhostStatus.SCARED, true, 3, false, false, false, 0, MoveStyle.MOVE_DEFAULT,
 		        0, null);
 

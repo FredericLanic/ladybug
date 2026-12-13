@@ -56,7 +56,7 @@ void indexGrowsWithLevel(int numLevel, int expectedIndex) {
 
 Où les trouver :
 - `src/test/java/com/kycox/game/engine/score/ScoreTest.java` ;
-- `src/test/java/com/kycox/game/tools/maths/` : `SpeedFunctionTest`, `BlinkySpeedIndexTest`, `GhostSensitiveBehaviourTest`.
+- `src/test/java/com/kycox/game/tools/maths/` : `SpeedFunctionTest`, `RageSpeedIndexTest`, `GhostSensitiveBehaviourTest`.
 - `src/test/java/com/kycox/game/tools/dijkstra/DijkstraTest.java` : le plus court chemin, vérifié sur les 8 niveaux ;
 - `src/test/java/com/kycox/game/constant/level/LevelConsistencyTest.java` : cohérence de chaque niveau ;
 - `src/test/java/com/kycox/game/body/ghost/GhostMovementTest.java` : poursuite, fuite et retour au point de régénération ;

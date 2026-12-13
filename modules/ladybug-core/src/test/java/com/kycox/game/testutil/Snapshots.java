@@ -46,7 +46,7 @@ public final class Snapshots {
 
 	/** Un fantôme joué par un humain, sauf pour la téléportation et la mort. */
 	public static GhostSnapshot humanGhost(boolean toBeTeleported, boolean dying) {
-		return new GhostSnapshot("Blinky", GhostColor.RED, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, false, 3,
+		return new GhostSnapshot("Krok", GhostColor.RED, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, false, 3,
 		        false, dying, toBeTeleported, 0, MoveStyle.MOVE_DEFAULT, 0, null);
 	}
 }

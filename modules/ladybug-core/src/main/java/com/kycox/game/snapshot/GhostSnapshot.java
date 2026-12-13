@@ -26,7 +26,7 @@ import java.util.Optional;
 /**
  * Un fantôme à un battement donné (étape 4.6).
  *
- * @param name              nom (Blinky, Pinky…)
+ * @param name              nom (Krok, Fizz…)
  * @param color             couleur ; la vue en déduit l'image
  * @param position          position en pixels
  * @param block             case occupée

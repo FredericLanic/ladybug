@@ -12,10 +12,10 @@ import com.kycox.game.body.ghost.Ghost;
 
 /**
  * Test 3.3 (cas 2.3) : un XML imposé par {@code ladybug.config} remplace celui
- * du jar. Ici, une copie sans Clyde dans le groupe de fantômes.
+ * du jar. Ici, une copie sans Zorg dans le groupe de fantômes.
  */
 @SpringBootTest(classes = Application.class,
-        properties = ConfigLocations.SPRING_XML_PROPERTY + "=classpath:test-context-without-clyde.xml")
+        properties = ConfigLocations.SPRING_XML_PROPERTY + "=classpath:test-context-without-zorg.xml")
 class ExternalSpringXmlTest {
 	@Autowired
 	private GhostsGroup ghostsGroup;
@@ -23,6 +23,6 @@ class ExternalSpringXmlTest {
 	@Test
 	void theImposedXmlReplacesTheOneInTheJar() {
 		assertThat(ghostsGroup.getGhosts()).extracting(Ghost::getName)
-		        .containsExactly("Blinky", "Inky", "Pinky");
+		        .containsExactly("Krok", "Blub", "Fizz");
 	}
 }

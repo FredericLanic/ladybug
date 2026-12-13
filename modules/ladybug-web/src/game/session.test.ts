@@ -61,13 +61,13 @@ describe('état de la partie', () => {
   });
 
   it('dit qui est prêt', () => {
-    const playing = { ...guest, character: 'Blinky' };
+    const playing = { ...guest, character: 'Krok' };
 
     expect(listOthers(inRoom({ players: [{ ...playing, ready: true }] }))).toStrictEqual([
-      { character: 'Blinky', text: 'Blinky ✅ prêt' },
+      { character: 'Krok', text: 'Krok ✅ prêt' },
     ]);
     expect(listOthers(inRoom({ players: [playing] }))).toStrictEqual([
-      { character: 'Blinky', text: 'Blinky ⏳ pas prêt' },
+      { character: 'Krok', text: 'Krok ⏳ pas prêt' },
     ]);
   });
 

@@ -48,7 +48,7 @@ class LampFrameTest {
 		var messages = List.of(new ScoreMessageSnapshot(pixels(1), "10", null, 0),
 		        new ScoreMessageSnapshot(pixels(20), "200", null, 0));
 		return new GameSnapshot(GameStatus.IN_GAME, 2, 150, 1, ladybug,
-		        List.of(ghost("Blinky", 20, false), ghost("Pinky", 2, true)), maze, litLamp,
+		        List.of(ghost("Krok", 20, false), ghost("Fizz", 2, true)), maze, litLamp,
 		        LevelRendering.LINES_RENDERING, messages, List.of(), null);
 	}
 
@@ -73,7 +73,7 @@ class LampFrameTest {
 
 		assertThat(frame.lamps()).containsExactly(pixels(0));
 		assertThat(frame.ladybugVisible()).isTrue();
-		assertThat(names(frame)).containsExactly("Pinky");
+		assertThat(names(frame)).containsExactly("Fizz");
 		assertThat(frame.contents()).extracting(content -> content.coordinate().x()).containsExactly(0, 1, 2, 3, 4);
 		assertThat(frame.doors()).extracting(DoorSnapshot::cell).containsExactly(new Position(1, 0));
 		assertThat(frame.scoreMessages()).extracting(ScoreMessageSnapshot::value).containsExactly("10");
@@ -86,14 +86,14 @@ class LampFrameTest {
 
 	@Test
 	void aHumanGhostNeverLearnsWhereADistantLadybugIs() {
-		var frame = factory.frame(lamps(), "Blinky");
+		var frame = factory.frame(lamps(), "Krok");
 
 		assertThat(frame.lamps()).containsExactly(pixels(20));
 		assertThat(frame.ladybugVisible()).isFalse();
 		assertThat(frame.ladybug().position()).isEqualTo(new Position(0, 0));
 		assertThat(frame.ladybug().block()).isEqualTo(new Position(0, 0));
 		assertThat(frame.ladybug().leftLifes()).isEqualTo(3);
-		assertThat(names(frame)).containsExactly("Blinky");
+		assertThat(names(frame)).containsExactly("Krok");
 		assertThat(frame.contents()).extracting(CellContent::coordinate).contains(new Position(20, 0))
 		        .doesNotContain(new Position(0, 0));
 	}
@@ -104,10 +104,10 @@ class LampFrameTest {
 
 		assertThat(spectator.lamps()).containsExactly(pixels(0), pixels(20));
 		assertThat(spectator.ladybugVisible()).isTrue();
-		assertThat(names(spectator)).containsExactly("Blinky", "Pinky");
+		assertThat(names(spectator)).containsExactly("Krok", "Fizz");
 		assertThat(spectator.contents()).hasSize(WIDTH);
 		assertThat(spectator.ghosts()).allSatisfy(ghost -> assertThat(ghost.target()).isNotNull());
-		assertThat(factory.frame(lamps(), "Pinky")).isEqualTo(spectator);
+		assertThat(factory.frame(lamps(), "Fizz")).isEqualTo(spectator);
 		assertThat(factory.frame(lamps(), "Inconnu")).isEqualTo(spectator);
 	}
 
@@ -122,7 +122,7 @@ class LampFrameTest {
 		var ladybug = factory.frame(snapshot, "Ladybug");
 		assertThat(ladybug.revealedCells()).isEmpty();
 		assertThat(ladybug.revealedWalls()).extracting(RevealedWall::coordinate).isEmpty();
-		assertThat(factory.frame(snapshot, "Blinky").revealedCells()).isNotEmpty();
+		assertThat(factory.frame(snapshot, "Krok").revealedCells()).isNotEmpty();
 	}
 
 	@Test

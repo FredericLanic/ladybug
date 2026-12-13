@@ -22,9 +22,9 @@ import com.kycox.game.snapshot.GameSnapshot;
  * <pre>
  * b0064 STATUS PROGRAM_PRESENTATION
  * b0233 SCORE 1 (+1)
- * b0250 STATE ladybug=(6,11) NORMAL | Clyde=(7,7) NORMAL | Blinky=(7,6) NORMAL | …
- * b0412 GHOST Pinky SCARED
- * b0070 GHOST Inky NORMAL (human)      ← mode 2 joueurs
+ * b0250 STATE ladybug=(6,11) NORMAL | Zorg=(7,7) NORMAL | Krok=(7,6) NORMAL | …
+ * b0412 GHOST Fizz SCARED
+ * b0070 GHOST Blub NORMAL (human)      ← mode 2 joueurs
  * b0530 LIVES 2
  * b0722 SOUND GHOST_SCARED              ← son demandé (seulement quand il commence)
  * </pre>

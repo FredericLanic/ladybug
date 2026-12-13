@@ -69,7 +69,7 @@ class PageLeftViewTest {
 
 	/** Un fantôme du mode debug, avec sa vitesse et sa façon de bouger. */
 	private static GhostSnapshot ghost(int speedIndex, MoveStyle moveStyle) {
-		return new GhostSnapshot("Inky", GhostColor.CYAN, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, true, 3, false,
+		return new GhostSnapshot("Blub", GhostColor.CYAN, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, true, 3, false,
 		        false, false, speedIndex, moveStyle, 0, null);
 	}
 

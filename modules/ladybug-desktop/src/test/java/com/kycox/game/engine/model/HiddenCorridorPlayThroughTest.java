@@ -62,7 +62,7 @@ class HiddenCorridorPlayThroughTest {
 		maze.setLevelMap(1, false);
 		ladybug = mock(Ladybug.class);
 		var ghost = mock(Ghost.class);
-		when(ghost.getName()).thenReturn("Blinky");
+		when(ghost.getName()).thenReturn("Krok");
 		var farBlock = new Position(5, 5);
 		when(ghost.getPositionBlock()).thenReturn(farBlock);
 		when(ghost.getPosition()).thenReturn(Utils.convertBlockPointToGraphicPoint(farBlock));

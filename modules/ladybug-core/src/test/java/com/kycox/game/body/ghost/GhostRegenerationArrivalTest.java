@@ -49,7 +49,7 @@ class GhostRegenerationArrivalTest {
 	void ghostKeepsMovingButNotIntoTheWall() {
 		var maze = LevelFixtures.mazeOf(new FileLevel(LevelParser.parse("test", LEVEL)));
 		var regenBlock = Utils.convertGraphicPointToBlockPoint(maze.getRevivorGhostPos());
-		var ghost = Ghosts.named("Pinky");
+		var ghost = Ghosts.named("Fizz");
 		// arrive par le haut, direction BAS, comme le fantôme observé au niveau 16
 		ghost.setPosition(Utils.convertBlockPointToGraphicPoint(new Position(regenBlock.x(), regenBlock.y() - 1)));
 		ghost.setDirection(GameMainConstants.POINT_DOWN);

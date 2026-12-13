@@ -88,7 +88,7 @@ class CentralViewScreensTest {
 
 	/** Un fantôme de l'ordinateur sur la case de Ladybug, avec un cercle d'attaque et une cible. */
 	private static GhostSnapshot ghost() {
-		return new GhostSnapshot("Blinky", GhostColor.RED, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, true, 3, false,
+		return new GhostSnapshot("Krok", GhostColor.RED, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, true, 3, false,
 		        false, false, 0, MoveStyle.MOVE_TO, 40, new Position(1, 1));
 	}
 
@@ -153,7 +153,7 @@ class CentralViewScreensTest {
 	@DisplayName("le salon dessine Ladybug et le fantôme choisis, et rien pour un personnage inconnu")
 	void lobbyDrawsTheChosenCharacters() {
 		var rows = List.of(new LobbySnapshot.RowSnapshot("Ladybug", "KEYBOARD_ARROWS", false),
-		        new LobbySnapshot.RowSnapshot("Blinky", null, true), new LobbySnapshot.RowSnapshot("Nobody", null, false));
+		        new LobbySnapshot.RowSnapshot("Krok", null, true), new LobbySnapshot.RowSnapshot("Nobody", null, false));
 		var lobby = new LobbySnapshot(rows, 0, "CHARACTER", false);
 
 		paint(GameStatus.PROGRAM_LOBBY, ladybug(LadybugStatus.NORMAL), false, lobby);

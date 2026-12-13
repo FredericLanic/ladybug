@@ -42,7 +42,7 @@ class GhostTargetTest {
 
 	private Ghost ghostNextToLadybug(GhostStatus status) {
 		var path = LevelFixtures.openNeighbours(ladybugBlock, maze);
-		var ghost = Ghosts.named("Pinky");
+		var ghost = Ghosts.named("Fizz");
 		ghost.setPosition(Utils.convertBlockPointToGraphicPoint(path.get(0)));
 		ghost.setStatus(status);
 		ghost.setSpeedIndex(3);

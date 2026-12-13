@@ -53,7 +53,7 @@ class DoorsTest {
 		ladybug = mock(Ladybug.class);
 		place(ladybug, FAR);
 		ghost = mock(Ghost.class);
-		when(ghost.getName()).thenReturn("Blinky");
+		when(ghost.getName()).thenReturn("Krok");
 		place(ghost, new Position(3, 3));
 		var group = mock(GhostsGroup.class);
 		when(group.getGhosts()).thenReturn(List.of(ghost));

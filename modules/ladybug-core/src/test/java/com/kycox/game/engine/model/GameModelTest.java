@@ -65,8 +65,8 @@ class GameModelTest {
 	private final NewSounds newSounds = new NewSounds();
 	private final LevelState levelState = mock(LevelState.class);
 	private final SoundDurations durations = mock(SoundDurations.class);
-	private final Ghost blinky = Ghosts.named("Blinky");
-	private final Ghost pinky = Ghosts.named("Pinky");
+	private final Ghost krok = Ghosts.named("Krok");
+	private final Ghost fizz = Ghosts.named("Fizz");
 	private final GhostsGroup ghosts = new GhostsGroup();
 	private PlayerInputs playerInputs;
 	private Lobby lobby;
@@ -74,9 +74,9 @@ class GameModelTest {
 
 	@BeforeEach
 	void setUp() {
-		blinky.setColor(GhostColor.RED);
-		pinky.setColor(GhostColor.PINK);
-		ghosts.setGhosts(List.of(blinky, pinky));
+		krok.setColor(GhostColor.RED);
+		fizz.setColor(GhostColor.PINK);
+		ghosts.setGhosts(List.of(krok, fizz));
 		playerInputs = new PlayerInputs(ladybug, ghosts);
 		lobby = new Lobby(ghosts);
 		model = new GameModel(status, messaging, manageAction, score, ghosts, mock(GroupMessages.class), ladybug,
@@ -123,7 +123,7 @@ class GameModelTest {
 	@DisplayName("tant qu'un personnage attend sa manette, la pause ne se lève pas")
 	void thePauseCannotBeLiftedWhileAPadIsAwaited() {
 		model.pauseGame();
-		playerInputs.waitFor("Blinky", InputSource.XBOX_PAD_2, 0);
+		playerInputs.waitFor("Krok", InputSource.XBOX_PAD_2, 0);
 
 		model.setGameInPause();
 
@@ -146,14 +146,14 @@ class GameModelTest {
 	@Test
 	@DisplayName("au bout de 60 s sans manette, le fantôme revient à l'ordinateur et la partie reprend")
 	void anExpiredGhostGoesBackToTheComputer() {
-		blinky.setComputed(false);
+		krok.setComputed(false);
 		status.setInGame();
 		model.pauseGame();
-		playerInputs.waitFor("Blinky", InputSource.XBOX_PAD_2, System.currentTimeMillis() - 61_000);
+		playerInputs.waitFor("Krok", InputSource.XBOX_PAD_2, System.currentTimeMillis() - 61_000);
 
 		model.beat();
 
-		assertThat(blinky.isComputed()).isTrue();
+		assertThat(krok.isComputed()).isTrue();
 		assertThat(status.isGameInPause()).isFalse();
 		assertThat(playerInputs.waiting()).isEmpty();
 	}
@@ -161,14 +161,14 @@ class GameModelTest {
 	@Test
 	@DisplayName("avant 60 s, le fantôme attend toujours son joueur")
 	void aRecentlyLostGhostStillWaits() {
-		blinky.setComputed(false);
+		krok.setComputed(false);
 		status.setInGame();
 		model.pauseGame();
-		playerInputs.waitFor("Blinky", InputSource.XBOX_PAD_2, System.currentTimeMillis() - 30_000);
+		playerInputs.waitFor("Krok", InputSource.XBOX_PAD_2, System.currentTimeMillis() - 30_000);
 
 		model.beat();
 
-		assertThat(blinky.isComputed()).isFalse();
+		assertThat(krok.isComputed()).isFalse();
 		assertThat(status.isGameInPause()).isTrue();
 		assertThat(playerInputs.waiting()).isPresent();
 	}
@@ -176,14 +176,14 @@ class GameModelTest {
 	@Test
 	@DisplayName("hors partie, plus personne n'attend de manette")
 	void nobodyWaitsOutsideAGame() {
-		blinky.setComputed(false);
+		krok.setComputed(false);
 		status.setProgramPresentation();
-		playerInputs.waitFor("Blinky", InputSource.XBOX_PAD_2, 0);
+		playerInputs.waitFor("Krok", InputSource.XBOX_PAD_2, 0);
 
 		model.beat();
 
 		assertThat(playerInputs.waiting()).isEmpty();
-		assertThat(blinky.isComputed()).isFalse();
+		assertThat(krok.isComputed()).isFalse();
 	}
 
 	@Test
@@ -211,7 +211,7 @@ class GameModelTest {
 	@Test
 	@DisplayName("un seul joueur : tous les fantômes sont à l'ordinateur")
 	void singlePlayerGivesEveryGhostToTheComputer() {
-		blinky.setComputed(false);
+		krok.setComputed(false);
 
 		model.setMultiPlayers(false);
 
@@ -251,14 +251,14 @@ class GameModelTest {
 	@Test
 	@DisplayName("lancer depuis le salon : le fantôme choisi devient humain et suit ses commandes")
 	void startingFromTheLobbyAppliesTheChoices() {
-		pinky.setComputed(false);
+		fizz.setComputed(false);
 		lobby.apply(new LobbyCommand.MoveRow(1));
 		lobby.apply(new LobbyCommand.ChangeCharacter(1));
 
 		model.startFromLobby();
 
-		assertThat(ghosts.getHumanGhosts()).containsExactly(blinky);
-		assertThat(playerInputs.characterOf(InputSource.KEYBOARD_ZQSD)).contains("Blinky");
+		assertThat(ghosts.getHumanGhosts()).containsExactly(krok);
+		assertThat(playerInputs.characterOf(InputSource.KEYBOARD_ZQSD)).contains("Krok");
 		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_1)).isEmpty();
 		assertThat(model.isProgramAskKeepPreviousGameLevel()).isTrue();
 	}
@@ -267,7 +267,7 @@ class GameModelTest {
 	@DisplayName("un salon pas prêt ne lance rien")
 	void anUnreadyLobbyStartsNothing() {
 		status.setProgramLobby();
-		blinky.setComputed(false);
+		krok.setComputed(false);
 		lobby.setConnectedPads(Set.of(InputSource.XBOX_PAD_1));
 		lobby.apply(new LobbyCommand.MoveRow(1));
 		lobby.apply(new LobbyCommand.ChangeCharacter(1));
@@ -279,7 +279,7 @@ class GameModelTest {
 		model.startFromLobby();
 
 		assertThat(model.isProgramLobby()).isTrue();
-		assertThat(blinky.isComputed()).isFalse();
+		assertThat(krok.isComputed()).isFalse();
 	}
 
 	@Test
@@ -327,21 +327,21 @@ class GameModelTest {
 		verify(levelState).toggleLitLampMode();
 
 		model.manageGhostCamouflage();
-		assertThat(blinky.isCamouflage()).isTrue();
+		assertThat(krok.isCamouflage()).isTrue();
 
 		model.manageGhostCamouflage();
-		assertThat(blinky.isCamouflage()).isFalse();
+		assertThat(krok.isCamouflage()).isFalse();
 	}
 
 	@Test
 	@DisplayName("des joueurs connectés démarrent au niveau 1, avec leurs fantômes (W2a)")
 	void connectedPlayersStartAtLevelOneWithTheirGhosts() {
 		status.updateNextLevel();
-		pinky.setComputed(false); // reste d'une partie précédente
+		fizz.setComputed(false); // reste d'une partie précédente
 
-		model.startWithHumanGhosts(List.of("Blinky"));
+		model.startWithHumanGhosts(List.of("Krok"));
 
-		assertThat(ghosts.getHumanGhosts()).containsExactly(blinky);
+		assertThat(ghosts.getHumanGhosts()).containsExactly(krok);
 		assertThat(status.getGameStatus()).isEqualTo(GameStatus.GAME_START);
 		verify(repository).saveNumLevel(0);
 	}

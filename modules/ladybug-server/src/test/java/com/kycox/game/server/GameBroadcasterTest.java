@@ -31,14 +31,14 @@ class GameBroadcasterTest {
 		var veiled = new GameBroadcaster(factory, List.of(sink));
 		var event = beatWithLayout(0);
 		when(factory.isVeiled(event.getSnapshot())).thenReturn(true);
-		when(factory.frame(event.getSnapshot(), "Blinky")).thenReturn(frame);
+		when(factory.frame(event.getSnapshot(), "Krok")).thenReturn(frame);
 		ArgumentCaptor<Function<String, ServerMessage>> views = ArgumentCaptor.captor();
 
 		veiled.onBeat(event);
 
 		verify(sink).send(layout);
 		verify(sink).sendToEach(views.capture());
-		assertThat(views.getValue().apply("Blinky")).isSameAs(frame);
+		assertThat(views.getValue().apply("Krok")).isSameAs(frame);
 	}
 
 	private EventGameModel beatWithLayout(int version) {

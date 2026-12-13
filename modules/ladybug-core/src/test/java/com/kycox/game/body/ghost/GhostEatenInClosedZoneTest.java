@@ -42,7 +42,7 @@ class GhostEatenInClosedZoneTest {
 	void eatenGhostWaitsInTheClosedZoneThenLeavesWhenTheDoorOpens() {
 		var maze = LevelFixtures.mazeOf(new FileLevel(LevelParser.parse("test", LEVEL)));
 		var ladybug = mock(Ladybug.class);
-		var ghost = Ghosts.named("Pinky");
+		var ghost = Ghosts.named("Fizz");
 		var start = Utils.convertBlockPointToGraphicPoint(new Position(1, 3)); // dans la zone fermée
 		ghost.setPosition(start);
 		ghost.setDirection(GameMainConstants.POINT_RIGHT);

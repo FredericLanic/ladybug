@@ -20,25 +20,25 @@ import com.kycox.game.testutil.Ghosts;
  * manette perdue) et le mode un joueur.
  */
 class GhostsGroupTest {
-	private final Ghost blinky = Ghosts.named("Blinky");
-	private final Ghost pinky = Ghosts.named("Pinky");
+	private final Ghost krok = Ghosts.named("Krok");
+	private final Ghost fizz = Ghosts.named("Fizz");
 	private final GhostsGroup group = new GhostsGroup();
 
 	@BeforeEach
 	void setUp() {
-		group.setGhosts(List.of(blinky, pinky));
+		group.setGhosts(List.of(krok, fizz));
 		// départ commun : les deux fantômes sont humains
-		blinky.setComputed(false);
-		pinky.setComputed(false);
+		krok.setComputed(false);
+		fizz.setComputed(false);
 	}
 
 	@Test
 	@DisplayName("giveBackToComputer rend à l'ordinateur le fantôme nommé, et lui seul")
 	void giveBackToComputerOnlyTheNamedGhost() {
-		group.giveBackToComputer("Pinky");
+		group.giveBackToComputer("Fizz");
 
-		assertThat(pinky.isComputed()).isTrue();
-		assertThat(blinky.isComputed()).isFalse();
+		assertThat(fizz.isComputed()).isTrue();
+		assertThat(krok.isComputed()).isFalse();
 	}
 
 	@Test
@@ -46,8 +46,8 @@ class GhostsGroupTest {
 	void giveBackToComputerUnknownNameChangesNothing() {
 		group.giveBackToComputer("Personne");
 
-		assertThat(blinky.isComputed()).isFalse();
-		assertThat(pinky.isComputed()).isFalse();
+		assertThat(krok.isComputed()).isFalse();
+		assertThat(fizz.isComputed()).isFalse();
 	}
 
 	@Test
@@ -55,43 +55,43 @@ class GhostsGroupTest {
 	void setAllComputedGivesEveryGhostToTheComputer() {
 		group.setAllComputed();
 
-		assertThat(blinky.isComputed()).isTrue();
-		assertThat(pinky.isComputed()).isTrue();
+		assertThat(krok.isComputed()).isTrue();
+		assertThat(fizz.isComputed()).isTrue();
 		assertThat(group.getHumanGhosts()).isEmpty();
 	}
 
 	@Test
 	@DisplayName("setFear(true) effraie tous les fantômes, sauf celui qui est en train de mourir")
 	void fearScaresEveryoneButTheDyingGhost() {
-		pinky.setStatus(GhostStatus.DYING);
+		fizz.setStatus(GhostStatus.DYING);
 
 		group.setFear(true);
 
-		assertThat(blinky.getStatus()).isEqualTo(GhostStatus.SCARED);
-		assertThat(pinky.getStatus()).isEqualTo(GhostStatus.DYING);
+		assertThat(krok.getStatus()).isEqualTo(GhostStatus.SCARED);
+		assertThat(fizz.getStatus()).isEqualTo(GhostStatus.DYING);
 	}
 
 	@Test
 	@DisplayName("setFear(false) remet les fantômes effrayés en normal, sauf celui qui est en train de mourir")
 	void endOfFearRestoresNormalExceptTheDyingGhost() {
-		blinky.setStatus(GhostStatus.SCARED);
-		pinky.setStatus(GhostStatus.DYING);
+		krok.setStatus(GhostStatus.SCARED);
+		fizz.setStatus(GhostStatus.DYING);
 
 		group.setFear(false);
 
-		assertThat(blinky.getStatus()).isEqualTo(GhostStatus.NORMAL);
-		assertThat(pinky.getStatus()).isEqualTo(GhostStatus.DYING);
+		assertThat(krok.getStatus()).isEqualTo(GhostStatus.NORMAL);
+		assertThat(fizz.getStatus()).isEqualTo(GhostStatus.DYING);
 	}
 
 	@Test
 	@DisplayName("setFlashActive fait clignoter les fantômes effrayés, et eux seuls")
 	void flashOnlyConcernsScaredGhosts() {
-		blinky.setStatus(GhostStatus.SCARED);
-		pinky.setStatus(GhostStatus.NORMAL);
+		krok.setStatus(GhostStatus.SCARED);
+		fizz.setStatus(GhostStatus.NORMAL);
 
 		group.setFlashActive();
 
-		assertThat(blinky.getStatus()).isEqualTo(GhostStatus.FLASH);
-		assertThat(pinky.getStatus()).isEqualTo(GhostStatus.NORMAL);
+		assertThat(krok.getStatus()).isEqualTo(GhostStatus.FLASH);
+		assertThat(fizz.getStatus()).isEqualTo(GhostStatus.NORMAL);
 	}
 }
