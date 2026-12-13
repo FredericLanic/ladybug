@@ -1,11 +1,27 @@
 /**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+/**
  * Contrat avec le serveur : des messages écrits avec les types TypeScript doivent être égaux
  * au fichier de référence du Java. Un champ en trop ou oublié est signalé par la compilation
  * (tsc), un écart avec le Java par ce test.
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v2.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v3.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -30,6 +46,11 @@ const client: ClientMessage[] = [
   { type: 'ready', ready: true },
   { type: 'start' },
   { type: 'expectPlayers', count: 3 },
+  { type: 'playSolo', settings: { litLamp: true, startLevel: 2 } },
+  { type: 'createSession', expectedPlayers: 3, settings: { litLamp: false, startLevel: 1 } },
+  { type: 'joinSession', code: 'K7F2' },
+  { type: 'leave' },
+  { type: 'settings', settings: { litLamp: true, startLevel: 5 } },
 ];
 
 const here = { x: 1, y: 2 };
@@ -102,6 +123,7 @@ const frame: Frame = {
 
 const server: ServerMessage[] = [
   { type: 'welcome', protocolVersion: PROTOCOL_VERSION, playerName: 'Alex' },
+  { type: 'sessionCreated', code: 'K7F2' },
   { type: 'rejected', reason: 'version trop ancienne' },
   {
     type: 'lobby',

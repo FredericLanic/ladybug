@@ -1,5 +1,22 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.protocol;
 
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -68,5 +85,17 @@ class MessageCodecTest {
 		assertThatThrownBy(() -> new MessageCodec(mapper).encode(new ClientMessage.Start()))
 		        .isInstanceOf(ProtocolException.class).hasMessageContaining("Start")
 		        .hasCauseInstanceOf(JsonMappingException.class);
+	}
+
+	@Test
+	void theNewRequestsRefuseMissingOrImpossibleValues() {
+		var refused = List.of("{\"type\":\"playSolo\",\"settings\":null}",
+		        "{\"type\":\"createSession\",\"expectedPlayers\":2,\"settings\":null}",
+		        "{\"type\":\"settings\",\"settings\":null}", "{\"type\":\"joinSession\",\"code\":null}",
+		        "{\"type\":\"playSolo\",\"settings\":{\"litLamp\":true,\"startLevel\":0}}");
+
+		assertThat(refused).allSatisfy(json -> assertThatThrownBy(() -> new MessageCodec().decodeFromClient(json))
+		        .isInstanceOf(ProtocolException.class));
+		assertThatThrownBy(() -> new ServerMessage.SessionCreated(null)).isInstanceOf(NullPointerException.class);
 	}
 }

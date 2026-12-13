@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.protocol;
 
 import java.util.Objects;
@@ -15,7 +31,12 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ClientMessage.ChooseCharacter.class, name = "chooseCharacter"),
         @JsonSubTypes.Type(value = ClientMessage.Ready.class, name = "ready"),
         @JsonSubTypes.Type(value = ClientMessage.Start.class, name = "start"),
-        @JsonSubTypes.Type(value = ClientMessage.ExpectPlayers.class, name = "expectPlayers") })
+        @JsonSubTypes.Type(value = ClientMessage.ExpectPlayers.class, name = "expectPlayers"),
+        @JsonSubTypes.Type(value = ClientMessage.PlaySolo.class, name = "playSolo"),
+        @JsonSubTypes.Type(value = ClientMessage.CreateSession.class, name = "createSession"),
+        @JsonSubTypes.Type(value = ClientMessage.JoinSession.class, name = "joinSession"),
+        @JsonSubTypes.Type(value = ClientMessage.Leave.class, name = "leave"),
+        @JsonSubTypes.Type(value = ClientMessage.ChangeSettings.class, name = "settings") })
 public sealed interface ClientMessage {
 
 	/** Premier message : la version du protocole que connaît la page. */
@@ -43,5 +64,37 @@ public sealed interface ClientMessage {
 
 	/** Lancer la partie sans attendre (accepté de l'organisateur seulement). */
 	record Start() implements ClientMessage {
+	}
+
+	/** Une partie seul : Ladybug au joueur, les fantômes à l'ordinateur. */
+	record PlaySolo(GameSettings settings) implements ClientMessage {
+		public PlaySolo {
+			Objects.requireNonNull(settings, "settings");
+		}
+	}
+
+	/** Ouvrir une session à plusieurs, dont on devient l'organisateur. */
+	record CreateSession(int expectedPlayers, GameSettings settings) implements ClientMessage {
+		public CreateSession {
+			Objects.requireNonNull(settings, "settings");
+		}
+	}
+
+	/** Rejoindre la session désignée par son code. */
+	record JoinSession(String code) implements ClientMessage {
+		public JoinSession {
+			Objects.requireNonNull(code, "code");
+		}
+	}
+
+	/** Quitter sa partie ou sa session, sans couper la liaison. */
+	record Leave() implements ClientMessage {
+	}
+
+	/** Changer les réglages avant le départ (accepté de l'organisateur seulement). */
+	record ChangeSettings(GameSettings settings) implements ClientMessage {
+		public ChangeSettings {
+			Objects.requireNonNull(settings, "settings");
+		}
 	}
 }

@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.protocol;
 
 import java.util.List;
@@ -28,11 +44,14 @@ final class SampleMessages {
 		return Stream.of(new ClientMessage.Hello(Protocol.VERSION), new ClientMessage.Move(MoveDirection.LEFT),
 		        new ClientMessage.ChooseCharacter("Cox"), new ClientMessage.ChooseCharacter(null),
 		        new ClientMessage.Ready(true), new ClientMessage.Start(),
-		        new ClientMessage.ExpectPlayers(3));
+		        new ClientMessage.ExpectPlayers(3), new ClientMessage.PlaySolo(new GameSettings(true, 2)),
+		        new ClientMessage.CreateSession(3, new GameSettings(false, 1)), new ClientMessage.JoinSession("K7F2"),
+		        new ClientMessage.Leave(), new ClientMessage.ChangeSettings(new GameSettings(true, 5)));
 	}
 
 	static Stream<ServerMessage> server() {
 		return Stream.of(new ServerMessage.Welcome(Protocol.VERSION, "Alex"),
+		        new ServerMessage.SessionCreated("K7F2"),
 		        new ServerMessage.Rejected("version trop ancienne"), lobby(), layout(), frame(null),
 		        frame(new Position(3, 4)));
 	}

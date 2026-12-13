@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étapes W4a, W6b, W9a et salle allégée (protocole version 2).
+État décrit : étapes W4a, W6b, W9a et salle allégée (protocole version 3 ; les messages de session ne sont pas encore traités).
 
 ## 1. Vue d'ensemble
 

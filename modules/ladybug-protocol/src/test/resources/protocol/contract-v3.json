@@ -1,7 +1,7 @@
 {
   "client" : [ {
     "type" : "hello",
-    "protocolVersion" : 2
+    "protocolVersion" : 3
   }, {
     "type" : "move",
     "direction" : "LEFT"
@@ -19,11 +19,38 @@
   }, {
     "type" : "expectPlayers",
     "count" : 3
+  }, {
+    "type" : "playSolo",
+    "settings" : {
+      "litLamp" : true,
+      "startLevel" : 2
+    }
+  }, {
+    "type" : "createSession",
+    "expectedPlayers" : 3,
+    "settings" : {
+      "litLamp" : false,
+      "startLevel" : 1
+    }
+  }, {
+    "type" : "joinSession",
+    "code" : "K7F2"
+  }, {
+    "type" : "leave"
+  }, {
+    "type" : "settings",
+    "settings" : {
+      "litLamp" : true,
+      "startLevel" : 5
+    }
   } ],
   "server" : [ {
     "type" : "welcome",
-    "protocolVersion" : 2,
+    "protocolVersion" : 3,
     "playerName" : "Alex"
+  }, {
+    "type" : "sessionCreated",
+    "code" : "K7F2"
   }, {
     "type" : "rejected",
     "reason" : "version trop ancienne"
