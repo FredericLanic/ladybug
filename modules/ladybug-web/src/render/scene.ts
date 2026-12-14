@@ -147,13 +147,20 @@ function ghostPictures(ghost: Ghost, flashGrey: boolean): Picture[] {
   return parts.map((image, index) => ({ key: `${ghost.name}:${keys[index]}`, image, ...place }));
 }
 
+/** Le côté vers lequel regarde un Ladybug : la droite et la gauche d'abord, le haut par défaut. */
+function sideOf({ x, y }: Position): Side {
+  if (x !== 0) {
+    return x > 0 ? 'right' : 'left';
+  }
+  return y > 0 ? 'down' : 'up';
+}
+
 function ladybugPictures(frame: Frame, pose: LadybugPose | null): Picture[] {
   const { ladybug, status } = frame;
   if (!frame.ladybugVisible || pose === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
     return [];
   }
-  const { x, y } = ladybug.viewDirection;
-  const side: Side = x > 0 ? 'right' : x < 0 ? 'left' : y > 0 ? 'down' : 'up';
+  const side = sideOf(ladybug.viewDirection);
   // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
   return [{ key: 'ladybug', image: `${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
 }

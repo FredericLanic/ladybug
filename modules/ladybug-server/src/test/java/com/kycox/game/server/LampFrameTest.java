@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
@@ -130,7 +131,7 @@ class LampFrameTest {
 	@Test
 	void aZoneRevealedFarAwayStaysSecret() {
 		var hidden = IntStream.range(19, WIDTH).mapToObj(x -> new Position(x, 0))
-		        .collect(java.util.stream.Collectors.toSet());
+		        .collect(Collectors.toSet());
 		var snapshot = snapshot(true, hidden);
 
 		assertThat(factory.frame(snapshot, null).revealedCells()).isNotEmpty();
