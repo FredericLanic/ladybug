@@ -6,6 +6,10 @@
     <title>Ladybug by Kykox</title>
     <link rel="icon" href="data:," />
     <style>
+      /* la place de la barre de défilement est réservée : son arrivée ne décale pas le menu */
+      html {
+        scrollbar-gutter: stable both-edges;
+      }
       body {
         margin: 0;
         background: #000;
@@ -13,7 +17,7 @@
         font-family: sans-serif;
         text-align: center;
       }
-      /* le menu à gauche, le jeu à droite ; l'un sous l'autre dans une fenêtre étroite */
+      /* en jeu : le menu à gauche, le jeu à droite ; l’un sous l’autre dans une fenêtre étroite */
       main {
         display: flex;
         flex-wrap: wrap;
@@ -48,6 +52,159 @@
         border-color: #444;
         color: #888;
         cursor: default;
+      }
+      /* en présentation, pas de labyrinthe : le menu au milieu de l'écran */
+      main:has(#board[hidden]) {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0;
+      }
+      /* un haut fixe, et non un centrage : les zones s'ouvrent dessous sans déplacer le menu */
+      main:has(#board[hidden]) aside {
+        margin-top: max(0px, calc(50vh - 150px));
+      }
+      main:has(#board[hidden]) #stage {
+        flex: none;
+        width: 300px;
+      }
+      /* sans labyrinthe, la perte de la liaison s'annonce sous le menu */
+      main:has(#board[hidden]) #lost {
+        position: static;
+        transform: none;
+        margin: 8px auto;
+      }
+      /*
+       * La poursuite, au-dessus du titre et seulement avec le menu d'accueil. Placée à part, elle
+       * ne déplace rien ; les bandes d'images ont été composées comme au bureau.
+       */
+      #chase {
+        position: absolute;
+        top: calc(50vh - 228px);
+        left: 0;
+        width: 100%;
+        /* la place des fantômes, plus celle de leur ondulation */
+        height: 62px;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      main:not(:has(#board[hidden])) #chase {
+        display: none;
+      }
+      /* sous cette hauteur, elle recouvrirait le titre */
+      @media (max-height: 470px) {
+        #chase {
+          display: none;
+        }
+      }
+      /* les fantômes puis Ladybug : poursuivie à l'aller, poursuivante au retour */
+      .run {
+        position: absolute;
+        top: 8px;
+        left: 0;
+        display: flex;
+        gap: 16px;
+      }
+      /* l'avance ou le retard tiré au hasard (src/ui/chase.ts) se rejoint en douceur */
+      .ghost,
+      .lady {
+        position: relative;
+        transition: left 1s ease-in-out;
+      }
+      /* les quatre fantômes d'une même bande, chacun sa case */
+      .ghost {
+        width: 46px;
+        height: 46px;
+        animation: wave 0.6s ease-in-out infinite alternate;
+      }
+      .run.go .ghost {
+        background-image: url('/src/assets/chase-ghosts.png');
+      }
+      .run.back .ghost {
+        background-image: url('/src/assets/chase-ghosts-scared.png');
+      }
+      /* le décalage de l'un à l'autre fait courir une vague le long de la file */
+      .ghost:nth-child(2) {
+        background-position-x: -54px;
+        animation-delay: -0.3s;
+      }
+      .ghost:nth-child(3) {
+        background-position-x: -108px;
+        animation-delay: -0.6s;
+      }
+      .ghost:nth-child(4) {
+        background-position-x: -162px;
+        animation-delay: -0.9s;
+      }
+      /* accéléré au milieu, ralenti aux bouts : une courbe proche de la sinusoïde */
+      @keyframes wave {
+        from {
+          translate: 0 -7px;
+        }
+        to {
+          translate: 0 7px;
+        }
+      }
+      .lady {
+        width: 46px;
+        height: 46px;
+        margin-left: 48px;
+        animation: chomp 0.32s steps(4) infinite;
+      }
+      .run.go {
+        animation: go 14s linear infinite;
+      }
+      .run.go .lady {
+        background-image: url('/src/assets/chase-ladybug-right.png');
+      }
+      .run.back {
+        animation: back 14s linear infinite;
+      }
+      .run.back .lady {
+        background-image: url('/src/assets/chase-ladybug-left.png');
+      }
+      /* les quatre images de la bouche, une à une */
+      @keyframes chomp {
+        to {
+          background-position-x: -184px;
+        }
+      }
+      /* chaque traversée prend la moitié du temps, moins une courte pause ; hors champ le reste */
+      @keyframes go {
+        from {
+          transform: translateX(-440px);
+        }
+        45%,
+        to {
+          transform: translateX(100vw);
+        }
+      }
+      @keyframes back {
+        from,
+        50% {
+          transform: translateX(100vw);
+        }
+        95%,
+        to {
+          transform: translateX(-440px);
+        }
+      }
+      /* sans animation : l'aller seul, arrêté au milieu */
+      @media (prefers-reduced-motion: reduce) {
+        .run.go,
+        .ghost,
+        .lady {
+          animation: none;
+          transition: none;
+          left: 0 !important;
+        }
+        .run.go {
+          left: 50%;
+          transform: translateX(-50%);
+        }
+        .run.back {
+          display: none;
+        }
       }
       /* le labyrinthe remplit la largeur du jeu, sans être déformé */
       #game canvas {
@@ -316,6 +473,12 @@
         height: 100%;
         object-fit: contain;
       }
+      /* la coccinelle du jeu, à la suite du titre : la vue fixe du bureau (bouche et relief), à sa taille */
+      #logo {
+        width: 46px;
+        height: 46px;
+        vertical-align: middle;
+      }
       /* le logo est dessiné pour une coccinelle qui monte : un quart de tour le rend lisible, à gauche */
       .portrait img[src*='OXup'] {
         transform: rotate(90deg);
@@ -332,8 +495,24 @@
   </head>
   <body>
     <main>
+      <div id="chase" aria-hidden="true">
+        <div id="run-go" class="run go">
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="lady"></span>
+        </div>
+        <div id="run-back" class="run back">
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="lady"></span>
+        </div>
+      </div>
       <aside>
-        <h1>Ladybug</h1>
+        <h1>Ladybug <img id="logo" src="/src/assets/title-ladybug.png" alt="" /></h1>
         <nav>
           <button id="menu-solo" type="button" disabled>Solo</button>
           <button id="menu-multiplayer" type="button">Multijoueur</button>
@@ -409,15 +588,15 @@
       </aside>
       <div id="stage">
         <div id="board">
-        <div id="game"></div>
-        <div id="hud" hidden>
-          <div><span class="label">Niveau</span><strong id="hud-level"></strong></div>
-          <div><span class="label">Score</span><strong id="hud-score"></strong></div>
-          <div>
-            <span class="label">Vies</span>
-            <span class="lives"><strong id="lives-count"></strong><span id="lives" role="img"></span></span>
+          <div id="game"></div>
+          <div id="hud" hidden>
+            <div><span class="label">Niveau</span><strong id="hud-level"></strong></div>
+            <div><span class="label">Score</span><strong id="hud-score"></strong></div>
+            <div>
+              <span class="label">Vies</span>
+              <span class="lives"><strong id="lives-count"></strong><span id="lives" role="img"></span></span>
+            </div>
           </div>
-        </div>
         </div>
         <p id="countdown" role="status" hidden></p>
         <p id="lost" role="alert" hidden>Connexion perdue</p>

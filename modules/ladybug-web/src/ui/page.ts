@@ -92,6 +92,8 @@ export interface PageElements {
   newLife(): Node;
   /** Le décompte, au milieu du niveau. */
   countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
+  /** Le labyrinthe et son bandeau. */
+  board: Pick<HTMLElement, 'hidden'>;
   players: Pick<HTMLElement, 'replaceChildren'>;
   /** L'image de mon personnage. */
   portrait: Pick<HTMLElement, 'replaceChildren'>;
@@ -198,6 +200,9 @@ export function startPage(
     const counting = count > 0;
     elements.countdown.hidden = !waiting || !counting || session.lost;
     elements.countdown.textContent = String(count);
+    // pas de labyrinthe en présentation : il revient avec le décompte, qui se pose en son milieu
+    // entre la fin du décompte et la première image de la partie, il reste : le menu sauterait
+    elements.board.hidden = !launched && !(waiting && (counting || session.countdownEnded));
     elements.start.disabled = asked || counting || !waiting || !organizer || !session.lobby?.canStart;
   };
 

@@ -46,6 +46,8 @@ export interface Session {
   requestedCode: string;
   /** La partie de ce navigateur a commencé. */
   played: boolean;
+  /** Le décompte vient de finir, et aucune image n'a suivi : la partie n'est pas encore annoncée. */
+  countdownEnded: boolean;
 }
 
 export const NEW_SESSION: Session = {
@@ -64,6 +66,7 @@ export const NEW_SESSION: Session = {
   code: '',
   requestedCode: '',
   played: false,
+  countdownEnded: false,
 };
 
 /** Un changement de partie est demandé au serveur ; `code` : la session à rejoindre. */
@@ -90,11 +93,17 @@ export function receive(session: Session, message: ServerMessage): Session {
     case 'rejected':
       return { ...session, notice: message.reason, requested: null };
     case 'lobby':
-      return { ...session, lobby: message, notice: '' };
+      return {
+        ...session,
+        lobby: message,
+        notice: '',
+        countdownEnded: message.countdown === 0 && (session.lobby?.countdown ?? 0) > 0,
+      };
     case 'frame':
       return {
         ...session,
         status: message.status,
+        countdownEnded: false,
         numLevel: message.numLevel,
         score: message.score,
         lifes: message.ladybug.leftLifes,
