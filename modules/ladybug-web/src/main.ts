@@ -15,11 +15,13 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** Point d'entrée : retrouve les éléments de la page et ouvre la liaison avec le serveur. */
+import { createSoundPlayer } from './audio/sounds';
 import { gameUrl } from './net/connection';
 import { IMAGES } from './render/images';
 import { createStage } from './render/stage';
 import { startChase } from './ui/chase';
 import { copyText } from './ui/copy';
+import { startMute } from './ui/mute';
 import { startPage } from './ui/page';
 
 /** Remplacé à la construction par la version du pom.xml (voir vite.config.ts). */
@@ -37,6 +39,15 @@ const notice = element<HTMLElement>('#notice');
 const screen = createStage(element<HTMLElement>('#game'), (reason) => {
   notice.textContent = reason;
 });
+
+const sounds = createSoundPlayer(
+  () => new AudioContext(),
+  async (url) => (await fetch(url)).arrayBuffer(),
+);
+// le navigateur n'autorise le son qu'après un geste du joueur
+window.addEventListener('click', () => sounds.unlock());
+window.addEventListener('keydown', () => sounds.unlock());
+startMute(element<HTMLButtonElement>('#mute'), () => localStorage, (muted) => sounds.setMuted(muted));
 
 element<HTMLElement>('#version').textContent = `Version ${__VERSION__}`;
 startChase(element<HTMLElement>('#run-go'));
@@ -122,4 +133,5 @@ startPage(
   window,
   screen,
   location,
+  sounds,
 );
