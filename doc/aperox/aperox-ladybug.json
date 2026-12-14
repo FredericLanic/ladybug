@@ -7,8 +7,8 @@
  "code": "APEROX",
  "footer": "aperOX · Claude Code, retour d'expérience · février 2027",
  "comments": [
-  "Accueil : « Je ne viens pas vous vendre un miracle, je viens raconter comment je travaille avec Claude Code sur un vrai projet. »",
-  "Annoncer le plan, et une démo à plusieurs en direct (donc une petite prière au Wi-Fi)."
+  "Sujet : ma façon de travailler avec Claude Code pendant la modernisation de Ladybug, un jeu écrit en Java 21 avec Swing et Spring Boot.",
+  "La présentation suit l'ordre historique du projet et se termine par une démo du jeu web à plusieurs."
  ],
  "pages": [
   {
@@ -45,7 +45,8 @@
     }
    ],
    "comments": [
-    "Le fil est chronologique : à chaque période, ce que j'ai demandé, ce qui a été facile et ce qui a été difficile."
+    "Le fil est historique : départ du projet, filet de tests, règles et coûts, découpage en modules, serveur web, puis mes demandes d'évolution.",
+    "Pour chaque étape : ce que j'ai demandé, ce qui a été facile et ce qui a été difficile."
    ]
   },
   {
@@ -89,9 +90,9 @@
    ],
    "tp": "",
    "comments": [
-    "Ladybug : mon clone de Pacman, commencé en 2019 pour apprendre Java. Honnêtement, un code de cet âge fait un peu peur.",
-    "Novembre 2026 : j'ai décidé de le moderniser avec Claude Code. Plus de 230 pull requests fusionnées : seul, je mettrais un an.",
-    "Question à la salle : qui utilise déjà un assistant de code ? Qui lui fait confiance les yeux fermés ? (Spoiler : à la fin, personne.)"
+    "Ladybug est un projet personnel commencé en 2019 pour apprendre Java. C'est un clone de Pacman.",
+    "La modernisation avec Claude Code a commencé en novembre 2026. Elle avance par pull requests : plus de 230 fusionnées depuis.",
+    "Objectif du code : qu'un développeur extérieur le comprenne vite, avec des patterns que je comprends moi-même."
    ]
   },
   {
@@ -135,10 +136,9 @@
    ],
    "tp": "",
    "comments": [
-    "Trois phrases, pas plus : il lit, il propose, je valide. Le schéma le résume.",
-    "Différence avec un chat : il agit dans votre dépôt (fichiers, build, tests, git). C'est puissant et c'est exactement pour ça que je le cadre.",
-    "Insister : ce n'est pas un stagiaire qui sait tout, c'est un stagiaire très rapide qui peut se tromper avec aplomb.",
-    "La capture est vraie : une session de Claude Code dans l’application, pendant la préparation de cet aperOX (le plan, puis chaque commande)."
+    "Claude Code est un agent utilisable dans un terminal ou dans une application. Il travaille sur les fichiers du dépôt.",
+    "Il lit le code, propose des changements et lance des commandes : build Maven, tests, Git, GitHub.",
+    "Le mode de permission décide de ce qu'il fait sans demander. Dans ce projet, mes règles ajoutent un feu vert avant toute modification."
    ]
   },
   {
@@ -180,9 +180,9 @@
    ],
    "tp": "",
    "comments": [
-    "Passage à Ladybug. Le code de départ : environ 140 classes, des singletons partout, un modèle mélangé à Swing, aucun test.",
-    "Le schéma MVC d'origine : joli sur le papier, moins dans le code.",
-    "Dire : c'est le terrain idéal pour voir ce que Claude sait (et ne sait pas) faire."
+    "Environ 140 classes dans le package com.kycox.game.",
+    "Des singletons à de nombreux endroits, un modèle qui dépend de Swing et d'AWT, et aucun test automatique.",
+    "Le schéma montre l'organisation MVC d'origine."
    ]
   },
   {
@@ -227,10 +227,9 @@
    ],
    "tp": "",
    "comments": [
-    "Le cycle : je demande, il propose, je relis le diff, je dis « vas-y », il fait, on commite. La lecture est libre, l'écriture attend.",
-    "Honnêteté : ça coûte des allers-retours. Et le piège, c'est moi : quand je suis fatigué je réponds « ok » sans relire. C'est là que les bugs passent.",
-    "Phrase à retenir : « Claude propose, le développeur dispose. »",
-    "La capture : une vraie question de Claude pendant la préparation de cet aperOX, et ma réponse d’un clic."
+    "Règle écrite : aucune branche, aucun build, aucune modification et aucun commit sans un feu vert explicite. La lecture reste libre.",
+    "Déroulement : je demande, Claude analyse et propose, je choisis, je dis « vas-y », il modifie, je relis les changements, puis le commit.",
+    "La règle vaut même après l'approbation d'un plan."
    ]
   },
   {
@@ -279,9 +278,9 @@
    ],
    "tp": "",
    "comments": [
-    "Claude oublie tout d'une session à l'autre. Si on ne l'écrit pas, il redécouvre le projet à chaque fois.",
-    "Quatre niveaux : CLAUDE.md (règles), skill (état du chantier), mémoire (mes préférences), journal (le pourquoi des décisions).",
-    "Anecdote : il m'a déjà redemandé quelque chose que j'avais décidé trois jours avant. Depuis, tout va au journal."
+    "Une session ne garde pas le souvenir de la précédente. Ce qui doit durer est écrit dans des fichiers.",
+    "CLAUDE.md contient les règles, le skill ladybug-modernisation contient l'état du chantier, la mémoire contient mes préférences, le journal contient le pourquoi.",
+    "Les sessions et la mémoire sont locales à chaque poste. Elles passent du Mac au PC par un dépôt privé."
    ]
   },
   {
@@ -326,9 +325,8 @@
    ],
    "tp": "",
    "comments": [
-    "Le journal : un fichier par jour de travail. On cherche avec grep, on ne le relit jamais en entier (trop cher).",
-    "Astuce : on ajoute au journal SANS le lire, avec cat &gt;&gt; et un petit texte.",
-    "Anecdote : le journal m'a sauvé quand on a retrouvé pourquoi une règle de test tolérait la fuite par un tunnel."
+    "Un fichier par jour de travail, dans le skill du projet : demandes, décisions, pull requests, erreurs et leçons.",
+    "Claude ajoute quelques lignes à la fin du fichier sans le relire, et retrouve une information avec grep."
    ]
   },
   {
@@ -374,9 +372,9 @@
    ],
    "tp": "",
    "comments": [
-    "Anecdotes vraies : le robot qui prenait des photos toutes noires (pas le droit d'enregistrer l'écran), et pendant la préparation de CET aperOX : lecture du dossier de captures refusée, j'ai copié les images moi-même.",
-    "Morale : quand ça coince, on ne contourne pas. Un garde-fou agaçant vaut mieux qu'un robot trop libre.",
-    "Humour : « Même pour préparer cette présentation, Claude s'est pris un refus. Il l'a très bien pris. »"
+    "Le robot de test joue au jeu et prend des captures. Sans l'autorisation d'enregistrement d'écran, les images étaient noires.",
+    "La lecture d'un dossier de captures a été refusée pendant une préparation de la présentation : j'ai copié les images moi-même.",
+    "Un refus se règle en changeant l'autorisation ou en faisant l'action à la main, sans contourner le contrôle."
    ]
   },
   {
@@ -412,9 +410,9 @@
    ],
    "tp": "",
    "comments": [
-    "Première règle : un filet de tests avant de toucher quoi que ce soit. Tests JUnit, golden master, et tests de mutation (PIT : 87 % sur le cœur au 10 décembre).",
-    "Honnêteté : Claude écrit des tests qui passent... même quand ils ne testent rien. D'où PIT : il casse le code exprès pour vérifier que les tests le voient.",
-    "Phrase : « Un test qui ne peut pas échouer n'est pas un test. »"
+    "Le projet partait sans test. Les tests sont écrits avant de réorganiser le code.",
+    "Golden master : une partie est rejouée, son journal est comparé ligne par ligne à une référence. Les références produites sur Mac sont identiques sur Linux.",
+    "Les tests de mutation (PIT) modifient le code volontairement pour vérifier que les tests détectent la casse : 87 % sur le cœur."
    ]
   },
   {
@@ -425,7 +423,9 @@
    ],
    "tp": "",
    "comments": [
-    "Chaque sous-étape se relit séparément et le jeu reste jouable entre deux."
+    "Une branche par étape, un commit par sous-étape, et une pull request vers develop fusionnée avant de commencer la suivante.",
+    "Exemple du golden master : un banc d'essai, un journal de partie, la preuve qu'une partie se rejoue à l'identique, puis la référence.",
+    "Les nettoyages (renommage, code mort, Javadoc) vont dans des commits séparés marqués [Nettoyage]."
    ],
    "blocks": [
     {
@@ -571,9 +571,9 @@
    ],
    "tp": "",
    "comments": [
-    "La vue interrogeait le modèle vivant en plein dessin ; maintenant elle lit un GameSnapshot, une photo figée.",
-    "Lecture : snapshot.is(PROGRAM_STARTING) se lit comme une phrase.",
-    "Gain caché : plus de problème de thread entre jeu et affichage."
+    "Avant : les vues interrogeaient les objets du modèle pendant qu'ils changeaient.",
+    "Après : une fabrique construit un GameSnapshot, et les vues ne lisent que cette photo.",
+    "Le changement a été fait en trois commits, avec un golden master identique. La même photo sert ensuite de base à l'envoi vers le navigateur."
    ]
   },
   {
@@ -627,9 +627,9 @@
    ],
    "tp": "",
    "comments": [
-    "CLAUDE.md : un fichier que Claude relit à chaque session. C'est sa fiche de poste.",
-    "Montrer l'extrait : « Discuter avant d'agir : aucune modification sans feu vert (vas-y). » Cette règle vient d'un vrai raté : il avait modifié des fichiers alors que je voulais juste discuter.",
-    "Conseil : court et concret. Un CLAUDE.md de 300 lignes, personne (ni lui) ne le suit."
+    "Le fichier est à la racine du dépôt et il est chargé à chaque session.",
+    "Il contient les règles de travail, les exigences de qualité Sonar, les commandes de build et le choix des modèles.",
+    "Une nouvelle préférence exprimée pendant le travail y est ajoutée pour les sessions suivantes."
    ]
   },
   {
@@ -672,10 +672,9 @@
    ],
    "tp": "",
    "comments": [
-    "Les tokens, c'est le carburant : plus on lit, plus on paye (et plus il se perd).",
-    "Mes réflexes : grep puis lire un extrait, jamais un fichier entier ; les sorties longues dans un fichier ; Dashboard et PDF seulement à la clôture.",
-    "Honnêteté : au début j'ai épuisé mon quota en une soirée en lui faisant tout relire. Leçon apprise.",
-    "La capture : le panneau Contexte de l’application, pris pendant la préparation (46 % utilisé)."
+    "Chaque fichier lu et chaque sortie de commande consomment des tokens et remplissent le contexte de la conversation.",
+    "Règles : chercher avec grep puis lire un extrait, lancer Maven en mode silencieux, envoyer les longues sorties dans un fichier.",
+    "La capture montre le panneau Contexte de l'application."
    ]
   },
   {
@@ -731,9 +730,9 @@
    ],
    "tp": "",
    "comments": [
-    "Règle : le modèle le moins cher qui fait bien la tâche. Haiku pour les longues sorties, Sonnet par défaut, Opus pour la vraie conception.",
-    "Exemple vrai : le générateur de niveaux, d'abord pensé avec Sonnet, puis refait avec Opus quand la conception devenait difficile.",
-    "Nuance : changer de modèle « pour voir » coûte plus qu'il ne rapporte."
+    "La règle est de prendre le modèle le moins cher qui fait bien la tâche.",
+    "Haiku sert aux sous-agents explorateur et verificateur, Sonnet au code et aux tests, Opus aux conceptions difficiles.",
+    "Le générateur de niveaux a d'abord été conçu avec Sonnet, puis repris avec Opus."
    ]
   },
   {
@@ -812,9 +811,9 @@
    ],
    "tp": "",
    "comments": [
-    "Un exemple : le pattern Strategy. Avant, un switch dans Ghost : ajouter un comportement obligeait à ouvrir Ghost. Après, une interface et une classe d'une ligne par comportement.",
-    "Le XML choisit le comportement, la classe Ghost n'a plus à le savoir.",
-    "Claude sait faire ce pattern très bien, à condition de lui nommer le but : ouvrir à l'extension sans toucher à Ghost."
+    "Avant : un switch dans la classe Ghost contenait les trois comportements de déplacement.",
+    "Après : une interface GhostMoveStrategy et une classe par comportement. Le choix du comportement est fait dans la configuration XML.",
+    "Les tests et le golden master confirment que le jeu se comporte comme avant."
    ]
   },
   {
@@ -825,7 +824,9 @@
    ],
    "tp": "",
    "comments": [
-    "Le même moteur fait tourner la fenêtre Java et le navigateur. Une nouvelle sortie s'ajoute à côté, sans toucher aux règles."
+    "ladybug-core contient les règles et le modèle. Il ne dépend ni de Spring, ni d'AWT, ni de Swing, ni du son.",
+    "La fenêtre Java passe par ladybug-desktop et ladybug-swing. Le navigateur passe par ladybug-server, ladybug-protocol et ladybug-web.",
+    "ladybug-spring contient l'assemblage commun. Le front web est écrit en TypeScript. Le client libGDX n'existe pas encore."
    ],
    "blocks": [
     {
@@ -882,7 +883,9 @@
    ],
    "tp": "",
    "comments": [
-    "Deux refus de Sonar (PR 162 et 163) ont donné un script, lancé avant chaque envoi."
+    "8.5a à 8.5c retirent du futur cœur les dépendances à l'écran, au son et à Spring (PR 159 à 174).",
+    "8.5d crée le pom parent et les modules (PR 178 à 184), 8.5e vérifie l'ensemble (PR 186).",
+    "Sonar compte une classe déplacée comme du code neuf : deux refus ont conduit à un script de couverture, lancé avant chaque envoi."
    ],
    "blocks": [
     {
@@ -935,7 +938,9 @@
    ],
    "tp": "",
    "comments": [
-    "Une règle dans CLAUDE.md peut être oubliée ; un test, non."
+    "ArchUnit est une bibliothèque qui écrit des règles de dépendance sous forme de tests.",
+    "Le fichier contient trois règles : le cœur sans Spring, écran ni son ; le cœur sans vues ni contrôleurs ; l'assemblage Spring sans le bureau.",
+    "Un import interdit fait échouer le build, sur mon poste comme sur GitHub."
    ],
    "blocks": [
     {
@@ -985,7 +990,9 @@
    ],
    "tp": "",
    "comments": [
-    "Ma phrase ce jour-là : « je consomme des tokens »."
+    "Un échec de tests de mutation a demandé quatre mesures PIT. La cause était un test qui lisait un fichier par un chemin relatif.",
+    "Marathon (le robot enchaîne les niveaux) : une durée de 2 minutes a été annoncée, reprise d'un essai interrompu. Une partie de 50 niveaux prend 25 à 50 minutes sur le PC.",
+    "Depuis, la cause est lue dans le journal de l'outil avant de relancer."
    ],
    "blocks": [
     {
@@ -1015,7 +1022,8 @@
    ],
    "tp": "",
    "comments": [
-    "Quelques jours seulement entre la première et la dernière ligne."
+    "Ordre des étapes : messages échangés, serveur sans écran, WebSocket, page jouable, salle d'attente, menu et sessions.",
+    "Le serveur fait tourner le même moteur que le jeu de bureau. Le navigateur dessine avec PixiJS les images reçues par WebSocket."
    ],
    "blocks": [
     {
@@ -1058,7 +1066,9 @@
    ],
    "tp": "",
    "comments": [
-    "Je décris ce que le joueur voit ou fait, rarement la solution technique."
+    "Je décris ce que le joueur voit ou fait. Claude répartit le travail entre le serveur Java et la page TypeScript.",
+    "Le serveur fait autorité : il applique les règles et le navigateur envoie les touches.",
+    "Les messages échangés sont décrits dans le protocole, en version 3."
    ],
    "blocks": [
     {
@@ -1100,7 +1110,9 @@
    ],
    "tp": "",
    "comments": [
-    "La meilleure économie : le code qu'on n'écrit pas."
+    "Question posée : envoyer seulement les différences entre deux images pour réduire le réseau.",
+    "La mesure a montré que la compression était déjà active et suffisante. Aucun code de différences n'a été écrit.",
+    "La même étape a corrigé le cache de la page (no-cache)."
    ],
    "blocks": [
     {
@@ -1129,7 +1141,9 @@
    ],
    "tp": "",
    "comments": [
-    "Un défaut d'usage, trouvé en jouant à deux, corrigé des deux côtés."
+    "Essai sur deux PC Windows : la partie partait avant que le second joueur ait choisi son personnage.",
+    "Chacun choisit un personnage et clique « Prêt ». Le bouton « Lancer », visible de l'organisateur, s'active quand tous sont prêts et qu'un joueur tient Ladybug.",
+    "Le décompte 3, 2, 1 est annulé si un joueur change de personnage ou si un nouveau arrive."
    ],
    "blocks": [
     {
@@ -1212,7 +1226,9 @@
    ],
    "tp": "",
    "comments": [
-    "Le filtre est côté serveur, le dessin côté navigateur. L'image montre la même lampe dans le jeu Java."
+    "En mode lampe, le joueur voit seulement autour de son personnage.",
+    "Le serveur retire de l'image envoyée ce qui est dans une zone cachée. Exception : un serveur lancé en mode debug.",
+    "À plusieurs, la case « lampe » décide. En solo, la lampe est tirée au hasard à partir du niveau 4. L'image vient du jeu Java."
    ]
   },
   {
@@ -1223,7 +1239,9 @@
    ],
    "tp": "",
    "comments": [
-    "Une demande simple à dire, et plusieurs petites PR derrière."
+    "Chaque partie a son propre contexte Spring, enfant de celui du serveur, avec le même fichier XML que le jeu de bureau.",
+    "Trois parties privées au plus en même temps. La partie commune s'ouvre avec le serveur et se regarde seulement.",
+    "Une partie privée se rejoint avec un code. Une salle accueille quatre joueurs au plus."
    ],
    "blocks": [
     {
@@ -1252,7 +1270,9 @@
    ],
    "tp": "",
    "comments": [
-    "C'est mon rôle dans le duo : regarder l'écran."
+    "Les tests du front utilisaient un faux PixiJS : une image illisible et des murs mal raccordés passaient inaperçus.",
+    "Des doublures de test cachaient un appel à une partie déjà fermée. Un essai de bout en bout l'a montré.",
+    "Le menu sautait à la fin du décompte : la salle était annoncée avant la première image de la partie."
    ],
    "blocks": [
     {
@@ -1282,7 +1302,9 @@
    ],
    "tp": "",
    "comments": [
-    "En voyant l'écran, les demandes se précisent."
+    "Première demande : labyrinthe caché hors partie, menu centré et fixe, menu écarté dès le décompte.",
+    "Après essai : menu masqué en jeu, Échap pour quitter avec confirmation, règle de la lampe revue, Ladybug dessiné en relief.",
+    "Les deux séries de changements ont fait l'objet des pull requests 247 et 248."
    ],
    "blocks": [
     {
@@ -1311,7 +1333,9 @@
    ],
    "tp": "",
    "comments": [
-    "Cette présentation a été préparée de cette façon : des questions à choix, des réponses d'un clic, puis des précisions au fil de l'eau."
+    "Une fois les règles écrites, mes réponses tiennent souvent en quelques mots : « oui », « vas-y », « ok ».",
+    "Pour un choix d'architecture ou d'ordre des étapes, je demande d'abord l'avis de Claude.",
+    "Quand une demande est ouverte, Claude pose des questions à choix, comme pour la préparation de cette présentation."
    ],
    "blocks": [
     {
@@ -1365,7 +1389,9 @@
    ],
    "tp": "",
    "comments": [
-    "Exemple réel du 14 décembre : deux pull requests, la première pour le menu, la seconde pour mes retours de test."
+    "Je joue moi-même, sur Mac, sur PC et à deux postes.",
+    "Je note les remarques une à une pendant l'essai, puis je donne un seul feu vert. Chaque sujet a son commit.",
+    "Une idée qui ne concerne pas la tâche en cours est notée dans le backlog et codée plus tard."
    ],
    "blocks": [
     {
@@ -1448,7 +1474,9 @@
    ],
    "tp": "",
    "comments": [
-    "Chaque ligne est réelle et notée dans le journal."
+    "Minuteur : une amélioration proposée sans vérifier qui utilisait la classe SimpleTimer ; corrigée par la PR 199.",
+    "Commit poussé sur la PR 134 déjà fusionnée, repris par la PR 135. Depuis, l'état de la PR est vérifié avant d'envoyer.",
+    "Ping-pong : Ladybug faisait demi-tour sans fin entre deux téléporteurs. Un premier correctif en a révélé un autre, la règle a été assouplie."
    ]
   },
   {
@@ -1501,8 +1529,9 @@
    ],
    "tp": "",
    "comments": [
-    "Préparer avant : arrêter tout serveur resté ouvert, construire, pare-feu ouvert sur le port 8080, adresse du PC écrite au tableau.",
-    "4 joueurs au plus par partie : faire tourner les volontaires."
+    "Avant : arrêter tout serveur resté ouvert, construire le jar, ouvrir le port 8080 du pare-feu, noter l'adresse du PC.",
+    "Quatre joueurs au plus par partie : Ladybug et des fantômes, un fantôme restant à l'ordinateur.",
+    "Il n'y a pas encore de comptes : toute personne du même réseau peut jouer. Utiliser un Wi-Fi privé, sans ouvrir de port sur la box."
    ]
   },
   {
@@ -1542,7 +1571,9 @@
     }
    ],
    "comments": [
-    "Certains Wi-Fi empêchent les appareils de se voir ; le partage de connexion a déjà marché entre mon PC et mon Mac."
+    "Certains Wi-Fi empêchent les appareils de se voir. Le partage de connexion d'un téléphone a permis de jouer entre le PC et le Mac.",
+    "Pour diagnostiquer : tester le port 8080 depuis l'autre appareil et vérifier le pare-feu et l'antivirus du PC serveur.",
+    "Dernier recours : montrer le jeu de bureau, lancé avant la présentation."
    ]
   },
   {
@@ -1577,8 +1608,9 @@
    ],
    "tp": "",
    "comments": [
-    "Quatre conseils pour lundi : cadrer avant d'accélérer ; garder la main sur chaque diff ; essayer soi-même ; noter ce qui rate.",
-    "Phrase de fin : « Claude va vite, mais c'est vous qui savez où vous allez. »"
+    "Cadrer : écrire les règles dans CLAUDE.md et demander une proposition avant toute modification.",
+    "Relire chaque changement et essayer soi-même à l'écran.",
+    "Noter les erreurs et les décisions pour que la session suivante les retrouve."
    ]
   },
   {
@@ -1614,8 +1646,8 @@
    ],
    "tp": "",
    "comments": [
-    "Merci à Jeff et JMDD pour l'idée, à Hammed pour le labyrinthe dynamique, à Jim Etevenard pour ses PR de 2022.",
-    "Ouvrir aux questions. Prévoir la question piège : « Est-ce que ça remplace les développeurs ? » Réponse honnête : non, ça déplace le travail vers la relecture et le cadrage."
+    "Jeff et JMDD ont donné l'idée de cet aperOX. Hammed a proposé le labyrinthe dynamique. Jim Etevenard a envoyé des pull requests en 2022.",
+    "Place aux questions."
    ]
   }
  ]
