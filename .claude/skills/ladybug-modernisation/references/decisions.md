@@ -59,3 +59,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Écran web** (13/12/2026, Frédéric) : largeur du jeu fixe (un labyrinthe plus large que 15 cases sera réduit) ; code et invitation vus de l’organisateur seul, avant le lancement ; « Paramètres » réservés à qui organise ou joue en Solo, avant de lancer.
 - **Noms et README** (13/12/2026, Frédéric) : les noms du jeu (Krok, Fizz, Blub, Zorg) partout sauf dans l'historique ; README en anglais, captures prises sur la version bureau.
 - **Lampe sur le web** (14/12/2026, Frédéric) : à plusieurs, la case « Mode lampe » seule décide ; en solo, tirage au hasard à partir du niveau 4. Le bureau garde son tirage et F6.
+- **Menu web en jeu** (14/12/2026, Frédéric) : hors partie, menu centré et animé sans labyrinthe ; pendant la partie, pas de menu, Échap propose de quitter avec confirmation (le jeu continue).

@@ -62,3 +62,9 @@
 - 13/12/2026 : la page web est embarquée dans le jar du serveur (reconstruire pour voir un changement) ; un Vite resté ouvert fait échouer `npm ci` (EPERM).
 - 13/12/2026 : contexte Spring enfant réussi avec le XML existant, à condition d’exclure le paquet serveur du scan et d’y remettre un résolveur de `${…}`.
 - 13/12/2026 : des doublures de test cachaient un appel à une partie déjà fermée ; seul l’essai de bout en bout l’a montré.
+
+## Ajouts du 14/12
+- Réussi : des remarques notées une à une pendant le test, puis un seul « vas-y » et des commits séparés par sujet.
+- Piège : le serveur lancé par Frédéric verrouille le jar ; vérifier dans une copie temporaire (`git worktree`) sans l'arrêter.
+- Piège : un salon annoncé avant la première image de la partie fait sauter le menu (`countdownEnded`).
+- Leçon : essayer à l'écran la fin du décompte et la fin de partie, pas seulement les états stables.

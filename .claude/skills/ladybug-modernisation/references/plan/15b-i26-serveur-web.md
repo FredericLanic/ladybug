@@ -161,4 +161,6 @@ Menu à gauche (Solo, Multijoueur, Paramètres, Crédits, Quitter), jeu de prés
 
 **Chantier terminé le 13/12/2026** (PR #226 à #242, puis S8), essai à deux PC réussi. Écarts par rapport au cadrage : « Rejouer » à la fin d'un solo (au lieu d'un retour) ; code et lien vus de l'organisateur seul, avant le lancement ; « Paramètres » bloqués pour les invités et en jeu ; largeur du jeu fixe, bandeau niveau, score et vies sous le labyrinthe.
 
+**Retouches du 14/12/2026** (PR #247 et #248, demandes de Frédéric, elles remplacent le menu à gauche) : hors partie, menu au centre avec une poursuite animée et sans labyrinthe ; en jeu, pas de menu, Échap propose de quitter ; la case « Mode lampe » ne vaut qu’à plusieurs, le solo tire la lampe au hasard dès le niveau 4 ; Ladybug en relief.
+
 Ensuite : plusieurs Ladybug (rouge, vert, violet) en même temps, questions puis plan ; puis W7.
