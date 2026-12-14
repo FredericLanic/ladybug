@@ -61,3 +61,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Lampe sur le web** (14/12/2026, Frédéric) : à plusieurs, la case « Mode lampe » seule décide ; en solo, tirage au hasard à partir du niveau 4. Le bureau garde son tirage et F6.
 - **Menu web en jeu** (14/12/2026, Frédéric) : hors partie, menu centré et animé sans labyrinthe ; pendant la partie, pas de menu, Échap propose de quitter avec confirmation (le jeu continue).
 - **Langues** (14/12/2026, Frédéric) : anglais par défaut, français si le poste ou le navigateur est en français ; au web, le choix des Paramètres passe avant ; au bureau, pas de réglage. Deux jeux de textes séparés (bureau en casse inversée pour la police).
+- **Plusieurs Ladybug, réseau et web** (14/12/2026, PR #260) : protocole 5 ; chacun reçoit les Ladybug de sa lampe, et les vies et l'état de tous ; un Ladybug sans vie regarde comme un spectateur.

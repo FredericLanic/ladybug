@@ -158,3 +158,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 14/12/2026 — PC : menu d'accueil web animé (PR #247), retours de test (PR #248), clôture complète
 - 14/12/2026 — PC : images dans le cœur (#251), sons du web (#252), démarrage au clic et menu centré (#253), clôture légère
 - 14/12/2026 — PC : jeu en anglais (par défaut) et en français, web et bureau (#255, #256), clôture légère
+- 14/12/2026 — PC : plusieurs Ladybug, tranche 3 réseau et web (#260), clôture légère
