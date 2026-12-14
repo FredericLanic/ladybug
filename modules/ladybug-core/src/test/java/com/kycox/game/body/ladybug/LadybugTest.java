@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.body.ladybug;
 
 import static com.kycox.game.tools.GameMainConstants.POINT_DOWN;
@@ -235,5 +251,109 @@ class LadybugTest {
 	void itsTextGivesItsPosition() {
 		assertThat(ladybug).hasToString("Ladybug position: " + onABlock);
 		assertThat(ladybug.getName()).isEqualTo("Ladybug");
+	}
+
+	/** Une fonction de vitesse factice : le retour en jeu relit la vitesse du niveau. */
+	private void givenASpeed() {
+		var speed = mock(com.kycox.game.tools.maths.SpeedFunction.class);
+		when(speed.getRealIndexSpeed(4)).thenReturn(2);
+		ladybug.setSpeedFunction(speed);
+	}
+
+	/** Fait battre la vie de Ladybug ce nombre de fois. */
+	private void lifeBeats(int beats, Position start) {
+		for (var i = 0; i < beats; i++) {
+			ladybug.lifeBeat(4, start);
+		}
+	}
+
+	@Test
+	@DisplayName("mourante, elle ne mange plus rien")
+	void aDyingLadybugEatsNothing() {
+		ladybug.setPosition(onABlock);
+		currentBlock(POINT);
+		ladybug.startAgony(120);
+
+		var actions = ladybug.setActions(maze);
+
+		assertThat(actions.isEatenAPoint()).isFalse();
+	}
+
+	@Test
+	@DisplayName("à la fin de son agonie, elle perd une vie et revient au départ, protégée 3 s")
+	void afterTheAgonyItComesBackProtected() {
+		givenASpeed();
+		ladybug.setLeftLifes(3);
+		ladybug.setPosition(new Position(0, 0));
+		ladybug.startAgony(120);
+
+		lifeBeats(2, onABlock);
+		assertThat(ladybug.getStatus()).isEqualTo(LadybugStatus.DYING);
+		lifeBeats(1, onABlock);
+
+		assertThat(ladybug.getStatus()).isEqualTo(LadybugStatus.NORMAL);
+		assertThat(ladybug.getLeftLifes()).isEqualTo(2);
+		assertThat(ladybug.getPosition()).isEqualTo(onABlock);
+		assertThat(ladybug.getSpeedIndex()).isEqualTo(2);
+		assertThat(ladybug.isProtected()).isTrue();
+		assertThat(ladybug.isEliminated()).isFalse();
+
+		var protection = GameMainConstants.LADYBUG_PROTECTION_MS / GameMainConstants.PACE;
+		lifeBeats(protection - 1, onABlock);
+		assertThat(ladybug.isProtected()).isTrue();
+		lifeBeats(2, onABlock);
+		assertThat(ladybug.isProtected()).isFalse();
+	}
+
+	@Test
+	@DisplayName("sans vie à la fin de l'agonie, elle reste hors jeu")
+	void withoutALifeItStaysOut() {
+		ladybug.setLeftLifes(1);
+		ladybug.startAgony(40);
+
+		lifeBeats(1, onABlock);
+
+		assertThat(ladybug.getStatus()).isEqualTo(LadybugStatus.DEAD);
+		assertThat(ladybug.isEliminated()).isTrue();
+		assertThat(ladybug.isProtected()).isFalse();
+	}
+
+	@Test
+	@DisplayName("morte avec des vies (avant une partie), elle n'est pas éliminée")
+	void deadWithLivesIsNotEliminated() {
+		ladybug.setLeftLifes(3);
+		ladybug.setStatus(LadybugStatus.DEAD);
+
+		assertThat(ladybug.isEliminated()).isFalse();
+	}
+
+	@Test
+	@DisplayName("attrapée, elle le note jusqu'au battement suivant")
+	void beingCaughtLastsOneBeat() {
+		ladybug.setPosition(onABlock);
+		currentBlock(POINT);
+		ladybug.beCaught();
+		assertThat(ladybug.isCaught()).isTrue();
+
+		ladybug.setActions(maze);
+
+		assertThat(ladybug.isCaught()).isFalse();
+	}
+
+	@Test
+	@DisplayName("une agonie écourtée coûte bien une vie, et rien hors agonie")
+	void endingTheAgonyCostsALife() {
+		ladybug.setLeftLifes(2);
+		ladybug.endAgony();
+		assertThat(ladybug.getLeftLifes()).isEqualTo(2);
+
+		ladybug.startAgony(1000);
+		ladybug.endAgony();
+		assertThat(ladybug.getLeftLifes()).isEqualTo(1);
+		assertThat(ladybug.isEliminated()).isFalse();
+
+		ladybug.startAgony(1000);
+		ladybug.endAgony();
+		assertThat(ladybug.isEliminated()).isTrue();
 	}
 }

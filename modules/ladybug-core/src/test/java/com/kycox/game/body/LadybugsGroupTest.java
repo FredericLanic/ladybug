@@ -16,6 +16,10 @@
  */
 package com.kycox.game.body;
 
+import com.kycox.game.maze.Border;
+import com.kycox.game.maze.ScreenBlock;
+import com.kycox.game.maze.Maze;
+import java.util.EnumSet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
@@ -70,5 +74,22 @@ class LadybugsGroupTest {
 	void emptyGroupIsRejected() {
 		List<Ladybug> none = List.of();
 		assertThatThrownBy(() -> new LadybugsGroup(none)).isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	@DisplayName("deux Ladybug sur la même case : la gomme n'est mangée qu'une fois")
+	void aGumIsEatenOnlyOnce() {
+		var block = new ScreenBlock(16, EnumSet.noneOf(Border.class));
+		var maze = mock(Maze.class);
+		when(maze.getScreenBlock(new Position(0, 0))).thenReturn(block);
+		var first = new Ladybug();
+		var second = new Ladybug();
+		var group = new LadybugsGroup(List.of(first, second));
+
+		group.setActions(maze);
+
+		assertThat(first.isEatenAPoint()).isTrue();
+		assertThat(second.isEatenAPoint()).isFalse();
+		assertThat(second.hasEatenAFruit()).isFalse();
 	}
 }

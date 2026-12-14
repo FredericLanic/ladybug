@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,6 +16,9 @@
  */
 package com.kycox.game.engine.score;
 
+import com.kycox.game.tools.Position;
+import java.util.function.Predicate;
+import java.util.List;
 import com.kycox.game.snapshot.MessageType;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -56,16 +59,7 @@ public class Score {
 		incrementScore = 0;
 	}
 
-	/**
-	 * FIXME : on doit sortir cette méthode du score.
-	 */
-	private void setMessages(GhostsGroup ghostsGroup, Ladybug ladybug, GroupMessages groupMessages,
-	        boolean hiddenPointEaten) {
-		// Ladybug digère et elle laisse tout derrière elle :/
-//		if (ladybug.isEatenAPoint() && !ladybug.isEatenAMegaPoint() && !ladybug.isToBeTeleported()
-//		        && ghostsGroup.getNbrEatenGhosts() == 0) {
-//			groupMessages.add(ladybug.getPosition(), "💩", MessageType.STRING);
-//		}
+	private void setLadybugMessages(Ladybug ladybug, GroupMessages groupMessages, boolean hiddenPointEaten) {
 		if (ladybug.isEatenAMegaPoint()) {
 			groupMessages.add(ladybug.getPosition(), Integer.toString(GameMainConstants.SCORE_MEGA_POINT), MessageType.POINT);
 		}
@@ -81,12 +75,9 @@ public class Score {
 			groupMessages.add(ladybug.getPosition(),
 			        Integer.toString(fruits.getScoreFruitById(ladybug.getEatenAIdRefFruit())), MessageType.POINT);
 		}
-		ghostsGroup.getGhosts().stream().filter(g -> g.getGhostActions().isEatenByLadybug())
-		        .forEach(g -> groupMessages.add(g.getPosition(), Integer.toString(GameMainConstants.SCORE_EATEN_GHOST),
-		                MessageType.POINT));
 	}
 
-	private void setScore(GhostsGroup ghostsGroup, Ladybug ladybug, boolean hiddenPointEaten) {
+	private void setLadybugScore(Ladybug ladybug, boolean hiddenPointEaten) {
 		if (hiddenPointEaten) {
 			addScore(GameMainConstants.SCORE_HIDDEN_POINT);
 		} else if (ladybug.isEatenAPoint()) {
@@ -101,15 +92,21 @@ public class Score {
 		if (ladybug.hasEatenAFruit()) {
 			addScore(fruits.getScoreFruitById(ladybug.getEatenAIdRefFruit()));
 		}
+	}
 
+	/** Les fantômes mangés comptent une fois pour l'équipe, quel que soit le nombre de Ladybug. */
+	private void setEatenGhostsScoreAndMessages(GhostsGroup ghostsGroup, GroupMessages groupMessages) {
 		addScore(ghostsGroup.getNbrEatenGhosts() * GameMainConstants.SCORE_EATEN_GHOST);
+		ghostsGroup.getGhosts().stream().filter(g -> g.getGhostActions().isEatenByLadybug())
+		        .forEach(g -> groupMessages.add(g.getPosition(), Integer.toString(GameMainConstants.SCORE_EATEN_GHOST),
+		                MessageType.POINT));
 	}
 
 	/**
 	 * Adjust the score number
 	 */
-	public void setScoreAndMessages(GhostsGroup ghostsGroup, Ladybug ladybug, GroupMessages groupMessages) {
-		setScoreAndMessages(ghostsGroup, ladybug, groupMessages, cell -> false);
+	public void setScoreAndMessages(GhostsGroup ghostsGroup, List<Ladybug> ladybugs, GroupMessages groupMessages) {
+		setScoreAndMessages(ghostsGroup, ladybugs, groupMessages, cell -> false);
 	}
 
 	/**
@@ -119,11 +116,14 @@ public class Score {
 	 *
 	 * @param isHiddenCell dit si une case est dans une zone cachée
 	 */
-	public void setScoreAndMessages(GhostsGroup ghostsGroup, Ladybug ladybug, GroupMessages groupMessages,
-	        java.util.function.Predicate<com.kycox.game.tools.Position> isHiddenCell) {
-		var hiddenPointEaten = ladybug.isEatenAPoint() && !ladybug.isEatenAMegaPoint()
-		        && isHiddenCell.test(ladybug.getPositionBlock());
-		setScore(ghostsGroup, ladybug, hiddenPointEaten);
-		setMessages(ghostsGroup, ladybug, groupMessages, hiddenPointEaten);
+	public void setScoreAndMessages(GhostsGroup ghostsGroup, List<Ladybug> ladybugs, GroupMessages groupMessages,
+	        Predicate<Position> isHiddenCell) {
+		ladybugs.forEach(ladybug -> {
+			var hiddenPointEaten = ladybug.isEatenAPoint() && !ladybug.isEatenAMegaPoint()
+			        && isHiddenCell.test(ladybug.getPositionBlock());
+			setLadybugScore(ladybug, hiddenPointEaten);
+			setLadybugMessages(ladybug, groupMessages, hiddenPointEaten);
+		});
+		setEatenGhostsScoreAndMessages(ghostsGroup, groupMessages);
 	}
 }

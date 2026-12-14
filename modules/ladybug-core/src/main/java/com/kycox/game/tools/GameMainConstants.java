@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -40,6 +40,8 @@ public final class GameMainConstants {
 	public static final int NOFRUITID = -1;
 	// Période du timer du jeu
 	public static final int PACE = 40; // rythme en anglais :/
+	/** Durée pendant laquelle un Ladybug revenu en jeu ne peut pas être attrapé (à plusieurs). */
+	public static final int LADYBUG_PROTECTION_MS = 3000;
 	// Position en bas
 	public static final Position POINT_DOWN = new Position(0, 1);
 	// Position à gauche

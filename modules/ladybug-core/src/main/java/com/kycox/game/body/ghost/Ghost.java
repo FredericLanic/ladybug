@@ -140,6 +140,16 @@ public class Ghost extends UserBody {
 		return isTooNearOfLadybug(ladybug) && isAllowedToDoActions() && ladybug.isAllowedToDoActions();
 	}
 
+	/** Effrayé, le fantôme est mangé ; sinon il attrape le Ladybug, sauf s'il est protégé. */
+	private void meet(Ladybug ladybug) {
+		if (isScaredOrFlashed()) {
+			ghostActions.setEatenByLadybug(true);
+		} else if (!ladybug.isProtected()) {
+			ghostActions.setEatLadybug(true);
+			ladybug.beCaught();
+		}
+	}
+
 	@Override
 	protected boolean isAllowedToDoActions() {
 		return getStatus() != GhostStatus.DYING && getStatus() != GhostStatus.REGENERATED;
@@ -332,17 +342,11 @@ public class Ghost extends UserBody {
 	 * Retourne les actions détectées issu du fantôme.
 	 *
 	 * */
-	public void setGhostActions(Ladybug ladybug, Maze maze) {
+	public void setGhostActions(List<Ladybug> ladybugs, Maze maze) {
 		ghostActions = new GhostActions();
 		ghostActions.setPosition(getPosition());
-		// Détection de la collision avec un fantôme et ladybug
-		if (hasTouchedLadybug(ladybug)) {
-			if (isScaredOrFlashed()) {
-				ghostActions.setEatenByLadybug(true);
-			} else {
-				ghostActions.setEatLadybug(true);
-			}
-		}
+		// Détection des collisions entre ce fantôme et les Ladybug
+		ladybugs.stream().filter(this::hasTouchedLadybug).forEach(this::meet);
 		// calcule uniquement lorsque ladybug rempli le block
 		if (isPerfectOnABlock()) {
 			var currentScreenBlock = maze.getScreenBlock(getPositionBlock());

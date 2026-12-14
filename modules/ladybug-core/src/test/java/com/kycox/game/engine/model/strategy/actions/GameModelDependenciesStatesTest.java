@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.model.strategy.actions;
 
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -61,7 +62,7 @@ class GameModelDependenciesStatesTest {
 		status = mock(CurrentProgramStatus.class);
 		ladybug = mock(Ladybug.class);
 		ghosts = mock(GhostsGroup.class);
-		ladybugs = mock(LadybugsGroup.class);
+		ladybugs = new LadybugsGroup(List.of(ladybug));
 		maze = mock(Maze.class);
 		dependencies = new GameModelDependencies(status, mock(GameMessaging.class), mock(Score.class), ghosts,
 		        mock(GroupMessages.class), ladybug, ladybugs, mock(LadybugDying.class), mock(NewSounds.class), maze,
@@ -113,7 +114,7 @@ class GameModelDependenciesStatesTest {
 		new GameModelAskKeepPreviousGameLevel(dependencies, repository).programBeat();
 
 		verify(ladybug).setActions(maze);
-		verify(ghosts).setActions(ladybug, maze);
+		verify(ghosts).setActions(ladybugs, maze);
 		verify(ladybug).move(maze);
 		verify(ghosts).moveWithoutPlayerRequests(ladybugs, maze);
 		verify(status, never()).setGameStart();

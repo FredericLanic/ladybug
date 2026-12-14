@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.score;
 
 import com.kycox.game.snapshot.MessageType;
@@ -55,7 +71,7 @@ class ScoreTest {
 	@Test
 	@DisplayName("Rien ne se passe : le score reste à zéro")
 	void nothingHappens() {
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		assertThat(score.getScore()).isZero();
 	}
@@ -66,7 +82,7 @@ class ScoreTest {
 		// Arrange
 		when(ladybug.isEatenAPoint()).thenReturn(true);
 		// Act
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 		// Assert
 		assertThat(score.getScore()).isEqualTo(GameMainConstants.SCORE_SIMPLE_POINT);
 	}
@@ -76,7 +92,7 @@ class ScoreTest {
 	void megaPoint() {
 		when(ladybug.isEatenAMegaPoint()).thenReturn(true);
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		assertThat(score.getScore()).isEqualTo(GameMainConstants.SCORE_MEGA_POINT);
 	}
@@ -86,7 +102,7 @@ class ScoreTest {
 	void teleport() {
 		when(ladybug.isToBeTeleported()).thenReturn(true);
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		assertThat(score.getScore()).isEqualTo(GameMainConstants.SCORE_TELEPORT_POINT);
 	}
@@ -97,7 +113,7 @@ class ScoreTest {
 		when(ladybug.hasEatenAFruit()).thenReturn(true);
 		when(ladybug.getEatenAIdRefFruit()).thenReturn(1);
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		assertThat(score.getScore()).isEqualTo(5);
 	}
@@ -107,7 +123,7 @@ class ScoreTest {
 	void eatenGhost() {
 		when(ghostsGroup.getNbrEatenGhosts()).thenReturn(1);
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		assertThat(score.getScore()).isEqualTo(GameMainConstants.SCORE_EATEN_GHOST);
 	}
@@ -140,7 +156,7 @@ class ScoreTest {
 	@Test
 	@DisplayName("Rien de spécial : aucun message n'est affiché")
 	void noMessageWhenNothingHappens() {
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		verifyNoInteractions(groupMessages);
 	}
@@ -152,7 +168,7 @@ class ScoreTest {
 		when(ladybug.isEatenAMegaPoint()).thenReturn(true);
 		when(ladybug.getPosition()).thenReturn(position);
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		verify(groupMessages).add(position, Integer.toString(GameMainConstants.SCORE_MEGA_POINT), MessageType.POINT);
 	}
@@ -164,7 +180,7 @@ class ScoreTest {
 		when(ladybug.isToBeTeleported()).thenReturn(true);
 		when(ladybug.getPosition()).thenReturn(position);
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		verify(groupMessages).add(position, Integer.toString(GameMainConstants.SCORE_TELEPORT_POINT),
 		        MessageType.POINT);
@@ -178,7 +194,7 @@ class ScoreTest {
 		when(ladybug.getEatenAIdRefFruit()).thenReturn(1);
 		when(ladybug.getPosition()).thenReturn(position);
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		verify(groupMessages).add(position, "5", MessageType.POINT);
 	}
@@ -191,7 +207,7 @@ class ScoreTest {
 		var safe = ghostWith(false, new Position(120, 130));
 		when(ghostsGroup.getGhosts()).thenReturn(List.of(safe, eaten));
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages);
 
 		verify(groupMessages).add(eatenPosition, Integer.toString(GameMainConstants.SCORE_EATEN_GHOST),
 		        MessageType.POINT);
@@ -207,7 +223,7 @@ class ScoreTest {
 		when(ladybug.getPositionBlock()).thenReturn(cell);
 		when(ladybug.getPosition()).thenReturn(where);
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages, cell::equals);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages, cell::equals);
 
 		assertThat(score.getScore()).isEqualTo(GameMainConstants.SCORE_HIDDEN_POINT).isEqualTo(5);
 		verify(groupMessages).add(where, "5", MessageType.POINT);
@@ -220,7 +236,7 @@ class ScoreTest {
 		when(ladybug.isEatenAPoint()).thenReturn(true);
 		when(ladybug.getPositionBlock()).thenReturn(new Position(1, 1));
 
-		score.setScoreAndMessages(ghostsGroup, ladybug, groupMessages, new Position(5, 3)::equals);
+		score.setScoreAndMessages(ghostsGroup, List.of(ladybug), groupMessages, new Position(5, 3)::equals);
 
 		assertThat(score.getScore()).isEqualTo(GameMainConstants.SCORE_SIMPLE_POINT);
 		verifyNoInteractions(groupMessages);
@@ -234,5 +250,22 @@ class ScoreTest {
 		when(ghost.getGhostActions()).thenReturn(actions);
 		when(ghost.getPosition()).thenReturn(position);
 		return ghost;
+	}
+
+	@Test
+	@DisplayName("à deux Ladybug, chacun rapporte sa gomme et le fantôme mangé compte une seule fois")
+	void eachLadybugScoresAndGhostsCountOnce() {
+		var first = mock(Ladybug.class);
+		var second = mock(Ladybug.class);
+		when(first.isEatenAPoint()).thenReturn(true);
+		when(second.isEatenAPoint()).thenReturn(true);
+		var ghosts = mock(GhostsGroup.class);
+		when(ghosts.getNbrEatenGhosts()).thenReturn(1);
+		var fresh = new Score(mock(Fruits.class));
+
+		fresh.setScoreAndMessages(ghosts, List.of(first, second), mock(GroupMessages.class));
+
+		assertThat(fresh.getScore())
+		        .isEqualTo(2 * GameMainConstants.SCORE_SIMPLE_POINT + GameMainConstants.SCORE_EATEN_GHOST);
 	}
 }

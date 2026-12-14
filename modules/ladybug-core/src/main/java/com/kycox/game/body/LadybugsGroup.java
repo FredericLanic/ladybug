@@ -16,6 +16,9 @@
  */
 package com.kycox.game.body;
 
+import com.kycox.game.maze.ScreenBlock;
+import com.kycox.game.maze.Maze;
+import java.util.HashSet;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.Position;
 import lombok.Getter;
@@ -51,5 +54,24 @@ public class LadybugsGroup {
 		return ladybugs.stream().filter(Ladybug::isAllowedToDoActions)
 		        .min(Comparator.comparingDouble(ladybug -> ladybug.getPosition().distance(position)))
 		        .orElseGet(() -> ladybugs.get(0));
+	}
+
+	/**
+	 * Calcule les actions de chaque Ladybug pour ce battement. Deux Ladybug sur la
+	 * même case ne la mangent qu'une fois : le premier de la liste l'emporte.
+	 *
+	 * @param maze le labyrinthe
+	 */
+	public void setActions(Maze maze) {
+		var claimed = new HashSet<ScreenBlock>();
+		ladybugs.forEach(ladybug -> {
+			ladybug.setActions(maze);
+			ladybug.claimFood(claimed);
+		});
+	}
+
+	/** Les Ladybug qui ont encore une vie, dans l'ordre de la liste. */
+	public List<Ladybug> inPlay() {
+		return ladybugs.stream().filter(ladybug -> !ladybug.isEliminated()).toList();
 	}
 }

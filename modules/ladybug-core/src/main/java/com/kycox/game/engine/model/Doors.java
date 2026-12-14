@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model;
 
 import java.util.ArrayList;
@@ -12,7 +28,7 @@ import org.slf4j.LoggerFactory;
 import com.kycox.game.body.Body;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.maze.DoorController;
 import com.kycox.game.maze.Maze;
@@ -43,7 +59,7 @@ public class Doors {
 	private static final long ANIMATION_MS = 400;
 
 	private final Maze maze;
-	private final Ladybug ladybug;
+	private final LadybugsGroup ladybugs;
 	private final GhostsGroup groupGhosts;
 	private final CurrentProgramStatus status;
 	private final DoorPowerPolicy powerPolicy;
@@ -54,10 +70,10 @@ public class Doors {
 	/** Dernier état connu de chaque porte (ouverte ou non), pour journaliser les changements. */
 	private final Map<Position, Boolean> lastOpen = new HashMap<>();
 
-	public Doors(Maze maze, Ladybug ladybug, GhostsGroup groupGhosts, CurrentProgramStatus status,
+	public Doors(Maze maze, LadybugsGroup ladybugs, GhostsGroup groupGhosts, CurrentProgramStatus status,
 	        Optional<DoorPowerPolicy> powerPolicy) {
 		this.maze = maze;
-		this.ladybug = ladybug;
+		this.ladybugs = ladybugs;
 		this.groupGhosts = groupGhosts;
 		this.status = status;
 		// un XML imposé écrit avant 7 bis n'a pas ce bean : on prend le réglage par défaut
@@ -108,7 +124,7 @@ public class Doors {
 		var bearers = powerPolicy.bearersAt(status.getNumLevel(), ghosts.stream().map(Ghost::getName).toList());
 		var positions = new ArrayList<Position>();
 		if (bearers.ladybug()) {
-			positions.add(ladybug.getPosition());
+			ladybugs.inPlay().stream().map(Body::getPosition).forEach(positions::add);
 		}
 		ghosts.stream().filter(g -> bearers.ghosts().contains(g.getName())).map(Body::getPosition)
 		        .forEach(positions::add);
@@ -117,7 +133,8 @@ public class Doors {
 
 	/** Un personnage occupe la porte dès qu'il la chevauche, même s'il est encore compté sur la case voisine. */
 	private boolean isOccupied(Position cell) {
-		return overlaps(ladybug, cell) || groupGhosts.getGhosts().stream().anyMatch(g -> overlaps(g, cell));
+		// un spectateur n'ouvre ni ne bloque de porte
+		return ladybugs.inPlay().stream().anyMatch(l -> overlaps(l, cell)) || groupGhosts.getGhosts().stream().anyMatch(g -> overlaps(g, cell));
 	}
 
 	private static boolean overlaps(Body body, Position cell) {

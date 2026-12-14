@@ -46,7 +46,7 @@ public class GameModelPresentation extends AbstratGameModel implements IGameMode
 	}
 
 	private void setBodiesActions() {
-		ladybug.setActions(maze);
-		groupGhosts.setActions(ladybug, maze);
+		ladybugs.setActions(maze);
+		groupGhosts.setActions(ladybugs, maze);
 	}
 }

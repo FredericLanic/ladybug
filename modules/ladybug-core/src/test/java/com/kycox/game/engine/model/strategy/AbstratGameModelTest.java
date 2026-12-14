@@ -70,7 +70,7 @@ class AbstratGameModelTest {
 	void setUp() {
 		GameRandom.reseed(seedWithoutMusic());
 		model = new AbstratGameModel(new GameModelDependencies(status, mock(GameMessaging.class), score, ghosts,
-		        mock(GroupMessages.class), ladybug, mock(LadybugsGroup.class), ladybugDying, newSounds, maze, levelState, doors,
+		        mock(GroupMessages.class), ladybug, new LadybugsGroup(List.of(ladybug)), ladybugDying, newSounds, maze, levelState, doors,
 		        mock(SuperPowerTimer.class), mock(TickScheduler.class)));
 		when(ladybug.getStatus()).thenReturn(LadybugStatus.DEAD);
 	}
