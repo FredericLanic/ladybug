@@ -14,6 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { setLanguage } from '../i18n/language';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeTarget } from '../testing/fake-target';
@@ -25,6 +26,8 @@ function fakeStorage(saved: string | null) {
 }
 
 const fakeButton = () => ({ ...fakeTarget(), textContent: '', title: '', ariaLabel: '' as string | null });
+
+setLanguage('fr');
 
 describe('bouton du son', () => {
   it('coupe puis remet le son, et retient le choix', () => {

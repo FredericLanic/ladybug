@@ -14,6 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { setLanguage } from '../i18n/language';
 import { describe, expect, it } from 'vitest';
 
 import type { LobbyState, Player } from '../protocol/messages';
@@ -39,6 +40,8 @@ const inSession = receive(request(welcomed, 'session'), welcome);
 const waiting = receive(inSession, sampleFrame('PROGRAM_PRESENTATION'));
 const inRoom = (changes: Partial<LobbyState> = {}) => receive(waiting, sampleLobby(changes));
 const guest: Player = { name: 'joueur-2', character: null, ready: false, organizer: false };
+
+setLanguage('fr');
 
 describe('état de la partie', () => {
   it('attend d’abord le serveur', () => {

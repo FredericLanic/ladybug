@@ -15,7 +15,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** La page : relie le serveur, le clavier, les sons et les éléments affichés. */
-import { NOTICES } from '../i18n/dictionary';
+import { onLanguageChange, t } from '../i18n/language';
 import type { Speaker } from '../audio/sounds';
 import {
   describeSession,
@@ -140,13 +140,13 @@ export function startPage(
   const listRoom = (room: LobbyState) => {
     const sizes = Array.from({ length: room.maxPlayers }, (_, index) => String(index + 1));
     elements.size.replaceChildren(
-      elements.newOption('0', 'Choisir…'),
+      elements.newOption('0', t('choose')),
       ...sizes.map((size) => elements.newOption(size, size)),
     );
     elements.size.value = String(room.expectedPlayers);
     elements.character.replaceChildren(
       ...room.characters.map((name) => elements.newOption(name, name)),
-      elements.newOption('', 'Regarder'),
+      elements.newOption('', t('watch')),
     );
     elements.character.value = myCharacter(session);
     const portrait = (character: string) => elements.newPortrait(portraitOf(character, session.ghostColors));
@@ -166,14 +166,14 @@ export function startPage(
     elements.info.textContent = describeSession(session);
     // de la première image après la présentation jusqu'au retour à celle-ci
     const launched = session.status !== null && session.status !== 'PROGRAM_PRESENTATION';
-    elements.notice.textContent = session.notice === '' ? '' : NOTICES[session.notice];
+    elements.notice.textContent = session.notice === '' ? '' : t(session.notice);
     elements.lost.hidden = !session.lost;
     elements.hud.hidden = !launched;
     elements.hudLevel.textContent = String(session.numLevel);
     elements.hudScore.textContent = String(session.score);
     const many = session.lifes > SHOWN_LIVES;
     elements.livesCount.textContent = many ? String(session.lifes) : '';
-    elements.lives.ariaLabel = `${session.lifes} vies`;
+    elements.lives.ariaLabel = t('lifeCount', session.lifes);
     elements.lives.replaceChildren(...Array.from({ length: many ? 1 : session.lifes }, () => elements.newLife()));
     const pending = session.requested !== null;
     const multiplayer = menu.render({
@@ -210,7 +210,7 @@ export function startPage(
     const counting = count > 0;
     // le décompte se pose sur le niveau déjà chargé, pendant la musique de début
     elements.countdown.hidden = !counting || session.lost;
-    elements.countdown.textContent = count > COUNTED ? 'Prêt ?' : String(count);
+    elements.countdown.textContent = count > COUNTED ? t('countdown') : String(count);
     // pas de labyrinthe en présentation : il arrive avec la première image de la partie
     elements.board.hidden = !launched;
     // la partie finie, la question n'a plus d'objet
@@ -354,6 +354,14 @@ export function startPage(
     },
     escape,
   );
+
+  // une autre langue : la page se réécrit, listes comprises
+  onLanguageChange(() => {
+    show(session);
+    if (session.lobby !== null) {
+      listRoom(session.lobby);
+    }
+  });
 
   show(session);
 }

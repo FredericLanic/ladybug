@@ -3,6 +3,7 @@
  * Les messages ne font que noter ce qui est arrivé ; c'est la boucle de PixiJS qui dessine
  * (pattern « Game Loop »). Entre deux images du serveur, les personnages glissent (motion.ts).
  */
+import { t } from '../i18n/language';
 import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js';
 
 import type { Frame, Layout } from '../protocol/messages';
@@ -205,7 +206,7 @@ export function createStage(
     });
   };
 
-  start().catch((error: unknown) => failed(`Le dessin du jeu n'a pas pu démarrer : ${String(error)}`));
+  start().catch((error: unknown) => failed(t('drawingFailed', String(error))));
 
   return {
     setDebug(on) {

@@ -16,6 +16,7 @@
  */
 /** Point d'entrée : retrouve les éléments de la page et ouvre la liaison avec le serveur. */
 import { createSoundPlayer } from './audio/sounds';
+import { currentLanguage, onLanguageChange, startLanguage, translatePage } from './i18n/language';
 import { gameUrl } from './net/connection';
 import { IMAGES } from './render/images';
 import { createStage } from './render/stage';
@@ -36,6 +37,12 @@ function element<T extends Element>(selector: string): T {
 }
 
 const notice = element<HTMLElement>('#notice');
+// la langue d'abord : tout ce qui suit s'écrit avec elle
+onLanguageChange(() => {
+  document.documentElement.lang = currentLanguage();
+  translatePage(document);
+});
+startLanguage(element<HTMLSelectElement>('#language'), () => localStorage, navigator.language);
 const screen = createStage(element<HTMLElement>('#game'), (reason) => {
   notice.textContent = reason;
 });

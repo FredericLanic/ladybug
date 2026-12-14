@@ -14,6 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { setLanguage } from '../i18n/language';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ServerMessage } from '../protocol/messages';
@@ -98,6 +99,8 @@ function setUp(search = '') {
   };
   return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
+
+setLanguage('fr');
 
 describe('page', () => {
   it('cache la salle sous les autres rubriques', () => {

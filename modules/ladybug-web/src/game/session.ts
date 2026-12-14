@@ -17,6 +17,7 @@
 /** Ce que la page sait de la partie, mis à jour à chaque message du serveur. */
 import type { GameStatus, LobbyState, ServerMessage } from '../protocol/messages';
 import type { Notice } from '../i18n/dictionary';
+import { t } from '../i18n/language';
 import type { GhostColors } from '../ui/portrait';
 
 /** La partie commune, sa partie solo, ou une session à plusieurs. */
@@ -153,10 +154,10 @@ export function listOthers(session: Session): { character: string | null; text: 
     .filter((player) => player.name !== session.playerName)
     .map((player) => {
       if (player.character === null) {
-        return { character: null, text: 'Spectateur' };
+        return { character: null, text: t('spectator') };
       }
-      const state = player.ready ? '✅ prêt' : '⏳ pas prêt';
-      return { character: player.character, text: `${player.character} ${state}` };
+      const text = t(player.ready ? 'playerReady' : 'playerNotReady', player.character);
+      return { character: player.character, text };
     });
 }
 
@@ -164,13 +165,13 @@ export function listOthers(session: Session): { character: string | null; text: 
 function describeWaiting(session: Session): string {
   const lobby = session.lobby;
   if (lobby === null) {
-    return 'Entrée dans la salle…';
+    return t('enteringRoom');
   }
   if (lobby.expectedPlayers === 0) {
-    return isOrganizer(session) ? '' : 'L’organisateur choisit le nombre de joueurs.';
+    return isOrganizer(session) ? '' : t('organizerChooses');
   }
   if (!lobby.players.some((player) => player.character === 'Ladybug')) {
-    return 'Personne ne joue Ladybug.';
+    return t('noLadybug');
   }
   return '';
 }
@@ -178,7 +179,7 @@ function describeWaiting(session: Session): string {
 /** La phrase sous le menu : la connexion ou la salle d'attente ; pendant la partie, rien. */
 export function describeSession(session: Session): string {
   if (session.playerName === null) {
-    return 'Connexion au serveur…';
+    return t('connecting');
   }
   if (isWaiting(session)) {
     // en solo, le décompte suffit ; la partie commune ne fait que présenter le jeu
