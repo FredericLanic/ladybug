@@ -175,6 +175,8 @@ export interface Ladybug {
   eatenAMegaPoint: boolean;
   toBeTeleported: boolean;
   agonyDuration: number;
+  /** Vrai juste après un retour en jeu, à plusieurs. */
+  protectedFromGhosts: boolean;
 }
 
 /** Ce que tout le monde sait d'un Ladybug, même hors de sa lampe : ses vies et son état. */

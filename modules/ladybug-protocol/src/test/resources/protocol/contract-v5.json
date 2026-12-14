@@ -119,7 +119,8 @@
       "speedIndex" : 1,
       "eatenAMegaPoint" : true,
       "toBeTeleported" : false,
-      "agonyDuration" : 120
+      "agonyDuration" : 120,
+      "protectedFromGhosts" : false
     } ],
     "team" : [ {
       "name" : "Cox",
@@ -241,7 +242,8 @@
       "speedIndex" : 1,
       "eatenAMegaPoint" : true,
       "toBeTeleported" : false,
-      "agonyDuration" : 120
+      "agonyDuration" : 120,
+      "protectedFromGhosts" : false
     } ],
     "team" : [ {
       "name" : "Cox",

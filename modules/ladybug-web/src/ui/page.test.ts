@@ -514,6 +514,20 @@ describe('page', () => {
     expect(lobbyForm.hidden).toBe(false);
   });
 
+  it('à plusieurs, montre chaque Ladybug à sa couleur avec ses vies', () => {
+    const { livesCount, lives, welcome, receive, enter } = setUp();
+    welcome();
+    enter();
+    const playing = sampleFrame('IN_GAME');
+    const [cox] = playing.team;
+
+    receive({ ...playing, team: [{ ...cox, leftLifes: 3 }, { ...cox, name: 'Pickle', color: 'GREEN', leftLifes: 0 }] });
+
+    expect(livesCount.textContent).toBe('');
+    expect(lives.ariaLabel).toContain('Pickle : ');
+    expect(lives.replaceChildren).toHaveBeenLastCalledWith('[red/ladybug-right]', '3', '[green/ladybug-right]', '0');
+  });
+
   it('montre le bandeau pendant la partie : un rond par vie, un nombre au-delà de 5', () => {
     const { hud, hudLevel, hudScore, livesCount, lives, welcome, receive, enter } = setUp();
     welcome();

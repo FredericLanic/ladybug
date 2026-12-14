@@ -70,6 +70,7 @@ export const TEXTS = {
   score: ['Score', 'Score'],
   lives: ['Lives', 'Vies'],
   lifeCount: ['{0} lives', '{0} vies'],
+  newLife: ['+1 LIFE', '+1 VIE'],
   lost: ['Connection lost', 'Connexion perdue'],
   quitGame: ['Leave the game?', 'Quitter la partie ?'],
   yes: ['Yes', 'Oui'],

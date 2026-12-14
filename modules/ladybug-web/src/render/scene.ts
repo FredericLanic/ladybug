@@ -18,11 +18,12 @@
  * Ce qu'il y a à dessiner à un battement, d'après le labyrinthe et l'image de la partie.
  * Aucun dessin ici : stage.ts met cette liste à l'écran.
  */
-import type { CellContent, CellShape, Frame, GameStatus, Ghost, LadybugColor, Layout, Position } from '../protocol/messages';
+import type { CellContent, CellShape, Frame, GameStatus, Ghost, Layout, Position } from '../protocol/messages';
 import type { Poses } from './animation';
 import { doorFaces, type DoorFace } from './doors';
+import { t } from '../i18n/language';
 import { NEW_LIFE_GOLD } from './gold';
-import type { ImageName, Side } from './images';
+import { colorFolder, type ImageName, type Side } from './images';
 import { isDetected, lightAt, observersOf } from './lamp';
 import { BLOCK_SIZE } from './walls';
 
@@ -147,6 +148,9 @@ function ghostPictures(ghost: Ghost, flashGrey: boolean): Picture[] {
   return parts.map((image, index) => ({ key: `${ghost.name}:${keys[index]}`, image, ...place }));
 }
 
+/** La transparence d'un Ladybug protégé, au temps estompé de son clignotement. */
+const PROTECTED_ALPHA = 0.3;
+
 /** Le côté vers lequel regarde un Ladybug : la droite et la gauche d'abord, le haut par défaut. */
 function sideOf({ x, y }: Position): Side {
   if (x !== 0) {
@@ -155,12 +159,7 @@ function sideOf({ x, y }: Position): Side {
   return y > 0 ? 'down' : 'up';
 }
 
-/** Le dossier des images d'une couleur. */
-function colorFolder(color: LadybugColor): Lowercase<LadybugColor> {
-  return color.toLowerCase() as Lowercase<LadybugColor>;
-}
-
-function ladybugPictures(frame: Frame, poses: Poses['ladybugs']): Picture[] {
+function ladybugPictures(frame: Frame, poses: Poses['ladybugs'], blinkOff: boolean): Picture[] {
   if (WITHOUT_LADYBUG.includes(frame.status)) {
     return [];
   }
@@ -171,7 +170,13 @@ function ladybugPictures(frame: Frame, poses: Poses['ladybugs']): Picture[] {
     }
     const side = sideOf(ladybug.viewDirection);
     // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
-    return [{ key: `ladybug:${ladybug.name}`, image: `${colorFolder(ladybug.color)}/${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
+    const picture: Picture = {
+      key: `ladybug:${ladybug.name}`,
+      image: `${colorFolder(ladybug.color)}/${pose}-${side}`,
+      ...middle(ladybug.position),
+      quarterTurns: 0,
+    };
+    return [ladybug.protectedFromGhosts && blinkOff ? { ...picture, alpha: PROTECTED_ALPHA } : picture];
   });
 }
 
@@ -200,7 +205,7 @@ function newLifeLabels(frame: Frame, newLife: Poses['newLife']): Label[] {
   return frame.ladybugs
     .filter((ladybug) => ladybug.status !== 'DEAD')
     .map(({ position: { x, y } }) => ({
-      text: '+1 VIE',
+      text: t('newLife'),
       x: x + BLOCK_SIZE / 2,
       y: y - newLife.rise,
       opacity: newLife.opacity,
@@ -214,7 +219,7 @@ function lit(pictures: Picture[], observers: Position[] | null): Picture[] {
     ? pictures
     : pictures.map((picture) => ({
         ...picture,
-        alpha: lightAt(observers, { x: picture.x - BLOCK_SIZE / 2, y: picture.y - BLOCK_SIZE / 2 }),
+        alpha: lightAt(observers, { x: picture.x - BLOCK_SIZE / 2, y: picture.y - BLOCK_SIZE / 2 }) * (picture.alpha ?? 1),
       }));
 }
 
@@ -249,7 +254,7 @@ export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
     golden: poses.newLife?.golden ?? false,
     pictures: [
       ...lit([...decor, ...fruitPictures(contents)], observers),
-      ...lit(ladybugPictures(frame, poses.ladybugs), observers),
+      ...lit(ladybugPictures(frame, poses.ladybugs, poses.blinkOff), observers),
       ...seenGhosts(frame, observers, poses.flashGrey),
     ],
     labels: [

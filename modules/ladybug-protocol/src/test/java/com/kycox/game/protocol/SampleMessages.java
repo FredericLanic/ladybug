@@ -71,7 +71,7 @@ final class SampleMessages {
 	private static ServerMessage.Frame frame(Position target) {
 		var here = new Position(1, 2);
 		var ladybug = new LadybugSnapshot("Cox", LadybugColor.RED, here, here, new Position(1, 0), LadybugStatus.values()[0], 3, false,
-		        1, true, false, 120L);
+		        1, true, false, 120L, false);
 		var ghost = new GhostSnapshot("Krok", GhostColor.values()[0], here, here, new Position(0, 1),
 		        GhostStatus.values()[0], true, 1, false, false, false, 2, MoveStyle.values()[0], 5, target);
 		var cell = new CellSnapshot(here, true, false, false, true, false, true, false, false, false, 0);

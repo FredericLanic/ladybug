@@ -34,8 +34,8 @@ import {
 } from '../game/session';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
-import type { LobbyState } from '../protocol/messages';
-import type { ImageName } from '../render/images';
+import type { LobbyState, TeamMember } from '../protocol/messages';
+import { colorFolder, type ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { describeDebug } from './debug-panel';
 import { startMenu, type MenuElements } from './menu';
@@ -159,6 +159,26 @@ export function startPage(
     drawnColors = Object.keys(session.ghostColors).join();
   };
 
+  // un seul Ladybug : un rond par vie ; à plusieurs : chacun son image et son nombre
+  const showLives = (team: TeamMember[]) => {
+    if (team.length > 1) {
+      elements.livesCount.textContent = '';
+      elements.lives.ariaLabel = team.map((member) => `${member.name} : ${t('lifeCount', member.leftLifes)}`).join(', ');
+      elements.lives.replaceChildren(
+        ...team.flatMap((member) => [
+          elements.newPortrait([`${colorFolder(member.color)}/ladybug-right`]),
+          String(member.leftLifes),
+        ]),
+      );
+      return;
+    }
+    const lifes = team[0]?.leftLifes ?? 0;
+    const many = lifes > SHOWN_LIVES;
+    elements.livesCount.textContent = many ? String(lifes) : '';
+    elements.lives.ariaLabel = t('lifeCount', lifes);
+    elements.lives.replaceChildren(...Array.from({ length: many ? 1 : lifes }, () => elements.newLife()));
+  };
+
   const show = (next: Session) => {
     session = next;
     const waiting = isWaiting(session);
@@ -171,10 +191,7 @@ export function startPage(
     elements.hud.hidden = !launched;
     elements.hudLevel.textContent = String(session.numLevel);
     elements.hudScore.textContent = String(session.score);
-    const many = session.lifes > SHOWN_LIVES;
-    elements.livesCount.textContent = many ? String(session.lifes) : '';
-    elements.lives.ariaLabel = t('lifeCount', session.lifes);
-    elements.lives.replaceChildren(...Array.from({ length: many ? 1 : session.lifes }, () => elements.newLife()));
+    showLives(session.team);
     const pending = session.requested !== null;
     const multiplayer = menu.render({
       connected: session.connected,

@@ -54,6 +54,7 @@ import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.testutil.Ghosts;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.maths.SpeedFunction;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;
 
@@ -134,6 +135,20 @@ class GameModelTest {
 		assertThat(snapshot.ladybug().position()).isEqualTo(new Position(0, 0));
 		assertThat(snapshot.ladybugs()).extracting(LadybugSnapshot::color)
 		        .containsExactly(LadybugColor.BLUE, LadybugColor.RED);
+	}
+
+	@Test
+	@DisplayName("la photo dit quel Ladybug revient en jeu, encore protégé")
+	void theSnapshotTellsWhichLadybugIsProtected() {
+		var second = new Ladybug();
+		second.setSpeedFunction(mock(SpeedFunction.class));
+		second.setLeftLifes(2);
+		second.startAgony(0);
+		second.lifeBeat(1, new Position(48, 0));
+
+		var snapshot = snapshotOf(new LadybugsGroup(List.of(ladybug, second)));
+
+		assertThat(snapshot.ladybugs()).extracting(LadybugSnapshot::protectedFromGhosts).containsExactly(false, true);
 	}
 
 	@Test

@@ -35,16 +35,17 @@ import com.kycox.game.tools.Position;
  * @param eatenAMegaPoint vrai au battement où une méga-gomme est mangée
  * @param toBeTeleported  vrai juste avant une téléportation
  * @param agonyDuration   durée de l'animation de mort, en millisecondes
+ * @param protectedFromGhosts vrai juste après un retour en jeu, à plusieurs
  */
 public record LadybugSnapshot(String name, LadybugColor color, Position position, Position block,
         Position viewDirection, LadybugStatus status, int leftLifes, boolean newLife, int speedIndex,
-        boolean eatenAMegaPoint, boolean toBeTeleported, long agonyDuration) {
+        boolean eatenAMegaPoint, boolean toBeTeleported, long agonyDuration, boolean protectedFromGhosts) {
 
-	/** La photo d'un Ladybug bleu, la couleur quand on n'en choisit pas. */
+	/** La photo d'un Ladybug bleu et non protégé : ce qu'il est quand on ne précise rien. */
 	public LadybugSnapshot(String name, Position position, Position block, Position viewDirection,
 	        LadybugStatus status, int leftLifes, boolean newLife, int speedIndex, boolean eatenAMegaPoint,
 	        boolean toBeTeleported, long agonyDuration) {
 		this(name, LadybugColor.BLUE, position, block, viewDirection, status, leftLifes, newLife, speedIndex,
-		        eatenAMegaPoint, toBeTeleported, agonyDuration);
+		        eatenAMegaPoint, toBeTeleported, agonyDuration, false);
 	}
 }

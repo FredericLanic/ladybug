@@ -67,6 +67,8 @@ export interface Poses {
   ladybugs: Record<string, LadybugPose | null>;
   /** Un fantôme qui clignote est gris, sinon dans sa couleur. */
   flashGrey: boolean;
+  /** Un Ladybug protégé est estompé, un temps sur deux. */
+  blinkOff: boolean;
   /** De 0 à 1 : la pulsation des portes approchées. */
   pulse: number;
   newLife: NewLife | null;
@@ -115,6 +117,7 @@ export function posesAt(
     ladybugs: Object.fromEntries(ladybugs.map((ladybug) => [ladybug.name, poseOf(ladybug)])),
     // le bureau commence par la couleur, puis alterne
     flashGrey: step % 2 === 1,
+    blinkOff: step % 2 === 1,
     pulse: 0.5 - 0.5 * Math.cos((2 * Math.PI * now) / PULSE_MS),
     newLife: newLifeSince === null ? null : newLifeAt(now - newLifeSince),
   };

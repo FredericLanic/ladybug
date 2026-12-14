@@ -78,4 +78,9 @@ const LADYBUG = Object.fromEntries(
 
 export const IMAGES = { ...PICTURES, ...LADYBUG };
 
+/** Le dossier des images d'une couleur de Ladybug. */
+export function colorFolder(color: LadybugColor): Lowercase<LadybugColor> {
+  return color.toLowerCase() as Lowercase<LadybugColor>;
+}
+
 export type ImageName = keyof typeof IMAGES;

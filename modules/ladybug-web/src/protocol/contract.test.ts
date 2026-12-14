@@ -76,6 +76,7 @@ const frame: Frame = {
     eatenAMegaPoint: true,
     toBeTeleported: false,
     agonyDuration: 120,
+    protectedFromGhosts: false,
   }],
   team: [{ name: 'Cox', color: 'RED', status: 'DEAD', leftLifes: 3, newLife: false }],
   ghosts: [
