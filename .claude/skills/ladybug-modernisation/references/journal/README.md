@@ -156,3 +156,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 13/12/2026 — PC : S8, fin de « menu et sessions », essai à deux PC réussi
 - 13/12/2026 — PC : README en anglais (PR #243), noms des fantômes (PR #244), clôture complète, 1555 tests
 - 14/12/2026 — PC : menu d'accueil web animé (PR #247), retours de test (PR #248), clôture complète
+- 14/12/2026 — PC : images dans le cœur (#251), sons du web (#252), démarrage au clic et menu centré (#253), clôture légère
