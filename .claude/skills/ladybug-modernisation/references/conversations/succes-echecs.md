@@ -69,3 +69,4 @@
 - Piège : un salon annoncé avant la première image de la partie fait sauter le menu (`countdownEnded`).
 - Leçon : essayer à l'écran la fin du décompte et la fin de partie, pas seulement les états stables.
 - Piège : après le décompte web, le serveur attendait encore 2,5 s en présentation avant la musique ; une première explication l'avait manqué.
+- Piège : deux tables de traduction aux mêmes clés comptent comme du code dupliqué pour Sonar ; une seule table `[anglais, français]` évite cela.

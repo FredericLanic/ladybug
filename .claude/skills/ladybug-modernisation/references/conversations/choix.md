@@ -53,3 +53,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 13/12/2026 (Frédéric) : salle web sans petit nom, seul le personnage s’affiche ; boy-scout automatique à chaque tâche qui modifie du code.
 - 13/12/2026 (Frédéric) : un contexte Spring par partie, 3 au plus ; en-tête de copyright 2026 sur les fichiers touchés ; tests locaux au choix de Claude.
 - 14/12/2026 (Frédéric) : garder les anciens sons ; plus d'annulation du décompte web, pour charger le niveau dès le clic.
+- 14/12/2026 — Langues : anglais par défaut, français selon le poste ou le navigateur ; le serveur envoie des codes et chaque client écrit la phrase.
