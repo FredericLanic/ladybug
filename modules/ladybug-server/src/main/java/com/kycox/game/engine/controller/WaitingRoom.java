@@ -195,12 +195,13 @@ public class WaitingRoom {
 	/**
 	 * Les réglages de la partie.
 	 *
+	 * @param solo      vrai pour une partie solo, qui règle sa lampe elle-même
 	 * @param onRefused appelé si le compte n'est pas l'organisateur, pendant une
 	 *                  partie, ou si le niveau n'existe pas
 	 */
-	public void settings(String account, boolean litLamp, int startLevel, Runnable onRefused) {
+	public void settings(String account, boolean litLamp, int startLevel, boolean solo, Runnable onRefused) {
 		gameLoop.submit(() -> {
-			if (gameRunning || !isOrganizer(account) || !gameModel.chooseSettings(litLamp, startLevel)) {
+			if (gameRunning || !isOrganizer(account) || !gameModel.chooseSettings(litLamp, startLevel, solo)) {
 				onRefused.run();
 			}
 		});

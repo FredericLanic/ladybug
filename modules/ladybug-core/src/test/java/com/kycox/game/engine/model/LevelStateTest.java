@@ -74,11 +74,33 @@ class LevelStateTest {
 	@Test
 	void aChosenLampStaysLitAtEveryLevel() {
 		System.setProperty(LevelState.LIT_LAMP_PROPERTY, "false");
-		levelState.chooseLitLamp(true);
+		levelState.chooseLampRule(LampRule.ALWAYS);
 
 		levelState.drawLitLampMode(1);
 
 		assertThat(levelState.isLitLampMode()).isTrue();
 		assertThat(levelState.lastLevel()).isPositive();
+	}
+
+	@Test
+	void anUncheckedLampNeverLights() {
+		System.setProperty(LevelState.LIT_LAMP_PROPERTY, "true");
+		levelState.chooseLampRule(LampRule.NEVER);
+
+		levelState.drawLitLampMode(30);
+
+		assertThat(levelState.isLitLampMode()).isFalse();
+	}
+
+	@Test
+	void theSoloLampStaysOutBeforeLevelFour() {
+		System.setProperty(LevelState.LIT_LAMP_PROPERTY, "true");
+		levelState.chooseLampRule(LampRule.DRAWN_FROM_LEVEL_4);
+
+		levelState.drawLitLampMode(3);
+		assertThat(levelState.isLitLampMode()).isFalse();
+
+		levelState.drawLitLampMode(4);
+		assertThat(levelState.isLitLampMode()).isTrue();
 	}
 }

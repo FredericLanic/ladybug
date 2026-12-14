@@ -1,20 +1,36 @@
 /**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+/**
  * Quoi montrer à cette heure : la bouche de Ladybug, son agonie, le clignotement des fantômes,
  * la pulsation des portes et la vie gagnée. Les cadences sont celles du jeu de bureau. Aucune horloge ici : l'heure est donnée
  * par l'appelant.
  */
 import type { Frame, Ladybug } from '../protocol/messages';
-import type { ImageName } from './images';
+import type { LadybugPose } from './images';
 import { BEAT_MS } from './motion';
 
 /** La durée d'une image animée au bureau (TimerView.PERIOD, trois battements). */
 export const POSE_MS = 3 * BEAT_MS;
 
 /** La bouche s'ouvre et se referme (LadybugView). */
-const MOUTH: ImageName[] = ['ladybug', 'ladybugUp1', 'ladybugUp2', 'ladybugUp1', 'ladybug'];
+const MOUTH: LadybugPose[] = ['ladybug', 'ladybugUp1', 'ladybugUp2', 'ladybugUp1', 'ladybug'];
 
 /** L'agonie, image par image (LadybugDyingView) ; ensuite Ladybug disparaît. */
-const AGONY: ImageName[] = [
+const AGONY: LadybugPose[] = [
   'ladybug',
   'ladybugUp1',
   'ladybugUp2',
@@ -48,7 +64,7 @@ export interface NewLife {
 
 export interface Poses {
   /** null : Ladybug n'est plus visible. */
-  ladybug: ImageName | null;
+  ladybug: LadybugPose | null;
   /** Un fantôme qui clignote est gris, sinon dans sa couleur. */
   flashGrey: boolean;
   /** De 0 à 1 : la pulsation des portes approchées. */
@@ -74,7 +90,7 @@ function newLifeAt(elapsed: number): NewLife | null {
   return { golden: Math.floor(beats / GOLD_BEATS) % 2 === 0, opacity: 1 - beats / NEW_LIFE_BEATS, rise: beats };
 }
 
-function agonyImage(elapsed: number, duration: number): ImageName | null {
+function agonyImage(elapsed: number, duration: number): LadybugPose | null {
   const beatsPerImage = Math.floor(Math.floor(duration / BEAT_MS) / AGONY_RATE) + 1;
   return AGONY[Math.floor(elapsed / (beatsPerImage * BEAT_MS))] ?? null;
 }

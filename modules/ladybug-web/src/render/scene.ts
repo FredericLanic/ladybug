@@ -1,4 +1,20 @@
 /**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+/**
  * Ce qu'il y a à dessiner à un battement, d'après le labyrinthe et l'image de la partie.
  * Aucun dessin ici : stage.ts met cette liste à l'écran.
  */
@@ -6,7 +22,7 @@ import type { CellContent, CellShape, Frame, GameStatus, Ghost, Layout, Position
 import type { Poses } from './animation';
 import { doorFaces, type DoorFace } from './doors';
 import { NEW_LIFE_GOLD } from './gold';
-import type { ImageName } from './images';
+import type { ImageName, LadybugPose, Side } from './images';
 import { isDetected, lightAt, observersOf } from './lamp';
 import { BLOCK_SIZE } from './walls';
 
@@ -131,20 +147,15 @@ function ghostPictures(ghost: Ghost, flashGrey: boolean): Picture[] {
   return parts.map((image, index) => ({ key: `${ghost.name}:${keys[index]}`, image, ...place }));
 }
 
-function ladybugPictures(frame: Frame, image: ImageName | null): Picture[] {
+function ladybugPictures(frame: Frame, pose: LadybugPose | null): Picture[] {
   const { ladybug, status } = frame;
-  if (!frame.ladybugVisible || image === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
+  if (!frame.ladybugVisible || pose === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
     return [];
   }
   const { x, y } = ladybug.viewDirection;
-  // l'image regarde vers le haut
-  const quarterTurns = x > 0 ? 1 : x < 0 ? -1 : y > 0 ? 2 : 0;
-  const place = { ...middle(ladybug.position), quarterTurns };
-  // le logo OX, posé par-dessus et tourné avec elle (réglage ladybug.skin du bureau, actif d'origine)
-  return [
-    { key: 'ladybug', image, ...place },
-    { key: 'ladybug:skin', image: 'ladybugLogo', ...place },
-  ];
+  const side: Side = x > 0 ? 'right' : x < 0 ? 'left' : y > 0 ? 'down' : 'up';
+  // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
+  return [{ key: 'ladybug', image: `${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
 }
 
 function contentDots(contents: CellContent[]): Dot[] {

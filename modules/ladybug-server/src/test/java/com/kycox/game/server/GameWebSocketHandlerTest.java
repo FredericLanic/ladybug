@@ -258,7 +258,7 @@ class GameWebSocketHandlerTest {
 
 		verify(room).leave("joueur-1");
 		verify(targetRoom).join("joueur-1");
-		verify(targetRoom).settings(eq("joueur-1"), eq(true), eq(2), any());
+		verify(targetRoom).settings(eq("joueur-1"), eq(true), eq(2), eq(true), any());
 		verify(targetRoom).expect(eq("joueur-1"), eq(1), any());
 		verify(targetRoom).ready(eq("joueur-1"), eq(true), any());
 		verify(targetRoom).start(eq("joueur-1"), any());
@@ -310,9 +310,9 @@ class GameWebSocketHandlerTest {
 	@Test
 	void refusedSettingsAreReported() throws Exception {
 		doAnswer(invocation -> {
-			invocation.<Runnable>getArgument(3).run();
+			invocation.<Runnable>getArgument(4).run();
 			return null;
-		}).when(room).settings(any(), anyBoolean(), anyInt(), any());
+		}).when(room).settings(any(), anyBoolean(), anyInt(), anyBoolean(), any());
 		hello();
 
 		receive(new ClientMessage.ChangeSettings(new GameSettings(false, 99)));

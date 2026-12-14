@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -37,7 +37,7 @@ public class LevelState {
 	@Getter
 	private boolean litLampMode = false;
 	/** La lampe demandée pour chaque niveau de cette partie (« Paramètres » du web). */
-	private boolean lampChosen;
+	private LampRule lampRule = LampRule.DRAWN;
 	@Getter
 	private LevelRendering levelRendering = LevelRendering.getDefaultLevelRendering();
 
@@ -46,6 +46,9 @@ public class LevelState {
 	 * filmer : {@code -Dladybug.litLamp=true} (allumée) ou {@code false} (éteinte).
 	 */
 	public static final String LIT_LAMP_PROPERTY = "ladybug.litLamp";
+
+	/** Le premier niveau où le solo peut allumer la lampe. */
+	private static final int FIRST_DRAWN_LAMP_LEVEL = 4;
 
 	/** L'état du niveau avec l'échelle de difficulté historique. */
 	public LevelState() {
@@ -61,26 +64,30 @@ public class LevelState {
 	}
 
 	/**
-	 * Fixe le mode lampe du niveau : celui imposé par {@value #LIT_LAMP_PROPERTY}
-	 * s'il est donné ({@code true} ou {@code false}), sinon un tirage au hasard
-	 * (plus probable dans les niveaux avancés).
+	 * Fixe le mode lampe du niveau selon la règle choisie ({@link LampRule}). Quand le mode est
+	 * tiré au hasard, {@value #LIT_LAMP_PROPERTY} ({@code true} ou {@code false}) l'impose.
 	 */
 	public void drawLitLampMode(int numLevel) {
-		var forced = System.getProperty(LIT_LAMP_PROPERTY);
-		if (lampChosen) {
-			litLampMode = true;
-		} else if ("true".equalsIgnoreCase(forced) || "false".equalsIgnoreCase(forced)) {
-			litLampMode = Boolean.parseBoolean(forced);
-		} else {
-			litLampMode = LitLampMode.isLitLampMode(numLevel, difficultyScale);
-		}
+		litLampMode = switch (lampRule) {
+			case ALWAYS -> true;
+			case NEVER -> false;
+			case DRAWN_FROM_LEVEL_4 -> numLevel >= FIRST_DRAWN_LAMP_LEVEL && drawnLamp(numLevel);
+			case DRAWN -> drawnLamp(numLevel);
+		};
 	}
 
-	/**
-	 * @param chosen vrai : la lampe à chaque niveau ; faux : la règle habituelle
-	 */
-	public void chooseLitLamp(boolean chosen) {
-		lampChosen = chosen;
+	/** Le tirage au hasard, plus souvent allumé dans les niveaux avancés. */
+	private boolean drawnLamp(int numLevel) {
+		var forced = System.getProperty(LIT_LAMP_PROPERTY);
+		if ("true".equalsIgnoreCase(forced) || "false".equalsIgnoreCase(forced)) {
+			return Boolean.parseBoolean(forced);
+		}
+		return LitLampMode.isLitLampMode(numLevel, difficultyScale);
+	}
+
+	/** @param rule quand la lampe s'allume dans la partie à venir */
+	public void chooseLampRule(LampRule rule) {
+		lampRule = rule;
 	}
 
 	/** Le dernier niveau de la partie. */

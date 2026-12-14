@@ -98,7 +98,8 @@ class WebSocketGameTest {
 
 			var frame = guest.frameWith(GameStatus.IN_GAME);
 			assertThat(frame.numLevel()).isEqualTo(3);
-			assertThat(frame.litLampMode()).isTrue();
+			// case cochée, mais en solo pas de lampe avant le niveau 4
+			assertThat(frame.litLampMode()).isFalse();
 			host.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
 			guest.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
 		}

@@ -458,15 +458,15 @@ class WaitingRoomTest {
 
 	@Test
 	void onlyTheOrganizerSetsTheGameBeforeItStarts() {
-		when(gameModel.chooseSettings(true, 2)).thenReturn(true);
+		when(gameModel.chooseSettings(true, 2, false)).thenReturn(true);
 		join("anna", "bob");
 
-		room.settings("anna", true, 2, refused);
+		room.settings("anna", true, 2, false, refused);
 		run();
 		verify(refused, never()).run();
 
-		room.settings("bob", true, 2, refused);
-		room.settings("anna", false, 99, refused);
+		room.settings("bob", true, 2, false, refused);
+		room.settings("anna", false, 99, false, refused);
 		run();
 		verify(refused, times(2)).run();
 	}

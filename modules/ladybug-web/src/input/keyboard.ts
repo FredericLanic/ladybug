@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/** Les flèches du clavier, envoyées au serveur pendant la partie ; Entrée pour le mode debug. */
+/** Les flèches du clavier, envoyées au serveur pendant la partie ; Échap pour la quitter, Entrée pour le mode debug. */
 import type { MoveDirection } from '../protocol/messages';
 
 const DIRECTIONS: Record<string, MoveDirection> = {
@@ -31,12 +31,20 @@ export function listenKeyboard(
   isPlaying: () => boolean,
   move: (direction: MoveDirection) => void,
   toggleDebug: () => void,
+  escape: () => void,
 ) {
   target.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (!event.repeat) {
+        escape();
+      }
+      return;
+    }
     // comme au bureau, Entrée montre ou cache le mode debug
     if (event.key === 'Enter') {
-      // dans la saisie du code, Entrée valide la saisie
-      if ((event.target as Partial<HTMLInputElement> | null)?.type === 'text') {
+      // dans la saisie du code, Entrée valide la saisie ; sur « Oui » ou « Non », elle répond
+      const focused = event.target as Partial<HTMLInputElement> | null;
+      if (focused?.type === 'text' || focused?.dataset?.confirm !== undefined) {
         return;
       }
       // pendant la partie, Entrée ne doit pas en plus actionner le bouton sélectionné

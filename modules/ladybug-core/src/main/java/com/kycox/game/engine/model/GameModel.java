@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -183,15 +183,17 @@ public class GameModel implements GameModelForController {
 	/**
 	 * Les réglages de la partie, à choisir avant son départ.
 	 *
-	 * @param litLamp    la lampe à chaque niveau
+	 * @param litLamp    à plusieurs, la lampe à chaque niveau ou jamais ; sans effet en solo
 	 * @param startLevel le niveau de départ
+	 * @param solo       vrai : la lampe est tirée au hasard à partir du niveau 4
 	 * @return faux, sans rien changer, si le niveau dépasse le dernier
 	 */
-	public boolean chooseSettings(boolean litLamp, int startLevel) {
+	public boolean chooseSettings(boolean litLamp, int startLevel, boolean solo) {
 		if (startLevel > levelState.lastLevel()) {
 			return false;
 		}
-		levelState.chooseLitLamp(litLamp);
+		var chosen = litLamp ? LampRule.ALWAYS : LampRule.NEVER;
+		levelState.chooseLampRule(solo ? LampRule.DRAWN_FROM_LEVEL_4 : chosen);
 		currentProgramStatus.chooseStartLevel(startLevel);
 		return true;
 	}

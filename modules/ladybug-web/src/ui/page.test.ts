@@ -60,6 +60,9 @@ function setUp(search = '') {
   const countdown = { textContent: '', hidden: false };
   const lost = { hidden: false };
   const board = { hidden: false };
+  const confirm = { hidden: false };
+  const confirmYes = { ...fakeTarget(), focus: vi.fn() };
+  const confirmNo = fakeTarget();
   const hud = { hidden: false };
   const hudLevel = { textContent: '' };
   const hudScore = { textContent: '' };
@@ -70,7 +73,7 @@ function setUp(search = '') {
   const newOption = (value: string, label: string) => `${value}:${label}`;
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
-  const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
+  const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
   const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
@@ -130,6 +133,42 @@ describe('page', () => {
     expect(board.hidden).toBe(false);
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     expect(board.hidden).toBe(true);
+  });
+
+  it('demande confirmation avec Échap avant de quitter la partie', () => {
+    const { confirm, confirmYes, confirmNo, keys, enter, receive, sent } = setUp();
+    const escape = () => keys.emit('keydown', { key: 'Escape' });
+    enter();
+    receive(sampleFrame('IN_GAME'));
+    expect(confirm.hidden).toBe(true);
+
+    escape();
+    expect(confirm.hidden).toBe(false);
+    expect(confirmYes.focus).toHaveBeenCalled();
+    escape();
+    expect(confirm.hidden).toBe(true);
+    escape();
+    confirmNo.emit('click');
+    expect(confirm.hidden).toBe(true);
+    expect(sent()).toStrictEqual([]);
+
+    escape();
+    confirmYes.emit('click');
+    expect(confirm.hidden).toBe(true);
+    expect(sent()).toStrictEqual([{ type: 'leave' }]);
+  });
+
+  it('ne propose pas de quitter hors partie, et retire la question à la fin', () => {
+    const { confirm, keys, enter, receive } = setUp();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    keys.emit('keydown', { key: 'Escape' });
+    expect(confirm.hidden).toBe(true);
+
+    receive(sampleFrame('IN_GAME'));
+    keys.emit('keydown', { key: 'Escape' });
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    expect(confirm.hidden).toBe(true);
   });
 
   it('commence en attente, sans pouvoir lancer de partie', () => {
@@ -226,7 +265,7 @@ describe('page', () => {
     const watcher = { name: 'joueur-3', character: null, ready: false, organizer: false };
     enter();
     receive(sampleLobby({ players: [...sampleLobby().players, guest, watcher] }));
-    expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[ladybug+ladybugLogo]');
+    expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[ladybug-right]');
     expect(players.replaceChildren).toHaveBeenLastCalledWith('[] Krok ✅ prêt', 'Spectateur');
 
     receive(sampleFrame('PROGRAM_PRESENTATION'));
