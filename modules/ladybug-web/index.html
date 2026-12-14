@@ -74,6 +74,138 @@
         transform: none;
         margin: 8px auto;
       }
+      /*
+       * La poursuite, au-dessus du titre et seulement avec le menu d'accueil. Placée à part, elle
+       * ne déplace rien ; les bandes d'images ont été composées comme au bureau.
+       */
+      #chase {
+        position: absolute;
+        top: calc(50vh - 228px);
+        left: 0;
+        width: 100%;
+        /* la place des fantômes, plus celle de leur ondulation */
+        height: 62px;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      main:not(:has(#board[hidden])) #chase {
+        display: none;
+      }
+      /* sous cette hauteur, elle recouvrirait le titre */
+      @media (max-height: 470px) {
+        #chase {
+          display: none;
+        }
+      }
+      /* les fantômes puis Ladybug : poursuivie à l'aller, poursuivante au retour */
+      .run {
+        position: absolute;
+        top: 8px;
+        left: 0;
+        display: flex;
+        gap: 16px;
+      }
+      /* l'avance ou le retard tiré au hasard (src/ui/chase.ts) se rejoint en douceur */
+      .ghost,
+      .lady {
+        position: relative;
+        transition: left 1s ease-in-out;
+      }
+      /* les quatre fantômes d'une même bande, chacun sa case */
+      .ghost {
+        width: 46px;
+        height: 46px;
+        animation: wave 0.6s ease-in-out infinite alternate;
+      }
+      .run.go .ghost {
+        background-image: url('/src/assets/chase-ghosts.png');
+      }
+      .run.back .ghost {
+        background-image: url('/src/assets/chase-ghosts-scared.png');
+      }
+      /* le décalage de l'un à l'autre fait courir une vague le long de la file */
+      .ghost:nth-child(2) {
+        background-position-x: -54px;
+        animation-delay: -0.3s;
+      }
+      .ghost:nth-child(3) {
+        background-position-x: -108px;
+        animation-delay: -0.6s;
+      }
+      .ghost:nth-child(4) {
+        background-position-x: -162px;
+        animation-delay: -0.9s;
+      }
+      /* accéléré au milieu, ralenti aux bouts : une courbe proche de la sinusoïde */
+      @keyframes wave {
+        from {
+          translate: 0 -7px;
+        }
+        to {
+          translate: 0 7px;
+        }
+      }
+      .lady {
+        width: 46px;
+        height: 46px;
+        margin-left: 48px;
+        animation: chomp 0.32s steps(4) infinite;
+      }
+      .run.go {
+        animation: go 14s linear infinite;
+      }
+      .run.go .lady {
+        background-image: url('/src/assets/chase-ladybug-right.png');
+      }
+      .run.back {
+        animation: back 14s linear infinite;
+      }
+      .run.back .lady {
+        background-image: url('/src/assets/chase-ladybug-left.png');
+      }
+      /* les quatre images de la bouche, une à une */
+      @keyframes chomp {
+        to {
+          background-position-x: -184px;
+        }
+      }
+      /* chaque traversée prend la moitié du temps, moins une courte pause ; hors champ le reste */
+      @keyframes go {
+        from {
+          transform: translateX(-420px);
+        }
+        45%,
+        to {
+          transform: translateX(100vw);
+        }
+      }
+      @keyframes back {
+        from,
+        50% {
+          transform: translateX(100vw);
+        }
+        95%,
+        to {
+          transform: translateX(-420px);
+        }
+      }
+      /* sans animation : l'aller seul, arrêté au milieu */
+      @media (prefers-reduced-motion: reduce) {
+        .run.go,
+        .ghost,
+        .lady {
+          animation: none;
+          transition: none;
+          left: 0 !important;
+        }
+        .run.go {
+          left: 50%;
+          transform: translateX(-50%);
+        }
+        .run.back {
+          display: none;
+        }
+      }
       /* le labyrinthe remplit la largeur du jeu, sans être déformé */
       #game canvas {
         display: block;
@@ -363,6 +495,22 @@
   </head>
   <body>
     <main>
+      <div id="chase" aria-hidden="true">
+        <div id="run-go" class="run go">
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="lady"></span>
+        </div>
+        <div id="run-back" class="run back">
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="ghost"></span>
+          <span class="lady"></span>
+        </div>
+      </div>
       <aside>
         <h1>Ladybug <img id="logo" src="/src/assets/title-ladybug.png" alt="" /></h1>
         <nav>

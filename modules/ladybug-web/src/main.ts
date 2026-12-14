@@ -18,6 +18,7 @@
 import { gameUrl } from './net/connection';
 import { IMAGES } from './render/images';
 import { createStage } from './render/stage';
+import { startChase } from './ui/chase';
 import { copyText } from './ui/copy';
 import { startPage } from './ui/page';
 
@@ -38,6 +39,8 @@ const screen = createStage(element<HTMLElement>('#game'), (reason) => {
 });
 
 element<HTMLElement>('#version').textContent = `Version ${__VERSION__}`;
+startChase(element<HTMLElement>('#run-go'));
+startChase(element<HTMLElement>('#run-back'));
 startPage(
   {
     info: element<HTMLElement>('#info'),

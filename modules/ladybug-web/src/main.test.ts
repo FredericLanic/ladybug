@@ -33,6 +33,7 @@ function fakeElement() {
     value: '',
     disabled: false,
     replaceChildren: vi.fn(),
+    querySelectorAll: () => [],
     classList: { add: vi.fn(), remove: vi.fn() },
   };
 }
