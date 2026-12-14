@@ -158,4 +158,13 @@
 		<property name="speedFunction" ref="SpeedFunctionLadybug" />
 	</bean>
 
+	<bean id="LadybugsGroup"
+		  class="com.kycox.game.body.LadybugsGroup">
+		<constructor-arg>
+			<list>
+				<ref bean="Ladybug" />
+			</list>
+		</constructor-arg>
+	</bean>
+
 </beans>

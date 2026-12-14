@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.spring;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -7,6 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -37,6 +54,7 @@ class GameModelConfigurationTest {
 		var ghosts = mock(GhostsGroup.class);
 		var messages = mock(GroupMessages.class);
 		var ladybug = mock(Ladybug.class);
+		var ladybugs = mock(LadybugsGroup.class);
 		var dying = mock(LadybugDying.class);
 		var sounds = mock(NewSounds.class);
 		var maze = mock(Maze.class);
@@ -46,7 +64,7 @@ class GameModelConfigurationTest {
 		var ticks = mock(TickScheduler.class);
 
 		var dependencies = configuration.gameModelDependencies(status, messaging, score, ghosts, messages, ladybug,
-		        dying, sounds, maze, levelState, doors, superPower, ticks);
+		        ladybugs, dying, sounds, maze, levelState, doors, superPower, ticks);
 
 		assertThat(dependencies.currentGameStatus()).isSameAs(status);
 		assertThat(dependencies.gameMessaging()).isSameAs(messaging);
@@ -54,6 +72,7 @@ class GameModelConfigurationTest {
 		assertThat(dependencies.groupGhosts()).isSameAs(ghosts);
 		assertThat(dependencies.groupMessages()).isSameAs(messages);
 		assertThat(dependencies.ladybug()).isSameAs(ladybug);
+		assertThat(dependencies.ladybugs()).isSameAs(ladybugs);
 		assertThat(dependencies.ladybugDying()).isSameAs(dying);
 		assertThat(dependencies.newSounds()).isSameAs(sounds);
 		assertThat(dependencies.maze()).isSameAs(maze);

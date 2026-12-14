@@ -1,6 +1,23 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model.strategy;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -29,6 +46,7 @@ import com.kycox.game.tools.timer.TickScheduler;
  * @param groupGhosts       les fantômes
  * @param groupMessages     les messages de points qui montent à l'écran
  * @param ladybug           Ladybug
+ * @param ladybugs          tous les Ladybug de la partie, que visent les fantômes
  * @param ladybugDying      l'agonie de Ladybug
  * @param newSounds         les sons demandés au battement
  * @param maze              le labyrinthe
@@ -39,6 +57,6 @@ import com.kycox.game.tools.timer.TickScheduler;
  */
 public record GameModelDependencies(CurrentProgramStatus currentGameStatus, GameMessaging gameMessaging,
         Score gameScore, GhostsGroup groupGhosts, GroupMessages groupMessages, Ladybug ladybug,
-        LadybugDying ladybugDying, NewSounds newSounds, Maze maze, LevelState levelState, Doors doors,
+        LadybugsGroup ladybugs, LadybugDying ladybugDying, NewSounds newSounds, Maze maze, LevelState levelState, Doors doors,
         SuperPowerTimer superPowerTimer, TickScheduler tickScheduler) {
 }

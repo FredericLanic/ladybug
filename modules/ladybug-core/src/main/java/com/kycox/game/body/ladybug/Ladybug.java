@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -37,6 +37,9 @@ public final class Ladybug extends UserBody {
 	@Setter
 	private LadybugStatus status = LadybugStatus.NORMAL;
 	private Position viewDirection = GameMainConstants.POINT_UP;
+	/** La couleur de ce Ladybug, bleu tant qu'on n'en choisit pas une autre. */
+	@Setter
+	private LadybugColor color = LadybugColor.BLUE;
 
 	public int getEatenAIdRefFruit() {
 		return ladybugActions.getEatenAIdRefFruit();

@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.body;
 
 import static org.mockito.Mockito.mock;
@@ -35,12 +51,14 @@ class GhostsGroupDelegationTest {
 	private final GhostsGroup group = new GhostsGroup();
 	private final Ladybug ladybug = mock(Ladybug.class);
 	private final Maze maze = mock(Maze.class);
+	private LadybugsGroup ladybugs;
 
 	@BeforeEach
 	void setUp() {
 		when(computed.isComputed()).thenReturn(true);
 		when(human.isComputed()).thenReturn(false);
 		group.setGhosts(List.of(computed, human));
+		ladybugs = new LadybugsGroup(List.of(ladybug));
 	}
 
 	@Test
@@ -95,7 +113,7 @@ class GhostsGroupDelegationTest {
 		when(human.getPlayerInput()).thenReturn(humanInput);
 		when(humanInput.requested()).thenReturn(GameMainConstants.POINT_UP);
 
-		group.moveWithoutPlayerRequests(ladybug, maze);
+		group.moveWithoutPlayerRequests(ladybugs, maze);
 
 		verify(computed).moveComputedGhost(ladybug, maze);
 		verify(human, never()).moveComputedGhost(ladybug, maze);
@@ -109,7 +127,7 @@ class GhostsGroupDelegationTest {
 		givenActions(computed, true);
 		givenActions(human, false);
 
-		group.updateSeetings(LEVEL, maze);
+		group.updateSettings(LEVEL, maze);
 
 		verify(computed).setSettingAfterBeEaten(LEVEL);
 		verify(computed).lostsALife();

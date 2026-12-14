@@ -1,6 +1,23 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model.strategy;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.tools.GameMainConstants;
@@ -31,6 +48,8 @@ public class AbstratGameModel {
 	protected final GroupMessages groupMessages;
 	@Getter
 	protected final Ladybug ladybug;
+	/** Tous les Ladybug de la partie. */
+	protected final LadybugsGroup ladybugs;
 	@Getter
 	protected final LadybugDying ladybugDying;
 	@Getter
@@ -56,6 +75,7 @@ public class AbstratGameModel {
 		this.groupGhosts = dependencies.groupGhosts();
 		this.groupMessages = dependencies.groupMessages();
 		this.ladybug = dependencies.ladybug();
+		this.ladybugs = dependencies.ladybugs();
 		this.ladybugDying = dependencies.ladybugDying();
 		this.newSounds = dependencies.newSounds();
 		this.maze = dependencies.maze();
@@ -66,7 +86,7 @@ public class AbstratGameModel {
 	}
 
 	/**
-	 * Paramêtrage des fantômes dans le niveau actuel
+	 * Paramétrage des fantômes dans le niveau actuel
 	 * Initialisation des directions et de la vue de ladybug
 	 * suite de l'initialisation du niveau ou quand ladybug meurt
 	 */

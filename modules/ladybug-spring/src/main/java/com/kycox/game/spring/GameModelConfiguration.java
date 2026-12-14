@@ -1,9 +1,26 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.spring;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -35,10 +52,10 @@ public class GameModelConfiguration {
 	@Bean
 	public GameModelDependencies gameModelDependencies(CurrentProgramStatus currentGameStatus,
 	        GameMessaging gameMessaging, Score gameScore, GhostsGroup groupGhosts, GroupMessages groupMessages,
-	        Ladybug ladybug, LadybugDying ladybugDying, NewSounds newSounds, Maze maze, LevelState levelState,
+	        Ladybug ladybug, LadybugsGroup ladybugs, LadybugDying ladybugDying, NewSounds newSounds, Maze maze, LevelState levelState,
 	        Doors doors, SuperPowerTimer superPowerTimer, TickScheduler tickScheduler) {
 		return new GameModelDependencies(currentGameStatus, gameMessaging, gameScore, groupGhosts, groupMessages,
-		        ladybug, ladybugDying, newSounds, maze, levelState, doors, superPowerTimer, tickScheduler);
+		        ladybug, ladybugs, ladybugDying, newSounds, maze, levelState, doors, superPowerTimer, tickScheduler);
 	}
 
 	/**

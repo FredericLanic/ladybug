@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model.strategy.actions;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -11,6 +27,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -35,6 +52,7 @@ class GameModelDependenciesStatesTest {
 	private CurrentProgramStatus status;
 	private Ladybug ladybug;
 	private GhostsGroup ghosts;
+	private LadybugsGroup ladybugs;
 	private Maze maze;
 	private GameModelDependencies dependencies;
 
@@ -43,9 +61,10 @@ class GameModelDependenciesStatesTest {
 		status = mock(CurrentProgramStatus.class);
 		ladybug = mock(Ladybug.class);
 		ghosts = mock(GhostsGroup.class);
+		ladybugs = mock(LadybugsGroup.class);
 		maze = mock(Maze.class);
 		dependencies = new GameModelDependencies(status, mock(GameMessaging.class), mock(Score.class), ghosts,
-		        mock(GroupMessages.class), ladybug, mock(LadybugDying.class), mock(NewSounds.class), maze,
+		        mock(GroupMessages.class), ladybug, ladybugs, mock(LadybugDying.class), mock(NewSounds.class), maze,
 		        mock(LevelState.class), mock(Doors.class), mock(SuperPowerTimer.class), mock(TickScheduler.class));
 	}
 
@@ -96,7 +115,7 @@ class GameModelDependenciesStatesTest {
 		verify(ladybug).setActions(maze);
 		verify(ghosts).setActions(ladybug, maze);
 		verify(ladybug).move(maze);
-		verify(ghosts).moveWithoutPlayerRequests(ladybug, maze);
+		verify(ghosts).moveWithoutPlayerRequests(ladybugs, maze);
 		verify(status, never()).setGameStart();
 	}
 }

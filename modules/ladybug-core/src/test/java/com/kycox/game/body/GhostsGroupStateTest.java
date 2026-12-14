@@ -109,7 +109,7 @@ class GhostsGroupStateTest {
 		fizz.setStatus(GhostStatus.REGENERATED);
 		group.setGhosts(List.of(withIdleSpeed(krok), withIdleSpeed(fizz)));
 
-		group.updateSeetings(LEVEL, maze);
+		group.updateSettings(LEVEL, maze);
 
 		assertThat(krok.getStatus()).isEqualTo(GhostStatus.REGENERATED);
 		assertThat(fizz.getStatus()).isEqualTo(GhostStatus.NORMAL);
@@ -135,7 +135,7 @@ class GhostsGroupStateTest {
 		when(maze.getPercentageEatenPoint()).thenReturn(70);
 		group.setGhosts(List.of(eaten, teleported));
 
-		group.updateSeetings(LEVEL, maze);
+		group.updateSettings(LEVEL, maze);
 
 		verify(eaten).setSettingAfterBeEaten(LEVEL);
 		verify(eaten).lostsALife();
@@ -157,7 +157,7 @@ class GhostsGroupStateTest {
 		when(input.requested()).thenReturn(POINT_LEFT);
 		group.setGhosts(List.of(computed, human));
 
-		group.move(ladybug, maze);
+		group.move(new LadybugsGroup(List.of(ladybug)), maze);
 		group.setActions(ladybug, maze);
 
 		verify(computed).moveComputedGhost(ladybug, maze);

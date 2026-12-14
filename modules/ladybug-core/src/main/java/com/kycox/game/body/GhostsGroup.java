@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -66,10 +66,11 @@ public class GhostsGroup {
 	 * En jeu : l'ordinateur déplace ses fantômes, chaque fantôme humain suit les
 	 * ordres de sa boîte aux lettres (étape 5.2).
 	 */
-	public void move(Ladybug ladybug, Maze maze) {
-		ghosts.stream().filter(Ghost::isComputed).forEach(g -> g.moveComputedGhost(ladybug, maze));
-		ghosts.stream().filter(g -> !g.isComputed())
-		        .forEach(g -> g.moveGhostUser(ladybug, maze, g.getPlayerInput().requested()));
+	public void move(LadybugsGroup ladybugs, Maze maze) {
+		ghosts.stream().filter(Ghost::isComputed)
+		        .forEach(g -> g.moveComputedGhost(ladybugs.nearestTo(g.getPosition()), maze));
+		ghosts.stream().filter(g -> !g.isComputed()).forEach(
+		        g -> g.moveGhostUser(ladybugs.nearestTo(g.getPosition()), maze, g.getPlayerInput().requested()));
 	}
 
 	/**
@@ -77,10 +78,11 @@ public class GhostsGroup {
 	 * humains bougent sans suivre d'ordre, mais leurs ordres sont gardés pour la
 	 * partie.
 	 */
-	public void moveWithoutPlayerRequests(Ladybug ladybug, Maze maze) {
-		ghosts.stream().filter(Ghost::isComputed).forEach(g -> g.moveComputedGhost(ladybug, maze));
-		ghosts.stream().filter(g -> !g.isComputed())
-		        .forEach(g -> g.moveGhostUser(ladybug, maze, GameMainConstants.POINT_ZERO));
+	public void moveWithoutPlayerRequests(LadybugsGroup ladybugs, Maze maze) {
+		ghosts.stream().filter(Ghost::isComputed)
+		        .forEach(g -> g.moveComputedGhost(ladybugs.nearestTo(g.getPosition()), maze));
+		ghosts.stream().filter(g -> !g.isComputed()).forEach(g -> g
+		        .moveGhostUser(ladybugs.nearestTo(g.getPosition()), maze, GameMainConstants.POINT_ZERO));
 	}
 
 	/** Les fantômes joués par des humains, dans l'ordre du groupe. */
@@ -197,7 +199,7 @@ public class GhostsGroup {
 		ghosts.forEach(g -> g.setStatus(status));
 	}
 
-	public void updateSeetings(int numLevel, Maze maze) {
+	public void updateSettings(int numLevel, Maze maze) {
 		setGhostSettingAfterLadybugContact(numLevel);
 		// modifier la vitesse des fantôme en cours de partie
 		setSpeed(numLevel, maze.getPercentageEatenPoint());
