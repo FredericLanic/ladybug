@@ -40,7 +40,9 @@
       "",
       "Mes demandes",
       "",
-      "Bilan, démo à plusieurs, conseils"
+      "Mon comportement",
+      "",
+      "Démo à plusieurs, conseils"
      ]
     }
    ],
@@ -228,7 +230,7 @@
    "tp": "",
    "comments": [
     "Règle écrite : aucune branche, aucun build, aucune modification et aucun commit sans un feu vert explicite. La lecture reste libre.",
-    "Déroulement : je demande, Claude analyse et propose, je choisis, je dis « vas-y », il modifie, je relis les changements, puis le commit.",
+    "Déroulement : je demande, Claude analyse et propose, je choisis, je dis « vas-y », il modifie et me montre les changements, puis je donne le feu vert au commit.",
     "La règle vaut même après l'approbation d'un plan."
    ]
   },
@@ -1327,62 +1329,6 @@
   },
   {
    "style": "contenu",
-   "title": "Mes réponses sont courtes",
-   "titleComp": [
-    ""
-   ],
-   "tp": "",
-   "comments": [
-    "Une fois les règles écrites, mes réponses tiennent souvent en quelques mots : « oui », « vas-y », « ok ».",
-    "Pour un choix d'architecture ou d'ordre des étapes, je demande d'abord l'avis de Claude.",
-    "Quand une demande est ouverte, Claude pose des questions à choix, comme pour la préparation de cette présentation."
-   ],
-   "blocks": [
-    {
-     "type": "text",
-     "position": {
-      "width": 52,
-      "pos": "tl"
-     },
-     "lines": [
-      "« oui », « vas-y », « ok »",
-      "  Une fois le cadre posé, quelques mots suffisent",
-      "Je pose des questions ouvertes",
-      "  « Qu'en penses-tu ? » avant de trancher",
-      "Il me pose des questions",
-      "  Je choisis parmi des options, puis « vas-y »"
-     ]
-    },
-    {
-     "type": "code",
-     "language": "plaintext-comments hljs",
-     "width": 100,
-     "numbering": false,
-     "position": {
-      "width": 48,
-      "pos": "tc"
-     },
-     "label": {
-      "text": "En préparant cette présentation",
-      "align": {
-       "horizontal": "center",
-       "vertical": "top"
-      }
-     },
-     "lines": [
-      "Moi : je veux faire une version pour",
-      "  l'aperOX. Pose-moi des questions.",
-      "",
-      "Claude : quelle version ? le jeu,",
-      "  la présentation, ou les deux ?",
-      "",
-      "Moi : présentation."
-     ]
-    }
-   ]
-  },
-  {
-   "style": "contenu",
    "title": "Je teste, je note, puis « vas-y »",
    "titleComp": [
     ""
@@ -1431,6 +1377,229 @@
       "- menu centré, masqué en jeu",
       "- Échap pour quitter, avec confirmation",
       "- Ladybug en relief"
+     ]
+    }
+   ]
+  },
+  {
+   "style": "contenu",
+   "title": "Mon comportement en chiffres",
+   "titleComp": [
+    ""
+   ],
+   "tp": "",
+   "comments": [
+    "Source : mes messages dans les sessions Claude Code sauvegardées, sur Mac et sur PC, pendant quatre semaines.",
+    "Le comptage est automatique, par mots-clés. Les nombres sont arrondis et incluent les réponses données avec des boutons.",
+    "Un message sur trois environ est un feu vert."
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "position": {
+      "width": 100,
+      "pos": "tl"
+     },
+     "lines": [
+      "2 373 messages, en quatre semaines"
+     ]
+    },
+    {
+     "type": "table",
+     "border": true,
+     "header": {
+      "row": true,
+      "col": false
+     },
+     "position": {
+      "width": 85,
+      "pos": "tc"
+     },
+     "lines": [
+      "{{65}}Ce que je fais||{{35}}Messages",
+      "Messages de 5 mots ou moins||62 % (médiane : 4 mots)",
+      "Feu vert : « oui », « vas-y », « ok », « commit »||environ 800",
+      "Annoncer une fusion : « fusionné »||environ 150",
+      "Demander de lancer ou relancer||environ 110",
+      "Parler de ce qui s'affiche à l'écran||environ 100",
+      "Demander où on en est, attendre||environ 60"
+     ]
+    }
+   ]
+  },
+  {
+   "style": "contenu",
+   "title": "Mes réponses sont courtes",
+   "titleComp": [
+    ""
+   ],
+   "tp": "",
+   "comments": [
+    "Une fois les règles écrites, mes réponses tiennent souvent en quelques mots : « oui », « vas-y », « ok ».",
+    "Pour un choix d'architecture ou d'ordre des étapes, je demande d'abord l'avis de Claude.",
+    "Quand une demande est ouverte, Claude pose des questions à choix, comme pour la préparation de cette présentation."
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "position": {
+      "width": 52,
+      "pos": "tl"
+     },
+     "lines": [
+      "« oui », « vas-y », « ok », « fusionné »",
+      "  Une fois le cadre posé, quelques mots suffisent",
+      "Je pose des questions ouvertes",
+      "  « Qu'en penses-tu ? » avant de trancher",
+      "Il me pose des questions",
+      "  Je choisis parmi des options, puis « vas-y »"
+     ]
+    },
+    {
+     "type": "code",
+     "language": "plaintext-comments hljs",
+     "width": 100,
+     "numbering": false,
+     "position": {
+      "width": 48,
+      "pos": "tc"
+     },
+     "label": {
+      "text": "En préparant cette présentation",
+      "align": {
+       "horizontal": "center",
+       "vertical": "top"
+      }
+     },
+     "lines": [
+      "Moi : je veux faire une version pour",
+      "  l'aperOX. Pose-moi des questions.",
+      "",
+      "Claude : quelle version ? le jeu,",
+      "  la présentation, ou les deux ?",
+      "",
+      "Moi : présentation."
+     ]
+    }
+   ]
+  },
+  {
+   "style": "contenu",
+   "title": "Je décris ce que je vois",
+   "titleComp": [
+    ""
+   ],
+   "tp": "",
+   "comments": [
+    "Les citations viennent de mes messages, avec l'orthographe corrigée.",
+    "Exemples : le mode lampe, le dessin de Ladybug, l'animation de l'écran d'accueil.",
+    "Claude traduit la remarque en changement de code, puis je regarde à nouveau."
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "position": {
+      "width": 100,
+      "pos": "tl"
+     },
+     "lines": [
+      "Je joue, puis je raconte l'écran",
+      "  Ce qui gêne, avec le lieu et le moment",
+      "  Rarement la solution technique",
+      "Quand je ne sais pas nommer le défaut",
+      "  Je le dis quand même"
+     ]
+    },
+    {
+     "type": "code",
+     "language": "plaintext-comments hljs",
+     "width": 100,
+     "numbering": false,
+     "position": {
+      "width": 80,
+      "pos": "tc"
+     },
+     "label": {
+      "text": "Mes messages",
+      "align": {
+       "horizontal": "center",
+       "vertical": "top"
+      }
+     },
+     "lines": [
+      "« le voile gris est apparu sauf sur",
+      "  les cases noires »",
+      "",
+      "« au niveau de Ladybug, il manque",
+      "  quelque chose »",
+      "",
+      "« l'animation me semble un peu",
+      "  trop linéaire »"
+     ]
+    }
+   ]
+  },
+  {
+   "style": "contenu",
+   "title": "Je demande, puis je décide",
+   "titleComp": [
+    ""
+   ],
+   "tp": "",
+   "comments": [
+    "Je demande l'avis de Claude sur une architecture, un format de fichier ou l'ordre des étapes.",
+    "Une demande qui vaut pour la suite est écrite dans CLAUDE.md ou dans la mémoire.",
+    "La fusion des pull requests reste mon geste : je l'annonce par « fusionné », Claude vérifie et nettoie la branche."
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "position": {
+      "width": 100,
+      "pos": "tl"
+     },
+     "lines": [
+      "Je demande un avis avant de trancher",
+      "  « Quel est le meilleur format ? »",
+      "  « Qu'en penses-tu ? »",
+      "Mes demandes deviennent des règles",
+      "  « 80 % de tests pour chaque classe modifiée »",
+      "  « Quand je dis fusionné, supprime la branche »",
+      "Je garde la fusion pour moi"
+     ]
+    }
+   ]
+  },
+  {
+   "style": "contenu",
+   "title": "Mes difficultés à moi",
+   "titleComp": [
+    ""
+   ],
+   "tp": "",
+   "comments": [
+    "Comprendre : un outil ou un mot nouveau, par exemple le banc d'essai appelé GameDriver ou un fichier SKILL.md.",
+    "Suivre : savoir ce qui est en cours, ce qui est fini et ce qui m'attend.",
+    "Volume : beaucoup de changements en peu de temps demandent des étapes courtes et un état écrit du projet."
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "position": {
+      "width": 100,
+      "pos": "tl"
+     },
+     "lines": [
+      "Comprendre",
+      "  « C'est quoi le GameDriver ? »",
+      "  « Je ne comprends pas »",
+      "Attendre et suivre",
+      "  « On attend ? »",
+      "  « Où en suis-je ? »",
+      "Ne pas être dépassé",
+      "  « J'ai peur d'être un peu dépassé par toutes ces modifications »",
+      "Surveiller le coût",
+      "  Les tokens et la longueur des sessions"
      ]
     }
    ]
