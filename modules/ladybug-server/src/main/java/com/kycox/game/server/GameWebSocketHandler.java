@@ -33,6 +33,7 @@ import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.Protocol;
 import com.kycox.game.protocol.ProtocolException;
+import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.ServerMessage;
 
 /**
@@ -45,8 +46,6 @@ import com.kycox.game.protocol.ServerMessage;
  */
 public class GameWebSocketHandler extends TextWebSocketHandler {
 	private static final Logger logger = LoggerFactory.getLogger(GameWebSocketHandler.class);
-
-	private static final String FULL = "Serveur complet";
 
 	private final GameRegistry games;
 	private final MessageCodec codec;
@@ -76,13 +75,13 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			received = codec.decodeFromClient(message.getPayload());
 		} catch (ProtocolException e) {
 			logger.warn("Unreadable message from client {}", session.getId(), e);
-			dismiss(client, "Message illisible");
+			dismiss(client, RejectionReason.UNREADABLE_MESSAGE);
 			return;
 		}
 		if (received instanceof ClientMessage.Hello hello) {
 			greet(client, hello);
 		} else if (client.name == null) {
-			dismiss(client, "Bonjour attendu");
+			dismiss(client, RejectionReason.HELLO_EXPECTED);
 		} else {
 			obey(client, received);
 		}
@@ -107,9 +106,9 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 
 	private void greet(Client client, ClientMessage.Hello hello) {
 		if (client.name != null) {
-			dismiss(client, "Bonjour déjà reçu");
+			dismiss(client, RejectionReason.HELLO_ALREADY_RECEIVED);
 		} else if (hello.protocolVersion() != Protocol.VERSION) {
-			dismiss(client, "Version du protocole attendue : " + Protocol.VERSION);
+			dismiss(client, RejectionReason.OUTDATED_PAGE);
 		} else {
 			client.name = "joueur-" + playerNumber.incrementAndGet();
 			welcome(client, games.shared());
@@ -147,10 +146,10 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			move(client, game);
 			var room = game.room();
 			changeSettings(client, settings, true);
-			room.expect(client.name, 1, () -> refuse(client, "Nombre de joueurs refusé"));
-			room.ready(client.name, true, () -> refuse(client, "Confirmation refusée"));
-			room.start(client.name, () -> refuse(client, "Impossible de lancer la partie"));
-		}, () -> refuse(client, FULL));
+			room.expect(client.name, 1, () -> refuse(client, RejectionReason.PLAYER_COUNT_REFUSED));
+			room.ready(client.name, true, () -> refuse(client, RejectionReason.CONFIRMATION_REFUSED));
+			room.start(client.name, () -> refuse(client, RejectionReason.START_IMPOSSIBLE));
+		}, () -> refuse(client, RejectionReason.SERVER_FULL));
 	}
 
 	/** Une session à plusieurs, dont le navigateur est l'organisateur. */
@@ -159,16 +158,16 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			move(client, game);
 			changeSettings(client, request.settings(), false);
 			game.room().expect(client.name, request.expectedPlayers(),
-			        () -> refuse(client, "Nombre de joueurs refusé"));
+			        () -> refuse(client, RejectionReason.PLAYER_COUNT_REFUSED));
 			var created = new ServerMessage.SessionCreated(games.codeOf(game));
 			// après l'accueil, qui passe lui aussi par la boucle de la partie
 			game.gameLoop().submit(() -> client.connection.send(new TextMessage(codec.encode(created))));
-		}, () -> refuse(client, FULL));
+		}, () -> refuse(client, RejectionReason.SERVER_FULL));
 	}
 
 	private void changeSettings(Client client, GameSettings settings, boolean solo) {
 		client.game.room().settings(client.name, settings.litLamp(), settings.startLevel(), solo,
-		        () -> refuse(client, "Réglages refusés"));
+		        () -> refuse(client, RejectionReason.SETTINGS_REFUSED));
 	}
 
 	private void obey(Client client, ClientMessage message) {
@@ -176,20 +175,20 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		if (message instanceof ClientMessage.Move move) {
 			client.game.controller().move(client.name, move.direction());
 		} else if (message instanceof ClientMessage.ChooseCharacter choice) {
-			room.choose(client.name, choice.character(), () -> refuse(client, "Personnage indisponible"));
+			room.choose(client.name, choice.character(), () -> refuse(client, RejectionReason.CHARACTER_UNAVAILABLE));
 		} else if (message instanceof ClientMessage.ExpectPlayers expected) {
-			room.expect(client.name, expected.count(), () -> refuse(client, "Nombre de joueurs refusé"));
+			room.expect(client.name, expected.count(), () -> refuse(client, RejectionReason.PLAYER_COUNT_REFUSED));
 		} else if (message instanceof ClientMessage.Start) {
-			room.start(client.name, () -> refuse(client, "Impossible de lancer la partie"));
+			room.start(client.name, () -> refuse(client, RejectionReason.START_IMPOSSIBLE));
 		} else if (message instanceof ClientMessage.Ready confirmation) {
-			room.ready(client.name, confirmation.ready(), () -> refuse(client, "Confirmation refusée"));
+			room.ready(client.name, confirmation.ready(), () -> refuse(client, RejectionReason.CONFIRMATION_REFUSED));
 		} else if (message instanceof ClientMessage.PlaySolo solo) {
 			playSolo(client, solo.settings());
 		} else if (message instanceof ClientMessage.CreateSession request) {
 			createSession(client, request);
 		} else if (message instanceof ClientMessage.JoinSession request) {
 			games.joinFrom(client.game, request.code()).ifPresentOrElse(game -> move(client, game),
-			        () -> refuse(client, "Session inconnue"));
+			        () -> refuse(client, RejectionReason.UNKNOWN_SESSION));
 		} else if (message instanceof ClientMessage.Leave) {
 			move(client, games.sharedFrom(client.game));
 		} else if (message instanceof ClientMessage.ChangeSettings change) {
@@ -198,12 +197,12 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	}
 
 	/** Une demande refusée : le joueur reste connecté. */
-	private void refuse(Client client, String reason) {
+	private void refuse(Client client, RejectionReason reason) {
 		client.connection.send(new TextMessage(codec.encode(new ServerMessage.Rejected(reason))));
 	}
 
 	/** Une connexion refusée : le motif, puis la fermeture. */
-	private void dismiss(Client client, String reason) {
+	private void dismiss(Client client, RejectionReason reason) {
 		client.dismissed = true;
 		refuse(client, reason);
 		client.connection.close(CloseStatus.POLICY_VIOLATION);

@@ -20,7 +20,7 @@
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -250,9 +250,23 @@ export interface Frame {
   sounds: Sound[];
 }
 
+/** Pourquoi le serveur refuse ; la phrase s'écrit ici, dans la langue du joueur. */
+export type RejectionReason =
+  | 'UNREADABLE_MESSAGE'
+  | 'HELLO_EXPECTED'
+  | 'HELLO_ALREADY_RECEIVED'
+  | 'OUTDATED_PAGE'
+  | 'SERVER_FULL'
+  | 'PLAYER_COUNT_REFUSED'
+  | 'CONFIRMATION_REFUSED'
+  | 'START_IMPOSSIBLE'
+  | 'SETTINGS_REFUSED'
+  | 'CHARACTER_UNAVAILABLE'
+  | 'UNKNOWN_SESSION';
+
 export type ServerMessage =
   | { type: 'welcome'; protocolVersion: number; playerName: string }
-  | { type: 'rejected'; reason: string }
+  | { type: 'rejected'; reason: RejectionReason }
   /** La session demandée est ouverte : le code à donner aux invités. */
   | { type: 'sessionCreated'; code: string }
   | LobbyState

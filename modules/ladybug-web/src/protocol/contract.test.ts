@@ -21,7 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v3.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v4.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -124,7 +124,7 @@ const frame: Frame = {
 const server: ServerMessage[] = [
   { type: 'welcome', protocolVersion: PROTOCOL_VERSION, playerName: 'Alex' },
   { type: 'sessionCreated', code: 'K7F2' },
-  { type: 'rejected', reason: 'version trop ancienne' },
+  { type: 'rejected', reason: 'OUTDATED_PAGE' },
   {
     type: 'lobby',
     players: [

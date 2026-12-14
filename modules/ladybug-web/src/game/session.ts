@@ -16,6 +16,7 @@
  */
 /** Ce que la page sait de la partie, mis à jour à chaque message du serveur. */
 import type { GameStatus, LobbyState, ServerMessage } from '../protocol/messages';
+import type { Notice } from '../i18n/dictionary';
 import type { GhostColors } from '../ui/portrait';
 
 /** La partie commune, sa partie solo, ou une session à plusieurs. */
@@ -34,8 +35,8 @@ export interface Session {
   lobby: LobbyState | null;
   /** La couleur de chaque fantôme déjà vu, pour son image dans la salle. */
   ghostColors: GhostColors;
-  /** Le dernier refus du serveur, ou la perte de la liaison. */
-  notice: string;
+  /** Le dernier refus du serveur, ou l'échec d'une copie. */
+  notice: Notice | '';
   /** La partie où se trouve ce navigateur. */
   place: Place;
   /** Le changement de partie demandé, en attente de la réponse du serveur. */

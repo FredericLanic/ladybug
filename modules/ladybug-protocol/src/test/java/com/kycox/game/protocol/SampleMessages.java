@@ -52,7 +52,7 @@ final class SampleMessages {
 	static Stream<ServerMessage> server() {
 		return Stream.of(new ServerMessage.Welcome(Protocol.VERSION, "Alex"),
 		        new ServerMessage.SessionCreated("K7F2"),
-		        new ServerMessage.Rejected("version trop ancienne"), lobby(), layout(), frame(null),
+		        new ServerMessage.Rejected(RejectionReason.OUTDATED_PAGE), lobby(), layout(), frame(null),
 		        frame(new Position(3, 4)));
 	}
 

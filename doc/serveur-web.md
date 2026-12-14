@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étapes W4a, W6b, W9a, menu et sessions S1 à S8 (protocole version 3).
+État décrit : étapes W4a, W6b, W9a, menu et sessions S1 à S8 (protocole version 4).
 
 ## 1. Vue d'ensemble
 
@@ -166,7 +166,7 @@ sequenceDiagram
     participant N as Navigateur
     participant S as Serveur
     N->>S: ouverture sur /game
-    N->>S: hello (version 3)
+    N->>S: hello (version 4)
     S->>N: welcome (joueur-1)
     S->>N: layout
     Note over N,S: la partie commune se regarde seulement
@@ -207,7 +207,7 @@ La lecture est stricte : champ manquant, type inconnu ou texte en trop, le messa
 
 ### La version du protocole
 
-Elle augmente dès qu'un message change de forme. Une page restée sur l'ancienne version est alors refusée. Les messages Java et TypeScript sont comparés à la même référence JSON dans les tests.
+Elle augmente dès qu'un message change de forme. Une page restée sur l'ancienne version est alors refusée. Un refus ne porte qu’un code (`RejectionReason`) : la page écrit la phrase. Les messages Java et TypeScript sont comparés à la même référence JSON dans les tests.
 
 ## 6. Sécurité et limites actuelles
 

@@ -33,7 +33,7 @@ import {
   request,
 } from './session';
 
-const welcome = { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' } as const;
+const welcome = { type: 'welcome', protocolVersion: 4, playerName: 'joueur-1' } as const;
 const welcomed = receive(NEW_SESSION, welcome);
 const inSession = receive(request(welcomed, 'session'), welcome);
 const waiting = receive(inSession, sampleFrame('PROGRAM_PRESENTATION'));
@@ -88,8 +88,8 @@ describe('état de la partie', () => {
   });
 
   it('retient un refus, que la salle efface, et la perte de la liaison', () => {
-    const refused = receive(welcomed, { type: 'rejected', reason: 'Personnage indisponible' });
-    expect(refused.notice).toBe('Personnage indisponible');
+    const refused = receive(welcomed, { type: 'rejected', reason: 'CHARACTER_UNAVAILABLE' });
+    expect(refused.notice).toBe('CHARACTER_UNAVAILABLE');
     expect(receive(refused, sampleLobby()).notice).toBe('');
 
     const lost = disconnected(receive(welcomed, sampleFrame('IN_GAME')));
@@ -108,7 +108,7 @@ describe('état de la partie', () => {
     expect(solo.requested).toBeNull();
     expect(solo.ghostColors).toStrictEqual(waiting.ghostColors);
     expect(receive(request(solo, 'shared'), welcome).place).toBe('shared');
-    expect(receive(request(solo, 'solo'), { type: 'rejected', reason: 'non' }).requested).toBeNull();
+    expect(receive(request(solo, 'solo'), { type: 'rejected', reason: 'SERVER_FULL' }).requested).toBeNull();
   });
 
   it('dit quand la partie solo est finie', () => {

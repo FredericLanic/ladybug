@@ -92,7 +92,7 @@ describe('point d’entrée de la page', () => {
     elements.get('#copy-code')?.emit('click');
     expect(writeText).toHaveBeenCalledWith('');
     // la salle remplit les listes
-    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' }) });
+    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 4, playerName: 'joueur-1' }) });
     socket.emit('message', { data: JSON.stringify(sampleLobby()) });
     expect(elements.get('#size')?.replaceChildren).toHaveBeenCalledWith(
       { label: 'Choisir…', value: '0' },

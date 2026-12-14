@@ -15,6 +15,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** La page : relie le serveur, le clavier, les sons et les éléments affichés. */
+import { NOTICES } from '../i18n/dictionary';
 import type { Speaker } from '../audio/sounds';
 import {
   describeSession,
@@ -165,7 +166,7 @@ export function startPage(
     elements.info.textContent = describeSession(session);
     // de la première image après la présentation jusqu'au retour à celle-ci
     const launched = session.status !== null && session.status !== 'PROGRAM_PRESENTATION';
-    elements.notice.textContent = session.notice;
+    elements.notice.textContent = session.notice === '' ? '' : NOTICES[session.notice];
     elements.lost.hidden = !session.lost;
     elements.hud.hidden = !launched;
     elements.hudLevel.textContent = String(session.numLevel);
@@ -305,7 +306,7 @@ export function startPage(
         button.classList.add('done');
         setTimeout(() => button.classList.remove('done'), COPIED_MS);
       } else {
-        show({ ...session, notice: 'Copie impossible : sélectionne le texte à la main.' });
+        show({ ...session, notice: 'COPY_FAILED' });
       }
     });
   };

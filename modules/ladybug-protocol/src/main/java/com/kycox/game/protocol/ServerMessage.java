@@ -56,7 +56,10 @@ public sealed interface ServerMessage {
 	}
 
 	/** La connexion ou la demande est refusée. */
-	record Rejected(String reason) implements ServerMessage {
+	record Rejected(RejectionReason reason) implements ServerMessage {
+		public Rejected {
+			Objects.requireNonNull(reason, "reason");
+		}
 	}
 
 	/**
