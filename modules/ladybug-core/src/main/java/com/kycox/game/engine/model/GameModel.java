@@ -353,6 +353,8 @@ public class GameModel implements GameModelForController {
 		playerInputs.useDefaultAssignments();
 		startGame();
 		initializeLevelNumAndStartGame(true);
+		// le niveau se charge au battement qui vient, sans l'attente « Prêt » du bureau
+		currentProgramStatus.setLevelStart();
 	}
 
 	private void giveGhostsToHumans(Collection<String> ghostNames) {

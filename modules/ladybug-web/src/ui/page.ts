@@ -51,6 +51,9 @@ type CopyButton = Pick<HTMLButtonElement, 'addEventListener'> & { classList: Pic
 /** Le temps pendant lequel l'icône de copie reste une coche. */
 const COPIED_MS = 1500;
 
+/** Les derniers chiffres annoncés ; avant eux, « Prêt ? ». */
+const COUNTED = 3;
+
 /** Au-delà, les vies s'écrivent : leur nombre, puis un seul rond. */
 const SHOWN_LIVES = 5;
 
@@ -204,11 +207,11 @@ export function startPage(
     elements.change.hidden = !ready;
     const count = session.lobby?.countdown ?? 0;
     const counting = count > 0;
-    elements.countdown.hidden = !waiting || !counting || session.lost;
-    elements.countdown.textContent = String(count);
-    // pas de labyrinthe en présentation : il revient avec le décompte, qui se pose en son milieu
-    // entre la fin du décompte et la première image de la partie, il reste : le menu sauterait
-    elements.board.hidden = !launched && !(waiting && (counting || session.countdownEnded));
+    // le décompte se pose sur le niveau déjà chargé, pendant la musique de début
+    elements.countdown.hidden = !counting || session.lost;
+    elements.countdown.textContent = count > COUNTED ? 'Prêt ?' : String(count);
+    // pas de labyrinthe en présentation : il arrive avec la première image de la partie
+    elements.board.hidden = !launched;
     // la partie finie, la question n'a plus d'objet
     if (elements.board.hidden) {
       elements.confirm.hidden = true;

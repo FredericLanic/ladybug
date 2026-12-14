@@ -60,9 +60,15 @@
         align-items: center;
         gap: 0;
       }
-      /* un haut fixe, et non un centrage : les zones s'ouvrent dessous sans déplacer le menu */
+      /*
+       * Un haut fixe, et non un centrage : les zones s'ouvrent dessous sans déplacer le menu. Il
+       * centre à l'écran la poursuite et le plus grand menu (la salle à quatre joueurs).
+       */
+      :root {
+        --menu-top: max(78px, calc(50vh - 310px));
+      }
       main:has(#board[hidden]) aside {
-        margin-top: max(0px, calc(50vh - 150px));
+        margin-top: var(--menu-top);
       }
       main:has(#board[hidden]) #stage {
         flex: none;
@@ -84,7 +90,8 @@
        */
       #chase {
         position: absolute;
-        top: calc(50vh - 228px);
+        /* juste au-dessus du titre */
+        top: calc(var(--menu-top) - 78px);
         left: 0;
         width: 100%;
         /* la place des fantômes, plus celle de leur ondulation */
@@ -94,12 +101,6 @@
       }
       main:not(:has(#board[hidden])) #chase {
         display: none;
-      }
-      /* sous cette hauteur, elle recouvrirait le titre */
-      @media (max-height: 470px) {
-        #chase {
-          display: none;
-        }
       }
       /* les fantômes puis Ladybug : poursuivie à l'aller, poursuivante au retour */
       .run {
@@ -308,6 +309,8 @@
         left: 50%;
         transform: translate(-50%, -50%);
         margin: 0;
+        /* « Prêt ? » reste sur une ligne */
+        white-space: nowrap;
         font-size: 15vh;
         font-weight: bold;
         text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
@@ -530,6 +533,42 @@
         margin: 8px;
         text-align: left;
         font-size: 12px;
+      }
+      /*
+       * Écran de portable (environ 730 px de haut dans le navigateur) : le menu remonte et se
+       * resserre, pour qu'une salle à quatre joueurs tienne sans défilement.
+       */
+      @media (max-height: 820px) {
+        /* resserré, le plus grand menu est moins haut : il redescend d'autant */
+        :root {
+          --menu-top: max(78px, calc(50vh - 250px));
+        }
+        h1 {
+          margin: 4px 0 8px;
+        }
+        nav button {
+          margin: 4px 0;
+          padding: 6px;
+        }
+        .frame {
+          margin: 4px 0;
+          padding: 8px 10px;
+        }
+        .frame:not([hidden]) {
+          gap: 8px;
+        }
+        #players div {
+          margin: 6px 0;
+        }
+      }
+      /* écran encore plus bas : sans la poursuite, le menu monte tout en haut */
+      @media (max-height: 640px) {
+        #chase {
+          display: none;
+        }
+        main:has(#board[hidden]) aside {
+          margin-top: 0;
+        }
       }
     </style>
   </head>

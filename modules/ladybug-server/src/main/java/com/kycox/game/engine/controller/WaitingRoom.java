@@ -35,6 +35,7 @@ import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ServerMessage;
+import com.kycox.game.tools.timer.TickCountdown;
 
 /**
  * La salle d'attente (étapes W6a et W6b), une par partie du serveur : qui
@@ -49,9 +50,10 @@ import com.kycox.game.protocol.ServerMessage;
  * <li>chaque joueur confirme son personnage avec « Prêt » ; en changer annule
  * la confirmation ;</li>
  * <li>rien ne part tout seul : quand quelqu'un tient Ladybug et que tous les
- * joueurs sont prêts, l'organisateur lance, et la partie part après
- * {@value #COUNTDOWN_SECONDS} secondes ;</li>
- * <li>un changement parmi les joueurs pendant le décompte l'annule ;</li>
+ * joueurs sont prêts, l'organisateur lance ;</li>
+ * <li>le niveau se charge aussitôt ; le décompte s'affiche dessus pendant la
+ * musique de début et finit quand les personnages peuvent bouger. Il ne
+ * s'annule pas ;</li>
  * <li>après une partie, chacun confirme de nouveau.</li>
  * </ul>
  *
@@ -59,7 +61,6 @@ import com.kycox.game.protocol.ServerMessage;
  * réseau et sont exécutées sur le fil du jeu par la {@link GameLoop}.
  */
 public class WaitingRoom {
-	static final int COUNTDOWN_SECONDS = 3;
 	private static final int BEATS_PER_SECOND = 1000 / PACE;
 
 	private final GameLoop gameLoop;
@@ -68,6 +69,8 @@ public class WaitingRoom {
 	private final Supplier<List<String>> ghostNames;
 	private final int maxPlayers;
 	private final Consumer<ServerMessage> publisher;
+	/** Les battements entre le lancement et le premier mouvement. */
+	private final int startingBeats;
 
 	private final Set<String> members = new LinkedHashSet<>();
 	/** Ceux qui ont demandé à regarder : on ne leur redonne pas de personnage. */
@@ -82,15 +85,19 @@ public class WaitingRoom {
 	 * @param ghostNames les fantômes de la partie
 	 * @param maxPlayers Ladybug et les fantômes jouables par des humains
 	 * @param publisher  envoie l'état de la salle à tous les navigateurs
+	 * @param startingMilliseconds la durée du début de niveau, musique comprise
 	 */
 	public WaitingRoom(GameLoop gameLoop, ConnectedPlayers players, GameModel gameModel,
-	        Supplier<List<String>> ghostNames, int maxPlayers, Consumer<ServerMessage> publisher) {
+	        Supplier<List<String>> ghostNames, int maxPlayers, Consumer<ServerMessage> publisher,
+	        long startingMilliseconds) {
 		this.gameLoop = gameLoop;
 		this.players = players;
 		this.gameModel = gameModel;
 		this.ghostNames = ghostNames;
 		this.maxPlayers = maxPlayers;
 		this.publisher = publisher;
+		// un battement de plus : celui qui charge le niveau, avant que la durée ne coure
+		this.startingBeats = TickCountdown.ticksFor(startingMilliseconds) + 1;
 	}
 
 	/** Le compte entre dans la salle ; hors partie, il reçoit un personnage libre. */
@@ -100,7 +107,7 @@ public class WaitingRoom {
 			if (!gameRunning) {
 				fillSeats();
 			}
-			changed();
+			publish();
 		});
 	}
 
@@ -121,7 +128,7 @@ public class WaitingRoom {
 			} else if (!gameRunning) {
 				fillSeats();
 			}
-			changed();
+			publish();
 		});
 	}
 
@@ -150,7 +157,7 @@ public class WaitingRoom {
 			}
 			if (!Objects.equals(previous.orElse(null), character)) {
 				readyMembers.remove(account);
-				changed();
+				publish();
 			}
 		});
 	}
@@ -168,7 +175,7 @@ public class WaitingRoom {
 				return;
 			}
 			if (ready ? readyMembers.add(account) : readyMembers.remove(account)) {
-				changed();
+				publish();
 			}
 		});
 	}
@@ -188,7 +195,7 @@ public class WaitingRoom {
 			expectedPlayers = count;
 			freeExtraSeats();
 			fillSeats();
-			changed();
+			publish();
 		});
 	}
 
@@ -208,66 +215,47 @@ public class WaitingRoom {
 	}
 
 	/**
-	 * Lancer le décompte : accepté de l'organisateur, depuis l'écran de
+	 * Lancer la partie : accepté de l'organisateur, depuis l'écran de
 	 * présentation, si quelqu'un tient Ladybug et que tous les joueurs sont prêts.
 	 *
 	 * @param onRefused appelé, sur le fil du jeu, sinon
 	 */
 	public void start(String account, Runnable onRefused) {
 		gameLoop.submit(() -> {
-			if (!isOrganizer(account) || countdownBeats > 0 || !canStart() || !gameModel.isProgramPresentation()) {
+			if (!isOrganizer(account) || !canStart() || !gameModel.isProgramPresentation()) {
 				onRefused.run();
 				return;
 			}
-			countdownBeats = COUNTDOWN_SECONDS * BEATS_PER_SECOND;
-			publish();
+			launch();
 		});
 	}
 
 	/** À chaque battement : le décompte, et le retour dans la salle après la partie. */
 	@EventListener(EventGameModel.class)
 	public void onBeat() {
-		if (gameRunning) {
-			if (gameModel.isProgramPresentation()) {
-				gameRunning = false;
-				readyMembers.clear();
-				players.releaseGhosts();
-				fillSeats();
-				publish();
-			}
-		} else if (countdownBeats > 0 && gameModel.isProgramPresentation()) {
-			countdownBeats--;
-			if (countdownBeats == 0) {
-				gameLoop.submit(this::launchIfStillReady);
-			} else if (countdownBeats % BEATS_PER_SECOND == 0) {
-				publish();
-			}
+		if (!gameRunning) {
+			return;
 		}
-	}
-
-	/** Un départ a pu être traité entre la fin du décompte et cet ordre. */
-	private void launchIfStillReady() {
-		if (canStart() && gameModel.isProgramPresentation()) {
-			launch();
+		if (gameModel.isProgramPresentation()) {
+			gameRunning = false;
+			countdownBeats = 0;
+			readyMembers.clear();
+			players.releaseGhosts();
+			fillSeats();
+			publish();
+		} else if (countdownBeats > 0) {
+			countdownBeats--;
+			if (countdownBeats % BEATS_PER_SECOND == 0) {
+				publish();
+			}
 		}
 	}
 
 	private void launch() {
-		countdownBeats = 0;
+		countdownBeats = startingBeats;
 		gameRunning = true;
 		publish();
 		gameModel.startWithHumanGhosts(players.humanGhosts());
-	}
-
-	/**
-	 * La salle a changé : le décompte est annulé si tous ne sont plus prêts, puis
-	 * tous sont prévenus.
-	 */
-	private void changed() {
-		if (!canStart()) {
-			countdownBeats = 0;
-		}
-		publish();
 	}
 
 	/**
