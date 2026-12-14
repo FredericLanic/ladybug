@@ -18,6 +18,7 @@ package com.kycox.game.engine.model;
 
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
@@ -67,6 +68,8 @@ public class GameModel implements GameModelForController {
 	@Getter
 	private final Ladybug ladybug;
 	@Getter
+	private final LadybugsGroup ladybugs;
+	@Getter
 	private final LadybugDying ladybugDying;
 	@Getter
 	private final NewSounds newSounds;
@@ -94,6 +97,7 @@ public class GameModel implements GameModelForController {
 					 GhostsGroup groupGhosts,
 					 GroupMessages groupMessages,
 					 Ladybug ladybug,
+					 LadybugsGroup ladybugs,
 					 LadybugDying ladybugDying,
 					 NewSounds newSounds,
 					 Maze maze,
@@ -114,6 +118,7 @@ public class GameModel implements GameModelForController {
 		this.groupGhosts = groupGhosts;
 		this.groupMessages = groupMessages;
 		this.ladybug = ladybug;
+		this.ladybugs = ladybugs;
 		this.ladybugDying = ladybugDying;
 		this.newSounds = newSounds;
 		this.maze = maze;

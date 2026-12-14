@@ -31,6 +31,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -48,7 +49,10 @@ import com.kycox.game.engine.sound.SoundDurations;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.repo.LevelRepository;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.testutil.Ghosts;
+import com.kycox.game.tools.Position;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;
 
@@ -80,7 +84,7 @@ class GameModelTest {
 		playerInputs = new PlayerInputs(ladybug, ghosts);
 		lobby = new Lobby(ghosts);
 		model = new GameModel(status, messaging, manageAction, score, ghosts, mock(GroupMessages.class), ladybug,
-		        ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
+		        new LadybugsGroup(List.of(ladybug)), ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
 		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, lobby, playerInputs);
 	}
 
@@ -103,6 +107,29 @@ class GameModelTest {
 		verify(context).setBeginningDuration(22L);
 		verify(context).setTimeEndingMilliseconds(1500L);
 		verify(context).setEndingLevelMilliseconds(33L);
+	}
+
+	/** La photo d'un modèle qui joue avec ce groupe. */
+	private GameSnapshot snapshotOf(LadybugsGroup group) {
+		var messages = mock(GroupMessages.class);
+		return GameSnapshotFactory.of(new GameModel(status, messaging, manageAction, score, ghosts, messages, ladybug,
+		        group, ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
+		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, lobby, playerInputs));
+	}
+
+	@Test
+	@DisplayName("la photo porte tous les Ladybug du groupe, et le premier sert au bureau")
+	void theSnapshotListsEveryLadybug() {
+		var second = new Ladybug();
+		ladybug.setPosition(new Position(0, 0));
+		second.setPosition(new Position(48, 0));
+		var group = new LadybugsGroup(List.of(ladybug, second));
+
+		var snapshot = snapshotOf(group);
+
+		assertThat(snapshot.ladybugs()).extracting(LadybugSnapshot::position)
+		        .containsExactly(new Position(0, 0), new Position(48, 0));
+		assertThat(snapshot.ladybug().position()).isEqualTo(new Position(0, 0));
 	}
 
 	@Test

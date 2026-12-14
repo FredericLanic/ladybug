@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
@@ -115,6 +116,7 @@ class VisibilityRuleTest {
 		when(ladybug.position()).thenReturn(LADYBUG);
 		var snapshot = mock(GameSnapshot.class);
 		when(snapshot.ladybug()).thenReturn(ladybug);
+		when(snapshot.ladybugs()).thenReturn(List.of(ladybug));
 		when(snapshot.ghosts()).thenReturn(List.of(ghosts));
 		when(snapshot.isInGame()).thenReturn(inGame);
 		when(snapshot.litLampMode()).thenReturn(litLampMode);
@@ -152,6 +154,49 @@ class VisibilityRuleTest {
 		assertThat(VisibilityRule.of(snapshot(false, true), Perception.STANDARD).isEverythingVisible()).isTrue();
 		assertThat(VisibilityRule.of(snapshot(true, false), Perception.STANDARD).isEverythingVisible()).isTrue();
 		assertThat(VisibilityRule.of(snapshot(true, true), Perception.STANDARD).isEverythingVisible()).isFalse();
+	}
+
+	// --- plusieurs Ladybug ---
+
+	private static LadybugSnapshot ladybugAt(Position position, LadybugStatus status) {
+		var ladybug = mock(LadybugSnapshot.class);
+		when(ladybug.position()).thenReturn(position);
+		when(ladybug.status()).thenReturn(status);
+		return ladybug;
+	}
+
+	private static VisibilityRule ruleOfTeam(LadybugSnapshot... ladybugs) {
+		var snapshot = snapshot(true, true);
+		when(snapshot.ladybugs()).thenReturn(List.of(ladybugs));
+		when(snapshot.ladybug()).thenReturn(ladybugs[0]);
+		return VisibilityRule.of(snapshot, Perception.STANDARD);
+	}
+
+	@Test
+	@DisplayName("À plusieurs : chaque Ladybug en vie éclaire, agonie comprise")
+	void everyLivingLadybugIsAnObserver() {
+		var rule = ruleOfTeam(ladybugAt(LADYBUG, LadybugStatus.NORMAL),
+		        ladybugAt(east(LADYBUG, 20), LadybugStatus.DYING));
+
+		assertThat(rule.observers()).containsExactly(LADYBUG, east(LADYBUG, 20));
+	}
+
+	@Test
+	@DisplayName("À plusieurs : un Ladybug sans vie n'éclaire plus")
+	void aDeadLadybugHasNoLampAnyMore() {
+		var rule = ruleOfTeam(ladybugAt(LADYBUG, LadybugStatus.DEAD),
+		        ladybugAt(east(LADYBUG, 20), LadybugStatus.NORMAL));
+
+		assertThat(rule.observers()).containsExactly(east(LADYBUG, 20));
+	}
+
+	@Test
+	@DisplayName("Tous les Ladybug morts : le premier garde sa lampe")
+	void theFirstLadybugKeepsItsLampWhenAllAreDead() {
+		var rule = ruleOfTeam(ladybugAt(LADYBUG, LadybugStatus.DEAD),
+		        ladybugAt(east(LADYBUG, 20), LadybugStatus.DEAD));
+
+		assertThat(rule.observers()).containsExactly(LADYBUG);
 	}
 
 	// --- chemins cachés : une zone cachée ne se voit que de l'intérieur ---

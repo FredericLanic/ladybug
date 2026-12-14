@@ -50,7 +50,7 @@ public final class GameSnapshotFactory {
 		var levelState = model.getLevelState();
 		return new GameSnapshot(status.getGameStatus(), status.getNumLevel(), model.getGameScore().getScore(),
 		        model.getNbrPlayers(),
-		        ladybugOf(model.getLadybug(), model.getLadybugDying().getAgonyDuration()),
+		        ladybugsOf(model),
 		        model.getGroupGhosts().getGhosts().stream().map(GameSnapshotFactory::ghostOf).toList(),
 		        mazeOf(model.getMaze()), levelState.isLitLampMode(), levelState.getLevelRendering(),
 		        model.getGroupMessages().getMessages().stream()
@@ -67,6 +67,12 @@ public final class GameSnapshotFactory {
 		        .map(row -> new LobbySnapshot.RowSnapshot(row.character(),
 		                row.device() == null ? null : row.device().name(), row.waitingForPad()))
 		        .toList(), lobby.activeRow(), lobby.activeColumn().name(), lobby.isReady());
+	}
+
+	/** Tous les Ladybug ; l'agonie dure le temps du même son pour chacun. */
+	private static List<LadybugSnapshot> ladybugsOf(GameModel model) {
+		var agonyDuration = model.getLadybugDying().getAgonyDuration();
+		return model.getLadybugs().getLadybugs().stream().map(ladybug -> ladybugOf(ladybug, agonyDuration)).toList();
 	}
 
 	static LadybugSnapshot ladybugOf(Ladybug ladybug, long agonyDuration) {

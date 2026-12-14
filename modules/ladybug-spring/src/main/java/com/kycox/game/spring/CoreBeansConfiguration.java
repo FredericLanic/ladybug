@@ -109,12 +109,12 @@ public class CoreBeansConfiguration {
 	@Bean(initMethod = "init")
 	public GameModel gameModel(CurrentProgramStatus currentProgramStatus, GameMessaging gameMessaging,
 	        GameModelManageAction gameModelManageAction, Score gameScore, GhostsGroup groupGhosts,
-	        GroupMessages groupMessages, Ladybug ladybug, LadybugDying ladybugDying, NewSounds newSounds, Maze maze,
-	        LevelState levelState, ManageActionContext manageActionContext, SnapshotPublisher snapshotPublisher,
+	        GroupMessages groupMessages, Ladybug ladybug, LadybugsGroup ladybugs, LadybugDying ladybugDying,
+	        NewSounds newSounds, Maze maze, LevelState levelState, ManageActionContext manageActionContext, SnapshotPublisher snapshotPublisher,
 	        TickScheduler tickScheduler, SuperPowerTimer superPowerTimer, SoundDurations soundDurations, Lobby lobby,
 	        PlayerInputs playerInputs) {
 		return new GameModel(currentProgramStatus, gameMessaging, gameModelManageAction, gameScore, groupGhosts,
-		        groupMessages, ladybug, ladybugDying, newSounds, maze, levelState, manageActionContext,
+		        groupMessages, ladybug, ladybugs, ladybugDying, newSounds, maze, levelState, manageActionContext,
 		        snapshotPublisher, tickScheduler, superPowerTimer, soundDurations, lobby, playerInputs);
 	}
 

@@ -104,7 +104,7 @@ class CoreBeansConfigurationTest {
 
 		var model = configuration.gameModel(mock(CurrentProgramStatus.class), configuration.gameMessaging(mock(
 		        LadybugMessagesBundle.class)), configuration.gameModelManageAction(), configuration.score(configuration
-		                .fruits()), ghosts, configuration.groupMessages(), ladybug, configuration.ladybugDying(),
+		                .fruits()), ghosts, configuration.groupMessages(), ladybug, mock(LadybugsGroup.class), configuration.ladybugDying(),
 		        configuration.newSounds(), mock(Maze.class), mock(LevelState.class), context,
 		        mock(SnapshotPublisher.class), configuration.tickScheduler(), configuration.superPowerTimer(),
 		        mock(SoundDurations.class), mock(Lobby.class), configuration.playerInputs(ladybug, ghosts));
