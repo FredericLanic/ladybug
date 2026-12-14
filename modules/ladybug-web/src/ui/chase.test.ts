@@ -45,10 +45,10 @@ describe('poursuite du menu', () => {
     startChase(run as unknown as ChaseRun, (count) => new Uint8Array(count).fill(value));
     expect(lefts()).toStrictEqual(Array(5).fill(`${-MAX_DRIFT}px`));
 
-    value = 2 * MAX_DRIFT;
+    value = 2 * MAX_DRIFT - 1;
     vi.advanceTimersByTime(DRIFT_MS);
 
-    expect(lefts()).toStrictEqual(Array(5).fill(`${MAX_DRIFT}px`));
+    expect(lefts()).toStrictEqual(Array(5).fill(`${MAX_DRIFT - 1}px`));
   });
 
   it('écarte chaque fantôme derrière le premier, sans dépasser le maximum', () => {
@@ -56,7 +56,7 @@ describe('poursuite du menu', () => {
 
     startChase(run as unknown as ChaseRun, () => Uint8Array.of(0, MAX_DELTA, MAX_DELTA + 4));
 
-    expect(margins()).toStrictEqual(['', '0px', '24px', '3px']);
+    expect(margins()).toStrictEqual(['', '0px', `${MAX_DELTA}px`, '3px']);
   });
 
   it('retire les écarts à chaque traversée, pas à chaque ondulation', () => {

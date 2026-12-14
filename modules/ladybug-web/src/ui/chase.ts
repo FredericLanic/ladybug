@@ -21,9 +21,14 @@
  */
 
 /** Ce qui peut s'ajouter, en pixels, à l'écart normal entre deux fantômes. */
-export const MAX_DELTA = 24;
+export const MAX_DELTA = 31;
 
-/** L'avance ou le retard le plus grand d'un personnage sur sa place, en pixels. */
+/*
+ * Les octets tirés sont découpés par un masque de bits et non par un reste de division, qui
+ * favoriserait certaines valeurs : les étendues sont donc des puissances de deux (32 et 16).
+ */
+
+/** Le retard le plus grand d'un personnage sur sa place, en pixels ; son avance, un pixel de moins. */
 export const MAX_DRIFT = 8;
 
 /** Le temps pour passer d'un décalage au suivant ; la transition du CSS (index.html) dure autant. */
@@ -43,7 +48,7 @@ export function startChase(run: ChaseRun, draw: Draw = randomBytes): void {
     const followers = Array.from(run.querySelectorAll<HTMLElement>('.ghost')).slice(1);
     const draws = draw(followers.length);
     followers.forEach((ghost, index) => {
-      ghost.style.marginLeft = `${draws[index] % (MAX_DELTA + 1)}px`;
+      ghost.style.marginLeft = `${draws[index] & MAX_DELTA}px`;
     });
   };
   const drift = () => {
@@ -51,7 +56,7 @@ export function startChase(run: ChaseRun, draw: Draw = randomBytes): void {
     const characters = Array.from(run.querySelectorAll<HTMLElement>('.ghost, .lady'));
     const draws = draw(characters.length);
     characters.forEach((character, index) => {
-      character.style.left = `${(draws[index] % (2 * MAX_DRIFT + 1)) - MAX_DRIFT}px`;
+      character.style.left = `${(draws[index] & (2 * MAX_DRIFT - 1)) - MAX_DRIFT}px`;
     });
   };
   spread();
