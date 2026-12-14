@@ -20,9 +20,14 @@ import type { Frame, Position } from '../protocol/messages';
 const at = ({ x, y }: Position) => `${Math.round(x)},${Math.round(y)}`;
 
 export function describeDebug(frame: Frame): string {
-  const { ladybug, ghosts } = frame;
+  const { ladybugs, ghosts } = frame;
   return [
-    [ladybug.name, `pos: ${at(ladybug.position)}`, `vue: ${at(ladybug.viewDirection)}`, `vitesse: ${ladybug.speedIndex}`],
+    ...ladybugs.map((ladybug) => [
+      ladybug.name,
+      `pos: ${at(ladybug.position)}`,
+      `vue: ${at(ladybug.viewDirection)}`,
+      `vitesse: ${ladybug.speedIndex}`,
+    ]),
     ...ghosts.map((ghost) => [
       ghost.name,
       `pos: ${at(ghost.position)}`,

@@ -21,7 +21,9 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.snapshot.CellSnapshot;
@@ -113,6 +115,10 @@ public sealed interface ServerMessage {
 	        boolean borderDown, boolean notAccessible) {
 	}
 
+	/** Ce que tout le monde sait d'un Ladybug, même hors de sa lampe : ses vies et son état. */
+	record TeamMember(String name, LadybugColor color, LadybugStatus status, int leftLifes, boolean newLife) {
+	}
+
 	/** Ce que porte une case : gomme, grosse gomme ou fruit. */
 	record CellContent(Position coordinate, boolean point, boolean megaPoint, int idRefFruit) {
 	}
@@ -122,8 +128,9 @@ public sealed interface ServerMessage {
 	 * propre image : elle ne porte que ce que sa lampe lui montre.
 	 *
 	 * @param layoutVersion la forme du labyrinthe à laquelle ces données se rapportent
-	 * @param ladybugVisible faux quand Ladybug est hors de la lampe du destinataire : sa
-	 *                      position n'est alors pas envoyée (elle vaut 0, 0)
+	 * @param ladybugs      les Ladybug que le destinataire voit : un Ladybug hors de sa
+	 *                      lampe n'y figure pas
+	 * @param team          tous les Ladybug de la partie, vus ou non, sans leur position
 	 * @param lamps         les lampes à dessiner (coin haut gauche, en pixels) ; vide quand
 	 *                      tout est visible
 	 * @param contents      toutes les cases qui portent quelque chose ; une case absente est
@@ -133,11 +140,13 @@ public sealed interface ServerMessage {
 	 *                      (et des portes ouvertes qui y mènent)
 	 */
 	record Frame(int layoutVersion, GameStatus status, int numLevel, int score, int nbrPlayers,
-	        LadybugSnapshot ladybug, List<GhostSnapshot> ghosts, boolean litLampMode, boolean ladybugVisible,
+	        List<LadybugSnapshot> ladybugs, List<TeamMember> team, List<GhostSnapshot> ghosts, boolean litLampMode,
 	        List<Position> lamps, List<CellContent> contents, List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
 	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) implements ServerMessage {
 		public Frame {
 			Objects.requireNonNull(status, "status");
+			ladybugs = List.copyOf(ladybugs);
+			team = List.copyOf(team);
 			ghosts = List.copyOf(ghosts);
 			lamps = List.copyOf(lamps);
 			contents = List.copyOf(contents);

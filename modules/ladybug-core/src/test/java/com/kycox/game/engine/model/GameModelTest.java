@@ -35,6 +35,7 @@ import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.constant.sounds.Sounds;
@@ -123,6 +124,7 @@ class GameModelTest {
 		var second = new Ladybug();
 		ladybug.setPosition(new Position(0, 0));
 		second.setPosition(new Position(48, 0));
+		second.setColor(LadybugColor.RED);
 		var group = new LadybugsGroup(List.of(ladybug, second));
 
 		var snapshot = snapshotOf(group);
@@ -130,6 +132,8 @@ class GameModelTest {
 		assertThat(snapshot.ladybugs()).extracting(LadybugSnapshot::position)
 		        .containsExactly(new Position(0, 0), new Position(48, 0));
 		assertThat(snapshot.ladybug().position()).isEqualTo(new Position(0, 0));
+		assertThat(snapshot.ladybugs()).extracting(LadybugSnapshot::color)
+		        .containsExactly(LadybugColor.BLUE, LadybugColor.RED);
 	}
 
 	@Test

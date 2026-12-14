@@ -24,18 +24,18 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import com.kycox.game.tools.Utils;
-import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
-import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ServerMessage.CellContent;
 import com.kycox.game.protocol.ServerMessage.CellShape;
 import com.kycox.game.protocol.ServerMessage.Frame;
 import com.kycox.game.protocol.ServerMessage.Layout;
 import com.kycox.game.protocol.ServerMessage.RevealedWall;
+import com.kycox.game.protocol.ServerMessage.TeamMember;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
@@ -106,7 +106,7 @@ public class MessageFactory {
 		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), maze.hiddenCells()))
 		        .toList();
 		var frame = new Frame(maze.layoutVersion(), snapshot.status(), snapshot.numLevel(), snapshot.score(),
-		        snapshot.nbrPlayers(), snapshot.ladybug(), ghosts, snapshot.litLampMode(), true,
+		        snapshot.nbrPlayers(), snapshot.ladybugs(), team(snapshot), ghosts, snapshot.litLampMode(),
 		        visibility.isEverythingVisible() ? List.of() : visibility.observers(), contents(maze),
 		        doors(maze, revealed), cells(maze, revealed), walls(maze, revealed), snapshot.scoreMessages(),
 		        snapshot.sounds());
@@ -114,10 +114,21 @@ public class MessageFactory {
 		return own == null ? frame : seenFrom(own, character, frame);
 	}
 
-	/** Où est le personnage joué ; {@code null} s'il n'y en a pas. */
+	/** Les vies et l'état de tous les Ladybug : ils s'affichent même hors de la lampe. */
+	private static List<TeamMember> team(GameSnapshot snapshot) {
+		return snapshot.ladybugs().stream().map(ladybug -> new TeamMember(ladybug.name(), ladybug.color(),
+		        ladybug.status(), ladybug.leftLifes(), ladybug.newLife())).toList();
+	}
+
+	/**
+	 * Où est le personnage joué ; {@code null} s'il n'y en a pas. À plusieurs, un Ladybug sans
+	 * vie n'en a plus : son joueur regarde.
+	 */
 	private static Position positionOf(GameSnapshot snapshot, String character) {
-		if (PlayerInputs.LADYBUG.equals(character)) {
-			return snapshot.ladybug().position();
+		var played = snapshot.ladybugs().stream().filter(ladybug -> ladybug.name().equals(character)).findFirst();
+		if (played.isPresent()) {
+			var out = snapshot.ladybugs().size() > 1 && played.get().status() == LadybugStatus.DEAD;
+			return out ? null : played.get().position();
 		}
 		return snapshot.ghosts().stream().filter(ghost -> !ghost.computed() && ghost.name().equals(character))
 		        .map(GhostSnapshot::position).findFirst().orElse(null);
@@ -128,13 +139,15 @@ public class MessageFactory {
 		var lamp = new VisibilityRule(false, List.of(own), Perception.STANDARD);
 		Predicate<Position> lit = pixels -> own.distance(pixels) <= lamp.lightRadiusInPixels();
 		Predicate<Position> litCell = cell -> lit.test(Utils.convertBlockPointToGraphicPoint(cell));
-		var ladybugVisible = PlayerInputs.LADYBUG.equals(character)
-		        || lamp.isGhostVisible(all.ladybug().position(), false);
+		var ladybugs = all.ladybugs().stream()
+		        .filter(ladybug -> ladybug.name().equals(character)
+		                || lamp.isGhostVisible(ladybug.position(), false))
+		        .toList();
 		var ghosts = all.ghosts().stream()
 		        .filter(ghost -> ghost.name().equals(character) || lamp.isGhostVisible(ghost.position(), false))
 		        .map(ghost -> debug ? ghost : withoutSecrets(ghost)).toList();
 		return new Frame(all.layoutVersion(), all.status(), all.numLevel(), all.score(), all.nbrPlayers(),
-		        ladybugVisible ? all.ladybug() : unseen(all.ladybug()), ghosts, all.litLampMode(), ladybugVisible,
+		        ladybugs, all.team(), ghosts, all.litLampMode(),
 		        List.of(own), all.contents().stream().filter(content -> litCell.test(content.coordinate())).toList(),
 		        all.doors().stream().filter(door -> litCell.test(door.cell())).toList(),
 		        all.revealedCells().stream().filter(cell -> litCell.test(cell.coordinate())).toList(),
@@ -147,13 +160,6 @@ public class MessageFactory {
 		return new GhostSnapshot(ghost.name(), ghost.color(), ghost.position(), ghost.block(), ghost.direction(),
 		        ghost.status(), ghost.computed(), ghost.leftLifes(), ghost.camouflage(), ghost.dying(),
 		        ghost.toBeTeleported(), ghost.speedIndex(), null, 0, null);
-	}
-
-	/** Ladybug hors de vue : ses vies restent affichées, mais rien ne dit où elle est. */
-	private static LadybugSnapshot unseen(LadybugSnapshot ladybug) {
-		var nowhere = new Position(0, 0);
-		return new LadybugSnapshot(ladybug.name(), nowhere, nowhere, nowhere, ladybug.status(), ladybug.leftLifes(),
-		        ladybug.newLife(), ladybug.speedIndex(), false, false, ladybug.agonyDuration());
 	}
 
 	/**

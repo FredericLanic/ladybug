@@ -99,7 +99,8 @@ export function receive(session: Session, message: ServerMessage): Session {
         status: message.status,
         numLevel: message.numLevel,
         score: message.score,
-        lifes: message.ladybug.leftLifes,
+        // les vies du premier Ladybug ; une ligne par Ladybug viendra avec la sous-étape 3d
+        lifes: message.team[0].leftLifes,
         // une dernière image de l'ancienne partie peut suivre l'accueil, avant la nouvelle salle
         played: session.played || (message.status === 'IN_GAME' && session.lobby !== null),
         ghostColors: {

@@ -22,7 +22,7 @@ import type { CellContent, CellShape, Frame, GameStatus, Ghost, Layout, Position
 import type { Poses } from './animation';
 import { doorFaces, type DoorFace } from './doors';
 import { NEW_LIFE_GOLD } from './gold';
-import type { ImageName, LadybugPose, Side } from './images';
+import type { ImageName, Side } from './images';
 import { isDetected, lightAt, observersOf } from './lamp';
 import { BLOCK_SIZE } from './walls';
 
@@ -155,14 +155,19 @@ function sideOf({ x, y }: Position): Side {
   return y > 0 ? 'down' : 'up';
 }
 
-function ladybugPictures(frame: Frame, pose: LadybugPose | null): Picture[] {
-  const { ladybug, status } = frame;
-  if (!frame.ladybugVisible || pose === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
+function ladybugPictures(frame: Frame, poses: Poses['ladybugs']): Picture[] {
+  if (WITHOUT_LADYBUG.includes(frame.status)) {
     return [];
   }
-  const side = sideOf(ladybug.viewDirection);
-  // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
-  return [{ key: 'ladybug', image: `${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
+  return frame.ladybugs.flatMap((ladybug) => {
+    const pose = poses[ladybug.name];
+    if (!pose || ladybug.status === 'DEAD') {
+      return [];
+    }
+    const side = sideOf(ladybug.viewDirection);
+    // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
+    return [{ key: `ladybug:${ladybug.name}`, image: `${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
+  });
 }
 
 function contentDots(contents: CellContent[]): Dot[] {
@@ -182,15 +187,20 @@ function fruitPictures(contents: CellContent[]): Picture[] {
     }));
 }
 
-/** La vie gagnée, au-dessus de Ladybug. */
+/** La vie gagnée, au-dessus de chaque Ladybug en jeu qu'on voit. */
 function newLifeLabels(frame: Frame, newLife: Poses['newLife']): Label[] {
-  if (newLife === null || !frame.ladybugVisible) {
+  if (newLife === null) {
     return [];
   }
-  const { x, y } = frame.ladybug.position;
-  return [
-    { text: '+1 VIE', x: x + BLOCK_SIZE / 2, y: y - newLife.rise, opacity: newLife.opacity, color: NEW_LIFE_GOLD },
-  ];
+  return frame.ladybugs
+    .filter((ladybug) => ladybug.status !== 'DEAD')
+    .map(({ position: { x, y } }) => ({
+      text: '+1 VIE',
+      x: x + BLOCK_SIZE / 2,
+      y: y - newLife.rise,
+      opacity: newLife.opacity,
+      color: NEW_LIFE_GOLD,
+    }));
 }
 
 /** En mode lampe, ce qui est posé sur le labyrinthe reçoit la même lumière que lui. */
@@ -234,7 +244,7 @@ export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
     golden: poses.newLife?.golden ?? false,
     pictures: [
       ...lit([...decor, ...fruitPictures(contents)], observers),
-      ...lit(ladybugPictures(frame, poses.ladybug), observers),
+      ...lit(ladybugPictures(frame, poses.ladybugs), observers),
       ...seenGhosts(frame, observers, poses.flashGrey),
     ],
     labels: [

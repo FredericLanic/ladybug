@@ -63,8 +63,8 @@ export interface NewLife {
 }
 
 export interface Poses {
-  /** null : Ladybug n'est plus visible. */
-  ladybug: LadybugPose | null;
+  /** La pose de chaque Ladybug visible, par nom ; null : il n'est plus visible. */
+  ladybugs: Record<string, LadybugPose | null>;
   /** Un fantôme qui clignote est gris, sinon dans sa couleur. */
   flashGrey: boolean;
   /** De 0 à 1 : la pulsation des portes approchées. */
@@ -72,14 +72,19 @@ export interface Poses {
   newLife: NewLife | null;
 }
 
-/** L'heure du début de l'agonie, null hors agonie. */
-export function agonyStart(previous: number | null, frame: Frame, now: number): number | null {
-  return frame.ladybug.status === 'DYING' ? (previous ?? now) : null;
+/** L'heure du début de l'agonie de chaque Ladybug mourant, par nom. */
+export function agonyStarts(previous: ReadonlyMap<string, number>, frame: Frame, now: number): Map<string, number> {
+  return new Map(
+    frame.team
+      .filter((member) => member.status === 'DYING')
+      .map((member): [string, number] => [member.name, previous.get(member.name) ?? now]),
+  );
 }
 
 /** L'heure de la dernière vie gagnée. */
 export function newLifeStart(previous: number | null, frame: Frame, now: number): number | null {
-  return frame.ladybug.newLife ? now : previous;
+  // une vie se gagne au score commun : tous les Ladybug en jeu la reçoivent ensemble
+  return frame.team.some((member) => member.newLife) ? now : previous;
 }
 
 function newLifeAt(elapsed: number): NewLife | null {
@@ -97,14 +102,17 @@ function agonyImage(elapsed: number, duration: number): LadybugPose | null {
 
 export function posesAt(
   now: number,
-  ladybug: Ladybug,
-  agonySince: number | null,
+  ladybugs: Ladybug[],
+  agonySince: ReadonlyMap<string, number>,
   newLifeSince: number | null,
 ): Poses {
   const step = Math.floor(now / POSE_MS);
+  const poseOf = (ladybug: Ladybug) => {
+    const since = agonySince.get(ladybug.name);
+    return since === undefined ? MOUTH[step % MOUTH.length] : agonyImage(now - since, ladybug.agonyDuration);
+  };
   return {
-    ladybug:
-      agonySince === null ? MOUTH[step % MOUTH.length] : agonyImage(now - agonySince, ladybug.agonyDuration),
+    ladybugs: Object.fromEntries(ladybugs.map((ladybug) => [ladybug.name, poseOf(ladybug)])),
     // le bureau commence par la couleur, puis alterne
     flashGrey: step % 2 === 1,
     pulse: 0.5 - 0.5 * Math.cos((2 * Math.PI * now) / PULSE_MS),

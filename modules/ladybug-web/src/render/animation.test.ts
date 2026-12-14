@@ -16,16 +16,22 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import type { Frame } from '../protocol/messages';
+import type { Frame, Ladybug } from '../protocol/messages';
 import { sampleFrame } from '../testing/sample-frame';
-import { agonyStart, newLifeStart, posesAt as posesOf } from './animation';
+import { agonyStarts, newLifeStart, posesAt as posesOf } from './animation';
 
-const posesAt = (now: number, ladybug: Frame['ladybug'], agonySince: number | null) =>
-  posesOf(now, ladybug, agonySince, null);
+const since = (start: number | null) => new Map(start === null ? [] : [['Cox', start]]);
+const posesAt = (now: number, ladybug: Ladybug, agonySince: number | null) => {
+  const poses = posesOf(now, [ladybug], since(agonySince), null);
+  return { ...poses, ladybug: poses.ladybugs.Cox };
+};
 
 const frame = sampleFrame('IN_GAME');
-const alive = { ...frame.ladybug, status: 'NORMAL' as const };
-const dying = { ...frame.ladybug, status: 'DYING' as const, agonyDuration: 1520 };
+const alive = { ...frame.ladybugs[0], status: 'NORMAL' as const };
+const dying = { ...frame.ladybugs[0], status: 'DYING' as const, agonyDuration: 1520 };
+
+/** Une image dont l'équipe est faite de ces Ladybug. */
+const team = (...ladybugs: Ladybug[]): Frame => ({ ...frame, ladybugs, team: ladybugs });
 
 describe('animations', () => {
   it('ouvre et referme la bouche de Ladybug, une image toutes les 120 ms', () => {
@@ -52,11 +58,19 @@ describe('animations', () => {
   });
 
   it('retient l’heure du début de l’agonie', () => {
-    const inAgony = { ...frame, ladybug: dying };
+    const started = agonyStarts(new Map(), team(dying), 50);
 
-    expect(agonyStart(null, inAgony, 50)).toBe(50);
-    expect(agonyStart(50, inAgony, 90)).toBe(50);
-    expect(agonyStart(50, { ...frame, ladybug: alive }, 130)).toBeNull();
+    expect(started).toStrictEqual(since(50));
+    expect(agonyStarts(started, team(dying), 90)).toStrictEqual(since(50));
+    expect(agonyStarts(started, team(alive), 130)).toStrictEqual(since(null));
+  });
+
+  it('donne à chaque Ladybug sa propre pose', () => {
+    const other = { ...alive, name: 'Paprika' };
+
+    const poses = posesOf(1000 + 120, [dying, other], since(1000), null).ladybugs;
+
+    expect(poses).toStrictEqual({ Cox: 'ladybugUp1', Paprika: 'ladybug' });
   });
 
   it('fait pulser les portes deux fois par seconde', () => {
@@ -64,7 +78,7 @@ describe('animations', () => {
   });
 
   it('dore les murs par intermittence et fait monter « +1 VIE » après une vie gagnée', () => {
-    const at = (elapsed: number) => posesOf(1000 + elapsed, alive, null, 1000).newLife;
+    const at = (elapsed: number) => posesOf(1000 + elapsed, [alive], since(null), 1000).newLife;
 
     expect(at(0)).toStrictEqual({ golden: true, opacity: 1, rise: 0 });
     expect(at(160)?.golden).toBe(false);
@@ -73,9 +87,9 @@ describe('animations', () => {
   });
 
   it('retient l’heure de la dernière vie gagnée', () => {
-    const won = { ...frame, ladybug: { ...alive, newLife: true } };
+    const won = team({ ...alive, newLife: true });
 
     expect(newLifeStart(null, won, 50)).toBe(50);
-    expect(newLifeStart(50, { ...frame, ladybug: alive }, 90)).toBe(50);
+    expect(newLifeStart(50, team(alive), 90)).toBe(50);
   });
 });

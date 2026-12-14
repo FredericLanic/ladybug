@@ -76,7 +76,7 @@ public final class GameSnapshotFactory {
 	}
 
 	static LadybugSnapshot ladybugOf(Ladybug ladybug, long agonyDuration) {
-		return new LadybugSnapshot(ladybug.getName(), ladybug.getPosition(), ladybug.getPositionBlock(),
+		return new LadybugSnapshot(ladybug.getName(), ladybug.getColor(), ladybug.getPosition(), ladybug.getPositionBlock(),
 		        ladybug.getViewDirection(), ladybug.getStatus(), ladybug.getLeftLifes(), ladybug.isNewLife(),
 		        ladybug.getSpeedIndex(), ladybug.isEatenAMegaPoint(), ladybug.isToBeTeleported(), agonyDuration);
 	}

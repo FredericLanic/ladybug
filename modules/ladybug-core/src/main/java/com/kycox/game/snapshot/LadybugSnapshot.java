@@ -16,6 +16,7 @@
  */
 package com.kycox.game.snapshot;
 
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.tools.Position;
 
@@ -23,6 +24,7 @@ import com.kycox.game.tools.Position;
  * Ladybug à un battement donné (étape 4.6).
  *
  * @param name            nom affiché
+ * @param color           sa couleur
  * @param position        position en pixels
  * @param block           case occupée
  * @param viewDirection   direction du regard (pour l'image)
@@ -34,7 +36,15 @@ import com.kycox.game.tools.Position;
  * @param toBeTeleported  vrai juste avant une téléportation
  * @param agonyDuration   durée de l'animation de mort, en millisecondes
  */
-public record LadybugSnapshot(String name, Position position, Position block, Position viewDirection,
-        LadybugStatus status, int leftLifes, boolean newLife, int speedIndex, boolean eatenAMegaPoint,
-        boolean toBeTeleported, long agonyDuration) {
+public record LadybugSnapshot(String name, LadybugColor color, Position position, Position block,
+        Position viewDirection, LadybugStatus status, int leftLifes, boolean newLife, int speedIndex,
+        boolean eatenAMegaPoint, boolean toBeTeleported, long agonyDuration) {
+
+	/** La photo d'un Ladybug bleu, la couleur quand on n'en choisit pas. */
+	public LadybugSnapshot(String name, Position position, Position block, Position viewDirection,
+	        LadybugStatus status, int leftLifes, boolean newLife, int speedIndex, boolean eatenAMegaPoint,
+	        boolean toBeTeleported, long agonyDuration) {
+		this(name, LadybugColor.BLUE, position, block, viewDirection, status, leftLifes, newLife, speedIndex,
+		        eatenAMegaPoint, toBeTeleported, agonyDuration);
+	}
 }

@@ -21,10 +21,11 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v4.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v5.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
+  LADYBUG_COLORS,
   GHOST_STATUSES,
   LADYBUG_STATUSES,
   LEVEL_RENDERINGS,
@@ -62,8 +63,9 @@ const frame: Frame = {
   numLevel: 1,
   score: 500,
   nbrPlayers: 2,
-  ladybug: {
+  ladybugs: [{
     name: 'Cox',
+    color: 'RED',
     position: here,
     block: here,
     viewDirection: { x: 1, y: 0 },
@@ -74,7 +76,8 @@ const frame: Frame = {
     eatenAMegaPoint: true,
     toBeTeleported: false,
     agonyDuration: 120,
-  },
+  }],
+  team: [{ name: 'Cox', color: 'RED', status: 'DEAD', leftLifes: 3, newLife: false }],
   ghosts: [
     {
       name: 'Krok',
@@ -95,7 +98,6 @@ const frame: Frame = {
     },
   ],
   litLampMode: false,
-  ladybugVisible: true,
   lamps: [here],
   contents: [{ coordinate: here, point: true, megaPoint: false, idRefFruit: 0 }],
   doors: [{ cell: here, openness: 0.5, approached: true }],
@@ -177,6 +179,7 @@ describe('contrat du protocole', () => {
       LadybugStatus: [...LADYBUG_STATUSES],
       GhostStatus: [...GHOST_STATUSES],
       GhostColor: [...GHOST_COLORS],
+      LadybugColor: [...LADYBUG_COLORS],
       MoveStyle: [...MOVE_STYLES],
       LevelRendering: [...LEVEL_RENDERINGS],
       MessageType: [...MESSAGE_TYPES],

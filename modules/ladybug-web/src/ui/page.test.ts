@@ -88,7 +88,7 @@ function setUp(search = '') {
     speaker,
   );
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
-  const welcome = () => receive({ type: 'welcome', protocolVersion: 4, playerName: 'joueur-1' });
+  const welcome = () => receive({ type: 'welcome', protocolVersion: 5, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
   /** Arrive dans une session : la salle n'existe que là. */
   const enter = () => {
@@ -522,7 +522,7 @@ describe('page', () => {
     expect(hud.hidden).toBe(true);
 
     const playing = sampleFrame('IN_GAME');
-    const withLives = (leftLifes: number) => ({ ...playing, numLevel: 2, score: 500, ladybug: { ...playing.ladybug, leftLifes } });
+    const withLives = (leftLifes: number) => ({ ...playing, numLevel: 2, score: 500, team: [{ ...playing.team[0], leftLifes }] });
     receive(withLives(5));
 
     expect(hud.hidden).toBe(false);

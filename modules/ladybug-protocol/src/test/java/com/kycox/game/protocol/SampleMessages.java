@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 
 import com.kycox.game.body.ghost.Ghost.MoveStyle;
 import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.constant.ladybug.LadybugStatus;
@@ -69,12 +70,14 @@ final class SampleMessages {
 
 	private static ServerMessage.Frame frame(Position target) {
 		var here = new Position(1, 2);
-		var ladybug = new LadybugSnapshot("Cox", here, here, new Position(1, 0), LadybugStatus.values()[0], 3, false,
+		var ladybug = new LadybugSnapshot("Cox", LadybugColor.RED, here, here, new Position(1, 0), LadybugStatus.values()[0], 3, false,
 		        1, true, false, 120L);
 		var ghost = new GhostSnapshot("Krok", GhostColor.values()[0], here, here, new Position(0, 1),
 		        GhostStatus.values()[0], true, 1, false, false, false, 2, MoveStyle.values()[0], 5, target);
 		var cell = new CellSnapshot(here, true, false, false, true, false, true, false, false, false, 0);
-		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, ladybug, List.of(ghost), false, true,
+		var member = new ServerMessage.TeamMember("Cox", LadybugColor.RED, LadybugStatus.values()[0], 3, false);
+		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, List.of(ladybug), List.of(member),
+		        List.of(ghost), false,
 		        List.of(here),
 		        List.of(new ServerMessage.CellContent(here, true, false, 0)), List.of(new DoorSnapshot(here, 0.5, true)),
 		        List.of(cell), List.of(new ServerMessage.RevealedWall(here, false, true, false, true, true)),

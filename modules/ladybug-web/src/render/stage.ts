@@ -23,7 +23,7 @@ import { t } from '../i18n/language';
 import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js';
 
 import type { Frame, Layout } from '../protocol/messages';
-import { agonyStart, newLifeStart, posesAt } from './animation';
+import { agonyStarts, newLifeStart, posesAt } from './animation';
 import { debugShapes, type DebugShapes } from './debug';
 import { toGold } from './gold';
 import { IMAGES, type ImageName } from './images';
@@ -163,7 +163,7 @@ export function createStage(
 ): Screen {
   let layout: Layout | null = null;
   let motion: Motion | null = null;
-  let agonySince: number | null = null;
+  let agonySince = new Map<string, number>();
   let newLifeSince: number | null = null;
   let ready: { app: Application; paint: Paint } | null = null;
   // quelque chose est arrivé depuis le dernier dessin
@@ -188,7 +188,7 @@ export function createStage(
     changed = false;
     gliding = isMoving(motion, time);
     const { nbrBlocksByLine: columns, nbrLines: rows } = layout;
-    const scene = buildScene(layout, frame, posesAt(time, frame.ladybug, agonySince, newLifeSince));
+    const scene = buildScene(layout, frame, posesAt(time, frame.ladybugs, agonySince, newLifeSince));
     const width = columns * BLOCK_SIZE;
     const height = rows * BLOCK_SIZE;
     const revealed = [...frame.revealedWalls, ...frame.revealedCells]
@@ -237,7 +237,7 @@ export function createStage(
       } else {
         const time = now();
         motion = startMotion(motion, message, time);
-        agonySince = agonyStart(agonySince, message, time);
+        agonySince = agonyStarts(agonySince, message, time);
         newLifeSince = newLifeStart(newLifeSince, message, time);
       }
       changed = true;

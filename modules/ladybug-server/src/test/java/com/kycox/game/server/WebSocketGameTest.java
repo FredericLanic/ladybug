@@ -124,20 +124,20 @@ class WebSocketGameTest {
 		player.send(new ClientMessage.Ready(true));
 		player.send(new ClientMessage.Start());
 		var frame = player.frameWith(GameStatus.IN_GAME);
-		var start = frame.ladybug().position();
+		var start = frame.ladybugs().get(0).position();
 		logger.info("Message sizes in bytes: layout {}, frame {}, ghosts in the frame {}", size(layout), size(frame),
 		        new ObjectMapper().writeValueAsBytes(frame.ghosts()).length);
 		var runtime = Runtime.getRuntime();
 		logger.info("Memory used by the running server and its test client: {} MB",
 		        (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
 
-		for (var turn = 0; turn < 40 && frame.ladybug().position().equals(start); turn++) {
+		for (var turn = 0; turn < 40 && frame.ladybugs().get(0).position().equals(start); turn++) {
 			player.send(new ClientMessage.Move(MoveDirection.values()[turn % 4]));
 			for (var i = 0; i < 5; i++) {
 				frame = player.next(ServerMessage.Frame.class);
 			}
 		}
-		assertThat(frame.ladybug().position()).isNotEqualTo(start);
+		assertThat(frame.ladybugs().get(0).position()).isNotEqualTo(start);
 
 		// un second navigateur rejoint la session en cours de partie : accueil, labyrinthe, puis l'état
 		var late = new Browser(client, address);
