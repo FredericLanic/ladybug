@@ -103,7 +103,7 @@ describe('point d’entrée de la page', () => {
     );
     // mon image, et une ligne par autre personne avec la sienne
     expect(elements.get('#portrait')?.replaceChildren).toHaveBeenCalledWith(
-      expect.objectContaining({ tag: 'span', className: 'portrait', parts: [expect.objectContaining({ alt: '' }), expect.objectContaining({ alt: '' })] }),
+      expect.objectContaining({ tag: 'span', className: 'portrait', parts: [expect.objectContaining({ alt: '' })] }),
     );
     socket.emit('message', {
       data: JSON.stringify(sampleLobby({ players: [{ name: 'joueur-2', character: null, ready: false, organizer: true }] })),

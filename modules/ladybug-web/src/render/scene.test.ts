@@ -77,7 +77,7 @@ describe('scène à dessiner', () => {
 
     const scene = buildScene(layout, frame({ ladybug }));
 
-    expect(scene.pictures).toContainEqual({ key: 'ladybug', image: 'ladybug', x: 24, y: 72, quarterTurns });
+    expect(scene.pictures).toContainEqual({ key: 'ladybug', image: `ladybug-${['left', 'up', 'right', 'down'][quarterTurns + 1]}`, x: 24, y: 72, quarterTurns: 0 });
   });
 
   it('cache Ladybug sur l’écran d’accueil', () => {
@@ -156,22 +156,8 @@ describe('scène à dessiner', () => {
     const shown = (ladybug: Poses['ladybug']) =>
       buildScene(layout, alive, { ...STILL, ladybug }).pictures.filter((picture) => picture.key === 'ladybug');
 
-    expect(shown('ladybugUp7').map((picture) => picture.image)).toStrictEqual(['ladybugUp7']);
+    expect(shown('ladybugUp7').map((picture) => picture.image)).toStrictEqual([expect.stringMatching(/^ladybugUp7-/)]);
     expect(shown(null)).toStrictEqual([]);
-  });
-
-  it('pose le logo OX sur Ladybug, tourné comme elle, et l’efface avec elle', () => {
-    const ladybug = { ...reference.ladybug, status: 'NORMAL' as const, viewDirection: { x: 1, y: 0 } };
-    const of = (image: Poses['ladybug']) =>
-      buildScene(layout, frame({ ladybug }), { ...STILL, ladybug: image }).pictures.filter((picture) =>
-        picture.key.startsWith('ladybug'),
-      );
-
-    const [body, logo] = of('ladybug');
-
-    expect(logo).toStrictEqual({ ...body, key: 'ladybug:skin', image: 'ladybugLogo' });
-    expect(logo.quarterTurns).toBe(1);
-    expect(of(null)).toStrictEqual([]);
   });
 
   it('rend sa couleur à un fantôme qui clignote, un temps sur deux', () => {

@@ -6,7 +6,7 @@ import type { CellContent, CellShape, Frame, GameStatus, Ghost, Layout, Position
 import type { Poses } from './animation';
 import { doorFaces, type DoorFace } from './doors';
 import { NEW_LIFE_GOLD } from './gold';
-import type { ImageName } from './images';
+import type { ImageName, LadybugPose, Side } from './images';
 import { isDetected, lightAt, observersOf } from './lamp';
 import { BLOCK_SIZE } from './walls';
 
@@ -131,20 +131,15 @@ function ghostPictures(ghost: Ghost, flashGrey: boolean): Picture[] {
   return parts.map((image, index) => ({ key: `${ghost.name}:${keys[index]}`, image, ...place }));
 }
 
-function ladybugPictures(frame: Frame, image: ImageName | null): Picture[] {
+function ladybugPictures(frame: Frame, pose: LadybugPose | null): Picture[] {
   const { ladybug, status } = frame;
-  if (!frame.ladybugVisible || image === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
+  if (!frame.ladybugVisible || pose === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
     return [];
   }
   const { x, y } = ladybug.viewDirection;
-  // l'image regarde vers le haut
-  const quarterTurns = x > 0 ? 1 : x < 0 ? -1 : y > 0 ? 2 : 0;
-  const place = { ...middle(ladybug.position), quarterTurns };
-  // le logo OX, posé par-dessus et tourné avec elle (réglage ladybug.skin du bureau, actif d'origine)
-  return [
-    { key: 'ladybug', image, ...place },
-    { key: 'ladybug:skin', image: 'ladybugLogo', ...place },
-  ];
+  const side: Side = x > 0 ? 'right' : x < 0 ? 'left' : y > 0 ? 'down' : 'up';
+  // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
+  return [{ key: 'ladybug', image: `${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
 }
 
 function contentDots(contents: CellContent[]): Dot[] {

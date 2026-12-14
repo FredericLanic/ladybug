@@ -92,6 +92,10 @@ export interface PageElements {
   newLife(): Node;
   /** Le décompte, au milieu du niveau. */
   countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
+  /** La question posée par Échap pendant la partie, et ses deux réponses. */
+  confirm: Pick<HTMLElement, 'hidden'>;
+  confirmYes: Pick<HTMLButtonElement, 'addEventListener' | 'focus'>;
+  confirmNo: Pick<HTMLButtonElement, 'addEventListener'>;
   /** Le labyrinthe et son bandeau. */
   board: Pick<HTMLElement, 'hidden'>;
   players: Pick<HTMLElement, 'replaceChildren'>;
@@ -203,6 +207,10 @@ export function startPage(
     // pas de labyrinthe en présentation : il revient avec le décompte, qui se pose en son milieu
     // entre la fin du décompte et la première image de la partie, il reste : le menu sauterait
     elements.board.hidden = !launched && !(waiting && (counting || session.countdownEnded));
+    // la partie finie, la question n'a plus d'objet
+    if (elements.board.hidden) {
+      elements.confirm.hidden = true;
+    }
     elements.start.disabled = asked || counting || !waiting || !organizer || !session.lobby?.canStart;
   };
 
@@ -240,15 +248,34 @@ export function startPage(
     closed: () => show(disconnected(session)),
   });
 
+  const leave = () => {
+    send({ type: 'leave' });
+    show(request(session, 'shared'));
+  };
+
+  // Échap : pose la question pendant la partie, ou la retire
+  const escape = () => {
+    if (!elements.confirm.hidden) {
+      elements.confirm.hidden = true;
+    } else if (!elements.board.hidden && session.place !== 'shared' && session.connected) {
+      elements.confirm.hidden = false;
+      elements.confirmYes.focus();
+    }
+  };
+  elements.confirmYes.addEventListener('click', () => {
+    elements.confirm.hidden = true;
+    leave();
+  });
+  elements.confirmNo.addEventListener('click', () => {
+    elements.confirm.hidden = true;
+  });
+
   const menu = startMenu(elements.menu, () => show(session), {
     playSolo: () => {
       send({ type: 'playSolo', settings: menu.settings() });
       show(request(session, 'solo'));
     },
-    leave: () => {
-      send({ type: 'leave' });
-      show(request(session, 'shared'));
-    },
+    leave: () => leave(),
     // l'organisateur peut changer les réglages de sa session jusqu'au lancement
     settingsChanged: () => {
       if (session.place === 'session' && isWaiting(session) && isOrganizer(session)) {
@@ -309,6 +336,7 @@ export function startPage(
       elements.debug.hidden = !debug;
       screen.setDebug(debug);
     },
+    escape,
   );
 
   show(session);

@@ -74,6 +74,10 @@
         transform: none;
         margin: 8px auto;
       }
+      /* pendant la partie, le labyrinthe seul : Échap propose de la quitter */
+      main:not(:has(#board[hidden])) aside {
+        display: none;
+      }
       /*
        * La poursuite, au-dessus du titre et seulement avec le menu d'accueil. Placée à part, elle
        * ne déplace rien ; les bandes d'images ont été composées comme au bureau.
@@ -325,6 +329,34 @@
         background: #000;
         font-size: 20px;
       }
+      /* la question posée par Échap, au milieu du labyrinthe */
+      #confirm {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 90%;
+        box-sizing: border-box;
+        padding: 8px 24px 16px;
+        border: 2px solid #6464ff;
+        border-radius: 10px;
+        background: #000;
+        font-size: 20px;
+      }
+      #confirm button {
+        margin: 0 8px;
+        padding: 4px 20px;
+        border: 2px solid #6464ff;
+        border-radius: 8px;
+        background: #000;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      #confirm button:focus-visible {
+        background: #6464ff;
+      }
       /* un même cadre pour chaque bloc, aussi large que les boutons du menu */
       .frame {
         box-sizing: border-box;
@@ -479,10 +511,6 @@
         height: 46px;
         vertical-align: middle;
       }
-      /* le logo est dessiné pour une coccinelle qui monte : un quart de tour le rend lisible, à gauche */
-      .portrait img[src*='OXup'] {
-        transform: rotate(90deg);
-      }
       #debug {
         position: fixed;
         top: 0;
@@ -576,7 +604,7 @@
           <button id="start" type="button" disabled hidden>Lancer</button>
         </section>
         <section id="settings" class="frame" hidden>
-          <p><label><input id="lit-lamp" type="checkbox" /> Mode lampe</label></p>
+          <p><label><input id="lit-lamp" type="checkbox" /> Mode lampe (multijoueur)</label></p>
           <p><label>Niveau de départ <select id="start-level"></select></label></p>
         </section>
         <section id="credits" class="frame" hidden>
@@ -587,7 +615,7 @@
         <p id="notice" role="status"></p>
       </aside>
       <div id="stage">
-        <div id="board">
+        <div id="board" hidden>
           <div id="game"></div>
           <div id="hud" hidden>
             <div><span class="label">Niveau</span><strong id="hud-level"></strong></div>
@@ -600,6 +628,11 @@
         </div>
         <p id="countdown" role="status" hidden></p>
         <p id="lost" role="alert" hidden>Connexion perdue</p>
+        <div id="confirm" role="alertdialog" aria-labelledby="confirm-title" hidden>
+          <p id="confirm-title">Quitter la partie ?</p>
+          <button id="confirm-yes" type="button" data-confirm>Oui</button>
+          <button id="confirm-no" type="button" data-confirm>Non</button>
+        </div>
       </div>
       <pre id="debug" hidden></pre>
     </main>

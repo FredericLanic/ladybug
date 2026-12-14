@@ -24,9 +24,10 @@ function press(key: string, { playing = true } = {}) {
   const move = vi.fn();
   const preventDefault = vi.fn();
   const debug = vi.fn();
-  listenKeyboard(target as unknown as KeyTarget, () => playing, move, debug);
+  const escape = vi.fn();
+  listenKeyboard(target as unknown as KeyTarget, () => playing, move, debug, escape);
   target.emit('keydown', { key, preventDefault });
-  return { move, preventDefault, debug, target };
+  return { move, preventDefault, debug, escape, target };
 }
 
 describe('clavier', () => {
@@ -40,6 +41,22 @@ describe('clavier', () => {
 
     expect(move).toHaveBeenCalledWith(direction);
     expect(preventDefault).toHaveBeenCalled();
+  });
+
+  it('signale Échap, une fois par appui', () => {
+    const { escape, target } = press('Escape');
+
+    target.emit('keydown', { key: 'Escape', repeat: true });
+
+    expect(escape).toHaveBeenCalledOnce();
+  });
+
+  it('laisse Entrée répondre à la question de sortie', () => {
+    const { debug, target } = press('Tab');
+
+    target.emit('keydown', { key: 'Enter', target: { dataset: { confirm: '' } } });
+
+    expect(debug).not.toHaveBeenCalled();
   });
 
   it('bascule le mode debug avec Entrée, une fois par appui', () => {
@@ -59,7 +76,7 @@ describe('clavier', () => {
   it('laisse Entrée à la saisie du code', () => {
     const target = fakeTarget();
     const debug = vi.fn();
-    listenKeyboard(target as unknown as KeyTarget, () => false, vi.fn(), debug);
+    listenKeyboard(target as unknown as KeyTarget, () => false, vi.fn(), debug, vi.fn());
 
     target.emit('keydown', { key: 'Enter', target: { type: 'text' } });
 
@@ -84,7 +101,7 @@ describe('clavier', () => {
     const target = fakeTarget();
     const move = vi.fn();
     let playing = false;
-    listenKeyboard(target as unknown as KeyTarget, () => playing, move, vi.fn());
+    listenKeyboard(target as unknown as KeyTarget, () => playing, move, vi.fn(), vi.fn());
     const held = { key: 'ArrowUp', repeat: true, preventDefault: vi.fn() };
 
     target.emit('keydown', held);
