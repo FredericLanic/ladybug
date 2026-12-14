@@ -17,6 +17,8 @@
 package com.kycox.game.engine.message;
 
 
+import java.text.MessageFormat;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -48,9 +50,10 @@ public class GameMessaging {
 
 	/** « manette 2 deconnectee : blub attend » (C57) : la partie est mise en pause. */
 	public void addPadLost(int padNumber, String character) {
-		// dans le jeu, Ladybug s'appelle « cox » (comme dans « je suis cox »)
-		var name = "Ladybug".equals(character) ? "cox" : character.toLowerCase();
-		messages.add(java.text.MessageFormat.format(ladybugMessagesBundle.getMessage("msg.padLost"), padNumber, name));
+		// Ladybug a son nom dans chaque langue (« cox » en français) ; les fantômes gardent le leur
+		var name = "Ladybug".equals(character) ? ladybugMessagesBundle.getMessage("msg.ladybug")
+		        : character.toLowerCase(Locale.ROOT);
+		messages.add(MessageFormat.format(ladybugMessagesBundle.getMessage("msg.padLost"), padNumber, name));
 	}
 
 	public void addPlayerMode(boolean isMultiPlayer) {

@@ -83,9 +83,11 @@ class GameMessagingTest {
 	}
 
 	@Test
-	@DisplayName("manette perdue : Ladybug s'appelle « cox » dans le message")
+	@DisplayName("manette perdue : Ladybug porte son nom dans la langue du joueur")
 	void aLostPadNamesLadybugCox() {
 		when(bundle.getMessage("msg.padLost")).thenReturn("manette {0} : {1} attend");
+
+		when(bundle.getMessage("msg.ladybug")).thenReturn("cox");
 
 		messaging.addPadLost(2, "Ladybug");
 

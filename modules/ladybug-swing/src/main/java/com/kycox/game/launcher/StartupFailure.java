@@ -17,6 +17,7 @@
 package com.kycox.game.launcher;
 
 import java.awt.GraphicsEnvironment;
+import java.util.ResourceBundle;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
@@ -43,20 +44,29 @@ public final class StartupFailure {
 
 	/** Explique l'échec et arrête le jeu (code de sortie 1). */
 	public static void reportAndExit(Throwable failure, String springXml) {
-		var cause = NestedExceptionUtils.getMostSpecificCause(failure);
-		// ex. « java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Zorge »
-		var causeText = cause.toString();
-		var message = "Ladybug n'a pas pu démarrer.\n\n"
-		        + "Configuration Spring : " + springXml + "\n"
-		        + "Cause : " + causeText;
-		if (springXml.startsWith("file:")) {
-			message += "\n\nCorrigez ce fichier, ou supprimez-le pour revenir à la configuration du jar.";
-		}
+		var message = describe(failure, springXml);
 		logger.error(message.replace("\n\n", " ").replace('\n', ' '));
 		if (!GraphicsEnvironment.isHeadless()) {
 			dialog.accept(message);
 		}
 		exit.accept(1);
+	}
+
+	/**
+	 * Le message dans la langue du poste. Spring n'a pas démarré : les textes sont lus
+	 * directement dans les fichiers de messages.
+	 */
+	static String describe(Throwable failure, String springXml) {
+		var texts = ResourceBundle.getBundle("messages");
+		// ex. « java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Zorge »
+		var cause = NestedExceptionUtils.getMostSpecificCause(failure).toString();
+		var message = texts.getString("startup.failed") + "\n\n"
+		        + texts.getString("startup.springXml") + springXml + "\n"
+		        + texts.getString("startup.cause") + cause;
+		if (springXml.startsWith("file:")) {
+			message += "\n\n" + texts.getString("startup.fixFile");
+		}
+		return message;
 	}
 
 	private StartupFailure() {
