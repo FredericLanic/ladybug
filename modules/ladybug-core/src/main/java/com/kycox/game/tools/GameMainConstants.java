@@ -40,6 +40,8 @@ public final class GameMainConstants {
 	public static final int NOFRUITID = -1;
 	// Période du timer du jeu
 	public static final int PACE = 40; // rythme en anglais :/
+	/** Durée pendant laquelle un Ladybug revenu en jeu ne peut pas être attrapé (à plusieurs). */
+	public static final int LADYBUG_PROTECTION_MS = 3000;
 	// Position en bas
 	public static final Position POINT_DOWN = new Position(0, 1);
 	// Position à gauche

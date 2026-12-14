@@ -24,6 +24,7 @@ import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.maze.Maze;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -40,6 +41,12 @@ public final class Ladybug extends UserBody {
 	/** La couleur de ce Ladybug, bleu tant qu'on n'en choisit pas une autre. */
 	@Setter
 	private LadybugColor color = LadybugColor.BLUE;
+	/** L'agonie de ce Ladybug à plusieurs : chacun a la sienne. */
+	@Getter(AccessLevel.NONE)
+	private final LadybugDying agony = new LadybugDying();
+	/** Battements restants pendant lesquels ce Ladybug ne peut pas être attrapé. */
+	@Getter(AccessLevel.NONE)
+	private int protectionBeats;
 
 	public int getEatenAIdRefFruit() {
 		return ladybugActions.getEatenAIdRefFruit();
@@ -66,6 +73,57 @@ public final class Ladybug extends UserBody {
 		return ladybugActions.isToBeTeleported();
 	}
 
+	/**
+	 * Ce Ladybug vient d'être attrapé : son agonie commence.
+	 *
+	 * @param agonyDuration la durée de l'agonie, en millisecondes
+	 */
+	public void startAgony(long agonyDuration) {
+		setStatus(LadybugStatus.DYING);
+		agony.setAgonyDuration(agonyDuration);
+		agony.initBip();
+	}
+
+	/**
+	 * Un battement de la vie de ce Ladybug à plusieurs : son agonie avance, ou sa
+	 * protection diminue. À la fin de l'agonie, il perd une vie, puis revient à la
+	 * case de départ, protégé, ou reste hors jeu s'il n'a plus de vie. La partie et
+	 * les autres personnages ne sont pas touchés.
+	 *
+	 * @param numLevel      le niveau en cours
+	 * @param startPosition la case de départ du niveau, en points à l'écran
+	 */
+	public void lifeBeat(int numLevel, Position startPosition) {
+		if (getStatus() == LadybugStatus.DYING) {
+			agony.inProgress();
+			if (agony.isEnd()) {
+				endOfAgony(numLevel, startPosition);
+			}
+		} else if (protectionBeats > 0) {
+			protectionBeats--;
+		}
+	}
+
+	private void endOfAgony(int numLevel, Position startPosition) {
+		lostsALife();
+		if (getLeftLifes() <= 0) {
+			setStatus(LadybugStatus.DEAD);
+			return;
+		}
+		settingsForNewLevel(numLevel, startPosition);
+		protectionBeats = GameMainConstants.LADYBUG_PROTECTION_MS / GameMainConstants.PACE;
+	}
+
+	/** Vrai juste après un retour en jeu : les fantômes ne peuvent pas l'attraper. */
+	public boolean isProtected() {
+		return protectionBeats > 0;
+	}
+
+	/** Vrai quand ce Ladybug n'a plus de vie : il regarde la fin de la partie. */
+	public boolean isEliminated() {
+		return getStatus() == LadybugStatus.DEAD && getLeftLifes() <= 0;
+	}
+
 	public void move(Maze maze) {
 		if (ladybugActions.isToBeTeleported()) {
 			teleport(maze);
@@ -83,7 +141,8 @@ public final class Ladybug extends UserBody {
 
 	public LadybugActions setActions(Maze maze) {
 		ladybugActions = new LadybugActions();
-		if (getStatus() == LadybugStatus.DEAD) {
+		// mourant ou mort, il ne mange plus rien
+		if (!isAllowedToDoActions()) {
 			return ladybugActions;
 		}
 		// demi-tour accepté à tout moment, même en cours de case, dans les deux sens :
@@ -110,6 +169,7 @@ public final class Ladybug extends UserBody {
 		viewDirection = GameMainConstants.POINT_ZERO;
 		playerInput.reset();
 		setStatus(LadybugStatus.NORMAL);
+		protectionBeats = 0;
 		initSpeedIndex(getSpeedFunction().getRealIndexSpeed(numLevel));
 	}
 

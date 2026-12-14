@@ -236,4 +236,78 @@ class LadybugTest {
 		assertThat(ladybug).hasToString("Ladybug position: " + onABlock);
 		assertThat(ladybug.getName()).isEqualTo("Ladybug");
 	}
+
+	/** Une fonction de vitesse factice : le retour en jeu relit la vitesse du niveau. */
+	private void givenASpeed() {
+		var speed = mock(com.kycox.game.tools.maths.SpeedFunction.class);
+		when(speed.getRealIndexSpeed(4)).thenReturn(2);
+		ladybug.setSpeedFunction(speed);
+	}
+
+	/** Fait battre la vie de Ladybug ce nombre de fois. */
+	private void lifeBeats(int beats, Position start) {
+		for (var i = 0; i < beats; i++) {
+			ladybug.lifeBeat(4, start);
+		}
+	}
+
+	@Test
+	@DisplayName("mourante, elle ne mange plus rien")
+	void aDyingLadybugEatsNothing() {
+		ladybug.setPosition(onABlock);
+		currentBlock(POINT);
+		ladybug.startAgony(120);
+
+		var actions = ladybug.setActions(maze);
+
+		assertThat(actions.isEatenAPoint()).isFalse();
+	}
+
+	@Test
+	@DisplayName("à la fin de son agonie, elle perd une vie et revient au départ, protégée 3 s")
+	void afterTheAgonyItComesBackProtected() {
+		givenASpeed();
+		ladybug.setLeftLifes(3);
+		ladybug.setPosition(new Position(0, 0));
+		ladybug.startAgony(120);
+
+		lifeBeats(2, onABlock);
+		assertThat(ladybug.getStatus()).isEqualTo(LadybugStatus.DYING);
+		lifeBeats(1, onABlock);
+
+		assertThat(ladybug.getStatus()).isEqualTo(LadybugStatus.NORMAL);
+		assertThat(ladybug.getLeftLifes()).isEqualTo(2);
+		assertThat(ladybug.getPosition()).isEqualTo(onABlock);
+		assertThat(ladybug.getSpeedIndex()).isEqualTo(2);
+		assertThat(ladybug.isProtected()).isTrue();
+		assertThat(ladybug.isEliminated()).isFalse();
+
+		var protection = GameMainConstants.LADYBUG_PROTECTION_MS / GameMainConstants.PACE;
+		lifeBeats(protection - 1, onABlock);
+		assertThat(ladybug.isProtected()).isTrue();
+		lifeBeats(2, onABlock);
+		assertThat(ladybug.isProtected()).isFalse();
+	}
+
+	@Test
+	@DisplayName("sans vie à la fin de l'agonie, elle reste hors jeu")
+	void withoutALifeItStaysOut() {
+		ladybug.setLeftLifes(1);
+		ladybug.startAgony(40);
+
+		lifeBeats(1, onABlock);
+
+		assertThat(ladybug.getStatus()).isEqualTo(LadybugStatus.DEAD);
+		assertThat(ladybug.isEliminated()).isTrue();
+		assertThat(ladybug.isProtected()).isFalse();
+	}
+
+	@Test
+	@DisplayName("morte avec des vies (avant une partie), elle n'est pas éliminée")
+	void deadWithLivesIsNotEliminated() {
+		ladybug.setLeftLifes(3);
+		ladybug.setStatus(LadybugStatus.DEAD);
+
+		assertThat(ladybug.isEliminated()).isFalse();
+	}
 }
