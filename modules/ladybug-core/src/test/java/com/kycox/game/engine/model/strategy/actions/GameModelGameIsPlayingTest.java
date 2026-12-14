@@ -143,7 +143,7 @@ class GameModelGameIsPlayingTest {
 		order.verify(ladybug).manageNewLife();
 		order.verify(ladybug).setActions(maze);
 		order.verify(ghosts).setActions(ladybug, maze);
-		order.verify(ghosts).updateSeetings(4, maze);
+		order.verify(ghosts).updateSettings(4, maze);
 		order.verify(doors).beat();
 		order.verify(ladybug).move(maze);
 		order.verify(ghosts).move(ladybug, maze);
