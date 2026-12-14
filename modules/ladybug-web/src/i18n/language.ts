@@ -15,7 +15,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** La langue de la page : celle choisie dans les Paramètres, sinon celle du navigateur. */
-import { EN, FR, type Key } from './dictionary';
+import { TEXTS, type Key } from './dictionary';
 
 export type Language = 'en' | 'fr';
 
@@ -40,7 +40,7 @@ export function onLanguageChange(listener: () => void): void {
 
 /** Le texte de cette clé ; « {0} » devient la valeur donnée. */
 export function t(key: Key, value: string | number = ''): string {
-  return (language === 'fr' ? FR : EN)[key].replace('{0}', String(value));
+  return TEXTS[key][language === 'fr' ? 1 : 0].replace('{0}', String(value));
 }
 
 /** Le français pour un navigateur en français, l'anglais pour tous les autres. */

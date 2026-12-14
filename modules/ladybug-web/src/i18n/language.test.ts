@@ -18,7 +18,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import page from '../../index.html?raw';
 import { fakeTarget } from '../testing/fake-target';
-import { EN, FR } from './dictionary';
+import { TEXTS } from './dictionary';
 import { detectLanguage, onLanguageChange, setLanguage, startLanguage, t, translatePage } from './language';
 
 function element(attributes: Record<string, string>) {
@@ -92,11 +92,11 @@ describe('langue', () => {
     expect(image.title).toBe('');
   });
 
-  it('connaît toutes les clés de la page, et les écrit dans les deux langues', () => {
+  it('connaît toutes les clés de la page, et ne laisse aucun texte vide', () => {
     const keys = [...page.matchAll(/data-i18n(?:-label)?="([^"]+)"/g)].map((match) => match[1]);
 
     expect(keys.length).toBeGreaterThan(25);
-    expect(keys.filter((key) => !(key in EN))).toStrictEqual([]);
-    expect(Object.keys(FR).sort()).toStrictEqual(Object.keys(EN).sort());
+    expect(keys.filter((key) => !(key in TEXTS))).toStrictEqual([]);
+    expect(Object.values(TEXTS).flat()).not.toContain('');
   });
 });
