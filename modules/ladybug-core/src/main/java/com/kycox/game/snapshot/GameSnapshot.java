@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -37,7 +37,7 @@ import java.util.List;
  * @param numLevel       numéro du niveau
  * @param score          score de la partie
  * @param nbrPlayers     1 (Ladybug) plus un par fantôme joué par un humain
- * @param ladybug        Ladybug
+ * @param ladybugs       les Ladybug de la partie, dans l'ordre du groupe, au moins un
  * @param ghosts         les fantômes, dans l'ordre du groupe
  * @param maze           le labyrinthe
  * @param litLampMode    mode lampe (cercle de lumière autour des joueurs)
@@ -45,14 +45,28 @@ import java.util.List;
  * @param scoreMessages  messages de score affichés dans le labyrinthe
  * @param sounds         sons demandés pendant ce battement, dans l'ordre de l'énumération
  */
-public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, LadybugSnapshot ladybug,
+public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, List<LadybugSnapshot> ladybugs,
         List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
         List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, LobbySnapshot lobby) {
 
 	public GameSnapshot {
+		ladybugs = List.copyOf(ladybugs);
 		ghosts = List.copyOf(ghosts);
 		scoreMessages = List.copyOf(scoreMessages);
 		sounds = List.copyOf(sounds);
+	}
+
+	/** La photo d'une partie à un seul Ladybug. */
+	public GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, LadybugSnapshot ladybug,
+	        List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, LobbySnapshot lobby) {
+		this(status, numLevel, score, nbrPlayers, List.of(ladybug), ghosts, maze, litLampMode, levelRendering,
+		        scoreMessages, sounds, lobby);
+	}
+
+	/** Le premier Ladybug du groupe : le seul que l'écran du bureau montre pour l'instant. */
+	public LadybugSnapshot ladybug() {
+		return ladybugs.get(0);
 	}
 
 	/** Les fantômes joués par des humains, dans l'ordre du groupe (vide en solo). */

@@ -43,6 +43,9 @@ public final class Ladybug extends UserBody {
 	/** La couleur de ce Ladybug, bleu tant qu'on n'en choisit pas une autre. */
 	@Setter
 	private LadybugColor color = LadybugColor.BLUE;
+	/** Le nom qui distingue ce Ladybug : c'est aussi le personnage que choisit un joueur. */
+	@Setter
+	private String name = "Ladybug";
 	/** L'agonie de ce Ladybug à plusieurs : chacun a la sienne. */
 	@Getter(AccessLevel.NONE)
 	private final LadybugDying agony = new LadybugDying();

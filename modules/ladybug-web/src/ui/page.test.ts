@@ -88,7 +88,7 @@ function setUp(search = '') {
     speaker,
   );
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
-  const welcome = () => receive({ type: 'welcome', protocolVersion: 4, playerName: 'joueur-1' });
+  const welcome = () => receive({ type: 'welcome', protocolVersion: 5, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
   /** Arrive dans une session : la salle n'existe que là. */
   const enter = () => {
@@ -265,7 +265,7 @@ describe('page', () => {
     const watcher = { name: 'joueur-3', character: null, ready: false, organizer: false };
     enter();
     receive(sampleLobby({ players: [...sampleLobby().players, guest, watcher] }));
-    expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[ladybug-right]');
+    expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[blue/ladybug-right]');
     expect(players.replaceChildren).toHaveBeenLastCalledWith('[] Krok ✅ prêt', 'Spectateur');
 
     receive(sampleFrame('PROGRAM_PRESENTATION'));
@@ -514,6 +514,20 @@ describe('page', () => {
     expect(lobbyForm.hidden).toBe(false);
   });
 
+  it('à plusieurs, montre chaque Ladybug à sa couleur avec ses vies', () => {
+    const { livesCount, lives, welcome, receive, enter } = setUp();
+    welcome();
+    enter();
+    const playing = sampleFrame('IN_GAME');
+    const [cox] = playing.team;
+
+    receive({ ...playing, team: [{ ...cox, leftLifes: 3 }, { ...cox, name: 'Pickle', color: 'GREEN', leftLifes: 0 }] });
+
+    expect(livesCount.textContent).toBe('');
+    expect(lives.ariaLabel).toContain('Pickle : ');
+    expect(lives.replaceChildren).toHaveBeenLastCalledWith('[red/ladybug-right]', '3', '[green/ladybug-right]', '0');
+  });
+
   it('montre le bandeau pendant la partie : un rond par vie, un nombre au-delà de 5', () => {
     const { hud, hudLevel, hudScore, livesCount, lives, welcome, receive, enter } = setUp();
     welcome();
@@ -522,7 +536,7 @@ describe('page', () => {
     expect(hud.hidden).toBe(true);
 
     const playing = sampleFrame('IN_GAME');
-    const withLives = (leftLifes: number) => ({ ...playing, numLevel: 2, score: 500, ladybug: { ...playing.ladybug, leftLifes } });
+    const withLives = (leftLifes: number) => ({ ...playing, numLevel: 2, score: 500, team: [{ ...playing.team[0], leftLifes }] });
     receive(withLives(5));
 
     expect(hud.hidden).toBe(false);

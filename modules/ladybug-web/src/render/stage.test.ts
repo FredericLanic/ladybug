@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Frame, Layout } from '../protocol/messages';
@@ -34,7 +50,7 @@ const frame: Frame = {
   revealedCells: [],
   revealedWalls: [],
   // dans l'image de référence, Ladybug est morte : on ne la verrait pas
-  ladybug: { ...sampleFrame('IN_GAME').ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
+  ladybugs: [{ ...sampleFrame('IN_GAME').ladybugs[0], status: 'NORMAL', position: { x: 0, y: 0 } }],
   doors: [{ cell: { x: 1, y: 0 }, openness: 0, approached: false }],
   scoreMessages: [{ position: { x: 0, y: 0 }, value: '10', messageType: 'POINT', progress: 0 }],
 };
@@ -137,7 +153,7 @@ describe('dessin', () => {
   it('fait glisser Ladybug entre deux images, sans refaire les pastilles', async () => {
     const { screen, app, shown, layers, clock } = setUp();
     await shown();
-    const at = (x: number) => ({ ...frame, ladybug: { ...frame.ladybug, position: { x, y: 0 } } });
+    const at = (x: number) => ({ ...frame, ladybugs: [{ ...frame.ladybugs[0], position: { x, y: 0 } }] });
     screen.draw(layout);
     screen.draw(at(0));
     app().tick();
@@ -176,7 +192,7 @@ describe('dessin', () => {
     const [text] = labels.children;
 
     // plus d'une case d'un coup : saut net, sans glissement
-    draw({ ...frame, ladybug: { ...frame.ladybug, position: { x: 48, y: 0 } } });
+    draw({ ...frame, ladybugs: [{ ...frame.ladybugs[0], position: { x: 48, y: 0 } }] });
 
     expect(pictures.children).toStrictEqual(before);
     expect(labels.children).toStrictEqual([text]);
@@ -226,7 +242,7 @@ describe('dessin', () => {
       return (tube[1].calls.find(([name]) => name === 'stroke')![1] as { color: number }).color;
     };
     screen.draw(layout);
-    screen.draw({ ...frame, ladybug: { ...frame.ladybug, newLife: true } });
+    screen.draw({ ...frame, team: [{ ...frame.team[0], newLife: true }] });
     app().tick();
     const golden = colour();
 

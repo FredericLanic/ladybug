@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.visibility;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -5,12 +21,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
@@ -98,6 +116,7 @@ class VisibilityRuleTest {
 		when(ladybug.position()).thenReturn(LADYBUG);
 		var snapshot = mock(GameSnapshot.class);
 		when(snapshot.ladybug()).thenReturn(ladybug);
+		when(snapshot.ladybugs()).thenReturn(List.of(ladybug));
 		when(snapshot.ghosts()).thenReturn(List.of(ghosts));
 		when(snapshot.isInGame()).thenReturn(inGame);
 		when(snapshot.litLampMode()).thenReturn(litLampMode);
@@ -137,9 +156,52 @@ class VisibilityRuleTest {
 		assertThat(VisibilityRule.of(snapshot(true, true), Perception.STANDARD).isEverythingVisible()).isFalse();
 	}
 
+	// --- plusieurs Ladybug ---
+
+	private static LadybugSnapshot ladybugAt(Position position, LadybugStatus status) {
+		var ladybug = mock(LadybugSnapshot.class);
+		when(ladybug.position()).thenReturn(position);
+		when(ladybug.status()).thenReturn(status);
+		return ladybug;
+	}
+
+	private static VisibilityRule ruleOfTeam(LadybugSnapshot... ladybugs) {
+		var snapshot = snapshot(true, true);
+		when(snapshot.ladybugs()).thenReturn(List.of(ladybugs));
+		when(snapshot.ladybug()).thenReturn(ladybugs[0]);
+		return VisibilityRule.of(snapshot, Perception.STANDARD);
+	}
+
+	@Test
+	@DisplayName("À plusieurs : chaque Ladybug en vie éclaire, agonie comprise")
+	void everyLivingLadybugIsAnObserver() {
+		var rule = ruleOfTeam(ladybugAt(LADYBUG, LadybugStatus.NORMAL),
+		        ladybugAt(east(LADYBUG, 20), LadybugStatus.DYING));
+
+		assertThat(rule.observers()).containsExactly(LADYBUG, east(LADYBUG, 20));
+	}
+
+	@Test
+	@DisplayName("À plusieurs : un Ladybug sans vie n'éclaire plus")
+	void aDeadLadybugHasNoLampAnyMore() {
+		var rule = ruleOfTeam(ladybugAt(LADYBUG, LadybugStatus.DEAD),
+		        ladybugAt(east(LADYBUG, 20), LadybugStatus.NORMAL));
+
+		assertThat(rule.observers()).containsExactly(east(LADYBUG, 20));
+	}
+
+	@Test
+	@DisplayName("Tous les Ladybug morts : le premier garde sa lampe")
+	void theFirstLadybugKeepsItsLampWhenAllAreDead() {
+		var rule = ruleOfTeam(ladybugAt(LADYBUG, LadybugStatus.DEAD),
+		        ladybugAt(east(LADYBUG, 20), LadybugStatus.DEAD));
+
+		assertThat(rule.observers()).containsExactly(LADYBUG);
+	}
+
 	// --- chemins cachés : une zone cachée ne se voit que de l'intérieur ---
 
-	private static final java.util.Set<Position> ZONE = java.util.Set.of(new Position(3, 3), new Position(4, 3),
+	private static final Set<Position> ZONE = Set.of(new Position(3, 3), new Position(4, 3),
 	        new Position(5, 3), new Position(6, 3), new Position(7, 3));
 
 	private static Position pixelsOf(int x, int y) {

@@ -16,6 +16,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { setLanguage } from '../i18n/language';
 import type { CellShape, Frame, Ghost, Layout } from '../protocol/messages';
 import { sampleFrame } from '../testing/sample-frame';
 import type { Poses } from './animation';
@@ -41,10 +42,11 @@ const layout: Layout = {
   cells: [{ ...empty, teleportation: true }, { ...empty, ghostReviver: true }, empty, empty],
 };
 
-const STILL: Poses = { ladybug: 'ladybug', flashGrey: true, pulse: 0, newLife: null };
+const STILL: Poses = { ladybugs: { Cox: 'ladybug' }, flashGrey: true, blinkOff: false, pulse: 0, newLife: null };
 const buildScene = (of: Layout, image: Frame, poses = STILL) => sceneOf(of, image, poses);
 
 const reference = sampleFrame('IN_GAME');
+const [cox] = reference.ladybugs;
 const ghost: Ghost = { ...reference.ghosts[0], position: { x: 48, y: 0 }, direction: { x: 0, y: -1 }, camouflage: false };
 
 function frame(changes: Partial<Frame> = {}): Frame {
@@ -55,7 +57,7 @@ const names = (of: Frame) => buildScene(layout, of).pictures.map((picture) => pi
 
 describe('scène à dessiner', () => {
   it('pose les décors du labyrinthe', () => {
-    const scene = buildScene(layout, frame({ ladybug: { ...reference.ladybug, status: 'DEAD' } }));
+    const scene = buildScene(layout, frame({ ladybugs: [{ ...cox, status: 'DEAD' }] }));
 
     expect(scene.dots).toStrictEqual([
       { x: 24, y: 24, radius: 5, color: 0xffffff },
@@ -89,11 +91,11 @@ describe('scène à dessiner', () => {
     [{ x: -1, y: 0 }, -1],
     [{ x: 0, y: 1 }, 2],
   ])('tourne Ladybug vers %o', (viewDirection, quarterTurns) => {
-    const ladybug = { ...reference.ladybug, status: 'NORMAL' as const, position: { x: 0, y: 48 }, viewDirection };
+    const ladybug = { ...cox, status: 'NORMAL' as const, position: { x: 0, y: 48 }, viewDirection };
 
-    const scene = buildScene(layout, frame({ ladybug }));
+    const scene = buildScene(layout, frame({ ladybugs: [ladybug] }));
 
-    expect(scene.pictures).toContainEqual({ key: 'ladybug', image: `ladybug-${['left', 'up', 'right', 'down'][quarterTurns + 1]}`, x: 24, y: 72, quarterTurns: 0 });
+    expect(scene.pictures).toContainEqual({ key: 'ladybug:Cox', image: `red/ladybug-${['left', 'up', 'right', 'down'][quarterTurns + 1]}`, x: 24, y: 72, quarterTurns: 0 });
   });
 
   it('cache Ladybug sur l’écran d’accueil', () => {
@@ -168,11 +170,11 @@ describe('scène à dessiner', () => {
   });
 
   it('montre l’image de Ladybug demandée, ou rien quand son agonie est finie', () => {
-    const alive = frame({ ladybug: { ...reference.ladybug, status: 'DYING' } });
-    const shown = (ladybug: Poses['ladybug']) =>
-      buildScene(layout, alive, { ...STILL, ladybug }).pictures.filter((picture) => picture.key === 'ladybug');
+    const alive = frame({ ladybugs: [{ ...cox, status: 'DYING' }] });
+    const shown = (pose: Poses['ladybugs'][string]) =>
+      buildScene(layout, alive, { ...STILL, ladybugs: { Cox: pose } }).pictures.filter((picture) => picture.key === 'ladybug:Cox');
 
-    expect(shown('ladybugUp7').map((picture) => picture.image)).toStrictEqual([expect.stringMatching(/^ladybugUp7-/)]);
+    expect(shown('ladybugUp7').map((picture) => picture.image)).toStrictEqual([expect.stringMatching(/^red\/ladybugUp7-/)]);
     expect(shown(null)).toStrictEqual([]);
   });
 
@@ -185,21 +187,58 @@ describe('scène à dessiner', () => {
   });
 
   it('annonce la vie gagnée au-dessus de Ladybug, sur des murs dorés', () => {
-    const scene = buildScene(layout, frame(), { ...STILL, newLife: { golden: true, opacity: 0.5, rise: 10 } });
+    const alive = frame({ ladybugs: [{ ...cox, status: 'NORMAL' }] });
+    const scene = buildScene(layout, alive, { ...STILL, newLife: { golden: true, opacity: 0.5, rise: 10 } });
 
     expect(scene.golden).toBe(true);
     expect(scene.labels).toStrictEqual([
-      { text: '+1 VIE', x: reference.ladybug.position.x + 24, y: reference.ladybug.position.y - 10, opacity: 0.5, color: 0xffc424 },
+      { text: '+1 LIFE', x: cox.position.x + 24, y: cox.position.y - 10, opacity: 0.5, color: 0xffc424 },
     ]);
   });
 
   it('ne dessine ni Ladybug ni sa vie gagnée quand elle est hors de la lampe', () => {
-    const unseen = frame({ ladybugVisible: false });
+    const unseen = frame({ ladybugs: [] });
 
     const { pictures, labels } = buildScene(layout, unseen, { ...STILL, newLife: { golden: true, opacity: 0.5, rise: 10 } });
 
     expect(pictures.filter((picture) => picture.key.startsWith('ladybug'))).toStrictEqual([]);
-    expect(labels.map((label) => label.text)).not.toContain('+1 VIE');
+    expect(labels.map((label) => label.text)).not.toContain('+1 LIFE');
+  });
+
+  it('dessine chaque Ladybug avec sa couleur et sa pose', () => {
+    const two = frame({
+      ladybugs: [
+        { ...cox, status: 'NORMAL', position: { x: 0, y: 0 } },
+        { ...cox, name: 'Pickle', color: 'GREEN', status: 'NORMAL', position: { x: 48, y: 0 } },
+      ],
+    });
+
+    const { pictures } = buildScene(layout, two, { ...STILL, ladybugs: { Cox: 'ladybug', Pickle: 'ladybugUp3' } });
+
+    expect(pictures.filter((picture) => picture.key.startsWith('ladybug:')).map((picture) => picture.image)).toStrictEqual([
+      expect.stringMatching(/^red\/ladybug-/),
+      expect.stringMatching(/^green\/ladybugUp3-/),
+    ]);
+  });
+
+  it('estompe un Ladybug protégé, un temps sur deux, même sous la lampe', () => {
+    const shielded = { ...cox, status: 'NORMAL' as const, position: { x: 0, y: 0 }, protectedFromGhosts: true };
+    const alphaOf = (of: Frame, blinkOff: boolean) =>
+      buildScene(layout, of, { ...STILL, blinkOff }).pictures.find((picture) => picture.key === 'ladybug:Cox')!.alpha;
+
+    expect(alphaOf(frame({ ladybugs: [shielded] }), false)).toBeUndefined();
+    expect(alphaOf(frame({ ladybugs: [shielded] }), true)).toBe(0.3);
+    expect(alphaOf(frame({ ladybugs: [shielded], litLampMode: true, lamps: [{ x: 0, y: 0 }] }), true)).toBe(0.3);
+  });
+
+  it('annonce la vie gagnée dans la langue de la page', () => {
+    setLanguage('fr');
+    const alive = frame({ ladybugs: [{ ...cox, status: 'NORMAL' }] });
+
+    const scene = buildScene(layout, alive, { ...STILL, newLife: { golden: true, opacity: 1, rise: 0 } });
+    setLanguage('en');
+
+    expect(scene.labels.map((label) => label.text)).toStrictEqual(['+1 VIE']);
   });
 
   it('estompe au bord de la lumière un personnage joué, pas celui qui porte la lampe', () => {
@@ -207,7 +246,7 @@ describe('scène à dessiner', () => {
     const lamp = frame({
       litLampMode: true,
       lamps: [{ x: 0, y: 0 }],
-      ladybug: { ...reference.ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
+      ladybugs: [{ ...cox, status: 'NORMAL', position: { x: 0, y: 0 } }],
       ghosts: [edge],
     });
 
@@ -226,7 +265,7 @@ describe('scène à dessiner', () => {
     const lamp = frame({
       litLampMode: true,
       lamps: [{ x: 0, y: 0 }, played.position],
-      ladybug: { ...reference.ladybug, status: 'NORMAL', position: { x: 0, y: 0 } },
+      ladybugs: [{ ...cox, status: 'NORMAL', position: { x: 0, y: 0 } }],
       ghosts: [near, far, played],
       contents: [{ coordinate: { x: 20, y: 0 }, point: false, megaPoint: false, idRefFruit: 1 }],
     });

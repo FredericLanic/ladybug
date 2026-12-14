@@ -356,4 +356,14 @@ class LadybugTest {
 		ladybug.endAgony();
 		assertThat(ladybug.isEliminated()).isTrue();
 	}
+
+	@Test
+	@DisplayName("le nom est « Ladybug » par défaut, et se règle pour en distinguer plusieurs")
+	void theNameTellsLadybugsApart() {
+		assertThat(ladybug.getName()).isEqualTo("Ladybug");
+
+		ladybug.setName("Paprika");
+
+		assertThat(ladybug.getName()).isEqualTo("Paprika");
+	}
 }

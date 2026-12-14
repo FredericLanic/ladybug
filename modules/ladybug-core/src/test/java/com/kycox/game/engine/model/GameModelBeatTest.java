@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,10 +25,14 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.engine.sound.SoundDurations;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
@@ -61,9 +81,9 @@ class GameModelBeatTest {
 
 		gameModel = new GameModel(currentProgramStatus, mock(GameMessaging.class), gameModelManageAction,
 		        mock(Score.class), mock(GhostsGroup.class), groupMessages, mock(Ladybug.class),
-		        mock(LadybugDying.class), mock(NewSounds.class), mock(Maze.class), mock(LevelState.class), manageActionContext,
-		        publisher, tickScheduler, superPowerTimer, mock(com.kycox.game.engine.sound.SoundDurations.class),
-		        new Lobby(java.util.List::of), // un vrai salon, sans fantôme : il répond toujours
+		        mock(LadybugsGroup.class), mock(LadybugDying.class), mock(NewSounds.class), mock(Maze.class), mock(LevelState.class), manageActionContext,
+		        publisher, tickScheduler, superPowerTimer, mock(SoundDurations.class),
+		        new Lobby(List::of), // un vrai salon, sans fantôme : il répond toujours
 		        mock(PlayerInputs.class));
 	}
 

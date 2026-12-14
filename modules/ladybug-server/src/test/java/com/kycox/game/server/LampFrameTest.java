@@ -20,15 +20,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.protocol.ServerMessage.CellContent;
 import com.kycox.game.protocol.ServerMessage.Frame;
 import com.kycox.game.protocol.ServerMessage.RevealedWall;
+import com.kycox.game.protocol.ServerMessage.TeamMember;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -68,6 +71,45 @@ class LampFrameTest {
 		        LevelRendering.LINES_RENDERING, messages, List.of(), null);
 	}
 
+	/** Ladybug en colonne 0, Paprika en colonne 15 et Pickle, dans cet état, en colonne 17. */
+	private static GameSnapshot team(LadybugStatus pickle) {
+		var one = snapshot(true, Set.of());
+		return new GameSnapshot(one.status(), one.numLevel(), one.score(), one.nbrPlayers(),
+		        List.of(ladybug("Ladybug", 0, LadybugStatus.NORMAL), ladybug("Paprika", 15, LadybugStatus.NORMAL),
+		                ladybug("Pickle", 17, pickle)),
+		        one.ghosts(), one.maze(), one.litLampMode(), one.levelRendering(), one.scoreMessages(), one.sounds(),
+		        one.lobby());
+	}
+
+	private static LadybugSnapshot ladybug(String name, int column, LadybugStatus status) {
+		return new LadybugSnapshot(name, pixels(column), new Position(column, 0), new Position(1, 0), status, 2,
+		        false, 1, false, false, 120L);
+	}
+
+	private static List<String> ladybugNames(Frame frame) {
+		return frame.ladybugs().stream().map(LadybugSnapshot::name).toList();
+	}
+
+	@Test
+	void eachLadybugSeesOnlyTheTeammatesInItsOwnLamp() {
+		var first = factory.frame(team(LadybugStatus.NORMAL), "Ladybug");
+		var second = factory.frame(team(LadybugStatus.NORMAL), "Paprika");
+
+		assertThat(first.lamps()).containsExactly(pixels(0));
+		assertThat(ladybugNames(first)).containsExactly("Ladybug");
+		assertThat(second.lamps()).containsExactly(pixels(15));
+		assertThat(ladybugNames(second)).containsExactly("Paprika", "Pickle");
+		assertThat(first.team()).extracting(TeamMember::name).containsExactly("Ladybug", "Paprika", "Pickle");
+	}
+
+	@Test
+	void aLadybugWithoutLifeWatchesLikeASpectator() {
+		var snapshot = team(LadybugStatus.DEAD);
+
+		assertThat(factory.frame(snapshot, "Pickle")).isEqualTo(factory.frame(snapshot, null));
+		assertThat(factory.frame(snapshot, null).lamps()).containsExactly(pixels(0), pixels(15), pixels(20));
+	}
+
 	private static GameSnapshot lamps() {
 		return snapshot(true, Set.of());
 	}
@@ -88,7 +130,7 @@ class LampFrameTest {
 		var frame = factory.frame(lamps(), "Ladybug");
 
 		assertThat(frame.lamps()).containsExactly(pixels(0));
-		assertThat(frame.ladybugVisible()).isTrue();
+		assertThat(frame.ladybugs()).extracting(LadybugSnapshot::name).containsExactly("Ladybug");
 		assertThat(names(frame)).containsExactly("Fizz");
 		assertThat(frame.contents()).extracting(content -> content.coordinate().x()).containsExactly(0, 1, 2, 3, 4);
 		assertThat(frame.doors()).extracting(DoorSnapshot::cell).containsExactly(new Position(1, 0));
@@ -105,10 +147,8 @@ class LampFrameTest {
 		var frame = factory.frame(lamps(), "Krok");
 
 		assertThat(frame.lamps()).containsExactly(pixels(20));
-		assertThat(frame.ladybugVisible()).isFalse();
-		assertThat(frame.ladybug().position()).isEqualTo(new Position(0, 0));
-		assertThat(frame.ladybug().block()).isEqualTo(new Position(0, 0));
-		assertThat(frame.ladybug().leftLifes()).isEqualTo(3);
+		assertThat(frame.ladybugs()).isEmpty();
+		assertThat(frame.team()).extracting(TeamMember::leftLifes).containsExactly(3);
 		assertThat(names(frame)).containsExactly("Krok");
 		assertThat(frame.contents()).extracting(CellContent::coordinate).contains(new Position(20, 0))
 		        .doesNotContain(new Position(0, 0));
@@ -119,7 +159,7 @@ class LampFrameTest {
 		var spectator = factory.frame(lamps(), null);
 
 		assertThat(spectator.lamps()).containsExactly(pixels(0), pixels(20));
-		assertThat(spectator.ladybugVisible()).isTrue();
+		assertThat(spectator.ladybugs()).hasSize(1);
 		assertThat(names(spectator)).containsExactly("Krok", "Fizz");
 		assertThat(spectator.contents()).hasSize(WIDTH);
 		assertThat(spectator.ghosts()).allSatisfy(ghost -> assertThat(ghost.target()).isNotNull());
@@ -130,7 +170,7 @@ class LampFrameTest {
 	@Test
 	void aZoneRevealedFarAwayStaysSecret() {
 		var hidden = IntStream.range(19, WIDTH).mapToObj(x -> new Position(x, 0))
-		        .collect(java.util.stream.Collectors.toSet());
+		        .collect(Collectors.toSet());
 		var snapshot = snapshot(true, hidden);
 
 		assertThat(factory.frame(snapshot, null).revealedCells()).isNotEmpty();

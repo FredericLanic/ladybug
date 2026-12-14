@@ -24,7 +24,7 @@ describe('image d’un personnage', () => {
   });
 
   it('montre la coccinelle', () => {
-    expect(portraitOf('Ladybug', {})).toStrictEqual(['ladybug-right']);
+    expect(portraitOf('Ladybug', {})).toStrictEqual(['blue/ladybug-right']);
   });
 
   it('ne montre rien tant que la couleur est inconnue', () => {

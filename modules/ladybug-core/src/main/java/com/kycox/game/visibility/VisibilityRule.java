@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -23,7 +23,9 @@ import java.util.Set;
 
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;
@@ -33,7 +35,7 @@ import com.kycox.game.tools.Utils;
  * est visible ? Elle sort de {@code CentralView} (module {@code ladybug-swing}) les distances écrites en dur, et
  * se teste sans écran.
  * <p>
- * Les observateurs sont Ladybug et les fantômes joués par un humain. En écran
+ * Les observateurs sont les Ladybug en vie et les fantômes joués par un humain. En écran
  * partagé, la vue unique montre l'union de ce que perçoivent tous les joueurs
  * locaux. Les murs ne bloquent pas la vue.
  */
@@ -54,16 +56,25 @@ public final class VisibilityRule {
 	}
 
 	/**
-	 * Règle d'un battement : observateurs = Ladybug et les fantômes humains. Le
+	 * Règle d'un battement : observateurs = les Ladybug en vie et les fantômes humains. Le
 	 * voile du mode lampe est posé pendant la partie et dès l'écran « Niveau I »
 	 * ; ailleurs (présentation, fin de niveau...), tout est visible.
 	 */
 	public static VisibilityRule of(GameSnapshot snapshot, Perception perception) {
 		var observers = new ArrayList<Position>();
-		observers.add(snapshot.ladybug().position());
+		lampBearers(snapshot).forEach(ladybug -> observers.add(ladybug.position()));
 		snapshot.ghosts().stream().filter(ghost -> !ghost.computed()).forEach(ghost -> observers.add(ghost.position()));
 		var veiled = snapshot.isInGame() || snapshot.is(GameStatus.LEVEL_STARTING);
 		return new VisibilityRule(!veiled || !snapshot.litLampMode(), observers, perception);
+	}
+
+	/**
+	 * Les Ladybug qui éclairent : ceux qui ne sont pas morts, agonie comprise. S'ils le sont
+	 * tous (fin de partie), le premier garde sa lampe.
+	 */
+	private static List<LadybugSnapshot> lampBearers(GameSnapshot snapshot) {
+		var alive = snapshot.ladybugs().stream().filter(ladybug -> ladybug.status() != LadybugStatus.DEAD).toList();
+		return alive.isEmpty() ? List.of(snapshot.ladybug()) : alive;
 	}
 
 	/** Tout est-il visible (hors partie ou sans mode lampe) ? Alors aucune case n'est masquée. */
@@ -71,7 +82,7 @@ public final class VisibilityRule {
 		return everythingVisible;
 	}
 
-	/** Positions (en pixels) des observateurs : Ladybug et les fantômes humains. */
+	/** Positions (en pixels) des observateurs : les Ladybug et les fantômes humains. */
 	public List<Position> observers() {
 		return observers;
 	}

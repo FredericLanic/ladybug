@@ -1,4 +1,20 @@
 /**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+/**
  * Le dessin avec PixiJS : les murs une fois par labyrinthe, le reste à chaque image du serveur.
  * Les messages ne font que noter ce qui est arrivé ; c'est la boucle de PixiJS qui dessine
  * (pattern « Game Loop »). Entre deux images du serveur, les personnages glissent (motion.ts).
@@ -7,7 +23,7 @@ import { t } from '../i18n/language';
 import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js';
 
 import type { Frame, Layout } from '../protocol/messages';
-import { agonyStart, newLifeStart, posesAt } from './animation';
+import { agonyStarts, newLifeStart, posesAt } from './animation';
 import { debugShapes, type DebugShapes } from './debug';
 import { toGold } from './gold';
 import { IMAGES, type ImageName } from './images';
@@ -147,7 +163,7 @@ export function createStage(
 ): Screen {
   let layout: Layout | null = null;
   let motion: Motion | null = null;
-  let agonySince: number | null = null;
+  let agonySince = new Map<string, number>();
   let newLifeSince: number | null = null;
   let ready: { app: Application; paint: Paint } | null = null;
   // quelque chose est arrivé depuis le dernier dessin
@@ -172,7 +188,7 @@ export function createStage(
     changed = false;
     gliding = isMoving(motion, time);
     const { nbrBlocksByLine: columns, nbrLines: rows } = layout;
-    const scene = buildScene(layout, frame, posesAt(time, frame.ladybug, agonySince, newLifeSince));
+    const scene = buildScene(layout, frame, posesAt(time, frame.ladybugs, agonySince, newLifeSince));
     const width = columns * BLOCK_SIZE;
     const height = rows * BLOCK_SIZE;
     const revealed = [...frame.revealedWalls, ...frame.revealedCells]
@@ -221,7 +237,7 @@ export function createStage(
       } else {
         const time = now();
         motion = startMotion(motion, message, time);
-        agonySince = agonyStart(agonySince, message, time);
+        agonySince = agonyStarts(agonySince, message, time);
         newLifeSince = newLifeStart(newLifeSince, message, time);
       }
       changed = true;

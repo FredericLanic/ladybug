@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -50,7 +50,7 @@ public final class GameSnapshotFactory {
 		var levelState = model.getLevelState();
 		return new GameSnapshot(status.getGameStatus(), status.getNumLevel(), model.getGameScore().getScore(),
 		        model.getNbrPlayers(),
-		        ladybugOf(model.getLadybug(), model.getLadybugDying().getAgonyDuration()),
+		        ladybugsOf(model),
 		        model.getGroupGhosts().getGhosts().stream().map(GameSnapshotFactory::ghostOf).toList(),
 		        mazeOf(model.getMaze()), levelState.isLitLampMode(), levelState.getLevelRendering(),
 		        model.getGroupMessages().getMessages().stream()
@@ -69,10 +69,17 @@ public final class GameSnapshotFactory {
 		        .toList(), lobby.activeRow(), lobby.activeColumn().name(), lobby.isReady());
 	}
 
+	/** Tous les Ladybug ; l'agonie dure le temps du même son pour chacun. */
+	private static List<LadybugSnapshot> ladybugsOf(GameModel model) {
+		var agonyDuration = model.getLadybugDying().getAgonyDuration();
+		return model.getLadybugs().getLadybugs().stream().map(ladybug -> ladybugOf(ladybug, agonyDuration)).toList();
+	}
+
 	static LadybugSnapshot ladybugOf(Ladybug ladybug, long agonyDuration) {
-		return new LadybugSnapshot(ladybug.getName(), ladybug.getPosition(), ladybug.getPositionBlock(),
+		return new LadybugSnapshot(ladybug.getName(), ladybug.getColor(), ladybug.getPosition(), ladybug.getPositionBlock(),
 		        ladybug.getViewDirection(), ladybug.getStatus(), ladybug.getLeftLifes(), ladybug.isNewLife(),
-		        ladybug.getSpeedIndex(), ladybug.isEatenAMegaPoint(), ladybug.isToBeTeleported(), agonyDuration);
+		        ladybug.getSpeedIndex(), ladybug.isEatenAMegaPoint(), ladybug.isToBeTeleported(), agonyDuration,
+		        ladybug.isProtected());
 	}
 
 	static GhostSnapshot ghostOf(Ghost ghost) {
@@ -88,7 +95,7 @@ public final class GameSnapshotFactory {
 		var level = maze.getCurrentLevel();
 		if (level == null) {
 			// avant le tout premier niveau préparé
-			return new MazeSnapshot(maze.getLayoutVersion(), 0, 0, java.util.List.of());
+			return new MazeSnapshot(maze.getLayoutVersion(), 0, 0, List.of());
 		}
 		return new MazeSnapshot(maze.getLayoutVersion(), level.getNbrBlocksByLine(), level.getNbrLines(),
 		        maze.getScreenBlocks().stream().map(GameSnapshotFactory::cellOf).toList(),

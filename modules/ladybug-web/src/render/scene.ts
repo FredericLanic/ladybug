@@ -21,8 +21,9 @@
 import type { CellContent, CellShape, Frame, GameStatus, Ghost, Layout, Position } from '../protocol/messages';
 import type { Poses } from './animation';
 import { doorFaces, type DoorFace } from './doors';
+import { t } from '../i18n/language';
 import { NEW_LIFE_GOLD } from './gold';
-import type { ImageName, LadybugPose, Side } from './images';
+import { colorFolder, type ImageName, type Side } from './images';
 import { isDetected, lightAt, observersOf } from './lamp';
 import { BLOCK_SIZE } from './walls';
 
@@ -147,15 +148,36 @@ function ghostPictures(ghost: Ghost, flashGrey: boolean): Picture[] {
   return parts.map((image, index) => ({ key: `${ghost.name}:${keys[index]}`, image, ...place }));
 }
 
-function ladybugPictures(frame: Frame, pose: LadybugPose | null): Picture[] {
-  const { ladybug, status } = frame;
-  if (!frame.ladybugVisible || pose === null || ladybug.status === 'DEAD' || WITHOUT_LADYBUG.includes(status)) {
+/** La transparence d'un Ladybug protégé, au temps estompé de son clignotement. */
+const PROTECTED_ALPHA = 0.3;
+
+/** Le côté vers lequel regarde un Ladybug : la droite et la gauche d'abord, le haut par défaut. */
+function sideOf({ x, y }: Position): Side {
+  if (x !== 0) {
+    return x > 0 ? 'right' : 'left';
+  }
+  return y > 0 ? 'down' : 'up';
+}
+
+function ladybugPictures(frame: Frame, poses: Poses['ladybugs'], blinkOff: boolean): Picture[] {
+  if (WITHOUT_LADYBUG.includes(frame.status)) {
     return [];
   }
-  const { x, y } = ladybug.viewDirection;
-  const side: Side = x > 0 ? 'right' : x < 0 ? 'left' : y > 0 ? 'down' : 'up';
-  // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
-  return [{ key: 'ladybug', image: `${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
+  return frame.ladybugs.flatMap((ladybug) => {
+    const pose = poses[ladybug.name];
+    if (!pose || ladybug.status === 'DEAD') {
+      return [];
+    }
+    const side = sideOf(ladybug.viewDirection);
+    // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
+    const picture: Picture = {
+      key: `ladybug:${ladybug.name}`,
+      image: `${colorFolder(ladybug.color)}/${pose}-${side}`,
+      ...middle(ladybug.position),
+      quarterTurns: 0,
+    };
+    return [ladybug.protectedFromGhosts && blinkOff ? { ...picture, alpha: PROTECTED_ALPHA } : picture];
+  });
 }
 
 function contentDots(contents: CellContent[]): Dot[] {
@@ -175,15 +197,20 @@ function fruitPictures(contents: CellContent[]): Picture[] {
     }));
 }
 
-/** La vie gagnée, au-dessus de Ladybug. */
+/** La vie gagnée, au-dessus de chaque Ladybug en jeu qu'on voit. */
 function newLifeLabels(frame: Frame, newLife: Poses['newLife']): Label[] {
-  if (newLife === null || !frame.ladybugVisible) {
+  if (newLife === null) {
     return [];
   }
-  const { x, y } = frame.ladybug.position;
-  return [
-    { text: '+1 VIE', x: x + BLOCK_SIZE / 2, y: y - newLife.rise, opacity: newLife.opacity, color: NEW_LIFE_GOLD },
-  ];
+  return frame.ladybugs
+    .filter((ladybug) => ladybug.status !== 'DEAD')
+    .map(({ position: { x, y } }) => ({
+      text: t('newLife'),
+      x: x + BLOCK_SIZE / 2,
+      y: y - newLife.rise,
+      opacity: newLife.opacity,
+      color: NEW_LIFE_GOLD,
+    }));
 }
 
 /** En mode lampe, ce qui est posé sur le labyrinthe reçoit la même lumière que lui. */
@@ -192,7 +219,7 @@ function lit(pictures: Picture[], observers: Position[] | null): Picture[] {
     ? pictures
     : pictures.map((picture) => ({
         ...picture,
-        alpha: lightAt(observers, { x: picture.x - BLOCK_SIZE / 2, y: picture.y - BLOCK_SIZE / 2 }),
+        alpha: lightAt(observers, { x: picture.x - BLOCK_SIZE / 2, y: picture.y - BLOCK_SIZE / 2 }) * (picture.alpha ?? 1),
       }));
 }
 
@@ -227,7 +254,7 @@ export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
     golden: poses.newLife?.golden ?? false,
     pictures: [
       ...lit([...decor, ...fruitPictures(contents)], observers),
-      ...lit(ladybugPictures(frame, poses.ladybug), observers),
+      ...lit(ladybugPictures(frame, poses.ladybugs, poses.blinkOff), observers),
       ...seenGhosts(frame, observers, poses.flashGrey),
     ],
     labels: [

@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.protocol;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -16,6 +32,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.kycox.game.body.ghost.Ghost.MoveStyle;
 import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.constant.ladybug.LadybugStatus;
@@ -65,7 +82,7 @@ class ProtocolContractTest {
 		}
 		var enums = contract.putObject("enums");
 		Stream.<Class<? extends Enum<?>>>of(MoveDirection.class, GameStatus.class, LadybugStatus.class,
-		        GhostStatus.class, GhostColor.class, MoveStyle.class, LevelRendering.class, MessageType.class,
+		        GhostStatus.class, GhostColor.class, LadybugColor.class, MoveStyle.class, LevelRendering.class, MessageType.class,
 		        Sounds.class).forEach(type -> {
 			        var values = enums.putArray(type.getSimpleName());
 			        Arrays.stream(type.getEnumConstants()).forEach(value -> values.add(value.name()));
