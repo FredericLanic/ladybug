@@ -14,6 +14,8 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { onLanguageChange, t } from '../i18n/language';
+
 /** Le bouton qui coupe le son ; le choix est retenu d'une visite à l'autre. */
 const KEY = 'ladybug.muted';
 
@@ -29,7 +31,7 @@ export function startMute(button: MuteButton, storage: () => Storage, apply: (mu
   }
 
   const show = () => {
-    const label = muted ? 'Remettre le son' : 'Couper le son';
+    const label = t(muted ? 'unmute' : 'mute');
     button.textContent = muted ? '🔇' : '🔊';
     button.title = label;
     button.ariaLabel = label;
@@ -45,5 +47,6 @@ export function startMute(button: MuteButton, storage: () => Storage, apply: (mu
     }
     show();
   });
+  onLanguageChange(show);
   show();
 }

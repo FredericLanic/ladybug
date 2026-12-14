@@ -44,6 +44,7 @@ import com.kycox.game.engine.controller.NetworkController;
 import com.kycox.game.engine.controller.WaitingRoom;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.ClientMessage;
+import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.MoveDirection;
@@ -96,7 +97,7 @@ class GameWebSocketHandlerTest {
 		return texts.getAllValues().stream().map(text -> codec.decodeFromServer(text.getPayload())).toList();
 	}
 
-	private void assertDismissed(String reason) throws IOException {
+	private void assertDismissed(RejectionReason reason) throws IOException {
 		assertThat(sent()).last().isEqualTo(new ServerMessage.Rejected(reason));
 		verify(session).close(CloseStatus.POLICY_VIOLATION);
 	}
@@ -140,7 +141,7 @@ class GameWebSocketHandlerTest {
 		receive("pas du JSON");
 		hello();
 
-		assertDismissed("Message illisible");
+		assertDismissed(RejectionReason.UNREADABLE_MESSAGE);
 		assertThat(sent()).hasSize(1);
 	}
 
@@ -148,14 +149,14 @@ class GameWebSocketHandlerTest {
 	void anotherProtocolVersionIsRefused() throws Exception {
 		receive(new ClientMessage.Hello(Protocol.VERSION + 1));
 
-		assertDismissed("Version du protocole attendue : " + Protocol.VERSION);
+		assertDismissed(RejectionReason.OUTDATED_PAGE);
 	}
 
 	@Test
 	void anOrderBeforeTheHelloIsRefused() throws Exception {
 		receive(new ClientMessage.Move(MoveDirection.UP));
 
-		assertDismissed("Bonjour attendu");
+		assertDismissed(RejectionReason.HELLO_EXPECTED);
 		verifyNoInteractions(controller);
 	}
 
@@ -164,7 +165,7 @@ class GameWebSocketHandlerTest {
 		hello();
 		hello();
 
-		assertDismissed("Bonjour déjà reçu");
+		assertDismissed(RejectionReason.HELLO_ALREADY_RECEIVED);
 	}
 
 	@Test
@@ -210,10 +211,10 @@ class GameWebSocketHandlerTest {
 		receive(new ClientMessage.ExpectPlayers(9));
 		receive(new ClientMessage.Ready(true));
 
-		assertThat(sent()).contains(new ServerMessage.Rejected("Personnage indisponible"),
-		        new ServerMessage.Rejected("Nombre de joueurs refusé"),
-		        new ServerMessage.Rejected("Impossible de lancer la partie"),
-		        new ServerMessage.Rejected("Confirmation refusée"));
+		assertThat(sent()).contains(new ServerMessage.Rejected(RejectionReason.CHARACTER_UNAVAILABLE),
+		        new ServerMessage.Rejected(RejectionReason.PLAYER_COUNT_REFUSED),
+		        new ServerMessage.Rejected(RejectionReason.START_IMPOSSIBLE),
+		        new ServerMessage.Rejected(RejectionReason.CONFIRMATION_REFUSED));
 		verify(session, never()).close(any());
 	}
 
@@ -223,7 +224,7 @@ class GameWebSocketHandlerTest {
 
 		handler.handleTransportError(session, new IOException("cut"));
 		handler.afterConnectionClosed(session, CloseStatus.NORMAL);
-		sessions.send(new ServerMessage.Rejected("après le départ"));
+		sessions.send(new ServerMessage.Rejected(RejectionReason.SERVER_FULL));
 
 		verify(room).leave("joueur-1");
 		assertThat(sent()).hasSize(1);
@@ -302,8 +303,8 @@ class GameWebSocketHandlerTest {
 		receive(new ClientMessage.CreateSession(2, new GameSettings(false, 1)));
 		receive(new ClientMessage.JoinSession("ZZZZ"));
 
-		assertThat(sent()).contains(new ServerMessage.Rejected("Serveur complet"),
-		        new ServerMessage.Rejected("Session inconnue"));
+		assertThat(sent()).contains(new ServerMessage.Rejected(RejectionReason.SERVER_FULL),
+		        new ServerMessage.Rejected(RejectionReason.UNKNOWN_SESSION));
 		verify(room, never()).leave(any());
 	}
 
@@ -317,6 +318,6 @@ class GameWebSocketHandlerTest {
 
 		receive(new ClientMessage.ChangeSettings(new GameSettings(false, 99)));
 
-		assertThat(sent()).contains(new ServerMessage.Rejected("Réglages refusés"));
+		assertThat(sent()).contains(new ServerMessage.Rejected(RejectionReason.SETTINGS_REFUSED));
 	}
 }

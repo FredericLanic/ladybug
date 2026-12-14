@@ -16,6 +16,7 @@
  */
 /** Le menu à gauche : ses boutons, et ce qu'il montre dessous. */
 import type { Place } from '../game/session';
+import { t } from '../i18n/language';
 import type { GameSettings } from '../protocol/messages';
 
 /** La rubrique ouverte ; « play » : le jeu, solo ou à plusieurs selon la partie. */
@@ -109,7 +110,7 @@ export function startMenu(elements: MenuElements, changed: () => void, actions: 
       elements.solo.ariaPressed = String(playing && solo);
       // pendant sa partie, un second clic la remplacerait par une neuve
       elements.solo.disabled = !connected || pending || place === 'session' || (solo && !over);
-      elements.solo.textContent = solo && over ? 'Rejouer' : 'Solo';
+      elements.solo.textContent = t(solo && over ? 'playAgain' : 'solo');
       elements.multiplayer.ariaPressed = String(playing && !solo);
       // on sort de sa partie par « Quitter », pas par un clic de trop
       elements.multiplayer.disabled = solo;

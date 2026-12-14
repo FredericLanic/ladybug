@@ -138,7 +138,7 @@ class ServerApplicationTest {
 			var response = client.send(request, BodyHandlers.ofString());
 
 			assertThat(response.statusCode()).isEqualTo(200);
-			assertThat(response.body()).contains("<title>Ladybug by Kykox</title>");
+			assertThat(response.body()).contains("<title>Ladybug by Kycox</title>");
 			assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-cache");
 		}
 	}

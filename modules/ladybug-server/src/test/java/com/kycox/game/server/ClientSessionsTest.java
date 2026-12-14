@@ -24,7 +24,7 @@ class ClientSessionsTest {
 	private final ClientSessions sessions = new ClientSessions(codec, player -> null);
 	private final ServerMessage.Welcome welcome = new ServerMessage.Welcome(1, "joueur-1");
 	private final ServerMessage.Layout layout = new ServerMessage.Layout(0, 0, 0, null, List.of(), List.of());
-	private final ServerMessage.Rejected other = new ServerMessage.Rejected("état");
+	private final ServerMessage.SessionCreated other = new ServerMessage.SessionCreated("état");
 
 	private List<ServerMessage> receivedBy(ClientConnection connection) {
 		var texts = ArgumentCaptor.forClass(TextMessage.class);
@@ -78,12 +78,12 @@ class ClientSessionsTest {
 
 		lamps.sendToEach(character -> {
 			written.add(character);
-			return new ServerMessage.Rejected("vue de " + character);
+			return new ServerMessage.SessionCreated("vue de " + character);
 		});
 
 		assertThat(written).containsExactlyInAnyOrder("Ladybug", null);
-		assertThat(receivedBy(second)).contains(new ServerMessage.Rejected("vue de Ladybug"));
-		assertThat(receivedBy(watcher)).contains(new ServerMessage.Rejected("vue de null"));
+		assertThat(receivedBy(second)).contains(new ServerMessage.SessionCreated("vue de Ladybug"));
+		assertThat(receivedBy(watcher)).contains(new ServerMessage.SessionCreated("vue de null"));
 	}
 
 	@Test
@@ -91,9 +91,9 @@ class ClientSessionsTest {
 		var sent = new ArrayList<ServerMessage>();
 		MessageSink sink = sent::add;
 
-		sink.sendToEach(character -> new ServerMessage.Rejected("vue de " + character));
+		sink.sendToEach(character -> new ServerMessage.SessionCreated("vue de " + character));
 
-		assertThat(sent).containsExactly(new ServerMessage.Rejected("vue de null"));
+		assertThat(sent).containsExactly(new ServerMessage.SessionCreated("vue de null"));
 	}
 
 	@Test

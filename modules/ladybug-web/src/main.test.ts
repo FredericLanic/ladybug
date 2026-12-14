@@ -52,6 +52,7 @@ describe('point d’entrée de la page', () => {
       search: '',
     });
     vi.stubGlobal('window', fakeTarget());
+    vi.stubGlobal('navigator', { language: 'fr-FR' });
     vi.stubGlobal('Option', function Option(label: string, value: string) {
       return { label, value };
     });
@@ -77,7 +78,7 @@ describe('point d’entrée de la page', () => {
     vi.stubGlobal('Image', function Image() {
       return { src: '', alt: 'x' };
     });
-    vi.stubGlobal('document', { querySelector, createElement });
+    vi.stubGlobal('document', { querySelector, createElement, documentElement: {}, querySelectorAll: () => [] });
 
     await import('./main');
 
@@ -88,11 +89,11 @@ describe('point d’entrée de la page', () => {
     expect(elements.get('#version')?.textContent).toMatch(/^Version \d+\.\d+\.\d+/);
     // l'icône de copie passe par le presse-papiers du navigateur
     const writeText = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    vi.stubGlobal('navigator', { language: 'fr-FR', clipboard: { writeText } });
     elements.get('#copy-code')?.emit('click');
     expect(writeText).toHaveBeenCalledWith('');
     // la salle remplit les listes
-    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' }) });
+    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 4, playerName: 'joueur-1' }) });
     socket.emit('message', { data: JSON.stringify(sampleLobby()) });
     expect(elements.get('#size')?.replaceChildren).toHaveBeenCalledWith(
       { label: 'Choisir…', value: '0' },
@@ -127,7 +128,7 @@ describe('point d’entrée de la page', () => {
     };
     const page = fakeTarget();
     vi.stubGlobal('window', page);
-    vi.stubGlobal('document', { querySelector });
+    vi.stubGlobal('document', { querySelector, documentElement: {}, querySelectorAll: () => [] });
     const resume = vi.fn().mockResolvedValue(undefined);
     const AudioContext = vi.fn(function () {
       return { resume, decodeAudioData: vi.fn(async (data: unknown) => data) };

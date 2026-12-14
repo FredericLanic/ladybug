@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ladybug by Kykox</title>
+    <title>Ladybug by Kycox</title>
     <link rel="icon" href="data:," />
     <style>
       /* la place de la barre de défilement est réservée : son arrivée ne décale pas le menu */
@@ -594,31 +594,31 @@
         <h1>Ladybug <img id="logo" src="/src/assets/title-ladybug.png" alt="" /></h1>
         <nav>
           <button id="menu-solo" type="button" disabled>Solo</button>
-          <button id="menu-multiplayer" type="button">Multijoueur</button>
-          <button id="menu-settings" type="button">Paramètres</button>
-          <button id="menu-credits" type="button">Crédits</button>
-          <button id="menu-quit" type="button" hidden>Quitter</button>
+          <button id="menu-multiplayer" type="button" data-i18n="multiplayer">Multiplayer</button>
+          <button id="menu-settings" type="button" data-i18n="settings">Settings</button>
+          <button id="menu-credits" type="button" data-i18n="credits">Credits</button>
+          <button id="menu-quit" type="button" data-i18n="quit" hidden>Leave</button>
         </nav>
         <p id="info"></p>
         <section id="lobby-form" hidden>
           <p class="frame">
-            <label for="new-size">Joueurs</label>
+            <label for="new-size" data-i18n="players">Players</label>
             <select id="new-size"></select>
-            <button id="create" type="button">Créer</button>
+            <button id="create" type="button" data-i18n="create">Create</button>
           </p>
           <form id="join-form">
             <p class="frame">
-              <label for="code">Code</label>
+              <label for="code" data-i18n="code">Code</label>
               <input id="code" type="text" size="6" maxlength="6" autocomplete="off" />
-              <button id="join" type="submit">Rejoindre</button>
+              <button id="join" type="submit" data-i18n="join">Join</button>
             </p>
           </form>
         </section>
         <section id="invite" class="frame" hidden>
           <div class="row">
-            <span class="label">Code de la session</span>
+            <span class="label" data-i18n="sessionCode">Session code</span>
             <strong id="session-code" class="value"></strong>
-            <button id="copy-code" class="copy" type="button" aria-label="Copier le code" title="Copier le code">
+            <button id="copy-code" class="copy" type="button" data-i18n-label="copyCode" aria-label="Copy the code" title="Copy the code">
               <svg class="sheets" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="9" y="9" width="11" height="11" rx="2" />
                 <path d="M5 15H4V4h11v1" />
@@ -627,9 +627,9 @@
             </button>
           </div>
           <div class="row">
-            <span class="label">Invitation</span>
+            <span class="label" data-i18n="invitation">Invitation</span>
             <span id="link" class="value"></span>
-            <button id="copy-link" class="copy" type="button" aria-label="Copier le lien d’invitation" title="Copier le lien d’invitation">
+            <button id="copy-link" class="copy" type="button" data-i18n-label="copyLink" aria-label="Copy the invitation link" title="Copy the invitation link">
               <svg class="sheets" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="9" y="9" width="11" height="11" rx="2" />
                 <path d="M5 15H4V4h11v1" />
@@ -640,27 +640,31 @@
         </section>
         <section id="room" class="frame" hidden>
           <p id="size-field" hidden>
-            <label for="size">Nombre de joueurs</label>
+            <label for="size" data-i18n="playerCount">Number of players</label>
             <select id="size" disabled></select>
           </p>
           <p id="me" hidden>
             <span id="portrait"></span>
-            <select id="character" aria-label="Personnage" disabled></select>
+            <select id="character" data-i18n-label="character" aria-label="Character" disabled></select>
             <span id="chosen" hidden></span>
-            <button id="ready" type="button" disabled>Prêt</button>
-            <span id="confirmed" role="img" aria-label="Prêt" hidden>✅</span>
-            <button id="change" type="button" hidden>Changer</button>
+            <button id="ready" type="button" disabled data-i18n="ready">Ready</button>
+            <span id="confirmed" role="img" data-i18n-label="ready" aria-label="Ready" hidden>✅</span>
+            <button id="change" type="button" data-i18n="change" hidden>Change</button>
           </p>
           <div id="players"></div>
-          <button id="start" type="button" disabled hidden>Lancer</button>
+          <button id="start" type="button" disabled data-i18n="start" hidden>Start</button>
         </section>
         <section id="settings" class="frame" hidden>
-          <p><label><input id="lit-lamp" type="checkbox" /> Mode lampe (multijoueur)</label></p>
-          <p><label>Niveau de départ <select id="start-level"></select></label></p>
+          <p><label><input id="lit-lamp" type="checkbox" /> <span data-i18n="litLamp">Lamp mode (multiplayer)</span></label></p>
+          <p><label><span data-i18n="startLevel">Starting level</span> <select id="start-level"></select></label></p>
+          <p>
+            <label><span data-i18n="language">Language</span>
+              <select id="language"><option value="en">English</option><option value="fr">Français</option></select></label>
+          </p>
         </section>
         <section id="credits" class="frame" hidden>
-          <p>Jeu et images : Frédéric Lanic.</p>
-          <p>Licence GPL v3.</p>
+          <p data-i18n="author">Game and images: Frédéric Lanic.</p>
+          <p data-i18n="licence">GPL v3 licence.</p>
           <p id="version"></p>
         </section>
         <p id="notice" role="status"></p>
@@ -669,20 +673,20 @@
         <div id="board" hidden>
           <div id="game"></div>
           <div id="hud" hidden>
-            <div><span class="label">Niveau</span><strong id="hud-level"></strong></div>
-            <div><span class="label">Score</span><strong id="hud-score"></strong></div>
+            <div><span class="label" data-i18n="level">Level</span><strong id="hud-level"></strong></div>
+            <div><span class="label" data-i18n="score">Score</span><strong id="hud-score"></strong></div>
             <div>
-              <span class="label">Vies</span>
+              <span class="label" data-i18n="lives">Lives</span>
               <span class="lives"><strong id="lives-count"></strong><span id="lives" role="img"></span></span>
             </div>
           </div>
         </div>
         <p id="countdown" role="status" hidden></p>
-        <p id="lost" role="alert" hidden>Connexion perdue</p>
+        <p id="lost" role="alert" data-i18n="lost" hidden>Connection lost</p>
         <div id="confirm" role="alertdialog" aria-labelledby="confirm-title" hidden>
-          <p id="confirm-title">Quitter la partie ?</p>
-          <button id="confirm-yes" type="button" data-confirm>Oui</button>
-          <button id="confirm-no" type="button" data-confirm>Non</button>
+          <p id="confirm-title" data-i18n="quitGame">Leave the game?</p>
+          <button id="confirm-yes" type="button" data-confirm data-i18n="yes">Yes</button>
+          <button id="confirm-no" type="button" data-confirm data-i18n="no">No</button>
         </div>
       </div>
       <button id="mute" type="button">🔊</button>

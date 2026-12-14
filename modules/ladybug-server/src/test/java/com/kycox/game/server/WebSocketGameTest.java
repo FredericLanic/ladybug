@@ -44,6 +44,7 @@ import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.MoveDirection;
 import com.kycox.game.protocol.Protocol;
+import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.ServerMessage;
 import com.kycox.game.tools.GameRandom;
 
@@ -114,7 +115,7 @@ class WebSocketGameTest {
 
 		// la partie commune se regarde seulement
 		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
-		assertThat(player.next(ServerMessage.Rejected.class).reason()).isEqualTo("Personnage indisponible");
+		assertThat(player.next(ServerMessage.Rejected.class).reason()).isEqualTo(RejectionReason.CHARACTER_UNAVAILABLE);
 
 		player.send(new ClientMessage.CreateSession(1, new GameSettings(false, 1)));
 		var layout = player.next(ServerMessage.Layout.class);

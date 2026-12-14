@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -58,6 +59,24 @@ class StartupFailureTest {
 	}
 
 	@Test
+	@DisplayName("le message suit la langue du poste, l'anglais pour toute autre langue que le français")
+	void theMessageFollowsTheLanguageOfTheComputer() {
+		var before = Locale.getDefault();
+		var failure = new IllegalArgumentException("bad bean");
+		try {
+			Locale.setDefault(Locale.FRANCE);
+			assertThat(StartupFailure.describe(failure, "file:x.xml")).contains("n'a pas pu démarrer")
+			        .contains("Corrigez ce fichier").contains("bad bean");
+			Locale.setDefault(Locale.GERMANY);
+			assertThat(StartupFailure.describe(failure, "file:x.xml")).contains("could not start")
+			        .contains("Fix this file").contains("file:x.xml");
+			assertThat(StartupFailure.describe(failure, "classpath:x.xml")).doesNotContain("Fix this file");
+		} finally {
+			Locale.setDefault(before);
+		}
+	}
+
+	@Test
 	@DisplayName("XML externe faux : la cause la plus précise est donnée, avec le conseil de corriger le fichier")
 	void anExternalFileFailureExplainsHowToFixIt() {
 		var failure = new IllegalStateException("wrapper",
@@ -69,17 +88,16 @@ class StartupFailureTest {
 		// la boîte n'est montrée que si la machine a un écran
 		assertThat(shown).allSatisfy(message -> assertThat(message)
 		        .contains("java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Zorge")
-		        .contains("file:config/application-context.xml").contains("Corrigez ce fichier"));
+		        .contains("file:config/application-context.xml"));
 	}
 
 	@Test
-	@DisplayName("XML du jar faux : pas de conseil sur un fichier à corriger")
+	@DisplayName("XML du jar faux : la cause est donnée")
 	void aJarFileFailureGivesNoFileAdvice() {
 		StartupFailure.reportAndExit(new IllegalArgumentException("bad bean"), "classpath:application-context.xml");
 
 		assertThat(exitCode).hasValue(1);
-		assertThat(shown).allSatisfy(message -> assertThat(message).contains("bad bean")
-		        .doesNotContain("Corrigez ce fichier"));
+		assertThat(shown).allSatisfy(message -> assertThat(message).contains("bad bean"));
 	}
 
 	@Test

@@ -14,6 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { setLanguage } from '../i18n/language';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeMenu } from '../testing/fake-menu';
@@ -30,6 +31,8 @@ function setUp() {
   const menu = startMenu(elements as unknown as MenuElements, changed, actions);
   return { ...elements, menu, changed, actions };
 }
+
+setLanguage('fr');
 
 describe('menu', () => {
   it('ouvre le multijoueur à l’arrivée', () => {

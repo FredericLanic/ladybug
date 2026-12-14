@@ -37,7 +37,7 @@ describe('liaison avec le serveur', () => {
 
     socket.emit('open');
 
-    expect(socket.send).toHaveBeenCalledWith('{"type":"hello","protocolVersion":3}');
+    expect(socket.send).toHaveBeenCalledWith('{"type":"hello","protocolVersion":4}');
   });
 
   it('envoie les messages en JSON', () => {
@@ -51,10 +51,10 @@ describe('liaison avec le serveur', () => {
   it('transmet les messages reçus et la fermeture', () => {
     const { socket, listener } = setUp();
 
-    socket.emit('message', { data: '{"type":"rejected","reason":"non"}' });
+    socket.emit('message', { data: '{"type":"rejected","reason":"SERVER_FULL"}' });
     socket.emit('close');
 
-    expect(listener.received).toHaveBeenCalledWith({ type: 'rejected', reason: 'non' });
+    expect(listener.received).toHaveBeenCalledWith({ type: 'rejected', reason: 'SERVER_FULL' });
     expect(listener.closed).toHaveBeenCalledOnce();
   });
 });

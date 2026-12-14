@@ -14,6 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { setLanguage } from '../i18n/language';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ServerMessage } from '../protocol/messages';
@@ -87,7 +88,7 @@ function setUp(search = '') {
     speaker,
   );
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
-  const welcome = () => receive({ type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' });
+  const welcome = () => receive({ type: 'welcome', protocolVersion: 4, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
   /** Arrive dans une session : la salle n'existe que là. */
   const enter = () => {
@@ -98,6 +99,8 @@ function setUp(search = '') {
   };
   return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
+
+setLanguage('fr');
 
 describe('page', () => {
   it('cache la salle sous les autres rubriques', () => {
@@ -316,7 +319,7 @@ describe('page', () => {
   it('envoie le nombre, le personnage et le départ', () => {
     const { size, character, notice, start, enter, receive, sent } = setUp();
     enter();
-    receive({ type: 'rejected', reason: 'Impossible de lancer la partie' });
+    receive({ type: 'rejected', reason: 'START_IMPOSSIBLE' });
     expect(notice.textContent).toBe('Impossible de lancer la partie');
 
     size.value = '3';
@@ -346,7 +349,7 @@ describe('page', () => {
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     expect(start.disabled).toBe(true);
 
-    receive({ type: 'rejected', reason: 'Impossible de lancer la partie' });
+    receive({ type: 'rejected', reason: 'START_IMPOSSIBLE' });
     expect(start.disabled).toBe(false);
   });
 
@@ -356,7 +359,7 @@ describe('page', () => {
     receive(sampleLobby());
 
     character.value = 'Krok';
-    receive({ type: 'rejected', reason: 'Personnage indisponible' });
+    receive({ type: 'rejected', reason: 'CHARACTER_UNAVAILABLE' });
 
     expect(character.value).toBe('Ladybug');
   });
@@ -447,7 +450,7 @@ describe('page', () => {
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
     menu.solo.emit('click', {});
-    receive({ type: 'rejected', reason: 'Serveur complet' });
+    receive({ type: 'rejected', reason: 'SERVER_FULL' });
 
     expect(notice.textContent).toBe('Serveur complet');
     expect(menu.quit.hidden).toBe(true);
@@ -567,7 +570,7 @@ describe('page', () => {
 
     code.value = ' k7pm ';
     joinForm.emit('submit', { preventDefault });
-    receive({ type: 'rejected', reason: 'Session inconnue' });
+    receive({ type: 'rejected', reason: 'UNKNOWN_SESSION' });
 
     expect(notice.textContent).toBe('Session inconnue');
     expect(lobbyForm.hidden).toBe(false);

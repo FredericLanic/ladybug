@@ -14,6 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { setLanguage } from '../i18n/language';
 import { describe, expect, it } from 'vitest';
 
 import type { LobbyState, Player } from '../protocol/messages';
@@ -33,12 +34,14 @@ import {
   request,
 } from './session';
 
-const welcome = { type: 'welcome', protocolVersion: 3, playerName: 'joueur-1' } as const;
+const welcome = { type: 'welcome', protocolVersion: 4, playerName: 'joueur-1' } as const;
 const welcomed = receive(NEW_SESSION, welcome);
 const inSession = receive(request(welcomed, 'session'), welcome);
 const waiting = receive(inSession, sampleFrame('PROGRAM_PRESENTATION'));
 const inRoom = (changes: Partial<LobbyState> = {}) => receive(waiting, sampleLobby(changes));
 const guest: Player = { name: 'joueur-2', character: null, ready: false, organizer: false };
+
+setLanguage('fr');
 
 describe('état de la partie', () => {
   it('attend d’abord le serveur', () => {
@@ -88,8 +91,8 @@ describe('état de la partie', () => {
   });
 
   it('retient un refus, que la salle efface, et la perte de la liaison', () => {
-    const refused = receive(welcomed, { type: 'rejected', reason: 'Personnage indisponible' });
-    expect(refused.notice).toBe('Personnage indisponible');
+    const refused = receive(welcomed, { type: 'rejected', reason: 'CHARACTER_UNAVAILABLE' });
+    expect(refused.notice).toBe('CHARACTER_UNAVAILABLE');
     expect(receive(refused, sampleLobby()).notice).toBe('');
 
     const lost = disconnected(receive(welcomed, sampleFrame('IN_GAME')));
@@ -108,7 +111,7 @@ describe('état de la partie', () => {
     expect(solo.requested).toBeNull();
     expect(solo.ghostColors).toStrictEqual(waiting.ghostColors);
     expect(receive(request(solo, 'shared'), welcome).place).toBe('shared');
-    expect(receive(request(solo, 'solo'), { type: 'rejected', reason: 'non' }).requested).toBeNull();
+    expect(receive(request(solo, 'solo'), { type: 'rejected', reason: 'SERVER_FULL' }).requested).toBeNull();
   });
 
   it('dit quand la partie solo est finie', () => {
