@@ -146,7 +146,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		games.openFrom(client.game).ifPresentOrElse(game -> {
 			move(client, game);
 			var room = game.room();
-			changeSettings(client, settings);
+			changeSettings(client, settings, true);
 			room.expect(client.name, 1, () -> refuse(client, "Nombre de joueurs refusé"));
 			room.ready(client.name, true, () -> refuse(client, "Confirmation refusée"));
 			room.start(client.name, () -> refuse(client, "Impossible de lancer la partie"));
@@ -157,7 +157,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	private void createSession(Client client, ClientMessage.CreateSession request) {
 		games.openFrom(client.game).ifPresentOrElse(game -> {
 			move(client, game);
-			changeSettings(client, request.settings());
+			changeSettings(client, request.settings(), false);
 			game.room().expect(client.name, request.expectedPlayers(),
 			        () -> refuse(client, "Nombre de joueurs refusé"));
 			var created = new ServerMessage.SessionCreated(games.codeOf(game));
@@ -166,8 +166,8 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		}, () -> refuse(client, FULL));
 	}
 
-	private void changeSettings(Client client, GameSettings settings) {
-		client.game.room().settings(client.name, settings.litLamp(), settings.startLevel(),
+	private void changeSettings(Client client, GameSettings settings, boolean solo) {
+		client.game.room().settings(client.name, settings.litLamp(), settings.startLevel(), solo,
 		        () -> refuse(client, "Réglages refusés"));
 	}
 
@@ -193,7 +193,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		} else if (message instanceof ClientMessage.Leave) {
 			move(client, games.sharedFrom(client.game));
 		} else if (message instanceof ClientMessage.ChangeSettings change) {
-			changeSettings(client, change.settings());
+			changeSettings(client, change.settings(), false);
 		}
 	}
 

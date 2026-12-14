@@ -350,9 +350,13 @@ class GameModelTest {
 	void settingsBeyondTheLastLevelAreRefused() {
 		when(levelState.lastLevel()).thenReturn(30);
 
-		assertThat(model.chooseSettings(true, 31)).isFalse();
-		verify(levelState, never()).chooseLitLamp(true);
-		assertThat(model.chooseSettings(true, 30)).isTrue();
-		verify(levelState).chooseLitLamp(true);
+		assertThat(model.chooseSettings(true, 31, false)).isFalse();
+		verify(levelState, never()).chooseLampRule(LampRule.ALWAYS);
+		assertThat(model.chooseSettings(true, 30, false)).isTrue();
+		verify(levelState).chooseLampRule(LampRule.ALWAYS);
+		model.chooseSettings(false, 1, false);
+		verify(levelState).chooseLampRule(LampRule.NEVER);
+		model.chooseSettings(true, 1, true);
+		verify(levelState).chooseLampRule(LampRule.DRAWN_FROM_LEVEL_4);
 	}
 }
