@@ -163,4 +163,6 @@ Menu à gauche (Solo, Multijoueur, Paramètres, Crédits, Quitter), jeu de prés
 
 **Retouches du 14/12/2026** (PR #247 et #248, demandes de Frédéric, elles remplacent le menu à gauche) : hors partie, menu au centre avec une poursuite animée et sans labyrinthe ; en jeu, pas de menu, Échap propose de quitter ; la case « Mode lampe » ne vaut qu’à plusieurs, le solo tire la lampe au hasard dès le niveau 4 ; Ladybug en relief.
 
-Ensuite : plusieurs Ladybug (rouge, vert, violet) en même temps, questions puis plan ; puis W7.
+**Suite du 14/12/2026** : les images sont passées dans `ladybug-core` (PR #251) ; la page joue les sons (PR #252, la partie « sons » de W7) ; au lancement, le niveau et sa lampe s'affichent aussitôt, le décompte se fait pendant la musique et ne s'annule plus (PR #253).
+
+Ensuite : plusieurs Ladybug (rouge, vert, violet) en même temps, questions puis plan ; puis le reste de W7 (écrans).

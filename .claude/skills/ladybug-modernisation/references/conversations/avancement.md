@@ -62,3 +62,4 @@
 - 13/12/2026 : S7 faite, sessions à code dans le navigateur, partie commune en lecture seule, menu et bandeau de jeu retouchés (PR #239 à #241) ; essai à deux PC à faire.
 - 13/12/2026 : S8 faite, « menu et sessions » web terminé, essai à deux PC réussi ; suite : plusieurs Ladybug.
 - 13/12/2026 : README en anglais et noms des fantômes du jeu partout (PR #243 et #244) ; clôture complète.
+- 14/12/2026 : images du jeu dans `ladybug-core`, sons joués par la page web, niveau affiché dès le clic et menu centré (PR #251 à #253).

@@ -52,3 +52,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 12/12/2026 : lampe : chaque joueur ne voit que la sienne et c'est le serveur qui décide, pour empêcher la triche ; un spectateur voit tout, comme avant.
 - 13/12/2026 (Frédéric) : salle web sans petit nom, seul le personnage s’affiche ; boy-scout automatique à chaque tâche qui modifie du code.
 - 13/12/2026 (Frédéric) : un contexte Spring par partie, 3 au plus ; en-tête de copyright 2026 sur les fichiers touchés ; tests locaux au choix de Claude.
+- 14/12/2026 (Frédéric) : garder les anciens sons ; plus d'annulation du décompte web, pour charger le niveau dès le clic.
