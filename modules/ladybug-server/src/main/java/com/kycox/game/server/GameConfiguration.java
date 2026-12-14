@@ -24,6 +24,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
+import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.engine.sound.SoundDurations;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.engine.controller.NetworkController;
@@ -77,10 +79,10 @@ public class GameConfiguration {
 
 	@Bean
 	public WaitingRoom waitingRoom(GameLoop gameLoop, ConnectedPlayers connectedPlayers, GameModel gameModel,
-	        GhostsGroup groupGhosts, Lobby lobby, List<MessageSink> sinks) {
+	        GhostsGroup groupGhosts, Lobby lobby, List<MessageSink> sinks, SoundDurations soundDurations) {
 		return new WaitingRoom(gameLoop, connectedPlayers, gameModel,
 		        () -> groupGhosts.getGhosts().stream().map(Ghost::getName).toList(), 1 + lobby.maxHumanGhosts(),
-		        message -> sinks.forEach(sink -> sink.send(message)));
+		        message -> sinks.forEach(sink -> sink.send(message)), soundDurations.of(Sounds.GAME_BEGIN_LEVEL));
 	}
 
 	@Bean

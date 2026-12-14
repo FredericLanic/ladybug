@@ -342,7 +342,8 @@ class GameModelTest {
 		model.startWithHumanGhosts(List.of("Krok"));
 
 		assertThat(ghosts.getHumanGhosts()).containsExactly(krok);
-		assertThat(status.getGameStatus()).isEqualTo(GameStatus.GAME_START);
+		// sans l'attente du bureau : le niveau se charge au battement qui vient
+		assertThat(status.getGameStatus()).isEqualTo(GameStatus.LEVEL_START);
 		verify(repository).saveNumLevel(0);
 	}
 

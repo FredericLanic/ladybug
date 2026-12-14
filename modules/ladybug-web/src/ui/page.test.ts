@@ -115,20 +115,15 @@ describe('page', () => {
     expect(room.hidden).toBe(false);
   });
 
-  it('ne montre le labyrinthe qu’à partir du décompte', () => {
+  it('ne montre le labyrinthe qu’à partir de la partie', () => {
     const { board, enter, receive } = setUp();
     expect(board.hidden).toBe(true);
     enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     expect(board.hidden).toBe(true);
 
-    receive(sampleLobby({ countdown: 3 }));
-    expect(board.hidden).toBe(false);
-    // fin du décompte : la partie n'est annoncée que par l'image suivante
-    receive(sampleLobby({ countdown: 0 }));
-    expect(board.hidden).toBe(false);
-    // décompte annulé : l'image suivante reste celle de la présentation
-    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    // lancement : la salle l'annonce avant la première image de la partie
+    receive(sampleLobby({ countdown: 5 }));
     expect(board.hidden).toBe(true);
 
     receive(sampleFrame('IN_GAME'));
@@ -303,11 +298,19 @@ describe('page', () => {
     receive(sampleLobby());
     expect(countdown.hidden).toBe(true);
 
-    receive(sampleLobby({ countdown: 3 }));
+    receive(sampleLobby({ countdown: 5 }));
 
     expect(countdown.hidden).toBe(false);
-    expect(countdown.textContent).toBe('3');
+    expect(countdown.textContent).toBe('Prêt ?');
     expect(start.disabled).toBe(true);
+
+    // il reste affiché sur le niveau, jusqu'au premier mouvement
+    receive(sampleFrame('LEVEL_STARTING'));
+    receive(sampleLobby({ countdown: 3 }));
+    expect(countdown.hidden).toBe(false);
+    expect(countdown.textContent).toBe('3');
+    receive(sampleLobby({ countdown: 0 }));
+    expect(countdown.hidden).toBe(true);
   });
 
   it('envoie le nombre, le personnage et le départ', () => {
@@ -407,7 +410,7 @@ describe('page', () => {
     // une dernière image de l'ancienne partie ne fait pas croire que la nouvelle a été jouée
     receive(sampleFrame('IN_GAME'));
     receive(sampleLobby({ expectedPlayers: 1, countdown: 3 }));
-    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    receive(sampleFrame('LEVEL_STARTING'));
 
     expect(room.hidden).toBe(true);
     expect(info.textContent).toBe('');

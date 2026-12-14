@@ -67,7 +67,7 @@ public sealed interface ServerMessage {
 	 * @param canStart   la partie peut être lancée
 	 * @param expectedPlayers le nombre de joueurs attendus ; 0 : pas encore choisi
 	 * @param maxPlayers le plus grand nombre de joueurs possible
-	 * @param countdown  les secondes avant le départ ; 0 : pas de décompte
+	 * @param countdown  les secondes avant que les personnages bougent ; 0 : pas de décompte
 	 */
 	record LobbyState(List<Player> players, List<String> characters, boolean canStart, int expectedPlayers,
 	        int maxPlayers, int countdown) implements ServerMessage {
