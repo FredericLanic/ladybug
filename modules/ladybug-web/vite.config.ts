@@ -40,8 +40,8 @@ export default defineConfig({
     assetsInlineLimit: 0,
   },
   server: {
-    // les images viennent du module ladybug-desktop, voisin de celui-ci
-    fs: { allow: ['.', '../ladybug-desktop/src/main/resources/images', '../ladybug-protocol/src/test/resources'] },
+    // les images viennent du module ladybug-core, voisin de celui-ci
+    fs: { allow: ['.', '../ladybug-core/src/main/resources/images', '../ladybug-protocol/src/test/resources'] },
     // « npm run dev » relaie le WebSocket vers le serveur : pour le navigateur tout vient
     // de la même adresse, le serveur n'a donc aucune autre origine à autoriser
     proxy: {
