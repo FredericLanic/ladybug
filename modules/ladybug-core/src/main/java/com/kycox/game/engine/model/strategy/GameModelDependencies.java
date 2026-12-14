@@ -17,6 +17,7 @@
 package com.kycox.game.engine.model.strategy;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -45,6 +46,7 @@ import com.kycox.game.tools.timer.TickScheduler;
  * @param groupGhosts       les fantômes
  * @param groupMessages     les messages de points qui montent à l'écran
  * @param ladybug           Ladybug
+ * @param ladybugs          tous les Ladybug de la partie, que visent les fantômes
  * @param ladybugDying      l'agonie de Ladybug
  * @param newSounds         les sons demandés au battement
  * @param maze              le labyrinthe
@@ -55,6 +57,6 @@ import com.kycox.game.tools.timer.TickScheduler;
  */
 public record GameModelDependencies(CurrentProgramStatus currentGameStatus, GameMessaging gameMessaging,
         Score gameScore, GhostsGroup groupGhosts, GroupMessages groupMessages, Ladybug ladybug,
-        LadybugDying ladybugDying, NewSounds newSounds, Maze maze, LevelState levelState, Doors doors,
+        LadybugsGroup ladybugs, LadybugDying ladybugDying, NewSounds newSounds, Maze maze, LevelState levelState, Doors doors,
         SuperPowerTimer superPowerTimer, TickScheduler tickScheduler) {
 }

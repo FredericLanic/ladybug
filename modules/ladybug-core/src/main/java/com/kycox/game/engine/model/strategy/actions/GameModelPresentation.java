@@ -35,7 +35,7 @@ public class GameModelPresentation extends AbstratGameModel implements IGameMode
 	}
 
 	private void moveGhosts() {
-		groupGhosts.moveWithoutPlayerRequests(ladybug, maze);
+		groupGhosts.moveWithoutPlayerRequests(ladybugs, maze);
 	}
 
 	@Override

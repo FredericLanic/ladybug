@@ -51,12 +51,14 @@ class GhostsGroupDelegationTest {
 	private final GhostsGroup group = new GhostsGroup();
 	private final Ladybug ladybug = mock(Ladybug.class);
 	private final Maze maze = mock(Maze.class);
+	private LadybugsGroup ladybugs;
 
 	@BeforeEach
 	void setUp() {
 		when(computed.isComputed()).thenReturn(true);
 		when(human.isComputed()).thenReturn(false);
 		group.setGhosts(List.of(computed, human));
+		ladybugs = new LadybugsGroup(List.of(ladybug));
 	}
 
 	@Test
@@ -111,7 +113,7 @@ class GhostsGroupDelegationTest {
 		when(human.getPlayerInput()).thenReturn(humanInput);
 		when(humanInput.requested()).thenReturn(GameMainConstants.POINT_UP);
 
-		group.moveWithoutPlayerRequests(ladybug, maze);
+		group.moveWithoutPlayerRequests(ladybugs, maze);
 
 		verify(computed).moveComputedGhost(ladybug, maze);
 		verify(human, never()).moveComputedGhost(ladybug, maze);

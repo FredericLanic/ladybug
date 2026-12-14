@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -59,7 +60,7 @@ class GameModelGameEndingsTest {
 		status = mock(CurrentProgramStatus.class);
 		scheduler = mock(TickScheduler.class);
 		dependencies = new GameModelDependencies(status, mock(GameMessaging.class), mock(Score.class),
-		        mock(GhostsGroup.class), mock(GroupMessages.class), mock(Ladybug.class), mock(LadybugDying.class),
+		        mock(GhostsGroup.class), mock(GroupMessages.class), mock(Ladybug.class), mock(LadybugsGroup.class), mock(LadybugDying.class),
 		        mock(NewSounds.class), mock(Maze.class), mock(LevelState.class), mock(Doors.class),
 		        mock(SuperPowerTimer.class), scheduler);
 	}

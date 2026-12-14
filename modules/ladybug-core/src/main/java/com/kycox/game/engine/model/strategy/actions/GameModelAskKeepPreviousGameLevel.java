@@ -36,7 +36,7 @@ public class GameModelAskKeepPreviousGameLevel extends AbstratGameModel implemen
 	}
 
 	private void moveGhosts() {
-		groupGhosts.moveWithoutPlayerRequests(ladybug, maze);
+		groupGhosts.moveWithoutPlayerRequests(ladybugs, maze);
 	}
 
 	@Override

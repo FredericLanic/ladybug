@@ -17,6 +17,7 @@
 package com.kycox.game.engine.model.strategy;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.tools.GameMainConstants;
@@ -47,6 +48,8 @@ public class AbstratGameModel {
 	protected final GroupMessages groupMessages;
 	@Getter
 	protected final Ladybug ladybug;
+	/** Tous les Ladybug de la partie. */
+	protected final LadybugsGroup ladybugs;
 	@Getter
 	protected final LadybugDying ladybugDying;
 	@Getter
@@ -72,6 +75,7 @@ public class AbstratGameModel {
 		this.groupGhosts = dependencies.groupGhosts();
 		this.groupMessages = dependencies.groupMessages();
 		this.ladybug = dependencies.ladybug();
+		this.ladybugs = dependencies.ladybugs();
 		this.ladybugDying = dependencies.ladybugDying();
 		this.newSounds = dependencies.newSounds();
 		this.maze = dependencies.maze();

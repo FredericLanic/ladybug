@@ -1,0 +1,74 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.kycox.game.body;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.tools.Position;
+
+class LadybugsGroupTest {
+	private static final Position GHOST = new Position(0, 0);
+
+	private static Ladybug ladybugAt(int x, boolean alive) {
+		var ladybug = mock(Ladybug.class);
+		when(ladybug.getPosition()).thenReturn(new Position(x, 0));
+		when(ladybug.isAllowedToDoActions()).thenReturn(alive);
+		return ladybug;
+	}
+
+	@Test
+	@DisplayName("le Ladybug le plus proche est visé, quel que soit son rang")
+	void nearestLadybugIsTargeted() {
+		var far = ladybugAt(100, true);
+		var near = ladybugAt(10, true);
+		var group = new LadybugsGroup(List.of(far, near));
+		assertThat(group.nearestTo(GHOST)).isSameAs(near);
+		assertThat(group.getLadybugs()).containsExactly(far, near);
+	}
+
+	@Test
+	@DisplayName("un Ladybug mort n'est pas visé, même s'il est plus proche")
+	void deadLadybugIsIgnored() {
+		var alive = ladybugAt(100, true);
+		var group = new LadybugsGroup(List.of(ladybugAt(10, false), alive));
+		assertThat(group.nearestTo(GHOST)).isSameAs(alive);
+	}
+
+	@Test
+	@DisplayName("aucun en vie : le premier de la liste")
+	void firstWhenNoneAlive() {
+		var first = ladybugAt(100, false);
+		var group = new LadybugsGroup(List.of(first, ladybugAt(10, false)));
+		assertThat(group.nearestTo(GHOST)).isSameAs(first);
+	}
+
+	@Test
+	@DisplayName("une partie sans Ladybug est refusée")
+	void emptyGroupIsRejected() {
+		List<Ladybug> none = List.of();
+		assertThatThrownBy(() -> new LadybugsGroup(none)).isInstanceOf(IllegalArgumentException.class);
+	}
+}

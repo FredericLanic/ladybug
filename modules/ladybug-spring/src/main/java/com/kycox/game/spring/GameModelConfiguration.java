@@ -20,6 +20,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -51,10 +52,10 @@ public class GameModelConfiguration {
 	@Bean
 	public GameModelDependencies gameModelDependencies(CurrentProgramStatus currentGameStatus,
 	        GameMessaging gameMessaging, Score gameScore, GhostsGroup groupGhosts, GroupMessages groupMessages,
-	        Ladybug ladybug, LadybugDying ladybugDying, NewSounds newSounds, Maze maze, LevelState levelState,
+	        Ladybug ladybug, LadybugsGroup ladybugs, LadybugDying ladybugDying, NewSounds newSounds, Maze maze, LevelState levelState,
 	        Doors doors, SuperPowerTimer superPowerTimer, TickScheduler tickScheduler) {
 		return new GameModelDependencies(currentGameStatus, gameMessaging, gameScore, groupGhosts, groupMessages,
-		        ladybug, ladybugDying, newSounds, maze, levelState, doors, superPowerTimer, tickScheduler);
+		        ladybug, ladybugs, ladybugDying, newSounds, maze, levelState, doors, superPowerTimer, tickScheduler);
 	}
 
 	/**

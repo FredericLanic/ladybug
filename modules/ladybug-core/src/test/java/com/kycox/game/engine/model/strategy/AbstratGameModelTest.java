@@ -30,6 +30,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
@@ -69,7 +70,7 @@ class AbstratGameModelTest {
 	void setUp() {
 		GameRandom.reseed(seedWithoutMusic());
 		model = new AbstratGameModel(new GameModelDependencies(status, mock(GameMessaging.class), score, ghosts,
-		        mock(GroupMessages.class), ladybug, ladybugDying, newSounds, maze, levelState, doors,
+		        mock(GroupMessages.class), ladybug, mock(LadybugsGroup.class), ladybugDying, newSounds, maze, levelState, doors,
 		        mock(SuperPowerTimer.class), mock(TickScheduler.class)));
 		when(ladybug.getStatus()).thenReturn(LadybugStatus.DEAD);
 	}

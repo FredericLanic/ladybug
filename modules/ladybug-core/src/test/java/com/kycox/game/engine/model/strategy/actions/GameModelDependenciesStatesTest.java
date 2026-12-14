@@ -27,6 +27,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -51,6 +52,7 @@ class GameModelDependenciesStatesTest {
 	private CurrentProgramStatus status;
 	private Ladybug ladybug;
 	private GhostsGroup ghosts;
+	private LadybugsGroup ladybugs;
 	private Maze maze;
 	private GameModelDependencies dependencies;
 
@@ -59,9 +61,10 @@ class GameModelDependenciesStatesTest {
 		status = mock(CurrentProgramStatus.class);
 		ladybug = mock(Ladybug.class);
 		ghosts = mock(GhostsGroup.class);
+		ladybugs = mock(LadybugsGroup.class);
 		maze = mock(Maze.class);
 		dependencies = new GameModelDependencies(status, mock(GameMessaging.class), mock(Score.class), ghosts,
-		        mock(GroupMessages.class), ladybug, mock(LadybugDying.class), mock(NewSounds.class), maze,
+		        mock(GroupMessages.class), ladybug, ladybugs, mock(LadybugDying.class), mock(NewSounds.class), maze,
 		        mock(LevelState.class), mock(Doors.class), mock(SuperPowerTimer.class), mock(TickScheduler.class));
 	}
 
@@ -112,7 +115,7 @@ class GameModelDependenciesStatesTest {
 		verify(ladybug).setActions(maze);
 		verify(ghosts).setActions(ladybug, maze);
 		verify(ladybug).move(maze);
-		verify(ghosts).moveWithoutPlayerRequests(ladybug, maze);
+		verify(ghosts).moveWithoutPlayerRequests(ladybugs, maze);
 		verify(status, never()).setGameStart();
 	}
 }

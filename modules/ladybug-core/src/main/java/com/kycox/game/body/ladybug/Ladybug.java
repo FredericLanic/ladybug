@@ -37,6 +37,9 @@ public final class Ladybug extends UserBody {
 	@Setter
 	private LadybugStatus status = LadybugStatus.NORMAL;
 	private Position viewDirection = GameMainConstants.POINT_UP;
+	/** La couleur de ce Ladybug, bleu tant qu'on n'en choisit pas une autre. */
+	@Setter
+	private LadybugColor color = LadybugColor.BLUE;
 
 	public int getEatenAIdRefFruit() {
 		return ladybugActions.getEatenAIdRefFruit();

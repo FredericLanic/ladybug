@@ -42,6 +42,7 @@ import org.mockito.ArgumentCaptor;
 
 import com.kycox.game.maze.Border;
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.action.ladybug.LadybugActions;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -76,6 +77,7 @@ class GameModelGameIsPlayingTest {
 	private final GhostsGroup ghosts = mock(GhostsGroup.class);
 	private final GroupMessages groupMessages = mock(GroupMessages.class);
 	private final Ladybug ladybug = mock(Ladybug.class);
+	private final LadybugsGroup ladybugs = mock(LadybugsGroup.class);
 	private final LadybugDying ladybugDying = mock(LadybugDying.class);
 	private final NewSounds newSounds = new NewSounds();
 	private final Maze maze = mock(Maze.class);
@@ -102,6 +104,7 @@ class GameModelGameIsPlayingTest {
 		when(status.getNumLevel()).thenReturn(4);
 		when(status.isInGame()).thenReturn(true);
 		var dependencies = new GameModelDependencies(status, messaging, score, ghosts, groupMessages, ladybug,
+		        ladybugs,
 		        ladybugDying, newSounds, maze, mock(LevelState.class), doors, superPowerTimer,
 		        mock(TickScheduler.class));
 		playing = new GameModelGameIsPlaying(dependencies, fruits);
@@ -146,7 +149,7 @@ class GameModelGameIsPlayingTest {
 		order.verify(ghosts).updateSettings(4, maze);
 		order.verify(doors).beat();
 		order.verify(ladybug).move(maze);
-		order.verify(ghosts).move(ladybug, maze);
+		order.verify(ghosts).move(ladybugs, maze);
 		verify(groupMessages).removeIfDying();
 	}
 

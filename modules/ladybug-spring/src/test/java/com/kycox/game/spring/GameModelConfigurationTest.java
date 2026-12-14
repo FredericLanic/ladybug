@@ -23,6 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
@@ -53,6 +54,7 @@ class GameModelConfigurationTest {
 		var ghosts = mock(GhostsGroup.class);
 		var messages = mock(GroupMessages.class);
 		var ladybug = mock(Ladybug.class);
+		var ladybugs = mock(LadybugsGroup.class);
 		var dying = mock(LadybugDying.class);
 		var sounds = mock(NewSounds.class);
 		var maze = mock(Maze.class);
@@ -62,7 +64,7 @@ class GameModelConfigurationTest {
 		var ticks = mock(TickScheduler.class);
 
 		var dependencies = configuration.gameModelDependencies(status, messaging, score, ghosts, messages, ladybug,
-		        dying, sounds, maze, levelState, doors, superPower, ticks);
+		        ladybugs, dying, sounds, maze, levelState, doors, superPower, ticks);
 
 		assertThat(dependencies.currentGameStatus()).isSameAs(status);
 		assertThat(dependencies.gameMessaging()).isSameAs(messaging);
@@ -70,6 +72,7 @@ class GameModelConfigurationTest {
 		assertThat(dependencies.groupGhosts()).isSameAs(ghosts);
 		assertThat(dependencies.groupMessages()).isSameAs(messages);
 		assertThat(dependencies.ladybug()).isSameAs(ladybug);
+		assertThat(dependencies.ladybugs()).isSameAs(ladybugs);
 		assertThat(dependencies.ladybugDying()).isSameAs(dying);
 		assertThat(dependencies.newSounds()).isSameAs(sounds);
 		assertThat(dependencies.maze()).isSameAs(maze);
