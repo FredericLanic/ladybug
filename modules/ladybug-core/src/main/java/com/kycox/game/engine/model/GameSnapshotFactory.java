@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -88,7 +88,7 @@ public final class GameSnapshotFactory {
 		var level = maze.getCurrentLevel();
 		if (level == null) {
 			// avant le tout premier niveau préparé
-			return new MazeSnapshot(maze.getLayoutVersion(), 0, 0, java.util.List.of());
+			return new MazeSnapshot(maze.getLayoutVersion(), 0, 0, List.of());
 		}
 		return new MazeSnapshot(maze.getLayoutVersion(), level.getNbrBlocksByLine(), level.getNbrLines(),
 		        maze.getScreenBlocks().stream().map(GameSnapshotFactory::cellOf).toList(),
