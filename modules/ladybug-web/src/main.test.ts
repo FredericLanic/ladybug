@@ -118,6 +118,38 @@ describe('point d’entrée de la page', () => {
     expect(elements.get('#notice')?.textContent).toBe('panne');
   });
 
+  it('ouvre le son au premier geste seulement, avec les .wav du jeu', async () => {
+    const elements = new Map<string, ReturnType<typeof fakeElement>>();
+    const querySelector = (selector: string) => {
+      const element = elements.get(selector) ?? fakeElement();
+      elements.set(selector, element);
+      return element;
+    };
+    const page = fakeTarget();
+    vi.stubGlobal('window', page);
+    vi.stubGlobal('document', { querySelector });
+    const resume = vi.fn().mockResolvedValue(undefined);
+    const AudioContext = vi.fn(function () {
+      return { resume, decodeAudioData: vi.fn(async (data: unknown) => data) };
+    });
+    vi.stubGlobal('AudioContext', AudioContext);
+    const fetch = vi.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(0) }));
+    vi.stubGlobal('fetch', fetch);
+    const stored = { getItem: vi.fn(() => null), setItem: vi.fn() };
+    vi.stubGlobal('localStorage', stored);
+
+    await import('./main');
+    expect(AudioContext).not.toHaveBeenCalled();
+    page.emit('click', {});
+    page.emit('keydown', { key: 'a' });
+
+    expect(AudioContext).toHaveBeenCalledOnce();
+    expect(resume).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/ladybug_chomp.*\.wav/));
+    elements.get('#mute')?.emit('click');
+    expect(stored.setItem).toHaveBeenCalledWith('ladybug.muted', 'true');
+  });
+
   it('signale un élément absent de la page', async () => {
     vi.stubGlobal('document', { querySelector: () => null });
 

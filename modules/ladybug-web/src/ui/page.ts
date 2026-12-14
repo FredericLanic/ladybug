@@ -14,7 +14,8 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/** La page : relie le serveur, le clavier et les éléments affichés. */
+/** La page : relie le serveur, le clavier, les sons et les éléments affichés. */
+import type { Speaker } from '../audio/sounds';
 import {
   describeSession,
   disconnected,
@@ -120,6 +121,7 @@ export function startPage(
   keys: KeyTarget,
   screen: Screen,
   address: Address,
+  speaker: Speaker,
 ): void {
   let session = NEW_SESSION;
   // le code du lien d'invitation, suivi une seule fois : « Quitter » ne doit pas y ramener
@@ -241,11 +243,21 @@ export function startPage(
       if (message.type === 'layout' || message.type === 'frame') {
         screen.draw(message);
       }
+      if (message.type === 'frame') {
+        speaker.play(message.sounds);
+      }
+      // une autre partie commence : les sons de la précédente s'arrêtent
+      if (message.type === 'welcome') {
+        speaker.stop();
+      }
       if (debug && message.type === 'frame') {
         elements.debug.textContent = describeDebug(message);
       }
     },
-    closed: () => show(disconnected(session)),
+    closed: () => {
+      speaker.stop();
+      show(disconnected(session));
+    },
   });
 
   const leave = () => {

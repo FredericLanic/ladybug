@@ -1,0 +1,166 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+/** Les sons de la partie, joués avec Web Audio d'après chaque image du serveur. */
+import type { Sound } from '../protocol/messages';
+
+/** Ce que la page demande au lecteur de sons. */
+export interface Speaker {
+  /** Joue les sons demandés par une image. */
+  play(sounds: Sound[]): void;
+  /** Coupe tout ce qui joue. */
+  stop(): void;
+}
+
+export interface SoundPlayer extends Speaker {
+  /** À appeler sur un geste du joueur : avant cela, le navigateur interdit le son. */
+  unlock(): void;
+  setMuted(muted: boolean): void;
+}
+
+/** Le nom du fichier {@code .wav} de chaque son, comme dans l'énumération Java {@code Sounds}. */
+export const SOUND_FILES: Record<Sound, string> = {
+  COMMON_TELEPORT: 'common_teleport',
+  GAME_BEGIN_LEVEL: 'game_begin_level',
+  GAME_SIREN_0: 'game_siren_0',
+  GAME_SIREN_1: 'game_siren_1',
+  GAME_SIREN_2: 'game_siren_2',
+  GAME_SIREN_3: 'game_siren_3',
+  GHOST_EATEN: 'ghost_eaten',
+  GHOST_REGENERATE: 'ghost_regenerate',
+  GHOST_SCARED: 'ghost_scared',
+  GHOST_SURVIVOR: 'ghost_survivor',
+  LADYBUG_CHOMP: 'ladybug_chomp',
+  LADYBUG_EAT_FRUIT: 'ladybug_eatfruit',
+  LADYBUG_EAT_GHOST: 'ladybug_eatghost',
+  LADYBUG_EXTRA_PAC: 'ladybug_extralife',
+  LADYBUG_INTERMISSION: 'ladybug_intermission',
+  LADYBUG_IS_DYING: 'ladybug_death',
+};
+
+// les .wav viennent du module ladybug-core, comme les images
+const FILES = import.meta.glob<string>('../../../ladybug-core/src/main/resources/sound/wav/*.wav', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+const URLS = Object.fromEntries(
+  Object.entries(FILES).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -'.wav'.length), url]),
+);
+
+/** L'adresse de chaque son, une fois la page construite. */
+export const SOUND_URLS = Object.fromEntries(
+  Object.entries(SOUND_FILES).map(([sound, file]) => [sound, URLS[file]]),
+) as Record<Sound, string>;
+
+/**
+ * Le lecteur : les mêmes règles qu'au bureau. Un son déjà en cours n'est pas relancé, la mort de
+ * Ladybug coupe tout, les musiques de début et de fin de niveau coupent les autres sons.
+ *
+ * @param newContext crée la sortie audio, au premier geste du joueur seulement
+ * @param load lit un fichier son
+ */
+export function createSoundPlayer(
+  newContext: () => AudioContext,
+  load: (url: string) => Promise<ArrayBuffer>,
+): SoundPlayer {
+  let context: AudioContext | null = null;
+  // sans sortie audio, inutile de réessayer à chaque clic : le jeu reste muet
+  let unavailable = false;
+  let muted = false;
+  const buffers = new Map<Sound, AudioBuffer>();
+  const playing = new Map<Sound, AudioBufferSourceNode>();
+
+  const preload = async (audio: AudioContext, sound: Sound) => {
+    try {
+      buffers.set(sound, await audio.decodeAudioData(await load(SOUND_URLS[sound])));
+    } catch (error) {
+      console.warn(`Son ${sound} indisponible`, error);
+    }
+  };
+
+  const stop = (sound: Sound) => {
+    playing.get(sound)?.stop();
+    playing.delete(sound);
+  };
+
+  const stopAllExcept = (kept?: Sound) => {
+    [...playing.keys()].filter((sound) => sound !== kept).forEach(stop);
+  };
+
+  const start = (audio: AudioContext, sound: Sound) => {
+    const buffer = buffers.get(sound);
+    if (buffer === undefined || playing.has(sound)) {
+      return;
+    }
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    source.onended = () => {
+      // un son coupé puis relancé ne doit pas être oublié par la fin de l'ancien
+      if (playing.get(sound) === source) {
+        playing.delete(sound);
+      }
+    };
+    playing.set(sound, source);
+    source.start();
+  };
+
+  return {
+    unlock() {
+      if (context === null && !unavailable) {
+        try {
+          const audio = newContext();
+          context = audio;
+          Object.keys(SOUND_URLS).forEach((sound) => void preload(audio, sound as Sound));
+        } catch (error) {
+          unavailable = true;
+          console.warn('Pas de sortie audio : le jeu reste muet', error);
+        }
+      }
+      // le navigateur peut suspendre la sortie : chaque geste la réveille
+      context?.resume().catch((error: unknown) => console.warn('Son bloqué par le navigateur', error));
+    },
+
+    setMuted(value) {
+      muted = value;
+      if (muted) {
+        stopAllExcept();
+      }
+    },
+
+    play(sounds) {
+      const audio = context;
+      // suspendue, la sortie empilerait les sons pour les jouer tous à son réveil
+      if (audio === null || muted || audio.state !== 'running') {
+        return;
+      }
+      if (sounds.includes('LADYBUG_IS_DYING')) {
+        stopAllExcept();
+      }
+      if (sounds.includes('GAME_BEGIN_LEVEL')) {
+        stopAllExcept('GAME_BEGIN_LEVEL');
+      }
+      if (sounds.includes('LADYBUG_INTERMISSION')) {
+        stopAllExcept('LADYBUG_INTERMISSION');
+      }
+      sounds.forEach((sound) => start(audio, sound));
+    },
+
+    stop: () => stopAllExcept(),
+  };
+}

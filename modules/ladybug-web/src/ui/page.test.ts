@@ -76,6 +76,7 @@ function setUp(search = '') {
   const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
   const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
+  const speaker = { play: vi.fn(), stop: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
   startPage(
     elements as unknown as PageElements,
@@ -83,6 +84,7 @@ function setUp(search = '') {
     keys as unknown as KeyTarget,
     screen,
     address,
+    speaker,
   );
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 2, playerName: 'joueur-1' });
@@ -94,7 +96,7 @@ function setUp(search = '') {
     welcome();
     socket.send.mockClear();
   };
-  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, receive, welcome, sent };
+  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
 
 describe('page', () => {
@@ -374,6 +376,19 @@ describe('page', () => {
     receive(frame);
 
     expect(screen.draw).toHaveBeenCalledExactlyOnceWith(frame);
+  });
+
+  it('fait entendre les sons de chaque image, et les coupe en changeant de partie', () => {
+    const { speaker, socket, welcome, receive } = setUp();
+
+    welcome();
+    expect(speaker.stop).toHaveBeenCalledOnce();
+    const frame = { ...sampleFrame('IN_GAME'), sounds: ['LADYBUG_CHOMP' as const] };
+    receive(frame);
+    expect(speaker.play).toHaveBeenCalledExactlyOnceWith(['LADYBUG_CHOMP']);
+
+    socket.emit('close', {});
+    expect(speaker.stop).toHaveBeenCalledTimes(2);
   });
 
   it('joue en solo avec les réglages, rejoue, puis revient à la partie commune', () => {
