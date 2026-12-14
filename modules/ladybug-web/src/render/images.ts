@@ -15,26 +15,26 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** Les images du jeu de bureau, reprises telles quelles (aucune copie dans ce module). */
-import eyesDown from '../../../ladybug-desktop/src/main/resources/images/ghosts/eyes/DownEyes.png';
-import eyesLeft from '../../../ladybug-desktop/src/main/resources/images/ghosts/eyes/LeftEyes.png';
-import eyesRight from '../../../ladybug-desktop/src/main/resources/images/ghosts/eyes/RightEyes.png';
-import eyesUp from '../../../ladybug-desktop/src/main/resources/images/ghosts/eyes/UpEyes.png';
-import camouflage from '../../../ladybug-desktop/src/main/resources/images/ghosts/color/camouflage.png';
-import cyan from '../../../ladybug-desktop/src/main/resources/images/ghosts/color/cyan.png';
-import grey from '../../../ladybug-desktop/src/main/resources/images/ghosts/color/grey.png';
-import greyCamouflage from '../../../ladybug-desktop/src/main/resources/images/ghosts/color/greyCamouflage.png';
-import orangeGhost from '../../../ladybug-desktop/src/main/resources/images/ghosts/color/orange.png';
-import pink from '../../../ladybug-desktop/src/main/resources/images/ghosts/color/pink.png';
-import red from '../../../ladybug-desktop/src/main/resources/images/ghosts/color/red.png';
-import hat from '../../../ladybug-desktop/src/main/resources/images/ghosts/hat/Hat.png';
-import apple from '../../../ladybug-desktop/src/main/resources/images/fruits/apple.png';
-import banana from '../../../ladybug-desktop/src/main/resources/images/fruits/banana.png';
-import cherry from '../../../ladybug-desktop/src/main/resources/images/fruits/cherry.png';
-import heart from '../../../ladybug-desktop/src/main/resources/images/fruits/heart.png';
-import orange from '../../../ladybug-desktop/src/main/resources/images/fruits/orange.png';
-import pear from '../../../ladybug-desktop/src/main/resources/images/fruits/pear.png';
-import strawberry from '../../../ladybug-desktop/src/main/resources/images/fruits/strawberry.png';
-import teleportation from '../../../ladybug-desktop/src/main/resources/images/Teleportation.png';
+import eyesDown from '../../../ladybug-core/src/main/resources/images/ghosts/eyes/DownEyes.png';
+import eyesLeft from '../../../ladybug-core/src/main/resources/images/ghosts/eyes/LeftEyes.png';
+import eyesRight from '../../../ladybug-core/src/main/resources/images/ghosts/eyes/RightEyes.png';
+import eyesUp from '../../../ladybug-core/src/main/resources/images/ghosts/eyes/UpEyes.png';
+import camouflage from '../../../ladybug-core/src/main/resources/images/ghosts/color/camouflage.png';
+import cyan from '../../../ladybug-core/src/main/resources/images/ghosts/color/cyan.png';
+import grey from '../../../ladybug-core/src/main/resources/images/ghosts/color/grey.png';
+import greyCamouflage from '../../../ladybug-core/src/main/resources/images/ghosts/color/greyCamouflage.png';
+import orangeGhost from '../../../ladybug-core/src/main/resources/images/ghosts/color/orange.png';
+import pink from '../../../ladybug-core/src/main/resources/images/ghosts/color/pink.png';
+import red from '../../../ladybug-core/src/main/resources/images/ghosts/color/red.png';
+import hat from '../../../ladybug-core/src/main/resources/images/ghosts/hat/Hat.png';
+import apple from '../../../ladybug-core/src/main/resources/images/fruits/apple.png';
+import banana from '../../../ladybug-core/src/main/resources/images/fruits/banana.png';
+import cherry from '../../../ladybug-core/src/main/resources/images/fruits/cherry.png';
+import heart from '../../../ladybug-core/src/main/resources/images/fruits/heart.png';
+import orange from '../../../ladybug-core/src/main/resources/images/fruits/orange.png';
+import pear from '../../../ladybug-core/src/main/resources/images/fruits/pear.png';
+import strawberry from '../../../ladybug-core/src/main/resources/images/fruits/strawberry.png';
+import teleportation from '../../../ladybug-core/src/main/resources/images/Teleportation.png';
 
 const PICTURES = {
   apple,

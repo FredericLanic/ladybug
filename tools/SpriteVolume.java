@@ -13,7 +13,7 @@ import javax.imageio.ImageIO;
  * jamais d'une image déjà retouchée : on peut le relancer sans cumuler les effets.</p>
  *
  * <pre>
- *   java tools/SpriteVolume.java tools/sprites-originaux/ghosts src/main/resources/images/ghosts
+ *   java tools/SpriteVolume.java tools/sprites-originaux/ghosts modules/ladybug-core/src/main/resources/images/ghosts
  * </pre>
  *
  * <p>Les yeux ne sont pas touchés (ils sont recopiés tels quels). Le bandeau est
