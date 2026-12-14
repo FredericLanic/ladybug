@@ -17,6 +17,8 @@
 package com.kycox.game.body.ladybug;
 
 
+import com.kycox.game.maze.ScreenBlock;
+import java.util.Set;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.action.ladybug.LadybugActions;
 import com.kycox.game.body.UserBody;
@@ -161,6 +163,29 @@ public final class Ladybug extends UserBody {
 			ladybugActions.setEatenAIdRefFruit(currentScreenBlock.getIdRefFruit());
 		}
 		return ladybugActions;
+	}
+
+	/**
+	 * À plusieurs, une gomme ou un fruit n'est mangé qu'une fois : si un autre
+	 * Ladybug a déjà pris la case à ce battement, celui-ci ne mange rien.
+	 *
+	 * @param claimed les cases déjà prises à ce battement, complétées ici
+	 */
+	public void claimFood(Set<ScreenBlock> claimed) {
+		var block = ladybugActions.getCurrentScreenBlock();
+		if (block != null && !claimed.add(block)) {
+			ladybugActions.forgetFood();
+		}
+	}
+
+	/** Un fantôme vient de l'attraper. */
+	public void beCaught() {
+		ladybugActions.setCaught(true);
+	}
+
+	/** Vrai si un fantôme l'a attrapé à ce battement. */
+	public boolean isCaught() {
+		return ladybugActions.isCaught();
 	}
 
 	public void settingsForNewLevel(int numLevel, Position startPosition) {

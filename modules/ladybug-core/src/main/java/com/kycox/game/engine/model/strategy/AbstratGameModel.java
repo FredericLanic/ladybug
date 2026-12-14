@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.model.strategy;
 
+import java.util.function.Predicate;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -148,13 +149,17 @@ public class AbstratGameModel {
 		newSounds.addRegeneratedGhost(groupGhosts.hasRegeneratedGhost() && currentGameStatus.isInGame());
 		newSounds.addDyingGhost(groupGhosts.hasDyingGhost() && currentGameStatus.isInGame());
 		newSounds.addLadybugEatGhost(groupGhosts.getNbrEatenGhosts() > 0 && currentGameStatus.isInGame());
-		newSounds.addLadybugEatenAPoint(ladybug.isEatenAPoint() && currentGameStatus.isInGame());
-		newSounds.addNewLife(ladybug.isNewLife() && currentGameStatus.isInGame());
+		newSounds.addLadybugEatenAPoint(anyLadybug(Ladybug::isEatenAPoint) && currentGameStatus.isInGame());
+		newSounds.addNewLife(anyLadybug(Ladybug::isNewLife) && currentGameStatus.isInGame());
 		newSounds.addTeleport(
-		        (ladybug.isToBeTeleported() || groupGhosts.hasTeleportedGhosts() && currentGameStatus.isInGame()));
+		        (anyLadybug(Ladybug::isToBeTeleported) || groupGhosts.hasTeleportedGhosts() && currentGameStatus.isInGame()));
 		newSounds.addSirenSound(ladybug.getStatus() == LadybugStatus.NORMAL && currentGameStatus.isInGame(),
 		        maze.getPercentageEatenPoint());
 		newSounds.addLadybugIsDying(ladybug.getStatus() == LadybugStatus.DYING, !ladybugDying.isInProgress());
-		newSounds.addLaybugEatenFruit(ladybug.hasEatenAFruit() && currentGameStatus.isInGame());
+		newSounds.addLaybugEatenFruit(anyLadybug(Ladybug::hasEatenAFruit) && currentGameStatus.isInGame());
+	}
+
+	private boolean anyLadybug(Predicate<Ladybug> test) {
+		return ladybugs.getLadybugs().stream().anyMatch(test);
 	}
 }

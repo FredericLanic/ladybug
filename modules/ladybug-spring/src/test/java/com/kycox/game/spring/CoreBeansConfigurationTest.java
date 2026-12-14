@@ -16,6 +16,8 @@
  */
 package com.kycox.game.spring;
 
+import com.kycox.game.body.LadybugsGroup;
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -84,7 +86,7 @@ class CoreBeansConfigurationTest {
 		assertThat(configuration.playerInputs(ladybug, ghosts)).isNotNull();
 		assertThat(configuration.gameMessaging(mock(LadybugMessagesBundle.class))).isNotNull();
 		assertThat(configuration.score(configuration.fruits())).isNotNull();
-		assertThat(configuration.doors(maze, ladybug, ghosts, status, Optional.empty())).isNotNull();
+		assertThat(configuration.doors(maze, new LadybugsGroup(List.of(ladybug)), ghosts, status, Optional.empty())).isNotNull();
 	}
 
 	@Test

@@ -326,4 +326,17 @@ class LadybugTest {
 
 		assertThat(ladybug.isEliminated()).isFalse();
 	}
+
+	@Test
+	@DisplayName("attrapée, elle le note jusqu'au battement suivant")
+	void beingCaughtLastsOneBeat() {
+		ladybug.setPosition(onABlock);
+		currentBlock(POINT);
+		ladybug.beCaught();
+		assertThat(ladybug.isCaught()).isTrue();
+
+		ladybug.setActions(maze);
+
+		assertThat(ladybug.isCaught()).isFalse();
+	}
 }

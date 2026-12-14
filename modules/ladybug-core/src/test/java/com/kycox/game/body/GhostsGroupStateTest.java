@@ -158,12 +158,12 @@ class GhostsGroupStateTest {
 		group.setGhosts(List.of(computed, human));
 
 		group.move(new LadybugsGroup(List.of(ladybug)), maze);
-		group.setActions(ladybug, maze);
+		group.setActions(new LadybugsGroup(List.of(ladybug)), maze);
 
 		verify(computed).moveComputedGhost(ladybug, maze);
 		verify(human).moveGhostUser(ladybug, maze, POINT_LEFT);
-		verify(computed).setGhostActions(ladybug, maze);
-		verify(human).setGhostActions(ladybug, maze);
+		verify(computed).setGhostActions(List.of(ladybug), maze);
+		verify(human).setGhostActions(List.of(ladybug), maze);
 	}
 
 	@Test

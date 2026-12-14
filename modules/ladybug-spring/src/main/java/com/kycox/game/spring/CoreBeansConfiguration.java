@@ -16,6 +16,7 @@
  */
 package com.kycox.game.spring;
 
+import com.kycox.game.body.LadybugsGroup;
 import java.util.Optional;
 
 import org.springframework.context.annotation.Bean;
@@ -99,9 +100,9 @@ public class CoreBeansConfiguration {
 
 	/** Les portes : la règle de pouvoir est facultative (elle vient du XML). */
 	@Bean
-	public Doors doors(Maze maze, Ladybug ladybug, GhostsGroup groupGhosts, CurrentProgramStatus status,
+	public Doors doors(Maze maze, LadybugsGroup ladybugs, GhostsGroup groupGhosts, CurrentProgramStatus status,
 	        Optional<DoorPowerPolicy> powerPolicy) {
-		return new Doors(maze, ladybug, groupGhosts, status, powerPolicy);
+		return new Doors(maze, ladybugs, groupGhosts, status, powerPolicy);
 	}
 
 	/** Le modèle du jeu ; son {@code init()} règle les durées dès que Spring l'a construit. */

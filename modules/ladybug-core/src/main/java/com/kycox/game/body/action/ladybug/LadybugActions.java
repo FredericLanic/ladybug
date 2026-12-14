@@ -30,7 +30,16 @@ public class LadybugActions extends BodyActions {
 	private int eatenAIdRefFruit;
 	private boolean eatenAMegaPoint;
 	private boolean eatenAPoint;
+	/** Un fantôme vient d'attraper ce Ladybug. */
+	private boolean caught;
 	public LadybugActions() {
+		eatenAIdRefFruit = GameMainConstants.NOFRUITID;
+	}
+
+	/** Un autre Ladybug a déjà pris ce qu'il y avait sur cette case. */
+	public void forgetFood() {
+		eatenAPoint = false;
+		eatenAMegaPoint = false;
 		eatenAIdRefFruit = GameMainConstants.NOFRUITID;
 	}
 

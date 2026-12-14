@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.model;
 
+import com.kycox.game.body.LadybugsGroup;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.Body;
@@ -74,7 +76,7 @@ class DoorsTest {
 		var group = mock(GhostsGroup.class);
 		when(group.getGhosts()).thenReturn(List.of(ghost));
 		status = mock(CurrentProgramStatus.class);
-		doors = new Doors(maze, ladybug, group, status, Optional.of(DoorPowerPolicy.DEFAULT));
+		doors = new Doors(maze, new LadybugsGroup(List.of(ladybug)), group, status, Optional.of(DoorPowerPolicy.DEFAULT));
 		doors.startLevel();
 	}
 
@@ -180,5 +182,26 @@ class DoorsTest {
 		doors.startLevel();
 
 		assertThat(isOpen()).isFalse();
+	}
+
+	@Test
+	@DisplayName("n'importe quel Ladybug encore en jeu ouvre la porte, pas un éliminé")
+	void anyLadybugStillInPlayOpensTheDoor() {
+		when(status.getNumLevel()).thenReturn(5);
+		var second = mock(Ladybug.class);
+		place(second, NEAR);
+		when(second.isEliminated()).thenReturn(true);
+		var group = mock(GhostsGroup.class);
+		when(group.getGhosts()).thenReturn(List.of(ghost));
+		doors = new Doors(maze, new LadybugsGroup(List.of(ladybug, second)), group, status,
+		        Optional.of(DoorPowerPolicy.DEFAULT));
+		doors.startLevel();
+
+		beats(12);
+		assertThat(isOpen()).isFalse();
+
+		when(second.isEliminated()).thenReturn(false);
+		beats(12);
+		assertThat(isOpen()).isTrue();
 	}
 }

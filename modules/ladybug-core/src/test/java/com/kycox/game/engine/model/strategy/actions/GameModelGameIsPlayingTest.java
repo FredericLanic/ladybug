@@ -77,7 +77,7 @@ class GameModelGameIsPlayingTest {
 	private final GhostsGroup ghosts = mock(GhostsGroup.class);
 	private final GroupMessages groupMessages = mock(GroupMessages.class);
 	private final Ladybug ladybug = mock(Ladybug.class);
-	private final LadybugsGroup ladybugs = mock(LadybugsGroup.class);
+	private final LadybugsGroup ladybugs = new LadybugsGroup(List.of(ladybug));
 	private final LadybugDying ladybugDying = mock(LadybugDying.class);
 	private final NewSounds newSounds = new NewSounds();
 	private final Maze maze = mock(Maze.class);
@@ -145,7 +145,7 @@ class GameModelGameIsPlayingTest {
 		var order = inOrder(ladybug, ghosts, doors);
 		order.verify(ladybug).manageNewLife();
 		order.verify(ladybug).setActions(maze);
-		order.verify(ghosts).setActions(ladybug, maze);
+		order.verify(ghosts).setActions(ladybugs, maze);
 		order.verify(ghosts).updateSettings(4, maze);
 		order.verify(doors).beat();
 		order.verify(ladybug).move(maze);

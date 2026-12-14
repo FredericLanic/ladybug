@@ -19,7 +19,6 @@ package com.kycox.game.body;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
-import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.maze.Maze;
@@ -124,8 +123,8 @@ public class GhostsGroup {
 		        .or(() -> Optional.of(ghosts.get(drawnColor.ordinal() % ghosts.size())));
 	}
 
-	public void setActions(Ladybug ladybug, Maze maze) {
-		ghosts.forEach(g -> g.setGhostActions(ladybug, maze));
+	public void setActions(LadybugsGroup ladybugs, Maze maze) {
+		ghosts.forEach(g -> g.setGhostActions(ladybugs.getLadybugs(), maze));
 	}
 
 	public void setFear(boolean fear) {

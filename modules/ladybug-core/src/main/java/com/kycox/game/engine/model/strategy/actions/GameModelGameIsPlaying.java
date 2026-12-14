@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.model.strategy.actions;
 
+import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
@@ -108,7 +109,7 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	}
 
 	private void caseOfLadybugEatAMegaPoint() {
-		if (ladybug.isEatenAMegaPoint()) {
+		if (ladybugs.getLadybugs().stream().anyMatch(Ladybug::isEatenAMegaPoint)) {
 			logger.info("Ladybug has just eaten a mega point");
 			runSuperPowerTimer();
 			groupGhosts.setFear(true);
@@ -138,16 +139,7 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	 * jour.
 	 */
 	private void logGameEvents() {
-		if (ladybug.isEatenAPoint()) {
-			logger.info("Ladybug eats a point at {}, score {}", blockOf(ladybug.getPositionBlock()),
-			        gameScore.getScore());
-		}
-		if (ladybug.hasEatenAFruit()) {
-			logger.info("Ladybug eats fruit {}, score {}", ladybug.getEatenAIdRefFruit(), gameScore.getScore());
-		}
-		if (ladybug.isToBeTeleported()) {
-			logger.info("Ladybug is teleported from {}", blockOf(ladybug.getPositionBlock()));
-		}
+		ladybugs.getLadybugs().forEach(this::logLadybugEvents);
 		for (Ghost ghost : groupGhosts.getGhosts()) {
 			if (ghost.getGhostActions().isEatenByLadybug()) {
 				logger.info("{} is eaten by Ladybug, score {}", ghost.getName(), gameScore.getScore());
@@ -162,12 +154,25 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 		}
 	}
 
+	private void logLadybugEvents(Ladybug l) {
+		if (l.isEatenAPoint()) {
+			logger.info("Ladybug eats a point at {}, score {}", blockOf(l.getPositionBlock()),
+			        gameScore.getScore());
+		}
+		if (l.hasEatenAFruit()) {
+			logger.info("Ladybug eats fruit {}, score {}", l.getEatenAIdRefFruit(), gameScore.getScore());
+		}
+		if (l.isToBeTeleported()) {
+			logger.info("Ladybug is teleported from {}", blockOf(l.getPositionBlock()));
+		}
+	}
+
 	private static String blockOf(Position block) {
 		return "(" + block.x() + "," + block.y() + ")";
 	}
 
 	private void manageScores() {
-		gameScore.setScoreAndMessages(groupGhosts, ladybug, groupMessages, maze::isHiddenCell);
+		gameScore.setScoreAndMessages(groupGhosts, ladybugs.getLadybugs(), groupMessages, maze::isHiddenCell);
 		groupMessages.removeIfDying();
 		// ***
 		if (hasEnoughPointsForANewLife()) {
@@ -206,8 +211,8 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	}
 
 	private void setBodiesActions() {
-		ladybug.setActions(maze);
-		groupGhosts.setActions(ladybug, maze);
+		ladybugs.setActions(maze);
+		groupGhosts.setActions(ladybugs, maze);
 	}
 
 	private void updateGhostSettings() {
@@ -215,7 +220,8 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	}
 
 	private void updateScreenBlock() {
-		maze.updateScreenBlock(ladybug.getLadybugActions().getCurrentScreenBlock(),
-		        ladybug.isEatenAMegaPoint() || ladybug.isEatenAPoint(), ladybug.hasEatenAFruit());
+		ladybugs.getLadybugs()
+		        .forEach(l -> maze.updateScreenBlock(l.getLadybugActions().getCurrentScreenBlock(),
+		                l.isEatenAMegaPoint() || l.isEatenAPoint(), l.hasEatenAFruit()));
 	}
 }

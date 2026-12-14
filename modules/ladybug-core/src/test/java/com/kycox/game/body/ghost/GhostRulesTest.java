@@ -16,6 +16,7 @@
  */
 package com.kycox.game.body.ghost;
 
+import java.util.List;
 import static com.kycox.game.tools.GameMainConstants.POINT_DOWN;
 import static com.kycox.game.tools.GameMainConstants.POINT_LEFT;
 import static com.kycox.game.tools.GameMainConstants.POINT_RIGHT;
@@ -103,7 +104,7 @@ class GhostRulesTest {
 		currentBlock();
 		ladybugAt(BLOCK / 2 - 1);
 
-		ghost.setGhostActions(ladybug, maze);
+		ghost.setGhostActions(List.of(ladybug), maze);
 
 		assertThat(ghost.getGhostActions().isEatLadybug()).isTrue();
 		assertThat(ghost.getGhostActions().isEatenByLadybug()).isFalse();
@@ -116,7 +117,7 @@ class GhostRulesTest {
 		currentBlock();
 		ladybugAt(BLOCK / 2);
 
-		ghost.setGhostActions(ladybug, maze);
+		ghost.setGhostActions(List.of(ladybug), maze);
 
 		assertThat(ghost.getGhostActions().isEatLadybug()).isFalse();
 		assertThat(ghost.getGhostActions().isEatenByLadybug()).isFalse();
@@ -130,7 +131,7 @@ class GhostRulesTest {
 		ladybugAt(0);
 		ghost.setStatus(status);
 
-		ghost.setGhostActions(ladybug, maze);
+		ghost.setGhostActions(List.of(ladybug), maze);
 
 		assertThat(ghost.getGhostActions().isEatenByLadybug()).isTrue();
 		assertThat(ghost.getGhostActions().isEatLadybug()).isFalse();
@@ -144,7 +145,7 @@ class GhostRulesTest {
 		ladybugAt(0);
 		ghost.setStatus(status);
 
-		ghost.setGhostActions(ladybug, maze);
+		ghost.setGhostActions(List.of(ladybug), maze);
 
 		assertThat(ghost.getGhostActions().isEatenByLadybug()).isFalse();
 		assertThat(ghost.getGhostActions().isEatLadybug()).isFalse();
@@ -157,7 +158,7 @@ class GhostRulesTest {
 		ladybugAt(0);
 		when(ladybug.isAllowedToDoActions()).thenReturn(false);
 
-		ghost.setGhostActions(ladybug, maze);
+		ghost.setGhostActions(List.of(ladybug), maze);
 
 		assertThat(ghost.getGhostActions().isEatLadybug()).isFalse();
 	}
@@ -168,7 +169,7 @@ class GhostRulesTest {
 		currentBlock().addTeleportation(new Position(9, 9));
 		ladybugAt(10 * BLOCK);
 
-		ghost.setGhostActions(ladybug, maze);
+		ghost.setGhostActions(List.of(ladybug), maze);
 
 		assertThat(ghost.isToBeTeleported()).isTrue();
 	}
@@ -180,7 +181,7 @@ class GhostRulesTest {
 		ladybugAt(10 * BLOCK);
 		ghost.setPosition(new Position(onABlock.x() + 4, onABlock.y()));
 
-		ghost.setGhostActions(ladybug, maze);
+		ghost.setGhostActions(List.of(ladybug), maze);
 
 		assertThat(ghost.isToBeTeleported()).isFalse();
 	}
@@ -448,5 +449,29 @@ class GhostRulesTest {
 		assertThat(ghost.isCamouflage()).isTrue();
 		assertThat(ghost.getName()).isEqualTo("Krok");
 		assertThat(new Ghost().getName()).isEqualTo("Ghost");
+	}
+
+	@Test
+	@DisplayName("un Ladybug protégé n'est pas attrapé")
+	void aProtectedLadybugIsNotCaught() {
+		currentBlock();
+		ladybugAt(0);
+		when(ladybug.isProtected()).thenReturn(true);
+
+		ghost.setGhostActions(List.of(ladybug), maze);
+
+		assertThat(ghost.getGhostActions().isEatLadybug()).isFalse();
+		org.mockito.Mockito.verify(ladybug, org.mockito.Mockito.never()).beCaught();
+	}
+
+	@Test
+	@DisplayName("le Ladybug attrapé le sait")
+	void theCaughtLadybugIsToldSo() {
+		currentBlock();
+		ladybugAt(0);
+
+		ghost.setGhostActions(List.of(ladybug), maze);
+
+		org.mockito.Mockito.verify(ladybug).beCaught();
 	}
 }

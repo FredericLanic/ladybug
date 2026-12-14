@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.model;
 
+import com.kycox.game.body.LadybugsGroup;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -86,7 +87,7 @@ class HiddenCorridorPlayThroughTest {
 		when(group.getGhosts()).thenReturn(List.of(ghost));
 		var status = mock(CurrentProgramStatus.class);
 		when(status.getNumLevel()).thenReturn(5);
-		doors = new Doors(maze, ladybug, group, status, Optional.of(DoorPowerPolicy.DEFAULT));
+		doors = new Doors(maze, new LadybugsGroup(List.of(ladybug)), group, status, Optional.of(DoorPowerPolicy.DEFAULT));
 		doors.startLevel();
 		hiddenCells = GameSnapshotFactory.mazeOf(maze).hiddenCells();
 	}
