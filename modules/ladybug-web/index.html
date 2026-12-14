@@ -6,6 +6,10 @@
     <title>Ladybug by Kykox</title>
     <link rel="icon" href="data:," />
     <style>
+      /* la place de la barre de défilement est réservée : son arrivée ne décale pas le menu */
+      html {
+        scrollbar-gutter: stable both-edges;
+      }
       body {
         margin: 0;
         background: #000;
@@ -13,7 +17,7 @@
         font-family: sans-serif;
         text-align: center;
       }
-      /* le menu à gauche, le jeu à droite ; l'un sous l'autre dans une fenêtre étroite */
+      /* en jeu : le menu à gauche, le jeu à droite ; l’un sous l’autre dans une fenêtre étroite */
       main {
         display: flex;
         flex-wrap: wrap;
@@ -48,6 +52,27 @@
         border-color: #444;
         color: #888;
         cursor: default;
+      }
+      /* en présentation, pas de labyrinthe : le menu au milieu de l'écran */
+      main:has(#board[hidden]) {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0;
+      }
+      /* un haut fixe, et non un centrage : les zones s'ouvrent dessous sans déplacer le menu */
+      main:has(#board[hidden]) aside {
+        margin-top: max(0px, calc(50vh - 150px));
+      }
+      main:has(#board[hidden]) #stage {
+        flex: none;
+        width: 300px;
+      }
+      /* sans labyrinthe, la perte de la liaison s'annonce sous le menu */
+      main:has(#board[hidden]) #lost {
+        position: static;
+        transform: none;
+        margin: 8px auto;
       }
       /* le labyrinthe remplit la largeur du jeu, sans être déformé */
       #game canvas {
@@ -316,6 +341,12 @@
         height: 100%;
         object-fit: contain;
       }
+      /* la coccinelle du jeu, à la suite du titre : la vue fixe du bureau (bouche et relief), à sa taille */
+      #logo {
+        width: 46px;
+        height: 46px;
+        vertical-align: middle;
+      }
       /* le logo est dessiné pour une coccinelle qui monte : un quart de tour le rend lisible, à gauche */
       .portrait img[src*='OXup'] {
         transform: rotate(90deg);
@@ -333,7 +364,7 @@
   <body>
     <main>
       <aside>
-        <h1>Ladybug</h1>
+        <h1>Ladybug <img id="logo" src="/src/assets/title-ladybug.png" alt="" /></h1>
         <nav>
           <button id="menu-solo" type="button" disabled>Solo</button>
           <button id="menu-multiplayer" type="button">Multijoueur</button>

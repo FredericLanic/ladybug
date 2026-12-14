@@ -73,6 +73,7 @@ startPage(
     confirmed: element<HTMLElement>('#confirmed'),
     change: element<HTMLButtonElement>('#change'),
     countdown: element<HTMLElement>('#countdown'),
+    board: element<HTMLElement>('#board'),
     hud: element<HTMLElement>('#hud'),
     hudLevel: element<HTMLElement>('#hud-level'),
     hudScore: element<HTMLElement>('#hud-score'),

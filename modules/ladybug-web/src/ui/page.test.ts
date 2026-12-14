@@ -59,6 +59,7 @@ function setUp(search = '') {
   const change = { ...fakeTarget(), hidden: false };
   const countdown = { textContent: '', hidden: false };
   const lost = { hidden: false };
+  const board = { hidden: false };
   const hud = { hidden: false };
   const hudLevel = { textContent: '' };
   const hudScore = { textContent: '' };
@@ -69,7 +70,7 @@ function setUp(search = '') {
   const newOption = (value: string, label: string) => `${value}:${label}`;
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
-  const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
+  const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
   const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
@@ -107,6 +108,28 @@ describe('page', () => {
 
     menu.multiplayer.emit('click', {});
     expect(room.hidden).toBe(false);
+  });
+
+  it('ne montre le labyrinthe qu’à partir du décompte', () => {
+    const { board, enter, receive } = setUp();
+    expect(board.hidden).toBe(true);
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    expect(board.hidden).toBe(true);
+
+    receive(sampleLobby({ countdown: 3 }));
+    expect(board.hidden).toBe(false);
+    // fin du décompte : la partie n'est annoncée que par l'image suivante
+    receive(sampleLobby({ countdown: 0 }));
+    expect(board.hidden).toBe(false);
+    // décompte annulé : l'image suivante reste celle de la présentation
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    expect(board.hidden).toBe(true);
+
+    receive(sampleFrame('IN_GAME'));
+    expect(board.hidden).toBe(false);
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    expect(board.hidden).toBe(true);
   });
 
   it('commence en attente, sans pouvoir lancer de partie', () => {
