@@ -339,4 +339,21 @@ class LadybugTest {
 
 		assertThat(ladybug.isCaught()).isFalse();
 	}
+
+	@Test
+	@DisplayName("une agonie écourtée coûte bien une vie, et rien hors agonie")
+	void endingTheAgonyCostsALife() {
+		ladybug.setLeftLifes(2);
+		ladybug.endAgony();
+		assertThat(ladybug.getLeftLifes()).isEqualTo(2);
+
+		ladybug.startAgony(1000);
+		ladybug.endAgony();
+		assertThat(ladybug.getLeftLifes()).isEqualTo(1);
+		assertThat(ladybug.isEliminated()).isFalse();
+
+		ladybug.startAgony(1000);
+		ladybug.endAgony();
+		assertThat(ladybug.isEliminated()).isTrue();
+	}
 }

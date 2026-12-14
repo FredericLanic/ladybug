@@ -51,6 +51,8 @@ public class AbstratGameModel {
 	protected final Ladybug ladybug;
 	/** Tous les Ladybug de la partie. */
 	protected final LadybugsGroup ladybugs;
+	/** Ce qui arrive quand un Ladybug est attrapé. */
+	protected final DeathRule deathRule;
 	@Getter
 	protected final LadybugDying ladybugDying;
 	@Getter
@@ -84,6 +86,7 @@ public class AbstratGameModel {
 		this.doors = dependencies.doors();
 		this.superPowerTimer = dependencies.superPowerTimer();
 		this.tickScheduler = dependencies.tickScheduler();
+		this.deathRule = DeathRule.of(dependencies);
 	}
 
 	/**
@@ -92,10 +95,12 @@ public class AbstratGameModel {
 	 * suite de l'initialisation du niveau ou quand ladybug meurt
 	 */
 	protected void continueLevel() {
-		ladybug.settingsForNewLevel(currentGameStatus.getNumLevel(), maze.getInitLadybugPos());
+		deathRule.settleDeaths();
+		ladybugs.inPlay()
+		        .forEach(l -> l.settingsForNewLevel(currentGameStatus.getNumLevel(), maze.getInitLadybugPos()));
 		groupGhosts.setStartLevel(currentGameStatus.getNumLevel(), maze);
 		groupGhosts.getGhosts().stream().filter(g -> !g.isComputed())
-		        .forEach(gu -> gu.initSpeedIndex(ladybug.getSpeedIndex()));
+		        .forEach(gu -> gu.initSpeedIndex(ladybugs.inPlay().stream().findFirst().orElse(ladybug).getSpeedIndex()));
 	}
 
 	/**
@@ -117,10 +122,12 @@ public class AbstratGameModel {
 		currentGameStatus.setNumLevel(1);
 		// utilisé juste pour l'affichage de la fenêtre d'initialisation
 		prepareMaze(currentGameStatus.getNumLevel(), currentGameStatus.isInGame());
-		// 3 vies par défaut
-		ladybug.setLeftLifes(GameMainConstants.NBR_INIT_LIFE);
-		// ladybug n'est pas en vie lors de l'initialisation du jeu
-		ladybug.setStatus(LadybugStatus.DEAD);
+		ladybugs.getLadybugs().forEach(l -> {
+			// 3 vies par défaut
+			l.setLeftLifes(GameMainConstants.NBR_INIT_LIFE);
+			// aucun Ladybug n'est en vie lors de l'initialisation du jeu
+			l.setStatus(LadybugStatus.DEAD);
+		});
 		// initialise les scores
 		gameScore.init();
 		// Initialise le groupe de fantôme
@@ -153,9 +160,9 @@ public class AbstratGameModel {
 		newSounds.addNewLife(anyLadybug(Ladybug::isNewLife) && currentGameStatus.isInGame());
 		newSounds.addTeleport(
 		        (anyLadybug(Ladybug::isToBeTeleported) || groupGhosts.hasTeleportedGhosts() && currentGameStatus.isInGame()));
-		newSounds.addSirenSound(ladybug.getStatus() == LadybugStatus.NORMAL && currentGameStatus.isInGame(),
+		newSounds.addSirenSound(anyLadybug(l -> l.getStatus() == LadybugStatus.NORMAL) && currentGameStatus.isInGame(),
 		        maze.getPercentageEatenPoint());
-		newSounds.addLadybugIsDying(ladybug.getStatus() == LadybugStatus.DYING, !ladybugDying.isInProgress());
+		newSounds.addLadybugIsDying(deathRule.isDyingSoundStarting(), true);
 		newSounds.addLaybugEatenFruit(anyLadybug(Ladybug::hasEatenAFruit) && currentGameStatus.isInGame());
 	}
 

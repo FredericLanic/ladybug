@@ -17,7 +17,6 @@
 package com.kycox.game.engine.model.strategy.actions;
 
 import com.kycox.game.engine.model.strategy.GameModelDependencies;
-import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.fruits.Fruits;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
@@ -52,13 +51,11 @@ public class GameModelLevelIsStarting extends AbstratGameModel implements IGameM
 		prepareMaze(currentGameStatus.getNumLevel(), true);
 		// initialisation du super power
 		groupGhosts.setFear(false);
-		// ladybug est vivant
-		ladybug.setStatus(LadybugStatus.NORMAL);
 		// initialise les fruits
 		fruits.init();
 		// init litLampMode
 		levelState.drawLitLampMode(currentGameStatus.getNumLevel());
-		// on continue le level
+		// on continue le level : les Ladybug encore en jeu repartent vivants
 		continueLevel();
 	}
 

@@ -18,7 +18,6 @@ package com.kycox.game.engine.model.strategy.actions;
 
 import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.tools.Position;
-import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.GameModelManageAction;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
@@ -48,9 +47,9 @@ public class GameModelGameIsInGame extends AbstratGameModel implements IGameMode
 
 	@Override
 	public void programBeat() {
-		if (ladybug.getStatus() == LadybugStatus.DEAD) {
+		if (deathRule.isDeathScene()) {
 			gameModelManageAction.changeStrategy(gameModeLadybugIsDead);
-		} else if (ladybug.getStatus() == LadybugStatus.DYING) {
+		} else if (deathRule.isAgonyScene()) {
 			gameModelManageAction.changeStrategy(gameModeLadybugIsDying);
 		} else if (releaseEliminatedHumanGhostsThenCheck()) {
 			gameModelManageAction.changeStrategy(gameModeGhostIsDead);

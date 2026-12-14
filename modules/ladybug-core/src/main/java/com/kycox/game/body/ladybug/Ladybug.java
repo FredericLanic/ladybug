@@ -106,10 +106,20 @@ public final class Ladybug extends UserBody {
 		}
 	}
 
-	private void endOfAgony(int numLevel, Position startPosition) {
+	/** Une agonie en cours se termine tout de suite : la vie est perdue. */
+	public void endAgony() {
+		if (getStatus() != LadybugStatus.DYING) {
+			return;
+		}
 		lostsALife();
 		if (getLeftLifes() <= 0) {
 			setStatus(LadybugStatus.DEAD);
+		}
+	}
+
+	private void endOfAgony(int numLevel, Position startPosition) {
+		endAgony();
+		if (isEliminated()) {
 			return;
 		}
 		settingsForNewLevel(numLevel, startPosition);

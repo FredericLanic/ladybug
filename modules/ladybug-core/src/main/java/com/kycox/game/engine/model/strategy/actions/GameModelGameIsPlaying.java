@@ -22,7 +22,6 @@ import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.fruits.Fruits;
 import com.kycox.game.engine.message.GameFunMessages;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
@@ -101,8 +100,7 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 			groupGhosts.getGhosts().stream().filter(g -> g.getGhostActions().isEatLadybug())
 			        .forEach(g -> logger.info("Ladybug is eaten by {} ({})", g.getName(),
 			                g.isComputed() ? "computer" : "human player"));
-			ladybug.setStatus(LadybugStatus.DYING);
-			ladybugDying.initBip();
+			deathRule.ladybugsCaught();
 			// TODO : when user ghost has new life ?
 			groupGhosts.manageNewLifeUnComputedGhost();
 		}
@@ -117,7 +115,8 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	}
 
 	private void caseOfNewLadybugLife() {
-		ladybug.manageNewLife();
+		ladybugs.getLadybugs().forEach(Ladybug::manageNewLife);
+		deathRule.beat();
 	}
 
 	private void checkEndMaze() {
@@ -178,7 +177,8 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 		if (hasEnoughPointsForANewLife()) {
 			logger.info("New life for Ladybug");
 			gameScore.initIncrementScore();
-			ladybug.setNewLife(true);
+			// une vie de plus pour chaque Ladybug encore en jeu
+			ladybugs.inPlay().forEach(l -> l.setNewLife(true));
 		}
 	}
 
@@ -191,7 +191,7 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	}
 
 	private void moveBodies() {
-		ladybug.move(maze);
+		deathRule.moveLadybugs();
 		groupGhosts.move(ladybugs, maze);
 	}
 

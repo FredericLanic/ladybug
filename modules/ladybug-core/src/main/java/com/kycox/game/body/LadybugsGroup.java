@@ -69,4 +69,9 @@ public class LadybugsGroup {
 			ladybug.claimFood(claimed);
 		});
 	}
+
+	/** Les Ladybug qui ont encore une vie, dans l'ordre de la liste. */
+	public List<Ladybug> inPlay() {
+		return ladybugs.stream().filter(ladybug -> !ladybug.isEliminated()).toList();
+	}
 }

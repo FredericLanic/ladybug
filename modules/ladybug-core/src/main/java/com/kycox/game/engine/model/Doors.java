@@ -16,7 +16,6 @@
  */
 package com.kycox.game.engine.model;
 
-import java.util.stream.Stream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +29,6 @@ import com.kycox.game.body.Body;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.LadybugsGroup;
-import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.maze.DoorController;
 import com.kycox.game.maze.Maze;
@@ -126,7 +124,7 @@ public class Doors {
 		var bearers = powerPolicy.bearersAt(status.getNumLevel(), ghosts.stream().map(Ghost::getName).toList());
 		var positions = new ArrayList<Position>();
 		if (bearers.ladybug()) {
-			ladybugsInPlay().map(Body::getPosition).forEach(positions::add);
+			ladybugs.inPlay().stream().map(Body::getPosition).forEach(positions::add);
 		}
 		ghosts.stream().filter(g -> bearers.ghosts().contains(g.getName())).map(Body::getPosition)
 		        .forEach(positions::add);
@@ -135,12 +133,8 @@ public class Doors {
 
 	/** Un personnage occupe la porte dès qu'il la chevauche, même s'il est encore compté sur la case voisine. */
 	private boolean isOccupied(Position cell) {
-		return ladybugsInPlay().anyMatch(l -> overlaps(l, cell)) || groupGhosts.getGhosts().stream().anyMatch(g -> overlaps(g, cell));
-	}
-
-	/** Les Ladybug qui ont encore une vie : un spectateur n'ouvre ni ne bloque de porte. */
-	private Stream<Ladybug> ladybugsInPlay() {
-		return ladybugs.getLadybugs().stream().filter(l -> !l.isEliminated());
+		// un spectateur n'ouvre ni ne bloque de porte
+		return ladybugs.inPlay().stream().anyMatch(l -> overlaps(l, cell)) || groupGhosts.getGhosts().stream().anyMatch(g -> overlaps(g, cell));
 	}
 
 	private static boolean overlaps(Body body, Position cell) {
