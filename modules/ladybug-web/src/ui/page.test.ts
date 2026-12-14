@@ -265,7 +265,7 @@ describe('page', () => {
     const watcher = { name: 'joueur-3', character: null, ready: false, organizer: false };
     enter();
     receive(sampleLobby({ players: [...sampleLobby().players, guest, watcher] }));
-    expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[ladybug-right]');
+    expect(portrait.replaceChildren).toHaveBeenLastCalledWith('[blue/ladybug-right]');
     expect(players.replaceChildren).toHaveBeenLastCalledWith('[] Krok ✅ prêt', 'Spectateur');
 
     receive(sampleFrame('PROGRAM_PRESENTATION'));

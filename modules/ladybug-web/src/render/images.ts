@@ -35,6 +35,7 @@ import orange from '../../../ladybug-core/src/main/resources/images/fruits/orang
 import pear from '../../../ladybug-core/src/main/resources/images/fruits/pear.png';
 import strawberry from '../../../ladybug-core/src/main/resources/images/fruits/strawberry.png';
 import teleportation from '../../../ladybug-core/src/main/resources/images/Teleportation.png';
+import type { LadybugColor } from '../protocol/messages';
 
 const PICTURES = {
   apple,
@@ -60,18 +61,19 @@ const PICTURES = {
 };
 
 /**
- * Ladybug, elle, est composée d'avance avec le code du bureau : logo, rotation puis relief. La
- * lumière venant toujours du haut à gauche, il faut une image par position de la bouche et par
- * direction.
+ * Ladybug, elle, est composée d'avance avec le code du bureau (tools/LadybugImages.java) : logo,
+ * rotation puis relief. La lumière venant toujours du haut à gauche, chaque couleur a une image
+ * par position de la bouche et par direction.
  */
 export type LadybugPose = 'ladybug' | `ladybugUp${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 export type Side = 'up' | 'right' | 'down' | 'left';
-type LadybugImage = `${LadybugPose}-${Side}`;
+type LadybugImage = `${Lowercase<LadybugColor>}/${LadybugPose}-${Side}`;
 
 const LADYBUG = Object.fromEntries(
   Object.entries(
-    import.meta.glob<string>('../assets/ladybug/*.png', { eager: true, import: 'default' }),
-  ).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -'.png'.length), url]),
+    import.meta.glob<string>('../assets/ladybug/*/*.png', { eager: true, import: 'default' }),
+    // la clé garde le dossier de la couleur : « red/ladybug-up »
+  ).map(([path, url]) => [path.split('/').slice(-2).join('/').slice(0, -'.png'.length), url]),
 ) as Record<LadybugImage, string>;
 
 export const IMAGES = { ...PICTURES, ...LADYBUG };

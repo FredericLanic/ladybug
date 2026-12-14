@@ -18,7 +18,7 @@
  * Ce qu'il y a à dessiner à un battement, d'après le labyrinthe et l'image de la partie.
  * Aucun dessin ici : stage.ts met cette liste à l'écran.
  */
-import type { CellContent, CellShape, Frame, GameStatus, Ghost, Layout, Position } from '../protocol/messages';
+import type { CellContent, CellShape, Frame, GameStatus, Ghost, LadybugColor, Layout, Position } from '../protocol/messages';
 import type { Poses } from './animation';
 import { doorFaces, type DoorFace } from './doors';
 import { NEW_LIFE_GOLD } from './gold';
@@ -155,6 +155,11 @@ function sideOf({ x, y }: Position): Side {
   return y > 0 ? 'down' : 'up';
 }
 
+/** Le dossier des images d'une couleur. */
+function colorFolder(color: LadybugColor): Lowercase<LadybugColor> {
+  return color.toLowerCase() as Lowercase<LadybugColor>;
+}
+
 function ladybugPictures(frame: Frame, poses: Poses['ladybugs']): Picture[] {
   if (WITHOUT_LADYBUG.includes(frame.status)) {
     return [];
@@ -166,7 +171,7 @@ function ladybugPictures(frame: Frame, poses: Poses['ladybugs']): Picture[] {
     }
     const side = sideOf(ladybug.viewDirection);
     // l'image est déjà tournée : la tourner ici ferait tourner aussi sa lumière
-    return [{ key: `ladybug:${ladybug.name}`, image: `${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
+    return [{ key: `ladybug:${ladybug.name}`, image: `${colorFolder(ladybug.color)}/${pose}-${side}`, ...middle(ladybug.position), quarterTurns: 0 }];
   });
 }
 

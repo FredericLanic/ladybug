@@ -94,7 +94,7 @@ describe('scène à dessiner', () => {
 
     const scene = buildScene(layout, frame({ ladybugs: [ladybug] }));
 
-    expect(scene.pictures).toContainEqual({ key: 'ladybug:Cox', image: `ladybug-${['left', 'up', 'right', 'down'][quarterTurns + 1]}`, x: 24, y: 72, quarterTurns: 0 });
+    expect(scene.pictures).toContainEqual({ key: 'ladybug:Cox', image: `red/ladybug-${['left', 'up', 'right', 'down'][quarterTurns + 1]}`, x: 24, y: 72, quarterTurns: 0 });
   });
 
   it('cache Ladybug sur l’écran d’accueil', () => {
@@ -173,7 +173,7 @@ describe('scène à dessiner', () => {
     const shown = (pose: Poses['ladybugs'][string]) =>
       buildScene(layout, alive, { ...STILL, ladybugs: { Cox: pose } }).pictures.filter((picture) => picture.key === 'ladybug:Cox');
 
-    expect(shown('ladybugUp7').map((picture) => picture.image)).toStrictEqual([expect.stringMatching(/^ladybugUp7-/)]);
+    expect(shown('ladybugUp7').map((picture) => picture.image)).toStrictEqual([expect.stringMatching(/^red\/ladybugUp7-/)]);
     expect(shown(null)).toStrictEqual([]);
   });
 
@@ -204,19 +204,19 @@ describe('scène à dessiner', () => {
     expect(labels.map((label) => label.text)).not.toContain('+1 VIE');
   });
 
-  it('dessine chaque Ladybug avec sa pose', () => {
+  it('dessine chaque Ladybug avec sa couleur et sa pose', () => {
     const two = frame({
       ladybugs: [
         { ...cox, status: 'NORMAL', position: { x: 0, y: 0 } },
-        { ...cox, name: 'Paprika', status: 'NORMAL', position: { x: 48, y: 0 } },
+        { ...cox, name: 'Pickle', color: 'GREEN', status: 'NORMAL', position: { x: 48, y: 0 } },
       ],
     });
 
-    const { pictures } = buildScene(layout, two, { ...STILL, ladybugs: { Cox: 'ladybug', Paprika: 'ladybugUp3' } });
+    const { pictures } = buildScene(layout, two, { ...STILL, ladybugs: { Cox: 'ladybug', Pickle: 'ladybugUp3' } });
 
     expect(pictures.filter((picture) => picture.key.startsWith('ladybug:')).map((picture) => picture.image)).toStrictEqual([
-      expect.stringMatching(/^ladybug-/),
-      expect.stringMatching(/^ladybugUp3-/),
+      expect.stringMatching(/^red\/ladybug-/),
+      expect.stringMatching(/^green\/ladybugUp3-/),
     ]);
   });
 
