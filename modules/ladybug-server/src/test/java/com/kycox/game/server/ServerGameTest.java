@@ -29,6 +29,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.support.GenericApplicationContext;
 
+import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.controller.NetworkController;
 import com.kycox.game.engine.model.ConnectedPlayers;
@@ -88,6 +90,51 @@ class ServerGameTest {
 		assertThat(sent).filteredOn(ServerMessage.Layout.class::isInstance).isNotEmpty();
 		assertThat(sent).filteredOn(ServerMessage.Frame.class::isInstance).hasSizeGreaterThan(100);
 		assertEveryMessageSurvivesTheJson(sent);
+	}
+
+	/** Quatre joueurs, un Ladybug chacun : la partie démarre, chacun est dans l'équipe, puis elle se termine. */
+	@Test
+	void aGameWithFourLadybugsStartsAndEnds() {
+		GameRandom.reseed(42);
+		var sent = new ArrayList<ServerMessage>();
+		ApplicationContextInitializer<GenericApplicationContext> recordMessages = context -> context
+		        .registerBean(MessageSink.class, () -> sent::add);
+
+		try (var context = ServerApplication.builder().initializers(recordMessages)
+		        .run("--ladybug.save.dir=" + saveDirectory, "--ladybug.server.autostart=false",
+		        "--server.port=0")) {
+			var game = context.getBean(GameRegistry.class).open().orElseThrow();
+			var model = game.bean(GameModel.class);
+			var players = game.bean(ConnectedPlayers.class);
+			var loop = new GameLoop(model, () -> now);
+
+			playUntil(loop, model::isProgramPresentation);
+			loop.submit(() -> {
+				assertThat(model.chooseLadybugCount(4)).isTrue();
+				var names = game.bean(LadybugsGroup.class).getLadybugs().stream().map(Ladybug::getName).toList();
+				for (var i = 0; i < names.size(); i++) {
+					players.choose("joueur" + i, names.get(i));
+				}
+				model.startWithHumanGhosts(Set.of());
+			});
+			playUntil(loop, () -> status(model) == GameStatus.IN_GAME);
+			playBeats(loop, 200);
+
+			var team = lastFrame(sent).team();
+			assertThat(team).hasSize(4);
+			assertThat(team).extracting(ServerMessage.TeamMember::name).doesNotHaveDuplicates();
+			assertThat(team).extracting(ServerMessage.TeamMember::color).doesNotHaveDuplicates();
+
+			// personne ne bouge : les fantômes les attrapent, la partie finit
+			playUntil(loop, model::isProgramPresentation);
+		}
+
+		assertEveryMessageSurvivesTheJson(sent);
+	}
+
+	private static ServerMessage.Frame lastFrame(List<ServerMessage> messages) {
+		return messages.stream().filter(ServerMessage.Frame.class::isInstance).map(ServerMessage.Frame.class::cast)
+		        .reduce((first, second) -> second).orElseThrow();
 	}
 
 	private static GameStatus status(GameModel model) {

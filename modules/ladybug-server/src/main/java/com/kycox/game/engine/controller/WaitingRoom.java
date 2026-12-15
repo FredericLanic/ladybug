@@ -372,11 +372,14 @@ public class WaitingRoom {
 		return expectedPlayers == 0 || seated() < expectedPlayers;
 	}
 
-	/** Quelqu'un tient un Ladybug et chaque joueur a confirmé son personnage. */
+	/**
+	 * Chaque Ladybug en jeu est tenu par un joueur (aucun n'est laissé sans pilote)
+	 * et chaque joueur a confirmé son personnage.
+	 */
 	private boolean canStart() {
 		return !gameRunning
-		        && members.stream().map(players::characterOf)
-		                .anyMatch(character -> character.filter(players::isLadybug).isPresent())
+		        && members.stream().map(players::characterOf).flatMap(Optional::stream)
+		                .filter(players::isLadybug).count() == ladybugNames().size()
 		        && members.stream().filter(member -> players.characterOf(member).isPresent())
 		                .allMatch(readyMembers::contains);
 	}
