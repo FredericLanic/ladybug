@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class GamePropertiesVolumeTest {
 
 	private static GameProperties withVolume(String value) {
-		return new GameProperties("1", "1", "blue", "1", value);
+		return new GameProperties("1", "1", "1", value);
 	}
 
 	@Test
@@ -30,11 +30,10 @@ class GamePropertiesVolumeTest {
 	@Test
 	@DisplayName("le constructeur garde chaque réglage à sa place")
 	void theConstructorKeepsEachSetting() {
-		var properties = new GameProperties("1", "0", "blue", "0", "1");
+		var properties = new GameProperties("1", "0", "0", "1");
 
 		assertThat(properties.hasGhostHat()).isTrue();
 		assertThat(properties.hasGhostHeadBand()).isFalse();
-		assertThat(properties.getLadybugColor()).isEqualTo("blue");
 		assertThat(properties.hasLadybugSkin()).isFalse();
 		assertThat(properties.hasSpritesVolume()).isTrue();
 	}
@@ -42,7 +41,7 @@ class GamePropertiesVolumeTest {
 	@Test
 	@DisplayName("changer le chapeau, le bandeau ou la peau inverse le réglage, dans les deux sens")
 	void changingASettingFlipsIt() {
-		var properties = new GameProperties("1", "0", "blue", "1", "1");
+		var properties = new GameProperties("1", "0", "1", "1");
 
 		properties.changeGhostHat();
 		properties.changeGhostHeadBand();
@@ -64,6 +63,6 @@ class GamePropertiesVolumeTest {
 	@Test
 	@DisplayName("init() écrit les réglages dans le journal sans erreur")
 	void initLogsTheSettings() {
-		new GameProperties("1", "0", "blue", "1", "1").init();
+		new GameProperties("1", "0", "1", "1").init();
 	}
 }

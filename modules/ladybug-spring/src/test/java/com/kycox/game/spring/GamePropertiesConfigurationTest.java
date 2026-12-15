@@ -17,7 +17,6 @@ class GamePropertiesConfigurationTest {
 		try (var context = new AnnotationConfigApplicationContext(GamePropertiesConfiguration.class)) {
 			var properties = context.getBean(com.kycox.game.properties.GameProperties.class);
 
-			assertThat(properties.getLadybugColor()).isEqualTo("blue");
 			assertThat(properties.hasLadybugSkin()).isTrue();
 			assertThat(properties.hasGhostHeadBand()).isFalse();
 			assertThat(properties.hasGhostHat()).isTrue();

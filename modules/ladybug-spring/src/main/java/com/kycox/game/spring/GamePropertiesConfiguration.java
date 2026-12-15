@@ -18,15 +18,14 @@ public class GamePropertiesConfiguration {
 	/**
 	 * @param ghostHat       {@code ghosts.hat}
 	 * @param ghostsHeadband {@code ghosts.headband}
-	 * @param ladybugColor   {@code ladybug.color}
 	 * @param ladybugSkin    {@code ladybug.skin}
 	 * @param spritesVolume  {@code sprites.volume} (« 1 » si le fichier ne le dit pas)
 	 * @return les réglages du jeu, affichés dans le journal au démarrage
 	 */
 	@Bean(initMethod = "init")
 	public GameProperties gameProperties(@Value("${ghosts.hat}") String ghostHat,
-	        @Value("${ghosts.headband}") String ghostsHeadband, @Value("${ladybug.color}") String ladybugColor,
+	        @Value("${ghosts.headband}") String ghostsHeadband,
 	        @Value("${ladybug.skin}") String ladybugSkin, @Value("${sprites.volume:1}") String spritesVolume) {
-		return new GameProperties(ghostHat, ghostsHeadband, ladybugColor, ladybugSkin, spritesVolume);
+		return new GameProperties(ghostHat, ghostsHeadband, ladybugSkin, spritesVolume);
 	}
 }
