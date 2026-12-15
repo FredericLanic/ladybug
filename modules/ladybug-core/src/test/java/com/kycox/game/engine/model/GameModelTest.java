@@ -428,25 +428,4 @@ class GameModelTest {
 		assertThat(group.getLadybugs().get(1).getLeftLifes()).isEqualTo(GameMainConstants.NBR_INIT_LIFE);
 		assertThat(group.getLadybugs().get(1).getStatus()).isEqualTo(LadybugStatus.DEAD);
 	}
-
-	@Test
-	@DisplayName("à plusieurs, la couleur se choisit à l'écran de présentation ; en solo, le Ladybug reste bleu")
-	void ladybugColorIsChosenBeforeTheGame() {
-		assertThat(model.chooseLadybugColor(0, LadybugColor.RED)).isFalse();
-
-		status.setProgramPresentation();
-
-		assertThat(model.chooseLadybugColor(0, LadybugColor.RED)).as("en solo, toujours bleu").isFalse();
-		assertThat(ladybug.getColor()).isEqualTo(LadybugColor.BLUE);
-
-		model.chooseLadybugCount(2);
-
-		assertThat(model.chooseLadybugColor(2, LadybugColor.RED)).isFalse();
-		assertThat(model.chooseLadybugColor(0, LadybugColor.RED)).isTrue();
-		assertThat(ladybug.getColor()).isEqualTo(LadybugColor.RED);
-
-		model.chooseLadybugCount(1);
-
-		assertThat(ladybug.getColor()).as("retour en solo : bleu").isEqualTo(LadybugColor.BLUE);
-	}
 }

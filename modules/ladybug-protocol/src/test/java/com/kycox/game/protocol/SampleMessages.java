@@ -46,7 +46,6 @@ final class SampleMessages {
 		        new ClientMessage.ChooseCharacter("Cox"), new ClientMessage.ChooseCharacter(null),
 		        new ClientMessage.Ready(true), new ClientMessage.Start(),
 		        new ClientMessage.ExpectPlayers(3), new ClientMessage.SetLadybugCount(2),
-		        new ClientMessage.ChooseColor("Paprika", LadybugColor.GREEN), new ClientMessage.SetLadybugPilot("Paprika", true),
 		        new ClientMessage.PlaySolo(new GameSettings(true, 2)),
 		        new ClientMessage.CreateSession(3, new GameSettings(false, 1)), new ClientMessage.JoinSession("K7F2"),
 		        new ClientMessage.Leave(), new ClientMessage.ChangeSettings(new GameSettings(true, 5)));
@@ -62,8 +61,8 @@ final class SampleMessages {
 	private static ServerMessage.LobbyState lobby() {
 		return new ServerMessage.LobbyState(List.of(new ServerMessage.Player("Alex", "Cox", true, true),
 		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Krok"), true, 3, 4, 2,
-		        List.of(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.RED, false),
-		                new ServerMessage.LadybugSeat("Paprika", LadybugColor.BLUE, true)));
+		        List.of(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.RED),
+		                new ServerMessage.LadybugSeat("Paprika", LadybugColor.BLUE)));
 	}
 
 	private static ServerMessage.Layout layout() {
@@ -81,7 +80,7 @@ final class SampleMessages {
 		var cell = new CellSnapshot(here, true, false, false, true, false, true, false, false, false, 0);
 		var member = new ServerMessage.TeamMember("Cox", LadybugColor.RED, LadybugStatus.values()[0], 3, false);
 		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, List.of(ladybug), List.of(member),
-		        List.of(ghost), false,
+		        List.of(new ServerMessage.GhostLives("Krok", ghost.color(), 3)), List.of(ghost), false,
 		        List.of(here),
 		        List.of(new ServerMessage.CellContent(here, true, false, 0)), List.of(new DoorSnapshot(here, 0.5, true)),
 		        List.of(cell), List.of(new ServerMessage.RevealedWall(here, false, true, false, true, true)),

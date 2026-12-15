@@ -54,8 +54,11 @@ import com.kycox.game.tools.timer.TickCountdown;
  * nombre attendu n'est pas atteint ; les autres regardent ;</li>
  * <li>chaque joueur confirme son personnage avec « Prêt » ; en changer annule
  * la confirmation ;</li>
- * <li>rien ne part tout seul : quand quelqu'un tient Ladybug et que tous les
- * joueurs sont prêts, l'organisateur lance ;</li>
+ * <li>rien ne part tout seul : quand au moins un joueur tient un Ladybug et que
+ * tous les joueurs sont prêts, l'organisateur lance ; les Ladybug que personne
+ * ne tient sont pilotés par l'ordinateur ;</li>
+ * <li>la partie s'arrête quand un camp (Ladybug ou fantômes) qui avait des joueurs
+ * au lancement n'en a plus ;</li>
  * <li>le niveau se charge aussitôt ; le décompte s'affiche dessus pendant la
  * musique de début et finit quand les personnages peuvent bouger. Il ne
  * s'annule pas ;</li>
@@ -85,8 +88,10 @@ public class WaitingRoom {
 	private final Set<String> watchers = new LinkedHashSet<>();
 	/** Les joueurs qui ont confirmé leur personnage. */
 	private final Set<String> readyMembers = new LinkedHashSet<>();
-	/** Les Ladybug que l'ordinateur pilote, désignés par leur nom : le choix de l'organisateur, gardé d'une partie à l'autre. */
-	private final Set<String> computerSeats = new LinkedHashSet<>();
+	/** Au lancement, des joueurs tenaient un Ladybug : s'il n'en reste plus, la partie s'arrête. */
+	private boolean humanLadybugsAtLaunch;
+	/** Au lancement, des joueurs tenaient un fantôme : s'il n'en reste plus, la partie s'arrête. */
+	private boolean humanGhostsAtLaunch;
 	/** Les fantômes repris par l'ordinateur dont le joueur a déjà été prévenu. */
 	private final Set<String> takenOverGhosts = new LinkedHashSet<>();
 	private int expectedPlayers;
@@ -144,8 +149,8 @@ public class WaitingRoom {
 				players.characterOf(account).flatMap(this::ladybugNamed).ifPresent(ladybug -> ladybug.setComputed(true));
 			}
 			players.leave(account);
-			if (gameRunning && seated() == 0) {
-				// plus aucun joueur humain : la partie s'arrête
+			if (gameRunning && aSideLostItsHumans()) {
+				// un camp qui avait des joueurs n'en a plus : la partie s'arrête
 				gameModel.forceStopGame();
 			}
 			if (members.isEmpty()) {
@@ -242,58 +247,11 @@ public class WaitingRoom {
 				        readyMembers.remove(member);
 				        players.leave(member);
 			        });
-			computerSeats.removeIf(name -> !ladybugNames().contains(name));
 			if (expectedPlayers > maxPlayers()) {
 				expectedPlayers = maxPlayers();
 			}
 			freeExtraSeats();
 			fillSeats();
-			publish();
-		});
-	}
-
-	/**
-	 * Qui pilote un Ladybug : l'ordinateur, ou de nouveau un joueur. Le joueur qui
-	 * tenait un Ladybug confié à l'ordinateur le rend.
-	 *
-	 * @param onRefused appelé si le compte n'est pas l'organisateur, pendant une
-	 *                  partie, ou si ce n'est pas un Ladybug en jeu
-	 */
-	public void setLadybugPilot(String account, String character, boolean computer, Runnable onRefused) {
-		gameLoop.submit(() -> {
-			var ladybug = ladybugNamed(character);
-			if (gameRunning || !isOrganizer(account) || ladybug.isEmpty()) {
-				onRefused.run();
-				return;
-			}
-			if (computer) {
-				computerSeats.add(character);
-				members.stream().filter(member -> players.characterOf(member).filter(character::equals).isPresent())
-				        .forEach(member -> {
-					        readyMembers.remove(member);
-					        players.leave(member);
-				        });
-			} else {
-				computerSeats.remove(character);
-			}
-			ladybug.get().setComputed(computer);
-			fillSeats();
-			publish();
-		});
-	}
-	/**
-	 * La couleur d'un Ladybug, désigné par son nom.
-	 *
-	 * @param onRefused appelé si le compte n'est pas l'organisateur, pendant une
-	 *                  partie, si ce n'est pas un Ladybug en jeu, ou en solo
-	 */
-	public void chooseColor(String account, String character, LadybugColor color, Runnable onRefused) {
-		gameLoop.submit(() -> {
-			var seat = ladybugNames().indexOf(character);
-			if (gameRunning || !isOrganizer(account) || seat < 0 || !gameModel.chooseLadybugColor(seat, color)) {
-				onRefused.run();
-				return;
-			}
 			publish();
 		});
 	}
@@ -341,7 +299,7 @@ public class WaitingRoom {
 			takenOverGhosts.clear();
 			readyMembers.clear();
 			players.releaseGhosts();
-			restoreLadybugPilots();
+			releaseLadybugs();
 			fillSeats();
 			publish();
 		} else if (countdownBeats > 0) {
@@ -371,7 +329,7 @@ public class WaitingRoom {
 	}
 
 	private void launch() {
-		restoreLadybugPilots();
+		assignComputedLadybugs();
 		countdownBeats = startingBeats;
 		gameRunning = true;
 		publish();
@@ -393,9 +351,40 @@ public class WaitingRoom {
 		}
 	}
 
-	/** Après la partie, seuls les Ladybug confiés à l'ordinateur par l'organisateur restent pilotés par lui. */
-	private void restoreLadybugPilots() {
-		ladybugs.getLadybugs().forEach(ladybug -> ladybug.setComputed(computerSeats.contains(ladybug.getName())));
+	/**
+	 * Au lancement, tout Ladybug qu'aucun joueur ne tient est piloté par l'ordinateur
+	 * : c'est le delta entre le nombre de Ladybug choisi et celui des joueurs. On
+	 * retient aussi quels camps ont des joueurs, pour arrêter la partie quand l'un
+	 * d'eux n'en a plus.
+	 */
+	private void assignComputedLadybugs() {
+		ladybugs.getLadybugs().forEach(ladybug -> ladybug.setComputed(!isHeldByAMember(ladybug.getName())));
+		humanLadybugsAtLaunch = membersHoldingLadybug() > 0;
+		humanGhostsAtLaunch = membersHoldingGhost() > 0;
+	}
+
+	/** Après la partie, plus aucun Ladybug n'est piloté par l'ordinateur : la salle redistribue les places. */
+	private void releaseLadybugs() {
+		ladybugs.getLadybugs().forEach(ladybug -> ladybug.setComputed(false));
+	}
+
+	private boolean isHeldByAMember(String character) {
+		return members.stream().map(players::characterOf).flatMap(Optional::stream).anyMatch(character::equals);
+	}
+
+	private long membersHoldingLadybug() {
+		return members.stream().map(players::characterOf).flatMap(Optional::stream).filter(players::isLadybug).count();
+	}
+
+	private long membersHoldingGhost() {
+		return members.stream().map(players::characterOf).flatMap(Optional::stream)
+		        .filter(character -> !players.isLadybug(character)).count();
+	}
+
+	/** Un camp qui avait des joueurs au lancement n'en a plus. */
+	private boolean aSideLostItsHumans() {
+		return humanLadybugsAtLaunch && membersHoldingLadybug() == 0
+		        || humanGhostsAtLaunch && membersHoldingGhost() == 0;
 	}
 
 	/** Donne les personnages libres à ceux qui attendent, dans l'ordre d'arrivée. */
@@ -453,20 +442,13 @@ public class WaitingRoom {
 	}
 
 	/**
-	 * Chaque Ladybug en jeu est tenu par un joueur (aucun n'est laissé sans pilote)
-	 * et chaque joueur a confirmé son personnage.
+	 * Au moins un joueur tient un Ladybug (la couleur importe peu) et chaque joueur
+	 * installé a confirmé son personnage. Les Ladybug sans joueur sont à l'ordinateur.
 	 */
 	private boolean canStart() {
-		return !gameRunning && seated() > 0
-		        && members.stream().map(players::characterOf).flatMap(Optional::stream)
-		                .filter(players::isLadybug).count() == humanLadybugCount()
+		return !gameRunning && membersHoldingLadybug() > 0
 		        && members.stream().filter(member -> players.characterOf(member).isPresent())
 		                .allMatch(readyMembers::contains);
-	}
-
-	/** Les Ladybug en jeu que l'ordinateur ne pilote pas : un joueur doit tenir chacun. */
-	private long humanLadybugCount() {
-		return ladybugs.getLadybugs().stream().filter(ladybug -> !computerSeats.contains(ladybug.getName())).count();
 	}
 
 	private boolean isOrganizer(String account) {
@@ -479,7 +461,6 @@ public class WaitingRoom {
 		var countdown = (countdownBeats + BEATS_PER_SECOND - 1) / BEATS_PER_SECOND;
 		publisher.accept(new ServerMessage.LobbyState(list, characters(), canStart(), expectedPlayers, maxPlayers(),
 		        countdown, ladybugs.getLadybugs().stream()
-		                .map(ladybug -> new ServerMessage.LadybugSeat(ladybug.getName(), ladybug.getColor(),
-		                        computerSeats.contains(ladybug.getName()))).toList()));
+		                .map(ladybug -> new ServerMessage.LadybugSeat(ladybug.getName(), ladybug.getColor())).toList()));
 	}
 }

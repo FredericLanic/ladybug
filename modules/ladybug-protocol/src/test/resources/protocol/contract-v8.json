@@ -1,7 +1,7 @@
 {
   "client" : [ {
     "type" : "hello",
-    "protocolVersion" : 7
+    "protocolVersion" : 8
   }, {
     "type" : "move",
     "direction" : "LEFT"
@@ -22,14 +22,6 @@
   }, {
     "type" : "ladybugCount",
     "count" : 2
-  }, {
-    "type" : "chooseColor",
-    "character" : "Paprika",
-    "color" : "GREEN"
-  }, {
-    "type" : "ladybugPilot",
-    "character" : "Paprika",
-    "computer" : true
   }, {
     "type" : "playSolo",
     "settings" : {
@@ -57,7 +49,7 @@
   } ],
   "server" : [ {
     "type" : "welcome",
-    "protocolVersion" : 7,
+    "protocolVersion" : 8,
     "playerName" : "Alex"
   }, {
     "type" : "sessionCreated",
@@ -88,12 +80,10 @@
     "countdown" : 2,
     "ladybugs" : [ {
       "name" : "Ladybug",
-      "color" : "RED",
-      "computer" : false
+      "color" : "RED"
     }, {
       "name" : "Paprika",
-      "color" : "BLUE",
-      "computer" : true
+      "color" : "BLUE"
     } ]
   }, {
     "type" : "layout",
@@ -151,6 +141,11 @@
       "status" : "DEAD",
       "leftLifes" : 3,
       "newLife" : false
+    } ],
+    "ghostLives" : [ {
+      "name" : "Krok",
+      "color" : "CYAN",
+      "leftLifes" : 3
     } ],
     "ghosts" : [ {
       "name" : "Krok",
@@ -274,6 +269,11 @@
       "status" : "DEAD",
       "leftLifes" : 3,
       "newLife" : false
+    } ],
+    "ghostLives" : [ {
+      "name" : "Krok",
+      "color" : "CYAN",
+      "leftLifes" : 3
     } ],
     "ghosts" : [ {
       "name" : "Krok",

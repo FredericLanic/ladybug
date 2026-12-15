@@ -30,6 +30,7 @@ import com.kycox.game.protocol.ServerMessage.CellShape;
 import com.kycox.game.protocol.ServerMessage.Frame;
 import com.kycox.game.protocol.ServerMessage.Layout;
 import com.kycox.game.protocol.ServerMessage.RevealedWall;
+import com.kycox.game.protocol.ServerMessage.GhostLives;
 import com.kycox.game.protocol.ServerMessage.TeamMember;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
@@ -106,12 +107,17 @@ public class MessageFactory {
 		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), maze.hiddenCells()))
 		        .toList();
 		var frame = new Frame(maze.layoutVersion(), snapshot.status(), snapshot.numLevel(), snapshot.score(),
-		        snapshot.nbrPlayers(), snapshot.ladybugs(), team(snapshot), ghosts, snapshot.litLampMode(),
+		        snapshot.nbrPlayers(), snapshot.ladybugs(), team(snapshot), ghostLives(snapshot), ghosts, snapshot.litLampMode(),
 		        visibility.isEverythingVisible() ? List.of() : visibility.observers(), contents(maze),
 		        doors(maze, revealed), cells(maze, revealed), walls(maze, revealed), snapshot.scoreMessages(),
 		        snapshot.sounds());
 		var own = visibility.isEverythingVisible() ? null : positionOf(snapshot, character);
 		return own == null ? frame : seenFrom(own, character, frame);
+	}
+
+	/** Les vies de tous les fantômes : elles s'affichent même hors de la lampe. */
+	private static List<GhostLives> ghostLives(GameSnapshot snapshot) {
+		return snapshot.ghosts().stream().map(ghost -> new GhostLives(ghost.name(), ghost.color(), ghost.leftLifes())).toList();
 	}
 
 	/** Les vies et l'état de tous les Ladybug : ils s'affichent même hors de la lampe. */
@@ -147,7 +153,7 @@ public class MessageFactory {
 		        .filter(ghost -> ghost.name().equals(character) || lamp.isGhostVisible(ghost.position(), false))
 		        .map(ghost -> debug ? ghost : withoutSecrets(ghost)).toList();
 		return new Frame(all.layoutVersion(), all.status(), all.numLevel(), all.score(), all.nbrPlayers(),
-		        ladybugs, all.team(), ghosts, all.litLampMode(),
+		        ladybugs, all.team(), all.ghostLives(), ghosts, all.litLampMode(),
 		        List.of(own), all.contents().stream().filter(content -> litCell.test(content.coordinate())).toList(),
 		        all.doors().stream().filter(door -> litCell.test(door.cell())).toList(),
 		        all.revealedCells().stream().filter(cell -> litCell.test(cell.coordinate())).toList(),
