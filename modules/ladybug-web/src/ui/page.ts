@@ -34,7 +34,7 @@ import {
 } from '../game/session';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
-import type { LadybugColor, LobbyState, TeamMember } from '../protocol/messages';
+import type { GhostLives, LobbyState, TeamMember } from '../protocol/messages';
 import { colorFolder, type ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { describeDebug } from './debug-panel';
@@ -114,15 +114,6 @@ export interface PageElements {
   /** Le nombre de Ladybug, réservé à l'organisateur. */
   ladybugField: Pick<HTMLElement, 'hidden'>;
   ladybugCount: Choice;
-  /** Une couleur par Ladybug, réservée à l'organisateur quand ils sont plusieurs. */
-  colorsField: Pick<HTMLElement, 'hidden' | 'replaceChildren'>;
-  newColorChoice(
-    name: string,
-    color: LadybugColor,
-    computer: boolean,
-    onPick: (color: LadybugColor) => void,
-    onPilot: (computer: boolean) => void,
-  ): Node;
   character: Choice & Pick<HTMLSelectElement, 'hidden'>;
   ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
@@ -162,17 +153,6 @@ export function startPage(
       ...Array.from({ length: MAX_LADYBUGS }, (_, index) => elements.newOption(String(index + 1), String(index + 1))),
     );
     elements.ladybugCount.value = String(room.ladybugs.length);
-    elements.colorsField.replaceChildren(
-      ...room.ladybugs.map((seat) =>
-        elements.newColorChoice(
-          seat.name,
-          seat.color,
-          seat.computer,
-          (color) => send({ type: 'chooseColor', character: seat.name, color }),
-          (computer) => send({ type: 'ladybugPilot', character: seat.name, computer }),
-        ),
-      ),
-    );
     elements.character.replaceChildren(
       ...room.characters.map((name) => elements.newOption(name, name)),
       elements.newOption('', t('watch')),
@@ -188,24 +168,39 @@ export function startPage(
     drawnColors = Object.keys(session.ghostColors).join();
   };
 
-  // un seul Ladybug : un rond par vie ; à plusieurs : chacun son image et son nombre
-  const showLives = (team: TeamMember[]) => {
+  // l'image de chaque fantôme, suivie de son nombre de vies
+  const ghostEntries = (ghostLives: GhostLives[]) =>
+    ghostLives.flatMap((life) => [
+      elements.newPortrait(portraitOf(life.name, { [life.name]: life.color })),
+      String(life.leftLifes),
+    ]);
+
+  // un seul Ladybug : un rond par vie ; à plusieurs : chacun son image et son nombre ; puis les fantômes
+  const showLives = (team: TeamMember[], ghostLives: GhostLives[]) => {
+    const ghostLabels = ghostLives.map((life) => `${life.name} : ${t('lifeCount', life.leftLifes)}`);
     if (team.length > 1) {
       elements.livesCount.textContent = '';
-      elements.lives.ariaLabel = team.map((member) => `${member.name} : ${t('lifeCount', member.leftLifes)}`).join(', ');
+      elements.lives.ariaLabel = [
+        ...team.map((member) => `${member.name} : ${t('lifeCount', member.leftLifes)}`),
+        ...ghostLabels,
+      ].join(', ');
       elements.lives.replaceChildren(
         ...team.flatMap((member) => [
           elements.newPortrait([`${colorFolder(member.color)}/ladybug-right`]),
           String(member.leftLifes),
         ]),
+        ...ghostEntries(ghostLives),
       );
       return;
     }
     const lifes = team[0]?.leftLifes ?? 0;
     const many = lifes > SHOWN_LIVES;
     elements.livesCount.textContent = many ? String(lifes) : '';
-    elements.lives.ariaLabel = t('lifeCount', lifes);
-    elements.lives.replaceChildren(...Array.from({ length: many ? 1 : lifes }, () => elements.newLife()));
+    elements.lives.ariaLabel = [t('lifeCount', lifes), ...ghostLabels].join(', ');
+    elements.lives.replaceChildren(
+      ...Array.from({ length: many ? 1 : lifes }, () => elements.newLife()),
+      ...ghostEntries(ghostLives),
+    );
   };
 
   const show = (next: Session) => {
@@ -220,7 +215,7 @@ export function startPage(
     elements.hud.hidden = !launched;
     elements.hudLevel.textContent = String(session.numLevel);
     elements.hudScore.textContent = String(session.score);
-    showLives(session.team);
+    showLives(session.team, session.ghostLives);
     const pending = session.requested !== null;
     const multiplayer = menu.render({
       connected: session.connected,
@@ -244,7 +239,6 @@ export function startPage(
     elements.size.disabled = !waiting || !organizer;
     elements.ladybugField.hidden = !organizer;
     elements.ladybugCount.disabled = !waiting || !organizer;
-    elements.colorsField.hidden = !organizer || (session.lobby?.ladybugs.length ?? 1) < 2;
     const ready = isReady(session);
     elements.me.hidden = (session.lobby?.expectedPlayers ?? 0) === 0;
     elements.character.disabled = !waiting;

@@ -16,8 +16,7 @@
  */
 /** Point d'entrée : retrouve les éléments de la page et ouvre la liaison avec le serveur. */
 import { createSoundPlayer } from './audio/sounds';
-import { currentLanguage, onLanguageChange, startLanguage, t, translatePage } from './i18n/language';
-import { LADYBUG_COLORS, type LadybugColor } from './protocol/messages';
+import { currentLanguage, onLanguageChange, startLanguage, translatePage } from './i18n/language';
 import { gameUrl } from './net/connection';
 import { IMAGES } from './render/images';
 import { createStage } from './render/stage';
@@ -114,20 +113,6 @@ startPage(
     size: element<HTMLSelectElement>('#size'),
     ladybugField: element<HTMLElement>('#ladybug-field'),
     ladybugCount: element<HTMLSelectElement>('#ladybug-count'),
-    colorsField: element<HTMLElement>('#colors'),
-    newColorChoice: (name, color, computer, onPick, onPilot) => {
-      const label = document.createElement('label');
-      const select = document.createElement('select');
-      select.append(...LADYBUG_COLORS.map((value) => new Option(t(value), value)));
-      select.value = color;
-      select.addEventListener('change', () => onPick(select.value as LadybugColor));
-      const pilot = document.createElement('input');
-      pilot.type = 'checkbox';
-      pilot.checked = computer;
-      pilot.addEventListener('change', () => onPilot(pilot.checked));
-      label.append(`${t('colorOf', name)} `, select, pilot, ` ${t('computerPilot')}`);
-      return label;
-    },
     character: element<HTMLSelectElement>('#character'),
     ready: element<HTMLButtonElement>('#ready'),
     start: element<HTMLButtonElement>('#start'),
