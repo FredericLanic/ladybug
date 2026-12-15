@@ -35,6 +35,7 @@ import com.kycox.game.body.ladybug.LadybugColor;
         @JsonSubTypes.Type(value = ClientMessage.ExpectPlayers.class, name = "expectPlayers"),
         @JsonSubTypes.Type(value = ClientMessage.SetLadybugCount.class, name = "ladybugCount"),
         @JsonSubTypes.Type(value = ClientMessage.ChooseColor.class, name = "chooseColor"),
+        @JsonSubTypes.Type(value = ClientMessage.SetLadybugPilot.class, name = "ladybugPilot"),
         @JsonSubTypes.Type(value = ClientMessage.PlaySolo.class, name = "playSolo"),
         @JsonSubTypes.Type(value = ClientMessage.CreateSession.class, name = "createSession"),
         @JsonSubTypes.Type(value = ClientMessage.JoinSession.class, name = "joinSession"),
@@ -77,6 +78,16 @@ public sealed interface ClientMessage {
 		public ChooseColor {
 			Objects.requireNonNull(character, "character");
 			Objects.requireNonNull(color, "color");
+		}
+	}
+
+	/**
+	 * Qui pilote un Ladybug, désigné par son nom : l'ordinateur ({@code computer} vrai)
+	 * ou un joueur (accepté de l'organisateur seulement, avant le départ).
+	 */
+	record SetLadybugPilot(String character, boolean computer) implements ClientMessage {
+		public SetLadybugPilot {
+			Objects.requireNonNull(character, "character");
 		}
 	}
 

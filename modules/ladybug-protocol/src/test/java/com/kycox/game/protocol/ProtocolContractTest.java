@@ -81,7 +81,7 @@ class ProtocolContractTest {
 			server.add(mapper.readTree(codec.encode(message)));
 		}
 		var enums = contract.putObject("enums");
-		Stream.<Class<? extends Enum<?>>>of(MoveDirection.class, GameStatus.class, LadybugStatus.class,
+		Stream.<Class<? extends Enum<?>>>of(MoveDirection.class, NoticeCode.class, GameStatus.class, LadybugStatus.class,
 		        GhostStatus.class, GhostColor.class, LadybugColor.class, MoveStyle.class, LevelRendering.class, MessageType.class,
 		        Sounds.class).forEach(type -> {
 			        var values = enums.putArray(type.getSimpleName());

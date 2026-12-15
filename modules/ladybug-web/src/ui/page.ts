@@ -116,7 +116,13 @@ export interface PageElements {
   ladybugCount: Choice;
   /** Une couleur par Ladybug, réservée à l'organisateur quand ils sont plusieurs. */
   colorsField: Pick<HTMLElement, 'hidden' | 'replaceChildren'>;
-  newColorChoice(name: string, color: LadybugColor, onPick: (color: LadybugColor) => void): Node;
+  newColorChoice(
+    name: string,
+    color: LadybugColor,
+    computer: boolean,
+    onPick: (color: LadybugColor) => void,
+    onPilot: (computer: boolean) => void,
+  ): Node;
   character: Choice & Pick<HTMLSelectElement, 'hidden'>;
   ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
@@ -158,7 +164,13 @@ export function startPage(
     elements.ladybugCount.value = String(room.ladybugs.length);
     elements.colorsField.replaceChildren(
       ...room.ladybugs.map((seat) =>
-        elements.newColorChoice(seat.name, seat.color, (color) => send({ type: 'chooseColor', character: seat.name, color })),
+        elements.newColorChoice(
+          seat.name,
+          seat.color,
+          seat.computer,
+          (color) => send({ type: 'chooseColor', character: seat.name, color }),
+          (computer) => send({ type: 'ladybugPilot', character: seat.name, computer }),
+        ),
       ),
     );
     elements.character.replaceChildren(

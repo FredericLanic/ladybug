@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model;
 
 import java.util.LinkedHashMap;
@@ -86,6 +102,11 @@ public class ConnectedPlayers {
 		        : playerInputs.ghost(character));
 	}
 
+	/** Vrai si l'ordinateur a repris ce fantôme parce que son joueur n'a plus de vie. */
+	public boolean isGhostTakenOver(String character) {
+		return ghostsGroup.getGhosts().stream().anyMatch(ghost -> ghost.getName().equals(character) && ghost.isTakenOver());
+	}
+
 	/** Vrai si ce personnage est un Ladybug en jeu (et non un fantôme). */
 	public boolean isLadybug(String character) {
 		return ladybugs.getLadybugs().stream().anyMatch(ladybug -> ladybug.getName().equals(character));
@@ -104,7 +125,8 @@ public class ConnectedPlayers {
 			return false;
 		}
 		if (isLadybug(character)) {
-			return true;
+			// un Ladybug que l'ordinateur pilote n'est pas à prendre
+			return ladybugs.getLadybugs().stream().noneMatch(l -> l.getName().equals(character) && l.isComputed());
 		}
 		var exists = ghostsGroup.getGhosts().stream().map(Ghost::getName).anyMatch(character::equals);
 		var others = characters.entrySet().stream().filter(entry -> !entry.getKey().equals(account))

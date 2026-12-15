@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -104,5 +120,30 @@ class ClientSessionsTest {
 		new ClientSessions(silent, player -> null).send(other);
 
 		verify(silent, never()).encode(any(ServerMessage.class));
+	}
+
+	@Test
+	void aMessageForACharacterReachesOnlyThePlayerWhoHoldsIt() {
+		var named = new ClientSessions(codec, player -> player.startsWith("joueur") ? "Krok" : null);
+		var holder = mock(ClientConnection.class);
+		var watcher = mock(ClientConnection.class);
+		named.join(holder, welcome);
+		named.join(watcher, new ServerMessage.Welcome(1, "curieux"));
+
+		named.sendToCharacter("Krok", other);
+		named.sendToCharacter("Fizz", layout);
+
+		assertThat(receivedBy(holder)).contains(other).doesNotContain(layout);
+		assertThat(receivedBy(watcher)).doesNotContain(other).doesNotContain(layout);
+	}
+
+	@Test
+	void aSimpleSinkIgnoresAMessageForACharacter() {
+		var sent = new ArrayList<ServerMessage>();
+		MessageSink sink = sent::add;
+
+		sink.sendToCharacter("Krok", other);
+
+		assertThat(sent).isEmpty();
 	}
 }

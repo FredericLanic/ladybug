@@ -21,7 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v6.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v7.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -31,6 +31,7 @@ import {
   LEVEL_RENDERINGS,
   MESSAGE_TYPES,
   MOVE_DIRECTIONS,
+  NOTICE_CODES,
   MOVE_STYLES,
   PROTOCOL_VERSION,
   SOUNDS,
@@ -49,6 +50,7 @@ const client: ClientMessage[] = [
   { type: 'expectPlayers', count: 3 },
   { type: 'ladybugCount', count: 2 },
   { type: 'chooseColor', character: 'Paprika', color: 'GREEN' },
+  { type: 'ladybugPilot', character: 'Paprika', computer: true },
   { type: 'playSolo', settings: { litLamp: true, startLevel: 2 } },
   { type: 'createSession', expectedPlayers: 3, settings: { litLamp: false, startLevel: 1 } },
   { type: 'joinSession', code: 'K7F2' },
@@ -129,6 +131,7 @@ const frame: Frame = {
 const server: ServerMessage[] = [
   { type: 'welcome', protocolVersion: PROTOCOL_VERSION, playerName: 'Alex' },
   { type: 'sessionCreated', code: 'K7F2' },
+  { type: 'notice', code: 'GHOST_TAKEN_OVER' },
   { type: 'rejected', reason: 'OUTDATED_PAGE' },
   {
     type: 'lobby',
@@ -142,8 +145,8 @@ const server: ServerMessage[] = [
     maxPlayers: 4,
     countdown: 2,
     ladybugs: [
-      { name: 'Ladybug', color: 'RED' },
-      { name: 'Paprika', color: 'BLUE' },
+      { name: 'Ladybug', color: 'RED', computer: false },
+      { name: 'Paprika', color: 'BLUE', computer: true },
     ],
   },
   {
@@ -182,6 +185,7 @@ describe('contrat du protocole', () => {
   it('connaît les mêmes valeurs que les énumérations Java', () => {
     expect(contract.enums).toStrictEqual({
       MoveDirection: [...MOVE_DIRECTIONS],
+      NoticeCode: [...NOTICE_CODES],
       GameStatus: [...GAME_STATUSES],
       LadybugStatus: [...LADYBUG_STATUSES],
       GhostStatus: [...GHOST_STATUSES],

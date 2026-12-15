@@ -132,6 +132,35 @@ class ServerGameTest {
 		assertEveryMessageSurvivesTheJson(sent);
 	}
 
+	/** Un humain, trois Ladybug de l'ordinateur : les Ladybug de l'ordinateur jouent sans aucune touche. */
+	@Test
+	void theComputerLadybugsPlayWithoutAnyKey() {
+		GameRandom.reseed(42);
+		try (var context = ServerApplication.builder()
+		        .run("--ladybug.save.dir=" + saveDirectory, "--ladybug.server.autostart=false", "--server.port=0")) {
+			var game = context.getBean(GameRegistry.class).open().orElseThrow();
+			var model = game.bean(GameModel.class);
+			var ladybugs = game.bean(LadybugsGroup.class);
+			var loop = new GameLoop(model, () -> now);
+
+			playUntil(loop, model::isProgramPresentation);
+			loop.submit(() -> {
+				assertThat(model.chooseLadybugCount(4)).isTrue();
+				// le premier Ladybug reste à un joueur, les trois autres sont à l'ordinateur
+				game.bean(ConnectedPlayers.class).choose("joueur0", PlayerInputs.LADYBUG);
+				ladybugs.getLadybugs().stream().skip(1).forEach(l -> l.setComputed(true));
+				model.startWithHumanGhosts(Set.of());
+			});
+			playUntil(loop, () -> status(model) == GameStatus.IN_GAME);
+			var starts = ladybugs.getLadybugs().stream().map(Ladybug::getPosition).toList();
+			playBeats(loop, 300);
+
+			var moved = ladybugs.getLadybugs().stream().skip(1).filter(l -> !l.getPosition().equals(starts.get(ladybugs.getLadybugs().indexOf(l)))).count();
+			assertThat(moved).as("computer Ladybugs that moved").isEqualTo(3);
+			assertThat(ladybugs.getLadybugs().get(0).getPosition()).as("the human, never touched").isEqualTo(starts.get(0));
+		}
+	}
+
 	private static ServerMessage.Frame lastFrame(List<ServerMessage> messages) {
 		return messages.stream().filter(ServerMessage.Frame.class::isInstance).map(ServerMessage.Frame.class::cast)
 		        .reduce((first, second) -> second).orElseThrow();

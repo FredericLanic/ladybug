@@ -90,6 +90,8 @@ export function receive(session: Session, message: ServerMessage): Session {
     // le code d'une session créée ; il arrive après son accueil
     case 'sessionCreated':
       return { ...session, code: message.code };
+    case 'notice':
+      return { ...session, notice: message.code };
     case 'rejected':
       return { ...session, notice: message.reason, requested: null };
     case 'lobby':

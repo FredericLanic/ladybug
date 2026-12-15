@@ -46,14 +46,15 @@ final class SampleMessages {
 		        new ClientMessage.ChooseCharacter("Cox"), new ClientMessage.ChooseCharacter(null),
 		        new ClientMessage.Ready(true), new ClientMessage.Start(),
 		        new ClientMessage.ExpectPlayers(3), new ClientMessage.SetLadybugCount(2),
-		        new ClientMessage.ChooseColor("Paprika", LadybugColor.GREEN), new ClientMessage.PlaySolo(new GameSettings(true, 2)),
+		        new ClientMessage.ChooseColor("Paprika", LadybugColor.GREEN), new ClientMessage.SetLadybugPilot("Paprika", true),
+		        new ClientMessage.PlaySolo(new GameSettings(true, 2)),
 		        new ClientMessage.CreateSession(3, new GameSettings(false, 1)), new ClientMessage.JoinSession("K7F2"),
 		        new ClientMessage.Leave(), new ClientMessage.ChangeSettings(new GameSettings(true, 5)));
 	}
 
 	static Stream<ServerMessage> server() {
 		return Stream.of(new ServerMessage.Welcome(Protocol.VERSION, "Alex"),
-		        new ServerMessage.SessionCreated("K7F2"),
+		        new ServerMessage.SessionCreated("K7F2"), new ServerMessage.Notice(NoticeCode.GHOST_TAKEN_OVER),
 		        new ServerMessage.Rejected(RejectionReason.OUTDATED_PAGE), lobby(), layout(), frame(null),
 		        frame(new Position(3, 4)));
 	}
@@ -61,8 +62,8 @@ final class SampleMessages {
 	private static ServerMessage.LobbyState lobby() {
 		return new ServerMessage.LobbyState(List.of(new ServerMessage.Player("Alex", "Cox", true, true),
 		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Krok"), true, 3, 4, 2,
-		        List.of(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.RED),
-		                new ServerMessage.LadybugSeat("Paprika", LadybugColor.BLUE)));
+		        List.of(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.RED, false),
+		                new ServerMessage.LadybugSeat("Paprika", LadybugColor.BLUE, true)));
 	}
 
 	private static ServerMessage.Layout layout() {

@@ -115,13 +115,17 @@ startPage(
     ladybugField: element<HTMLElement>('#ladybug-field'),
     ladybugCount: element<HTMLSelectElement>('#ladybug-count'),
     colorsField: element<HTMLElement>('#colors'),
-    newColorChoice: (name, color, onPick) => {
+    newColorChoice: (name, color, computer, onPick, onPilot) => {
       const label = document.createElement('label');
       const select = document.createElement('select');
       select.append(...LADYBUG_COLORS.map((value) => new Option(t(value), value)));
       select.value = color;
       select.addEventListener('change', () => onPick(select.value as LadybugColor));
-      label.append(`${t('colorOf', name)} `, select);
+      const pilot = document.createElement('input');
+      pilot.type = 'checkbox';
+      pilot.checked = computer;
+      pilot.addEventListener('change', () => onPilot(pilot.checked));
+      label.append(`${t('colorOf', name)} `, select, pilot, ` ${t('computerPilot')}`);
       return label;
     },
     character: element<HTMLSelectElement>('#character'),

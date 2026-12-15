@@ -62,7 +62,9 @@ class WaitingRoomTest {
 	private final List<ServerMessage> published = new ArrayList<>();
 	private final Queue<Runnable> commands = new ArrayDeque<>();
 	private final Runnable refused = mock(Runnable.class);
+	private final List<String> told = new ArrayList<>();
 	private final WaitingRoom room = new WaitingRoom(gameLoop, players, gameModel, ladybugs, () -> GHOSTS, 4, published::add,
+	        (character, message) -> told.add(character + " <- " + message),
 	        STARTING_MILLIS);
 
 	private static LadybugsGroup fourLadybugs() {
@@ -506,7 +508,7 @@ class WaitingRoomTest {
 		join("anna");
 
 		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG, "Krok");
-		assertThat(state().ladybugs()).containsExactly(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.BLUE));
+		assertThat(state().ladybugs()).containsExactly(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.BLUE, false));
 		assertThat(state().maxPlayers()).isEqualTo(4);
 
 		ladybugCount("anna", 3);
@@ -598,8 +600,8 @@ class WaitingRoomTest {
 		room.chooseColor("anna", "Paprika", LadybugColor.BLUE, refused);
 		run();
 
-		assertThat(state().ladybugs()).containsExactly(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.RED),
-		        new ServerMessage.LadybugSeat("Paprika", LadybugColor.BLUE));
+		assertThat(state().ladybugs()).containsExactly(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.RED, false),
+		        new ServerMessage.LadybugSeat("Paprika", LadybugColor.BLUE, false));
 		verify(refused, never()).run();
 	}
 
@@ -620,5 +622,191 @@ class WaitingRoomTest {
 		room.chooseColor("anna", "Paprika", LadybugColor.RED, refused);
 		run();
 		verify(refused, times(5)).run();
+	}
+
+	private void pilot(String account, String character, boolean computer) {
+		room.setLadybugPilot(account, character, computer, refused);
+		run();
+	}
+
+	@Test
+	void theOrganizerGivesALadybugToTheComputerAndNobodyElseCanTakeIt() {
+		join("anna", "bob");
+		ladybugCount("anna", 2);
+
+		pilot("anna", "Paprika", true);
+
+		assertThat(state().ladybugs()).extracting(ServerMessage.LadybugSeat::computer).containsExactly(false, true);
+		assertThat(ladybugs.getLadybugs().get(1).isComputed()).isTrue();
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok");
+		choose("bob", "Paprika");
+		verify(refused).run();
+		ready("anna", "bob");
+		assertThat(state().canStart()).isTrue();
+	}
+
+	@Test
+	void aPlayerHoldingALadybugGivenToTheComputerGivesItBackAndTakesAnotherCharacter() {
+		join("anna", "bob");
+		ladybugCount("anna", 2);
+		ready("anna");
+
+		pilot("anna", PlayerInputs.LADYBUG, true);
+
+		assertThat(seats()).containsExactly("Krok", "Paprika");
+		assertThat(state().players()).extracting(ServerMessage.Player::ready).containsExactly(false, false);
+	}
+
+	@Test
+	void theGameNeedsAtLeastOneHumanPlayer() {
+		join("anna");
+		pilot("anna", PlayerInputs.LADYBUG, true);
+		choose("anna", null);
+		ready("anna");
+
+		assertThat(state().canStart()).isFalse();
+
+		choose("anna", "Krok");
+		ready("anna");
+
+		assertThat(state().canStart()).isTrue();
+	}
+
+	@Test
+	void aLadybugGivenBackToThePlayersIsNoMoreComputed() {
+		join("anna");
+		ladybugCount("anna", 2);
+		pilot("anna", "Paprika", true);
+
+		pilot("anna", "Paprika", false);
+
+		assertThat(ladybugs.getLadybugs().get(1).isComputed()).isFalse();
+		assertThat(state().ladybugs()).extracting(ServerMessage.LadybugSeat::computer).containsExactly(false, false);
+	}
+
+	@Test
+	void theComputerSeatsFollowTheLadybugCount() {
+		join("anna");
+		ladybugCount("anna", 3);
+		pilot("anna", "Pickle", true);
+
+		ladybugCount("anna", 2);
+		ladybugCount("anna", 3);
+
+		assertThat(state().ladybugs()).extracting(ServerMessage.LadybugSeat::computer)
+		        .containsExactly(false, false, false);
+	}
+
+	@Test
+	void theLadybugPilotIsRefusedForANonOrganizerAnUnknownLadybugOrDuringAGame() {
+		join("anna", "bob");
+		ladybugCount("anna", 2);
+
+		room.setLadybugPilot("bob", "Paprika", true, refused);
+		room.setLadybugPilot("anna", "Pickle", true, refused);
+		room.setLadybugPilot("anna", "Krok", true, refused);
+		run();
+		verify(refused, times(3)).run();
+
+		ready("anna", "bob");
+		start("anna");
+		room.setLadybugPilot("anna", "Paprika", true, refused);
+		run();
+		verify(refused, times(4)).run();
+	}
+
+	@Test
+	void afterTheGameOnlyTheSeatsOfTheComputerStayComputed() {
+		join("anna", "bob");
+		ladybugCount("anna", 3);
+		pilot("anna", "Paprika", true);
+		choose("bob", "Pickle");
+		ready("anna", "bob");
+		start("anna");
+		// un joueur parti en cours de partie : son Ladybug est repris par l'ordinateur
+		ladybugs.getLadybugs().get(2).setComputed(true);
+		when(gameModel.isProgramPresentation()).thenReturn(false);
+		beats(1);
+
+		when(gameModel.isProgramPresentation()).thenReturn(true);
+		beats(1);
+
+		assertThat(ladybugs.getLadybugs()).extracting(Ladybug::isComputed).containsExactly(false, true, false);
+	}
+
+	private void startGameWithAnna() {
+		join("anna");
+		ready("anna");
+		start("anna");
+		when(gameModel.isProgramPresentation()).thenReturn(false);
+	}
+
+	@Test
+	void theComputerTakesOverTheLadybugOfAPlayerWhoLeavesDuringTheGame() {
+		join("anna", "bob");
+		ladybugCount("anna", 2);
+		ready("anna", "bob");
+		start("anna");
+		when(gameModel.isProgramPresentation()).thenReturn(false);
+
+		room.leave("anna");
+		run();
+
+		assertThat(ladybugs.getLadybugs().get(0).isComputed()).isTrue();
+		assertThat(ladybugs.getLadybugs().get(1).isComputed()).isFalse();
+		verify(gameModel, never()).forceStopGame();
+	}
+
+	@Test
+	void theGameStopsWhenNoHumanPlayerIsLeft() {
+		startGameWithAnna();
+		join("watcher");
+		choose("watcher", null);
+
+		room.leave("anna");
+		run();
+
+		verify(gameModel).forceStopGame();
+	}
+
+	@Test
+	void leavingTheRoomOutsideAGameStopsNothing() {
+		join("anna", "bob");
+
+		room.leave("bob");
+		run();
+
+		verify(gameModel, never()).forceStopGame();
+		assertThat(ladybugs.getLadybugs().get(0).isComputed()).isFalse();
+	}
+
+	@Test
+	void aPlayerIsToldOnceWhenTheComputerTakesHisGhostAndOnceWhenHeGetsItBack() {
+		join("anna", "bob");
+		ready("anna", "bob");
+		start("anna");
+		when(gameModel.isProgramPresentation()).thenReturn(false);
+		var krok = ghostsGroup.getGhosts().get(0);
+		beats(STARTING_BEATS + 1);
+		assertThat(told).isEmpty();
+
+		when(krok.isTakenOver()).thenReturn(true);
+		beats(3);
+		assertThat(told).containsExactly("Krok <- Notice[code=GHOST_TAKEN_OVER]");
+
+		when(krok.isTakenOver()).thenReturn(false);
+		beats(3);
+		assertThat(told).containsExactly("Krok <- Notice[code=GHOST_TAKEN_OVER]",
+		        "Krok <- Notice[code=GHOST_RETURNED]");
+	}
+
+	@Test
+	void noOneIsToldAboutAGhostTakenOverBeforeTheGameStarts() {
+		join("anna", "bob");
+		when(ghostsGroup.getGhosts().get(0).isTakenOver()).thenReturn(true);
+
+		beats(3);
+
+		assertThat(told).isEmpty();
 	}
 }

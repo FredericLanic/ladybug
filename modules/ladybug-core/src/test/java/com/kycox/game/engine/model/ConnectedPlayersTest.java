@@ -136,4 +136,27 @@ class ConnectedPlayersTest {
 		assertThat(players.choose("ben", "Pickle")).isFalse();
 		assertThat(players.humanGhosts()).isEmpty();
 	}
+
+	@Test
+	void aLadybugThatTheComputerPilotsIsNotAvailable() {
+		paprika.setComputed(true);
+
+		assertThat(players.choose("anna", "Paprika")).isFalse();
+		assertThat(players.choose("anna", PlayerInputs.LADYBUG)).isTrue();
+
+		paprika.setComputed(false);
+
+		assertThat(players.choose("ben", "Paprika")).isTrue();
+	}
+
+	@Test
+	void aGhostTakenOverIsKnown() {
+		assertThat(players.isGhostTakenOver("Krok")).isFalse();
+
+		krok.setTakenOver(true);
+
+		assertThat(players.isGhostTakenOver("Krok")).isTrue();
+		assertThat(players.isGhostTakenOver("Fizz")).isFalse();
+		assertThat(players.isGhostTakenOver("Casper")).isFalse();
+	}
 }
