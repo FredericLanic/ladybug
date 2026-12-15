@@ -171,7 +171,8 @@ function describeWaiting(session: Session): string {
   if (lobby.expectedPlayers === 0) {
     return isOrganizer(session) ? '' : t('organizerChooses');
   }
-  if (!lobby.players.some((player) => player.character === 'Ladybug')) {
+  const ladybugs = lobby.ladybugs.map((seat) => seat.name);
+  if (!lobby.players.some((player) => player.character !== null && ladybugs.includes(player.character))) {
     return t('noLadybug');
   }
   return '';

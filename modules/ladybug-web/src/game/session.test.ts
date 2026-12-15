@@ -79,6 +79,13 @@ describe('état de la partie', () => {
     expect(describeSession(inRoom({ players: [guest] }))).toBe('L’organisateur choisit le nombre de joueurs.');
     expect(describeSession(inRoom({ expectedPlayers: 1 }))).toBe('');
     expect(describeSession(inRoom({ expectedPlayers: 1, players: [guest] }))).toBe('Personne ne joue Ladybug.');
+    // n'importe quel Ladybug de la partie suffit
+    const paprika = { ...guest, character: 'Paprika' };
+    const seats = [
+      { name: 'Ladybug', color: 'BLUE' },
+      { name: 'Paprika', color: 'RED' },
+    ] as const;
+    expect(describeSession(inRoom({ expectedPlayers: 2, players: [paprika], ladybugs: [...seats] }))).toBe('');
   });
 
   it('ne dit rien une fois la partie lancée : le bandeau s’en charge', () => {

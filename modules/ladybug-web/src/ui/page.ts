@@ -34,7 +34,7 @@ import {
 } from '../game/session';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
-import type { LobbyState, TeamMember } from '../protocol/messages';
+import type { LadybugColor, LobbyState, TeamMember } from '../protocol/messages';
 import { colorFolder, type ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { describeDebug } from './debug-panel';
@@ -57,6 +57,8 @@ const COUNTED = 3;
 
 /** Au-delà, les vies s'écrivent : leur nombre, puis un seul rond. */
 const SHOWN_LIVES = 5;
+/** Le plus grand nombre de Ladybug dans une partie. */
+const MAX_LADYBUGS = 4;
 
 export interface PageElements {
   info: Pick<HTMLElement, 'textContent'>;
@@ -109,6 +111,12 @@ export interface PageElements {
   /** Le nombre de joueurs et son libellé, réservés à l'organisateur. */
   sizeField: Pick<HTMLElement, 'hidden'>;
   size: Choice;
+  /** Le nombre de Ladybug, réservé à l'organisateur. */
+  ladybugField: Pick<HTMLElement, 'hidden'>;
+  ladybugCount: Choice;
+  /** Une couleur par Ladybug, réservée à l'organisateur quand ils sont plusieurs. */
+  colorsField: Pick<HTMLElement, 'hidden' | 'replaceChildren'>;
+  newColorChoice(name: string, color: LadybugColor, onPick: (color: LadybugColor) => void): Node;
   character: Choice & Pick<HTMLSelectElement, 'hidden'>;
   ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
@@ -144,12 +152,21 @@ export function startPage(
       ...sizes.map((size) => elements.newOption(size, size)),
     );
     elements.size.value = String(room.expectedPlayers);
+    elements.ladybugCount.replaceChildren(
+      ...Array.from({ length: MAX_LADYBUGS }, (_, index) => elements.newOption(String(index + 1), String(index + 1))),
+    );
+    elements.ladybugCount.value = String(room.ladybugs.length);
+    elements.colorsField.replaceChildren(
+      ...room.ladybugs.map((seat) =>
+        elements.newColorChoice(seat.name, seat.color, (color) => send({ type: 'chooseColor', character: seat.name, color })),
+      ),
+    );
     elements.character.replaceChildren(
       ...room.characters.map((name) => elements.newOption(name, name)),
       elements.newOption('', t('watch')),
     );
     elements.character.value = myCharacter(session);
-    const portrait = (character: string) => elements.newPortrait(portraitOf(character, session.ghostColors));
+    const portrait = (character: string) => elements.newPortrait(portraitOf(character, session.ghostColors, room.ladybugs));
     elements.portrait.replaceChildren(portrait(myCharacter(session)));
     elements.players.replaceChildren(
       ...listOthers(session).map(({ character, text }) =>
@@ -213,6 +230,9 @@ export function startPage(
     elements.sizeField.hidden = !organizer;
     elements.start.hidden = !organizer;
     elements.size.disabled = !waiting || !organizer;
+    elements.ladybugField.hidden = !organizer;
+    elements.ladybugCount.disabled = !waiting || !organizer;
+    elements.colorsField.hidden = !organizer || (session.lobby?.ladybugs.length ?? 1) < 2;
     const ready = isReady(session);
     elements.me.hidden = (session.lobby?.expectedPlayers ?? 0) === 0;
     elements.character.disabled = !waiting;
@@ -344,6 +364,9 @@ export function startPage(
 
   elements.size.addEventListener('change', () => {
     send({ type: 'expectPlayers', count: Number(elements.size.value) });
+  });
+  elements.ladybugCount.addEventListener('change', () => {
+    send({ type: 'ladybugCount', count: Number(elements.ladybugCount.value) });
   });
   elements.character.addEventListener('change', () => {
     send({ type: 'chooseCharacter', character: elements.character.value || null });
