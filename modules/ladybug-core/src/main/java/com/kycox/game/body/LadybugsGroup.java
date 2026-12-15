@@ -104,15 +104,18 @@ public class LadybugsGroup {
 	}
 
 	/**
-	 * Le Ladybug en vie le plus proche de cette position ; à égalité, le premier de
-	 * la liste. Si aucun n'est en vie, le premier : les fantômes ont toujours un
-	 * Ladybug à regarder.
+	 * Le Ladybug en vie le plus proche de cette position, de préférence parmi ceux qui ne
+	 * clignotent pas (un Ladybug protégé n'est pas poursuivi) ; à égalité, le premier de
+	 * la liste. S'ils clignotent tous, le plus proche d'eux ; si aucun n'est en vie, le
+	 * premier : les fantômes ont toujours un Ladybug à regarder.
 	 *
 	 * @param position la position, en points à l'écran
 	 * @return le Ladybug visé
 	 */
 	public Ladybug nearestTo(Position position) {
-		return getLadybugs().stream().filter(Ladybug::isAllowedToDoActions)
+		var alive = getLadybugs().stream().filter(Ladybug::isAllowedToDoActions).toList();
+		var chasable = alive.stream().filter(ladybug -> !ladybug.isProtected()).toList();
+		return (chasable.isEmpty() ? alive : chasable).stream()
 		        .min(Comparator.comparingDouble(ladybug -> ladybug.getPosition().distance(position)))
 		        .orElseGet(() -> getLadybugs().get(0));
 	}

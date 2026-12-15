@@ -320,10 +320,15 @@ public class Ghost extends UserBody {
 		}
 	}
 
+	/**
+	 * Un fantôme normal poursuit un Ladybug en jeu, sauf s'il clignote (protégé après
+	 * une vie perdue) : il le laisse alors fuir et se promène.
+	 */
 	private void normalMoving(Ladybug ladybug, Maze maze) {
-		if (getPosition().distance(ladybug.getPosition()) < getMaximumAttackDist() && ladybug.isAllowedToDoActions()) {
+		var chased = ladybug.isAllowedToDoActions() && !ladybug.isProtected();
+		if (chased && getPosition().distance(ladybug.getPosition()) < getMaximumAttackDist()) {
 			moveTo(ladybug.getPositionBlock(), maze);
-		} else if (sensitiveBehaviour.isActive() && ladybug.isAllowedToDoActions()) {
+		} else if (sensitiveBehaviour.isActive() && chased) {
 			moveStrategy.move(this, ladybug, maze);
 		} else {
 			defaultMoving(maze);

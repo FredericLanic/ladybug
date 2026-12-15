@@ -75,6 +75,23 @@ class GhostTargetTest {
 	}
 
 	@Test
+	@DisplayName("un Ladybug qui clignote n'est pas poursuivi : le fantôme se promène")
+	void aBlinkingLadybugIsNotChased() {
+		var ghost = ghostNextToLadybug(GhostStatus.NORMAL);
+		ghost.setSensitiveBehaviour(mock(com.kycox.game.tools.maths.GhostSensitiveBehaviour.class));
+		when(ladybug.isProtected()).thenReturn(true);
+
+		ghost.moveComputedGhost(ladybug, maze);
+
+		assertThat(ghost.getTarget()).isNull();
+
+		// le clignotement fini, la poursuite reprend
+		when(ladybug.isProtected()).thenReturn(false);
+		ghost.moveComputedGhost(ladybug, maze);
+		assertThat(ghost.getTarget()).isEqualTo(ladybugBlock);
+	}
+
+	@Test
 	@DisplayName("mangé, le fantôme vise le point de résurrection")
 	void eatenGhostTargetsTheRevivalPoint() {
 		var ghost = ghostNextToLadybug(GhostStatus.DYING);
