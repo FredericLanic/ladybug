@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étapes W4a, W6b, W9a, menu et sessions S1 à S8 (protocole version 4).
+État décrit : étapes W4a, W6b, W9a, menu et sessions S1 à S8 (protocole version 8).
 
 ## 1. Vue d'ensemble
 
@@ -34,7 +34,7 @@ java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 - La page est sur http://localhost:8080, depuis ce poste seulement (pas encore de comptes : W5).
 - Pour jouer à plusieurs sur le même Wi-Fi, ajouter `--server.address=0.0.0.0` ; les autres ouvrent `http://<adresse du poste>:8080`. Certains Wi-Fi empêchent les appareils de se voir : le partage de connexion d'un téléphone passe alors. L'adresse du poste : `ipconfig` sur PC, `ipconfig getifaddr en0` sur Mac.
 - Avec `0.0.0.0`, **toute personne du même réseau peut jouer** (pas de compte) : seulement sur un Wi-Fi privé, et sans jamais ouvrir de port sur la box.
-- **Salle d'attente** (une par session) : le créateur de la session, l'organisateur, choisit le nombre de joueurs (4 au plus, un fantôme reste à l'ordinateur) ; les autres attendent ce choix. Chacun a alors sa ligne : un personnage libre (modifiable) et « Prêt ». Après « Prêt », le nom du personnage remplace la liste, avec une coche verte et le bouton « Changer ». Chacun voit les autres et s'ils sont prêts ; l'image de chaque personnage accompagne son nom, le tout dans un cadre du menu. Rien ne part tout seul : le bouton « Lancer », sous les joueurs et visible de l'organisateur seul, reste grisé puis s'active quand tous les joueurs présents sont prêts et que l'un d'eux tient Ladybug ; le niveau se charge aussitôt (sans l'attente « Prêt » du bureau), avec sa lampe ; « Prêt ? » puis 3, 2, 1 s'affichent au milieu pendant la musique de début, et les personnages bougent à la fin. La partie ainsi lancée ne s'annule plus. Après une partie, l'ordinateur reprend tous les fantômes, qui bougent sur l'écran de présentation, et chacun confirme de nouveau.
+- **Salle d'attente** (une par session) : le créateur de la session, l'organisateur, choisit le nombre de joueurs et le nombre de Ladybug (de 1 à 4) ; les autres attendent ce choix. Chacun a alors sa ligne : un personnage libre, Ladybug ou fantôme (modifiable), et « Prêt ». La couleur d'un Ladybug dépend de son nom. Après « Prêt », le nom du personnage remplace la liste, avec une coche verte et le bouton « Changer ». Chacun voit les autres et s'ils sont prêts ; l'image de chaque personnage accompagne son nom, le tout dans un cadre du menu. Rien ne part tout seul : le bouton « Lancer », sous les joueurs et visible de l'organisateur seul, reste grisé puis s'active quand tous les joueurs présents sont prêts et que l'un d'eux tient un Ladybug, de n'importe quelle couleur. Au lancement, tout Ladybug que personne ne tient est piloté par l'ordinateur ; le niveau se charge aussitôt (sans l'attente « Prêt » du bureau), avec sa lampe ; « Prêt ? » puis 3, 2, 1 s'affichent au milieu pendant la musique de début, et les personnages bougent à la fin. La partie ainsi lancée ne s'annule plus. Elle s'arrête quand un camp (les Ladybug ou les fantômes) qui avait des joueurs au lancement n'en a plus. Après une partie, l'ordinateur reprend tous les fantômes, qui bougent sur l'écran de présentation, et chacun confirme de nouveau.
 - Le niveau sauvegardé va dans le dossier temporaire `ladybug-server`, à part de celui du bureau.
 - Développement du front : `npm run dev` dans `modules/ladybug-web`, avec le serveur lancé à côté. Vite relaie `/game` vers le port 8080.
 
@@ -144,6 +144,7 @@ Du texte JSON. La propriété `type` dit de quel message il s'agit.
 | `move` | `direction` : `UP`, `DOWN`, `LEFT`, `RIGHT` | à chaque touche |
 | `ready` | `ready` | avant la partie : confirmer son personnage, ou se dédire |
 | `expectPlayers` | `count` | l'organisateur choisit le nombre de joueurs |
+| `ladybugCount` | `count` (1 à 4) | l'organisateur choisit le nombre de Ladybug |
 | `playSolo` | `settings` : mode lampe, niveau de départ | ouvrir une partie privée, à soi seul |
 | `createSession` | `expectedPlayers`, `settings` | ouvrir une partie à code |
 | `joinSession` | `code` | rejoindre une partie à code |
@@ -156,10 +157,11 @@ Du texte JSON. La propriété `type` dit de quel message il s'agit.
 |---|---|---|
 | `welcome` | version, nom provisoire `joueur-N` | après `hello` |
 | `layout` | la forme du labyrinthe | à l'arrivée, puis quand elle change |
-| `frame` | état, niveau, score, personnages, gommes, portes, messages, sons | à chaque battement |
+| `frame` | état, niveau, score, personnages, vies de tous les Ladybug (`team`) et de tous les fantômes (`ghostLives`), gommes, portes, messages, sons | à chaque battement |
 | `rejected` | `reason` | refus |
 | `sessionCreated` | `code` | la session demandée est ouverte |
-| `lobby` | joueurs, personnages, « prêt », décompte | à chaque changement dans la salle |
+| `lobby` | joueurs, personnages, « prêt », décompte, Ladybug de la partie (nom, couleur) | à chaque changement dans la salle |
+| `notice` | `code` | un message pour un seul joueur : son fantôme repris par l'ordinateur, ou rendu |
 
 Le labyrinthe est lourd et change rarement : il est séparé de la `frame`.
 
