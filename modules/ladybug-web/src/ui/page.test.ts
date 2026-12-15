@@ -88,7 +88,7 @@ function setUp(search = '') {
     speaker,
   );
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
-  const welcome = () => receive({ type: 'welcome', protocolVersion: 5, playerName: 'joueur-1' });
+  const welcome = () => receive({ type: 'welcome', protocolVersion: 6, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
   /** Arrive dans une session : la salle n'existe que là. */
   const enter = () => {

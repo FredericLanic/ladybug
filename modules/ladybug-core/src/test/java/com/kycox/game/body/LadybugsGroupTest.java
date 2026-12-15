@@ -157,4 +157,16 @@ class LadybugsGroupTest {
 		assertThat(group.chooseColor(1, LadybugColor.RED)).isFalse();
 		assertThat(group.chooseColor(-1, LadybugColor.RED)).isFalse();
 	}
+
+	@Test
+	@DisplayName("les noms de tous les Ladybug sont connus, en jeu ou non")
+	void namesCoverEveryLadybug() {
+		var first = new Ladybug();
+		var second = new Ladybug();
+		second.setName("Paprika");
+		var group = new LadybugsGroup(List.of(first, second));
+		group.setActiveCount(1);
+
+		assertThat(group.names()).containsExactly("Ladybug", "Paprika");
+	}
 }

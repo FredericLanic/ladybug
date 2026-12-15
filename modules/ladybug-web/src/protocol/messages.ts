@@ -20,7 +20,7 @@
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -114,6 +114,9 @@ export type ClientMessage =
   | { type: 'ready'; ready: boolean }
   | { type: 'start' }
   | { type: 'expectPlayers'; count: number }
+  | { type: 'ladybugCount'; count: number }
+  /** La couleur d'un Ladybug, désigné par son nom ; refusée en solo. */
+  | { type: 'chooseColor'; character: string; color: LadybugColor }
   | { type: 'playSolo'; settings: GameSettings }
   | { type: 'createSession'; expectedPlayers: number; settings: GameSettings }
   | { type: 'joinSession'; code: string }
@@ -138,6 +141,14 @@ export interface LobbyState {
   maxPlayers: number;
   /** Les secondes avant le départ ; 0 : pas de décompte. */
   countdown: number;
+  /** Les Ladybug de la partie : leur nombre est le nombre réglé. */
+  ladybugs: LadybugSeat[];
+}
+
+/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, et sa couleur. */
+export interface LadybugSeat {
+  name: string;
+  color: LadybugColor;
 }
 
 /** La forme d'une case, envoyée avec le labyrinthe. */
@@ -279,6 +290,8 @@ export type RejectionReason =
   | 'START_IMPOSSIBLE'
   | 'SETTINGS_REFUSED'
   | 'CHARACTER_UNAVAILABLE'
+  | 'LADYBUG_COUNT_REFUSED'
+  | 'COLOR_REFUSED'
   | 'UNKNOWN_SESSION';
 
 export type ServerMessage =

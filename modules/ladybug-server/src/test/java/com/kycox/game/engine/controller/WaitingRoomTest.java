@@ -18,6 +18,7 @@ package com.kycox.game.engine.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -34,6 +35,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
@@ -51,17 +55,42 @@ class WaitingRoomTest {
 
 	private final GameLoop gameLoop = mock(GameLoop.class);
 	private final GameModel gameModel = mock(GameModel.class);
+	private final LadybugsGroup ladybugs = fourLadybugs();
 	private final GhostsGroup ghostsGroup = mock(GhostsGroup.class);
 	private final Lobby lobby = mock(Lobby.class);
-	private final ConnectedPlayers players = new ConnectedPlayers(ghostsGroup, mock(PlayerInputs.class), lobby);
+	private final ConnectedPlayers players = new ConnectedPlayers(ghostsGroup, ladybugs, mock(PlayerInputs.class), lobby);
 	private final List<ServerMessage> published = new ArrayList<>();
 	private final Queue<Runnable> commands = new ArrayDeque<>();
 	private final Runnable refused = mock(Runnable.class);
-	private final WaitingRoom room = new WaitingRoom(gameLoop, players, gameModel, () -> GHOSTS, 4, published::add,
+	private final WaitingRoom room = new WaitingRoom(gameLoop, players, gameModel, ladybugs, () -> GHOSTS, 4, published::add,
 	        STARTING_MILLIS);
+
+	private static LadybugsGroup fourLadybugs() {
+		var all = new ArrayList<Ladybug>();
+		var names = List.of(PlayerInputs.LADYBUG, "Paprika", "Pickle", "Bubulle");
+		for (var i = 0; i < 4; i++) {
+			var ladybug = new Ladybug();
+			ladybug.setName(names.get(i));
+			ladybug.setColor(LadybugColor.values()[i]);
+			all.add(ladybug);
+		}
+		var group = new LadybugsGroup(all);
+		group.setActiveCount(1);
+		return group;
+	}
 
 	@BeforeEach
 	void presentationWithFourGhosts() {
+		when(gameModel.chooseLadybugCount(anyInt())).thenAnswer(call -> {
+			int count = call.getArgument(0);
+			if (count < 1 || count > 4) {
+				return false;
+			}
+			ladybugs.setActiveCount(count);
+			return true;
+		});
+		when(gameModel.chooseLadybugColor(anyInt(), any())).thenAnswer(call -> ladybugs.getLadybugs().size() > 1
+		        && ladybugs.chooseColor(call.getArgument(0), call.getArgument(1)));
 		var ghosts = GHOSTS.stream().map(name -> {
 			var ghost = mock(Ghost.class);
 			when(ghost.getName()).thenReturn(name);
@@ -465,5 +494,109 @@ class WaitingRoomTest {
 		run();
 
 		assertThat(published).isEmpty();
+	}
+
+	private void ladybugCount(String account, int count) {
+		room.setLadybugCount(account, count, refused);
+		run();
+	}
+
+	@Test
+	void theLadybugsInPlayAreTheCharactersToChoose() {
+		join("anna");
+
+		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG, "Krok");
+		assertThat(state().ladybugs()).containsExactly(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.BLUE));
+		assertThat(state().maxPlayers()).isEqualTo(4);
+
+		ladybugCount("anna", 3);
+
+		assertThat(state().characters()).startsWith("Ladybug", "Paprika", "Pickle", "Krok");
+		assertThat(state().ladybugs()).extracting(ServerMessage.LadybugSeat::name)
+		        .containsExactly("Ladybug", "Paprika", "Pickle");
+		assertThat(state().maxPlayers()).isEqualTo(6);
+	}
+
+	@Test
+	void aPlayerWhoHoldsAnyLadybugCanStart() {
+		join("anna", "bob");
+		ladybugCount("anna", 2);
+		choose("anna", "Krok");
+		choose("bob", "Paprika");
+		ready("anna", "bob");
+
+		assertThat(state().canStart()).isTrue();
+	}
+
+	@Test
+	void aLadybugNoLongerInPlayIsGivenBackAndItsPlayerKeepsWatching() {
+		join("anna", "bob");
+		ladybugCount("anna", 3);
+		choose("bob", "Pickle");
+		ready("bob");
+
+		ladybugCount("anna", 1);
+
+		assertThat(players.characterOf("bob")).contains("Krok");
+		assertThat(state().ladybugs()).hasSize(1);
+		assertThat(state().players().get(1).ready()).isFalse();
+	}
+
+	@Test
+	void theExpectedCountFollowsTheLowerMaximum() {
+		join("anna");
+		ladybugCount("anna", 3);
+		expect("anna", 6);
+
+		ladybugCount("anna", 1);
+
+		assertThat(state().expectedPlayers()).isEqualTo(4);
+	}
+
+	@Test
+	void onlyTheOrganizerChoosesAPossibleLadybugCountBeforeTheGame() {
+		join("anna", "bob");
+
+		ladybugCount("bob", 2);
+		ladybugCount("anna", 5);
+		verify(refused, times(2)).run();
+
+		choose("anna", PlayerInputs.LADYBUG);
+		ready("anna", "bob");
+		start("anna");
+		ladybugCount("anna", 2);
+		verify(refused, times(3)).run();
+	}
+
+	@Test
+	void theOrganizerChoosesTheColorOfALadybug() {
+		join("anna", "bob");
+		ladybugCount("anna", 2);
+
+		room.chooseColor("anna", "Paprika", LadybugColor.BLUE, refused);
+		run();
+
+		assertThat(state().ladybugs()).containsExactly(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.RED),
+		        new ServerMessage.LadybugSeat("Paprika", LadybugColor.BLUE));
+		verify(refused, never()).run();
+	}
+
+	@Test
+	void aColorIsRefusedForANonOrganizerAnUnknownLadybugAloneOrDuringAGame() {
+		join("anna", "bob");
+
+		room.chooseColor("anna", "Ladybug", LadybugColor.RED, refused);
+		ladybugCount("anna", 2);
+		room.chooseColor("bob", "Paprika", LadybugColor.RED, refused);
+		room.chooseColor("anna", "Pickle", LadybugColor.RED, refused);
+		room.chooseColor("anna", "Krok", LadybugColor.RED, refused);
+		run();
+		verify(refused, times(4)).run();
+
+		ready("anna", "bob");
+		start("anna");
+		room.chooseColor("anna", "Paprika", LadybugColor.RED, refused);
+		run();
+		verify(refused, times(5)).run();
 	}
 }

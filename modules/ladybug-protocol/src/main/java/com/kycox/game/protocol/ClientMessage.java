@@ -20,6 +20,7 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.kycox.game.body.ladybug.LadybugColor;
 
 /**
  * Les messages du navigateur vers le serveur : des demandes, jamais d'état de jeu.
@@ -32,6 +33,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ClientMessage.Ready.class, name = "ready"),
         @JsonSubTypes.Type(value = ClientMessage.Start.class, name = "start"),
         @JsonSubTypes.Type(value = ClientMessage.ExpectPlayers.class, name = "expectPlayers"),
+        @JsonSubTypes.Type(value = ClientMessage.SetLadybugCount.class, name = "ladybugCount"),
+        @JsonSubTypes.Type(value = ClientMessage.ChooseColor.class, name = "chooseColor"),
         @JsonSubTypes.Type(value = ClientMessage.PlaySolo.class, name = "playSolo"),
         @JsonSubTypes.Type(value = ClientMessage.CreateSession.class, name = "createSession"),
         @JsonSubTypes.Type(value = ClientMessage.JoinSession.class, name = "joinSession"),
@@ -60,6 +63,21 @@ public sealed interface ClientMessage {
 
 	/** Le nombre de joueurs attendus (accepté de l'organisateur seulement). */
 	record ExpectPlayers(int count) implements ClientMessage {
+	}
+
+	/** Le nombre de Ladybug de la partie, de 1 à 4 (accepté de l'organisateur seulement). */
+	record SetLadybugCount(int count) implements ClientMessage {
+	}
+
+	/**
+	 * La couleur d'un Ladybug, désigné par son nom ; un autre Ladybug qui l'avait
+	 * prend l'ancienne. Refusée en solo, où le Ladybug reste bleu.
+	 */
+	record ChooseColor(String character, LadybugColor color) implements ClientMessage {
+		public ChooseColor {
+			Objects.requireNonNull(character, "character");
+			Objects.requireNonNull(color, "color");
+		}
 	}
 
 	/** Lancer la partie sans attendre (accepté de l'organisateur seulement). */

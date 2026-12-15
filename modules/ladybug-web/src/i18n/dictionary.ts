@@ -36,6 +36,8 @@ export const TEXTS = {
   START_IMPOSSIBLE: ['The game cannot start', 'Impossible de lancer la partie'],
   SETTINGS_REFUSED: ['Settings refused', 'Réglages refusés'],
   CHARACTER_UNAVAILABLE: ['Character unavailable', 'Personnage indisponible'],
+  LADYBUG_COUNT_REFUSED: ['Number of Ladybugs refused', 'Nombre de Ladybug refusé'],
+  COLOR_REFUSED: ['Color refused', 'Couleur refusée'],
   UNKNOWN_SESSION: ['Unknown session', 'Session inconnue'],
   COPY_FAILED: [
     'Copy failed: select the text yourself.',

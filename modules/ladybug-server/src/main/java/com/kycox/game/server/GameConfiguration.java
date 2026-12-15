@@ -27,6 +27,7 @@ import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.sound.SoundDurations;
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.engine.controller.NetworkController;
 import com.kycox.game.engine.controller.WaitingRoom;
@@ -79,8 +80,8 @@ public class GameConfiguration {
 
 	@Bean
 	public WaitingRoom waitingRoom(GameLoop gameLoop, ConnectedPlayers connectedPlayers, GameModel gameModel,
-	        GhostsGroup groupGhosts, Lobby lobby, List<MessageSink> sinks, SoundDurations soundDurations) {
-		return new WaitingRoom(gameLoop, connectedPlayers, gameModel,
+	        LadybugsGroup ladybugs, GhostsGroup groupGhosts, Lobby lobby, List<MessageSink> sinks, SoundDurations soundDurations) {
+		return new WaitingRoom(gameLoop, connectedPlayers, gameModel, ladybugs,
 		        () -> groupGhosts.getGhosts().stream().map(Ghost::getName).toList(), 1 + lobby.maxHumanGhosts(),
 		        message -> sinks.forEach(sink -> sink.send(message)), soundDurations.of(Sounds.GAME_BEGIN_LEVEL));
 	}
@@ -96,7 +97,8 @@ public class GameConfiguration {
 	}
 
 	@Bean
-	public ConnectedPlayers connectedPlayers(GhostsGroup groupGhosts, PlayerInputs playerInputs, Lobby lobby) {
-		return new ConnectedPlayers(groupGhosts, playerInputs, lobby);
+	public ConnectedPlayers connectedPlayers(GhostsGroup groupGhosts, LadybugsGroup ladybugs, PlayerInputs playerInputs,
+	        Lobby lobby) {
+		return new ConnectedPlayers(groupGhosts, ladybugs, playerInputs, lobby);
 	}
 }

@@ -45,7 +45,8 @@ final class SampleMessages {
 		return Stream.of(new ClientMessage.Hello(Protocol.VERSION), new ClientMessage.Move(MoveDirection.LEFT),
 		        new ClientMessage.ChooseCharacter("Cox"), new ClientMessage.ChooseCharacter(null),
 		        new ClientMessage.Ready(true), new ClientMessage.Start(),
-		        new ClientMessage.ExpectPlayers(3), new ClientMessage.PlaySolo(new GameSettings(true, 2)),
+		        new ClientMessage.ExpectPlayers(3), new ClientMessage.SetLadybugCount(2),
+		        new ClientMessage.ChooseColor("Paprika", LadybugColor.GREEN), new ClientMessage.PlaySolo(new GameSettings(true, 2)),
 		        new ClientMessage.CreateSession(3, new GameSettings(false, 1)), new ClientMessage.JoinSession("K7F2"),
 		        new ClientMessage.Leave(), new ClientMessage.ChangeSettings(new GameSettings(true, 5)));
 	}
@@ -59,7 +60,9 @@ final class SampleMessages {
 
 	private static ServerMessage.LobbyState lobby() {
 		return new ServerMessage.LobbyState(List.of(new ServerMessage.Player("Alex", "Cox", true, true),
-		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Krok"), true, 3, 4, 2);
+		        new ServerMessage.Player("Sam", null, false, false)), List.of("Cox", "Krok"), true, 3, 4, 2,
+		        List.of(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.RED),
+		                new ServerMessage.LadybugSeat("Paprika", LadybugColor.BLUE)));
 	}
 
 	private static ServerMessage.Layout layout() {

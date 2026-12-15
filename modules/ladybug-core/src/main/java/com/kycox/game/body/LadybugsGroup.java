@@ -88,6 +88,11 @@ public class LadybugsGroup {
 		return true;
 	}
 
+	/** @return les noms de tous les Ladybug connus, en jeu ou non */
+	public List<String> names() {
+		return all.stream().map(Ladybug::getName).toList();
+	}
+
 	/** @return le nombre de Ladybug connus, donc le plus grand nombre possible en jeu */
 	public int capacity() {
 		return all.size();
