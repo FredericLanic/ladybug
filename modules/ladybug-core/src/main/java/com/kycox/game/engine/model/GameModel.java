@@ -21,6 +21,7 @@ import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.maze.Maze;
@@ -215,7 +216,25 @@ public class GameModel implements GameModelForController {
 			return false;
 		}
 		ladybugs.setActiveCount(count);
+		if (count == 1) {
+			// en solo, toujours le Ladybug bleu avec le logo OX
+			ladybugs.chooseColor(0, LadybugColor.BLUE);
+		}
 		return true;
+	}
+
+	/**
+	 * Choisit la couleur du Ladybug de ce rang pour la prochaine partie. Si un autre
+	 * Ladybug avait cette couleur, il prend l'ancienne.
+	 *
+	 * @param seat  le rang du Ladybug en jeu, à partir de 0 (0 : le premier)
+	 * @param color la couleur voulue
+	 * @return faux, sans rien changer, si ce rang n'est pas en jeu, si une partie est en cours
+	 *         ou si le Ladybug joue seul (il reste bleu, avec le logo OX)
+	 */
+	public boolean chooseLadybugColor(int seat, LadybugColor color) {
+		return currentProgramStatus.isProgramPresentation() && ladybugs.getLadybugs().size() > 1
+		        && ladybugs.chooseColor(seat, color);
 	}
 
 	@Override

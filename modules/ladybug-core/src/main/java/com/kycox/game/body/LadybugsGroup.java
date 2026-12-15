@@ -20,6 +20,7 @@ import com.kycox.game.maze.ScreenBlock;
 import com.kycox.game.maze.Maze;
 import java.util.HashSet;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.tools.Position;
 
 import java.util.Comparator;
@@ -65,6 +66,26 @@ public class LadybugsGroup {
 			throw new IllegalArgumentException("Ladybug count must be between 1 and " + all.size() + " : " + count);
 		}
 		this.activeCount = count;
+	}
+
+	/**
+	 * Donne cette couleur au Ladybug de ce rang. Si un autre Ladybug (en jeu ou non)
+	 * l'avait, il prend l'ancienne couleur du premier : les couleurs restent toutes
+	 * différentes. Le nom du Ladybug, lui, ne change pas : il désigne la place.
+	 *
+	 * @param seat  le rang du Ladybug en jeu, à partir de 0
+	 * @param color la couleur voulue
+	 * @return faux, sans rien changer, si ce rang n'est pas en jeu
+	 */
+	public boolean chooseColor(int seat, LadybugColor color) {
+		if (seat < 0 || seat >= activeCount) {
+			return false;
+		}
+		var chosen = all.get(seat);
+		all.stream().filter(other -> other != chosen && other.getColor() == color).findFirst()
+		        .ifPresent(other -> other.setColor(chosen.getColor()));
+		chosen.setColor(color);
+		return true;
 	}
 
 	/** @return le nombre de Ladybug connus, donc le plus grand nombre possible en jeu */
