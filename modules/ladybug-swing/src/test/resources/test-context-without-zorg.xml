@@ -141,8 +141,32 @@
 
 	<bean id="Ladybug"
 		  class="com.kycox.game.body.ladybug.Ladybug"
+		  scope="singleton" primary="true">
+		<property name="speedFunction" ref="SpeedFunctionLadybug" />
+		<property name="color" value="BLUE" />
+	</bean>
+
+	<!-- Les trois autres Ladybug : définis mais pas encore dans le groupe (tranche 4b). -->
+	<bean id="Paprika"
+		  class="com.kycox.game.body.ladybug.Ladybug"
 		  scope="singleton">
 		<property name="speedFunction" ref="SpeedFunctionLadybug" />
+		<property name="name" value="Paprika" />
+		<property name="color" value="RED" />
+	</bean>
+	<bean id="Pickle"
+		  class="com.kycox.game.body.ladybug.Ladybug"
+		  scope="singleton">
+		<property name="speedFunction" ref="SpeedFunctionLadybug" />
+		<property name="name" value="Pickle" />
+		<property name="color" value="GREEN" />
+	</bean>
+	<bean id="Bubulle"
+		  class="com.kycox.game.body.ladybug.Ladybug"
+		  scope="singleton">
+		<property name="speedFunction" ref="SpeedFunctionLadybug" />
+		<property name="name" value="Bubulle" />
+		<property name="color" value="PURPLE" />
 	</bean>
 
 	<bean id="LadybugsGroup"

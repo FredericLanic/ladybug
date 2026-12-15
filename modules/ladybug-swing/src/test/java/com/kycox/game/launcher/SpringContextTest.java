@@ -9,7 +9,10 @@ import org.springframework.context.ApplicationContext;
 
 import com.kycox.game.Application;
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
+import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.loop.SwingGameLoop;
 import com.kycox.game.engine.view.MainFrame;
@@ -31,6 +34,21 @@ class SpringContextTest {
 	void theXmlCreatesTheFourGhosts() {
 		assertThat(ghostsGroup.getGhosts()).extracting(Ghost::getName)
 		        .containsExactly("Zorg", "Krok", "Blub", "Fizz");
+	}
+
+	@Test
+	void theFourLadybugsHaveUniqueNamesAndColors() {
+		var ladybugs = context.getBeansOfType(Ladybug.class).values();
+		assertThat(ladybugs).extracting(Ladybug::getName).containsExactlyInAnyOrder("Ladybug", "Paprika", "Pickle",
+		        "Bubulle");
+		assertThat(ladybugs).extracting(Ladybug::getColor).containsExactlyInAnyOrder(LadybugColor.values());
+	}
+
+	@Test
+	void theBlueLadybugIsThePrimaryOneAndAloneInTheGroup() {
+		assertThat(context.getBean(Ladybug.class).getName()).isEqualTo("Ladybug");
+		assertThat(context.getBean(LadybugsGroup.class).getLadybugs()).extracting(Ladybug::getName)
+		        .containsExactly("Ladybug");
 	}
 
 	@Test
