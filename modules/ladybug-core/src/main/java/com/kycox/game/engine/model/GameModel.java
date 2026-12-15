@@ -19,6 +19,8 @@ package com.kycox.game.engine.model;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugColor;
@@ -216,6 +218,11 @@ public class GameModel implements GameModelForController {
 			return false;
 		}
 		ladybugs.setActiveCount(count);
+		// ceux qui entrent en jeu n'ont pas vu l'initialisation de la présentation (initGame)
+		ladybugs.getLadybugs().forEach(l -> {
+			l.setLeftLifes(GameMainConstants.NBR_INIT_LIFE);
+			l.setStatus(LadybugStatus.DEAD);
+		});
 		if (count == 1) {
 			// en solo, toujours le Ladybug bleu avec le logo OX
 			ladybugs.chooseColor(0, LadybugColor.BLUE);

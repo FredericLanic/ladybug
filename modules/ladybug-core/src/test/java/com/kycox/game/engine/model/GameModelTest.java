@@ -32,6 +32,8 @@ import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -422,6 +424,9 @@ class GameModelTest {
 		assertThat(group.getLadybugs()).hasSize(1);
 		assertThat(model.chooseLadybugCount(2)).isTrue();
 		assertThat(group.getLadybugs()).hasSize(2);
+		// le Ladybug qui entre en jeu a ses vies et attend le départ, comme les autres
+		assertThat(group.getLadybugs().get(1).getLeftLifes()).isEqualTo(GameMainConstants.NBR_INIT_LIFE);
+		assertThat(group.getLadybugs().get(1).getStatus()).isEqualTo(LadybugStatus.DEAD);
 	}
 
 	@Test
