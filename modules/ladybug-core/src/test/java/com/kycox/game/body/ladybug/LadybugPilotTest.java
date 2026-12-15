@@ -260,4 +260,38 @@ class LadybugPilotTest {
 			assertThat(decide(ladybug, ghosts, maze)).isEqualTo(first);
 		}
 	}
+
+	@Test
+	@DisplayName("À l'entrée d'un tunnel, il garde sa course : il est téléporté à ce battement")
+	void atATunnelEntryItKeepsGoing() {
+		var maze = TextMazes.of("o.........");
+		openEdgeTunnel(maze, new Position(0, 0), new Position(9, 0));
+		var ladybug = ladybugAt(0, 0);
+		when(ladybug.isPerfectOnABlock()).thenReturn(true);
+		when(ladybug.getDirection()).thenReturn(GameMainConstants.POINT_LEFT);
+
+		// la gomme est à droite, mais un demi-tour demandé ici serait pris de l'autre côté
+		assertThat(decide(ladybug, List.of(), maze)).isEqualTo(GameMainConstants.POINT_LEFT);
+	}
+
+	@Test
+	@DisplayName("Entre deux gommes, il choisit celle qu'aucun fantôme ne garde")
+	void itPrefersFoodNoGhostGuards() {
+		var maze = TextMazes.of("o....".concat(".....").concat("o"));
+		var ladybug = ladybugAt(5, 0);
+
+		// la gomme de gauche est à 5 cases, celle de droite aussi, mais un fantôme est près de la gauche
+		assertThat(decide(ladybug, List.of(ghostAt(0, 0, GhostStatus.NORMAL)), maze))
+		        .isEqualTo(GameMainConstants.POINT_RIGHT);
+	}
+
+	@Test
+	@DisplayName("Si toutes les gommes sont gardées, il va à la plus proche quand même")
+	void itGoesToTheNearestFoodWhenAllAreGuarded() {
+		var maze = TextMazes.of("o.....");
+		var ladybug = ladybugAt(5, 0);
+
+		assertThat(decide(ladybug, List.of(ghostAt(2, 0, GhostStatus.NORMAL)), maze))
+		        .isEqualTo(GameMainConstants.POINT_LEFT);
+	}
 }
