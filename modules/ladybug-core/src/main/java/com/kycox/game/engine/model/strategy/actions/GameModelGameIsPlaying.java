@@ -101,8 +101,7 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 			        .forEach(g -> logger.info("Ladybug is eaten by {} ({})", g.getName(),
 			                g.isComputed() ? "computer" : "human player"));
 			deathRule.ladybugsCaught();
-			// TODO : when user ghost has new life ?
-			groupGhosts.manageNewLifeUnComputedGhost();
+			groupGhosts.catchersGainALife();
 		}
 	}
 

@@ -182,7 +182,7 @@ class GameModelGameIsPlayingTest {
 
 		verify(ladybug).setStatus(LadybugStatus.DYING);
 		verify(ladybugDying).initBip();
-		verify(ghosts).manageNewLifeUnComputedGhost();
+		verify(ghosts).catchersGainALife();
 		assertThat(logs.messages()).contains("Ladybug is eaten by Krok (computer)");
 	}
 
@@ -205,7 +205,7 @@ class GameModelGameIsPlayingTest {
 
 		verify(ladybug, never()).setStatus(any());
 		verify(ladybugDying, never()).initBip();
-		verify(ghosts, never()).manageNewLifeUnComputedGhost();
+		verify(ghosts, never()).catchersGainALife();
 	}
 
 	@Test
