@@ -294,4 +294,16 @@ class LadybugPilotTest {
 		assertThat(decide(ladybug, List.of(ghostAt(2, 0, GhostStatus.NORMAL)), maze))
 		        .isEqualTo(GameMainConstants.POINT_LEFT);
 	}
+
+	@Test
+	@DisplayName("Deux Ladybug au même endroit se séparent : le second laisse la gomme du premier")
+	void twoLadybugsOnTheSameCellSplitUp() {
+		var maze = TextMazes.of("o.......o");
+		var first = ladybugAt(4, 0);
+		var second = ladybugAt(4, 0);
+		var both = List.of(first, second);
+
+		assertThat(pilot.decide(first, List.of(), both, maze)).isEqualTo(GameMainConstants.POINT_LEFT);
+		assertThat(pilot.decide(second, List.of(), both, maze)).isEqualTo(GameMainConstants.POINT_RIGHT);
+	}
 }

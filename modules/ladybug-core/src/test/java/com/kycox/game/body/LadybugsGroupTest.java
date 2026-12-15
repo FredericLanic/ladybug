@@ -68,6 +68,29 @@ class LadybugsGroupTest {
 	}
 
 	@Test
+	@DisplayName("un Ladybug qui clignote n'est pas visé tant qu'un autre peut l'être")
+	void blinkingLadybugIsPassedOver() {
+		var blinking = ladybugAt(10, true);
+		when(blinking.isProtected()).thenReturn(true);
+		var other = ladybugAt(100, true);
+		var group = new LadybugsGroup(List.of(blinking, other));
+
+		assertThat(group.nearestTo(GHOST)).isSameAs(other);
+	}
+
+	@Test
+	@DisplayName("s'ils clignotent tous, le plus proche est visé quand même")
+	void allBlinkingTheNearestIsTargeted() {
+		var near = ladybugAt(10, true);
+		var far = ladybugAt(100, true);
+		when(near.isProtected()).thenReturn(true);
+		when(far.isProtected()).thenReturn(true);
+		var group = new LadybugsGroup(List.of(far, near));
+
+		assertThat(group.nearestTo(GHOST)).isSameAs(near);
+	}
+
+	@Test
 	@DisplayName("aucun en vie : le premier de la liste")
 	void firstWhenNoneAlive() {
 		var first = ladybugAt(100, false);

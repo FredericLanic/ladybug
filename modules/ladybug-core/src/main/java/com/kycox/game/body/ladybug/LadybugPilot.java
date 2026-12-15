@@ -16,6 +16,7 @@
  */
 package com.kycox.game.body.ladybug;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -218,16 +219,43 @@ public final class LadybugPilot {
 	}
 
 	/**
-	 * La gomme ou le fruit le plus proche que nul autre Ladybug n'atteint avant ce Ladybug,
-	 * de préférence hors de portée d'un fantôme dangereux (sinon le Ladybug s'approche
-	 * d'une gomme gardée, fuit, revient, et ainsi de suite) ; à défaut, la plus proche.
+	 * Un autre Ladybug en jeu : sa carte des distances, sa gomme la plus proche, et s'il
+	 * passe avant ce Ladybug dans la liste.
+	 */
+	private record Rival(DistanceMap map, Position target, boolean goesFirst) {
+		/**
+		 * Vrai si ce rival atteint cette case avant ce Ladybug, ou en même temps quand
+		 * c'est sa propre cible et qu'il passe avant dans la liste.
+		 */
+		boolean claims(Position cell, DistanceMap mine) {
+			if (!map.isReachable(cell)) {
+				return false;
+			}
+			var difference = map.distanceTo(cell) - mine.distanceTo(cell);
+			return difference < 0 || difference == 0 && goesFirst && cell.equals(target);
+		}
+	}
+
+	/**
+	 * La gomme ou le fruit le plus proche que nul autre Ladybug n'atteint avant ce Ladybug
+	 * (à distance égale, celui qui est avant dans la liste prend sa propre gomme la plus proche : deux Ladybug de
+	 * l'ordinateur au même endroit se séparent au lieu de jouer ensemble), de préférence
+	 * hors de portée d'un fantôme dangereux (sinon le Ladybug s'approche d'une gomme
+	 * gardée, fuit, revient, et ainsi de suite) ; à défaut, la plus proche.
 	 */
 	private static Position eat(Ladybug ladybug, DistanceMap mine, List<Ladybug> all, List<DistanceMap> ghostMaps,
 	        Maze maze) {
-		var rivals = all.stream().filter(other -> other != ladybug && other.isAllowedToDoActions())
-		        .map(other -> DistanceMap.from(other.getPositionBlock(), maze, true)).toList();
-		Predicate<Position> free = cell -> isFood(blockAt(maze, cell)) && !rivals.stream()
-		        .anyMatch(rival -> rival.isReachable(cell) && rival.distanceTo(cell) < mine.distanceTo(cell));
+		var myIndex = all.indexOf(ladybug);
+		var rivals = new ArrayList<Rival>();
+		for (var i = 0; i < all.size(); i++) {
+			var other = all.get(i);
+			if (other != ladybug && other.isAllowedToDoActions()) {
+				var map = DistanceMap.from(other.getPositionBlock(), maze, true);
+				rivals.add(new Rival(map, map.nearest(cell -> isFood(blockAt(maze, cell))).orElse(null), i < myIndex));
+			}
+		}
+		Predicate<Position> free = cell -> isFood(blockAt(maze, cell))
+		        && rivals.stream().noneMatch(rival -> rival.claims(cell, mine));
 		var target = mine.nearest(free.and(cell -> ghostMaps.stream().noneMatch(map -> isWithin(map, cell, DANGER_DISTANCE))))
 		        .or(() -> mine.nearest(free));
 		return target.map(mine::firstStepTo).orElse(GameMainConstants.POINT_ZERO);
