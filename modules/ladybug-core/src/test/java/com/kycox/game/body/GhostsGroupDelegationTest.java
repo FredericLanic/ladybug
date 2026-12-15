@@ -112,6 +112,26 @@ class GhostsGroupDelegationTest {
 	}
 
 	@Test
+	@DisplayName("Le demi-tour entre deux cases n'est permis qu'à plusieurs Ladybug, en jeu comme à la présentation")
+	void turningBackIsAllowedOnlyWithSeveralLadybugs() {
+		var humanInput = mock(PlayerInput.class);
+		when(human.getPlayerInput()).thenReturn(humanInput);
+		when(humanInput.requested()).thenReturn(GameMainConstants.POINT_UP);
+
+		group.move(ladybugs, maze);
+		verify(computed).setTurningBackBetweenCells(false);
+		verify(human).setTurningBackBetweenCells(false);
+
+		var several = new LadybugsGroup(List.of(ladybug, mock(Ladybug.class)));
+		group.move(several, maze);
+		group.moveWithoutPlayerRequests(several, maze);
+		verify(computed, org.mockito.Mockito.times(2)).setTurningBackBetweenCells(true);
+
+		group.moveWithoutPlayerRequests(ladybugs, maze);
+		verify(computed, org.mockito.Mockito.times(2)).setTurningBackBetweenCells(false);
+	}
+
+	@Test
 	@DisplayName("Présentation : l'ordinateur se déplace, le fantôme humain avance sans ordre (POINT_ZERO)")
 	void moveWithoutPlayerRequestsIgnoresHumanOrders() {
 		var humanInput = mock(PlayerInput.class);

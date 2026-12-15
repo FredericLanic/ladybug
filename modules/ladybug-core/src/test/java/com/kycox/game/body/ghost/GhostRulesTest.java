@@ -349,7 +349,7 @@ class GhostRulesTest {
 		ghost.setPosition(new Position(onABlock.x() + 4, onABlock.y()));
 		ghost.setDirection(POINT_RIGHT);
 
-		ghost.moveComputedGhost(ladybug, maze);
+		ghost.moveComputedGhost(ladybug, LevelFixtures.mazeOf(LevelFixtures.level(1)));
 
 		assertThat(ghost.getTarget()).isEqualTo(new Position(12, 3));
 	}

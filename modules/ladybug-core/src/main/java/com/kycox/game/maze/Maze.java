@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -18,7 +18,6 @@ package com.kycox.game.maze;
 
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.maze.path.UnitDijkstra;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -82,12 +81,6 @@ public final class Maze {
 	public void addNewFruit(int idRefFruit) {
 		var currentScreenBlock = dataScreenBlocks.get(getRandomPosNumEatenPoint());
 		currentScreenBlock.setIdRefFruit(idRefFruit);
-	}
-
-	public List<UnitDijkstra> convertToDjistraList() {
-		List<UnitDijkstra> lstUnitDijkstra = new ArrayList<>();
-		dataScreenBlocks.forEach(dataScreenBlock -> lstUnitDijkstra.add(new UnitDijkstra(dataScreenBlock)));
-		return lstUnitDijkstra;
 	}
 
 	/**

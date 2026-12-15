@@ -71,6 +71,7 @@ public class GhostsGroup {
 	 * ordres de sa boîte aux lettres (étape 5.2).
 	 */
 	public void move(LadybugsGroup ladybugs, Maze maze) {
+		allowTurningBackWhenSeveral(ladybugs);
 		ghosts.stream().filter(Ghost::isComputed)
 		        .forEach(g -> g.moveComputedGhost(ladybugs.nearestTo(g.getPosition()), maze));
 		ghosts.stream().filter(g -> !g.isComputed()).forEach(
@@ -83,10 +84,20 @@ public class GhostsGroup {
 	 * partie.
 	 */
 	public void moveWithoutPlayerRequests(LadybugsGroup ladybugs, Maze maze) {
+		allowTurningBackWhenSeveral(ladybugs);
 		ghosts.stream().filter(Ghost::isComputed)
 		        .forEach(g -> g.moveComputedGhost(ladybugs.nearestTo(g.getPosition()), maze));
 		ghosts.stream().filter(g -> !g.isComputed()).forEach(g -> g
 		        .moveGhostUser(ladybugs.nearestTo(g.getPosition()), maze, GameMainConstants.POINT_ZERO));
+	}
+
+	/**
+	 * Les fantômes de l'ordinateur ne font demi-tour entre deux cases que dans une
+	 * partie à plusieurs Ladybug : le solo reste comme avant.
+	 */
+	private void allowTurningBackWhenSeveral(LadybugsGroup ladybugs) {
+		var several = ladybugs.getLadybugs().size() > 1;
+		ghosts.forEach(g -> g.setTurningBackBetweenCells(several));
 	}
 
 	/** Les fantômes joués par des humains, dans l'ordre du groupe. */
