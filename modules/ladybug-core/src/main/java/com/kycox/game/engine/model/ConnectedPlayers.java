@@ -82,14 +82,19 @@ public class ConnectedPlayers {
 	 * remplit ; vide s'il ne joue aucun personnage de la partie.
 	 */
 	public Optional<PlayerInput> inputOf(String account) {
-		return characterOf(account).flatMap(character -> PlayerInputs.LADYBUG.equals(character)
-		        ? Optional.of(playerInputs.ladybug())
+		return characterOf(account).flatMap(character -> isLadybug(character) ? ladybugInput(character)
 		        : playerInputs.ghost(character));
 	}
 
 	/** Vrai si ce personnage est un Ladybug en jeu (et non un fantôme). */
 	public boolean isLadybug(String character) {
 		return ladybugs.getLadybugs().stream().anyMatch(ladybug -> ladybug.getName().equals(character));
+	}
+
+	/** La boîte aux lettres du Ladybug de ce nom : chaque Ladybug a la sienne. */
+	private Optional<PlayerInput> ladybugInput(String name) {
+		return ladybugs.getLadybugs().stream().filter(ladybug -> ladybug.getName().equals(name)).findFirst()
+		        .map(ladybug -> ladybug.getPlayerInput());
 	}
 
 	private boolean isAvailable(String account, String character) {

@@ -107,6 +107,16 @@ class ConnectedPlayersTest {
 	}
 
 	@Test
+	void eachLadybugHasItsOwnInputBox() {
+		players.choose("anna", "Paprika");
+		players.choose("ben", PlayerInputs.LADYBUG);
+
+		assertThat(players.inputOf("anna")).containsSame(paprika.getPlayerInput());
+		assertThat(players.inputOf("ben")).containsSame(ladybug.getPlayerInput());
+		assertThat(paprika.getPlayerInput()).isNotSameAs(ladybug.getPlayerInput());
+	}
+
+	@Test
 	void aSpectatorOrAGhostStillDrivenByTheComputerHasNoInput() {
 		players.choose("ben", "Krok");
 
