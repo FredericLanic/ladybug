@@ -32,6 +32,17 @@ public interface DeathRule {
 		        : new ClassicDeathRule(dependencies);
 	}
 
+	/**
+	 * La règle qui suit le nombre de Ladybug en jeu : elle est choisie à chaque
+	 * appel, donc au départ de la partie et non à la construction des états.
+	 *
+	 * @param dependencies les objets partagés par les états du jeu
+	 * @return une règle qui choisit entre la règle classique et la règle d'équipe
+	 */
+	static DeathRule following(GameModelDependencies dependencies) {
+		return new ChosenDeathRule(dependencies);
+	}
+
 	/** Un battement de jeu, avant les actions des personnages. */
 	default void beat() {
 	}

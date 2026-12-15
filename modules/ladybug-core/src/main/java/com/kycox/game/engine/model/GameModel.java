@@ -203,6 +203,21 @@ public class GameModel implements GameModelForController {
 		return true;
 	}
 
+	/**
+	 * Choisit combien de Ladybug jouent la prochaine partie (de 1 au nombre de
+	 * Ladybug connus). La règle de mort suit ce nombre au départ de la partie.
+	 *
+	 * @param count le nombre de Ladybug en jeu
+	 * @return faux, sans rien changer, si le nombre est impossible ou si une partie est en cours
+	 */
+	public boolean chooseLadybugCount(int count) {
+		if (count < 1 || count > ladybugs.capacity() || !currentProgramStatus.isProgramPresentation()) {
+			return false;
+		}
+		ladybugs.setActiveCount(count);
+		return true;
+	}
+
 	@Override
 	public void changeLitLampMode() {
 		levelState.toggleLitLampMode();

@@ -92,4 +92,29 @@ class LadybugsGroupTest {
 		assertThat(second.isEatenAPoint()).isFalse();
 		assertThat(second.hasEatenAFruit()).isFalse();
 	}
+
+	@Test
+	@DisplayName("seuls les premiers Ladybug jouent, selon le nombre choisi")
+	void onlyTheChosenNumberOfLadybugsPlays() {
+		var first = new Ladybug();
+		var second = new Ladybug();
+		var third = new Ladybug();
+		var group = new LadybugsGroup(List.of(first, second, third));
+		assertThat(group.capacity()).isEqualTo(3);
+		assertThat(group.getLadybugs()).containsExactly(first, second, third);
+
+		group.setActiveCount(2);
+
+		assertThat(group.getLadybugs()).containsExactly(first, second);
+		assertThat(group.inPlay()).containsExactly(first, second);
+	}
+
+	@Test
+	@DisplayName("un nombre de Ladybug impossible est refusé")
+	void impossibleCountIsRejected() {
+		var group = new LadybugsGroup(List.of(new Ladybug(), new Ladybug()));
+		assertThatThrownBy(() -> group.setActiveCount(0)).isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> group.setActiveCount(3)).isInstanceOf(IllegalArgumentException.class);
+		assertThat(group.getLadybugs()).hasSize(2);
+	}
 }

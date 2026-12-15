@@ -61,6 +61,7 @@ import com.kycox.game.tools.timer.TickScheduler;
 /** Les commandes du modèle du jeu : pause, salon, joueurs, nouvelle partie, arrêt. */
 class GameModelTest {
 	private final LevelRepository repository = mock(LevelRepository.class);
+	private LadybugsGroup group;
 	private final CurrentProgramStatus status = new CurrentProgramStatus(repository);
 	private final GameMessaging messaging = mock(GameMessaging.class);
 	private final GameModelManageAction manageAction = mock(GameModelManageAction.class);
@@ -85,8 +86,10 @@ class GameModelTest {
 		ghosts.setGhosts(List.of(krok, fizz));
 		playerInputs = new PlayerInputs(ladybug, ghosts);
 		lobby = new Lobby(ghosts);
+		group = new LadybugsGroup(List.of(ladybug, new Ladybug()));
+		group.setActiveCount(1);
 		model = new GameModel(status, messaging, manageAction, score, ghosts, mock(GroupMessages.class), ladybug,
-		        new LadybugsGroup(List.of(ladybug)), ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
+		        group, ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
 		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, lobby, playerInputs);
 	}
 
@@ -405,5 +408,19 @@ class GameModelTest {
 		verify(levelState).chooseLampRule(LampRule.NEVER);
 		model.chooseSettings(true, 1, true);
 		verify(levelState).chooseLampRule(LampRule.DRAWN_FROM_LEVEL_4);
+	}
+
+	@Test
+	@DisplayName("le nombre de Ladybug se règle à l'écran de présentation, de 1 au nombre de Ladybug connus")
+	void ladybugCountIsChosenBeforeTheGame() {
+		assertThat(model.chooseLadybugCount(2)).isFalse();
+
+		status.setProgramPresentation();
+
+		assertThat(model.chooseLadybugCount(0)).isFalse();
+		assertThat(model.chooseLadybugCount(3)).isFalse();
+		assertThat(group.getLadybugs()).hasSize(1);
+		assertThat(model.chooseLadybugCount(2)).isTrue();
+		assertThat(group.getLadybugs()).hasSize(2);
 	}
 }

@@ -86,7 +86,7 @@ public class AbstratGameModel {
 		this.doors = dependencies.doors();
 		this.superPowerTimer = dependencies.superPowerTimer();
 		this.tickScheduler = dependencies.tickScheduler();
-		this.deathRule = DeathRule.of(dependencies);
+		this.deathRule = DeathRule.following(dependencies);
 	}
 
 	/**

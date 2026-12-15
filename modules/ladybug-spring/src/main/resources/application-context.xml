@@ -159,7 +159,7 @@
 		<property name="color" value="BLUE" />
 	</bean>
 
-	<!-- Les trois autres Ladybug : définis mais pas encore dans le groupe (tranche 4b). -->
+	<!-- Les trois autres Ladybug : dans le groupe, mais hors jeu tant que le nombre n'est pas réglé. -->
 	<bean id="Paprika"
 		  class="com.kycox.game.body.ladybug.Ladybug"
 		  scope="singleton">
@@ -187,8 +187,13 @@
 		<constructor-arg>
 			<list>
 				<ref bean="Ladybug" />
+				<ref bean="Paprika" />
+				<ref bean="Pickle" />
+				<ref bean="Bubulle" />
 			</list>
 		</constructor-arg>
+		<!-- Un seul Ladybug joue tant que la salle n'a pas réglé le nombre (1 à 4). -->
+		<property name="activeCount" value="1" />
 	</bean>
 
 </beans>
