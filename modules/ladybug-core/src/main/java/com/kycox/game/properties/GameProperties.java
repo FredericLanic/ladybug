@@ -34,8 +34,6 @@ public class GameProperties {
 
 	private String ghostHat;
 	private String ghostsHeadband;
-	@Getter
-	private String ladybugColor;
 	private String ladybugSkin;
 	/** Volume des personnages (Ladybug en boule, fantômes en tube) : 1 = oui, 0 = images plates d'origine. */
 	private String spritesVolume;
@@ -43,15 +41,12 @@ public class GameProperties {
 	/**
 	 * @param ghostHat       « 1 » si les fantômes portent un chapeau
 	 * @param ghostsHeadband « 1 » si les fantômes portent un bandeau
-	 * @param ladybugColor   la couleur de Ladybug (inutilisée)
 	 * @param ladybugSkin    « 1 » si Ladybug a sa peau
 	 * @param spritesVolume  « 1 » si les personnages ont du volume, « 0 » pour les images plates d'origine
 	 */
-	public GameProperties(String ghostHat, String ghostsHeadband, String ladybugColor, String ladybugSkin,
-	        String spritesVolume) {
+	public GameProperties(String ghostHat, String ghostsHeadband, String ladybugSkin, String spritesVolume) {
 		this.ghostHat = ghostHat;
 		this.ghostsHeadband = ghostsHeadband;
-		this.ladybugColor = ladybugColor;
 		this.ladybugSkin = ladybugSkin;
 		this.spritesVolume = spritesVolume;
 	}
@@ -82,7 +77,6 @@ public class GameProperties {
 
 	private void displayPropertiesInLog() {
 		logger.info("Game Properties");
-		logger.info("Ladybug color (unused): " + getLadybugColor());
 		logger.info("Ladybug skin: " + hasLadybugSkin());
 		logger.info("Ghost headband: " + hasGhostHeadBand());
 		logger.info("Ghost hat: " + hasGhostHat());

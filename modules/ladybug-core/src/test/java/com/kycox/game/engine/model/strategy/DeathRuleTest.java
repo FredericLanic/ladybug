@@ -64,7 +64,7 @@ class DeathRuleTest {
 	}
 
 	private DeathRule ruleFor(Ladybug... ladybugs) {
-		return DeathRule.of(new GameModelDependencies(status, mock(GameMessaging.class), score,
+		return DeathRule.following(new GameModelDependencies(status, mock(GameMessaging.class), score,
 		        mock(GhostsGroup.class), mock(GroupMessages.class), first, new LadybugsGroup(List.of(ladybugs)), dying,
 		        mock(NewSounds.class), maze, mock(LevelState.class), mock(Doors.class), mock(SuperPowerTimer.class),
 		        mock(TickScheduler.class)));
@@ -102,8 +102,6 @@ class DeathRuleTest {
 	@DisplayName("un seul Ladybug : règle classique, la partie se fige")
 	void oneLadybugUsesTheClassicRule() {
 		var rule = ruleFor(first);
-		assertThat(rule).isInstanceOf(ClassicDeathRule.class);
-
 		rule.beat();
 		rule.settleDeaths();
 		rule.ladybugsCaught();
@@ -126,7 +124,6 @@ class DeathRuleTest {
 	@DisplayName("à plusieurs, seul l'attrapé agonise et la partie ne se fige pas")
 	void onlyTheCaughtLadybugStartsItsAgony() {
 		var rule = ruleFor(first, second);
-		assertThat(rule).isInstanceOf(TeamDeathRule.class);
 		assertThat(rule.isDyingSoundStarting()).isFalse();
 		when(second.isCaught()).thenReturn(true);
 

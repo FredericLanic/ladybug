@@ -24,15 +24,6 @@ package com.kycox.game.engine.model.strategy;
 public interface DeathRule {
 
 	/**
-	 * @param dependencies les objets partagés par les états du jeu
-	 * @return la règle qui convient au nombre de Ladybug de la partie
-	 */
-	static DeathRule of(GameModelDependencies dependencies) {
-		return dependencies.ladybugs().getLadybugs().size() > 1 ? new TeamDeathRule(dependencies)
-		        : new ClassicDeathRule(dependencies);
-	}
-
-	/**
 	 * La règle qui suit le nombre de Ladybug en jeu : elle est choisie à chaque
 	 * appel, donc au départ de la partie et non à la construction des états.
 	 *
