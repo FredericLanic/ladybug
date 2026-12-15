@@ -32,6 +32,11 @@ import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.input.InputSource;
+import com.kycox.game.testutil.TextMazes;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.Position;
 
 class LadybugsGroupTest {
@@ -168,5 +173,44 @@ class LadybugsGroupTest {
 		group.setActiveCount(1);
 
 		assertThat(group.names()).containsExactly("Ladybug", "Paprika");
+	}
+
+	private static Ladybug realLadybugAt(int x, boolean computed) {
+		var ladybug = new Ladybug();
+		ladybug.setPosition(Utils.convertBlockPointToGraphicPoint(new Position(x, 0)));
+		ladybug.setComputed(computed);
+		return ladybug;
+	}
+
+	@Test
+	@DisplayName("pilotComputed : l'ordinateur dirige ses Ladybug, pas ceux des joueurs ni ceux qui agonisent")
+	void pilotComputedDrivesOnlyComputedLadybugs() {
+		var maze = TextMazes.of("o....");
+		var computed = realLadybugAt(2, true);
+		var human = realLadybugAt(3, false);
+		var dying = realLadybugAt(4, true);
+		dying.setStatus(LadybugStatus.DYING);
+		var ghosts = new GhostsGroup();
+		ghosts.setGhosts(List.of());
+
+		new LadybugsGroup(List.of(computed, human, dying)).pilotComputed(ghosts, maze);
+
+		assertThat(computed.getPlayerInput().requested()).isEqualTo(GameMainConstants.POINT_LEFT);
+		assertThat(computed.getPlayerInput().lastSource()).contains(InputSource.COMPUTER);
+		assertThat(human.getPlayerInput().hasRequest()).isFalse();
+		assertThat(dying.getPlayerInput().hasRequest()).isFalse();
+	}
+
+	@Test
+	@DisplayName("pilotComputed : sans rien à faire, la demande précédente reste")
+	void pilotComputedKeepsTheLastRequestWhenThereIsNothingToDo() {
+		var computed = realLadybugAt(1, true);
+		computed.getPlayerInput().request(GameMainConstants.POINT_RIGHT);
+		var ghosts = new GhostsGroup();
+		ghosts.setGhosts(List.of());
+
+		new LadybugsGroup(List.of(computed)).pilotComputed(ghosts, TextMazes.of("...."));
+
+		assertThat(computed.getPlayerInput().requested()).isEqualTo(GameMainConstants.POINT_RIGHT);
 	}
 }

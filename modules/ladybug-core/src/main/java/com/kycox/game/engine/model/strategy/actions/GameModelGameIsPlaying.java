@@ -190,6 +190,7 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 	}
 
 	private void moveBodies() {
+		ladybugs.pilotComputed(groupGhosts, maze);
 		deathRule.moveLadybugs();
 		groupGhosts.move(ladybugs, maze);
 	}

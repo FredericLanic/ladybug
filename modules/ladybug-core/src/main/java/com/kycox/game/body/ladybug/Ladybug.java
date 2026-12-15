@@ -46,6 +46,9 @@ public final class Ladybug extends UserBody {
 	/** Le nom qui distingue ce Ladybug : c'est aussi le personnage que choisit un joueur. */
 	@Setter
 	private String name = "Ladybug";
+	/** Vrai quand l'ordinateur pilote ce Ladybug (un {@link LadybugPilot}), faux quand un joueur le dirige. */
+	@Setter
+	private boolean computed;
 	/** L'agonie de ce Ladybug à plusieurs : chacun a la sienne. */
 	@Getter(AccessLevel.NONE)
 	private final LadybugDying agony = new LadybugDying();

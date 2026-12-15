@@ -21,6 +21,9 @@ import com.kycox.game.maze.Maze;
 import java.util.HashSet;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.body.ladybug.LadybugPilot;
+import com.kycox.game.input.ComputerDriver;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
 
 import java.util.Comparator;
@@ -32,6 +35,8 @@ public class LadybugsGroup {
 	private final List<Ladybug> all;
 	/** Combien de Ladybug jouent : les premiers de la liste. */
 	private int activeCount;
+	/** Le cerveau des Ladybug de l'ordinateur. */
+	private final LadybugPilot pilot = new LadybugPilot();
 
 	/**
 	 * @param ladybugs les Ladybug de la partie, au moins un
@@ -123,6 +128,23 @@ public class LadybugsGroup {
 		getLadybugs().forEach(ladybug -> {
 			ladybug.setActions(maze);
 			ladybug.claimFood(claimed);
+		});
+	}
+
+	/**
+	 * Les Ladybug de l'ordinateur choisissent leur direction pour ce battement, comme
+	 * un joueur qui appuie sur une touche. Ceux qu'un joueur dirige, et ceux qui
+	 * agonisent, ne sont pas touchés.
+	 *
+	 * @param ghosts les fantômes de la partie
+	 * @param maze   le labyrinthe
+	 */
+	public void pilotComputed(GhostsGroup ghosts, Maze maze) {
+		getLadybugs().stream().filter(l -> l.isComputed() && l.isAllowedToDoActions()).forEach(l -> {
+			var direction = pilot.decide(l, ghosts.getGhosts(), getLadybugs(), maze);
+			if (!direction.equals(GameMainConstants.POINT_ZERO)) {
+				ComputerDriver.drive(l.getPlayerInput(), direction);
+			}
 		});
 	}
 

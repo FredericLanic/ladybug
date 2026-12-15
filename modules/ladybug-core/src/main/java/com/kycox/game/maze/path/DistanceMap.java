@@ -18,6 +18,8 @@ package com.kycox.game.maze.path;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
@@ -44,10 +46,12 @@ public final class DistanceMap {
 
 	private final int width;
 	private final int height;
+	private final Position start;
 	private final int[] distances;
 	private final List<ScreenBlock> blocks;
 
-	private DistanceMap(int width, int height, int[] distances, List<ScreenBlock> blocks) {
+	private DistanceMap(Position start, int width, int height, int[] distances, List<ScreenBlock> blocks) {
+		this.start = start;
 		this.width = width;
 		this.height = height;
 		this.distances = distances;
@@ -66,7 +70,7 @@ public final class DistanceMap {
 		var height = maze.getNbrLines();
 		var distances = new int[width * height];
 		Arrays.fill(distances, UNREACHABLE);
-		var map = new DistanceMap(width, height, distances, maze.getScreenBlocks());
+		var map = new DistanceMap(start, width, height, distances, maze.getScreenBlocks());
 		if (map.contains(start)) {
 			map.search(start, withTunnels);
 		}
@@ -114,6 +118,83 @@ public final class DistanceMap {
 			return GameMainConstants.POINT_DOWN;
 		}
 		return GameMainConstants.POINT_ZERO;
+	}
+
+	/**
+	 * La case atteignable la plus proche du départ (hors le départ lui-même) qui
+	 * satisfait la condition. À égale distance, la première dans l'ordre du
+	 * labyrinthe (ligne par ligne) : le résultat ne dépend d'aucun hasard.
+	 *
+	 * @param wanted la condition sur la case, en coordonnées de case
+	 * @return la case, ou rien si aucune case atteignable ne convient
+	 */
+	public Optional<Position> nearest(Predicate<Position> wanted) {
+		var bestDistance = Integer.MAX_VALUE;
+		Position best = null;
+		for (var i = 0; i < distances.length; i++) {
+			if (distances[i] > 0 && distances[i] < bestDistance) {
+				var cell = new Position(i % width, i / width);
+				if (wanted.test(cell)) {
+					bestDistance = distances[i];
+					best = cell;
+				}
+			}
+		}
+		return Optional.ofNullable(best);
+	}
+
+	/**
+	 * La direction du premier pas pour aller de la case de départ vers cette case,
+	 * par un plus court chemin : on remonte le chemin depuis la cible jusqu'à la
+	 * case voisine du départ. Les tunnels sont suivis quand la carte les compte,
+	 * mais le premier pas, lui, doit être un pas ordinaire.
+	 *
+	 * @return la direction (un vecteur d'une case), ou {@link GameMainConstants#POINT_ZERO}
+	 *         si la cible est le départ, hors du labyrinthe ou inatteignable, ou si le
+	 *         premier pas est un tunnel
+	 */
+	public Position firstStepTo(Position target) {
+		var cell = target;
+		var distance = distanceTo(cell);
+		if (distance <= 0) {
+			return GameMainConstants.POINT_ZERO;
+		}
+		while (distance > 1) {
+			cell = previousCell(cell, distance);
+			if (cell == null) {
+				return GameMainConstants.POINT_ZERO;
+			}
+			distance--;
+		}
+		var step = new Position(cell.x() - start.x(), cell.y() - start.y());
+		return Math.abs(step.x()) + Math.abs(step.y()) == 1 ? step : GameMainConstants.POINT_ZERO;
+	}
+
+	/** Une case d'où l'on arrive à celle-ci en un pas, une unité plus près du départ ; l'ordre des voisins est fixe, les tunnels viennent en dernier. */
+	private Position previousCell(Position cell, int distance) {
+		var up = cell.translate(0, -1);
+		if (distanceTo(up) == distance - 1 && !blocks.get(index(up.x(), up.y())).isBorderDown()) {
+			return up;
+		}
+		var left = cell.translate(-1, 0);
+		if (distanceTo(left) == distance - 1 && !blocks.get(index(left.x(), left.y())).isBorderRight()) {
+			return left;
+		}
+		var right = cell.translate(1, 0);
+		if (distanceTo(right) == distance - 1 && !blocks.get(index(right.x(), right.y())).isBorderLeft()) {
+			return right;
+		}
+		var down = cell.translate(0, 1);
+		if (distanceTo(down) == distance - 1 && !blocks.get(index(down.x(), down.y())).isBorderUp()) {
+			return down;
+		}
+		for (var i = 0; i < blocks.size(); i++) {
+			var block = blocks.get(i);
+			if (distances[i] == distance - 1 && block.isTeleportation() && cell.equals(block.getDestinationPoint())) {
+				return new Position(i % width, i / width);
+			}
+		}
+		return null;
 	}
 
 	private boolean contains(Position cell) {
