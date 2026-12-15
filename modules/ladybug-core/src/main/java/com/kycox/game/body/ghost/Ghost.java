@@ -27,7 +27,7 @@ import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
 import com.kycox.game.tools.maths.GhostSensitiveBehaviour;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.maze.path.Dijkstra;
+import com.kycox.game.maze.path.DistanceMap;
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
@@ -104,6 +104,16 @@ public class Ghost extends UserBody {
 
 	@Setter
 	private boolean camouflage;
+
+	/**
+	 * Vrai si le fantôme de l'ordinateur peut faire demi-tour entre deux cases :
+	 * seulement dans une partie à plusieurs Ladybug, le solo restant comme avant.
+	 */
+	@Setter
+	private boolean turningBackBetweenCells;
+
+	/** Vrai quand le fantôme a déjà fait demi-tour depuis la dernière case : un seul demi-tour entre deux cases. */
+	private boolean turnedBackBetweenCells;
 
 	// used only for debug view
 	public enum MoveStyle {
@@ -202,6 +212,10 @@ public class Ghost extends UserBody {
 	public void moveComputedGhost(Ladybug ladybug, Maze maze) {
 		// aucune destination tant qu'un déplacement ciblé ne la fixe pas
 		target = null;
+		if (isPerfectOnABlock()) {
+			// pile sur une case : un nouveau demi-tour sera de nouveau possible
+			turnedBackBetweenCells = false;
+		}
 		// Déplacement en fonction du status du fantôme
 		switch (getStatus()) {
 			case DYING -> regeneratePointMoving(maze);
@@ -231,20 +245,21 @@ public class Ghost extends UserBody {
 	}
 
 	private void moveScared(Position ladybugPosBlock, Maze maze) {
+		var distances = DistanceMap.from(ladybugPosBlock, maze, false);
+		if (!isPerfectOnABlock()) {
+			// entre deux cases : demi-tour si Ladybug est plus proche devant que derrière
+			turnBackBetweenCells(distances, true);
+			setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+			return;
+		}
 		var canScaredMove = false;
 		var scaredDirection = GameMainConstants.POINT_ZERO;
-		if (isPerfectOnABlock()) {
-			var ptCurrentBlockGhost = getPositionBlock();
-			var currentBlockGhost = maze.getScreenBlock(ptCurrentBlockGhost);
-			var shorterWay = Dijkstra.getShorterWay(ptCurrentBlockGhost, ladybugPosBlock, maze);
-			if (shorterWay.size() > 1) {
-				var point0 = shorterWay.get(0);
-				var point1 = shorterWay.get(1);
-				scaredDirection = new Position(point0.x() - point1.x(), point0.y() - point1.y());
-				canScaredMove = canMove(scaredDirection, currentBlockGhost);
-			}
-			moveStyle = MoveStyle.MOVE_SCARED;
+		var towardLadybug = distances.directionTowardStart(getPositionBlock());
+		if (!towardLadybug.equals(GameMainConstants.POINT_ZERO)) {
+			scaredDirection = new Position(-towardLadybug.x(), -towardLadybug.y());
+			canScaredMove = canMove(scaredDirection, maze.getScreenBlock(getPositionBlock()));
 		}
+		moveStyle = MoveStyle.MOVE_SCARED;
 		if (canScaredMove) {
 			setDirection(scaredDirection);
 			setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
@@ -255,24 +270,54 @@ public class Ghost extends UserBody {
 
 	void moveTo(Position ladybugPosBlock, Maze maze) {
 		target = ladybugPosBlock;
+		var distances = DistanceMap.from(ladybugPosBlock, maze, false);
 		if (isPerfectOnABlock()) {
-			var ptCurrentBlockGhost = getPositionBlock();
-			var shorterWay = Dijkstra.getShorterWay(ptCurrentBlockGhost, ladybugPosBlock, maze);
-			if (shorterWay.isEmpty()) {
+			if (!distances.isReachable(getPositionBlock())) {
 				// Ladybug est hors d'atteinte (zone fermée par une porte) : le fantôme continue de se promener
 				defaultMoving(maze);
 				return;
 			}
-			var point0 = shorterWay.get(0);
-			if (shorterWay.size() != 1) {
-				var point1 = shorterWay.get(1);
-				setDirection(new Position(point1.x() - point0.x(), point1.y() - point0.y()));
-			} else {
-				setDirection(new Position(ptCurrentBlockGhost.x() - point0.x(), ptCurrentBlockGhost.y() - point0.y()));
-			}
+			// sur la case de Ladybug elle-même, la direction est nulle : le fantôme s'arrête
+			setDirection(distances.directionTowardStart(getPositionBlock()));
 			moveStyle = MoveStyle.MOVE_TO;
+		} else {
+			// entre deux cases : demi-tour si Ladybug est plus proche derrière que devant
+			turnBackBetweenCells(distances, false);
 		}
 		setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+	}
+
+	/**
+	 * Entre deux cases, fait demi-tour si la cible est plus proche de la case qu'on
+	 * vient de quitter que de celle vers laquelle on va (ou, pour fuir, plus
+	 * proche devant que derrière). Un seul demi-tour entre deux cases : pas
+	 * d'allers-retours.
+	 *
+	 * @param distances les distances depuis la cible
+	 * @param fleeing   vrai pour fuir la cible, faux pour la chercher
+	 */
+	private void turnBackBetweenCells(DistanceMap distances, boolean fleeing) {
+		var direction = getDirection();
+		if (!turningBackBetweenCells || turnedBackBetweenCells || direction.equals(GameMainConstants.POINT_ZERO)) {
+			return;
+		}
+		var behind = Utils.convertGraphicPointToBlockPoint(getPosition());
+		var ahead = behind;
+		if (direction.x() > 0 || direction.y() > 0) {
+			ahead = behind.translate(direction.x(), direction.y());
+		} else {
+			// la case lue est celle vers laquelle on va, car la position arrondit vers le haut-gauche
+			behind = behind.translate(-direction.x(), -direction.y());
+		}
+		var distanceBehind = distances.distanceTo(behind);
+		var distanceAhead = distances.distanceTo(ahead);
+		if (distanceBehind == DistanceMap.UNREACHABLE || distanceAhead == DistanceMap.UNREACHABLE) {
+			return;
+		}
+		if (fleeing ? distanceAhead < distanceBehind : distanceBehind < distanceAhead) {
+			setDirection(new Position(-direction.x(), -direction.y()));
+			turnedBackBetweenCells = true;
+		}
 	}
 
 	private void normalMoving(Ladybug ladybug, Maze maze) {
@@ -306,16 +351,15 @@ public class Ghost extends UserBody {
 		target = Utils.convertGraphicPointToBlockPoint(maze.getRevivorGhostPos());
 		// Le fantôme est arrivé au limite du block
 		if (isPerfectOnABlock()) {
-			// calcul du chemin le plus court :
-			var shorterWay = Dijkstra.getShorterWay(getPositionBlock(),
-			        Utils.convertGraphicPointToBlockPoint(maze.getRevivorGhostPos()), maze);
-			if (shorterWay.isEmpty()) {
+			// distances jusqu'au point de régénération
+			var distances = DistanceMap.from(target, maze, false);
+			if (!distances.isReachable(getPositionBlock())) {
 				// aucun chemin vers le point de régénération : le fantôme continue de se promener
 				defaultMoving(maze);
 				return;
 			}
-			// S'il ne reste plus qu'un bloc, le fantôme est arrivé
-			if (shorterWay.size() == 1) {
+			// À distance nulle, le fantôme est arrivé
+			if (distances.distanceTo(getPositionBlock()) == 0) {
 				// Le fantôme est arrivé au point de regénération, il redevient "normal" avec
 				// une vitesse "normale" aussi
 				setStatus(GhostStatus.AUTOGENERATED);
@@ -323,20 +367,10 @@ public class Ghost extends UserBody {
 				// le mener dans un mur (bug du niveau généré 16)
 				setDirection(openDirectionFrom(maze.getScreenBlock(getPositionBlock())));
 			} else {
-				// On prend le premier block cible
-				var currentPoint = shorterWay.get(0);
-				// calcul du prochain endroit à déplacer le fantôme mangé
-				var nextPoint = shorterWay.get(1);
-				var moveX = nextPoint.x() - currentPoint.x();
-				var moveY = nextPoint.y() - currentPoint.y();
-				if (moveX > 0) {
-					setDirection(GameMainConstants.POINT_RIGHT);
-				} else if (moveX < 0) {
-					setDirection(GameMainConstants.POINT_LEFT);
-				} else if (moveY > 0) {
-					setDirection(GameMainConstants.POINT_DOWN);
-				} else if (moveY < 0) {
-					setDirection(GameMainConstants.POINT_UP);
+				// prochain pas vers le point de régénération
+				var next = distances.directionTowardStart(getPositionBlock());
+				if (!next.equals(GameMainConstants.POINT_ZERO)) {
+					setDirection(next);
 				}
 			}
 			moveStyle = MoveStyle.MOVE_REGENERATING;

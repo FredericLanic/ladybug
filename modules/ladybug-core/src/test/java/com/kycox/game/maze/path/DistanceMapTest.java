@@ -32,6 +32,7 @@ import com.kycox.game.maze.LevelStructure;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
 import com.kycox.game.testutil.LevelFixtures;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
 
 /**
@@ -167,6 +168,55 @@ class DistanceMapTest {
 		var map = DistanceMap.from(new Position(0, 0), maze, true);
 
 		assertThat(map.distanceTo(new Position(2, 0))).isEqualTo(2);
+	}
+
+	@Test
+	@DisplayName("le premier pas vers le départ suit le couloir ; sur le départ, hors du labyrinthe ou en zone fermée, il est nul")
+	void theFirstStepTowardTheStart() {
+		var map = DistanceMap.from(new Position(0, 0), mazeOf(
+		        "..#.",
+		        "..#."), false);
+
+		assertThat(map.directionTowardStart(new Position(1, 0))).isEqualTo(GameMainConstants.POINT_LEFT);
+		assertThat(map.directionTowardStart(new Position(0, 1))).isEqualTo(GameMainConstants.POINT_UP);
+		assertThat(map.directionTowardStart(new Position(1, 1))).isEqualTo(GameMainConstants.POINT_UP);
+		assertThat(map.directionTowardStart(new Position(0, 0))).isEqualTo(GameMainConstants.POINT_ZERO);
+		assertThat(map.directionTowardStart(new Position(3, 0))).isEqualTo(GameMainConstants.POINT_ZERO);
+		assertThat(map.directionTowardStart(new Position(9, 9))).isEqualTo(GameMainConstants.POINT_ZERO);
+	}
+
+	@Test
+	@DisplayName("le premier pas vers le départ : à égalité, haut avant gauche, gauche avant droite, droite avant bas")
+	void theFirstStepFollowsTheFixedOrderOnTies() {
+		// la case (1,1) est à deux pas du départ (0,0) par le haut ou par la gauche
+		var fromTopLeft = DistanceMap.from(new Position(0, 0), mazeOf("...", "...", "..."), false);
+		var fromBottomRight = DistanceMap.from(new Position(2, 2), mazeOf("...", "...", "..."), false);
+		var fromTopRight = DistanceMap.from(new Position(2, 0), mazeOf("...", "...", "..."), false);
+		var fromBottomLeft = DistanceMap.from(new Position(0, 2), mazeOf("...", "...", "..."), false);
+
+		assertThat(fromTopLeft.directionTowardStart(new Position(1, 1))).isEqualTo(GameMainConstants.POINT_UP);
+		assertThat(fromBottomRight.directionTowardStart(new Position(1, 1))).isEqualTo(GameMainConstants.POINT_RIGHT);
+		assertThat(DistanceMap.from(new Position(1, 2), mazeOf("...", "...", "..."), false)
+		        .directionTowardStart(new Position(1, 1))).isEqualTo(GameMainConstants.POINT_DOWN);
+		assertThat(fromTopRight.directionTowardStart(new Position(1, 1))).isEqualTo(GameMainConstants.POINT_UP);
+		assertThat(fromBottomLeft.directionTowardStart(new Position(1, 1))).isEqualTo(GameMainConstants.POINT_LEFT);
+		assertThat(fromBottomLeft.directionTowardStart(new Position(2, 2))).isEqualTo(GameMainConstants.POINT_LEFT);
+		assertThat(fromTopRight.directionTowardStart(new Position(0, 2))).isEqualTo(GameMainConstants.POINT_UP);
+	}
+
+	@Test
+	@DisplayName("le premier pas vers le départ : droite avant bas, et rien pour une case atteinte seulement par un tunnel")
+	void theFirstStepRightBeforeDownAndNothingThroughATunnel() {
+		var maze = mazeOf(".....");
+		tunnel(maze, new Position(0, 0), new Position(4, 0));
+		var map = DistanceMap.from(new Position(0, 0), maze, true);
+
+		assertThat(map.distanceTo(new Position(4, 0))).isEqualTo(1);
+		assertThat(map.directionTowardStart(new Position(4, 0))).isEqualTo(GameMainConstants.POINT_ZERO);
+		assertThat(DistanceMap.from(new Position(0, 0), mazeOf(".", "."), false)
+		        .directionTowardStart(new Position(0, 1))).isEqualTo(GameMainConstants.POINT_UP);
+		assertThat(DistanceMap.from(new Position(2, 0), mazeOf("..."), false)
+		        .directionTowardStart(new Position(0, 0))).isEqualTo(GameMainConstants.POINT_RIGHT);
 	}
 
 	@Test

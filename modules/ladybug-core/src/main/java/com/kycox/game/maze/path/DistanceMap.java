@@ -21,6 +21,7 @@ import java.util.List;
 
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
 
 /**
@@ -30,7 +31,7 @@ import com.kycox.game.tools.Position;
  * <p>Un parcours en largeur : chaque case n'est vue qu'une fois, donc le coût est
  * proportionnel au nombre de cases, et un seul calcul sert à tous ceux qui visent
  * la même cible. Les murs et les portes fermées sont ceux des bordures des
- * cases, comme pour {@link Dijkstra}.</p>
+ * cases.</p>
  *
  * <p>Quand deux chemins ont la même longueur, l'ordre des voisins est fixe :
  * haut, gauche, droite, bas. Les tunnels de téléportation sont une option : un
@@ -44,11 +45,13 @@ public final class DistanceMap {
 	private final int width;
 	private final int height;
 	private final int[] distances;
+	private final List<ScreenBlock> blocks;
 
-	private DistanceMap(int width, int height, int[] distances) {
+	private DistanceMap(int width, int height, int[] distances, List<ScreenBlock> blocks) {
 		this.width = width;
 		this.height = height;
 		this.distances = distances;
+		this.blocks = blocks;
 	}
 
 	/**
@@ -63,9 +66,9 @@ public final class DistanceMap {
 		var height = maze.getNbrLines();
 		var distances = new int[width * height];
 		Arrays.fill(distances, UNREACHABLE);
-		var map = new DistanceMap(width, height, distances);
+		var map = new DistanceMap(width, height, distances, maze.getScreenBlocks());
 		if (map.contains(start)) {
-			map.search(start, maze.getScreenBlocks(), withTunnels);
+			map.search(start, withTunnels);
 		}
 		return map;
 	}
@@ -83,6 +86,36 @@ public final class DistanceMap {
 		return distanceTo(cell) != UNREACHABLE;
 	}
 
+	/**
+	 * La direction du premier pas pour aller de cette case vers la case de départ
+	 * : le premier voisin ouvert, dans l'ordre haut, gauche, droite, bas, qui en
+	 * est plus proche d'un pas. Les tunnels ne comptent pas ici.
+	 *
+	 * @return la direction (un vecteur d'une case), ou {@link GameMainConstants#POINT_ZERO}
+	 *         sur la case de départ, hors du labyrinthe, si la case est
+	 *         inatteignable ou n'est atteinte que par un tunnel
+	 */
+	public Position directionTowardStart(Position cell) {
+		var distance = distanceTo(cell);
+		if (distance <= 0) {
+			return GameMainConstants.POINT_ZERO;
+		}
+		var block = blocks.get(index(cell.x(), cell.y()));
+		if (!block.isBorderUp() && distanceTo(cell.translate(0, -1)) == distance - 1) {
+			return GameMainConstants.POINT_UP;
+		}
+		if (!block.isBorderLeft() && distanceTo(cell.translate(-1, 0)) == distance - 1) {
+			return GameMainConstants.POINT_LEFT;
+		}
+		if (!block.isBorderRight() && distanceTo(cell.translate(1, 0)) == distance - 1) {
+			return GameMainConstants.POINT_RIGHT;
+		}
+		if (!block.isBorderDown() && distanceTo(cell.translate(0, 1)) == distance - 1) {
+			return GameMainConstants.POINT_DOWN;
+		}
+		return GameMainConstants.POINT_ZERO;
+	}
+
 	private boolean contains(Position cell) {
 		return cell.x() >= 0 && cell.x() < width && cell.y() >= 0 && cell.y() < height;
 	}
@@ -91,7 +124,7 @@ public final class DistanceMap {
 		return x + y * width;
 	}
 
-	private void search(Position start, List<ScreenBlock> blocks, boolean withTunnels) {
+	private void search(Position start, boolean withTunnels) {
 		var queue = new int[distances.length];
 		var head = 0;
 		var tail = 0;
