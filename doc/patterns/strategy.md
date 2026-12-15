@@ -83,4 +83,4 @@ Où le trouver :
 
 **✏️ Exercice**
 
-Écrivez une quatrième stratégie, `FleeStrategy`, qui éloigne le fantôme de Ladybug (indice : `scaredOrFlashedMoving` fait déjà presque cela avec Dijkstra). Où brancheriez-vous le choix de cette stratégie sans toucher à `Ghost` ? Quelle valeur de l'énumération `GhostBehaviour` faudrait-il ajouter pour le raccourci du XML ?
+Écrivez une quatrième stratégie, `FleeStrategy`, qui éloigne le fantôme de Ladybug (indice : `scaredOrFlashedMoving` fait déjà presque cela avec la carte des distances `DistanceMap`). Où brancheriez-vous le choix de cette stratégie sans toucher à `Ghost` ? Quelle valeur de l'énumération `GhostBehaviour` faudrait-il ajouter pour le raccourci du XML ?
