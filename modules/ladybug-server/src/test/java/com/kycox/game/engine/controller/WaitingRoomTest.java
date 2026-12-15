@@ -518,14 +518,36 @@ class WaitingRoomTest {
 	}
 
 	@Test
-	void aPlayerWhoHoldsAnyLadybugCanStart() {
+	void theGameStartsOnlyWhenEveryLadybugInPlayHasAPlayer() {
 		join("anna", "bob");
 		ladybugCount("anna", 2);
 		choose("anna", "Krok");
 		choose("bob", "Paprika");
 		ready("anna", "bob");
 
+		// le Ladybug bleu n'a pas de joueur : la partie ne peut pas partir
+		assertThat(state().canStart()).isFalse();
+		start("anna");
+		verify(refused).run();
+		verify(gameModel, never()).startWithHumanGhosts(any());
+
+		choose("anna", PlayerInputs.LADYBUG);
+		ready("anna");
+
 		assertThat(state().canStart()).isTrue();
+	}
+
+	@Test
+	void aLadybugLeftWithoutPlayerWhenSomeoneLeavesBlocksTheStart() {
+		join("anna", "bob");
+		ladybugCount("anna", 2);
+		ready("anna", "bob");
+		assertThat(state().canStart()).isTrue();
+
+		room.leave("bob");
+		run();
+
+		assertThat(state().canStart()).isFalse();
 	}
 
 	@Test
