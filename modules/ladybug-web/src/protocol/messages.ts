@@ -20,7 +20,7 @@
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -117,6 +117,8 @@ export type ClientMessage =
   | { type: 'ladybugCount'; count: number }
   /** La couleur d'un Ladybug, désigné par son nom ; refusée en solo. */
   | { type: 'chooseColor'; character: string; color: LadybugColor }
+  /** Qui pilote un Ladybug, désigné par son nom : l'ordinateur ou un joueur. */
+  | { type: 'ladybugPilot'; character: string; computer: boolean }
   | { type: 'playSolo'; settings: GameSettings }
   | { type: 'createSession'; expectedPlayers: number; settings: GameSettings }
   | { type: 'joinSession'; code: string }
@@ -145,10 +147,11 @@ export interface LobbyState {
   ladybugs: LadybugSeat[];
 }
 
-/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, et sa couleur. */
+/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa couleur, et vrai si l'ordinateur le pilote. */
 export interface LadybugSeat {
   name: string;
   color: LadybugColor;
+  computer: boolean;
 }
 
 /** La forme d'une case, envoyée avec le labyrinthe. */
@@ -292,13 +295,20 @@ export type RejectionReason =
   | 'CHARACTER_UNAVAILABLE'
   | 'LADYBUG_COUNT_REFUSED'
   | 'COLOR_REFUSED'
+  | 'PILOT_REFUSED'
   | 'UNKNOWN_SESSION';
+
+/** Ce que le serveur annonce à un seul joueur ; la page écrit la phrase dans sa langue. */
+export const NOTICE_CODES = ['GHOST_TAKEN_OVER', 'GHOST_RETURNED'] as const;
+export type NoticeCode = (typeof NOTICE_CODES)[number];
 
 export type ServerMessage =
   | { type: 'welcome'; protocolVersion: number; playerName: string }
   | { type: 'rejected'; reason: RejectionReason }
   /** La session demandée est ouverte : le code à donner aux invités. */
   | { type: 'sessionCreated'; code: string }
+  /** Un message pour ce joueur seulement. */
+  | { type: 'notice'; code: NoticeCode }
   | LobbyState
   | Layout
   | Frame;

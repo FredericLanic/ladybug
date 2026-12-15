@@ -26,7 +26,7 @@ export function sampleLobby(changes: Partial<LobbyState> = {}): LobbyState {
     expectedPlayers: 0,
     maxPlayers: 4,
     countdown: 0,
-    ladybugs: [{ name: 'Ladybug', color: 'BLUE' }],
+    ladybugs: [{ name: 'Ladybug', color: 'BLUE', computer: false }],
     ...changes,
   };
 }

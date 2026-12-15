@@ -34,7 +34,7 @@ import {
   request,
 } from './session';
 
-const welcome = { type: 'welcome', protocolVersion: 6, playerName: 'joueur-1' } as const;
+const welcome = { type: 'welcome', protocolVersion: 7, playerName: 'joueur-1' } as const;
 const welcomed = receive(NEW_SESSION, welcome);
 const inSession = receive(request(welcomed, 'session'), welcome);
 const waiting = receive(inSession, sampleFrame('PROGRAM_PRESENTATION'));
@@ -82,8 +82,8 @@ describe('état de la partie', () => {
     // n'importe quel Ladybug de la partie suffit
     const paprika = { ...guest, character: 'Paprika' };
     const seats = [
-      { name: 'Ladybug', color: 'BLUE' },
-      { name: 'Paprika', color: 'RED' },
+      { name: 'Ladybug', color: 'BLUE', computer: false },
+      { name: 'Paprika', color: 'RED', computer: false },
     ] as const;
     expect(describeSession(inRoom({ expectedPlayers: 2, players: [paprika], ladybugs: [...seats] }))).toBe('');
   });
@@ -107,6 +107,15 @@ describe('état de la partie', () => {
     expect(isPlaying(lost)).toBe(false);
     expect(lost.lost).toBe(true);
     expect(lost.notice).toBe('');
+  });
+
+  it('retient un message adressé à ce joueur seul, que la salle efface', () => {
+    const told = receive(welcomed, { type: 'notice', code: 'GHOST_TAKEN_OVER' });
+
+    expect(told.notice).toBe('GHOST_TAKEN_OVER');
+    expect(told.requested).toBeNull();
+    expect(receive(told, { type: 'notice', code: 'GHOST_RETURNED' }).notice).toBe('GHOST_RETURNED');
+    expect(receive(told, sampleLobby()).notice).toBe('');
   });
 
   it('entre en solo à l’accueil qui suit la demande, sans rien garder de l’autre salle', () => {

@@ -29,8 +29,8 @@ describe('image d’un personnage', () => {
 
   it('montre la coccinelle de la couleur choisie, sous son nom', () => {
     const seats = [
-      { name: 'Ladybug', color: 'RED' },
-      { name: 'Paprika', color: 'BLUE' },
+      { name: 'Ladybug', color: 'RED', computer: false },
+      { name: 'Paprika', color: 'BLUE', computer: false },
     ] as const;
 
     expect(portraitOf('Ladybug', {}, [...seats])).toStrictEqual(['red/ladybug-right']);

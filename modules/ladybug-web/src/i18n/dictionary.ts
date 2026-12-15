@@ -15,10 +15,10 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** Les textes de la page. */
-import type { RejectionReason } from '../protocol/messages';
+import type { NoticeCode, RejectionReason } from '../protocol/messages';
 
 /** Ce que la page annonce sous le menu : un refus du serveur, ou un échec du navigateur. */
-export type Notice = RejectionReason | 'COPY_FAILED';
+export type Notice = RejectionReason | NoticeCode | 'COPY_FAILED';
 
 /**
  * Chaque texte avec ses deux langues : l'anglais puis le français. Une seule table évite de
@@ -38,6 +38,13 @@ export const TEXTS = {
   CHARACTER_UNAVAILABLE: ['Character unavailable', 'Personnage indisponible'],
   LADYBUG_COUNT_REFUSED: ['Number of Ladybugs refused', 'Nombre de Ladybug refusé'],
   COLOR_REFUSED: ['Color refused', 'Couleur refusée'],
+  PILOT_REFUSED: ['Pilot choice refused', 'Choix du pilote refusé'],
+  GHOST_TAKEN_OVER: [
+    'No life left: the computer takes over your ghost. Catch a Ladybug to get it back!',
+    'Plus de vie : l’ordinateur reprend ton fantôme. Attrape un Ladybug pour le récupérer !',
+  ],
+  GHOST_RETURNED: ['Your ghost is back with a life: you are in control again!', 'Ton fantôme a regagné une vie : tu reprends la main !'],
+  computerPilot: ['Computer', 'Ordinateur'],
   UNKNOWN_SESSION: ['Unknown session', 'Session inconnue'],
   COPY_FAILED: [
     'Copy failed: select the text yourself.',

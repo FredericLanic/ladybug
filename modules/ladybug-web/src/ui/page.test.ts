@@ -55,7 +55,15 @@ function setUp(search = '') {
   const ladybugField = { hidden: false };
   const ladybugCount = choice();
   const colorsField = { hidden: false, replaceChildren: vi.fn() };
-  const newColorChoice = (name: string, color: string, onPick: (color: string) => void) => {
+  const pilotPicks: ((computer: boolean) => void)[] = [];
+  const newColorChoice = (
+    name: string,
+    color: string,
+    _computer: boolean,
+    onPick: (color: string) => void,
+    onPilot: (computer: boolean) => void,
+  ) => {
+    pilotPicks.push(onPilot);
     colorPicks.push(onPick);
     return `${name}=${color}`;
   };
@@ -83,7 +91,7 @@ function setUp(search = '') {
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
   const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
-  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, colorsField, newColorChoice, colorPicks, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
+  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, colorsField, newColorChoice, colorPicks, pilotPicks, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const speaker = { play: vi.fn(), stop: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
@@ -105,7 +113,7 @@ function setUp(search = '') {
     welcome();
     socket.send.mockClear();
   };
-  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, colorsField, newColorChoice, colorPicks, character, ready, start, debug, screen, speaker, receive, welcome, sent };
+  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, colorsField, newColorChoice, colorPicks, pilotPicks, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
 
 setLanguage('fr');
@@ -225,7 +233,7 @@ describe('page', () => {
   });
 
   it('règle le nombre de Ladybug et leurs couleurs, pour l’organisateur seulement', () => {
-    const { ladybugField, ladybugCount, colorsField, colorPicks, sent, enter, receive } = setUp();
+    const { ladybugField, ladybugCount, colorsField, colorPicks, pilotPicks, sent, enter, receive } = setUp();
     enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
@@ -243,8 +251,8 @@ describe('page', () => {
     receive(
       sampleLobby({
         ladybugs: [
-          { name: 'Ladybug', color: 'BLUE' },
-          { name: 'Paprika', color: 'RED' },
+          { name: 'Ladybug', color: 'BLUE', computer: false },
+          { name: 'Paprika', color: 'RED', computer: false },
         ],
       }),
     );
@@ -252,13 +260,15 @@ describe('page', () => {
     expect(colorsField.replaceChildren).toHaveBeenLastCalledWith('Ladybug=BLUE', 'Paprika=RED');
     colorPicks[colorPicks.length - 1]('GREEN');
     expect(sent().at(-1)).toStrictEqual({ type: 'chooseColor', character: 'Paprika', color: 'GREEN' });
+    pilotPicks[pilotPicks.length - 1](true);
+    expect(sent().at(-1)).toStrictEqual({ type: 'ladybugPilot', character: 'Paprika', computer: true });
 
     receive(
       sampleLobby({
         players: [{ name: 'joueur-1', character: null, ready: false, organizer: false }],
         ladybugs: [
-          { name: 'Ladybug', color: 'BLUE' },
-          { name: 'Paprika', color: 'RED' },
+          { name: 'Ladybug', color: 'BLUE', computer: false },
+          { name: 'Paprika', color: 'RED', computer: false },
         ],
       }),
     );
