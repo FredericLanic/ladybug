@@ -148,6 +148,8 @@ class GameModelGameIsPlayingTest {
 		order.verify(ghosts).setActions(ladybugs, maze);
 		order.verify(ghosts).updateSettings(4, maze);
 		order.verify(doors).beat();
+		// l'ordinateur choisit la direction de ses Ladybug juste avant qu'ils bougent
+		order.verify(ladybug).isComputed();
 		order.verify(ladybug).move(maze);
 		order.verify(ghosts).move(ladybugs, maze);
 		verify(groupMessages).removeIfDying();
