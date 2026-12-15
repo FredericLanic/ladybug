@@ -21,6 +21,7 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.constant.ladybug.LadybugStatus;
@@ -95,8 +96,8 @@ public sealed interface ServerMessage {
 		}
 	}
 
-	/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa couleur, et vrai si l'ordinateur le pilote. */
-	record LadybugSeat(String name, LadybugColor color, boolean computer) {
+	/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa couleur. Celui que personne ne tient est piloté par l'ordinateur. */
+	record LadybugSeat(String name, LadybugColor color) {
 	}
 
 	/** Une personne du salon ; {@code character} vaut {@code null} pour un spectateur. */
@@ -136,6 +137,10 @@ public sealed interface ServerMessage {
 	record TeamMember(String name, LadybugColor color, LadybugStatus status, int leftLifes, boolean newLife) {
 	}
 
+	/** Les vies d'un fantôme : elles s'affichent pour tous, même hors de la lampe. */
+	record GhostLives(String name, GhostColor color, int leftLifes) {
+	}
+
 	/** Ce que porte une case : gomme, grosse gomme ou fruit. */
 	record CellContent(Position coordinate, boolean point, boolean megaPoint, int idRefFruit) {
 	}
@@ -148,6 +153,7 @@ public sealed interface ServerMessage {
 	 * @param ladybugs      les Ladybug que le destinataire voit : un Ladybug hors de sa
 	 *                      lampe n'y figure pas
 	 * @param team          tous les Ladybug de la partie, vus ou non, sans leur position
+	 * @param ghostLives les vies de tous les fantômes, vus ou non
 	 * @param lamps         les lampes à dessiner (coin haut gauche, en pixels) ; vide quand
 	 *                      tout est visible
 	 * @param contents      toutes les cases qui portent quelque chose ; une case absente est
@@ -157,13 +163,14 @@ public sealed interface ServerMessage {
 	 *                      (et des portes ouvertes qui y mènent)
 	 */
 	record Frame(int layoutVersion, GameStatus status, int numLevel, int score, int nbrPlayers,
-	        List<LadybugSnapshot> ladybugs, List<TeamMember> team, List<GhostSnapshot> ghosts, boolean litLampMode,
+	        List<LadybugSnapshot> ladybugs, List<TeamMember> team, List<GhostLives> ghostLives, List<GhostSnapshot> ghosts, boolean litLampMode,
 	        List<Position> lamps, List<CellContent> contents, List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
 	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) implements ServerMessage {
 		public Frame {
 			Objects.requireNonNull(status, "status");
 			ladybugs = List.copyOf(ladybugs);
 			team = List.copyOf(team);
+			ghostLives = List.copyOf(ghostLives);
 			ghosts = List.copyOf(ghosts);
 			lamps = List.copyOf(lamps);
 			contents = List.copyOf(contents);

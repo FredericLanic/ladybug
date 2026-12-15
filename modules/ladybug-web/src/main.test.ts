@@ -93,7 +93,7 @@ describe('point d’entrée de la page', () => {
     elements.get('#copy-code')?.emit('click');
     expect(writeText).toHaveBeenCalledWith('');
     // la salle remplit les listes
-    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 7, playerName: 'joueur-1' }) });
+    socket.emit('message', { data: JSON.stringify({ type: 'welcome', protocolVersion: 8, playerName: 'joueur-1' }) });
     socket.emit('message', { data: JSON.stringify(sampleLobby()) });
     expect(elements.get('#size')?.replaceChildren).toHaveBeenCalledWith(
       { label: 'Choisir…', value: '0' },
@@ -102,25 +102,6 @@ describe('point d’entrée de la page', () => {
       { label: '3', value: '3' },
       { label: '4', value: '4' },
     );
-    // une couleur par Ladybug, quand il y en a plusieurs
-    socket.emit('message', {
-      data: JSON.stringify(
-        sampleLobby({
-          ladybugs: [
-            { name: 'Ladybug', color: 'BLUE', computer: false },
-            { name: 'Paprika', color: 'RED', computer: false },
-          ],
-        }),
-      ),
-    });
-    const colors = elements.get('#colors')?.replaceChildren.mock.lastCall as { tag: string; parts: [string, { value: string; parts: unknown[]; addEventListener: ReturnType<typeof vi.fn> }] }[];
-    expect(colors.map((label) => label.tag)).toStrictEqual(['label', 'label']);
-    expect(colors[1].parts[0]).toBe('Couleur de Paprika ');
-    expect(colors[1].parts[1].value).toBe('RED');
-    expect(colors[1].parts[1].parts).toHaveLength(4);
-    // changer la couleur la demande au serveur
-    colors[1].parts[1].value = 'GREEN';
-    (colors[1].parts[1].addEventListener.mock.calls[0][1] as () => void)();
     // mon image, et une ligne par autre personne avec la sienne
     expect(elements.get('#portrait')?.replaceChildren).toHaveBeenCalledWith(
       expect.objectContaining({ tag: 'span', className: 'portrait', parts: [expect.objectContaining({ alt: '' })] }),

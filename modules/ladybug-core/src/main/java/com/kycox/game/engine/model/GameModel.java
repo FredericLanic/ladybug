@@ -230,20 +230,6 @@ public class GameModel implements GameModelForController {
 		return true;
 	}
 
-	/**
-	 * Choisit la couleur du Ladybug de ce rang pour la prochaine partie. Si un autre
-	 * Ladybug avait cette couleur, il prend l'ancienne.
-	 *
-	 * @param seat  le rang du Ladybug en jeu, à partir de 0 (0 : le premier)
-	 * @param color la couleur voulue
-	 * @return faux, sans rien changer, si ce rang n'est pas en jeu, si une partie est en cours
-	 *         ou si le Ladybug joue seul (il reste bleu, avec le logo OX)
-	 */
-	public boolean chooseLadybugColor(int seat, LadybugColor color) {
-		return currentProgramStatus.isProgramPresentation() && ladybugs.getLadybugs().size() > 1
-		        && ladybugs.chooseColor(seat, color);
-	}
-
 	@Override
 	public void changeLitLampMode() {
 		levelState.toggleLitLampMode();

@@ -27,7 +27,6 @@ import { sampleLobby } from '../testing/sample-lobby';
 import { startPage, type PageElements } from './page';
 
 function setUp(search = '') {
-  const colorPicks: ((color: string) => void)[] = [];
   const socket = { ...fakeTarget(), send: vi.fn() };
   const keys = fakeTarget();
   const info = { textContent: '' };
@@ -54,19 +53,6 @@ function setUp(search = '') {
   const size = choice();
   const ladybugField = { hidden: false };
   const ladybugCount = choice();
-  const colorsField = { hidden: false, replaceChildren: vi.fn() };
-  const pilotPicks: ((computer: boolean) => void)[] = [];
-  const newColorChoice = (
-    name: string,
-    color: string,
-    _computer: boolean,
-    onPick: (color: string) => void,
-    onPilot: (computer: boolean) => void,
-  ) => {
-    pilotPicks.push(onPilot);
-    colorPicks.push(onPick);
-    return `${name}=${color}`;
-  };
   const character = { ...choice(), hidden: false };
   const start = { ...fakeTarget(), disabled: false, hidden: false };
   const ready = { ...fakeTarget(), disabled: false, hidden: false };
@@ -91,7 +77,7 @@ function setUp(search = '') {
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
   const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
-  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, colorsField, newColorChoice, colorPicks, pilotPicks, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
+  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const speaker = { play: vi.fn(), stop: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
@@ -113,7 +99,7 @@ function setUp(search = '') {
     welcome();
     socket.send.mockClear();
   };
-  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, colorsField, newColorChoice, colorPicks, pilotPicks, character, ready, start, debug, screen, speaker, receive, welcome, sent };
+  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
 
 setLanguage('fr');
@@ -232,8 +218,8 @@ describe('page', () => {
     expect(character.value).toBe('');
   });
 
-  it('règle le nombre de Ladybug et leurs couleurs, pour l’organisateur seulement', () => {
-    const { ladybugField, ladybugCount, colorsField, colorPicks, pilotPicks, sent, enter, receive } = setUp();
+  it('règle le nombre de Ladybug, pour l’organisateur seulement', () => {
+    const { ladybugField, ladybugCount, sent, enter, receive } = setUp();
     enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
@@ -242,7 +228,6 @@ describe('page', () => {
     expect(ladybugCount.disabled).toBe(false);
     expect(ladybugCount.replaceChildren).toHaveBeenLastCalledWith('1:1', '2:2', '3:3', '4:4');
     expect(ladybugCount.value).toBe('1');
-    expect(colorsField.hidden).toBe(true);
 
     ladybugCount.value = '2';
     ladybugCount.emit('change');
@@ -250,31 +235,15 @@ describe('page', () => {
 
     receive(
       sampleLobby({
-        ladybugs: [
-          { name: 'Ladybug', color: 'BLUE', computer: false },
-          { name: 'Paprika', color: 'RED', computer: false },
-        ],
-      }),
-    );
-    expect(colorsField.hidden).toBe(false);
-    expect(colorsField.replaceChildren).toHaveBeenLastCalledWith('Ladybug=BLUE', 'Paprika=RED');
-    colorPicks[colorPicks.length - 1]('GREEN');
-    expect(sent().at(-1)).toStrictEqual({ type: 'chooseColor', character: 'Paprika', color: 'GREEN' });
-    pilotPicks[pilotPicks.length - 1](true);
-    expect(sent().at(-1)).toStrictEqual({ type: 'ladybugPilot', character: 'Paprika', computer: true });
-
-    receive(
-      sampleLobby({
         players: [{ name: 'joueur-1', character: null, ready: false, organizer: false }],
         ladybugs: [
-          { name: 'Ladybug', color: 'BLUE', computer: false },
-          { name: 'Paprika', color: 'RED', computer: false },
+          { name: 'Ladybug', color: 'BLUE' },
+          { name: 'Paprika', color: 'RED' },
         ],
       }),
     );
     expect(ladybugField.hidden).toBe(true);
     expect(ladybugCount.disabled).toBe(true);
-    expect(colorsField.hidden).toBe(true);
   });
 
   it('montre puis cache le mode debug avec Entrée', () => {
@@ -586,7 +555,16 @@ describe('page', () => {
 
     expect(livesCount.textContent).toBe('');
     expect(lives.ariaLabel).toContain('Pickle : ');
-    expect(lives.replaceChildren).toHaveBeenLastCalledWith('[red/ladybug-right]', '3', '[green/ladybug-right]', '0');
+    expect(lives.replaceChildren).toHaveBeenLastCalledWith(
+      '[red/ladybug-right]',
+      '3',
+      '[green/ladybug-right]',
+      '0',
+      '[cyan+eyesRight+hat]',
+      '3',
+    );
+    // les vies des fantômes suivent celles des Ladybug
+    expect(lives.ariaLabel).toContain('Krok : 3 vies');
   });
 
   it('montre le bandeau pendant la partie : un rond par vie, un nombre au-delà de 5', () => {
@@ -604,13 +582,13 @@ describe('page', () => {
     expect(hudLevel.textContent).toBe('2');
     expect(hudScore.textContent).toBe('500');
     expect(livesCount.textContent).toBe('');
-    expect(lives.ariaLabel).toBe('5 vies');
-    expect(lives.replaceChildren).toHaveBeenLastCalledWith('rond', 'rond', 'rond', 'rond', 'rond');
+    expect(lives.ariaLabel).toBe('5 vies, Krok : 3 vies');
+    expect(lives.replaceChildren).toHaveBeenLastCalledWith('rond', 'rond', 'rond', 'rond', 'rond', '[cyan+eyesRight+hat]', '3');
 
     receive(withLives(8));
 
     expect(livesCount.textContent).toBe('8');
-    expect(lives.replaceChildren).toHaveBeenLastCalledWith('rond');
+    expect(lives.replaceChildren).toHaveBeenLastCalledWith('rond', '[cyan+eyesRight+hat]', '3');
   });
 
   it('copie le code et le lien, et le montre par une coche', async () => {

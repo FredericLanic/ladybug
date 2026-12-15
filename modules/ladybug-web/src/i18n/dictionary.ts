@@ -37,14 +37,11 @@ export const TEXTS = {
   SETTINGS_REFUSED: ['Settings refused', 'Réglages refusés'],
   CHARACTER_UNAVAILABLE: ['Character unavailable', 'Personnage indisponible'],
   LADYBUG_COUNT_REFUSED: ['Number of Ladybugs refused', 'Nombre de Ladybug refusé'],
-  COLOR_REFUSED: ['Color refused', 'Couleur refusée'],
-  PILOT_REFUSED: ['Pilot choice refused', 'Choix du pilote refusé'],
   GHOST_TAKEN_OVER: [
     'No life left: the computer takes over your ghost. Catch a Ladybug to get it back!',
     'Plus de vie : l’ordinateur reprend ton fantôme. Attrape un Ladybug pour le récupérer !',
   ],
   GHOST_RETURNED: ['Your ghost is back with a life: you are in control again!', 'Ton fantôme a regagné une vie : tu reprends la main !'],
-  computerPilot: ['Computer', 'Ordinateur'],
   UNKNOWN_SESSION: ['Unknown session', 'Session inconnue'],
   COPY_FAILED: [
     'Copy failed: select the text yourself.',
@@ -67,7 +64,6 @@ export const TEXTS = {
   copyLink: ['Copy the invitation link', 'Copier le lien d’invitation'],
   playerCount: ['Number of players', 'Nombre de joueurs'],
   ladybugCount: ['Number of Ladybugs', 'Nombre de Ladybug'],
-  colorOf: ['Color of {0}', 'Couleur de {0}'],
   BLUE: ['Blue', 'Bleu'],
   RED: ['Red', 'Rouge'],
   GREEN: ['Green', 'Vert'],

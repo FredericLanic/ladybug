@@ -15,7 +15,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** Ce que la page sait de la partie, mis à jour à chaque message du serveur. */
-import type { GameStatus, LobbyState, ServerMessage, TeamMember } from '../protocol/messages';
+import type { GameStatus, GhostLives, LobbyState, ServerMessage, TeamMember } from '../protocol/messages';
 import type { Notice } from '../i18n/dictionary';
 import { t } from '../i18n/language';
 import type { GhostColors } from '../ui/portrait';
@@ -33,6 +33,8 @@ export interface Session {
   score: number;
   /** Les vies et l'état de chaque Ladybug de la partie. */
   team: TeamMember[];
+  /** Les vies de chaque fantôme de la partie. */
+  ghostLives: GhostLives[];
   /** La salle d'attente. */
   lobby: LobbyState | null;
   /** La couleur de chaque fantôme déjà vu, pour son image dans la salle. */
@@ -59,6 +61,7 @@ export const NEW_SESSION: Session = {
   numLevel: 0,
   score: 0,
   team: [],
+  ghostLives: [],
   lobby: null,
   ghostColors: {},
   notice: '',
@@ -103,6 +106,7 @@ export function receive(session: Session, message: ServerMessage): Session {
         numLevel: message.numLevel,
         score: message.score,
         team: message.team,
+        ghostLives: message.ghostLives,
         // une dernière image de l'ancienne partie peut suivre l'accueil, avant la nouvelle salle
         played: session.played || (message.status === 'IN_GAME' && session.lobby !== null),
         ghostColors: {

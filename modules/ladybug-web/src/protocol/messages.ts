@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -115,10 +115,6 @@ export type ClientMessage =
   | { type: 'start' }
   | { type: 'expectPlayers'; count: number }
   | { type: 'ladybugCount'; count: number }
-  /** La couleur d'un Ladybug, désigné par son nom ; refusée en solo. */
-  | { type: 'chooseColor'; character: string; color: LadybugColor }
-  /** Qui pilote un Ladybug, désigné par son nom : l'ordinateur ou un joueur. */
-  | { type: 'ladybugPilot'; character: string; computer: boolean }
   | { type: 'playSolo'; settings: GameSettings }
   | { type: 'createSession'; expectedPlayers: number; settings: GameSettings }
   | { type: 'joinSession'; code: string }
@@ -147,11 +143,10 @@ export interface LobbyState {
   ladybugs: LadybugSeat[];
 }
 
-/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa couleur, et vrai si l'ordinateur le pilote. */
+/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa couleur. Celui que personne ne tient est piloté par l'ordinateur. */
 export interface LadybugSeat {
   name: string;
   color: LadybugColor;
-  computer: boolean;
 }
 
 /** La forme d'une case, envoyée avec le labyrinthe. */
@@ -191,6 +186,13 @@ export interface Ladybug {
   agonyDuration: number;
   /** Vrai juste après un retour en jeu, à plusieurs. */
   protectedFromGhosts: boolean;
+}
+
+/** Les vies d'un fantôme, que tout le monde voit, même hors de sa lampe. */
+export interface GhostLives {
+  name: string;
+  color: GhostColor;
+  leftLifes: number;
 }
 
 /** Ce que tout le monde sait d'un Ladybug, même hors de sa lampe : ses vies et son état. */
@@ -267,6 +269,8 @@ export interface Frame {
   ladybugs: Ladybug[];
   /** Tous les Ladybug de la partie, vus ou non. */
   team: TeamMember[];
+  /** Les vies de tous les fantômes de la partie, vus ou non. */
+  ghostLives: GhostLives[];
   ghosts: Ghost[];
   litLampMode: boolean;
   /** Faux quand Ladybug est hors de notre lampe : sa position n’est pas envoyée. */
@@ -294,8 +298,6 @@ export type RejectionReason =
   | 'SETTINGS_REFUSED'
   | 'CHARACTER_UNAVAILABLE'
   | 'LADYBUG_COUNT_REFUSED'
-  | 'COLOR_REFUSED'
-  | 'PILOT_REFUSED'
   | 'UNKNOWN_SESSION';
 
 /** Ce que le serveur annonce à un seul joueur ; la page écrit la phrase dans sa langue. */
