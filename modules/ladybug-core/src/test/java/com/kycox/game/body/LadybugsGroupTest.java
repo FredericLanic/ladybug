@@ -31,6 +31,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.tools.Position;
 
 class LadybugsGroupTest {
@@ -91,5 +92,81 @@ class LadybugsGroupTest {
 		assertThat(first.isEatenAPoint()).isTrue();
 		assertThat(second.isEatenAPoint()).isFalse();
 		assertThat(second.hasEatenAFruit()).isFalse();
+	}
+
+	@Test
+	@DisplayName("seuls les premiers Ladybug jouent, selon le nombre choisi")
+	void onlyTheChosenNumberOfLadybugsPlays() {
+		var first = new Ladybug();
+		var second = new Ladybug();
+		var third = new Ladybug();
+		var group = new LadybugsGroup(List.of(first, second, third));
+		assertThat(group.capacity()).isEqualTo(3);
+		assertThat(group.getLadybugs()).containsExactly(first, second, third);
+
+		group.setActiveCount(2);
+
+		assertThat(group.getLadybugs()).containsExactly(first, second);
+		assertThat(group.inPlay()).containsExactly(first, second);
+	}
+
+	@Test
+	@DisplayName("un nombre de Ladybug impossible est refusé")
+	void impossibleCountIsRejected() {
+		var group = new LadybugsGroup(List.of(new Ladybug(), new Ladybug()));
+		assertThatThrownBy(() -> group.setActiveCount(0)).isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> group.setActiveCount(3)).isInstanceOf(IllegalArgumentException.class);
+		assertThat(group.getLadybugs()).hasSize(2);
+	}
+
+	@Test
+	@DisplayName("choisir une couleur déjà prise l'échange, sans changer les noms")
+	void chosenColorIsSwappedWithItsOwner() {
+		var blue = new Ladybug();
+		var red = new Ladybug();
+		red.setColor(LadybugColor.RED);
+		red.setName("Paprika");
+		var group = new LadybugsGroup(List.of(blue, red));
+
+		assertThat(group.chooseColor(0, LadybugColor.RED)).isTrue();
+
+		assertThat(blue.getColor()).isEqualTo(LadybugColor.RED);
+		assertThat(red.getColor()).isEqualTo(LadybugColor.BLUE);
+		assertThat(blue.getName()).isEqualTo("Ladybug");
+		assertThat(red.getName()).isEqualTo("Paprika");
+	}
+
+	@Test
+	@DisplayName("une couleur libre est prise telle quelle, même si elle est la sienne")
+	void freeColorIsSimplyTaken() {
+		var blue = new Ladybug();
+		var group = new LadybugsGroup(List.of(blue));
+
+		assertThat(group.chooseColor(0, LadybugColor.BLUE)).isTrue();
+		assertThat(group.chooseColor(0, LadybugColor.GREEN)).isTrue();
+
+		assertThat(blue.getColor()).isEqualTo(LadybugColor.GREEN);
+	}
+
+	@Test
+	@DisplayName("un rang qui ne joue pas n'a pas de couleur à choisir")
+	void colorOfAnInactiveSeatIsRefused() {
+		var group = new LadybugsGroup(List.of(new Ladybug(), new Ladybug()));
+		group.setActiveCount(1);
+
+		assertThat(group.chooseColor(1, LadybugColor.RED)).isFalse();
+		assertThat(group.chooseColor(-1, LadybugColor.RED)).isFalse();
+	}
+
+	@Test
+	@DisplayName("les noms de tous les Ladybug sont connus, en jeu ou non")
+	void namesCoverEveryLadybug() {
+		var first = new Ladybug();
+		var second = new Ladybug();
+		second.setName("Paprika");
+		var group = new LadybugsGroup(List.of(first, second));
+		group.setActiveCount(1);
+
+		assertThat(group.names()).containsExactly("Ladybug", "Paprika");
 	}
 }

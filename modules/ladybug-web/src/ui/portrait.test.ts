@@ -27,6 +27,16 @@ describe('image d’un personnage', () => {
     expect(portraitOf('Ladybug', {})).toStrictEqual(['blue/ladybug-right']);
   });
 
+  it('montre la coccinelle de la couleur choisie, sous son nom', () => {
+    const seats = [
+      { name: 'Ladybug', color: 'RED' },
+      { name: 'Paprika', color: 'BLUE' },
+    ] as const;
+
+    expect(portraitOf('Ladybug', {}, [...seats])).toStrictEqual(['red/ladybug-right']);
+    expect(portraitOf('Paprika', {}, [...seats])).toStrictEqual(['blue/ladybug-right']);
+  });
+
   it('ne montre rien tant que la couleur est inconnue', () => {
     expect(portraitOf('Krok', {})).toStrictEqual([]);
   });

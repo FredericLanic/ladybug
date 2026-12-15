@@ -21,7 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v5.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v6.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -47,6 +47,8 @@ const client: ClientMessage[] = [
   { type: 'ready', ready: true },
   { type: 'start' },
   { type: 'expectPlayers', count: 3 },
+  { type: 'ladybugCount', count: 2 },
+  { type: 'chooseColor', character: 'Paprika', color: 'GREEN' },
   { type: 'playSolo', settings: { litLamp: true, startLevel: 2 } },
   { type: 'createSession', expectedPlayers: 3, settings: { litLamp: false, startLevel: 1 } },
   { type: 'joinSession', code: 'K7F2' },
@@ -139,6 +141,10 @@ const server: ServerMessage[] = [
     expectedPlayers: 3,
     maxPlayers: 4,
     countdown: 2,
+    ladybugs: [
+      { name: 'Ladybug', color: 'RED' },
+      { name: 'Paprika', color: 'BLUE' },
+    ],
   },
   {
     type: 'layout',

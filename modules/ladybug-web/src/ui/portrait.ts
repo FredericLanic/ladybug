@@ -15,14 +15,18 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** L'image d'un personnage dans la salle : les mêmes images que dans le niveau, superposées. */
-import type { GhostColor } from '../protocol/messages';
-import type { ImageName } from '../render/images';
+import type { GhostColor, LadybugSeat } from '../protocol/messages';
+import { colorFolder, type ImageName } from '../render/images';
 import { GHOST_BODIES } from '../render/scene';
 
 export type GhostColors = Record<string, GhostColor>;
 
 /** Les images à empiler ; aucune tant que la couleur du fantôme n'est pas connue. */
-export function portraitOf(character: string, colors: GhostColors): ImageName[] {
+export function portraitOf(character: string, colors: GhostColors, ladybugs: LadybugSeat[] = []): ImageName[] {
+  const ladybug = ladybugs.find((seat) => seat.name === character);
+  if (ladybug !== undefined) {
+    return [`${colorFolder(ladybug.color)}/ladybug-right`];
+  }
   if (character === 'Ladybug') {
     return ['blue/ladybug-right'];
   }

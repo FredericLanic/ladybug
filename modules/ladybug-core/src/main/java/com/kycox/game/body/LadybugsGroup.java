@@ -20,16 +20,18 @@ import com.kycox.game.maze.ScreenBlock;
 import com.kycox.game.maze.Maze;
 import java.util.HashSet;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.tools.Position;
-import lombok.Getter;
 
 import java.util.Comparator;
 import java.util.List;
 
 /** Les Ladybug d'une partie, comme {@link GhostsGroup} pour les fantômes. */
 public class LadybugsGroup {
-	@Getter
-	private final List<Ladybug> ladybugs;
+	/** Tous les Ladybug connus, en jeu ou non. */
+	private final List<Ladybug> all;
+	/** Combien de Ladybug jouent : les premiers de la liste. */
+	private int activeCount;
 
 	/**
 	 * @param ladybugs les Ladybug de la partie, au moins un
@@ -39,7 +41,61 @@ public class LadybugsGroup {
 		if (ladybugs.isEmpty()) {
 			throw new IllegalArgumentException("A game needs at least one Ladybug");
 		}
-		this.ladybugs = List.copyOf(ladybugs);
+		this.all = List.copyOf(ladybugs);
+		this.activeCount = all.size();
+	}
+
+	/**
+	 * Les Ladybug de la partie : les premiers de la liste, autant que le nombre
+	 * choisi. Les autres n'existent pas pour le jeu (fantômes, score, sons, vue).
+	 *
+	 * @return les Ladybug en jeu, au moins un
+	 */
+	public List<Ladybug> getLadybugs() {
+		return all.subList(0, activeCount);
+	}
+
+	/**
+	 * Choisit combien de Ladybug jouent, avant le départ d'une partie.
+	 *
+	 * @param count le nombre de Ladybug en jeu
+	 * @throws IllegalArgumentException si le nombre est inférieur à 1 ou dépasse les Ladybug connus
+	 */
+	public void setActiveCount(int count) {
+		if (count < 1 || count > all.size()) {
+			throw new IllegalArgumentException("Ladybug count must be between 1 and " + all.size() + " : " + count);
+		}
+		this.activeCount = count;
+	}
+
+	/**
+	 * Donne cette couleur au Ladybug de ce rang. Si un autre Ladybug (en jeu ou non)
+	 * l'avait, il prend l'ancienne couleur du premier : les couleurs restent toutes
+	 * différentes. Le nom du Ladybug, lui, ne change pas : il désigne la place.
+	 *
+	 * @param seat  le rang du Ladybug en jeu, à partir de 0
+	 * @param color la couleur voulue
+	 * @return faux, sans rien changer, si ce rang n'est pas en jeu
+	 */
+	public boolean chooseColor(int seat, LadybugColor color) {
+		if (seat < 0 || seat >= activeCount) {
+			return false;
+		}
+		var chosen = all.get(seat);
+		all.stream().filter(other -> other != chosen && other.getColor() == color).findFirst()
+		        .ifPresent(other -> other.setColor(chosen.getColor()));
+		chosen.setColor(color);
+		return true;
+	}
+
+	/** @return les noms de tous les Ladybug connus, en jeu ou non */
+	public List<String> names() {
+		return all.stream().map(Ladybug::getName).toList();
+	}
+
+	/** @return le nombre de Ladybug connus, donc le plus grand nombre possible en jeu */
+	public int capacity() {
+		return all.size();
 	}
 
 	/**
@@ -51,9 +107,9 @@ public class LadybugsGroup {
 	 * @return le Ladybug visé
 	 */
 	public Ladybug nearestTo(Position position) {
-		return ladybugs.stream().filter(Ladybug::isAllowedToDoActions)
+		return getLadybugs().stream().filter(Ladybug::isAllowedToDoActions)
 		        .min(Comparator.comparingDouble(ladybug -> ladybug.getPosition().distance(position)))
-		        .orElseGet(() -> ladybugs.get(0));
+		        .orElseGet(() -> getLadybugs().get(0));
 	}
 
 	/**
@@ -64,7 +120,7 @@ public class LadybugsGroup {
 	 */
 	public void setActions(Maze maze) {
 		var claimed = new HashSet<ScreenBlock>();
-		ladybugs.forEach(ladybug -> {
+		getLadybugs().forEach(ladybug -> {
 			ladybug.setActions(maze);
 			ladybug.claimFood(claimed);
 		});
@@ -72,6 +128,6 @@ public class LadybugsGroup {
 
 	/** Les Ladybug qui ont encore une vie, dans l'ordre de la liste. */
 	public List<Ladybug> inPlay() {
-		return ladybugs.stream().filter(ladybug -> !ladybug.isEliminated()).toList();
+		return getLadybugs().stream().filter(ladybug -> !ladybug.isEliminated()).toList();
 	}
 }

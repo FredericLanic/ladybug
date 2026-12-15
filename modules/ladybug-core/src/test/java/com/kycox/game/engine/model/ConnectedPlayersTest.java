@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.testutil.Ghosts;
@@ -31,6 +32,7 @@ import com.kycox.game.testutil.Ghosts;
 /** Les joueurs connectés (étape W2a) : choix d'un personnage. */
 class ConnectedPlayersTest {
 	private final Ladybug ladybug = new Ladybug();
+	private final Ladybug paprika = new Ladybug();
 	private final Ghost krok = Ghosts.named("Krok");
 	private final Ghost fizz = Ghosts.named("Fizz");
 	private final GhostsGroup ghosts = new GhostsGroup();
@@ -38,8 +40,9 @@ class ConnectedPlayersTest {
 
 	@BeforeEach
 	void setUp() {
+		paprika.setName("Paprika");
 		ghosts.setGhosts(List.of(krok, fizz));
-		players = new ConnectedPlayers(ghosts, new PlayerInputs(ladybug, ghosts), new Lobby(ghosts));
+		players = new ConnectedPlayers(ghosts, new LadybugsGroup(List.of(ladybug, paprika)), new PlayerInputs(ladybug, ghosts), new Lobby(ghosts));
 	}
 
 	@Test
@@ -104,10 +107,33 @@ class ConnectedPlayersTest {
 	}
 
 	@Test
+	void eachLadybugHasItsOwnInputBox() {
+		players.choose("anna", "Paprika");
+		players.choose("ben", PlayerInputs.LADYBUG);
+
+		assertThat(players.inputOf("anna")).containsSame(paprika.getPlayerInput());
+		assertThat(players.inputOf("ben")).containsSame(ladybug.getPlayerInput());
+		assertThat(paprika.getPlayerInput()).isNotSameAs(ladybug.getPlayerInput());
+	}
+
+	@Test
 	void aSpectatorOrAGhostStillDrivenByTheComputerHasNoInput() {
 		players.choose("ben", "Krok");
 
 		assertThat(players.inputOf("anna")).isEmpty();
 		assertThat(players.inputOf("ben")).isEmpty();
+	}
+
+	@Test
+	void anyLadybugInPlayIsAChoiceAndIsNotAGhost() {
+		assertThat(players.isLadybug("Ladybug")).isTrue();
+		assertThat(players.isLadybug("Paprika")).isTrue();
+		assertThat(players.isLadybug("Krok")).isFalse();
+		assertThat(players.isLadybug("Pickle")).isFalse();
+
+		assertThat(players.choose("anna", "Paprika")).isTrue();
+		assertThat(players.choose("ben", "Paprika")).isFalse();
+		assertThat(players.choose("ben", "Pickle")).isFalse();
+		assertThat(players.humanGhosts()).isEmpty();
 	}
 }

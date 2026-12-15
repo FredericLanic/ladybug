@@ -29,6 +29,8 @@ import java.util.function.Supplier;
 
 import org.springframework.context.event.EventListener;
 
+import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
@@ -66,6 +68,7 @@ public class WaitingRoom {
 	private final GameLoop gameLoop;
 	private final ConnectedPlayers players;
 	private final GameModel gameModel;
+	private final LadybugsGroup ladybugs;
 	private final Supplier<List<String>> ghostNames;
 	private final int maxPlayers;
 	private final Consumer<ServerMessage> publisher;
@@ -82,17 +85,20 @@ public class WaitingRoom {
 	private boolean gameRunning;
 
 	/**
+	 * @param ladybugs   les Ladybug connus ; ceux qui sont en jeu sont des personnages à choisir
 	 * @param ghostNames les fantômes de la partie
-	 * @param maxPlayers Ladybug et les fantômes jouables par des humains
+	 * @param maxPlayers un Ladybug et les fantômes jouables par des humains : chaque
+	 *                   Ladybug de plus en jeu ajoute une place
 	 * @param publisher  envoie l'état de la salle à tous les navigateurs
 	 * @param startingMilliseconds la durée du début de niveau, musique comprise
 	 */
-	public WaitingRoom(GameLoop gameLoop, ConnectedPlayers players, GameModel gameModel,
+	public WaitingRoom(GameLoop gameLoop, ConnectedPlayers players, GameModel gameModel, LadybugsGroup ladybugs,
 	        Supplier<List<String>> ghostNames, int maxPlayers, Consumer<ServerMessage> publisher,
 	        long startingMilliseconds) {
 		this.gameLoop = gameLoop;
 		this.players = players;
 		this.gameModel = gameModel;
+		this.ladybugs = ladybugs;
 		this.ghostNames = ghostNames;
 		this.maxPlayers = maxPlayers;
 		this.publisher = publisher;
@@ -188,13 +194,57 @@ public class WaitingRoom {
 	 */
 	public void expect(String account, int count, Runnable onRefused) {
 		gameLoop.submit(() -> {
-			if (gameRunning || !isOrganizer(account) || count < 1 || count > maxPlayers) {
+			if (gameRunning || !isOrganizer(account) || count < 1 || count > maxPlayers()) {
 				onRefused.run();
 				return;
 			}
 			expectedPlayers = count;
 			freeExtraSeats();
 			fillSeats();
+			publish();
+		});
+	}
+
+	/**
+	 * Le nombre de Ladybug de la partie, de 1 à 4. Ceux qui tenaient un Ladybug
+	 * devenu inutile le rendent ; en solo, il reste bleu.
+	 *
+	 * @param onRefused appelé si le compte n'est pas l'organisateur, pendant une
+	 *                  partie, ou si le nombre est impossible
+	 */
+	public void setLadybugCount(String account, int count, Runnable onRefused) {
+		gameLoop.submit(() -> {
+			if (gameRunning || !isOrganizer(account) || !gameModel.chooseLadybugCount(count)) {
+				onRefused.run();
+				return;
+			}
+			members.stream().filter(member -> players.characterOf(member).filter(this::isOutOfPlay).isPresent())
+			        .forEach(member -> {
+				        readyMembers.remove(member);
+				        players.leave(member);
+			        });
+			if (expectedPlayers > maxPlayers()) {
+				expectedPlayers = maxPlayers();
+			}
+			freeExtraSeats();
+			fillSeats();
+			publish();
+		});
+	}
+
+	/**
+	 * La couleur d'un Ladybug, désigné par son nom.
+	 *
+	 * @param onRefused appelé si le compte n'est pas l'organisateur, pendant une
+	 *                  partie, si ce n'est pas un Ladybug en jeu, ou en solo
+	 */
+	public void chooseColor(String account, String character, LadybugColor color, Runnable onRefused) {
+		gameLoop.submit(() -> {
+			var seat = ladybugNames().indexOf(character);
+			if (gameRunning || !isOrganizer(account) || seat < 0 || !gameModel.chooseLadybugColor(seat, color)) {
+				onRefused.run();
+				return;
+			}
 			publish();
 		});
 	}
@@ -263,8 +313,9 @@ public class WaitingRoom {
 	 * les derniers arrivés en trop le rendent. Ladybug reste prise.
 	 */
 	private void freeExtraSeats() {
-		var extras = new ArrayList<>(members.stream().filter(member -> players.characterOf(member)
-		        .filter(character -> !PlayerInputs.LADYBUG.equals(character)).isPresent()).toList());
+		var extras = new ArrayList<>(members.stream()
+		        .filter(member -> players.characterOf(member).filter(character -> !players.isLadybug(character)).isPresent())
+		        .toList());
 		while (seated() > expectedPlayers && !extras.isEmpty()) {
 			var extra = extras.remove(extras.size() - 1);
 			readyMembers.remove(extra);
@@ -293,10 +344,24 @@ public class WaitingRoom {
 	}
 
 	private List<String> characters() {
-		var characters = new ArrayList<String>();
-		characters.add(PlayerInputs.LADYBUG);
+		var characters = new ArrayList<String>(ladybugNames());
 		characters.addAll(ghostNames.get());
 		return characters;
+	}
+
+	/** Les noms des Ladybug en jeu, dans l'ordre : le premier est {@link PlayerInputs#LADYBUG}. */
+	private List<String> ladybugNames() {
+		return ladybugs.getLadybugs().stream().map(ladybug -> ladybug.getName()).toList();
+	}
+
+	/** Un Ladybug que la partie n'utilise plus : le joueur qui le tenait le rend. */
+	private boolean isOutOfPlay(String character) {
+		return !ladybugNames().contains(character) && ladybugs.names().contains(character);
+	}
+
+	/** Un Ladybug de plus en jeu, c'est une place de plus. */
+	private int maxPlayers() {
+		return maxPlayers - 1 + ladybugs.getLadybugs().size();
 	}
 
 	private long seated() {
@@ -307,11 +372,11 @@ public class WaitingRoom {
 		return expectedPlayers == 0 || seated() < expectedPlayers;
 	}
 
-	/** Quelqu'un tient Ladybug et chaque joueur a confirmé son personnage. */
+	/** Quelqu'un tient un Ladybug et chaque joueur a confirmé son personnage. */
 	private boolean canStart() {
 		return !gameRunning
 		        && members.stream().map(players::characterOf)
-		                .anyMatch(character -> character.filter(PlayerInputs.LADYBUG::equals).isPresent())
+		                .anyMatch(character -> character.filter(players::isLadybug).isPresent())
 		        && members.stream().filter(member -> players.characterOf(member).isPresent())
 		                .allMatch(readyMembers::contains);
 	}
@@ -324,7 +389,8 @@ public class WaitingRoom {
 		var list = members.stream().map(member -> new ServerMessage.Player(member,
 		        players.characterOf(member).orElse(null), readyMembers.contains(member), isOrganizer(member))).toList();
 		var countdown = (countdownBeats + BEATS_PER_SECOND - 1) / BEATS_PER_SECOND;
-		publisher.accept(new ServerMessage.LobbyState(list, characters(), canStart(), expectedPlayers, maxPlayers,
-		        countdown));
+		publisher.accept(new ServerMessage.LobbyState(list, characters(), canStart(), expectedPlayers, maxPlayers(),
+		        countdown, ladybugs.getLadybugs().stream()
+		                .map(ladybug -> new ServerMessage.LadybugSeat(ladybug.getName(), ladybug.getColor())).toList()));
 	}
 }

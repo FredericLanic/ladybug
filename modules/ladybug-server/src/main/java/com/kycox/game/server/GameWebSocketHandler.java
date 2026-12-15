@@ -146,6 +146,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			move(client, game);
 			var room = game.room();
 			changeSettings(client, settings, true);
+			room.setLadybugCount(client.name, 1, () -> refuse(client, RejectionReason.LADYBUG_COUNT_REFUSED));
 			room.expect(client.name, 1, () -> refuse(client, RejectionReason.PLAYER_COUNT_REFUSED));
 			room.ready(client.name, true, () -> refuse(client, RejectionReason.CONFIRMATION_REFUSED));
 			room.start(client.name, () -> refuse(client, RejectionReason.START_IMPOSSIBLE));
@@ -178,6 +179,11 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			room.choose(client.name, choice.character(), () -> refuse(client, RejectionReason.CHARACTER_UNAVAILABLE));
 		} else if (message instanceof ClientMessage.ExpectPlayers expected) {
 			room.expect(client.name, expected.count(), () -> refuse(client, RejectionReason.PLAYER_COUNT_REFUSED));
+		} else if (message instanceof ClientMessage.SetLadybugCount count) {
+			room.setLadybugCount(client.name, count.count(), () -> refuse(client, RejectionReason.LADYBUG_COUNT_REFUSED));
+		} else if (message instanceof ClientMessage.ChooseColor choice) {
+			room.chooseColor(client.name, choice.character(), choice.color(),
+			        () -> refuse(client, RejectionReason.COLOR_REFUSED));
 		} else if (message instanceof ClientMessage.Start) {
 			room.start(client.name, () -> refuse(client, RejectionReason.START_IMPOSSIBLE));
 		} else if (message instanceof ClientMessage.Ready confirmation) {

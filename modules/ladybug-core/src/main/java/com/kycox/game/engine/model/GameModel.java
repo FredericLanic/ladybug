@@ -19,8 +19,11 @@ package com.kycox.game.engine.model;
 import com.kycox.game.tools.Position;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.maze.Maze;
@@ -201,6 +204,44 @@ public class GameModel implements GameModelForController {
 		levelState.chooseLampRule(solo ? LampRule.DRAWN_FROM_LEVEL_4 : chosen);
 		currentProgramStatus.chooseStartLevel(startLevel);
 		return true;
+	}
+
+	/**
+	 * Choisit combien de Ladybug jouent la prochaine partie (de 1 au nombre de
+	 * Ladybug connus). La règle de mort suit ce nombre au départ de la partie.
+	 *
+	 * @param count le nombre de Ladybug en jeu
+	 * @return faux, sans rien changer, si le nombre est impossible ou si une partie est en cours
+	 */
+	public boolean chooseLadybugCount(int count) {
+		if (count < 1 || count > ladybugs.capacity() || !currentProgramStatus.isProgramPresentation()) {
+			return false;
+		}
+		ladybugs.setActiveCount(count);
+		// ceux qui entrent en jeu n'ont pas vu l'initialisation de la présentation (initGame)
+		ladybugs.getLadybugs().forEach(l -> {
+			l.setLeftLifes(GameMainConstants.NBR_INIT_LIFE);
+			l.setStatus(LadybugStatus.DEAD);
+		});
+		if (count == 1) {
+			// en solo, toujours le Ladybug bleu avec le logo OX
+			ladybugs.chooseColor(0, LadybugColor.BLUE);
+		}
+		return true;
+	}
+
+	/**
+	 * Choisit la couleur du Ladybug de ce rang pour la prochaine partie. Si un autre
+	 * Ladybug avait cette couleur, il prend l'ancienne.
+	 *
+	 * @param seat  le rang du Ladybug en jeu, à partir de 0 (0 : le premier)
+	 * @param color la couleur voulue
+	 * @return faux, sans rien changer, si ce rang n'est pas en jeu, si une partie est en cours
+	 *         ou si le Ladybug joue seul (il reste bleu, avec le logo OX)
+	 */
+	public boolean chooseLadybugColor(int seat, LadybugColor color) {
+		return currentProgramStatus.isProgramPresentation() && ladybugs.getLadybugs().size() > 1
+		        && ladybugs.chooseColor(seat, color);
 	}
 
 	@Override

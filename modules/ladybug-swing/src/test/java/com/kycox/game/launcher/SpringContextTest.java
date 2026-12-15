@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.launcher;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,7 +25,10 @@ import org.springframework.context.ApplicationContext;
 
 import com.kycox.game.Application;
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
+import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.loop.SwingGameLoop;
 import com.kycox.game.engine.view.MainFrame;
@@ -31,6 +50,21 @@ class SpringContextTest {
 	void theXmlCreatesTheFourGhosts() {
 		assertThat(ghostsGroup.getGhosts()).extracting(Ghost::getName)
 		        .containsExactly("Zorg", "Krok", "Blub", "Fizz");
+	}
+
+	@Test
+	void theFourLadybugsHaveUniqueNamesAndColors() {
+		var ladybugs = context.getBeansOfType(Ladybug.class).values();
+		assertThat(ladybugs).extracting(Ladybug::getName).containsExactlyInAnyOrder("Ladybug", "Paprika", "Pickle",
+		        "Bubulle");
+		assertThat(ladybugs).extracting(Ladybug::getColor).containsExactlyInAnyOrder(LadybugColor.values());
+	}
+
+	@Test
+	void theBlueLadybugIsThePrimaryOneAndAloneInTheGroup() {
+		assertThat(context.getBean(Ladybug.class).getName()).isEqualTo("Ladybug");
+		assertThat(context.getBean(LadybugsGroup.class).getLadybugs()).extracting(Ladybug::getName)
+		        .containsExactly("Ladybug");
 	}
 
 	@Test

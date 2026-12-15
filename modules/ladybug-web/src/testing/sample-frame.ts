@@ -15,7 +15,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /** Pour les tests : une image de partie, tirée du fichier de référence du protocole, sans lampe. */
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v5.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v6.json';
 import type { Frame, GameStatus } from '../protocol/messages';
 
 const reference = contract.server.find((message) => message.type === 'frame') as unknown as Frame;

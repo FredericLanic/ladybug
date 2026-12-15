@@ -32,6 +32,8 @@ import org.junit.jupiter.api.Test;
 
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -61,6 +63,7 @@ import com.kycox.game.tools.timer.TickScheduler;
 /** Les commandes du modèle du jeu : pause, salon, joueurs, nouvelle partie, arrêt. */
 class GameModelTest {
 	private final LevelRepository repository = mock(LevelRepository.class);
+	private LadybugsGroup group;
 	private final CurrentProgramStatus status = new CurrentProgramStatus(repository);
 	private final GameMessaging messaging = mock(GameMessaging.class);
 	private final GameModelManageAction manageAction = mock(GameModelManageAction.class);
@@ -85,8 +88,10 @@ class GameModelTest {
 		ghosts.setGhosts(List.of(krok, fizz));
 		playerInputs = new PlayerInputs(ladybug, ghosts);
 		lobby = new Lobby(ghosts);
+		group = new LadybugsGroup(List.of(ladybug, new Ladybug()));
+		group.setActiveCount(1);
 		model = new GameModel(status, messaging, manageAction, score, ghosts, mock(GroupMessages.class), ladybug,
-		        new LadybugsGroup(List.of(ladybug)), ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
+		        group, ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
 		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, lobby, playerInputs);
 	}
 
@@ -405,5 +410,43 @@ class GameModelTest {
 		verify(levelState).chooseLampRule(LampRule.NEVER);
 		model.chooseSettings(true, 1, true);
 		verify(levelState).chooseLampRule(LampRule.DRAWN_FROM_LEVEL_4);
+	}
+
+	@Test
+	@DisplayName("le nombre de Ladybug se règle à l'écran de présentation, de 1 au nombre de Ladybug connus")
+	void ladybugCountIsChosenBeforeTheGame() {
+		assertThat(model.chooseLadybugCount(2)).isFalse();
+
+		status.setProgramPresentation();
+
+		assertThat(model.chooseLadybugCount(0)).isFalse();
+		assertThat(model.chooseLadybugCount(3)).isFalse();
+		assertThat(group.getLadybugs()).hasSize(1);
+		assertThat(model.chooseLadybugCount(2)).isTrue();
+		assertThat(group.getLadybugs()).hasSize(2);
+		// le Ladybug qui entre en jeu a ses vies et attend le départ, comme les autres
+		assertThat(group.getLadybugs().get(1).getLeftLifes()).isEqualTo(GameMainConstants.NBR_INIT_LIFE);
+		assertThat(group.getLadybugs().get(1).getStatus()).isEqualTo(LadybugStatus.DEAD);
+	}
+
+	@Test
+	@DisplayName("à plusieurs, la couleur se choisit à l'écran de présentation ; en solo, le Ladybug reste bleu")
+	void ladybugColorIsChosenBeforeTheGame() {
+		assertThat(model.chooseLadybugColor(0, LadybugColor.RED)).isFalse();
+
+		status.setProgramPresentation();
+
+		assertThat(model.chooseLadybugColor(0, LadybugColor.RED)).as("en solo, toujours bleu").isFalse();
+		assertThat(ladybug.getColor()).isEqualTo(LadybugColor.BLUE);
+
+		model.chooseLadybugCount(2);
+
+		assertThat(model.chooseLadybugColor(2, LadybugColor.RED)).isFalse();
+		assertThat(model.chooseLadybugColor(0, LadybugColor.RED)).isTrue();
+		assertThat(ladybug.getColor()).isEqualTo(LadybugColor.RED);
+
+		model.chooseLadybugCount(1);
+
+		assertThat(ladybug.getColor()).as("retour en solo : bleu").isEqualTo(LadybugColor.BLUE);
 	}
 }

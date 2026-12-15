@@ -71,6 +71,34 @@ class DeathRuleTest {
 	}
 
 	@Test
+	@DisplayName("la règle suivie change avec le nombre de Ladybug réglé après sa création")
+	void theFollowingRuleChoosesAtTheStartOfTheGame() {
+		var group = new LadybugsGroup(List.of(first, second));
+		group.setActiveCount(1);
+		var rule = DeathRule.following(new GameModelDependencies(status, mock(GameMessaging.class), score,
+		        mock(GhostsGroup.class), mock(GroupMessages.class), first, group, dying, mock(NewSounds.class), maze,
+		        mock(LevelState.class), mock(Doors.class), mock(SuperPowerTimer.class), mock(TickScheduler.class)));
+
+		rule.ladybugsCaught();
+		verify(first).setStatus(LadybugStatus.DYING);
+		when(first.getStatus()).thenReturn(LadybugStatus.DYING);
+		assertThat(rule.isAgonyScene()).isTrue();
+		assertThat(rule.isDeathScene()).isFalse();
+
+		group.setActiveCount(2);
+		when(second.isCaught()).thenReturn(true);
+		rule.beat();
+		rule.ladybugsCaught();
+		rule.moveLadybugs();
+		rule.settleDeaths();
+
+		verify(second).startAgony(1200);
+		assertThat(rule.isAgonyScene()).isFalse();
+		assertThat(rule.isDeathScene()).isFalse();
+		assertThat(rule.isDyingSoundStarting()).isTrue();
+	}
+
+	@Test
 	@DisplayName("un seul Ladybug : règle classique, la partie se fige")
 	void oneLadybugUsesTheClassicRule() {
 		var rule = ruleFor(first);

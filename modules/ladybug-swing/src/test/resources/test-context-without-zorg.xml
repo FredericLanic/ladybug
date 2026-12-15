@@ -141,8 +141,32 @@
 
 	<bean id="Ladybug"
 		  class="com.kycox.game.body.ladybug.Ladybug"
+		  scope="singleton" primary="true">
+		<property name="speedFunction" ref="SpeedFunctionLadybug" />
+		<property name="color" value="BLUE" />
+	</bean>
+
+	<!-- Les trois autres Ladybug : dans le groupe, mais hors jeu tant que le nombre n'est pas réglé. -->
+	<bean id="Paprika"
+		  class="com.kycox.game.body.ladybug.Ladybug"
 		  scope="singleton">
 		<property name="speedFunction" ref="SpeedFunctionLadybug" />
+		<property name="name" value="Paprika" />
+		<property name="color" value="RED" />
+	</bean>
+	<bean id="Pickle"
+		  class="com.kycox.game.body.ladybug.Ladybug"
+		  scope="singleton">
+		<property name="speedFunction" ref="SpeedFunctionLadybug" />
+		<property name="name" value="Pickle" />
+		<property name="color" value="GREEN" />
+	</bean>
+	<bean id="Bubulle"
+		  class="com.kycox.game.body.ladybug.Ladybug"
+		  scope="singleton">
+		<property name="speedFunction" ref="SpeedFunctionLadybug" />
+		<property name="name" value="Bubulle" />
+		<property name="color" value="PURPLE" />
 	</bean>
 
 	<bean id="LadybugsGroup"
@@ -150,8 +174,13 @@
 		<constructor-arg>
 			<list>
 				<ref bean="Ladybug" />
+				<ref bean="Paprika" />
+				<ref bean="Pickle" />
+				<ref bean="Bubulle" />
 			</list>
 		</constructor-arg>
+		<!-- Un seul Ladybug joue tant que la salle n'a pas réglé le nombre (1 à 4). -->
+		<property name="activeCount" value="1" />
 	</bean>
 
 </beans>
