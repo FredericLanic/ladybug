@@ -57,8 +57,13 @@ public class GhostsGroup {
 		return ghosts.stream().anyMatch(g -> g.getGhostActions().isToBeTeleported());
 	}
 
-	public void manageNewLifeUnComputedGhost() {
-		ghosts.stream().filter(g -> !g.isComputed()).forEach(Ghost::manageNewLife);
+	/**
+	 * Chaque fantôme qui vient d'attraper un Ladybug gagne une vie, sans plafond
+	 * (humain ou ordinateur : un fantôme repris par l'ordinateur peut ainsi
+	 * regagner de quoi revenir à son joueur).
+	 */
+	public void catchersGainALife() {
+		ghosts.stream().filter(g -> g.getGhostActions().isEatLadybug()).forEach(Ghost::gainsALife);
 	}
 
 	/**
@@ -91,7 +96,11 @@ public class GhostsGroup {
 
 	/** Ce fantôme (par son nom) est rendu à l'ordinateur : son joueur n'est pas revenu (C57). */
 	public void giveBackToComputer(String name) {
-		ghosts.stream().filter(ghost -> ghost.getName().equals(name)).forEach(ghost -> ghost.setComputed(true));
+		ghosts.stream().filter(ghost -> ghost.getName().equals(name)).forEach(ghost -> {
+			ghost.setComputed(true);
+			// son joueur est parti : plus personne à qui le rendre
+			ghost.setTakenOver(false);
+		});
 	}
 
 	/** Tous les fantômes sont joués par l'ordinateur (mode un joueur). */
@@ -211,25 +220,34 @@ public class GhostsGroup {
 	}
 
 	/**
-	 * Règle C50 (étape 5.3) : un fantôme humain qui n'a plus de vie est rendu à
-	 * l'ordinateur, tant qu'il reste d'autres fantômes humains en vie. Le dernier
-	 * n'est pas rendu : c'est lui qui termine la partie des fantômes.
+	 * Règle C50 (tranche 5 des Ladybug multiples) : un fantôme humain qui n'a plus
+	 * de vie est repris par l'ordinateur, le dernier compris : la partie continue.
+	 * Il est marqué « repris » : il revient à son joueur s'il regagne une vie.
+	 *
+	 * @return les fantômes repris à ce battement, pour prévenir leur joueur
 	 */
-	public void releaseEliminatedHumanGhosts() {
-		var humans = getHumanGhosts();
-		var eliminated = humans.stream().filter(g -> g.getLeftLifes() <= 0).toList();
-		if (!eliminated.isEmpty() && eliminated.size() < humans.size()) {
-			eliminated.forEach(ghost -> ghost.setComputed(true));
-		}
+	public List<Ghost> releaseEliminatedHumanGhosts() {
+		var eliminated = getHumanGhosts().stream().filter(g -> g.getLeftLifes() <= 0).toList();
+		eliminated.forEach(ghost -> {
+			ghost.setComputed(true);
+			ghost.setTakenOver(true);
+		});
+		return eliminated;
 	}
 
 	/**
-	 * Vrai quand tous les fantômes joués par des humains sont éliminés (règle C50).
-	 * Avec un seul fantôme humain : dès qu'il n'a plus de vie, comme avant 5.3.
+	 * Un fantôme repris par l'ordinateur qui a regagné une vie (en attrapant un
+	 * Ladybug) revient à son joueur, avec une boîte aux lettres vide.
+	 *
+	 * @return les fantômes rendus à ce battement, pour prévenir leur joueur
 	 */
-	public boolean allHumanGhostsEliminated() {
-		var humans = getHumanGhosts();
-		return !humans.isEmpty() && humans.stream().allMatch(g -> g.getLeftLifes() <= 0);
+	public List<Ghost> returnRecoveredGhostsToTheirPlayers() {
+		var recovered = ghosts.stream().filter(g -> g.isTakenOver() && g.getLeftLifes() > 0).toList();
+		recovered.forEach(ghost -> {
+			setHumanPlayer(ghost);
+			ghost.setTakenOver(false);
+		});
+		return recovered;
 	}
 
 	public void changeGhostCamouflage() {

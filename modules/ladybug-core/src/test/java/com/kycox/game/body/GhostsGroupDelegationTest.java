@@ -98,12 +98,17 @@ class GhostsGroupDelegationTest {
 	}
 
 	@Test
-	@DisplayName("Nouvelle vie : seuls les fantômes humains sont concernés")
-	void newLifeOnlyForHumanGhosts() {
-		group.manageNewLifeUnComputedGhost();
+	@DisplayName("Une vie de plus pour les seuls fantômes qui viennent d'attraper un Ladybug, humains ou ordinateur")
+	void onlyTheCatchersGainALife() {
+		var caught = new GhostActions();
+		caught.setEatLadybug(true);
+		when(computed.getGhostActions()).thenReturn(caught);
+		when(human.getGhostActions()).thenReturn(new GhostActions());
 
-		verify(human).manageNewLife();
-		verify(computed, never()).manageNewLife();
+		group.catchersGainALife();
+
+		verify(computed).gainsALife();
+		verify(human, never()).gainsALife();
 	}
 
 	@Test

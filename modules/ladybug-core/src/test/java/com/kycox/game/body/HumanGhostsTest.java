@@ -18,6 +18,7 @@ package com.kycox.game.body;
 
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.testutil.Ghosts;
+import com.kycox.game.tools.GameMainConstants;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -33,8 +34,8 @@ import com.kycox.game.engine.model.PlayerInputs;
 
 /**
  * Plusieurs fantômes joués par des humains (étape 5.3) et la règle C50 : un
- * fantôme humain sans vie est rendu à l'ordinateur ; la partie des fantômes
- * s'arrête quand tous les fantômes humains sont éliminés.
+ * fantôme humain sans vie est repris par l'ordinateur (le dernier aussi) et
+ * revient à son joueur s'il regagne une vie ; la partie continue.
  */
 class HumanGhostsTest {
 	private final Ghost krok = Ghosts.named("Krok");
@@ -66,42 +67,109 @@ class HumanGhostsTest {
 	}
 
 	@Test
-	@DisplayName("un fantôme humain éliminé est rendu à l'ordinateur, la partie continue")
+	@DisplayName("un fantôme humain sans vie est repris par l'ordinateur, la partie continue")
 	void anEliminatedHumanGhostGoesBackToTheComputer() {
 		ghosts.setHumanPlayer(fizz);
 		ghosts.setHumanPlayer(blub);
 		fizz.setLeftLifes(0);
 
-		ghosts.releaseEliminatedHumanGhosts();
+		var released = ghosts.releaseEliminatedHumanGhosts();
 
+		assertThat(released).containsExactly(fizz);
 		assertThat(fizz.isComputed()).isTrue();
+		assertThat(fizz.isTakenOver()).isTrue();
 		assertThat(ghosts.getHumanGhosts()).containsExactly(blub);
-		assertThat(ghosts.allHumanGhostsEliminated()).isFalse();
 	}
 
 	@Test
-	@DisplayName("le dernier fantôme humain éliminé termine la partie, sans être rendu")
-	void theLastHumanGhostEndsTheGame() {
+	@DisplayName("le dernier fantôme humain sans vie est repris lui aussi : la partie continue")
+	void theLastHumanGhostIsTakenOverToo() {
 		ghosts.setHumanPlayer(fizz);
 		fizz.setLeftLifes(0);
 
 		ghosts.releaseEliminatedHumanGhosts();
 
-		assertThat(fizz.isComputed()).as("comme avant l'étape 5").isFalse();
-		assertThat(ghosts.allHumanGhostsEliminated()).isTrue();
+		assertThat(fizz.isComputed()).isTrue();
+		assertThat(fizz.isTakenOver()).isTrue();
+		assertThat(ghosts.getHumanGhosts()).isEmpty();
 	}
 
 	@Test
-	@DisplayName("deux fantômes humains éliminés au même battement : la partie s'arrête")
-	void twoEliminatedAtOnceEndTheGame() {
+	@DisplayName("deux fantômes humains sans vie au même battement sont repris ensemble")
+	void twoEliminatedAtOnceAreTakenOverTogether() {
 		ghosts.setHumanPlayer(fizz);
 		ghosts.setHumanPlayer(blub);
 		fizz.setLeftLifes(0);
 		blub.setLeftLifes(0);
 
+		var released = ghosts.releaseEliminatedHumanGhosts();
+
+		assertThat(released).containsExactly(fizz, blub);
+	}
+
+	@Test
+	@DisplayName("un fantôme repris qui regagne une vie revient à son joueur, boîte aux lettres vidée")
+	void aTakenOverGhostThatGainsALifeReturnsToItsPlayer() {
+		ghosts.setHumanPlayer(fizz);
+		fizz.setLeftLifes(0);
+		ghosts.releaseEliminatedHumanGhosts();
+		fizz.getPlayerInput().request(GameMainConstants.POINT_LEFT);
+		fizz.gainsALife();
+
+		var returned = ghosts.returnRecoveredGhostsToTheirPlayers();
+
+		assertThat(returned).containsExactly(fizz);
+		assertThat(fizz.isComputed()).isFalse();
+		assertThat(fizz.isTakenOver()).isFalse();
+		assertThat(fizz.getPlayerInput().requested()).isEqualTo(GameMainConstants.POINT_ZERO);
+	}
+
+	@Test
+	@DisplayName("un fantôme repris reste à l'ordinateur tant qu'il n'a pas de vie")
+	void aTakenOverGhostWithoutLifeStaysWithTheComputer() {
+		ghosts.setHumanPlayer(fizz);
+		fizz.setLeftLifes(0);
 		ghosts.releaseEliminatedHumanGhosts();
 
-		assertThat(ghosts.allHumanGhostsEliminated()).isTrue();
+		assertThat(ghosts.returnRecoveredGhostsToTheirPlayers()).isEmpty();
+		assertThat(fizz.isComputed()).isTrue();
+	}
+
+	@Test
+	@DisplayName("un fantôme qui n'a jamais eu de joueur ne revient à personne, même avec des vies")
+	void aGhostThatNeverHadAPlayerStaysWithTheComputer() {
+		assertThat(ghosts.returnRecoveredGhostsToTheirPlayers()).isEmpty();
+		assertThat(krok.isComputed()).isTrue();
+	}
+
+	@Test
+	@DisplayName("le joueur parti, son fantôme repris ne lui est plus rendu")
+	void aGhostWhosePlayerLeftIsNotReturned() {
+		ghosts.setHumanPlayer(fizz);
+		fizz.setLeftLifes(0);
+		ghosts.releaseEliminatedHumanGhosts();
+
+		ghosts.giveBackToComputer("Fizz");
+		fizz.gainsALife();
+
+		assertThat(fizz.isTakenOver()).isFalse();
+		assertThat(ghosts.returnRecoveredGhostsToTheirPlayers()).isEmpty();
+		assertThat(fizz.isComputed()).isTrue();
+	}
+
+	@Test
+	@DisplayName("un fantôme gagne une vie en attrapant un Ladybug, sans plafond, humain ou ordinateur")
+	void aCatcherGainsALifeWithoutCeiling() {
+		ghosts.setHumanPlayer(fizz);
+		fizz.setLeftLifes(9);
+		fizz.getGhostActions().setEatLadybug(true);
+		krok.getGhostActions().setEatLadybug(true);
+
+		ghosts.catchersGainALife();
+
+		assertThat(fizz.getLeftLifes()).isEqualTo(10);
+		assertThat(krok.getLeftLifes()).isEqualTo(4);
+		assertThat(blub.getLeftLifes()).isEqualTo(3);
 	}
 
 	@Test
@@ -121,11 +189,5 @@ class HumanGhostsTest {
 	@DisplayName("une couleur absente du XML donne quand même un fantôme humain (avant : aucun)")
 	void aMissingColorStillGivesAHumanGhost() {
 		assertThat(ghosts.chooseHumanGhost(GhostColor.ORANGE)).isPresent();
-	}
-
-	@Test
-	@DisplayName("en solo, la partie des fantômes ne s'arrête jamais")
-	void soloNeverEndsTheGhostsGame() {
-		assertThat(ghosts.allHumanGhostsEliminated()).isFalse();
 	}
 }

@@ -72,7 +72,7 @@ class GameModelDependenciesStatesTest {
 	@Test
 	@DisplayName("un état du jeu retrouve chaque objet partagé reçu dans ses dépendances")
 	void aStateFindsEverySharedObject() {
-		var state = new GameModelGhostIsDead(dependencies);
+		var state = new GameModelNoAction(dependencies);
 
 		assertThat(state.getCurrentGameStatus()).isSameAs(dependencies.currentGameStatus());
 		assertThat(state.getGameScore()).isSameAs(dependencies.gameScore());
@@ -83,14 +83,6 @@ class GameModelDependenciesStatesTest {
 		assertThat(state.getNewSounds()).isSameAs(dependencies.newSounds());
 		assertThat(state.getMaze()).isSameAs(dependencies.maze());
 		assertThat(state.getLevelState()).isSameAs(dependencies.levelState());
-	}
-
-	@Test
-	@DisplayName("quand un fantôme est mort, la partie se termine")
-	void aDeadGhostEndsTheGame() {
-		new GameModelGhostIsDead(dependencies).programBeat();
-
-		verify(status).setGameEnd();
 	}
 
 	@Test

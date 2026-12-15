@@ -61,6 +61,15 @@ public class Ghost extends UserBody {
 	@Setter
 	private boolean computed = true;
 	/**
+	 * Vrai quand l'ordinateur a repris ce fantôme à son joueur faute de vie : il le
+	 * lui rend s'il regagne une vie. Faux pour un fantôme qui n'a jamais eu de
+	 * joueur, ou dont le joueur est parti.
+	 */
+	@Getter
+	@Setter
+	private boolean takenOver = false;
+
+	/**
 	 * Actions du dernier battement. Jamais nulles depuis l'étape 4.2 (D23) : avant,
 	 * elles n'existaient qu'après le premier battement de l'écran de présentation,
 	 * et une touche pressée plus tôt faisait planter le jeu.
@@ -178,6 +187,11 @@ public class Ghost extends UserBody {
 
 	public boolean isCamouflage() {
 		return camouflage;
+	}
+
+	/** Une vie de plus, sans plafond : ce fantôme vient d'attraper un Ladybug. */
+	public void gainsALife() {
+		setLeftLifes(getLeftLifes() + 1);
 	}
 
 	public void setBehaviour(GhostBehaviour behaviour) {

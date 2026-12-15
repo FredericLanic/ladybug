@@ -219,7 +219,7 @@ class GhostsGroupStateTest {
 	}
 
 	@Test
-	@DisplayName("un fantôme humain qui a encore des vies n'est ni rendu ni compté comme éliminé")
+	@DisplayName("un fantôme humain qui a encore des vies n'est pas repris par l'ordinateur")
 	void aLivingHumanGhostKeepsPlaying() {
 		group.setLeftLifes(1);
 		group.setHumanPlayer(krok);
@@ -228,7 +228,6 @@ class GhostsGroupStateTest {
 		group.releaseEliminatedHumanGhosts();
 
 		assertThat(group.getHumanGhosts()).containsExactly(krok, fizz);
-		assertThat(group.allHumanGhostsEliminated()).isFalse();
 	}
 
 	@Test
