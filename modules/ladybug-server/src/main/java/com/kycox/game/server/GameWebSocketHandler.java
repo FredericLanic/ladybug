@@ -184,6 +184,9 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		} else if (message instanceof ClientMessage.ChooseColor choice) {
 			room.chooseColor(client.name, choice.character(), choice.color(),
 			        () -> refuse(client, RejectionReason.COLOR_REFUSED));
+		} else if (message instanceof ClientMessage.SetLadybugPilot pilot) {
+			room.setLadybugPilot(client.name, pilot.character(), pilot.computer(),
+			        () -> refuse(client, RejectionReason.PILOT_REFUSED));
 		} else if (message instanceof ClientMessage.Start) {
 			room.start(client.name, () -> refuse(client, RejectionReason.START_IMPOSSIBLE));
 		} else if (message instanceof ClientMessage.Ready confirmation) {

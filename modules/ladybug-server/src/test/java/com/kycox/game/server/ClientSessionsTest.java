@@ -105,4 +105,29 @@ class ClientSessionsTest {
 
 		verify(silent, never()).encode(any(ServerMessage.class));
 	}
+
+	@Test
+	void aMessageForACharacterReachesOnlyThePlayerWhoHoldsIt() {
+		var named = new ClientSessions(codec, player -> player.startsWith("joueur") ? "Krok" : null);
+		var holder = mock(ClientConnection.class);
+		var watcher = mock(ClientConnection.class);
+		named.join(holder, welcome);
+		named.join(watcher, new ServerMessage.Welcome(1, "curieux"));
+
+		named.sendToCharacter("Krok", other);
+		named.sendToCharacter("Fizz", layout);
+
+		assertThat(receivedBy(holder)).contains(other).doesNotContain(layout);
+		assertThat(receivedBy(watcher)).doesNotContain(other).doesNotContain(layout);
+	}
+
+	@Test
+	void aSimpleSinkIgnoresAMessageForACharacter() {
+		var sent = new ArrayList<ServerMessage>();
+		MessageSink sink = sent::add;
+
+		sink.sendToCharacter("Krok", other);
+
+		assertThat(sent).isEmpty();
+	}
 }

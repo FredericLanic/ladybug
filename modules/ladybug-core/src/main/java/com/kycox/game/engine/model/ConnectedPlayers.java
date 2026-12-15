@@ -86,6 +86,11 @@ public class ConnectedPlayers {
 		        : playerInputs.ghost(character));
 	}
 
+	/** Vrai si l'ordinateur a repris ce fantôme parce que son joueur n'a plus de vie. */
+	public boolean isGhostTakenOver(String character) {
+		return ghostsGroup.getGhosts().stream().anyMatch(ghost -> ghost.getName().equals(character) && ghost.isTakenOver());
+	}
+
 	/** Vrai si ce personnage est un Ladybug en jeu (et non un fantôme). */
 	public boolean isLadybug(String character) {
 		return ladybugs.getLadybugs().stream().anyMatch(ladybug -> ladybug.getName().equals(character));
@@ -104,7 +109,8 @@ public class ConnectedPlayers {
 			return false;
 		}
 		if (isLadybug(character)) {
-			return true;
+			// un Ladybug que l'ordinateur pilote n'est pas à prendre
+			return ladybugs.getLadybugs().stream().noneMatch(l -> l.getName().equals(character) && l.isComputed());
 		}
 		var exists = ghostsGroup.getGhosts().stream().map(Ghost::getName).anyMatch(character::equals);
 		var others = characters.entrySet().stream().filter(entry -> !entry.getKey().equals(account))

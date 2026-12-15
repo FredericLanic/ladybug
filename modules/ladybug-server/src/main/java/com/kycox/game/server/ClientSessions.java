@@ -66,6 +66,16 @@ public class ClientSessions implements MessageSink {
 		        .send(texts.computeIfAbsent(characterOf.apply(player), character -> text(messageFor.apply(character)))));
 	}
 
+	@Override
+	public void sendToCharacter(String character, ServerMessage message) {
+		var text = text(message);
+		connections.forEach((connection, player) -> {
+			if (character.equals(characterOf.apply(player))) {
+				connection.send(text);
+			}
+		});
+	}
+
 	/** Le message commun n'est écrit en JSON qu'une fois, quel que soit le nombre de navigateurs. */
 	private TextMessage text(ServerMessage message) {
 		return new TextMessage(codec.encode(message));

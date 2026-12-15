@@ -18,4 +18,11 @@ public interface MessageSink {
 	default void sendToEach(Function<String, ServerMessage> messageFor) {
 		send(messageFor.apply(null));
 	}
+
+	/**
+	 * Un message pour les navigateurs dont le joueur tient ce personnage ; personne d'autre
+	 * ne le reçoit. Par défaut, rien n'est envoyé.
+	 */
+	default void sendToCharacter(String character, ServerMessage message) {
+	}
 }

@@ -43,6 +43,7 @@ import com.kycox.game.tools.Position;
         @JsonSubTypes.Type(value = ServerMessage.LobbyState.class, name = "lobby"),
         @JsonSubTypes.Type(value = ServerMessage.Layout.class, name = "layout"),
         @JsonSubTypes.Type(value = ServerMessage.Frame.class, name = "frame"),
+        @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
         @JsonSubTypes.Type(value = ServerMessage.SessionCreated.class, name = "sessionCreated") })
 public sealed interface ServerMessage {
 
@@ -53,6 +54,16 @@ public sealed interface ServerMessage {
 	/** La session demandée est ouverte : le code à donner aux invités. */
 	record SessionCreated(String code) implements ServerMessage {
 		public SessionCreated {
+			Objects.requireNonNull(code, "code");
+		}
+	}
+
+	/**
+	 * Un message pour un seul joueur. Le serveur n'envoie que le code : chaque client
+	 * écrit la phrase dans la langue de son joueur.
+	 */
+	record Notice(NoticeCode code) implements ServerMessage {
+		public Notice {
 			Objects.requireNonNull(code, "code");
 		}
 	}
@@ -84,8 +95,8 @@ public sealed interface ServerMessage {
 		}
 	}
 
-	/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, et sa couleur. */
-	record LadybugSeat(String name, LadybugColor color) {
+	/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa couleur, et vrai si l'ordinateur le pilote. */
+	record LadybugSeat(String name, LadybugColor color, boolean computer) {
 	}
 
 	/** Une personne du salon ; {@code character} vaut {@code null} pour un spectateur. */

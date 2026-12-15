@@ -83,7 +83,9 @@ public class GameConfiguration {
 	        LadybugsGroup ladybugs, GhostsGroup groupGhosts, Lobby lobby, List<MessageSink> sinks, SoundDurations soundDurations) {
 		return new WaitingRoom(gameLoop, connectedPlayers, gameModel, ladybugs,
 		        () -> groupGhosts.getGhosts().stream().map(Ghost::getName).toList(), 1 + lobby.maxHumanGhosts(),
-		        message -> sinks.forEach(sink -> sink.send(message)), soundDurations.of(Sounds.GAME_BEGIN_LEVEL));
+		        message -> sinks.forEach(sink -> sink.send(message)),
+		        (character, message) -> sinks.forEach(sink -> sink.sendToCharacter(character, message)),
+		        soundDurations.of(Sounds.GAME_BEGIN_LEVEL));
 	}
 
 	@Bean
