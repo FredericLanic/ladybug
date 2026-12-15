@@ -34,7 +34,7 @@ import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.maze.path.Dijkstra;
+import com.kycox.game.maze.path.DistanceMap;
 
 /**
  * Comportement commun des fantômes calculés par l'ordinateur
@@ -134,8 +134,8 @@ class GhostMovementTest {
 			if (entry.getValue() == 0 || !closeEnough) {
 				continue;
 			}
-			var path = Dijkstra.getShorterWay(start, ladybugBlock, maze);
-			var awayDirection = new Position(path.get(0).x() - path.get(1).x(), path.get(0).y() - path.get(1).y());
+			var towardLadybug = DistanceMap.from(ladybugBlock, maze, false).directionTowardStart(start);
+			var awayDirection = new Position(-towardLadybug.x(), -towardLadybug.y());
 			var awayBlock = neighbourInDirection(start, awayDirection);
 			if (!LevelFixtures.openNeighbours(start, maze).contains(awayBlock)) {
 				// mur derrière le fantôme : il erre au hasard, rien à vérifier ici
