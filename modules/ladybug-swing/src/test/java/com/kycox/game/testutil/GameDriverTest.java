@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,6 +31,7 @@ import com.kycox.game.constant.game.GameStatus;
 /**
  * Le banc d'essai pilote le vrai jeu, sans écran (étape 3.5.2a).
  */
+@Tag("integration")
 class GameDriverTest {
 	@TempDir
 	Path saveDirectory;

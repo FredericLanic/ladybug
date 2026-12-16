@@ -29,6 +29,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
@@ -40,6 +41,7 @@ import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.maze.repo.LevelRepository;
 
 /** Le serveur assemble un jeu complet sans le bureau (étape W2b). */
+@Tag("integration")
 class ServerApplicationTest {
 
 	@TempDir

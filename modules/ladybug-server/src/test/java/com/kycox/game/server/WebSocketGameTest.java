@@ -29,6 +29,7 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -53,6 +54,7 @@ import com.kycox.game.tools.GameRandom;
  * Il note aussi la taille des messages, au niveau 1 (le plus de gommes).
  */
 @Timeout(60)
+@Tag("functional")
 class WebSocketGameTest {
 	private static final Logger logger = LoggerFactory.getLogger(WebSocketGameTest.class);
 

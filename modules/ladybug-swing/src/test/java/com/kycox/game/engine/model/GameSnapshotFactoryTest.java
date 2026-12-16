@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -37,6 +38,7 @@ import com.kycox.game.tools.Position;
  * Tests de {@link GameSnapshotFactory} : la photo de la partie reprend bien le
  * modèle, et personne ne peut la modifier (étape 4.6).
  */
+@Tag("integration")
 class GameSnapshotFactoryTest {
 	@TempDir
 	Path saveDirectory;

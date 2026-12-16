@@ -27,6 +27,7 @@ import javax.swing.JPanel;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -42,6 +43,7 @@ import com.kycox.game.testutil.GameDriver;
  * jeu sans écran (étape 3.5.3c). Seul Échap sur l'écran de présentation n'est pas
  * testé : il ferme le programme ({@code System.exit}) ; le robot le vérifie.
  */
+@Tag("integration")
 class KeyboardControllerTest {
 	private static final JPanel SOURCE = new JPanel();
 

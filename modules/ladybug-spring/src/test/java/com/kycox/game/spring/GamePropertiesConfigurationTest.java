@@ -19,12 +19,14 @@ package com.kycox.game.spring;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 /**
  * Spring lit {@code ladybug.properties} et en fait le {@code GameProperties} du jeu.
  */
+@Tag("integration")
 class GamePropertiesConfigurationTest {
 
 	@Test

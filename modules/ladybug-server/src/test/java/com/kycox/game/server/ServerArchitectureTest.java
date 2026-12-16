@@ -25,6 +25,7 @@ import com.kycox.game.input.PlayerInput;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTag;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
@@ -33,6 +34,7 @@ import com.tngtech.archunit.lang.ArchRule;
  * compilateur le refuse déjà), mais AWT, Swing et le son font partie du JDK.
  */
 @AnalyzeClasses(packages = "com.kycox.game", importOptions = ImportOption.DoNotIncludeTests.class)
+@ArchTag("architecture")
 class ServerArchitectureTest {
 
 	@ArchTest

@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -28,6 +29,7 @@ import com.kycox.game.tools.GameMainConstants;
 /**
  * Le journal note ce qui change dans la partie (étape 3.5.2b).
  */
+@Tag("integration")
 class GameJournalTest {
 	@TempDir
 	Path saveDirectory;

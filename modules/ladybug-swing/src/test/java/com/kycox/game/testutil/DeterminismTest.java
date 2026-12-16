@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.io.TempDir;
  * mêmes touches, même partie, au battement près. C'est la condition du golden
  * master (3.5.2d) et, plus tard, du mode réseau.
  */
+@Tag("functional")
 class DeterminismTest {
 	/** 60 secondes de jeu. */
 	private static final int BEATS = 1500;

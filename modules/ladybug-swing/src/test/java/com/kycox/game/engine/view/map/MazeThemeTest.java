@@ -26,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -78,6 +79,7 @@ class MazeThemeTest {
 		        .isInstanceOf(IllegalArgumentException.class);
 	}
 
+	@Tag("integration")
 	@Test
 	@DisplayName("ladybug.properties reproduit le thème d'origine, avec les murs en tube")
 	void propertiesFileMatchesTheDefaults() throws IOException {

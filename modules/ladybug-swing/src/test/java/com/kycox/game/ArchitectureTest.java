@@ -20,6 +20,7 @@ import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.junit.ArchTag;
 import java.util.Set;
 
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -48,6 +49,7 @@ import com.kycox.game.input.PlayerInput;
  */
 @AnalyzeClasses(packages = "com.kycox.game", importOptions = { ImportOption.DoNotIncludeTests.class,
         DoNotIncludeTestJars.class })
+@ArchTag("architecture")
 class ArchitectureTest {
 
 	/** Le cœur du jeu : règles, personnages, labyrinthe, entrées, photo de la partie. */

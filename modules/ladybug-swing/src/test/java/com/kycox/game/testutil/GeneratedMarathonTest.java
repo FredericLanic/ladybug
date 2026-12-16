@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
@@ -40,6 +41,7 @@ import com.kycox.game.constant.game.GameStatus;
  * entre plusieurs processus ({@code scripts/marathon-parallele.cmd}).</p>
  */
 @EnabledIfSystemProperty(named = "marathon.parties", matches = "\\d+")
+@Tag("functional")
 class GeneratedMarathonTest {
 	private static final int FIRST_GENERATED_LEVEL = 9;
 	/** Battements sans changement de niveau avant de déclarer le robot bloqué (≈ 20 min de jeu). */

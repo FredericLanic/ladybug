@@ -18,6 +18,7 @@ package com.kycox.game.launcher;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,6 +33,7 @@ import com.kycox.game.body.ghost.Ghost;
  */
 @SpringBootTest(classes = Application.class,
         properties = ConfigLocations.SPRING_XML_PROPERTY + "=classpath:test-context-without-zorg.xml")
+@Tag("integration")
 class ExternalSpringXmlTest {
 	@Autowired
 	private GhostsGroup ghostsGroup;

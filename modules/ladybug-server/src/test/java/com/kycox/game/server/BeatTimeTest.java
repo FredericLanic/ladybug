@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Set;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,6 +49,7 @@ import com.kycox.game.tools.GameRandom;
  * l'autre : les chiffres sont écrits dans la sortie et reportés au journal.
  */
 @EnabledIfSystemProperty(named = "beat.measure", matches = "true")
+@Tag("functional")
 class BeatTimeTest {
 	private static final long BEAT_NANOS = 40_000_000L;
 	private static final int WARM_UP_BEATS = 200;

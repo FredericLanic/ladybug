@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.awt.Color;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.env.MapPropertySource;
@@ -66,6 +67,7 @@ class ViewConfigurationTest {
 		assertThat(theme.tubeWalls()).isFalse();
 	}
 
+	@Tag("integration")
 	@Test
 	@DisplayName("un ancien XML qui définit encore MazeTheme ne casse pas le démarrage : le thème des propriétés l'emporte")
 	void anOldXmlWithItsOwnThemeDoesNotBreakTheStartup() {
@@ -78,6 +80,7 @@ class ViewConfigurationTest {
 		}
 	}
 
+	@Tag("integration")
 	@Test
 	@DisplayName("une couleur illisible arrête le démarrage avec un message clair")
 	void anUnreadableColourStopsTheStartup() {

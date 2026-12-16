@@ -27,6 +27,7 @@ import static com.kycox.game.testutil.GameScript.UP;
 
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Un écart signale un changement de comportement : bug à corriger, ou nouvelle
  * référence à valider ({@code -Dgolden.update=true}).
  */
+@Tag("functional")
 class GoldenMasterGameTest {
 	/** Deux minutes de jeu. */
 	private static final int BEATS = 3000;

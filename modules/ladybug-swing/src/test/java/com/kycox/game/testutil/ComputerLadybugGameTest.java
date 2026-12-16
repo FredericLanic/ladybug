@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -33,6 +34,7 @@ import com.kycox.game.input.InputSource;
  * référence {@code computer-seed3}, à valider par Frédéric après un changement
  * voulu : {@code -Dgolden.update=true}).
  */
+@Tag("functional")
 class ComputerLadybugGameTest {
 	/** Au plus 5 minutes de jeu pour atteindre le niveau 2. */
 	private static final int MAX_BEATS = 5 * 60 * 25;

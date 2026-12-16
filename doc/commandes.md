@@ -22,6 +22,8 @@ Vérifier : `java -version` et `mvn -v` doivent annoncer la version 21.
 |---|---|
 | `mvn -q compile` | compile seulement le code du jeu |
 | `mvn -q test` | tous les tests : unitaires, architecture (ArchUnit), golden master |
+| `mvn -q test "-Dgroups=functional"` | seulement les parties jouées (tag `functional`) ; de même avec `integration` (Spring ou serveur démarré) et `architecture` (règles ArchUnit) |
+| `mvn -q test "-DexcludedGroups=functional,integration,architecture"` | seulement les tests unitaires (ceux sans tag) |
 | `mvn -q test -Dtest=DoorsTest` | une seule classe de test |
 | `mvn -q test -Dtest=DoorsTest#nomDeLaMethode` | une seule méthode de test |
 | `mvn clean verify` | build complet comme sur GitHub, avec le rapport de couverture `modules/ladybug-swing/target/site/jacoco-aggregate/index.html` (tous les modules) |

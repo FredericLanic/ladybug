@@ -18,6 +18,7 @@ package com.kycox.game.launcher;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +41,7 @@ import com.kycox.game.tools.maths.DifficultyScale;
  * ni clavier, ni son ; seulement le modèle.
  */
 @SpringBootTest(classes = Application.class)
+@Tag("integration")
 class SpringContextTest {
 	@Autowired
 	private ApplicationContext context;

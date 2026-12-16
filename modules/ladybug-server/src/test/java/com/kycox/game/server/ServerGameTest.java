@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.context.ApplicationContextInitializer;
@@ -46,6 +47,7 @@ import com.kycox.game.tools.GameRandom;
  * Une partie entière sur le serveur, avec une horloge simulée (étape W2b) : un
  * joueur connecté démarre, se déplace, puis laisse Ladybug perdre ses vies.
  */
+@Tag("functional")
 class ServerGameTest {
 	private static final long BEAT_NANOS = 40_000_000L;
 
