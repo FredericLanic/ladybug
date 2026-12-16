@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étapes W4a, W6b, W9a, menu et sessions S1 à S8 (protocole version 8).
+État décrit : étapes W4a, W6b, W9a, menu et sessions S1 à S8, plusieurs Ladybug (protocole version 10).
 
 ## 1. Vue d'ensemble
 
@@ -157,7 +157,7 @@ Du texte JSON. La propriété `type` dit de quel message il s'agit.
 |---|---|---|
 | `welcome` | version, nom provisoire `joueur-N` | après `hello` |
 | `layout` | la forme du labyrinthe | à l'arrivée, puis quand elle change |
-| `frame` | état, niveau, score, personnages, vies de tous les Ladybug (`team`) et de tous les fantômes (`ghostLives`), gommes, portes, messages, sons | à chaque battement |
+| `frame` | état, niveau, score, personnages, vies de tous les Ladybug (`team`) et de tous les fantômes (`ghostLives`), avec pour chacun si ses vies comptent (`countsLives` : seuls les personnages des joueurs), gommes, portes, messages, sons | à chaque battement |
 | `rejected` | `reason` | refus |
 | `sessionCreated` | `code` | la session demandée est ouverte |
 | `lobby` | joueurs, personnages, « prêt », décompte, Ladybug de la partie (nom, couleur) | à chaque changement dans la salle |
