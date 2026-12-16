@@ -12,7 +12,15 @@
       "Read(./doc/*.odt)",
       "Read(./doc/*.ods)",
       "Read(./*.jpg)",
-      "Read(./.claude/skills/ladybug-modernisation/references/plan-pdf.html)"
+      "Read(./.claude/skills/ladybug-modernisation/references/plan-pdf.html)",
+      "Read(~/.m2/settings.xml)",
+      "Edit(~/.m2/settings.xml)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "PowerShell(git commit *)",
+      "PowerShell(git push *)"
     ]
   }
 }
