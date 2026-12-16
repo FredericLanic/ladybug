@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -32,6 +32,11 @@ public class NewSounds {
 
 	public void addGameBeginLevel(boolean mustBeAdded) {
 		addSounds(Sounds.GAME_BEGIN_LEVEL, mustBeAdded);
+	}
+
+	/** La musique d'attente du menu. */
+	public void addMenuMusic(boolean mustBeAdded) {
+		addSounds(Sounds.MENU_MUSIC, mustBeAdded);
 	}
 
 	public void addIntermission(boolean mustBeAdded) {

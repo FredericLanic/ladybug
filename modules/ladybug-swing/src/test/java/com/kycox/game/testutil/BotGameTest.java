@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.testutil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,7 +70,7 @@ class BotGameTest {
 			// chaque son du jeu est demandé au moins une fois (3.5.3a), sauf GHOST_SURVIVOR,
 			// déclaré mais jamais utilisé dans le code (dette D24)
 			var journal = game.journal().text();
-			assertThat(Arrays.stream(Sounds.values()).filter(sound -> sound != Sounds.GHOST_SURVIVOR))
+			assertThat(Arrays.stream(Sounds.values()).filter(sound -> sound != Sounds.GHOST_SURVIVOR && sound != Sounds.MENU_MUSIC))
 			        .allSatisfy(sound -> assertThat(journal).as("sound " + sound).contains(" SOUND " + sound + "\n"));
 			GoldenMaster.assertMatches("bot-seed7", game.journal().text());
 		}

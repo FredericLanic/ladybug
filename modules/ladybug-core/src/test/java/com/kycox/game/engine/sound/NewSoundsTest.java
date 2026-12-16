@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.sound;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,6 +42,7 @@ class NewSoundsTest {
 		return Stream.of(request("fantôme mangé", NewSounds::addDyingGhost, Sounds.GHOST_EATEN),
 		        request("début de niveau", NewSounds::addGameBeginLevel, Sounds.GAME_BEGIN_LEVEL),
 		        request("entracte", NewSounds::addIntermission, Sounds.LADYBUG_INTERMISSION),
+		        request("musique du menu", NewSounds::addMenuMusic, Sounds.MENU_MUSIC),
 		        request("gomme mangée", NewSounds::addLadybugEatenAPoint, Sounds.LADYBUG_CHOMP),
 		        request("Ladybug mange un fantôme", NewSounds::addLadybugEatGhost, Sounds.LADYBUG_EAT_GHOST),
 		        request("fruit mangé", NewSounds::addLaybugEatenFruit, Sounds.LADYBUG_EAT_FRUIT),

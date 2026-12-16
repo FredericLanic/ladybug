@@ -20,7 +20,7 @@ Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -91,6 +91,7 @@ export const SOUNDS = [
   'LADYBUG_EXTRA_PAC',
   'LADYBUG_INTERMISSION',
   'LADYBUG_IS_DYING',
+  'MENU_MUSIC',
 ] as const;
 export type Sound = (typeof SOUNDS)[number];
 

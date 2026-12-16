@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view.ladybug;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,6 +28,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.kycox.game.engine.view.images.GameImages;
@@ -94,30 +112,34 @@ class LadybugViewsTest {
 		assertThat(pixels(withSkin)).isNotEqualTo(pixels(plain));
 	}
 
-	@Test
-	@DisplayName("Agonie : sans assez de battements, l'image ne change pas")
-	void dyingWaitsForEnoughBeats() {
-		var view = prepared(new LadybugDyingView(), false, "init", "initUpImages");
-		view.inProgress(GameMainConstants.PACE * 19L * 3);
-		view.getImage(GameMainConstants.POINT_UP);
-		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(LadybugImages.LADYBUG_UP_FULL.getImage());
-	}
-
-	@Test
-	@DisplayName("Agonie : dix images de plus en plus mangées, puis l'image vide pour toujours")
-	void dyingGoesThroughAllImagesThenStaysEmpty() {
-		var view = prepared(new LadybugDyingView(), false, "init", "initUpImages");
+	@ParameterizedTest
+	@ValueSource(longs = { 1520, 3040 })
+	@DisplayName("Agonie : les dix images se répartissent sur la durée du son, puis plus rien")
+	void dyingImagesSpreadOverTheWholeSound(long duration) {
+		var view = prepared(new LadybugDyingView(), false, "init", "initUpDirection");
 		List<Image> images = new ArrayList<>();
-		for (var step = 0; step < 12; step++) {
-			images.add(view.getBodyUpCurrent().getImage());
-			view.inProgress(0);
-			assertThat(view.getImage(GameMainConstants.POINT_UP)).isNotNull();
+		for (var beat = 1; beat * GameMainConstants.PACE <= duration; beat++) {
+			view.inProgress(duration);
+			view.getImage(GameMainConstants.POINT_UP);
+			var image = view.getBodyUpCurrent().getImage();
+			if (images.isEmpty() || images.getLast() != image) {
+				images.add(image);
+			}
 		}
 		assertThat(images).containsExactly(LadybugImages.LADYBUG_UP_FULL.getImage(),
 		        LadybugImages.LADYBUG_UP_1.getImage(), LadybugImages.LADYBUG_UP_2.getImage(),
 		        LadybugImages.LADYBUG_UP_3.getImage(), LadybugImages.LADYBUG_UP_4.getImage(),
 		        LadybugImages.LADYBUG_UP_5.getImage(), LadybugImages.LADYBUG_UP_6.getImage(),
 		        LadybugImages.LADYBUG_UP_7.getImage(), LadybugImages.LADYBUG_UP_8.getImage(),
-		        LadybugImages.LADYBUG_UP_9.getImage(), GameImages.EMPTY.getImage(), GameImages.EMPTY.getImage());
+		        LadybugImages.LADYBUG_UP_9.getImage(), GameImages.EMPTY.getImage());
+	}
+
+	@Test
+	@DisplayName("Agonie sans durée : l'image vide tout de suite")
+	void dyingWithoutDurationIsEmpty() {
+		var view = prepared(new LadybugDyingView(), false, "init", "initUpDirection");
+		view.inProgress(0);
+		view.getImage(GameMainConstants.POINT_UP);
+		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(GameImages.EMPTY.getImage());
 	}
 }

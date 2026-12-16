@@ -24,6 +24,7 @@ function fakeAudio() {
   const sources: { buffer: unknown; start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; onended?: () => void }[] = [];
   const context = {
     state: 'running',
+    currentTime: 0,
     destination: {},
     resume: vi.fn().mockResolvedValue(undefined),
     // le « son décodé » garde l'adresse du fichier, pour le reconnaître
@@ -85,6 +86,35 @@ describe('sons de la partie', () => {
     sources[0].onended?.();
     player.play(['LADYBUG_CHOMP']);
     expect(sources).toHaveLength(2);
+  });
+
+  it('joue un son demandé avant son chargement dès qu’il est prêt, au bon endroit', async () => {
+    const audio = fakeAudio();
+    const player = createSoundPlayer(audio.newContext, audio.load);
+    // le clic qui autorise le son lance aussi la partie : la fanfare arrive avant d'être chargée
+    player.unlock();
+    player.play(['GAME_BEGIN_LEVEL']);
+    expect(audio.sources).toHaveLength(0);
+
+    audio.context.currentTime = 0.3;
+    await loaded();
+
+    expect(audio.started()).toStrictEqual([SOUND_URLS.GAME_BEGIN_LEVEL]);
+    expect(audio.sources[0].start).toHaveBeenCalledWith(0, 0.3);
+  });
+
+  it('oublie un son en attente coupé, ou fini avant d’être chargé', async () => {
+    const audio = fakeAudio();
+    audio.context.decodeAudioData.mockImplementation(async (data: unknown) => Object.assign(new String(data), { duration: 1 }));
+    const player = createSoundPlayer(audio.newContext, audio.load);
+    player.unlock();
+    player.play(['LADYBUG_CHOMP', 'GAME_SIREN_0']);
+    player.stop();
+    player.play(['GAME_BEGIN_LEVEL']);
+    audio.context.currentTime = 2;
+    await loaded();
+
+    expect(audio.sources).toHaveLength(0);
   });
 
   it('n’oublie pas un son relancé quand l’ancien se termine', async () => {

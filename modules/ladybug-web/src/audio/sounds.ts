@@ -49,6 +49,7 @@ export const SOUND_FILES: Record<Sound, string> = {
   LADYBUG_EXTRA_PAC: 'ladybug_extralife',
   LADYBUG_INTERMISSION: 'ladybug_intermission',
   LADYBUG_IS_DYING: 'ladybug_death',
+  MENU_MUSIC: 'menu_music',
 };
 
 // les .wav viennent du module ladybug-core, comme les images
@@ -84,12 +85,20 @@ export function createSoundPlayer(
   let muted = false;
   const buffers = new Map<Sound, AudioBuffer>();
   const playing = new Map<Sound, AudioBufferSourceNode>();
+  // demandé avant la fin de son chargement : l'heure de la demande, pour partir au bon endroit
+  const waiting = new Map<Sound, number>();
 
   const preload = async (audio: AudioContext, sound: Sound) => {
     try {
       buffers.set(sound, await audio.decodeAudioData(await load(SOUND_URLS[sound])));
     } catch (error) {
       console.warn(`Son ${sound} indisponible`, error);
+    }
+    const askedAt = waiting.get(sound);
+    waiting.delete(sound);
+    if (askedAt !== undefined && buffers.has(sound) && !muted && audio.state === 'running') {
+      // le premier clic lance aussi la partie : la fanfare est demandée avant d'être chargée
+      start(audio, sound, audio.currentTime - askedAt);
     }
   };
 
@@ -100,11 +109,20 @@ export function createSoundPlayer(
 
   const stopAllExcept = (kept?: Sound) => {
     [...playing.keys()].filter((sound) => sound !== kept).forEach(stop);
+    [...waiting.keys()].filter((sound) => sound !== kept).forEach((sound) => waiting.delete(sound));
   };
 
-  const start = (audio: AudioContext, sound: Sound) => {
+  /** @param offset les secondes déjà écoulées depuis la demande, sautées au départ */
+  const start = (audio: AudioContext, sound: Sound, offset = 0) => {
     const buffer = buffers.get(sound);
-    if (buffer === undefined || playing.has(sound)) {
+    if (buffer === undefined) {
+      if (!waiting.has(sound)) {
+        waiting.set(sound, audio.currentTime);
+      }
+      return;
+    }
+    // un son déjà fini pendant son chargement ne part plus
+    if (playing.has(sound) || offset >= buffer.duration) {
       return;
     }
     const source = audio.createBufferSource();
@@ -117,7 +135,7 @@ export function createSoundPlayer(
       }
     };
     playing.set(sound, source);
-    source.start();
+    source.start(0, offset);
   };
 
   return {
