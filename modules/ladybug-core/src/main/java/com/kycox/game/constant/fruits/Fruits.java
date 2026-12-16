@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.constant.fruits;
 
 import lombok.Getter;
@@ -20,9 +36,9 @@ public class Fruits {
 	private final Fruit fruitLimit = new Fruit(idBouchon, 0, 110);
 
 	public Fruits() {
-		Fruit heart = new Fruit(2, 10, 60);
-		cherry.setNext(heart);
-		heart.setNext(orange);
+		Fruit pretzel = new Fruit(2, 10, 60);
+		cherry.setNext(pretzel);
+		pretzel.setNext(orange);
 		orange.setNext(strawberry);
 		strawberry.setNext(apple);
 		apple.setNext(pear);

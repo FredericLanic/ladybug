@@ -518,7 +518,7 @@ Nodes (12): 03/12/2026 — 7F-3 : niveaux inventés, téléporteurs, bug des fan
 
 ### Community 102 - "README.md"
 Cohesion: 0.19
-Nodes (8): Archives, Allez, on joue !, C'est quoi le but du jeu ?, Ladybug, "encore" un autre Pacman., Les commandes du clavier, Les fantômes, Les élements importants du jeu, Remerciements
+Nodes (8): Archives, Allez, on joue !, C'est quoi le but du jeu ?, Ladybug, Les commandes du clavier, Les fantômes, Les élements importants du jeu, Remerciements
 
 ### Community 103 - "Passage du robot du 18/11/2026 22:51"
 Cohesion: 0.15

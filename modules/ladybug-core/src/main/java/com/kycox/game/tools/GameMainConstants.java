@@ -35,7 +35,7 @@ public final class GameMainConstants {
 	public static final int NBR_LEVELS = 30;
 	// Nouvelle vie en fonction du score incrémental
 	public static final int NBR_POINTS_FOR_NEW_LIFE = 200;
-	// nombre de secondes de super pouvoir de pacman
+	// nombre de secondes de super pouvoir de Ladybug
 	public static final int NBR_SECONDS_SUPER_POWER = 15;
 	public static final int NOFRUITID = -1;
 	// Période du timer du jeu

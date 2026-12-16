@@ -81,7 +81,7 @@ describe('scène à dessiner', () => {
 
     expect(scene.dots).toContainEqual({ x: 24, y: 72, radius: 5.5, color: 0xffc828 });
     expect(scene.dots).toContainEqual({ x: 72, y: 72, radius: 8, color: 0xffc323 });
-    expect(scene.pictures).toContainEqual({ key: 'fruit:1,0', image: 'heart', x: 72, y: 24, quarterTurns: 0 });
+    expect(scene.pictures).toContainEqual({ key: 'fruit:1,0', image: 'pretzel', x: 72, y: 24, quarterTurns: 0 });
     expect(scene.pictures).toContainEqual({ key: 'fruit:0,0', image: 'cherry', x: 24, y: 24, quarterTurns: 0 });
   });
 

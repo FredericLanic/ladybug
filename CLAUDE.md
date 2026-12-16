@@ -1,6 +1,6 @@
 # Ladybug : règles pour Claude
 
-Jeu type Pacman en Java 21 / Swing / Spring Boot (`com.kycox.game`), en cours de modernisation.
+Jeu de labyrinthe en Java 21 / Swing / Spring Boot (`com.kycox.game`), en cours de modernisation.
 Le skill `ladybug-modernisation` donne l'état du chantier et où trouver le détail.
 
 ## Règles de travail

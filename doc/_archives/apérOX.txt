@@ -9,7 +9,7 @@ Les grands sujets
 	Support Java OXiane et OpenclassRoom
 
 2/ L'histoire du développement - naissance de Ladybug
-	pourquoi : envie de mettre en pratique, dialogue avec mon fils - idée de réaliser un pacman like
+	pourquoi : envie de mettre en pratique, dialogue avec mon fils - idée de réaliser un jeu de labyrinthe
 	origine : 
 		je suis parti de class (libre de droit ?)
 		création des parties 
@@ -27,4 +27,4 @@ Les grands sujets
 	mauvais choix : tout singletons
 	
 5/ Todo à faire avant l'apérOX
-	- mettre packman en monde OXiane (bleu avec OK)
+	- mettre le héros en monde OXiane (bleu avec OK)

@@ -75,7 +75,7 @@ const REVIVER = { radius: 6.5, color: 0x80ffff };
 const TELEPORTATION = { radius: 5, color: 0xffffff };
 
 /** Les numéros des fruits, comme dans Fruits.java ; -1 : pas de fruit. */
-const FRUITS: ImageName[] = ['cherry', 'cherry', 'heart', 'orange', 'strawberry', 'apple', 'pear', 'banana'];
+const FRUITS: ImageName[] = ['cherry', 'cherry', 'pretzel', 'orange', 'strawberry', 'apple', 'pear', 'banana'];
 const NO_FRUIT = -1;
 
 /** Les écrans où le bureau ne dessine pas Ladybug. */
