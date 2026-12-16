@@ -68,7 +68,7 @@ class FruitImagesTest {
 	@DisplayName("chaque numéro de fruit a son image, et un numéro inconnu donne la cerise")
 	void eachFruitHasItsImage() {
 		assertThat(FruitImages.flatImageOf(1)).isEqualTo(FruitsImages.CHERRY);
-		assertThat(FruitImages.flatImageOf(2)).isEqualTo(FruitsImages.HEART);
+		assertThat(FruitImages.flatImageOf(2)).isEqualTo(FruitsImages.PRETZEL);
 		assertThat(FruitImages.flatImageOf(3)).isEqualTo(FruitsImages.ORANGE);
 		assertThat(FruitImages.flatImageOf(4)).isEqualTo(FruitsImages.STRAWBERRY);
 		assertThat(FruitImages.flatImageOf(5)).isEqualTo(FruitsImages.APPLE);

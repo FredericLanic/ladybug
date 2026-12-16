@@ -25,7 +25,7 @@ import lombok.Getter;
 
 @Getter
 public enum FruitsImages {
-	APPLE("apple.png"), BANANA("banana.png"), CHERRY("cherry.png"), HEART("heart.png"), ORANGE("orange.png"),
+	APPLE("apple.png"), BANANA("banana.png"), CHERRY("cherry.png"), PRETZEL("pretzel.png"), ORANGE("orange.png"),
 	PEAR("pear.png"), STRAWBERRY("strawberry.png");
 
 	private final Image image;

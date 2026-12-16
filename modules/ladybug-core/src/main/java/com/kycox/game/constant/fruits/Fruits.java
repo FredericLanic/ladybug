@@ -36,9 +36,9 @@ public class Fruits {
 	private final Fruit fruitLimit = new Fruit(idBouchon, 0, 110);
 
 	public Fruits() {
-		Fruit heart = new Fruit(2, 10, 60);
-		cherry.setNext(heart);
-		heart.setNext(orange);
+		Fruit pretzel = new Fruit(2, 10, 60);
+		cherry.setNext(pretzel);
+		pretzel.setNext(orange);
 		orange.setNext(strawberry);
 		strawberry.setNext(apple);
 		apple.setNext(pear);

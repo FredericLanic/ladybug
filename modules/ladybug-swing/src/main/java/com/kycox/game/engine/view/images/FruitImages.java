@@ -55,10 +55,10 @@ public class FruitImages {
 		return litImages.computeIfAbsent(idFruit, id -> FruitLighting.apply(flat));
 	}
 
-	/** Les numéros sont ceux de {@code Fruits} : 1 cerise, 2 cœur, 3 orange, 4 fraise, 5 pomme, 6 poire, 7 banane. */
+	/** Les numéros sont ceux de {@code Fruits} : 1 cerise, 2 bretzel, 3 orange, 4 fraise, 5 pomme, 6 poire, 7 banane. */
 	static FruitsImages flatImageOf(int idFruit) {
 		return switch (idFruit) {
-			case 2 -> FruitsImages.HEART;
+			case 2 -> FruitsImages.PRETZEL;
 			case 3 -> FruitsImages.ORANGE;
 			case 4 -> FruitsImages.STRAWBERRY;
 			case 5 -> FruitsImages.APPLE;

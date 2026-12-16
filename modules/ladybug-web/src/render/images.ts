@@ -30,7 +30,7 @@ import hat from '../../../ladybug-core/src/main/resources/images/ghosts/hat/Hat.
 import apple from '../../../ladybug-core/src/main/resources/images/fruits/apple.png';
 import banana from '../../../ladybug-core/src/main/resources/images/fruits/banana.png';
 import cherry from '../../../ladybug-core/src/main/resources/images/fruits/cherry.png';
-import heart from '../../../ladybug-core/src/main/resources/images/fruits/heart.png';
+import pretzel from '../../../ladybug-core/src/main/resources/images/fruits/pretzel.png';
 import orange from '../../../ladybug-core/src/main/resources/images/fruits/orange.png';
 import pear from '../../../ladybug-core/src/main/resources/images/fruits/pear.png';
 import strawberry from '../../../ladybug-core/src/main/resources/images/fruits/strawberry.png';
@@ -50,7 +50,7 @@ const PICTURES = {
   grey,
   greyCamouflage,
   hat,
-  heart,
+  pretzel,
   orange,
   orangeGhost,
   pear,
