@@ -48,6 +48,7 @@ class LadybugPilotTest {
 		var ladybug = mock(Ladybug.class);
 		when(ladybug.getPositionBlock()).thenReturn(new Position(x, y));
 		when(ladybug.isAllowedToDoActions()).thenReturn(true);
+		when(ladybug.isPerfectOnABlock()).thenReturn(true);
 		return ladybug;
 	}
 
@@ -262,12 +263,24 @@ class LadybugPilotTest {
 	}
 
 	@Test
+	@DisplayName("Entre deux cases, il garde sa direction, même face à un fantôme")
+	void betweenTwoCellsItKeepsItsDirection() {
+		var maze = TextMazes.of(".....");
+		var ladybug = ladybugAt(2, 0);
+		when(ladybug.isPerfectOnABlock()).thenReturn(false);
+		when(ladybug.getDirection()).thenReturn(GameMainConstants.POINT_RIGHT);
+
+		var decision = decide(ladybug, List.of(ghostAt(4, 0, GhostStatus.NORMAL)), maze);
+
+		assertThat(decision).isEqualTo(GameMainConstants.POINT_RIGHT);
+	}
+
+	@Test
 	@DisplayName("À l'entrée d'un tunnel, il garde sa course : il est téléporté à ce battement")
 	void atATunnelEntryItKeepsGoing() {
 		var maze = TextMazes.of("o.........");
 		openEdgeTunnel(maze, new Position(0, 0), new Position(9, 0));
 		var ladybug = ladybugAt(0, 0);
-		when(ladybug.isPerfectOnABlock()).thenReturn(true);
 		when(ladybug.getDirection()).thenReturn(GameMainConstants.POINT_LEFT);
 
 		// la gomme est à droite, mais un demi-tour demandé ici serait pris de l'autre côté
