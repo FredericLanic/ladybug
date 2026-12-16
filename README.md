@@ -246,9 +246,9 @@ See my application of the [mvc](/readme/architecture/mvc.jpg) design pattern to 
 * I listed the technical and functional improvements of the project in [backlog.txt](/doc/backlog.txt). I use this file as a base to manage changes. (it is the poor man's Jira ;) )
 
 ## External resources used
-* sounds: the sounds used in this game come from https://www.classicgaming.cc/classics/pac-man/sounds
-* images: I made all the images of Ladybug, the ghosts... with Gimp. The sources, all or part of them, are in the `images-sources/` folder (at the root of the repository, outside the jar), except for the fruit images: https://dribbble.com/shots/3217754-Ms-Pac-Man# which I reworked a little.
-* the font used comes from https://www.dafont.com/pacfont.font
+* sounds and music: from [Freesound](https://freesound.org), CC0 licence (public domain), listed in [doc/sons.md](doc/sons.md)
+* images: the fruits are original drawings, I made Ladybug and the ghosts with Gimp (their sources are kept outside the repository); the origin and the licence of every image, including the points still to be settled, are listed in [doc/images.md](doc/images.md)
+* the font used by the desktop game comes from https://www.dafont.com/pacfont.font (licence to be settled, see [doc/images.md](doc/images.md))
 * XboxOne gamepad handling: the dependency used to connect XboxOne gamepads comes from the GitHub repository https://github.com/williamahartman/Jamepad
 
 # Acknowledgements
