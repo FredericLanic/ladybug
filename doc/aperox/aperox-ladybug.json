@@ -62,7 +62,7 @@
           "type": "text",
           "lines": [
             "Un projet pour apprendre Java : Ladybug",
-            "  Un clone de Pacman, depuis 2019",
+            "  Un jeu de labyrinthe, depuis 2019",
             "Depuis novembre 2026 : avec Claude Code",
             "  Plus de 230 pull requests fusionnées",
             "Aujourd'hui : un retour d'expérience honnête",
@@ -92,7 +92,7 @@
       ],
       "tp": "",
       "comments": [
-        "Ladybug est un projet personnel commencé en 2019 pour apprendre Java. C'est un clone de Pacman.",
+        "Ladybug est un projet personnel commencé en 2019 pour apprendre Java. C'est un jeu de labyrinthe.",
         "La modernisation avec Claude Code a commencé en novembre 2026. Elle avance par pull requests : plus de 230 fusionnées depuis.",
         "Objectif du code : qu'un développeur extérieur le comprenne vite, avec des patterns que je comprends moi-même."
       ]

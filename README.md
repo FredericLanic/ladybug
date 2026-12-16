@@ -1,11 +1,11 @@
-# Ladybug, "yet" another Pacman.
+# Ladybug, a maze game.
 I wrote "Ladybug" as a Java application to relearn Java and get to know it better while having fun.
 
 I tried to apply a few nice programming techniques: the MVC architecture pattern, the Spring framework, design patterns, class hierarchies, polymorphism, threads....
 
 # What is the goal of the game?
 
-You are Ladybug, a very distant cousin of Pacman, and you have only one goal in life: eating pellets. You are hungry for pellets. To do so, you put on your favourite blue OX T-shirt, which gives you the strength and the will to move through the levels.
+You are Ladybug, and you have only one goal in life: eating pellets. You are hungry for pellets. To do so, you put on your favourite blue OX T-shirt, which gives you the strength and the will to move through the levels.
 
 Of course, life would be far too simple, and maybe boring, if you were alone in your world quietly enjoying your pellets: ghosts are prowling on your path and, unfortunately, touching them can be deadly.
 
@@ -18,7 +18,7 @@ You finish a level once you have eaten all the pellets and mega-pellets, however
 Tip: some pellets may be more or less hidden, especially on the teleport points ^^.
 
 ## The ghosts
-Ghosts hold grudges; they remember their far too many, often annoying, encounters with Pacman. Their only goal is to stop you, Ladybug, Pacman's distant cousin, from eating the pellets.
+Ghosts hold grudges; they remember their far too many, often annoying, encounters with your kind. Their only goal is to stop you, Ladybug, from eating the pellets.
 
 Nature being imperfect, ghosts have a more or less smart, aggressive or even careless temper; they also move more or less fast, and faster at each level.
 

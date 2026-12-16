@@ -1,6 +1,6 @@
 ---
 name: ladybug-modernisation
-description: État, décisions et plan de la modernisation du jeu Ladybug (Java/Swing/Spring, clone de Pacman). À utiliser quand on travaille sur ce projet : refactoring, patterns, fantômes, niveaux, labyrinthe, tests, réseau, documentation.
+description: État, décisions et plan de la modernisation du jeu Ladybug (Java/Swing/Spring, jeu de labyrinthe). À utiliser quand on travaille sur ce projet : refactoring, patterns, fantômes, niveaux, labyrinthe, tests, réseau, documentation.
 ---
 
 # Ladybug — modernisation (version courte)

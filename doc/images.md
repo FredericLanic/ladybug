@@ -13,7 +13,7 @@ droit qui n'est **pas** établi : à traiter avant la mise en ligne.
 | Décor `redLines` | `images/level/redLines/` | non notée | à confirmer |
 | `Teleportation.png` et `empty.png` | racine de `images/` | de Frédéric Lanic | réglé (GPL v3) |
 | Police | `fonts/font-pacfont/pac-font.ttf` (bureau) | [PacFont sur dafont](https://www.dafont.com/pacfont.font) | à régler : aucune licence jointe au dépôt |
-| Anciens fruits | historique Git | retouche d'un [visuel Dribbble](https://dribbble.com/shots/3217754-Ms-Pac-Man) | retirés du dépôt ; encore visibles dans son historique |
+| Anciens fruits | historique Git | retouche d'un visuel Dribbble | retirés du dépôt ; encore visibles dans son historique |
 
 Les sons ont leur propre page : [sons.md](sons.md).
 

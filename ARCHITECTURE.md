@@ -2,7 +2,7 @@
 
 Ce document s'adresse à quelqu'un qui découvre le code. Il répond à trois questions : **où est quoi**, **que se passe-t-il pendant une partie**, et **qu'est-ce qui empêche l'architecture de se dégrader**. Il est volontairement court : chaque paquet a sa propre description dans son `package-info.java`, chaque technique a sa fiche dans [`doc/patterns/`](doc/patterns/README.md).
 
-Ladybug est un jeu de type Pac-Man en **Java 21**, avec **Swing** pour l'affichage et **Spring Boot 3.5** pour assembler les objets (package racine `com.kycox.game`).
+Ladybug est un jeu de labyrinthe en **Java 21**, avec **Swing** pour l'affichage et **Spring Boot 3.5** pour assembler les objets (package racine `com.kycox.game`).
 
 Les « étapes » et les numéros d'idées (I18, I29) cités ici sont ceux du chantier de modernisation du projet ; leur détail est dans le journal (voir la fin du document).
 

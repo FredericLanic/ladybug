@@ -117,7 +117,7 @@ Propositions à valider au début de chaque sous-étape. Décidé : les sons et 
 - W7 : un bouton à cliquer avant la partie (le navigateur bloque le son sinon).
 
 #### Images et sons
-- Les sons sont ceux du Pac-Man d'origine (classicgaming.cc), les fruits viennent d'un visuel Dribbble retouché ; les autres images sont de Frédéric.
+- Les sons sont ceux du jeu d'arcade d'origine (classicgaming.cc), les fruits viennent d'un visuel Dribbble retouché ; les autres images sont de Frédéric.
 - **Décidé** : Frédéric refera les sons et les fruits (mêmes noms de fichiers, même taille d'image : aucun code à changer).
 - En attendant, W8 : images et sons servis seulement aux comptes connectés.
 
