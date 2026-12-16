@@ -133,6 +133,8 @@ class HumanGhostsTest {
 
 		assertThat(ghosts.returnRecoveredGhostsToTheirPlayers()).isEmpty();
 		assertThat(fizz.isComputed()).isTrue();
+		// repris par l'ordinateur, il reste celui de son joueur
+		assertThat(fizz.countsLives()).isTrue();
 	}
 
 	@Test
@@ -158,7 +160,7 @@ class HumanGhostsTest {
 	}
 
 	@Test
-	@DisplayName("un fantôme gagne une vie en attrapant un Ladybug, sans plafond, humain ou ordinateur")
+	@DisplayName("un fantôme de joueur gagne une vie en attrapant un Ladybug, sans plafond ; pas ceux de l'ordinateur")
 	void aCatcherGainsALifeWithoutCeiling() {
 		ghosts.setHumanPlayer(fizz);
 		fizz.setLeftLifes(9);
@@ -168,7 +170,9 @@ class HumanGhostsTest {
 		ghosts.catchersGainALife();
 
 		assertThat(fizz.getLeftLifes()).isEqualTo(10);
-		assertThat(krok.getLeftLifes()).isEqualTo(4);
+		assertThat(krok.getLeftLifes()).isEqualTo(3);
+		assertThat(fizz.countsLives()).isTrue();
+		assertThat(krok.countsLives()).isFalse();
 		assertThat(blub.getLeftLifes()).isEqualTo(3);
 	}
 

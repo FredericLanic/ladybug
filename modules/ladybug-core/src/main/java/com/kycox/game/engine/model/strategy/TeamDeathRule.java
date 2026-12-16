@@ -27,8 +27,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * La règle à plusieurs Ladybug : la partie ne se fige jamais. Chacun agonise et
- * revient seul, ou reste hors jeu sans vie. La partie finit quand il n'en reste
- * aucun.
+ * revient seul, ou reste hors jeu sans vie. Un Ladybug de l'ordinateur revient
+ * toujours. La partie finit quand les Ladybug des joueurs n'ont plus de vie.
  */
 class TeamDeathRule implements DeathRule {
 	private static final Logger logger = LoggerFactory.getLogger(TeamDeathRule.class);
@@ -49,8 +49,9 @@ class TeamDeathRule implements DeathRule {
 
 	@Override
 	public void beat() {
-		ladybugs.getLadybugs().forEach(l -> l.lifeBeat(status.getNumLevel(), maze.getInitLadybugPos()));
-		if (ladybugs.inPlay().isEmpty()) {
+		ladybugs.getLadybugs().forEach(l -> l.lifeBeat(status.getNumLevel(), maze.getInitLadybugPos(),
+		        ladybugs.countsLives(l)));
+		if (ladybugs.isGameLost()) {
 			logger.info("Ladybug lost the game");
 			score.setOldScore(score.getScore());
 			status.setGameEnd();
@@ -85,6 +86,6 @@ class TeamDeathRule implements DeathRule {
 
 	@Override
 	public void settleDeaths() {
-		ladybugs.getLadybugs().forEach(Ladybug::endAgony);
+		ladybugs.getLadybugs().forEach(l -> l.endAgony(ladybugs.countsLives(l)));
 	}
 }

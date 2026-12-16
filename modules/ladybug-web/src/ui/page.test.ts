@@ -567,6 +567,19 @@ describe('page', () => {
     expect(lives.ariaLabel).toContain('Krok : 3 vies');
   });
 
+  it('ne montre pas les vies des Ladybug de l’ordinateur', () => {
+    const { lives, welcome, receive, enter } = setUp();
+    welcome();
+    enter();
+    const playing = sampleFrame('IN_GAME');
+    const [cox] = playing.team;
+
+    receive({ ...playing, team: [{ ...cox, leftLifes: 2 }, { ...cox, name: 'Pickle', leftLifes: 3, countsLives: false }] });
+
+    expect(lives.ariaLabel).toBe('2 vies, Krok : 3 vies');
+    expect(lives.replaceChildren).toHaveBeenLastCalledWith('rond', 'rond', '[cyan+eyesRight+hat]', '3');
+  });
+
   it('montre le bandeau pendant la partie : un rond par vie, un nombre au-delà de 5', () => {
     const { hud, hudLevel, hudScore, livesCount, lives, welcome, receive, enter } = setUp();
     welcome();

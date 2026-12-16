@@ -176,8 +176,8 @@ public class GameModelGameIsPlaying extends AbstratGameModel implements IGameMod
 		if (hasEnoughPointsForANewLife()) {
 			logger.info("New life for Ladybug");
 			gameScore.initIncrementScore();
-			// une vie de plus pour chaque Ladybug encore en jeu
-			ladybugs.inPlay().forEach(l -> l.setNewLife(true));
+			// une vie de plus pour chaque Ladybug de joueur encore en jeu
+			ladybugs.inPlay().stream().filter(ladybugs::countsLives).forEach(l -> l.setNewLife(true));
 		}
 	}
 

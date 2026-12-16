@@ -42,10 +42,19 @@ import java.util.Optional;
  * @param maximumAttackDist distance d'attaque en pixels (debug)
  * @param target            case visée (debug), ou {@code null} quand le fantôme
  *                          fuit, va au hasard ou est joué par un humain
+ * @param countsLives       vrai pour le fantôme d'un joueur : la vue ne montre ses vies qu'alors
  */
 public record GhostSnapshot(String name, GhostColor color, Position position, Position block, Position direction,
         GhostStatus status, boolean computed, int leftLifes, boolean camouflage, boolean dying, boolean toBeTeleported,
-        int speedIndex, MoveStyle moveStyle, int maximumAttackDist, Position target) {
+        int speedIndex, MoveStyle moveStyle, int maximumAttackDist, Position target, boolean countsLives) {
+
+	/** La photo d'un fantôme de joueur ou d'ordinateur, selon {@code computed}. */
+	public GhostSnapshot(String name, GhostColor color, Position position, Position block, Position direction,
+	        GhostStatus status, boolean computed, int leftLifes, boolean camouflage, boolean dying,
+	        boolean toBeTeleported, int speedIndex, MoveStyle moveStyle, int maximumAttackDist, Position target) {
+		this(name, color, position, block, direction, status, computed, leftLifes, camouflage, dying, toBeTeleported,
+		        speedIndex, moveStyle, maximumAttackDist, target, !computed);
+	}
 
 	/** La case visée, s'il y en a une. */
 	public Optional<Position> targetBlock() {

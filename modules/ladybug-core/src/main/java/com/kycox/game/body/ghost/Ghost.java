@@ -199,6 +199,14 @@ public class Ghost extends UserBody {
 		return camouflage;
 	}
 
+	/**
+	 * Les vies d'un fantôme comptent quand il appartient à un joueur, même repris par
+	 * l'ordinateur en attendant de lui revenir.
+	 */
+	public boolean countsLives() {
+		return !computed || takenOver;
+	}
+
 	/** Une vie de plus, sans plafond : ce fantôme vient d'attraper un Ladybug. */
 	public void gainsALife() {
 		setLeftLifes(getLeftLifes() + 1);

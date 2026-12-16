@@ -98,11 +98,12 @@ class GhostsGroupDelegationTest {
 	}
 
 	@Test
-	@DisplayName("Une vie de plus pour les seuls fantômes qui viennent d'attraper un Ladybug, humains ou ordinateur")
+	@DisplayName("Une vie de plus pour les seuls fantômes qui viennent d'attraper un Ladybug, d'un joueur")
 	void onlyTheCatchersGainALife() {
 		var caught = new GhostActions();
 		caught.setEatLadybug(true);
 		when(computed.getGhostActions()).thenReturn(caught);
+		when(computed.countsLives()).thenReturn(true);
 		when(human.getGhostActions()).thenReturn(new GhostActions());
 
 		group.catchersGainALife();

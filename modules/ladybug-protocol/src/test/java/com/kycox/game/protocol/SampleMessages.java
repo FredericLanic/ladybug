@@ -78,7 +78,7 @@ final class SampleMessages {
 		var ghost = new GhostSnapshot("Krok", GhostColor.values()[0], here, here, new Position(0, 1),
 		        GhostStatus.values()[0], true, 1, false, false, false, 2, MoveStyle.values()[0], 5, target);
 		var cell = new CellSnapshot(here, true, false, false, true, false, true, false, false, false, 0);
-		var member = new ServerMessage.TeamMember("Cox", LadybugColor.RED, LadybugStatus.values()[0], 3, false);
+		var member = new ServerMessage.TeamMember("Cox", LadybugColor.RED, LadybugStatus.values()[0], 3, false, true);
 		return new ServerMessage.Frame(2, GameStatus.IN_GAME, 1, 500, 2, List.of(ladybug), List.of(member),
 		        List.of(new ServerMessage.GhostLives("Krok", ghost.color(), 3)), List.of(ghost), false,
 		        List.of(here),

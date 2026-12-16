@@ -115,15 +115,16 @@ public class MessageFactory {
 		return own == null ? frame : seenFrom(own, character, frame);
 	}
 
-	/** Les vies de tous les fantômes : elles s'affichent même hors de la lampe. */
+	/** Les vies des fantômes des joueurs : elles s'affichent même hors de la lampe. */
 	private static List<GhostLives> ghostLives(GameSnapshot snapshot) {
-		return snapshot.ghosts().stream().map(ghost -> new GhostLives(ghost.name(), ghost.color(), ghost.leftLifes())).toList();
+		return snapshot.ghosts().stream().filter(GhostSnapshot::countsLives)
+		        .map(ghost -> new GhostLives(ghost.name(), ghost.color(), ghost.leftLifes())).toList();
 	}
 
 	/** Les vies et l'état de tous les Ladybug : ils s'affichent même hors de la lampe. */
 	private static List<TeamMember> team(GameSnapshot snapshot) {
 		return snapshot.ladybugs().stream().map(ladybug -> new TeamMember(ladybug.name(), ladybug.color(),
-		        ladybug.status(), ladybug.leftLifes(), ladybug.newLife())).toList();
+		        ladybug.status(), ladybug.leftLifes(), ladybug.newLife(), ladybug.countsLives())).toList();
 	}
 
 	/**

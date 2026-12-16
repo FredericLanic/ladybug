@@ -263,7 +263,7 @@ class LadybugTest {
 	/** Fait battre la vie de Ladybug ce nombre de fois. */
 	private void lifeBeats(int beats, Position start) {
 		for (var i = 0; i < beats; i++) {
-			ladybug.lifeBeat(4, start);
+			ladybug.lifeBeat(4, start, true);
 		}
 	}
 
@@ -344,17 +344,28 @@ class LadybugTest {
 	@DisplayName("une agonie écourtée coûte bien une vie, et rien hors agonie")
 	void endingTheAgonyCostsALife() {
 		ladybug.setLeftLifes(2);
-		ladybug.endAgony();
+		ladybug.endAgony(true);
 		assertThat(ladybug.getLeftLifes()).isEqualTo(2);
 
 		ladybug.startAgony(1000);
-		ladybug.endAgony();
+		ladybug.endAgony(true);
 		assertThat(ladybug.getLeftLifes()).isEqualTo(1);
 		assertThat(ladybug.isEliminated()).isFalse();
 
 		ladybug.startAgony(1000);
-		ladybug.endAgony();
+		ladybug.endAgony(true);
 		assertThat(ladybug.isEliminated()).isTrue();
+	}
+
+	@Test
+	@DisplayName("sans compter les vies, l'agonie n'en coûte aucune : le Ladybug de l'ordinateur reste en jeu")
+	void anAgonyThatDoesNotCountCostsNothing() {
+		ladybug.setLeftLifes(1);
+		ladybug.startAgony(1000);
+		ladybug.endAgony(false);
+
+		assertThat(ladybug.getLeftLifes()).isEqualTo(1);
+		assertThat(ladybug.isEliminated()).isFalse();
 	}
 
 	@Test

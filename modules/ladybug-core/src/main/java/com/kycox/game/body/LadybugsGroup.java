@@ -151,6 +151,22 @@ public class LadybugsGroup {
 		});
 	}
 
+	/**
+	 * Les vies d'un Ladybug comptent quand un joueur le dirige. Sans aucun Ladybug de
+	 * joueur, elles comptent pour tous, sinon la partie ne finirait jamais.
+	 *
+	 * @param ladybug un Ladybug de la partie
+	 * @return vrai s'il perd et gagne des vies
+	 */
+	public boolean countsLives(Ladybug ladybug) {
+		return !ladybug.isComputed() || getLadybugs().stream().allMatch(Ladybug::isComputed);
+	}
+
+	/** La partie est perdue quand aucun Ladybug dont les vies comptent ne reste en jeu. */
+	public boolean isGameLost() {
+		return inPlay().stream().noneMatch(this::countsLives);
+	}
+
 	/** Les Ladybug qui ont encore une vie, dans l'ordre de la liste. */
 	public List<Ladybug> inPlay() {
 		return getLadybugs().stream().filter(ladybug -> !ladybug.isEliminated()).toList();

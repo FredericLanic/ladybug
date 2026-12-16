@@ -72,21 +72,23 @@ public final class GameSnapshotFactory {
 	/** Tous les Ladybug ; l'agonie dure le temps du même son pour chacun. */
 	private static List<LadybugSnapshot> ladybugsOf(GameModel model) {
 		var agonyDuration = model.getLadybugDying().getAgonyDuration();
-		return model.getLadybugs().getLadybugs().stream().map(ladybug -> ladybugOf(ladybug, agonyDuration)).toList();
+		var ladybugs = model.getLadybugs();
+		return ladybugs.getLadybugs().stream()
+		        .map(ladybug -> ladybugOf(ladybug, agonyDuration, ladybugs.countsLives(ladybug))).toList();
 	}
 
-	static LadybugSnapshot ladybugOf(Ladybug ladybug, long agonyDuration) {
+	static LadybugSnapshot ladybugOf(Ladybug ladybug, long agonyDuration, boolean countsLives) {
 		return new LadybugSnapshot(ladybug.getName(), ladybug.getColor(), ladybug.getPosition(), ladybug.getPositionBlock(),
 		        ladybug.getViewDirection(), ladybug.getStatus(), ladybug.getLeftLifes(), ladybug.isNewLife(),
 		        ladybug.getSpeedIndex(), ladybug.isEatenAMegaPoint(), ladybug.isToBeTeleported(), agonyDuration,
-		        ladybug.isProtected());
+		        ladybug.isProtected(), countsLives);
 	}
 
 	static GhostSnapshot ghostOf(Ghost ghost) {
 		return new GhostSnapshot(ghost.getName(), ghost.getColor(), ghost.getPosition(), ghost.getPositionBlock(),
 		        ghost.getDirection(), ghost.getStatus(), ghost.isComputed(), ghost.getLeftLifes(), ghost.isCamouflage(),
 		        ghost.isDying(), ghost.isToBeTeleported(), ghost.getSpeedIndex(), ghost.getMoveStyle(),
-		        ghost.getMaximumAttackDist(), ghost.getTarget());
+		        ghost.getMaximumAttackDist(), ghost.getTarget(), ghost.countsLives());
 	}
 
 	/** La photo du labyrinthe seul (sert aussi aux tests du contour des murs). */

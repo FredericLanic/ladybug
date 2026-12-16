@@ -1,7 +1,7 @@
 {
   "client" : [ {
     "type" : "hello",
-    "protocolVersion" : 9
+    "protocolVersion" : 10
   }, {
     "type" : "move",
     "direction" : "LEFT"
@@ -49,7 +49,7 @@
   } ],
   "server" : [ {
     "type" : "welcome",
-    "protocolVersion" : 9,
+    "protocolVersion" : 10,
     "playerName" : "Alex"
   }, {
     "type" : "sessionCreated",
@@ -133,14 +133,16 @@
       "eatenAMegaPoint" : true,
       "toBeTeleported" : false,
       "agonyDuration" : 120,
-      "protectedFromGhosts" : false
+      "protectedFromGhosts" : false,
+      "countsLives" : true
     } ],
     "team" : [ {
       "name" : "Cox",
       "color" : "RED",
       "status" : "DEAD",
       "leftLifes" : 3,
-      "newLife" : false
+      "newLife" : false,
+      "countsLives" : true
     } ],
     "ghostLives" : [ {
       "name" : "Krok",
@@ -171,7 +173,8 @@
       "speedIndex" : 2,
       "moveStyle" : "MOVE_TO",
       "maximumAttackDist" : 5,
-      "target" : null
+      "target" : null,
+      "countsLives" : false
     } ],
     "litLampMode" : false,
     "lamps" : [ {
@@ -261,14 +264,16 @@
       "eatenAMegaPoint" : true,
       "toBeTeleported" : false,
       "agonyDuration" : 120,
-      "protectedFromGhosts" : false
+      "protectedFromGhosts" : false,
+      "countsLives" : true
     } ],
     "team" : [ {
       "name" : "Cox",
       "color" : "RED",
       "status" : "DEAD",
       "leftLifes" : 3,
-      "newLife" : false
+      "newLife" : false,
+      "countsLives" : true
     } ],
     "ghostLives" : [ {
       "name" : "Krok",
@@ -302,7 +307,8 @@
       "target" : {
         "x" : 3,
         "y" : 4
-      }
+      },
+      "countsLives" : false
     } ],
     "litLampMode" : false,
     "lamps" : [ {

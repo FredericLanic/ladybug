@@ -100,31 +100,38 @@ public final class Ladybug extends UserBody {
 	 *
 	 * @param numLevel      le niveau en cours
 	 * @param startPosition la case de départ du niveau, en points à l'écran
+	 * @param countsLife    faux pour un Ladybug de l'ordinateur, qui revient sans perdre de vie
 	 */
-	public void lifeBeat(int numLevel, Position startPosition) {
+	public void lifeBeat(int numLevel, Position startPosition, boolean countsLife) {
 		if (getStatus() == LadybugStatus.DYING) {
 			agony.inProgress();
 			if (agony.isEnd()) {
-				endOfAgony(numLevel, startPosition);
+				endOfAgony(numLevel, startPosition, countsLife);
 			}
 		} else if (protectionBeats > 0) {
 			protectionBeats--;
 		}
 	}
 
-	/** Une agonie en cours se termine tout de suite : la vie est perdue. */
-	public void endAgony() {
+	/**
+	 * Une agonie en cours se termine tout de suite.
+	 *
+	 * @param countsLife vrai quand une vie est perdue ; sans plus de vie, ce Ladybug sort du jeu
+	 */
+	public void endAgony(boolean countsLife) {
 		if (getStatus() != LadybugStatus.DYING) {
 			return;
 		}
-		lostsALife();
+		if (countsLife) {
+			lostsALife();
+		}
 		if (getLeftLifes() <= 0) {
 			setStatus(LadybugStatus.DEAD);
 		}
 	}
 
-	private void endOfAgony(int numLevel, Position startPosition) {
-		endAgony();
+	private void endOfAgony(int numLevel, Position startPosition, boolean countsLife) {
+		endAgony(countsLife);
 		if (isEliminated()) {
 			return;
 		}

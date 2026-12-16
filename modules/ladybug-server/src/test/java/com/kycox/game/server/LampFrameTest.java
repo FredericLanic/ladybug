@@ -132,9 +132,10 @@ class LampFrameTest {
 		assertThat(frame.lamps()).containsExactly(pixels(0));
 		assertThat(frame.ladybugs()).extracting(LadybugSnapshot::name).containsExactly("Ladybug");
 		assertThat(names(frame)).containsExactly("Fizz");
-		// les vies de tous les fantômes s'affichent, même ceux que la lampe ne montre pas
-		assertThat(frame.ghostLives()).extracting(life -> life.name()).containsExactly("Krok", "Fizz");
-		assertThat(frame.ghostLives()).extracting(life -> life.leftLifes()).containsExactly(1, 1);
+		// les vies des seuls fantômes de joueurs s'affichent, même hors de la lampe
+		var played = lamps().ghosts().stream().filter(GhostSnapshot::countsLives).map(GhostSnapshot::name).toList();
+		assertThat(played).hasSize(1);
+		assertThat(frame.ghostLives()).extracting(life -> life.name()).containsExactlyElementsOf(played);
 		assertThat(frame.contents()).extracting(content -> content.coordinate().x()).containsExactly(0, 1, 2, 3, 4);
 		assertThat(frame.doors()).extracting(DoorSnapshot::cell).containsExactly(new Position(1, 0));
 		assertThat(frame.scoreMessages()).extracting(ScoreMessageSnapshot::value).containsExactly("10");

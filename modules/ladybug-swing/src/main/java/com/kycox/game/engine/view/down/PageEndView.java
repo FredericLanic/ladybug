@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view.down;
 
+import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.engine.view.images.MainGraphicStructure;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.event.EventGameModel;
@@ -87,7 +88,7 @@ public class PageEndView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void setVariableToScoreView() {
-		statusGameView.setGhostPlayers(snapshot.humanGhosts().stream()
+		statusGameView.setGhostPlayers(snapshot.ghosts().stream().filter(GhostSnapshot::countsLives)
 		        .map(ghost -> new StatusGameView.PlayerLives(ghostView.getImage(ghost), ghost.leftLifes()))
 		        .toList());
 		statusGameView.setImageLadybugPlayer(ladybugView.getStaticView());

@@ -149,7 +149,7 @@ class GameModelTest {
 		second.setSpeedFunction(mock(SpeedFunction.class));
 		second.setLeftLifes(2);
 		second.startAgony(0);
-		second.lifeBeat(1, new Position(48, 0));
+		second.lifeBeat(1, new Position(48, 0), true);
 
 		var snapshot = snapshotOf(new LadybugsGroup(List.of(ladybug, second)));
 
