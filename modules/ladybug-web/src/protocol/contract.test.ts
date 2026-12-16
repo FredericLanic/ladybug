@@ -21,7 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v9.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v10.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -79,8 +79,9 @@ const frame: Frame = {
     toBeTeleported: false,
     agonyDuration: 120,
     protectedFromGhosts: false,
+    countsLives: true,
   }],
-  team: [{ name: 'Cox', color: 'RED', status: 'DEAD', leftLifes: 3, newLife: false }],
+  team: [{ name: 'Cox', color: 'RED', status: 'DEAD', leftLifes: 3, newLife: false, countsLives: true }],
   ghostLives: [{ name: 'Krok', color: 'CYAN', leftLifes: 3 }],
   ghosts: [
     {
@@ -92,6 +93,7 @@ const frame: Frame = {
       status: 'DYING',
       computed: true,
       leftLifes: 1,
+      countsLives: false,
       camouflage: false,
       dying: false,
       toBeTeleported: false,

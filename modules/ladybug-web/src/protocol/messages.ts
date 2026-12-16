@@ -20,7 +20,7 @@ Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -187,9 +187,11 @@ export interface Ladybug {
   agonyDuration: number;
   /** Vrai juste après un retour en jeu, à plusieurs. */
   protectedFromGhosts: boolean;
+  /** Vrai quand ses vies comptent : la page ne les montre qu'alors. */
+  countsLives: boolean;
 }
 
-/** Les vies d'un fantôme, que tout le monde voit, même hors de sa lampe. */
+/** Les vies du fantôme d'un joueur, que tout le monde voit, même hors de sa lampe. */
 export interface GhostLives {
   name: string;
   color: GhostColor;
@@ -203,6 +205,7 @@ export interface TeamMember {
   status: LadybugStatus;
   leftLifes: number;
   newLife: boolean;
+  countsLives: boolean;
 }
 
 export interface Ghost {
@@ -214,6 +217,8 @@ export interface Ghost {
   status: GhostStatus;
   computed: boolean;
   leftLifes: number;
+  /** Vrai pour le fantôme d'un joueur, même repris par l'ordinateur. */
+  countsLives: boolean;
   camouflage: boolean;
   dying: boolean;
   toBeTeleported: boolean;

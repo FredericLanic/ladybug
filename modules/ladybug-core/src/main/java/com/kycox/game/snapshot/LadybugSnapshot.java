@@ -36,10 +36,20 @@ import com.kycox.game.tools.Position;
  * @param toBeTeleported  vrai juste avant une téléportation
  * @param agonyDuration   durée de l'animation de mort, en millisecondes
  * @param protectedFromGhosts vrai juste après un retour en jeu, à plusieurs
+ * @param countsLives     vrai quand ses vies comptent : la vue ne les montre qu'alors
  */
 public record LadybugSnapshot(String name, LadybugColor color, Position position, Position block,
         Position viewDirection, LadybugStatus status, int leftLifes, boolean newLife, int speedIndex,
-        boolean eatenAMegaPoint, boolean toBeTeleported, long agonyDuration, boolean protectedFromGhosts) {
+        boolean eatenAMegaPoint, boolean toBeTeleported, long agonyDuration, boolean protectedFromGhosts,
+        boolean countsLives) {
+
+	/** La photo d'un Ladybug dont les vies comptent. */
+	public LadybugSnapshot(String name, LadybugColor color, Position position, Position block, Position viewDirection,
+	        LadybugStatus status, int leftLifes, boolean newLife, int speedIndex, boolean eatenAMegaPoint,
+	        boolean toBeTeleported, long agonyDuration, boolean protectedFromGhosts) {
+		this(name, color, position, block, viewDirection, status, leftLifes, newLife, speedIndex, eatenAMegaPoint,
+		        toBeTeleported, agonyDuration, protectedFromGhosts, true);
+	}
 
 	/** La photo d'un Ladybug bleu et non protégé : ce qu'il est quand on ne précise rien. */
 	public LadybugSnapshot(String name, Position position, Position block, Position viewDirection,

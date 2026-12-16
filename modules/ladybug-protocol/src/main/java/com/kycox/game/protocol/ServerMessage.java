@@ -134,10 +134,11 @@ public sealed interface ServerMessage {
 	}
 
 	/** Ce que tout le monde sait d'un Ladybug, même hors de sa lampe : ses vies et son état. */
-	record TeamMember(String name, LadybugColor color, LadybugStatus status, int leftLifes, boolean newLife) {
+	record TeamMember(String name, LadybugColor color, LadybugStatus status, int leftLifes, boolean newLife,
+	        boolean countsLives) {
 	}
 
-	/** Les vies d'un fantôme : elles s'affichent pour tous, même hors de la lampe. */
+	/** Les vies du fantôme d'un joueur : elles s'affichent pour tous, même hors de la lampe. */
 	record GhostLives(String name, GhostColor color, int leftLifes) {
 	}
 
