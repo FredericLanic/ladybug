@@ -58,12 +58,12 @@ public class GhostsGroup {
 	}
 
 	/**
-	 * Chaque fantôme qui vient d'attraper un Ladybug gagne une vie, sans plafond
-	 * (humain ou ordinateur : un fantôme repris par l'ordinateur peut ainsi
-	 * regagner de quoi revenir à son joueur).
+	 * Chaque fantôme de joueur qui vient d'attraper un Ladybug gagne une vie, sans
+	 * plafond : un fantôme repris par l'ordinateur peut ainsi regagner de quoi
+	 * revenir à son joueur.
 	 */
 	public void catchersGainALife() {
-		ghosts.stream().filter(g -> g.getGhostActions().isEatLadybug()).forEach(Ghost::gainsALife);
+		ghosts.stream().filter(g -> g.getGhostActions().isEatLadybug() && g.countsLives()).forEach(Ghost::gainsALife);
 	}
 
 	/**
