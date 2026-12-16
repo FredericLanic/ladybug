@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -60,7 +61,7 @@ class LadybugPilotTest {
 	}
 
 	private Position decide(Ladybug ladybug, List<Ghost> ghosts, Maze maze, Ladybug... rivals) {
-		var all = new java.util.ArrayList<Ladybug>();
+		var all = new ArrayList<Ladybug>();
 		all.add(ladybug);
 		all.addAll(List.of(rivals));
 		return pilot.decide(ladybug, ghosts, all, maze);
