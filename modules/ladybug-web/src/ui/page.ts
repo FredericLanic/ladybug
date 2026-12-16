@@ -175,8 +175,10 @@ export function startPage(
       String(life.leftLifes),
     ]);
 
-  // un seul Ladybug : un rond par vie ; à plusieurs : chacun son image et son nombre ; puis les fantômes
-  const showLives = (team: TeamMember[], ghostLives: GhostLives[]) => {
+  // seuls les Ladybug dont les vies comptent : un seul, un rond par vie ; à plusieurs, chacun
+  // son image et son nombre ; puis les fantômes des joueurs
+  const showLives = (members: TeamMember[], ghostLives: GhostLives[]) => {
+    const team = members.filter((member) => member.countsLives);
     const ghostLabels = ghostLives.map((life) => `${life.name} : ${t('lifeCount', life.leftLifes)}`);
     if (team.length > 1) {
       elements.livesCount.textContent = '';
