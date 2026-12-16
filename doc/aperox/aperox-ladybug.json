@@ -1541,6 +1541,53 @@
   },
   {
    "style": "contenu",
+   "title": "Exemple : le Ladybug qui tremble",
+   "titleComp": [
+    ""
+   ],
+   "tp": "",
+   "comments": [
+    "La citation vient de ma demande, avec l'orthographe corrigée.",
+    "Cause : entre deux cases, le pilote de l'ordinateur se croyait parfois déjà sur la case suivante, et changeait d'avis.",
+    "Correctif : il ne décide plus que lorsqu'il remplit une case.",
+    "Chiffres : les mêmes 20 parties du niveau 1, avant puis après le correctif."
+   ],
+   "blocks": [
+    {
+     "type": "text",
+     "position": {
+      "width": 100,
+      "pos": "tl"
+     },
+     "lines": [
+      "« le Ladybug de l'ordinateur se tourne d'un côté puis de l'autre trop souvent »",
+      "Claude mesure avant de corriger",
+      "  La cause supposée n'était pas la principale"
+     ]
+    },
+    {
+     "type": "table",
+     "border": true,
+     "header": {
+      "row": true,
+      "col": false
+     },
+     "position": {
+      "width": 70,
+      "pos": "tc"
+     },
+     "lines": [
+      "{{60}}Sur 20 parties||{{20}}Avant||{{20}}Après",
+      "Demi-tours||15 856||1 988",
+      "Demi-tours en rafale||14 452||108",
+      "Niveaux finis||19||20",
+      "Vies perdues||4||2"
+     ]
+    }
+   ]
+  },
+  {
+   "style": "contenu",
    "title": "Je demande, puis je décide",
    "titleComp": [
     ""
