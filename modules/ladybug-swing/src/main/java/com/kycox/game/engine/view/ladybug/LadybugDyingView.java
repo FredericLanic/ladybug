@@ -24,7 +24,9 @@ import com.kycox.game.engine.view.body.BodyImg;
 import jakarta.annotation.PostConstruct;
 import com.kycox.game.launcher.GuiComponent;
 
-import java.awt.*;
+import java.awt.Image;
+import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Cinématique pour afficher / entendre lors de la mort de Ladybug
@@ -32,67 +34,48 @@ import java.awt.*;
  */
 @GuiComponent
 public class LadybugDyingView extends LadybugCommun {
-	private int deltaBips;
-	private final BodyImg empty = new BodyImg(GameImages.EMPTY.getImage());
+	/** Battements écoulés depuis le début de l'agonie. */
+	private int elapsedBeats;
 	/** Durée de l'agonie, lue dans la photo de la partie (4.6c). */
 	private long agonyDuration;
-	private final BodyImg ladybugFull = new BodyImg(LadybugImages.LADYBUG_UP_FULL.getImage());
-	private final BodyImg ladybugUp1 = new BodyImg(LadybugImages.LADYBUG_UP_1.getImage());
-	private final BodyImg ladybugUp2 = new BodyImg(LadybugImages.LADYBUG_UP_2.getImage());
-	private final BodyImg ladybugUp3 = new BodyImg(LadybugImages.LADYBUG_UP_3.getImage());
-	private final BodyImg ladybugUp4 = new BodyImg(LadybugImages.LADYBUG_UP_4.getImage());
-	private final BodyImg ladybugUp5 = new BodyImg(LadybugImages.LADYBUG_UP_5.getImage());
-	private final BodyImg ladybugUp6 = new BodyImg(LadybugImages.LADYBUG_UP_6.getImage());
-	private final BodyImg ladybugUp7 = new BodyImg(LadybugImages.LADYBUG_UP_7.getImage());
-	private final BodyImg ladybugUp8 = new BodyImg(LadybugImages.LADYBUG_UP_8.getImage());
-	private final BodyImg ladybugUp9 = new BodyImg(LadybugImages.LADYBUG_UP_9.getImage());
-
-	@Override
-	public Image getImage(Position direction) {
-		var displayImage = super.getImage(direction);
-		if (mustShowNextImage()) {
-			deltaBips = 0;
-			setNextImage();
-		}
-		return displayImage;
-	}
+	private final BodyImg empty = new BodyImg(GameImages.EMPTY.getImage());
+	/** Les images de l'agonie, dans l'ordre : de Ladybug entière à presque rien. */
+	private final List<BodyImg> agony = Stream.of(LadybugImages.LADYBUG_UP_FULL, LadybugImages.LADYBUG_UP_1,
+	        LadybugImages.LADYBUG_UP_2, LadybugImages.LADYBUG_UP_3, LadybugImages.LADYBUG_UP_4,
+	        LadybugImages.LADYBUG_UP_5, LadybugImages.LADYBUG_UP_6, LadybugImages.LADYBUG_UP_7,
+	        LadybugImages.LADYBUG_UP_8, LadybugImages.LADYBUG_UP_9).map(image -> new BodyImg(image.getImage())).toList();
 
 	@PostConstruct
 	public void init() {
-		setBodyUpCurrent(ladybugFull);
-		deltaBips = 0;
+		setBodyUpCurrent(agony.getFirst());
+		elapsedBeats = 0;
 	}
 
 	@PostConstruct
-	private void initUpImages() {
+	private void initUpDirection() {
 		addConvertPointToDegrees(GameMainConstants.POINT_UP, 0);
-		ladybugFull.setNext(ladybugUp1);
-		ladybugUp1.setNext(ladybugUp2);
-		ladybugUp2.setNext(ladybugUp3);
-		ladybugUp3.setNext(ladybugUp4);
-		ladybugUp4.setNext(ladybugUp5);
-		ladybugUp5.setNext(ladybugUp6);
-		ladybugUp6.setNext(ladybugUp7);
-		ladybugUp7.setNext(ladybugUp8);
-		ladybugUp8.setNext(ladybugUp9);
-		ladybugUp9.setNext(empty);
-		empty.setNext(empty);
 	}
 
 	/**
-	 * Un dessin de plus pendant l'agonie.
+	 * Un battement de plus pendant l'agonie. Les images se répartissent sur toute sa
+	 * durée, celle du son de la mort.
 	 *
 	 * @param agonyDuration durée de l'agonie (photo de la partie), en millisecondes
 	 */
 	public void inProgress(long agonyDuration) {
 		this.agonyDuration = agonyDuration;
-		deltaBips++;
+		elapsedBeats++;
 	}
 
-	private boolean mustShowNextImage() {
-		var nbrBips = agonyDuration / GameMainConstants.PACE;
-		int nbrImages = 19;
-		var nbrBitPerImage = nbrBips / nbrImages;
-		return deltaBips > nbrBitPerImage;
+	@Override
+	public Image getImage(Position direction) {
+		setBodyUpCurrent(currentImage());
+		return super.getImage(direction);
+	}
+
+	/** L'image du moment ; vide une fois la durée écoulée (ou sans durée). */
+	private BodyImg currentImage() {
+		var elapsed = (long) elapsedBeats * GameMainConstants.PACE;
+		return elapsed < agonyDuration ? agony.get((int) (elapsed * agony.size() / agonyDuration)) : empty;
 	}
 }

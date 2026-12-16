@@ -49,12 +49,12 @@ describe('animations', () => {
     ]);
   });
 
-  it('déroule l’agonie à partir de son début, puis efface Ladybug', () => {
-    // 1520 ms : 38 battements, donc 3 battements (120 ms) par image
-    const at = (elapsed: number) => posesAt(1000 + elapsed, dying, 1000).ladybug;
+  it.each([1520, 3040])('répartit les dix images de l’agonie sur les %i ms du son, puis efface Ladybug', (duration) => {
+    const at = (elapsed: number) => posesAt(1000 + elapsed, { ...dying, agonyDuration: duration }, 1000).ladybug;
+    const step = duration / 10;
 
-    expect([at(0), at(119), at(120), at(1080)]).toStrictEqual(['ladybug', 'ladybug', 'ladybugUp1', 'ladybugUp9']);
-    expect(at(1200)).toBeNull();
+    expect([at(0), at(step - 1), at(step), at(duration - 1)]).toStrictEqual(['ladybug', 'ladybug', 'ladybugUp1', 'ladybugUp9']);
+    expect(at(duration)).toBeNull();
   });
 
   it('retient l’heure du début de l’agonie', () => {
@@ -68,7 +68,7 @@ describe('animations', () => {
   it('donne à chaque Ladybug sa propre pose', () => {
     const other = { ...alive, name: 'Paprika' };
 
-    const poses = posesOf(1000 + 120, [dying, other], since(1000), null).ladybugs;
+    const poses = posesOf(1000 + 160, [dying, other], since(1000), null).ladybugs;
 
     expect(poses).toStrictEqual({ Cox: 'ladybugUp1', Paprika: 'ladybug' });
   });

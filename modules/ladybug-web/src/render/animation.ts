@@ -29,7 +29,10 @@ export const POSE_MS = 3 * BEAT_MS;
 /** La bouche s'ouvre et se referme (LadybugView). */
 const MOUTH: LadybugPose[] = ['ladybug', 'ladybugUp1', 'ladybugUp2', 'ladybugUp1', 'ladybug'];
 
-/** L'agonie, image par image (LadybugDyingView) ; ensuite Ladybug disparaît. */
+/**
+ * L'agonie, image par image (LadybugDyingView), réparties sur toute la durée du son
+ * de la mort ; ensuite Ladybug disparaît.
+ */
 const AGONY: LadybugPose[] = [
   'ladybug',
   'ladybugUp1',
@@ -42,9 +45,6 @@ const AGONY: LadybugPose[] = [
   'ladybugUp8',
   'ladybugUp9',
 ];
-
-/** Le bureau règle la cadence de l'agonie pour 19 images : elle finit vers la moitié. */
-const AGONY_RATE = 19;
 
 /** La pulsation d'une porte : deux fois par seconde (DoorPainter). */
 const PULSE_MS = 500;
@@ -98,8 +98,7 @@ function newLifeAt(elapsed: number): NewLife | null {
 }
 
 function agonyImage(elapsed: number, duration: number): LadybugPose | null {
-  const beatsPerImage = Math.floor(Math.floor(duration / BEAT_MS) / AGONY_RATE) + 1;
-  return AGONY[Math.floor(elapsed / (beatsPerImage * BEAT_MS))] ?? null;
+  return elapsed < duration ? AGONY[Math.floor((elapsed * AGONY.length) / duration)] : null;
 }
 
 export function posesAt(
