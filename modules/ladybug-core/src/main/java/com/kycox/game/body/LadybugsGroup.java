@@ -162,6 +162,11 @@ public class LadybugsGroup {
 		return !ladybug.isComputed() || getLadybugs().stream().allMatch(Ladybug::isComputed);
 	}
 
+	/** La partie est perdue quand aucun Ladybug dont les vies comptent ne reste en jeu. */
+	public boolean isGameLost() {
+		return inPlay().stream().noneMatch(this::countsLives);
+	}
+
 	/** Les Ladybug qui ont encore une vie, dans l'ordre de la liste. */
 	public List<Ladybug> inPlay() {
 		return getLadybugs().stream().filter(ladybug -> !ladybug.isEliminated()).toList();

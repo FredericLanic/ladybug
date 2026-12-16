@@ -154,8 +154,8 @@ class DeathRuleTest {
 
 		ruleFor(first, second).beat();
 
-		verify(first).lifeBeat(3, START);
-		verify(second).lifeBeat(3, START);
+		verify(first).lifeBeat(3, START, true);
+		verify(second).lifeBeat(3, START, true);
 		verify(status, never()).setGameEnd();
 	}
 
@@ -177,7 +177,7 @@ class DeathRuleTest {
 	void pendingDeathsAreSettledBeforeANewLevel() {
 		ruleFor(first, second).settleDeaths();
 
-		verify(first).endAgony();
-		verify(second).endAgony();
+		verify(first).endAgony(true);
+		verify(second).endAgony(true);
 	}
 }
