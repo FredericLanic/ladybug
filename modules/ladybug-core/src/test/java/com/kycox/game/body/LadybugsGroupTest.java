@@ -60,6 +60,21 @@ class LadybugsGroupTest {
 	}
 
 	@Test
+	@DisplayName("les vies comptent pour les Ladybug des joueurs, et pour tous quand aucun n'en a")
+	void livesCountForPlayedLadybugs() {
+		var human = realLadybugAt(1, false);
+		var computed = realLadybugAt(2, true);
+		var group = new LadybugsGroup(List.of(human, computed));
+
+		assertThat(group.countsLives(human)).isTrue();
+		assertThat(group.countsLives(computed)).isFalse();
+
+		human.setComputed(true);
+
+		assertThat(group.countsLives(computed)).isTrue();
+	}
+
+	@Test
 	@DisplayName("un Ladybug mort n'est pas visé, même s'il est plus proche")
 	void deadLadybugIsIgnored() {
 		var alive = ladybugAt(100, true);

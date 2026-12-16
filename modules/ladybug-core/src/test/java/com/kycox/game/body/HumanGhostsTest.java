@@ -133,6 +133,8 @@ class HumanGhostsTest {
 
 		assertThat(ghosts.returnRecoveredGhostsToTheirPlayers()).isEmpty();
 		assertThat(fizz.isComputed()).isTrue();
+		// repris par l'ordinateur, il reste celui de son joueur
+		assertThat(fizz.countsLives()).isTrue();
 	}
 
 	@Test
