@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.testutil;
 
 import static com.kycox.game.testutil.GameScript.DOWN;
@@ -11,6 +27,7 @@ import static com.kycox.game.testutil.GameScript.UP;
 
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -20,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Un écart signale un changement de comportement : bug à corriger, ou nouvelle
  * référence à valider ({@code -Dgolden.update=true}).
  */
+@Tag("functional")
 class GoldenMasterGameTest {
 	/** Deux minutes de jeu. */
 	private static final int BEATS = 3000;

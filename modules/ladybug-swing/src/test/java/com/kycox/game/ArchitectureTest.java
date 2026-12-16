@@ -1,9 +1,26 @@
+/**
+  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game;
 
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.junit.ArchTag;
 import java.util.Set;
 
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -32,6 +49,7 @@ import com.kycox.game.input.PlayerInput;
  */
 @AnalyzeClasses(packages = "com.kycox.game", importOptions = { ImportOption.DoNotIncludeTests.class,
         DoNotIncludeTestJars.class })
+@ArchTag("architecture")
 class ArchitectureTest {
 
 	/** Le cœur du jeu : règles, personnages, labyrinthe, entrées, photo de la partie. */

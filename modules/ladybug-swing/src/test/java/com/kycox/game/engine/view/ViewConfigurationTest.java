@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -6,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.awt.Color;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.env.MapPropertySource;
@@ -50,6 +67,7 @@ class ViewConfigurationTest {
 		assertThat(theme.tubeWalls()).isFalse();
 	}
 
+	@Tag("integration")
 	@Test
 	@DisplayName("un ancien XML qui définit encore MazeTheme ne casse pas le démarrage : le thème des propriétés l'emporte")
 	void anOldXmlWithItsOwnThemeDoesNotBreakTheStartup() {
@@ -62,6 +80,7 @@ class ViewConfigurationTest {
 		}
 	}
 
+	@Tag("integration")
 	@Test
 	@DisplayName("une couleur illisible arrête le démarrage avec un message clair")
 	void anUnreadableColourStopsTheStartup() {

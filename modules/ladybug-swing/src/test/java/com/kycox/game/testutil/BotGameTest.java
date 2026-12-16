@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.file.Path;
 import java.util.Arrays;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -32,6 +33,7 @@ import com.kycox.game.constant.sounds.Sounds;
  * vérifiées à chaque battement, et la partie de référence atteint le niveau 2
  * (décision C26).
  */
+@Tag("functional")
 class BotGameTest {
 	/** Au plus 5 minutes de jeu pour atteindre le niveau 2. */
 	private static final int MAX_BEATS = 5 * 60 * 25;
