@@ -34,7 +34,7 @@ import {
   request,
 } from './session';
 
-const welcome = { type: 'welcome', protocolVersion: 8, playerName: 'joueur-1' } as const;
+const welcome = { type: 'welcome', protocolVersion: 9, playerName: 'joueur-1' } as const;
 const welcomed = receive(NEW_SESSION, welcome);
 const inSession = receive(request(welcomed, 'session'), welcome);
 const waiting = receive(inSession, sampleFrame('PROGRAM_PRESENTATION'));

@@ -34,6 +34,11 @@ public class NewSounds {
 		addSounds(Sounds.GAME_BEGIN_LEVEL, mustBeAdded);
 	}
 
+	/** La musique d'attente du menu. */
+	public void addMenuMusic(boolean mustBeAdded) {
+		addSounds(Sounds.MENU_MUSIC, mustBeAdded);
+	}
+
 	public void addIntermission(boolean mustBeAdded) {
 		addSounds(Sounds.LADYBUG_INTERMISSION, mustBeAdded);
 	}

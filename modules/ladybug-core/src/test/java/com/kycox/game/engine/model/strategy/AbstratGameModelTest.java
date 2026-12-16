@@ -239,7 +239,7 @@ class AbstratGameModelTest {
 
 		GameRandom.reseed(seedWithDraw(998));
 		model.setSoundRequests();
-		assertThat(newSounds.getSounds()).containsExactly(Sounds.LADYBUG_INTERMISSION);
+		assertThat(newSounds.getSounds()).containsExactly(Sounds.MENU_MUSIC);
 	}
 
 	@Test

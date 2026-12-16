@@ -1,7 +1,7 @@
 {
   "client" : [ {
     "type" : "hello",
-    "protocolVersion" : 8
+    "protocolVersion" : 9
   }, {
     "type" : "move",
     "direction" : "LEFT"
@@ -49,7 +49,7 @@
   } ],
   "server" : [ {
     "type" : "welcome",
-    "protocolVersion" : 8,
+    "protocolVersion" : 9,
     "playerName" : "Alex"
   }, {
     "type" : "sessionCreated",
@@ -375,6 +375,6 @@
     "MoveStyle" : [ "MOVE_TO", "MOVE_SCARED", "MOVE_DEFAULT", "MOVE_REGENERATING" ],
     "LevelRendering" : [ "LINES_RENDERING", "TILES_RENDERING_492", "TILES_RENDERING_584", "TILES_RENDERING_REDLINES" ],
     "MessageType" : [ "POINT", "STRING" ],
-    "Sounds" : [ "COMMON_TELEPORT", "GAME_BEGIN_LEVEL", "GAME_SIREN_0", "GAME_SIREN_1", "GAME_SIREN_2", "GAME_SIREN_3", "GHOST_EATEN", "GHOST_REGENERATE", "GHOST_SCARED", "GHOST_SURVIVOR", "LADYBUG_CHOMP", "LADYBUG_EAT_FRUIT", "LADYBUG_EAT_GHOST", "LADYBUG_EXTRA_PAC", "LADYBUG_INTERMISSION", "LADYBUG_IS_DYING" ]
+    "Sounds" : [ "COMMON_TELEPORT", "GAME_BEGIN_LEVEL", "GAME_SIREN_0", "GAME_SIREN_1", "GAME_SIREN_2", "GAME_SIREN_3", "GHOST_EATEN", "GHOST_REGENERATE", "GHOST_SCARED", "GHOST_SURVIVOR", "LADYBUG_CHOMP", "LADYBUG_EAT_FRUIT", "LADYBUG_EAT_GHOST", "LADYBUG_EXTRA_PAC", "LADYBUG_INTERMISSION", "LADYBUG_IS_DYING", "MENU_MUSIC" ]
   }
 }

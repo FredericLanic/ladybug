@@ -42,6 +42,7 @@ class NewSoundsTest {
 		return Stream.of(request("fantôme mangé", NewSounds::addDyingGhost, Sounds.GHOST_EATEN),
 		        request("début de niveau", NewSounds::addGameBeginLevel, Sounds.GAME_BEGIN_LEVEL),
 		        request("entracte", NewSounds::addIntermission, Sounds.LADYBUG_INTERMISSION),
+		        request("musique du menu", NewSounds::addMenuMusic, Sounds.MENU_MUSIC),
 		        request("gomme mangée", NewSounds::addLadybugEatenAPoint, Sounds.LADYBUG_CHOMP),
 		        request("Ladybug mange un fantôme", NewSounds::addLadybugEatGhost, Sounds.LADYBUG_EAT_GHOST),
 		        request("fruit mangé", NewSounds::addLaybugEatenFruit, Sounds.LADYBUG_EAT_FRUIT),

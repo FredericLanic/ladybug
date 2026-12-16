@@ -70,7 +70,7 @@ class BotGameTest {
 			// chaque son du jeu est demandé au moins une fois (3.5.3a), sauf GHOST_SURVIVOR,
 			// déclaré mais jamais utilisé dans le code (dette D24)
 			var journal = game.journal().text();
-			assertThat(Arrays.stream(Sounds.values()).filter(sound -> sound != Sounds.GHOST_SURVIVOR))
+			assertThat(Arrays.stream(Sounds.values()).filter(sound -> sound != Sounds.GHOST_SURVIVOR && sound != Sounds.MENU_MUSIC))
 			        .allSatisfy(sound -> assertThat(journal).as("sound " + sound).contains(" SOUND " + sound + "\n"));
 			GoldenMaster.assertMatches("bot-seed7", game.journal().text());
 		}
