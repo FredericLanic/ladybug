@@ -45,8 +45,11 @@ import com.kycox.game.tools.Position;
  *       Ladybug atteint avant lui.</li>
  * </ol>
  *
- * <p>Les distances comptent les tunnels. Le pilote décide à chaque battement :
- * entre deux cases, seul un demi-tour est possible, et il est pris tout de suite.</p>
+ * <p>Les distances comptent les tunnels. Le pilote ne décide que lorsque le Ladybug
+ * remplit une case : entre deux cases, il garde sa direction, même face à un
+ * fantôme. En cours de case, la case du Ladybug est arrondie vers le haut ou la
+ * gauche ; y décider faisait basculer les seuils et le Ladybug tremblait sur
+ * place.</p>
  */
 public final class LadybugPilot {
 	/** En dessous de cette distance (en cases), un fantôme dangereux fait fuir. */
@@ -66,10 +69,15 @@ public final class LadybugPilot {
 	 * @param ghosts  tous les fantômes de la partie
 	 * @param all     tous les Ladybug en jeu (le Ladybug piloté peut en faire partie)
 	 * @param maze    le labyrinthe
-	 * @return la direction, ou {@link GameMainConstants#POINT_ZERO} s'il n'y a rien à
-	 *         faire de plus (le Ladybug garde alors sa course)
+	 * @return la direction (la direction en cours entre deux cases), ou
+	 *         {@link GameMainConstants#POINT_ZERO} s'il n'y a rien à faire de plus
+	 *         (le Ladybug garde alors sa course)
 	 */
 	public Position decide(Ladybug ladybug, List<Ghost> ghosts, List<Ladybug> all, Maze maze) {
+		if (!ladybug.isPerfectOnABlock()) {
+			// redire la direction en cours efface aussi une ancienne demande de demi-tour
+			return ladybug.getDirection();
+		}
 		var here = ladybug.getPositionBlock();
 		var mine = DistanceMap.from(here, maze, true);
 		// la distance qui compte est celle que le fantôme doit parcourir : les fantômes ne prennent pas les tunnels
@@ -82,7 +90,7 @@ public final class LadybugPilot {
 				return flee(here, ghostMaps, maze);
 			}
 		}
-		if (ladybug.isPerfectOnABlock() && blockAt(maze, here).isTeleportation()) {
+		if (blockAt(maze, here).isTeleportation()) {
 			// à l'entrée d'un tunnel, le Ladybug est téléporté à ce battement : un autre ordre arriverait trop tard
 			// (un demi-tour demandé ici est pris de l'autre côté et le renvoie dans le tunnel, en boucle)
 			return ladybug.getDirection();

@@ -6,7 +6,7 @@
 
 Imaginez que vous versez de l'eau sur une case du labyrinthe. Elle se répand d'une case à la voisine, un pas à la fois, et chaque case note à quel pas l'eau est arrivée : 0 ici, 1 à côté, 2 après, etc. Cette feuille de chiffres est une **carte des distances**. Pour aller de n'importe où vers cette case, il suffit de descendre les chiffres.
 
-Dans Ladybug, un Ladybug de l'ordinateur (`LadybugPilot`) fait ce calcul à chaque battement : une carte pour lui, une carte pour chaque fantôme dangereux. Puis il applique quatre règles, dans l'ordre, et prend la première qui répond.
+Dans Ladybug, un Ladybug de l'ordinateur (`LadybugPilot`) fait ce calcul chaque fois qu'il remplit une case : une carte pour lui, une carte pour chaque fantôme dangereux. Puis il applique quatre règles, dans l'ordre, et prend la première qui répond.
 
 **🔵 Dans Ladybug (confirmé)**
 
@@ -24,6 +24,8 @@ var ghostMaps = dangerousGhosts(ghosts).stream()
 2. **Chasser** un fantôme effrayé à 10 cases ou moins (`CHASE_DISTANCE`).
 3. Aller à la **méga-gomme** la plus proche quand un fantôme dangereux rôde à 8 cases ou moins (`MEGA_POINT_DISTANCE`).
 4. Manger la **gomme ou le fruit** le plus proche, en laissant à un autre Ladybug ce qu'il atteint avant lui.
+
+*Décider sur une case seulement* : entre deux cases, le pilote garde sa direction. La case d'un personnage vaut `pixel / 48`, arrondi vers le bas : vers la gauche ou le haut, il est « sur la case suivante » dès le premier pixel. Le pilote redécidait alors depuis cette case, un seuil (4 ou 8 cases) basculait, et le Ladybug tremblait sur place. Mesuré sur 20 parties : 15 856 demi-tours avant, 1 988 après. Le prix : face à un fantôme, la réaction attend la case suivante (une fraction de seconde, selon la vitesse).
 
 *Pas de hasard* : deux parties identiques donnent les mêmes décisions. C'est ce qui permet un golden master (`computer-seed3`) : on fige le journal d'une partie où l'ordinateur joue, et le moindre changement de comportement saute aux yeux.
 
