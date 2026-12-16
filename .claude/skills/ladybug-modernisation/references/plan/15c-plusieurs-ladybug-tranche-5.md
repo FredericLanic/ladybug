@@ -32,4 +32,6 @@ Tranches 1 à 5 faites (PR #258 à #272). Tranche 6 (bureau Swing) ensuite.
   - 5e-4 documentation (fiche `doc/patterns/pilote-ordinateur.md`, protocole 8 dans `doc/serveur-web.md`).
 - **5f nouvelle salle (protocole 8, PR #272)** : le nombre de Ladybug reste choisi par l'organisateur ; les Ladybug sont dans la liste des personnages ; plus de choix de couleur ni de pilote ; un Ladybug sans joueur passe à l'ordinateur au lancement ; lancement avec au moins un joueur sur un Ladybug ; la partie s'arrête quand un camp qui avait des joueurs n'en a plus ; le bandeau montre les vies de tous (`Frame.ghostLives`).
 
-Ordre : 5a, 5b, 5c, 5d, 5e, 5f. Restent : tranche 6 (bureau Swing), les Ladybug de l'ordinateur superposés qui fuient dans la même direction, les sons CC0. Vérification : `mvn -q verify` des modules touchés, puis `couverture-branche`.
+Ordre : 5a, 5b, 5c, 5d, 5e, 5f. Restent : tranche 6 (bureau Swing) et les Ladybug de l'ordinateur superposés qui fuient dans la même direction. Les sons CC0 sont faits (PR #276, #277).
+
+**Ajout du 16/12/2026 (PR #278, protocole 10)** : les vies ne comptent que pour les personnages des joueurs (`countsLives`) ; un Ladybug de l'ordinateur revient toujours, et la partie finit quand les Ladybug des joueurs n'ont plus de vie. Cela remplace, pour l'ordinateur, la règle « vies de tous » de 5f. Vérification : `mvn -q verify` des modules touchés, puis `couverture-branche`.
