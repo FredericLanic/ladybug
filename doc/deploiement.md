@@ -26,6 +26,14 @@ Ce que l'image règle d'elle-même :
 | `LADYBUG_DEBUG` et `ladybug.debug` | **ne jamais les définir** : le mode debug envoie au navigateur les zones cachées |
 | `LADYBUG_MAXCONNECTIONS`, `LADYBUG_MAXGAMES`… | facultatifs, à ajuster après les mesures de W8e |
 
+Pour fabriquer un code aléatoire de 20 caractères (à lancer sur son poste, sans le copier dans un message ni dans un fichier du dépôt) :
+
+```powershell
+-join ((48..57) + (65..90) + (97..122) | Get-Random -Count 20 | ForEach-Object { [char]$_ })
+```
+
+Un code est refusé s'il fait moins de 10 caractères ; un mot du dictionnaire se devine, d'où le tirage au hasard.
+
 ## 3. Render (à faire à la main, W8e)
 
 Les réglages de Render changent : à revérifier dans son tableau de bord au moment de créer le service.
@@ -60,10 +68,15 @@ Pièges rencontrés :
 - PixiJS charge ses images dans un worker créé depuis un `blob:` : d'où `worker-src 'self' blob:`.
 - Le navigateur intégré de l'application Claude ignore la politique de sécurité : pour la vérifier, utiliser Chrome, et lire les violations avec un écouteur `securitypolicyviolation`.
 
-## 6. Revue de sécurité avant d'ouvrir (W8e)
+## 6. Ce que la défense ne couvre pas
+
+Le code est commun à tous : s'il fuit, il se change chez Render, ce qui déconnecte tout le monde. Les essais ratés sont comptés sur tout le serveur (30 par minute) : un inconnu peut le remplir et bloquer l'entrée, sans jamais l'obtenir. Une attaque en masse n'est pas arrêtée. C'est suffisant pour un jeu entre proches. Pour un site ouvert à tous : de vrais comptes (plan W5), et Spring Security y serait à reconsidérer (écarté pour l'instant, 17/12/2026).
+
+## 7. Revue de sécurité avant d'ouvrir (W8e)
 
 - [ ] `LADYBUG_ACCESS_CODE` défini chez l'hébergeur, absent du dépôt
 - [ ] ni `LADYBUG_DEBUG` ni `ladybug.debug`
+- [ ] le journal de Render montre « Code d'accès refusé » après un mauvais essai, sans le code saisi
 - [ ] page, images, sons et `/game` refusés sans le code (essai depuis un navigateur sans cookie)
 - [ ] le WebSocket s'ouvre depuis l'adresse publique, avec le code
 - [ ] les en-têtes de sécurité sont présents sur l'adresse publique
