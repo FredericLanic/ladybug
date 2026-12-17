@@ -97,6 +97,23 @@ class AccessFilterTest {
 	}
 
 	@Test
+	void theInvitationIsNeverCopiedIntoThePageUnlessItIsACode() throws Exception {
+		var trap = new MockHttpServletRequest("GET", "/access");
+		trap.addParameter("session", "\"><script>alert(1)</script>");
+		var tooLong = new MockHttpServletRequest("GET", "/access");
+		tooLong.addParameter("session", "ABCDEFGHI");
+		var empty = new MockHttpServletRequest("GET", "/access");
+		empty.addParameter("session", "");
+		var good = new MockHttpServletRequest("GET", "/access");
+		good.addParameter("session", "aB2");
+
+		assertThat(send(trap, false).getContentAsString()).doesNotContain("<script>").contains("name=\"session\" value=\"\"");
+		assertThat(send(tooLong, false).getContentAsString()).contains("name=\"session\" value=\"\"");
+		assertThat(send(empty, false).getContentAsString()).contains("name=\"session\" value=\"\"");
+		assertThat(send(good, false).getContentAsString()).contains("name=\"session\" value=\"aB2\"");
+	}
+
+	@Test
 	void aWrongCodeGivesNothing() throws Exception {
 		for (var wrong : new String[] { "coccinelle-43", null }) {
 			var response = send(attempt(wrong, null), false);

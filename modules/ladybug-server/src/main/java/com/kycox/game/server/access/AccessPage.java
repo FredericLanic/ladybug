@@ -18,6 +18,8 @@ package com.kycox.game.server.access;
 
 import java.util.Locale;
 
+import org.springframework.web.util.HtmlUtils;
+
 /**
  * La page qui demande le code. Elle tient toute seule : le reste du front est
  * fermé tant que le code n'est pas donné.
@@ -70,7 +72,7 @@ final class AccessPage {
 		        <p role="alert">%s</p>
 		        </body>
 		        </html>
-		        """.formatted(french ? "fr" : "en", session, french ? "Code d’accès" : "Access code",
+		        """.formatted(french ? "fr" : "en", HtmlUtils.htmlEscape(session), french ? "Code d’accès" : "Access code",
 		        french ? "Entrer" : "Enter", french ? notice.french : notice.english);
 	}
 }

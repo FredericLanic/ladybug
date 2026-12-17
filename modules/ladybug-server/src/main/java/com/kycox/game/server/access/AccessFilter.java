@@ -19,7 +19,6 @@ package com.kycox.game.server.access;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.regex.Pattern;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -38,7 +37,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 final class AccessFilter extends OncePerRequestFilter {
 	static final String COOKIE = "ladybug-access";
 	static final String PATH = "/access";
-	private static final Pattern SESSION_CODE = Pattern.compile("[A-Za-z0-9]{1,8}");
+	private static final String SESSION_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+	private static final int MAX_SESSION_LENGTH = 8;
 
 	private final AccessTokens tokens;
 	private final AttemptLimiter attempts;
@@ -94,10 +94,25 @@ final class AccessFilter extends OncePerRequestFilter {
 		return "GET".equals(request.getMethod()) && ("/".equals(path) || "/index.html".equals(path));
 	}
 
-	/** Le code de session d'une invitation, gardé pendant la saisie ; vide s'il est absent ou suspect. */
+	/**
+	 * Le code de session d'une invitation, gardé pendant la saisie ; vide s'il est absent
+	 * ou suspect. Il est recopié caractère par caractère depuis une liste fixe : rien de
+	 * ce que le navigateur a envoyé n'arrive tel quel dans la page.
+	 */
 	private static String sessionOf(HttpServletRequest request) {
-		var session = request.getParameter("session");
-		return session != null && SESSION_CODE.matcher(session).matches() ? session : "";
+		var asked = request.getParameter("session");
+		if (asked == null || asked.isEmpty() || asked.length() > MAX_SESSION_LENGTH) {
+			return "";
+		}
+		var copy = new StringBuilder();
+		for (var index = 0; index < asked.length(); index++) {
+			var position = SESSION_LETTERS.indexOf(asked.charAt(index));
+			if (position < 0) {
+				return "";
+			}
+			copy.append(SESSION_LETTERS.charAt(position));
+		}
+		return copy.toString();
 	}
 
 	private static void redirect(HttpServletResponse response, int status, String location) {
