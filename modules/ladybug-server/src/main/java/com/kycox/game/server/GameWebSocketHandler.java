@@ -16,6 +16,7 @@
  */
 package com.kycox.game.server;
 
+import java.time.Clock;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -50,18 +51,34 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	private final GameRegistry games;
 	private final MessageCodec codec;
 	private final Executor sender;
+	private final ConnectionLimits limits;
+	private final Clock clock;
 	private final Map<String, Client> clients = new ConcurrentHashMap<>();
 	private final AtomicInteger playerNumber = new AtomicInteger();
 
 	public GameWebSocketHandler(GameRegistry games, MessageCodec codec, Executor sender) {
+		this(games, codec, sender, ConnectionLimits.DEFAULT, Clock.systemUTC());
+	}
+
+	public GameWebSocketHandler(GameRegistry games, MessageCodec codec, Executor sender, ConnectionLimits limits,
+	        Clock clock) {
 		this.games = games;
 		this.codec = codec;
 		this.sender = sender;
+		this.limits = limits;
+		this.clock = clock;
 	}
 
 	@Override
 	public void afterConnectionEstablished(WebSocketSession session) {
-		clients.put(session.getId(), new Client(new ClientConnection(session, sender)));
+		var connection = new ClientConnection(session, sender);
+		if (clients.size() >= limits.maxConnections()) {
+			logger.warn("Too many connections, refusing client {}", session.getId());
+			connection.close(CloseStatus.SERVICE_OVERLOAD);
+			return;
+		}
+		clients.put(session.getId(),
+		        new Client(connection, new MessageRate(clock, limits.messagesPerSecond())));
 	}
 
 	@Override
@@ -70,11 +87,17 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		if (client == null || client.dismissed) {
 			return;
 		}
+		if (!client.rate.allow()) {
+			logger.warn("Client {} sends too many messages, disconnecting", session.getId());
+			shutOut(client);
+			return;
+		}
 		ClientMessage received;
 		try {
 			received = codec.decodeFromClient(message.getPayload());
 		} catch (ProtocolException e) {
-			logger.warn("Unreadable message from client {}", session.getId(), e);
+			// sans la pile d'erreur : un navigateur malveillant remplirait les journaux
+			logger.warn("Unreadable message from client {}: {}", session.getId(), e.getMessage());
 			dismiss(client, RejectionReason.UNREADABLE_MESSAGE);
 			return;
 		}
@@ -191,7 +214,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			createSession(client, request);
 		} else if (message instanceof ClientMessage.JoinSession request) {
 			games.joinFrom(client.game, request.code()).ifPresentOrElse(game -> move(client, game),
-			        () -> refuse(client, RejectionReason.UNKNOWN_SESSION));
+			        () -> unknownCode(client));
 		} else if (message instanceof ClientMessage.Leave) {
 			move(client, games.sharedFrom(client.game));
 		} else if (message instanceof ClientMessage.ChangeSettings change) {
@@ -206,20 +229,36 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 
 	/** Une connexion refusée : le motif, puis la fermeture. */
 	private void dismiss(Client client, RejectionReason reason) {
-		client.dismissed = true;
 		refuse(client, reason);
+		shutOut(client);
+	}
+
+	/** Un code de session inconnu : refusé, et coupé s'il en essaie trop (devinettes). */
+	private void unknownCode(Client client) {
+		refuse(client, RejectionReason.UNKNOWN_SESSION);
+		if (++client.unknownCodes > limits.unknownCodes()) {
+			logger.warn("A client tries too many session codes, disconnecting");
+			shutOut(client);
+		}
+	}
+
+	private void shutOut(Client client) {
+		client.dismissed = true;
 		client.connection.close(CloseStatus.POLICY_VIOLATION);
 	}
 
 	/** Ce que le serveur sait d'un navigateur connecté. */
 	private static final class Client {
 		private final ClientConnection connection;
+		private final MessageRate rate;
+		private volatile int unknownCodes;
 		private volatile String name;
 		private volatile GameSession game;
 		private volatile boolean dismissed;
 
-		private Client(ClientConnection connection) {
+		private Client(ClientConnection connection, MessageRate rate) {
 			this.connection = connection;
+			this.rate = rate;
 		}
 	}
 }

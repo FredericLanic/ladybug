@@ -16,6 +16,7 @@
  */
 package com.kycox.game.server;
 
+import java.time.Clock;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -26,6 +27,7 @@ import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
+import org.springframework.web.socket.server.standard.ServletServerContainerFactoryBean;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 
 import com.kycox.game.protocol.MessageCodec;
@@ -35,6 +37,7 @@ import com.kycox.game.protocol.MessageCodec;
 @EnableWebSocket
 public class WebSocketConfiguration {
 	static final String PATH = "/game";
+	static final int MAX_MESSAGE_SIZE = 4096;
 
 	@Bean
 	public MessageCodec messageCodec() {
@@ -60,8 +63,19 @@ public class WebSocketConfiguration {
 
 	@Bean
 	public GameWebSocketHandler gameWebSocketHandler(GameRegistry gameRegistry, MessageCodec messageCodec,
-	        ExecutorService messageSender) {
-		return new GameWebSocketHandler(gameRegistry, messageCodec, messageSender);
+	        ExecutorService messageSender, @Value("${ladybug.maxConnections:30}") int maxConnections,
+	        @Value("${ladybug.maxMessagesPerSecond:60}") int messagesPerSecond,
+	        @Value("${ladybug.maxUnknownCodes:10}") int unknownCodes) {
+		return new GameWebSocketHandler(gameRegistry, messageCodec, messageSender,
+		        new ConnectionLimits(maxConnections, messagesPerSecond, unknownCodes), Clock.systemUTC());
+	}
+
+	/** Les messages du navigateur sont courts : au-delà, la connexion est coupée. */
+	@Bean
+	public ServletServerContainerFactoryBean webSocketContainer() {
+		var container = new ServletServerContainerFactoryBean();
+		container.setMaxTextMessageBufferSize(MAX_MESSAGE_SIZE);
+		return container;
 	}
 
 	@Bean
