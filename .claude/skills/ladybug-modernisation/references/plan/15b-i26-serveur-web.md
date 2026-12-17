@@ -51,7 +51,7 @@
 | W6 | salon à plusieurs, spectateurs, joueur déconnecté (reprendre la règle C57 des manettes, à confirmer) | deux navigateurs |
 | W7 | sons et écrans | essai à la main |
 | W8 | mise en ligne : Dockerfile, Render, revue de sécurité (vérifier que ni `ladybug.debug` ni `LADYBUG_DEBUG` ne sont définis) | partie depuis l'extérieur |
-| W8 (faite le 17/12/2026 : W8a fruits et ménage, W8b code d'accès, W8c limites, W8d conteneur et en-têtes ; reste W8e, la mise en ligne) | voir `doc/deploiement.md` | |
+| W8 (faite le 17/12/2026 : W8a fruits et ménage, W8b code d'accès, W8c limites, W8d conteneur et en-têtes ; W8e mise en ligne faite le même jour : Render, revue de sécurité, mémoire mesurée ; reste le débit à surveiller) | voir `doc/deploiement.md` | |
 | W9 | filtre anti-triche par perception (9.4) ; réduire alors `lamp.ts`, copie de `VisibilityRule` dans le front (W9a, mode lampe filtré par le serveur, faite le 12/12/2026) | tests de perception |
 
 ### À régler en route

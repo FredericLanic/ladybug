@@ -82,3 +82,28 @@ Le code est commun à tous : s'il fuit, il se change chez Render, ce qui déconn
 - [ ] les en-têtes de sécurité sont présents sur l'adresse publique
 - [ ] mémoire, processeur et débit mesurés avec 4 ou 5 joueurs
 - [ ] droits des images et des sons : voir `doc/images.md` et `doc/sons.md`
+
+## 8. Bilan de la mise en ligne (W8e, 17/12/2026)
+
+Le serveur tourne chez Render (service Docker, branche `develop`, offre gratuite : 512 Mo de mémoire, 0,15 CPU, chemin de santé `/access`). Réglages conseillés à la création : région proche des joueurs (elle ne se change plus ensuite) et déploiement automatique coupé, pour ne pas interrompre les parties à chaque fusion.
+
+Vérifié depuis l'adresse publique :
+
+- page, fichiers du jeu et WebSocket refusés sans le code (redirection vers `/access` ou 401) ;
+- en-têtes de sécurité présents, `Strict-Transport-Security` compris (le serveur reconnaît le HTTPS derrière le proxy) ;
+- un mauvais code est refusé et écrit dans le journal, sans le code saisi ;
+- une partie multijoueur fonctionne avec le code, dans deux onglets.
+
+Mesures, en local, avec la limite de mémoire de Java de Render (`-Xmx332m`, collecteur série) et 3 parties simultanées pendant 3 minutes, joueurs simulés qui se déplacent au hasard :
+
+| Mesure | Résultat |
+|---|---|
+| mémoire totale du processus | 315 à 342 Mo sur les 512 Mo |
+| tas de Java | environ 70 Mo utilisés sur 332 Mo ; données conservées : environ 30 Mo |
+| débit sortant | environ 1,2 Mo/s par partie (images de 27 Ko environ, 44 par seconde) : environ 13 Go par heure pour 3 parties |
+
+Limites de cette mesure :
+
+- Render ne montre pas la mémoire ni le processeur sur l'offre gratuite (courbes réservées aux plans payants) : la mesure vient d'un essai local, pas du service en ligne.
+- Le plafond de transfert de l'offre gratuite n'a pas été relevé. S'il est atteint, la piste est d'alléger ou d'espacer les images envoyées (chantier à part).
+- La mesure ne couvre pas un grand nombre de joueurs dans une même partie.
