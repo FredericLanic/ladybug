@@ -31,7 +31,8 @@ Après `mvn clean verify` :
 java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 ```
 
-- La page est sur http://localhost:8080, depuis ce poste seulement (pas encore de comptes : W5).
+- La page est sur http://localhost:8080, depuis ce poste seulement.
+- **Code d'accès** (W8b) : avec `--ladybug.access.code=<code d'au moins 10 caractères>` (ou la variable d'environnement `LADYBUG_ACCESS_CODE`), le navigateur doit d'abord donner ce code : sans lui, ni page, ni image, ni son, ni WebSocket. Il reçoit alors un cookie de 30 jours (`HttpOnly`, `Secure`, `SameSite=Lax`) ; un changement de code déconnecte tout le monde. Au total, 30 codes faux par minute sont acceptés, puis la porte reste fermée jusqu'à la minute suivante. Sans code, le serveur reste ouvert (jeu en local) ; avec `--ladybug.access.required=true` (serveur en ligne), il refuse de démarrer sans code. Le cookie étant `Secure`, ce mode demande HTTPS ou `localhost` : il ne marche pas en Wi-Fi sur `http://192.168…`, sauf avec `--ladybug.access.secureCookie=false` : le cookie passe alors en clair, à réserver à un Wi-Fi privé (le serveur en ligne le refuse). Le code ne se met jamais dans le dépôt.
 - Pour jouer à plusieurs sur le même Wi-Fi, ajouter `--server.address=0.0.0.0` ; les autres ouvrent `http://<adresse du poste>:8080`. Certains Wi-Fi empêchent les appareils de se voir : le partage de connexion d'un téléphone passe alors. L'adresse du poste : `ipconfig` sur PC, `ipconfig getifaddr en0` sur Mac.
 - Avec `0.0.0.0`, **toute personne du même réseau peut jouer** (pas de compte) : seulement sur un Wi-Fi privé, et sans jamais ouvrir de port sur la box.
 - **Salle d'attente** (une par session) : le créateur de la session, l'organisateur, choisit le nombre de joueurs et le nombre de Ladybug (de 1 à 4) ; les autres attendent ce choix. Chacun a alors sa ligne : un personnage libre, Ladybug ou fantôme (modifiable), et « Prêt ». La couleur d'un Ladybug dépend de son nom. Après « Prêt », le nom du personnage remplace la liste, avec une coche verte et le bouton « Changer ». Chacun voit les autres et s'ils sont prêts ; l'image de chaque personnage accompagne son nom, le tout dans un cadre du menu. Rien ne part tout seul : le bouton « Lancer », sous les joueurs et visible de l'organisateur seul, reste grisé puis s'active quand tous les joueurs présents sont prêts et que l'un d'eux tient un Ladybug, de n'importe quelle couleur. Au lancement, tout Ladybug que personne ne tient est piloté par l'ordinateur ; le niveau se charge aussitôt (sans l'attente « Prêt » du bureau), avec sa lampe ; « Prêt ? » puis 3, 2, 1 s'affichent au milieu pendant la musique de début, et les personnages bougent à la fin. La partie ainsi lancée ne s'annule plus. Elle s'arrête quand un camp (les Ladybug ou les fantômes) qui avait des joueurs au lancement n'en a plus. Après une partie, l'ordinateur reprend tous les fantômes, qui bougent sur l'écran de présentation, et chacun confirme de nouveau.
@@ -215,9 +216,22 @@ La lecture est stricte : champ manquant, type inconnu ou texte en trop, le messa
 
 Elle augmente dès qu'un message change de forme. Une page restée sur l'ancienne version est alors refusée. Un refus ne porte qu’un code (`RejectionReason`) : la page écrit la phrase. Les messages Java et TypeScript sont comparés à la même référence JSON dans les tests.
 
+### Jouer en Wi-Fi avec un code d'accès
+
+Le cookie du code est `Secure` : il ne passe pas en `http://192.168…`. Sur un **Wi-Fi privé** (WPA2 ou WPA3, aucun port ouvert sur la box), on peut le laisser passer en clair :
+
+```powershell
+java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar --server.address=0.0.0.0 --ladybug.access.code=<10 caractères ou plus> --ladybug.access.secureCookie=false
+```
+
+- Les autres ouvrent `http://<adresse du poste>:8080`, saisissent le code, et restent connectés 30 jours.
+- Le code circule alors **en clair** sur le Wi-Fi : seuls les appareils de ce réseau peuvent le voir. Ne jamais utiliser ce réglage en ligne : un serveur lancé avec `--ladybug.access.required=true` refuse de démarrer avec `secureCookie=false`.
+- Sans `--ladybug.access.secureCookie=false`, le code ne marche qu'en HTTPS ou sur `http://localhost`.
+- Autre solution, plus lourde : servir en HTTPS sur le réseau local (certificat créé avec `mkcert`, installé sur chaque appareil, puis réglages `server.ssl`).
+
 ## 6. Sécurité et limites actuelles
 
-- Le serveur n'écoute que sur `localhost` sauf réglage contraire (`--server.address`), sans comptes.
+- Le serveur n'écoute que sur `localhost` sauf réglage contraire (`--server.address`). Sans comptes : un code d'accès commun, facultatif en local, obligatoire en ligne (voir « Code d'accès » plus haut).
 - Ce qui est dans une zone cachée n'est pas envoyé : un joueur curieux ne peut pas le lire. Seule exception : un serveur lancé avec `-Dladybug.debug=true` envoie les cases cachées et les données internes des fantômes ; ce réglage reste coupé en ligne.
 - En **mode lampe**, chaque joueur reçoit sa propre image (`frame`) : sa seule lampe (`lamps`), et les personnages, gommes, fruits, portes et messages à 4 cases ou moins. Ladybug hors de vue n'a pas de position (`ladybugVisible` faux). Un spectateur, ou un fantôme éliminé, reçoit tout.
 - Restent connus de tous : les murs (envoyés en entier, hors zones cachées), les sons, le score et les vies. Sans comptes, un joueur qui ouvre un second onglet en spectateur voit tout (choix assumé).
