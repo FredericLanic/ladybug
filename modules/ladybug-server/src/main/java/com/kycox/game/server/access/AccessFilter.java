@@ -25,6 +25,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
@@ -35,6 +37,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * envoyés vers la page de saisie, ou refusés (images, sons, WebSocket).
  */
 final class AccessFilter extends OncePerRequestFilter {
+	private static final Logger logger = LoggerFactory.getLogger(AccessFilter.class);
 	static final String COOKIE = "ladybug-access";
 	static final String PATH = "/access";
 	private static final String SESSION_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -72,9 +75,11 @@ final class AccessFilter extends OncePerRequestFilter {
 		if (!"POST".equals(request.getMethod())) {
 			show(request, response, HttpServletResponse.SC_OK, session, AccessPage.Notice.NONE);
 		} else if (attempts.isExhausted()) {
+			logger.warn("Code d'accès refusé : trop d'essais ratés, la porte est fermée pour une minute");
 			show(request, response, 429, session, AccessPage.Notice.TOO_MANY_ATTEMPTS);
 		} else if (!tokens.matches(request.getParameter("code"))) {
 			attempts.recordFailure();
+			logger.warn("Code d'accès refusé : mauvais code");
 			show(request, response, HttpServletResponse.SC_UNAUTHORIZED, session, AccessPage.Notice.WRONG_CODE);
 		} else {
 			var cookie = ResponseCookie.from(COOKIE, tokens.issue()).httpOnly(true).secure(secureCookie).sameSite("Lax")
