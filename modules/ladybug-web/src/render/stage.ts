@@ -21,6 +21,8 @@
  */
 import { t } from '../i18n/language';
 import { Application, Assets, Container, Graphics, type Texture } from 'pixi.js';
+// PixiJS fabrique sinon ses programmes avec eval, que la politique de sécurité du serveur interdit
+import 'pixi.js/unsafe-eval';
 
 import type { Frame, Layout } from '../protocol/messages';
 import { agonyStarts, newLifeStart, posesAt } from './animation';

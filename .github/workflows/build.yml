@@ -111,6 +111,12 @@ jobs:
         name: jacoco-report
         path: modules/ladybug-swing/target/site/jacoco-aggregate/
 
+    # L'image du serveur web (Dockerfile) se construit sur Linux : une faute dans le fichier
+    # se voit ici et pas au moment de la mise en ligne. Rien n'est publié.
+    - name: Build the Docker image
+      if: matrix.os == 'ubuntu-latest'
+      run: docker build -t ladybug-server .
+
     # Analyse de la qualité (SonarQube Cloud, étape 5 bis), sur Linux seulement,
     # après le build : elle relit les classes compilées et le rapport JaCoCo.
     # Résultat sur sonarcloud.io et en commentaire de la PR.
