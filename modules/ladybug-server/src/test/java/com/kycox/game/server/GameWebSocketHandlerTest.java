@@ -103,6 +103,51 @@ class GameWebSocketHandlerTest {
 	}
 
 	@Test
+	void aBrowserThatSendsTooManyMessagesIsDisconnected() throws Exception {
+		var limited = new GameWebSocketHandler(games, codec, Runnable::run, new ConnectionLimits(30, 2, 10),
+		        java.time.Clock.systemUTC());
+		limited.afterConnectionEstablished(session);
+
+		for (var message = 0; message < 100; message++) {
+			limited.handleMessage(session, new TextMessage(codec.encode(new ClientMessage.Hello(Protocol.VERSION))));
+		}
+
+		verify(session).close(CloseStatus.POLICY_VIOLATION);
+	}
+
+	@Test
+	void aBrowserThatGuessesSessionCodesIsDisconnected() throws Exception {
+		when(games.joinFrom(any(), any())).thenReturn(Optional.empty());
+		var limited = new GameWebSocketHandler(games, codec, Runnable::run, new ConnectionLimits(30, 1000, 2),
+		        java.time.Clock.systemUTC());
+		limited.afterConnectionEstablished(session);
+		limited.handleMessage(session, new TextMessage(codec.encode(new ClientMessage.Hello(Protocol.VERSION))));
+
+		for (var guess = 0; guess < 3; guess++) {
+			limited.handleMessage(session, new TextMessage(codec.encode(new ClientMessage.JoinSession("AAA" + guess))));
+		}
+
+		verify(session).close(CloseStatus.POLICY_VIOLATION);
+	}
+
+	@Test
+	void aBrowserBeyondTheConnectionLimitIsTurnedAway() throws Exception {
+		var limited = new GameWebSocketHandler(games, codec, Runnable::run, new ConnectionLimits(1, 60, 10),
+		        java.time.Clock.systemUTC());
+		var second = mock(WebSocketSession.class);
+		when(second.getId()).thenReturn("s2");
+		when(second.isOpen()).thenReturn(true);
+		limited.afterConnectionEstablished(session);
+
+		limited.afterConnectionEstablished(second);
+
+		verify(second).close(CloseStatus.SERVICE_OVERLOAD);
+		verify(session, never()).close(any());
+		// celui qui est refusé n'est pas enregistré : son départ ne change rien
+		limited.afterConnectionClosed(second, CloseStatus.SERVICE_OVERLOAD);
+	}
+
+	@Test
 	void aHelloIsWelcomedWithATemporaryName() throws Exception {
 		hello();
 
