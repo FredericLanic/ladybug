@@ -36,7 +36,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.model.PlayerInputs;
@@ -162,6 +164,7 @@ class WebSocketGameTest {
 	private class Browser implements WebSocket.Listener {
 		private final BlockingQueue<ServerMessage> received = new LinkedBlockingQueue<>();
 		private final StringBuilder parts = new StringBuilder();
+		private ObjectNode lastFrame;
 		private final WebSocket socket;
 
 		Browser(HttpClient client, URI address) throws Exception {
@@ -173,11 +176,39 @@ class WebSocketGameTest {
 		public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
 			parts.append(data);
 			if (last) {
-				received.add(codec.decodeFromServer(parts.toString()));
+				try {
+					received.add(codec.decodeFromServer(assemble(parts.toString())));
+				} catch (JsonProcessingException e) {
+					throw new IllegalStateException("Message illisible", e);
+				}
 				parts.setLength(0);
 			}
 			webSocket.request(1);
 			return null;
+		}
+
+		/**
+		 * Comme le navigateur : une image en différence est recollée sur la dernière image
+		 * complète. Les sons et les messages de score absents veulent dire « aucun ».
+		 */
+		private String assemble(String json) throws JsonProcessingException {
+			var mapper = new ObjectMapper();
+			var tree = mapper.readTree(json);
+			var type = tree.path("type").asText();
+			if ("frame".equals(type)) {
+				lastFrame = (ObjectNode) tree.deepCopy();
+				return json;
+			}
+			if (!"frameDelta".equals(type)) {
+				return json;
+			}
+			var merged = lastFrame.deepCopy();
+			merged.putArray("sounds");
+			merged.putArray("scoreMessages");
+			tree.fields().forEachRemaining(field -> merged.set(field.getKey(), field.getValue()));
+			merged.put("type", "frame");
+			lastFrame = merged.deepCopy();
+			return mapper.writeValueAsString(merged);
 		}
 
 		void send(ClientMessage message) throws Exception {

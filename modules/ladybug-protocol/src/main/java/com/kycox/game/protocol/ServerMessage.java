@@ -192,8 +192,9 @@ public sealed interface ServerMessage {
 	 * Une image en différence : seuls les champs qui ont changé depuis l'image
 	 * précédente sont présents, un champ {@code null} est donc « inchangé » (il n'est
 	 * pas écrit en JSON). {@code layoutVersion} est toujours présent. Les {@code sounds}
-	 * et les {@code scoreMessages} ne sont jamais « inchangés » : ils repartent à chaque
-	 * image non vide. Un champ liste présent mais vide veut dire « maintenant vide ».
+	 * et les {@code scoreMessages} ne durent qu'une image : leur absence veut dire
+	 * « aucun », jamais « inchangé ». Pour les autres listes, une liste présente mais
+	 * vide veut dire « maintenant vide ».
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	record FrameDelta(int layoutVersion, GameStatus status, Integer numLevel, Integer score, Integer nbrPlayers,
