@@ -100,13 +100,14 @@ Mesures, en local, avec la limite de mémoire de Java de Render (`-Xmx332m`, col
 |---|---|
 | mémoire totale du processus | 315 à 342 Mo sur les 512 Mo |
 | tas de Java | environ 70 Mo utilisés sur 332 Mo ; données conservées : environ 30 Mo |
-| débit sortant, brut | environ 0,3 Mo/s par partie (25 images par seconde, environ 12 Ko chacune) : environ 1 Go par heure et par partie |
+| débit sortant, avant W10 | environ 0,3 Mo/s par partie (25 images par seconde, environ 12 Ko chacune) : environ 1 Go par heure et par partie |
+| débit sortant, images en différence (W10, mesuré en local le 17/12/2026, 25 s de jeu) | solo : 1,65 Ko par image en moyenne (image complète 12,1 Ko, image en différence 1,4 Ko), 0,04 Mo/s, soit environ 140 Mo par heure ; mode lampe : 1,9 Ko par image, 0,045 Mo/s |
 | débit sortant, compressé (en local seulement) | environ 5 Ko/s par partie, soit environ 18 Mo par heure : estimation par `zlib` avec mémoire d'un message à l'autre, comme `permessage-deflate` ; ne vaut pas derrière le proxy de Render (voir ci-dessous) |
 
 Limites de cette mesure :
 
 - Render ne montre pas la mémoire ni le processeur sur l'offre gratuite (courbes réservées aux plans payants) : la mesure vient d'un essai local, pas du service en ligne.
 - La compression des messages WebSocket (`permessage-deflate`) est négociée en local avec Chrome, sans réglage : Tomcat la propose et les navigateurs la demandent. **Absente derrière le proxy de Render** : vérifié le 17/12/2026 dans Chrome connecté au service (`ws.extensions` ne contient pas `permessage-deflate`). Le débit réel en ligne est donc le débit brut.
-- Le plafond de transfert de l'offre gratuite n'a pas été relevé. Une partie envoie environ 1 Go par heure ; la piste retenue pour l'alléger est l'envoi d'images en différence (étape W10, plan `15b-i26-serveur-web.md`).
+- Le plafond de transfert de l'offre gratuite n'a pas été relevé. Avant W10, une partie envoyait environ 1 Go par heure ; avec les images en différence, environ 140 Mo (étape W10, plan `15b-i26-serveur-web.md`). À remesurer sur le service en ligne après le déploiement.
 - Un premier relevé de débit, publié le même jour, était environ 4 fois trop élevé : le script de joueurs simulés relançait sa demande de partie à chaque message d'accueil, et le serveur renvoyait la page du labyrinthe en boucle. La mémoire, mesurée dans les mêmes conditions, est donc une valeur pessimiste.
 - La mesure ne couvre pas un grand nombre de joueurs dans une même partie.
