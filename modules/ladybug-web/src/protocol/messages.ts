@@ -20,7 +20,7 @@ Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 10;
+export const PROTOCOL_VERSION = 11;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -291,6 +291,13 @@ export interface Frame {
   sounds: Sound[];
 }
 
+/**
+ * Une image en différence : seuls les champs qui ont changé depuis l'image précédente
+ * sont présents (un champ absent est « inchangé »). `layoutVersion` est toujours là.
+ * Le navigateur la recolle sur la dernière image complète.
+ */
+export type FrameDelta = { type: 'frameDelta'; layoutVersion: number } & Partial<Omit<Frame, 'type' | 'layoutVersion'>>;
+
 /** Pourquoi le serveur refuse ; la phrase s'écrit ici, dans la langue du joueur. */
 export type RejectionReason =
   | 'UNREADABLE_MESSAGE'
@@ -319,4 +326,5 @@ export type ServerMessage =
   | { type: 'notice'; code: NoticeCode }
   | LobbyState
   | Layout
-  | Frame;
+  | Frame
+  | FrameDelta;

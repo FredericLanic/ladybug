@@ -19,6 +19,7 @@ package com.kycox.game.protocol;
 import java.util.List;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.kycox.game.body.ghost.GhostColor;
@@ -44,6 +45,7 @@ import com.kycox.game.tools.Position;
         @JsonSubTypes.Type(value = ServerMessage.LobbyState.class, name = "lobby"),
         @JsonSubTypes.Type(value = ServerMessage.Layout.class, name = "layout"),
         @JsonSubTypes.Type(value = ServerMessage.Frame.class, name = "frame"),
+        @JsonSubTypes.Type(value = ServerMessage.FrameDelta.class, name = "frameDelta"),
         @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
         @JsonSubTypes.Type(value = ServerMessage.SessionCreated.class, name = "sessionCreated") })
 public sealed interface ServerMessage {
@@ -180,6 +182,38 @@ public sealed interface ServerMessage {
 			revealedWalls = List.copyOf(revealedWalls);
 			scoreMessages = List.copyOf(scoreMessages);
 			sounds = List.copyOf(sounds);
+		}
+	}
+
+	/**
+	 * Une image en différence : seuls les champs qui ont changé depuis l'image
+	 * précédente sont présents, un champ {@code null} est donc « inchangé » (il n'est
+	 * pas écrit en JSON). {@code layoutVersion} est toujours présent. Les {@code sounds}
+	 * et les {@code scoreMessages} ne sont jamais « inchangés » : ils repartent à chaque
+	 * image non vide. Un champ liste présent mais vide veut dire « maintenant vide ».
+	 */
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	record FrameDelta(int layoutVersion, GameStatus status, Integer numLevel, Integer score, Integer nbrPlayers,
+	        List<LadybugSnapshot> ladybugs, List<TeamMember> team, List<GhostLives> ghostLives,
+	        List<GhostSnapshot> ghosts, Boolean litLampMode, List<Position> lamps, List<CellContent> contents,
+	        List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) implements ServerMessage {
+		public FrameDelta {
+			ladybugs = copyOrNull(ladybugs);
+			team = copyOrNull(team);
+			ghostLives = copyOrNull(ghostLives);
+			ghosts = copyOrNull(ghosts);
+			lamps = copyOrNull(lamps);
+			contents = copyOrNull(contents);
+			doors = copyOrNull(doors);
+			revealedCells = copyOrNull(revealedCells);
+			revealedWalls = copyOrNull(revealedWalls);
+			scoreMessages = copyOrNull(scoreMessages);
+			sounds = copyOrNull(sounds);
+		}
+
+		private static <T> List<T> copyOrNull(List<T> list) {
+			return list == null ? null : List.copyOf(list);
 		}
 	}
 }

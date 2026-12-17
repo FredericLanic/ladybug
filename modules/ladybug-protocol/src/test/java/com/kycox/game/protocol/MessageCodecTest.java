@@ -16,6 +16,7 @@
  */
 package com.kycox.game.protocol;
 
+import java.util.ArrayList;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -34,6 +35,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.kycox.game.constant.sounds.Sounds;
 
 class MessageCodecTest {
 
@@ -75,6 +77,31 @@ class MessageCodecTest {
 	        "{\"type\":\"lobby\",\"players\":[null],\"characters\":[],\"canStart\":true}" })
 	void aBadServerMessageIsRefused(String json) {
 		assertThatThrownBy(() -> codec.decodeFromServer(json)).isInstanceOf(ProtocolException.class);
+	}
+
+	@Test
+	void aDeltaWritesOnlyTheFieldsThatChanged() throws Exception {
+		var delta = new ServerMessage.FrameDelta(2, null, null, 600, null, null, null, null, null, null, null, null,
+		        null, null, null, null, List.of());
+
+		var json = new ObjectMapper().readTree(codec.encode(delta));
+
+		assertThat(json.fieldNames()).toIterable().containsExactlyInAnyOrder("type", "layoutVersion", "score",
+		        "sounds");
+		assertThat(json.get("type").asText()).isEqualTo("frameDelta");
+		assertThat(json.get("score").asInt()).isEqualTo(600);
+		assertThat(json.get("sounds").isArray()).isTrue();
+	}
+
+	@Test
+	void aDeltaCopiesItsListsAndKeepsAbsentOnesNull() {
+		var sounds = new ArrayList<>(List.of(Sounds.GHOST_EATEN));
+		var delta = new ServerMessage.FrameDelta(2, null, null, null, null, null, null, null, null, null, null, null,
+		        null, null, null, null, sounds);
+		sounds.clear();
+
+		assertThat(delta.sounds()).hasSize(1);
+		assertThat(delta.ghosts()).isNull();
 	}
 
 	@Test
