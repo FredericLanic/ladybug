@@ -25,8 +25,8 @@
 - Boucle : `BeatPacer` (déjà dans le cœur) et un exécuteur planifié ; horloge et exécuteur remplaçables dans les tests.
 
 ### Connexion et sécurité (dépôt public : aucun secret dedans)
-- Spring Security ; mots de passe hachés BCrypt, liste des comptes dans les réglages secrets de Render.
-- Connexion WebSocket protégée (session et contrôle de l'`Origin`), pas seulement les pages ; essais de mot de passe limités.
+- **Remplacé le 16/12/2026 (W8b)** : un code d'accès commun dans les réglages secrets de Render, à la place des comptes BCrypt (W5 abandonnée). Filtre servlet, cookie signé (HMAC) de 30 jours, `SameSite=Lax` (le lien d'invitation vient d'un autre site), 30 codes faux par minute au total (pas de blocage par adresse IP : derrière le proxy, elle n'est pas fiable avant W8d).
+- Connexion WebSocket protégée par le même filtre, pas seulement les pages ; le contrôle de l'`Origin` reste à vérifier en W8d.
 - HTTPS fourni par Render (adresse `onrender.com`).
 
 ### Hébergement : Render gratuit (recherche web du 10/12/2026, à revérifier avant W8)
