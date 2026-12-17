@@ -55,7 +55,8 @@ public class AccessConfiguration {
 		var clock = Clock.systemUTC();
 		var registration = new FilterRegistrationBean<>(
 		        new AccessFilter(new AccessTokens(code, clock), new AttemptLimiter(clock), secureCookie));
-		registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+		// après la lecture des en-têtes du proxy et les en-têtes de sécurité
+		registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 2);
 		registration.setEnabled(!open);
 		return registration;
 	}

@@ -1,0 +1,9 @@
+.git
+.github
+.claude
+.idea
+graphify-out
+doc
+**/target
+**/node_modules
+*.bat
