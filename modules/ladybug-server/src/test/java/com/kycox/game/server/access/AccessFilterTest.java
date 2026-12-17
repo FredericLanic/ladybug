@@ -25,7 +25,11 @@ import java.util.Locale;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -122,6 +126,28 @@ class AccessFilterTest {
 			assertThat(response.getHeader("Set-Cookie")).isNull();
 			assertThat(response.getContentAsString()).contains("Wrong code.");
 		}
+	}
+
+	@Test
+	void refusedCodesAreWrittenInTheLogWithoutTheCode() throws Exception {
+		var logger = (Logger) LoggerFactory.getLogger(AccessFilter.class);
+		var appender = new ListAppender<ILoggingEvent>();
+		appender.start();
+		logger.addAppender(appender);
+		try {
+			for (var turn = 0; turn < AttemptLimiter.MAX_FAILURES; turn++) {
+				send(attempt("secret-wrong-code", null), false);
+			}
+			send(attempt(CODE, null), false);
+		} finally {
+			logger.detachAppender(appender);
+		}
+
+		var messages = appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
+		assertThat(messages).hasSize(AttemptLimiter.MAX_FAILURES + 1);
+		assertThat(messages).anyMatch(message -> message.contains("mauvais code"));
+		assertThat(messages.getLast()).contains("trop d'essais");
+		assertThat(String.join(" ", messages)).doesNotContain("secret-wrong-code").doesNotContain(CODE);
 	}
 
 	@Test

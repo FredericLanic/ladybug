@@ -77,6 +77,7 @@ export const TEXTS = {
   language: ['Language', 'Langue'],
   author: ['Game and images: Frédéric Lanic.', 'Jeu et images : Frédéric Lanic.'],
   licence: ['GPL v3 licence.', 'Licence GPL v3.'],
+  sourceCode: ['Source code on GitHub', 'Code source sur GitHub'],
   soundLicence: ['Sounds and music: CC0 licence (public domain).', 'Sons et musiques : licence CC0 (domaine public).'],
   level: ['Level', 'Niveau'],
   score: ['Score', 'Score'],
