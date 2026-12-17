@@ -51,7 +51,7 @@
 | W6 | salon à plusieurs, spectateurs, joueur déconnecté (reprendre la règle C57 des manettes, à confirmer) | deux navigateurs |
 | W7 | sons et écrans | essai à la main |
 | W8 | mise en ligne : Dockerfile, Render, revue de sécurité (vérifier que ni `ladybug.debug` ni `LADYBUG_DEBUG` ne sont définis) | partie depuis l'extérieur |
-| W8 (faite le 17/12/2026 : W8a fruits et ménage, W8b code d'accès, W8c limites, W8d conteneur et en-têtes ; W8e mise en ligne faite le même jour : Render, revue de sécurité, mémoire mesurée ; débit faible grâce à la compression des messages, à confirmer derrière le proxy de Render) | voir `doc/deploiement.md` | |
+| W8 (faite le 17/12/2026 : W8a fruits et ménage, W8b code d'accès, W8c limites, W8d conteneur et en-têtes ; W8e mise en ligne faite le même jour : Render, revue de sécurité, mémoire mesurée ; débit brut de 0,3 Mo/s par partie car la compression des messages ne passe pas le proxy de Render : suite en W9) | voir `doc/deploiement.md` | |
 | W9 | filtre anti-triche par perception (9.4) ; réduire alors `lamp.ts`, copie de `VisibilityRule` dans le front (W9a, mode lampe filtré par le serveur, faite le 12/12/2026) | tests de perception |
 
 ### À régler en route
@@ -167,3 +167,11 @@ Menu à gauche (Solo, Multijoueur, Paramètres, Crédits, Quitter), jeu de prés
 **Suite du 14/12/2026** : les images sont passées dans `ladybug-core` (PR #251) ; la page joue les sons (PR #252, la partie « sons » de W7) ; au lancement, le niveau et sa lampe s'affichent aussitôt, le décompte se fait pendant la musique et ne s'annule plus (PR #253).
 
 Ensuite : plusieurs Ladybug (rouge, vert, violet) en même temps, questions puis plan ; puis le reste de W7 (écrans).
+
+### W9 : images en différence (piste B, décidée le 17/12/2026)
+Objectif : passer d'environ 12 Ko à environ 2,3 Ko par image (0,3 à 0,06 Mo/s par partie). Branche `etape-w9-delta`, un commit par sous-étape, une PR à la fin.
+- **B1** (faite) : mesure par champ ; `contents` 84 % du poids, change dans 4 % des images ; `ghosts` 11 %, change dans 79 % des images.
+- **B2** : `ServerMessage.FrameDelta` (champs `null` = inchangés, `@JsonInclude(NON_NULL)`, `layoutVersion` toujours présent), `Protocol.VERSION` 11, `contract-v11.json` (renommer le v10, recopier `target/protocol-contract-actual.json`), `SampleMessages`, `messages.ts` et `PROTOCOL_VERSION`, imports de `contract-v10.json` dans `sample-frame.ts` et `contract.test.ts`. Le décodeur (`FAIL_ON_MISSING_CREATOR_PROPERTIES`) refuse un delta à champs absents : tester par arbres JSON.
+- **B3** : `FrameDiffer` (classe pure), `GameBroadcaster` (dernière image envoyée, par partie ou par personnage en mode lampe), `ClientSessions`/`ClientConnection` (image complète pour un nouveau client, après `layout`, toutes les 50 images) ; `sounds` et `scoreMessages` repartent à chaque image non vide.
+- **B4** : le navigateur garde la dernière image complète et recolle les deltas dans `connection.ts` (ou `frame-assembler.ts`) ; `session.ts`, `page.ts` et `stage.ts` ne changent pas.
+- **B5** : mesure avant/après (script `fields.mjs`), essai à la main dans Chrome (solo, multijoueur, mode lampe, changement de niveau), docs (`doc/serveur-web.md`, `decisions.md`), déploiement Render après fusion.

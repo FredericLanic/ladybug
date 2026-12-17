@@ -161,3 +161,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 14/12/2026 — PC : plusieurs Ladybug, tranche 3 réseau et web (#260), clôture légère
 - 15/12/2026 — PC : plusieurs Ladybug, tranches 4 et 5 (#262 à #274), sons du web
 - 16/12/2026 — PC : sons libres CC0 (#276, #277), vies des joueurs (#278), tags des tests (#279), clôture complète
+- 17/12/2026 — PC : mise en ligne sur Render (W8, #281 à #287), débit mesuré, piste B (images en différence) cadrée

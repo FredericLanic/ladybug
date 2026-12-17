@@ -55,3 +55,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 14/12/2026 (Frédéric) : garder les anciens sons ; plus d'annulation du décompte web, pour charger le niveau dès le clic.
 - 14/12/2026 — Langues : anglais par défaut, français selon le poste ou le navigateur ; le serveur envoie des codes et chaque client écrit la phrase.
 - 16/12/2026 (Frédéric) : vies réservées aux joueurs ; pour les tags des tests, « je te laisse choisir ».
+- 17/12/2026 : pas de Spring Security pour l'instant (le filtre d'accès suffit, comptes en W5) ; pas de `render.yaml` (réglages à la main) ; piste B (images en différence) plutôt que baisser la cadence.
