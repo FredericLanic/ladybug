@@ -236,7 +236,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	/** Un code de session inconnu : refusé, et coupé s'il en essaie trop (devinettes). */
 	private void unknownCode(Client client) {
 		refuse(client, RejectionReason.UNKNOWN_SESSION);
-		if (++client.unknownCodes > limits.unknownCodes()) {
+		if (client.unknownCodes.incrementAndGet() > limits.unknownCodes()) {
 			logger.warn("A client tries too many session codes, disconnecting");
 			shutOut(client);
 		}
@@ -251,7 +251,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 	private static final class Client {
 		private final ClientConnection connection;
 		private final MessageRate rate;
-		private volatile int unknownCodes;
+		private final AtomicInteger unknownCodes = new AtomicInteger();
 		private volatile String name;
 		private volatile GameSession game;
 		private volatile boolean dismissed;
