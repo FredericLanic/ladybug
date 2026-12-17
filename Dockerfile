@@ -4,6 +4,9 @@
 
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
+# le Node que Maven télécharge a besoin de libatomic, absente de cette image
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
 COPY . .
 # les tests tournent sur GitHub ; ne jamais ajouter -Dskip.npm : sans la page web, le serveur répond 404
 RUN mvn -B -q -pl modules/ladybug-server -am -DskipTests package \
