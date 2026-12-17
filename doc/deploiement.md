@@ -100,10 +100,13 @@ Mesures, en local, avec la limite de mémoire de Java de Render (`-Xmx332m`, col
 |---|---|
 | mémoire totale du processus | 315 à 342 Mo sur les 512 Mo |
 | tas de Java | environ 70 Mo utilisés sur 332 Mo ; données conservées : environ 30 Mo |
-| débit sortant | environ 1,2 Mo/s par partie (images de 27 Ko environ, 44 par seconde) : environ 13 Go par heure pour 3 parties |
+| débit sortant, brut | environ 0,3 Mo/s par partie (25 images par seconde, environ 12 Ko chacune) : environ 1 Go par heure et par partie |
+| débit sortant, compressé | environ 5 Ko/s par partie, soit environ 18 Mo par heure : estimation par `zlib` avec mémoire d'un message à l'autre, comme `permessage-deflate` |
 
 Limites de cette mesure :
 
 - Render ne montre pas la mémoire ni le processeur sur l'offre gratuite (courbes réservées aux plans payants) : la mesure vient d'un essai local, pas du service en ligne.
-- Le plafond de transfert de l'offre gratuite n'a pas été relevé. S'il est atteint, la piste est d'alléger ou d'espacer les images envoyées (chantier à part).
+- La compression des messages WebSocket (`permessage-deflate`) est négociée en local avec Chrome, sans réglage : Tomcat la propose et les navigateurs la demandent. Non vérifié derrière le proxy de Render (lire `ws.extensions` depuis un navigateur connecté au service).
+- Le plafond de transfert de l'offre gratuite n'a pas été relevé. Sans compression, une partie envoie environ 1 Go par heure ; si le plafond posait problème, la piste est d'alléger ou d'espacer les images (chantier à part).
+- Un premier relevé de débit, publié le même jour, était environ 4 fois trop élevé : le script de joueurs simulés relançait sa demande de partie à chaque message d'accueil, et le serveur renvoyait la page du labyrinthe en boucle. La mémoire, mesurée dans les mêmes conditions, est donc une valeur pessimiste.
 - La mesure ne couvre pas un grand nombre de joueurs dans une même partie.
