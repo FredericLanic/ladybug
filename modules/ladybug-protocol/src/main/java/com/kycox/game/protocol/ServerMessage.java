@@ -19,6 +19,7 @@ package com.kycox.game.protocol;
 import java.util.List;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.kycox.game.body.ghost.GhostColor;
@@ -44,6 +45,7 @@ import com.kycox.game.tools.Position;
         @JsonSubTypes.Type(value = ServerMessage.LobbyState.class, name = "lobby"),
         @JsonSubTypes.Type(value = ServerMessage.Layout.class, name = "layout"),
         @JsonSubTypes.Type(value = ServerMessage.Frame.class, name = "frame"),
+        @JsonSubTypes.Type(value = ServerMessage.FrameDelta.class, name = "frameDelta"),
         @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
         @JsonSubTypes.Type(value = ServerMessage.SessionCreated.class, name = "sessionCreated") })
 public sealed interface ServerMessage {
@@ -96,7 +98,10 @@ public sealed interface ServerMessage {
 		}
 	}
 
-	/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa couleur. Celui que personne ne tient est piloté par l'ordinateur. */
+	/**
+	 * Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa
+	 * couleur. Celui que personne ne tient est piloté par l'ordinateur.
+	 */
 	record LadybugSeat(String name, LadybugColor color) {
 	}
 
@@ -154,7 +159,7 @@ public sealed interface ServerMessage {
 	 * @param ladybugs      les Ladybug que le destinataire voit : un Ladybug hors de sa
 	 *                      lampe n'y figure pas
 	 * @param team          tous les Ladybug de la partie, vus ou non, sans leur position
-	 * @param ghostLives les vies de tous les fantômes, vus ou non
+	 * @param ghostLives    les vies de tous les fantômes, vus ou non
 	 * @param lamps         les lampes à dessiner (coin haut gauche, en pixels) ; vide quand
 	 *                      tout est visible
 	 * @param contents      toutes les cases qui portent quelque chose ; une case absente est
@@ -180,6 +185,39 @@ public sealed interface ServerMessage {
 			revealedWalls = List.copyOf(revealedWalls);
 			scoreMessages = List.copyOf(scoreMessages);
 			sounds = List.copyOf(sounds);
+		}
+	}
+
+	/**
+	 * Une image en différence : seuls les champs qui ont changé depuis l'image
+	 * précédente sont présents, un champ {@code null} est donc « inchangé » (il n'est
+	 * pas écrit en JSON). {@code layoutVersion} est toujours présent. Les {@code sounds}
+	 * et les {@code scoreMessages} ne durent qu'une image : leur absence veut dire
+	 * « aucun », jamais « inchangé ». Pour les autres listes, une liste présente mais
+	 * vide veut dire « maintenant vide ».
+	 */
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	record FrameDelta(int layoutVersion, GameStatus status, Integer numLevel, Integer score, Integer nbrPlayers,
+	        List<LadybugSnapshot> ladybugs, List<TeamMember> team, List<GhostLives> ghostLives,
+	        List<GhostSnapshot> ghosts, Boolean litLampMode, List<Position> lamps, List<CellContent> contents,
+	        List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) implements ServerMessage {
+		public FrameDelta {
+			ladybugs = copyOrNull(ladybugs);
+			team = copyOrNull(team);
+			ghostLives = copyOrNull(ghostLives);
+			ghosts = copyOrNull(ghosts);
+			lamps = copyOrNull(lamps);
+			contents = copyOrNull(contents);
+			doors = copyOrNull(doors);
+			revealedCells = copyOrNull(revealedCells);
+			revealedWalls = copyOrNull(revealedWalls);
+			scoreMessages = copyOrNull(scoreMessages);
+			sounds = copyOrNull(sounds);
+		}
+
+		private static <T> List<T> copyOrNull(List<T> list) {
+			return list == null ? null : List.copyOf(list);
 		}
 	}
 }

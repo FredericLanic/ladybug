@@ -1,7 +1,7 @@
 {
   "client" : [ {
     "type" : "hello",
-    "protocolVersion" : 10
+    "protocolVersion" : 11
   }, {
     "type" : "move",
     "direction" : "LEFT"
@@ -49,7 +49,7 @@
   } ],
   "server" : [ {
     "type" : "welcome",
-    "protocolVersion" : 10,
+    "protocolVersion" : 11,
     "playerName" : "Alex"
   }, {
     "type" : "sessionCreated",
@@ -308,6 +308,137 @@
         "x" : 3,
         "y" : 4
       },
+      "countsLives" : false
+    } ],
+    "litLampMode" : false,
+    "lamps" : [ {
+      "x" : 1,
+      "y" : 2
+    } ],
+    "contents" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "point" : true,
+      "megaPoint" : false,
+      "idRefFruit" : 0
+    } ],
+    "doors" : [ {
+      "cell" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "openness" : 0.5,
+      "approached" : true
+    } ],
+    "revealedCells" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "borderLeft" : true,
+      "borderUp" : false,
+      "borderRight" : false,
+      "borderDown" : true,
+      "notAccessible" : false,
+      "point" : true,
+      "megaPoint" : false,
+      "ghostReviver" : false,
+      "teleportation" : false,
+      "idRefFruit" : 0
+    } ],
+    "revealedWalls" : [ {
+      "coordinate" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "borderLeft" : false,
+      "borderUp" : true,
+      "borderRight" : false,
+      "borderDown" : true,
+      "notAccessible" : true
+    } ],
+    "scoreMessages" : [ {
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "value" : "200",
+      "messageType" : "POINT",
+      "progress" : 0.25
+    } ],
+    "sounds" : [ "GHOST_EATEN" ]
+  }, {
+    "type" : "frameDelta",
+    "layoutVersion" : 2,
+    "status" : "IN_GAME",
+    "numLevel" : 1,
+    "score" : 500,
+    "nbrPlayers" : 2,
+    "ladybugs" : [ {
+      "name" : "Cox",
+      "color" : "RED",
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "block" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "viewDirection" : {
+        "x" : 1,
+        "y" : 0
+      },
+      "status" : "DEAD",
+      "leftLifes" : 3,
+      "newLife" : false,
+      "speedIndex" : 1,
+      "eatenAMegaPoint" : true,
+      "toBeTeleported" : false,
+      "agonyDuration" : 120,
+      "protectedFromGhosts" : false,
+      "countsLives" : true
+    } ],
+    "team" : [ {
+      "name" : "Cox",
+      "color" : "RED",
+      "status" : "DEAD",
+      "leftLifes" : 3,
+      "newLife" : false,
+      "countsLives" : true
+    } ],
+    "ghostLives" : [ {
+      "name" : "Krok",
+      "color" : "CYAN",
+      "leftLifes" : 3
+    } ],
+    "ghosts" : [ {
+      "name" : "Krok",
+      "color" : "CYAN",
+      "position" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "block" : {
+        "x" : 1,
+        "y" : 2
+      },
+      "direction" : {
+        "x" : 0,
+        "y" : 1
+      },
+      "status" : "DYING",
+      "computed" : true,
+      "leftLifes" : 1,
+      "camouflage" : false,
+      "dying" : false,
+      "toBeTeleported" : false,
+      "speedIndex" : 2,
+      "moveStyle" : "MOVE_TO",
+      "maximumAttackDist" : 5,
+      "target" : null,
       "countsLives" : false
     } ],
     "litLampMode" : false,

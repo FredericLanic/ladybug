@@ -1,6 +1,6 @@
 # Le serveur web de Ladybug
 
-État décrit : étapes W4a, W6b, W9a, menu et sessions S1 à S8, plusieurs Ladybug (protocole version 10).
+État décrit : étapes W4a, W6b, W9a, menu et sessions S1 à S8, plusieurs Ladybug (protocole version 11).
 
 ## 1. Vue d'ensemble
 
@@ -159,12 +159,15 @@ Du texte JSON. La propriété `type` dit de quel message il s'agit.
 | `welcome` | version, nom provisoire `joueur-N` | après `hello` |
 | `layout` | la forme du labyrinthe | à l'arrivée, puis quand elle change |
 | `frame` | état, niveau, score, personnages, vies de tous les Ladybug (`team`) et de tous les fantômes (`ghostLives`), avec pour chacun si ses vies comptent (`countsLives` : seuls les personnages des joueurs), gommes, portes, messages, sons | à chaque battement |
+| `frameDelta` | seulement les champs de la `frame` qui ont changé (`layoutVersion` toujours présent) ; sons et messages de score absents = aucun | à chaque battement, après la première `frame` |
 | `rejected` | `reason` | refus |
 | `sessionCreated` | `code` | la session demandée est ouverte |
 | `lobby` | joueurs, personnages, « prêt », décompte, Ladybug de la partie (nom, couleur) | à chaque changement dans la salle |
 | `notice` | `code` | un message pour un seul joueur : son fantôme repris par l'ordinateur, ou rendu |
 
 Le labyrinthe est lourd et change rarement : il est séparé de la `frame`.
+
+**Images en différence** (W10) : le contenu des cases pèse 84 % d'une image et ne change que dans 4 % d'entre elles. `ClientSessions` garde donc, pour chaque connexion, la dernière image reçue, et n'envoie que ce qui a changé (`FrameDiffer`). Une image complète part à l'arrivée, après chaque `layout`, quand `layoutVersion` change et toutes les 50 images. Dans le navigateur, `frame-assembler.ts` recolle chaque `frameDelta` sur la dernière image complète : le reste de la page ne voit que des `frame`. Le décodeur Java, strict, refuse un `frameDelta` aux champs absents : le client de test (`WebSocketGameTest`) le recolle aussi.
 
 ### Une partie, du début à la fin
 

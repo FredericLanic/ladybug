@@ -21,7 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v10.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v11.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -172,6 +172,8 @@ const server: ServerMessage[] = [
   frame,
   // la même image, avec un fantôme qui vise une case
   { ...frame, ghosts: frame.ghosts.map((ghost) => ({ ...ghost, target: { x: 3, y: 4 } })) },
+  // l'image en différence, ici avec tous ses champs
+  { ...frame, type: 'frameDelta' },
 ];
 
 describe('contrat du protocole', () => {

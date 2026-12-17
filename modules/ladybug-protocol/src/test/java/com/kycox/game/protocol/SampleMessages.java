@@ -55,7 +55,15 @@ final class SampleMessages {
 		return Stream.of(new ServerMessage.Welcome(Protocol.VERSION, "Alex"),
 		        new ServerMessage.SessionCreated("K7F2"), new ServerMessage.Notice(NoticeCode.GHOST_TAKEN_OVER),
 		        new ServerMessage.Rejected(RejectionReason.OUTDATED_PAGE), lobby(), layout(), frame(null),
-		        frame(new Position(3, 4)));
+		        frame(new Position(3, 4)), fullDelta());
+	}
+
+	/** Une image en différence dont tous les champs sont présents. */
+	static ServerMessage.FrameDelta fullDelta() {
+		var f = frame(null);
+		return new ServerMessage.FrameDelta(f.layoutVersion(), f.status(), f.numLevel(), f.score(), f.nbrPlayers(),
+		        f.ladybugs(), f.team(), f.ghostLives(), f.ghosts(), f.litLampMode(), f.lamps(), f.contents(),
+		        f.doors(), f.revealedCells(), f.revealedWalls(), f.scoreMessages(), f.sounds());
 	}
 
 	private static ServerMessage.LobbyState lobby() {
