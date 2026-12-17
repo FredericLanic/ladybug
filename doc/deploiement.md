@@ -1,0 +1,71 @@
+# Mettre le serveur de Ladybug en ligne
+
+État décrit : étape W8d (conteneur, proxy, en-têtes de sécurité). La mise en ligne elle-même est l'étape W8e.
+
+## 1. Ce que contient le dépôt
+
+| Fichier | Rôle |
+|---|---|
+| `Dockerfile` | construit le serveur depuis les sources (page web comprise), puis ne garde que le jar ; tourne sans les droits administrateur |
+| `.dockerignore` | laisse hors de l'image `.git`, `doc`, `target`, `node_modules`… |
+| `.github/workflows/build.yml` | construit l'image à chaque pull request (sous Linux), sans la publier : une faute dans le `Dockerfile` se voit avant la mise en ligne |
+
+Ce que l'image règle d'elle-même :
+
+- le port vient de la variable `PORT` de l'hébergeur (8080 sinon), et le serveur écoute sur toutes les adresses ;
+- `SERVER_FORWARD_HEADERS_STRATEGY=framework` : le serveur lit les en-têtes `X-Forwarded-*` du proxy HTTPS, sans quoi le contrôle d'origine du WebSocket refuse les navigateurs (l'adresse publique est en `https`, le serveur ne voit que du `http`) ;
+- `LADYBUG_ACCESS_REQUIRED=true` : le serveur refuse de démarrer sans code d'accès, ou avec `secureCookie=false` ;
+- `JAVA_OPTS` borne la mémoire de Java (65 % de celle du conteneur).
+
+## 2. Variables à régler chez l'hébergeur
+
+| Variable | Valeur |
+|---|---|
+| `LADYBUG_ACCESS_CODE` | le code d'accès, d'au moins 10 caractères. **Secret** : jamais dans le dépôt, jamais dans un message |
+| `LADYBUG_ACCESS_REQUIRED` | déjà `true` dans l'image |
+| `LADYBUG_DEBUG` et `ladybug.debug` | **ne jamais les définir** : le mode debug envoie au navigateur les zones cachées |
+| `LADYBUG_MAXCONNECTIONS`, `LADYBUG_MAXGAMES`… | facultatifs, à ajuster après les mesures de W8e |
+
+## 3. Render (à faire à la main, W8e)
+
+Les réglages de Render changent : à revérifier dans son tableau de bord au moment de créer le service.
+
+1. Créer un service web, type Docker, relié au dépôt GitHub, offre gratuite.
+2. Branche : `develop`, déploiement **à la demande** (pas à chaque fusion).
+3. Chemin de santé : `/access` (la page du code répond 200 sans cookie).
+4. Ajouter la variable secrète `LADYBUG_ACCESS_CODE`.
+5. Ouvrir l'adresse en `onrender.com`, saisir le code, jouer.
+
+L'offre gratuite met le serveur en veille après 15 minutes sans message : le premier arrivant attend environ une minute et la partie en cours est perdue.
+
+## 4. Essayer l'image sur son poste (si Docker est installé)
+
+```powershell
+docker build -t ladybug-server .
+```
+
+```powershell
+docker run --rm -p 8080:8080 -e LADYBUG_ACCESS_CODE=<10 caractères ou plus> ladybug-server
+```
+
+Puis ouvrir `http://localhost:8080`.
+
+## 5. Les en-têtes de sécurité
+
+Chaque réponse porte `Content-Security-Policy` (tout vient du serveur lui-même), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` et `Referrer-Policy: no-referrer` (le code de session d'une invitation ne fuit pas), et `Strict-Transport-Security` en HTTPS seulement.
+
+Pièges rencontrés :
+
+- PixiJS fabrique ses programmes avec `eval`, que la politique interdit : `stage.ts` importe `pixi.js/unsafe-eval`, la version sans `eval`.
+- PixiJS charge ses images dans un worker créé depuis un `blob:` : d'où `worker-src 'self' blob:`.
+- Le navigateur intégré de l'application Claude ignore la politique de sécurité : pour la vérifier, utiliser Chrome, et lire les violations avec un écouteur `securitypolicyviolation`.
+
+## 6. Revue de sécurité avant d'ouvrir (W8e)
+
+- [ ] `LADYBUG_ACCESS_CODE` défini chez l'hébergeur, absent du dépôt
+- [ ] ni `LADYBUG_DEBUG` ni `ladybug.debug`
+- [ ] page, images, sons et `/game` refusés sans le code (essai depuis un navigateur sans cookie)
+- [ ] le WebSocket s'ouvre depuis l'adresse publique, avec le code
+- [ ] les en-têtes de sécurité sont présents sur l'adresse publique
+- [ ] mémoire, processeur et débit mesurés avec 4 ou 5 joueurs
+- [ ] droits des images et des sons : voir `doc/images.md` et `doc/sons.md`
