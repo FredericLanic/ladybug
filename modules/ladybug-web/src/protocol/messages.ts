@@ -279,7 +279,6 @@ export interface Frame {
   ghostLives: GhostLives[];
   ghosts: Ghost[];
   litLampMode: boolean;
-  /** Faux quand Ladybug est hors de notre lampe : sa position n’est pas envoyée. */
   /** Les lampes à dessiner (coin haut-gauche) ; vide quand tout est visible. */
   lamps: Position[];
   contents: CellContent[];

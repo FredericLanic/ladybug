@@ -98,7 +98,10 @@ public sealed interface ServerMessage {
 		}
 	}
 
-	/** Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa couleur. Celui que personne ne tient est piloté par l'ordinateur. */
+	/**
+	 * Un Ladybug de la partie : son nom, qui est aussi le personnage à choisir, sa
+	 * couleur. Celui que personne ne tient est piloté par l'ordinateur.
+	 */
 	record LadybugSeat(String name, LadybugColor color) {
 	}
 
@@ -156,7 +159,7 @@ public sealed interface ServerMessage {
 	 * @param ladybugs      les Ladybug que le destinataire voit : un Ladybug hors de sa
 	 *                      lampe n'y figure pas
 	 * @param team          tous les Ladybug de la partie, vus ou non, sans leur position
-	 * @param ghostLives les vies de tous les fantômes, vus ou non
+	 * @param ghostLives    les vies de tous les fantômes, vus ou non
 	 * @param lamps         les lampes à dessiner (coin haut gauche, en pixels) ; vide quand
 	 *                      tout est visible
 	 * @param contents      toutes les cases qui portent quelque chose ; une case absente est
