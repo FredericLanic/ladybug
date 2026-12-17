@@ -17,6 +17,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeTarget } from '../testing/fake-target';
+import { sampleFrame } from '../testing/sample-frame';
 import { connect, gameUrl, type SocketLike } from './connection';
 
 function setUp() {
@@ -56,5 +57,23 @@ describe('liaison avec le serveur', () => {
 
     expect(listener.received).toHaveBeenCalledWith({ type: 'rejected', reason: 'SERVER_FULL' });
     expect(listener.closed).toHaveBeenCalledOnce();
+  });
+
+  it('transmet une image en différence recollée sur l’image complète', () => {
+    const { socket, listener } = setUp();
+    const frame = sampleFrame('IN_GAME');
+
+    socket.emit('message', { data: JSON.stringify(frame) });
+    socket.emit('message', { data: '{"type":"frameDelta","layoutVersion":2,"score":900}' });
+
+    expect(listener.received).toHaveBeenLastCalledWith({ ...frame, score: 900, sounds: [], scoreMessages: [] });
+  });
+
+  it('ignore une image en différence sans image de départ', () => {
+    const { socket, listener } = setUp();
+
+    socket.emit('message', { data: '{"type":"frameDelta","layoutVersion":2,"score":900}' });
+
+    expect(listener.received).not.toHaveBeenCalled();
   });
 });
