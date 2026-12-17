@@ -237,3 +237,4 @@ java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar --ser
 - Restent connus de tous : les murs (envoyés en entier, hors zones cachées), les sons, le score et les vies. Sans comptes, un joueur qui ouvre un second onglet en spectateur voit tout (choix assumé).
 - Pas de prédiction côté navigateur : chaque touche fait l'aller-retour.
 - 3 parties privées en même temps au plus (`ladybug.maxGames`), en plus de la partie commune, qui se regarde seulement.
+- **Limites contre les abus** (W8c) : 30 navigateurs connectés en même temps au plus (`ladybug.maxConnections`) ; un navigateur qui envoie plus de 60 messages par seconde (`ladybug.maxMessagesPerSecond`), plus de 10 codes de session inconnus (`ladybug.maxUnknownCodes`) ou un message de plus de 4 096 caractères est déconnecté. Un message illisible n'écrit plus qu'une ligne dans les journaux.
