@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -18,20 +18,20 @@ package com.kycox.game.engine.view.sound;
 
 import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.event.EventGameModel;
-import org.springframework.context.ApplicationListener;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
-
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationListener;
+
 import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * Gestion du son dans le jeu
- *
+ * Joue sur ce poste les sons demandés par la photo de chaque battement, ou coupe tout si le joueur
+ * a désactivé le son.
  */
 @GuiComponent
 public class GameSounds implements ApplicationListener<EventGameModel> {
@@ -64,7 +64,7 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 		if (snapshot.hasSound(Sounds.LADYBUG_IS_DYING)) {
 			stopAllSounds();
 		}
-		// FIXME : je pense qu'on n'en a plus besoin
+		// Les musiques de début de niveau et d'entracte doivent être entendues seules.
 		if (snapshot.hasSound(Sounds.GAME_BEGIN_LEVEL)) {
 			stopAllSoundsExcept(Sounds.GAME_BEGIN_LEVEL);
 		}
