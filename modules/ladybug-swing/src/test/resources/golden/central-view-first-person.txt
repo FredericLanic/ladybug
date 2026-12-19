@@ -1,0 +1,881 @@
+== vers la droite
+vue create
+copie setColor #ffeeeeee
+copie fillRect 0 0 200 200
+copie dispose
+vue setColor #ff14142d
+vue fillRect 0 0 200 100
+vue setColor #ff2d2016
+vue fillRect 0 100 200 100
+vue setColor #ff3044a5
+vue fillRect 0 59 1 81
+vue setColor #ff3044a5
+vue fillRect 1 60 1 80
+vue setColor #ff3044a5
+vue fillRect 2 60 1 80
+vue setColor #ff3044a5
+vue fillRect 3 59 1 81
+vue setColor #ff3044a5
+vue fillRect 4 60 1 80
+vue setColor #ff3044a5
+vue fillRect 5 60 1 80
+vue setColor #ff3044a5
+vue fillRect 6 60 1 80
+vue setColor #ff3044a5
+vue fillRect 7 60 1 80
+vue setColor #ff3044a5
+vue fillRect 8 60 1 80
+vue setColor #ff3044a5
+vue fillRect 9 60 1 80
+vue setColor #ff3044a5
+vue fillRect 10 60 1 80
+vue setColor #ff3044a5
+vue fillRect 11 59 1 81
+vue setColor #ff3044a5
+vue fillRect 12 60 1 80
+vue setColor #ff3044a5
+vue fillRect 13 60 1 80
+vue setColor #ff3044a5
+vue fillRect 14 60 1 80
+vue setColor #ff3044a5
+vue fillRect 15 60 1 80
+vue setColor #ff3044a5
+vue fillRect 16 60 1 80
+vue setColor #ff3044a5
+vue fillRect 17 60 1 80
+vue setColor #ff3044a5
+vue fillRect 18 60 1 80
+vue setColor #ff3044a5
+vue fillRect 19 60 1 80
+vue setColor #ff3044a5
+vue fillRect 20 60 1 80
+vue setColor #ff3044a5
+vue fillRect 21 60 1 80
+vue setColor #ff3044a5
+vue fillRect 22 60 1 80
+vue setColor #ff3044a5
+vue fillRect 23 60 1 80
+vue setColor #ff3044a5
+vue fillRect 24 60 1 80
+vue setColor #ff3044a5
+vue fillRect 25 59 1 81
+vue setColor #ff3044a5
+vue fillRect 26 59 1 81
+vue setColor #ff3044a5
+vue fillRect 27 60 1 80
+vue setColor #ff3044a5
+vue fillRect 28 59 1 81
+vue setColor #ff3044a5
+vue fillRect 29 60 1 80
+vue setColor #ff3044a5
+vue fillRect 30 60 1 80
+vue setColor #ff3044a5
+vue fillRect 31 60 1 80
+vue setColor #ff3044a5
+vue fillRect 32 60 1 80
+vue setColor #ff3044a5
+vue fillRect 33 60 1 80
+vue setColor #ff3044a5
+vue fillRect 34 60 1 80
+vue setColor #ff3044a5
+vue fillRect 35 60 1 80
+vue setColor #ff3044a5
+vue fillRect 36 60 1 80
+vue setColor #ff3044a5
+vue fillRect 37 60 1 80
+vue setColor #ff3044a5
+vue fillRect 38 60 1 80
+vue setColor #ff3044a5
+vue fillRect 39 60 1 80
+vue setColor #ff3044a5
+vue fillRect 40 59 1 81
+vue setColor #ff3044a5
+vue fillRect 41 60 1 80
+vue setColor #ff3044a5
+vue fillRect 42 59 1 81
+vue setColor #ff3044a5
+vue fillRect 43 60 1 80
+vue setColor #ff3044a5
+vue fillRect 44 60 1 80
+vue setColor #ff3044a5
+vue fillRect 45 60 1 80
+vue setColor #ff3044a5
+vue fillRect 46 60 1 80
+vue setColor #ff3044a5
+vue fillRect 47 60 1 80
+vue setColor #ff3044a5
+vue fillRect 48 60 1 80
+vue setColor #ff3044a5
+vue fillRect 49 59 1 81
+vue setColor #ff3044a5
+vue fillRect 50 60 1 80
+vue setColor #ff3044a5
+vue fillRect 51 59 1 81
+vue setColor #ff3044a5
+vue fillRect 52 60 1 80
+vue setColor #ff3044a5
+vue fillRect 53 60 1 80
+vue setColor #ff3044a5
+vue fillRect 54 60 1 80
+vue setColor #ff3044a5
+vue fillRect 55 60 1 80
+vue setColor #ff3044a5
+vue fillRect 56 60 1 80
+vue setColor #ff3044a5
+vue fillRect 57 60 1 80
+vue setColor #ff3044a5
+vue fillRect 58 60 1 80
+vue setColor #ff3044a5
+vue fillRect 59 60 1 80
+vue setColor #ff3044a5
+vue fillRect 60 60 1 80
+vue setColor #ff3044a5
+vue fillRect 61 59 1 81
+vue setColor #ff3044a5
+vue fillRect 62 60 1 80
+vue setColor #ff3044a5
+vue fillRect 63 60 1 80
+vue setColor #ff3044a5
+vue fillRect 64 60 1 80
+vue setColor #ff3044a5
+vue fillRect 65 59 1 81
+vue setColor #ff3044a5
+vue fillRect 66 60 1 80
+vue setColor #ff3044a5
+vue fillRect 67 60 1 80
+vue setColor #ff3044a5
+vue fillRect 68 60 1 80
+vue setColor #ff3044a5
+vue fillRect 69 60 1 80
+vue setColor #ff3044a5
+vue fillRect 70 59 1 81
+vue setColor #ff3044a5
+vue fillRect 71 60 1 80
+vue setColor #ff3044a5
+vue fillRect 72 59 1 81
+vue setColor #ff3044a5
+vue fillRect 73 60 1 80
+vue setColor #ff3044a5
+vue fillRect 74 60 1 80
+vue setColor #ff3044a5
+vue fillRect 75 60 1 80
+vue setColor #ff3044a5
+vue fillRect 76 60 1 80
+vue setColor #ff3044a5
+vue fillRect 77 60 1 80
+vue setColor #ff3044a5
+vue fillRect 78 59 1 81
+vue setColor #ff3044a5
+vue fillRect 79 60 1 80
+vue setColor #ff3044a5
+vue fillRect 80 60 1 80
+vue setColor #ff3044a5
+vue fillRect 81 60 1 80
+vue setColor #ff3044a5
+vue fillRect 82 60 1 80
+vue setColor #ff3044a5
+vue fillRect 83 60 1 80
+vue setColor #ff3044a5
+vue fillRect 84 59 1 81
+vue setColor #ff3044a5
+vue fillRect 85 60 1 80
+vue setColor #ff3044a5
+vue fillRect 86 59 1 81
+vue setColor #ff3044a5
+vue fillRect 87 60 1 80
+vue setColor #ff3044a5
+vue fillRect 88 60 1 80
+vue setColor #ff3044a5
+vue fillRect 89 59 1 81
+vue setColor #ff3044a5
+vue fillRect 90 60 1 80
+vue setColor #ff3044a5
+vue fillRect 91 60 1 80
+vue setColor #ff3044a5
+vue fillRect 92 60 1 80
+vue setColor #ff3044a5
+vue fillRect 93 60 1 80
+vue setColor #ff3044a5
+vue fillRect 94 60 1 80
+vue setColor #ff3044a5
+vue fillRect 95 60 1 80
+vue setColor #ff3044a5
+vue fillRect 96 60 1 80
+vue setColor #ff3044a5
+vue fillRect 97 60 1 80
+vue setColor #ff3044a5
+vue fillRect 98 59 1 81
+vue setColor #ff3044a5
+vue fillRect 99 59 1 81
+vue setColor #ff3044a5
+vue fillRect 100 59 1 81
+vue setColor #ff3044a5
+vue fillRect 101 59 1 81
+vue setColor #ff3044a5
+vue fillRect 102 60 1 80
+vue setColor #ff3044a5
+vue fillRect 103 60 1 80
+vue setColor #ff3044a5
+vue fillRect 104 60 1 80
+vue setColor #ff3044a5
+vue fillRect 105 60 1 80
+vue setColor #ff3044a5
+vue fillRect 106 60 1 80
+vue setColor #ff3044a5
+vue fillRect 107 60 1 80
+vue setColor #ff3044a5
+vue fillRect 108 60 1 80
+vue setColor #ff3044a5
+vue fillRect 109 60 1 80
+vue setColor #ff3044a5
+vue fillRect 110 59 1 81
+vue setColor #ff3044a5
+vue fillRect 111 60 1 80
+vue setColor #ff3044a5
+vue fillRect 112 60 1 80
+vue setColor #ff3044a5
+vue fillRect 113 59 1 81
+vue setColor #ff3044a5
+vue fillRect 114 60 1 80
+vue setColor #ff3044a5
+vue fillRect 115 59 1 81
+vue setColor #ff3044a5
+vue fillRect 116 60 1 80
+vue setColor #ff3044a5
+vue fillRect 117 60 1 80
+vue setColor #ff3044a5
+vue fillRect 118 60 1 80
+vue setColor #ff3044a5
+vue fillRect 119 60 1 80
+vue setColor #ff3044a5
+vue fillRect 120 60 1 80
+vue setColor #ff3044a5
+vue fillRect 121 59 1 81
+vue setColor #ff3044a5
+vue fillRect 122 60 1 80
+vue setColor #ff3044a5
+vue fillRect 123 60 1 80
+vue setColor #ff3044a5
+vue fillRect 124 60 1 80
+vue setColor #ff3044a5
+vue fillRect 125 60 1 80
+vue setColor #ff3044a5
+vue fillRect 126 60 1 80
+vue setColor #ff3044a5
+vue fillRect 127 59 1 81
+vue setColor #ff3044a5
+vue fillRect 128 60 1 80
+vue setColor #ff3044a5
+vue fillRect 129 59 1 81
+vue setColor #ff3044a5
+vue fillRect 130 60 1 80
+vue setColor #ff3044a5
+vue fillRect 131 60 1 80
+vue setColor #ff3044a5
+vue fillRect 132 60 1 80
+vue setColor #ff3044a5
+vue fillRect 133 60 1 80
+vue setColor #ff3044a5
+vue fillRect 134 59 1 81
+vue setColor #ff3044a5
+vue fillRect 135 60 1 80
+vue setColor #ff3044a5
+vue fillRect 136 60 1 80
+vue setColor #ff3044a5
+vue fillRect 137 60 1 80
+vue setColor #ff3044a5
+vue fillRect 138 59 1 81
+vue setColor #ff3044a5
+vue fillRect 139 60 1 80
+vue setColor #ff3044a5
+vue fillRect 140 60 1 80
+vue setColor #ff3044a5
+vue fillRect 141 60 1 80
+vue setColor #ff3044a5
+vue fillRect 142 60 1 80
+vue setColor #ff3044a5
+vue fillRect 143 60 1 80
+vue setColor #ff3044a5
+vue fillRect 144 60 1 80
+vue setColor #ff3044a5
+vue fillRect 145 60 1 80
+vue setColor #ff3044a5
+vue fillRect 146 60 1 80
+vue setColor #ff3044a5
+vue fillRect 147 60 1 80
+vue setColor #ff3044a5
+vue fillRect 148 59 1 81
+vue setColor #ff3044a5
+vue fillRect 149 60 1 80
+vue setColor #ff3044a5
+vue fillRect 150 60 1 80
+vue setColor #ff3044a5
+vue fillRect 151 60 1 80
+vue setColor #ff3044a5
+vue fillRect 152 60 1 80
+vue setColor #ff3044a5
+vue fillRect 153 60 1 80
+vue setColor #ff3044a5
+vue fillRect 154 60 1 80
+vue setColor #ff3044a5
+vue fillRect 155 60 1 80
+vue setColor #ff3044a5
+vue fillRect 156 60 1 80
+vue setColor #ff3044a5
+vue fillRect 157 59 1 81
+vue setColor #ff3044a5
+vue fillRect 158 60 1 80
+vue setColor #ff3044a5
+vue fillRect 159 59 1 81
+vue setColor #ff3044a5
+vue fillRect 160 60 1 80
+vue setColor #ff3044a5
+vue fillRect 161 60 1 80
+vue setColor #ff3044a5
+vue fillRect 162 60 1 80
+vue setColor #ff3044a5
+vue fillRect 163 60 1 80
+vue setColor #ff3044a5
+vue fillRect 164 60 1 80
+vue setColor #ff3044a5
+vue fillRect 165 60 1 80
+vue setColor #ff3044a5
+vue fillRect 166 60 1 80
+vue setColor #ff3044a5
+vue fillRect 167 60 1 80
+vue setColor #ff3044a5
+vue fillRect 168 60 1 80
+vue setColor #ff3044a5
+vue fillRect 169 60 1 80
+vue setColor #ff3044a5
+vue fillRect 170 60 1 80
+vue setColor #ff3044a5
+vue fillRect 171 59 1 81
+vue setColor #ff3044a5
+vue fillRect 172 60 1 80
+vue setColor #ff3044a5
+vue fillRect 173 59 1 81
+vue setColor #ff3044a5
+vue fillRect 174 59 1 81
+vue setColor #ff3044a5
+vue fillRect 175 60 1 80
+vue setColor #ff3044a5
+vue fillRect 176 59 1 81
+vue setColor #ff3044a5
+vue fillRect 177 60 1 80
+vue setColor #ff3044a5
+vue fillRect 178 60 1 80
+vue setColor #ff3044a5
+vue fillRect 179 60 1 80
+vue setColor #ff3044a5
+vue fillRect 180 60 1 80
+vue setColor #ff3044a5
+vue fillRect 181 60 1 80
+vue setColor #ff3044a5
+vue fillRect 182 60 1 80
+vue setColor #ff3044a5
+vue fillRect 183 60 1 80
+vue setColor #ff3044a5
+vue fillRect 184 60 1 80
+vue setColor #ff3044a5
+vue fillRect 185 60 1 80
+vue setColor #ff3044a5
+vue fillRect 186 60 1 80
+vue setColor #ff3044a5
+vue fillRect 187 60 1 80
+vue setColor #ff3044a5
+vue fillRect 188 59 1 81
+vue setColor #ff3044a5
+vue fillRect 189 60 1 80
+vue setColor #ff3044a5
+vue fillRect 190 60 1 80
+vue setColor #ff3044a5
+vue fillRect 191 60 1 80
+vue setColor #ff3044a5
+vue fillRect 192 60 1 80
+vue setColor #ff3044a5
+vue fillRect 193 60 1 80
+vue setColor #ff3044a5
+vue fillRect 194 60 1 80
+vue setColor #ff3044a5
+vue fillRect 195 60 1 80
+vue setColor #ff3044a5
+vue fillRect 196 59 1 81
+vue setColor #ff3044a5
+vue fillRect 197 60 1 80
+vue setColor #ff3044a5
+vue fillRect 198 60 1 80
+vue setColor #ff3044a5
+vue fillRect 199 59 1 81
+vue getClip
+vue clipRect 72 0 57 200
+vue create
+copie setRenderingHint
+copie create
+copie translate 100.0 120.0
+copie scale 28.0 28.0
+copie setColor #ffbf0000
+copie fill forme -1.0 -1.0 2.0 2.0
+copie setColor #ffbfbfbf
+copie fill forme -0.6 -0.4 0.5 0.6
+copie fill forme 0.1 -0.4 0.5 0.6
+copie setColor #ff0f1678
+copie fill forme -0.5 -0.2 0.3 0.3
+copie fill forme 0.2 -0.2 0.3 0.3
+copie dispose
+copie dispose
+vue setClip
+vue create
+copie setRenderingHint
+copie setRenderingHint
+copie setColor #aa000000
+copie fill forme 128.0 8.0 64.0 64.0
+copie translate 132.0 12.0
+copie scale 0.2 0.2
+copie setColor #ffff0000
+copie fill forme 200.0 104.0 32.0 32.0
+copie setColor #ffffffff
+copie fill forme 104.0 8.0 32.0 32.0
+copie setColor #ff1e90ff
+copie fill forme 104.0 104.0 32.0 32.0
+copie dispose
+== vers le haut
+vue create
+copie setColor #ffeeeeee
+copie fillRect 0 0 200 200
+copie dispose
+vue setColor #ff14142d
+vue fillRect 0 0 200 100
+vue setColor #ff2d2016
+vue fillRect 0 100 200 100
+vue setColor #ff24337b
+vue fillRect 0 59 1 81
+vue setColor #ff24337b
+vue fillRect 1 59 1 81
+vue setColor #ff24337b
+vue fillRect 2 59 1 81
+vue setColor #ff24337b
+vue fillRect 3 59 1 81
+vue setColor #ff24337b
+vue fillRect 4 60 1 80
+vue setColor #ff24337b
+vue fillRect 5 60 1 80
+vue setColor #ff24337b
+vue fillRect 6 60 1 80
+vue setColor #ff24337b
+vue fillRect 7 60 1 80
+vue setColor #ff24337b
+vue fillRect 8 60 1 80
+vue setColor #ff24337b
+vue fillRect 9 59 1 81
+vue setColor #ff24337b
+vue fillRect 10 60 1 80
+vue setColor #ff24337b
+vue fillRect 11 59 1 81
+vue setColor #ff24337b
+vue fillRect 12 60 1 80
+vue setColor #ff24337b
+vue fillRect 13 60 1 80
+vue setColor #ff24337b
+vue fillRect 14 60 1 80
+vue setColor #ff24337b
+vue fillRect 15 60 1 80
+vue setColor #ff24337b
+vue fillRect 16 59 1 81
+vue setColor #ff24337b
+vue fillRect 17 60 1 80
+vue setColor #ff24337b
+vue fillRect 18 59 1 81
+vue setColor #ff24337b
+vue fillRect 19 60 1 80
+vue setColor #ff24337b
+vue fillRect 20 60 1 80
+vue setColor #ff24337b
+vue fillRect 21 59 1 81
+vue setColor #ff24337b
+vue fillRect 22 60 1 80
+vue setColor #ff24337b
+vue fillRect 23 59 1 81
+vue setColor #ff24337b
+vue fillRect 24 60 1 80
+vue setColor #ff24337b
+vue fillRect 25 59 1 81
+vue setColor #ff24337b
+vue fillRect 26 60 1 80
+vue setColor #ff24337b
+vue fillRect 27 60 1 80
+vue setColor #ff24337b
+vue fillRect 28 59 1 81
+vue setColor #ff24337b
+vue fillRect 29 59 1 81
+vue setColor #ff24337b
+vue fillRect 30 60 1 80
+vue setColor #ff24337b
+vue fillRect 31 60 1 80
+vue setColor #ff24337b
+vue fillRect 32 59 1 81
+vue setColor #ff24337b
+vue fillRect 33 59 1 81
+vue setColor #ff24337b
+vue fillRect 34 60 1 80
+vue setColor #ff24337b
+vue fillRect 35 60 1 80
+vue setColor #ff24337b
+vue fillRect 36 60 1 80
+vue setColor #ff24337b
+vue fillRect 37 60 1 80
+vue setColor #ff24337b
+vue fillRect 38 60 1 80
+vue setColor #ff24337b
+vue fillRect 39 60 1 80
+vue setColor #ff24337b
+vue fillRect 40 59 1 81
+vue setColor #ff24337b
+vue fillRect 41 60 1 80
+vue setColor #ff24337b
+vue fillRect 42 59 1 81
+vue setColor #ff24337b
+vue fillRect 43 60 1 80
+vue setColor #ff24337b
+vue fillRect 44 60 1 80
+vue setColor #ff24337b
+vue fillRect 45 60 1 80
+vue setColor #ff24337b
+vue fillRect 46 60 1 80
+vue setColor #ff24337b
+vue fillRect 47 60 1 80
+vue setColor #ff24337b
+vue fillRect 48 60 1 80
+vue setColor #ff24337b
+vue fillRect 49 59 1 81
+vue setColor #ff24337b
+vue fillRect 50 60 1 80
+vue setColor #ff24337b
+vue fillRect 51 59 1 81
+vue setColor #ff24337b
+vue fillRect 52 60 1 80
+vue setColor #ff24337b
+vue fillRect 53 60 1 80
+vue setColor #ff24337b
+vue fillRect 54 60 1 80
+vue setColor #ff24337b
+vue fillRect 55 60 1 80
+vue setColor #ff24337b
+vue fillRect 56 60 1 80
+vue setColor #ff24337b
+vue fillRect 57 60 1 80
+vue setColor #ff24337b
+vue fillRect 58 60 1 80
+vue setColor #ff24337b
+vue fillRect 59 59 1 81
+vue setColor #ff24337b
+vue fillRect 60 60 1 80
+vue setColor #ff24337b
+vue fillRect 61 59 1 81
+vue setColor #ff24337b
+vue fillRect 62 60 1 80
+vue setColor #ff24337b
+vue fillRect 63 60 1 80
+vue setColor #ff24337b
+vue fillRect 64 59 1 81
+vue setColor #ff24337b
+vue fillRect 65 59 1 81
+vue setColor #ff24337b
+vue fillRect 66 59 1 81
+vue setColor #ff24337b
+vue fillRect 67 60 1 80
+vue setColor #ff24337b
+vue fillRect 68 60 1 80
+vue setColor #ff24337b
+vue fillRect 69 60 1 80
+vue setColor #ff24337b
+vue fillRect 70 59 1 81
+vue setColor #ff24337b
+vue fillRect 71 60 1 80
+vue setColor #ff24337b
+vue fillRect 72 59 1 81
+vue setColor #ff24337b
+vue fillRect 73 60 1 80
+vue setColor #ff24337b
+vue fillRect 74 60 1 80
+vue setColor #ff24337b
+vue fillRect 75 60 1 80
+vue setColor #ff24337b
+vue fillRect 76 60 1 80
+vue setColor #ff24337b
+vue fillRect 77 60 1 80
+vue setColor #ff24337b
+vue fillRect 78 59 1 81
+vue setColor #ff24337b
+vue fillRect 79 60 1 80
+vue setColor #ff24337b
+vue fillRect 80 60 1 80
+vue setColor #ff24337b
+vue fillRect 81 60 1 80
+vue setColor #ff24337b
+vue fillRect 82 60 1 80
+vue setColor #ff24337b
+vue fillRect 83 60 1 80
+vue setColor #ff24337b
+vue fillRect 84 59 1 81
+vue setColor #ff24337b
+vue fillRect 85 60 1 80
+vue setColor #ff24337b
+vue fillRect 86 59 1 81
+vue setColor #ff24337b
+vue fillRect 87 60 1 80
+vue setColor #ff24337b
+vue fillRect 88 60 1 80
+vue setColor #ff24337b
+vue fillRect 89 59 1 81
+vue setColor #ff24337b
+vue fillRect 90 59 1 81
+vue setColor #ff24337b
+vue fillRect 91 60 1 80
+vue setColor #ff24337b
+vue fillRect 92 60 1 80
+vue setColor #ff24337b
+vue fillRect 93 60 1 80
+vue setColor #ff24337b
+vue fillRect 94 60 1 80
+vue setColor #ff24337b
+vue fillRect 95 60 1 80
+vue setColor #ff24337b
+vue fillRect 96 60 1 80
+vue setColor #ff24337b
+vue fillRect 97 60 1 80
+vue setColor #ff24337b
+vue fillRect 98 59 1 81
+vue setColor #ff24337b
+vue fillRect 99 59 1 81
+vue setColor #ff24337b
+vue fillRect 100 59 1 81
+vue setColor #ff24337b
+vue fillRect 101 59 1 81
+vue setColor #ff24337b
+vue fillRect 102 60 1 80
+vue setColor #ff24337b
+vue fillRect 103 60 1 80
+vue setColor #ff24337b
+vue fillRect 104 60 1 80
+vue setColor #ff24337b
+vue fillRect 105 60 1 80
+vue setColor #ff24337b
+vue fillRect 106 60 1 80
+vue setColor #ff24337b
+vue fillRect 107 60 1 80
+vue setColor #ff24337b
+vue fillRect 108 60 1 80
+vue setColor #ff24337b
+vue fillRect 109 60 1 80
+vue setColor #ff24337b
+vue fillRect 110 59 1 81
+vue setColor #ff24337b
+vue fillRect 111 60 1 80
+vue setColor #ff24337b
+vue fillRect 112 60 1 80
+vue setColor #ff24337b
+vue fillRect 113 59 1 81
+vue setColor #ff24337b
+vue fillRect 114 60 1 80
+vue setColor #ff24337b
+vue fillRect 115 59 1 81
+vue setColor #ff24337b
+vue fillRect 116 60 1 80
+vue setColor #ff24337b
+vue fillRect 117 60 1 80
+vue setColor #ff24337b
+vue fillRect 118 60 1 80
+vue setColor #ff24337b
+vue fillRect 119 60 1 80
+vue setColor #ff24337b
+vue fillRect 120 60 1 80
+vue setColor #ff24337b
+vue fillRect 121 60 1 80
+vue setColor #ff24337b
+vue fillRect 122 60 1 80
+vue setColor #ff24337b
+vue fillRect 123 60 1 80
+vue setColor #ff24337b
+vue fillRect 124 60 1 80
+vue setColor #ff24337b
+vue fillRect 125 60 1 80
+vue setColor #ff24337b
+vue fillRect 126 60 1 80
+vue setColor #ff24337b
+vue fillRect 127 59 1 81
+vue setColor #ff24337b
+vue fillRect 128 60 1 80
+vue setColor #ff24337b
+vue fillRect 129 59 1 81
+vue setColor #ff24337b
+vue fillRect 130 60 1 80
+vue setColor #ff24337b
+vue fillRect 131 60 1 80
+vue setColor #ff24337b
+vue fillRect 132 60 1 80
+vue setColor #ff24337b
+vue fillRect 133 59 1 81
+vue setColor #ff24337b
+vue fillRect 134 59 1 81
+vue setColor #ff24337b
+vue fillRect 135 60 1 80
+vue setColor #ff24337b
+vue fillRect 136 60 1 80
+vue setColor #ff24337b
+vue fillRect 137 60 1 80
+vue setColor #ff24337b
+vue fillRect 138 59 1 81
+vue setColor #ff24337b
+vue fillRect 139 60 1 80
+vue setColor #ff24337b
+vue fillRect 140 60 1 80
+vue setColor #ff24337b
+vue fillRect 141 60 1 80
+vue setColor #ff24337b
+vue fillRect 142 60 1 80
+vue setColor #ff24337b
+vue fillRect 143 60 1 80
+vue setColor #ff24337b
+vue fillRect 144 60 1 80
+vue setColor #ff24337b
+vue fillRect 145 60 1 80
+vue setColor #ff24337b
+vue fillRect 146 60 1 80
+vue setColor #ff24337b
+vue fillRect 147 60 1 80
+vue setColor #ff24337b
+vue fillRect 148 59 1 81
+vue setColor #ff24337b
+vue fillRect 149 60 1 80
+vue setColor #ff24337b
+vue fillRect 150 60 1 80
+vue setColor #ff24337b
+vue fillRect 151 60 1 80
+vue setColor #ff24337b
+vue fillRect 152 60 1 80
+vue setColor #ff24337b
+vue fillRect 153 60 1 80
+vue setColor #ff24337b
+vue fillRect 154 60 1 80
+vue setColor #ff24337b
+vue fillRect 155 60 1 80
+vue setColor #ff24337b
+vue fillRect 156 60 1 80
+vue setColor #ff24337b
+vue fillRect 157 60 1 80
+vue setColor #ff24337b
+vue fillRect 158 60 1 80
+vue setColor #ff24337b
+vue fillRect 159 59 1 81
+vue setColor #ff24337b
+vue fillRect 160 60 1 80
+vue setColor #ff24337b
+vue fillRect 161 60 1 80
+vue setColor #ff24337b
+vue fillRect 162 60 1 80
+vue setColor #ff24337b
+vue fillRect 163 60 1 80
+vue setColor #ff24337b
+vue fillRect 164 60 1 80
+vue setColor #ff24337b
+vue fillRect 165 60 1 80
+vue setColor #ff24337b
+vue fillRect 166 60 1 80
+vue setColor #ff24337b
+vue fillRect 167 60 1 80
+vue setColor #ff24337b
+vue fillRect 168 60 1 80
+vue setColor #ff24337b
+vue fillRect 169 60 1 80
+vue setColor #ff24337b
+vue fillRect 170 60 1 80
+vue setColor #ff24337b
+vue fillRect 171 59 1 81
+vue setColor #ff24337b
+vue fillRect 172 60 1 80
+vue setColor #ff24337b
+vue fillRect 173 59 1 81
+vue setColor #ff24337b
+vue fillRect 174 60 1 80
+vue setColor #ff24337b
+vue fillRect 175 60 1 80
+vue setColor #ff24337b
+vue fillRect 176 60 1 80
+vue setColor #ff24337b
+vue fillRect 177 60 1 80
+vue setColor #ff24337b
+vue fillRect 178 60 1 80
+vue setColor #ff24337b
+vue fillRect 179 60 1 80
+vue setColor #ff24337b
+vue fillRect 180 60 1 80
+vue setColor #ff24337b
+vue fillRect 181 60 1 80
+vue setColor #ff24337b
+vue fillRect 182 60 1 80
+vue setColor #ff24337b
+vue fillRect 183 60 1 80
+vue setColor #ff24337b
+vue fillRect 184 60 1 80
+vue setColor #ff24337b
+vue fillRect 185 60 1 80
+vue setColor #ff24337b
+vue fillRect 186 60 1 80
+vue setColor #ff24337b
+vue fillRect 187 60 1 80
+vue setColor #ff24337b
+vue fillRect 188 59 1 81
+vue setColor #ff24337b
+vue fillRect 189 60 1 80
+vue setColor #ff24337b
+vue fillRect 190 60 1 80
+vue setColor #ff24337b
+vue fillRect 191 60 1 80
+vue setColor #ff24337b
+vue fillRect 192 60 1 80
+vue setColor #ff24337b
+vue fillRect 193 60 1 80
+vue setColor #ff24337b
+vue fillRect 194 60 1 80
+vue setColor #ff24337b
+vue fillRect 195 60 1 80
+vue setColor #ff24337b
+vue fillRect 196 60 1 80
+vue setColor #ff24337b
+vue fillRect 197 60 1 80
+vue setColor #ff24337b
+vue fillRect 198 60 1 80
+vue setColor #ff24337b
+vue fillRect 199 59 1 81
+vue getClip
+vue clipRect 71 0 58 200
+vue create
+copie setRenderingHint
+copie create
+copie translate 100.0 120.0
+copie scale 28.0 28.0
+copie setColor #ff2d43bf
+copie fill forme -1.0 -1.0 2.0 2.0
+copie setColor #ffbfbfbf
+copie fill forme -0.5 -0.3 0.2 0.2
+copie fill forme 0.3 -0.3 0.2 0.2
+copie setStroke
+copie draw forme -0.6 0.2 1.2 0.2
+copie dispose
+copie dispose
+vue setClip
+vue create
+copie setRenderingHint
+copie setRenderingHint
+copie setColor #aa000000
+copie fill forme 128.0 8.0 64.0 64.0
+copie translate 132.0 12.0
+copie scale 0.2 0.2
+copie setColor #ffff0000
+copie fill forme 200.0 104.0 32.0 32.0
+copie setColor #ffffffff
+copie fill forme 104.0 8.0 32.0 32.0
+copie setColor #ff1e90ff
+copie fill forme 104.0 104.0 32.0 32.0
+copie dispose
