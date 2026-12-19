@@ -114,4 +114,15 @@ class ArchitectureTest {
 	@ArchTest
 	static final ArchRule noCyclesBetweenTopLevelPackages = slices().matching("com.kycox.game.(*)..").should()
 	        .beFreeOfCycles();
+
+	/**
+	 * La vue se sert de ses écrans, jamais l'inverse : la règle précédente ne voit
+	 * que les grands packages, pas une boucle entre {@code view} et
+	 * {@code view.screen}.
+	 */
+	@ArchTest
+	static final ArchRule screensDoNotDependOnTheView = noClasses().that()
+	        .resideInAPackage("com.kycox.game.engine.view.screen..").should().dependOnClassesThat()
+	        .resideInAPackage("com.kycox.game.engine.view")
+	        .because("view dépend de view.screen, jamais l'inverse");
 }
