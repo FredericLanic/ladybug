@@ -42,7 +42,7 @@ Le menu du bureau propose **les trois modes**. « Multijoueur web » : le bureau
 ## Sous-étapes (une branche et une PR chacune)
 
 ### 6a : reprise d'un fantôme repérée dans le cœur
-- Fichiers : `GhostTakeoverWatch` (nouveau, cœur), `ConnectedPlayers`, `WaitingRoom` (lit la classe au lieu de comparer lui-même).
+- Fichiers : `GhostTakeoverWatch` (nouveau, cœur, reçoit un `Predicate<String>`), `WaitingRoom` (lit la classe au lieu de comparer lui-même) ; `ConnectedPlayers` inchangé.
 - Tests : passage à 0 vie, retour après capture, une annonce par passage, joueur parti ; tests de `WaitingRoom` verts.
 - Clean Code : nom d'intention ; rend la liste des changements, n'envoie rien (pas d'effet caché) ; comparaison écrite une fois.
 - Clean Architecture : règle vers le cœur ; aucune nouvelle dépendance ; `CoreIndependenceTest` vert.
