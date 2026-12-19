@@ -16,7 +16,11 @@
  */
 package com.kycox.game.engine.view;
 
+import static org.mockito.Answers.RETURNS_DEFAULTS;
+import static org.mockito.Mockito.mock;
+
 import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Shape;
 import java.util.Map;
@@ -31,6 +35,22 @@ import org.mockito.invocation.InvocationOnMock;
  */
 final class DrawingJournal {
 	private DrawingJournal() {
+	}
+
+	/**
+	 * Un dessin qui écrit chaque appel ; ses copies écrivent dans le même journal, sous le nom « copie ».
+	 * Seuls les appels du fil qui dessine comptent : le ramasse-miettes appelle aussi {@code dispose()},
+	 * depuis son propre fil et à un moment imprévisible ({@code Graphics.finalize()}).
+	 */
+	static Graphics2D recordingGraphics(StringBuilder journal, String origin) {
+		var painter = Thread.currentThread();
+		return mock(Graphics2D.class, call -> {
+			if (Thread.currentThread() == painter) {
+				describe(journal, origin, call, Map.of());
+			}
+			return "create".equals(call.getMethod().getName()) ? recordingGraphics(journal, "copie")
+			        : RETURNS_DEFAULTS.answer(call);
+		});
 	}
 
 	static void describe(StringBuilder journal, String origin, InvocationOnMock call, Map<Image, String> imageNames) {
