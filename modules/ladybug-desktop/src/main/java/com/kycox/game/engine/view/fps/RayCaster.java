@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view.fps;
 
 import com.kycox.game.snapshot.CellSnapshot;
@@ -61,8 +77,8 @@ public final class RayCaster {
 		if (maze.cellAt(new Position(cellX, cellY)) == null) {
 			return new Hit(0, Face.NORTH, 0);
 		}
-		var dirX = Math.cos(angle);
-		var dirY = Math.sin(angle);
+		var dirX = StrictMath.cos(angle);
+		var dirY = StrictMath.sin(angle);
 		// distance à parcourir le long du rayon pour traverser une case entière
 		var deltaX = dirX == 0 ? Double.POSITIVE_INFINITY : Math.abs(1 / dirX);
 		var deltaY = dirY == 0 ? Double.POSITIVE_INFINITY : Math.abs(1 / dirY);

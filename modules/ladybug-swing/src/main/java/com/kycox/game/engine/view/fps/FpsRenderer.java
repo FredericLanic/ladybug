@@ -137,17 +137,17 @@ public final class FpsRenderer {
 		g2d.setColor(FLOOR);
 		g2d.fillRect(0, height / 2, width, height - height / 2);
 
-		var halfWidthRatio = Math.tan(FIELD_OF_VIEW / 2);
+		var halfWidthRatio = StrictMath.tan(FIELD_OF_VIEW / 2);
 		var wallDistances = new double[width];
 		for (var column = 0; column < width; column++) {
 			// -1 au bord gauche de l'écran, +1 au bord droit
 			var screenX = 2.0 * (column + 0.5) / width - 1;
-			var offset = Math.atan(screenX * halfWidthRatio);
+			var offset = StrictMath.atan(screenX * halfWidthRatio);
 			var hit = RayCaster.cast(maze, cameraX, cameraY, heading + offset);
 			if (hit.distance() <= 0) {
 				continue;
 			}
-			var distance = Math.max(MIN_DISTANCE, hit.distance() * Math.cos(offset));
+			var distance = Math.max(MIN_DISTANCE, hit.distance() * StrictMath.cos(offset));
 			wallDistances[column] = distance;
 			var wallHeight = height / distance;
 			var top = (int) Math.max(0, (height - wallHeight) / 2);
@@ -155,7 +155,7 @@ public final class FpsRenderer {
 			g2d.setColor(wallColor(hit.face(), distance));
 			g2d.fillRect(column, top, 1, bottom - top);
 		}
-		var view = new View(cameraX, cameraY, Math.cos(heading), Math.sin(heading), width, height, halfWidthRatio,
+		var view = new View(cameraX, cameraY, StrictMath.cos(heading), StrictMath.sin(heading), width, height, halfWidthRatio,
 		        wallDistances);
 		// du plus loin au plus proche, pour que les proches recouvrent les lointains
 		sprites.stream().sorted(Comparator.comparingDouble(view::depthOf).reversed())

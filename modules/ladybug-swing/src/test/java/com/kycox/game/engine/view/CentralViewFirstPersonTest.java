@@ -38,6 +38,7 @@ import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.controller.KeyboardController;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
+import com.kycox.game.engine.view.fps.FpsMinimap;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
@@ -163,7 +164,7 @@ class CentralViewFirstPersonTest {
 
 		var image = paint(GameMainConstants.POINT_RIGHT);
 
-		assertThat(new Color(image.getRGB(mapPixelX(2), mapPixelY(2)))).isEqualTo(CentralView.FPS_MINIMAP_LADYBUG);
+		assertThat(new Color(image.getRGB(mapPixelX(2), mapPixelY(2)))).isEqualTo(FpsMinimap.LADYBUG_COLOR);
 	}
 
 	@Test

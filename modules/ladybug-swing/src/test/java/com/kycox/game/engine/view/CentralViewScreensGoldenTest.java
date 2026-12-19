@@ -22,7 +22,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
-import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
@@ -35,6 +34,7 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.invocation.InvocationOnMock;
 
 import com.kycox.game.body.ghost.Ghost.MoveStyle;
 import com.kycox.game.body.ghost.GhostColor;
@@ -155,24 +155,7 @@ class CentralViewScreensGoldenTest {
 
 	private static void describeCalls(StringBuilder journal, String origin, Object mock) {
 		for (var call : mockingDetails(mock).getInvocations()) {
-			journal.append(origin).append(' ').append(call.getMethod().getName());
-			for (var argument : call.getArguments()) {
-				describeArgument(journal, argument);
-			}
-			journal.append('\n');
-		}
-	}
-
-	/** Textes, images, couleurs et nombres (coordonnées) ; les autres objets ne sont pas décrits. */
-	private static void describeArgument(StringBuilder journal, Object argument) {
-		if (argument instanceof Number number) {
-			journal.append(' ').append(number);
-		} else if (argument instanceof String text) {
-			journal.append(" « ").append(text).append(" »");
-		} else if (argument instanceof Image image) {
-			journal.append(" [").append(IMAGE_NAMES.getOrDefault(image, "image")).append(']');
-		} else if (argument instanceof Color color) {
-			journal.append(" #").append(Integer.toHexString(color.getRGB()));
+			DrawingJournal.describe(journal, origin, (InvocationOnMock) call, IMAGE_NAMES);
 		}
 	}
 
