@@ -18,19 +18,18 @@ package com.kycox.game.engine.view;
 
 import java.awt.*;
 import java.io.Serial;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 import javax.swing.*;
 
 import jakarta.annotation.PostConstruct;
 import lombok.Setter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
 
 import com.kycox.game.constant.game.GameStatus;
-import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.engine.controller.KeyboardController;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
@@ -60,7 +59,6 @@ import com.kycox.game.visibility.VisibilityRule;
 
 @GuiComponent
 public class CentralView extends JPanel implements ApplicationListener<EventGameModel> {
-	private static final Logger logger = LoggerFactory.getLogger(CentralView.class);
 	@Serial
 	private static final long serialVersionUID = 1L;
 	private final Font defaultFont = GameFont.PACFONT.getDefaultFont();
@@ -97,6 +95,19 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private static final float TARGET_GHOST_OPACITY = 0.75f;
 	/** Le texte « +1 VIE » monte de ce nombre de pixels par battement. */
 	private static final int NEW_LIFE_TEXT_RISE = 1;
+	/** Aide du clavier, ligne par ligne (clés des messages). */
+	private static final List<String> KEYBOARD_HELP_KEYS = List.of("help.keyboard.title", "help.keyboard.sound",
+	        "help.keyboard.ladybug.skin", "help.keyboard.ghost.headband", "help.keyboard.ghost.hat",
+	        "help.keyboard.lamp", "help.keyboard.camouflage", "help.keyboard.ladybug.move", "help.keyboard.ghost.move",
+	        "help.keyboard.multi.player", "help.keyboard.pause", "help.keyboard.escape");
+	/**
+	 * Aide de la manette, ligne par ligne. Convention Xbox (20.1) : A = oui,
+	 * B = non ; Menu (≡) et Affichage (⧉) sont dessinés.
+	 */
+	private static final List<String> XBOX_HELP_KEYS = List.of("help.xbox.title", "help.xbox.yes", "help.xbox.no",
+	        "help.xbox.multi.player", "help.xbox.pause", "help.xbox.escape", "help.xbox.sound",
+	        "help.xbox.ladybug.skin", "help.xbox.ghost.headband", "help.xbox.ghost.hat", "help.xbox.ladybug.move",
+	        "help.xbox.ghost.move");
 	/** Un message de points monte de ce nombre de pixels pendant son affichage, puis a disparu. */
 	private static final int SCORE_MESSAGE_RISE = 24;
 	/**
@@ -119,6 +130,16 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
 	/** Prototype FPS : l'angle dessiné de la caméra, qui tourne en douceur vers le cap. */
 	private final transient FpsCamera fpsCamera = new FpsCamera();
+	/** Le dessin d'un écran de la vue, choisi selon l'état du jeu. */
+	@FunctionalInterface
+	private interface ScreenDrawing {
+		void draw(Graphics2D g2d);
+	}
+
+	/** L'écran de chaque état du jeu qui en a un (pattern Strategy). */
+	private final transient Map<GameStatus, ScreenDrawing> screens = screensByStatus();
+	/** L'écran des états sans écran à eux : la partie. */
+	private final transient ScreenDrawing inGameScreen = this::drawInGameScreen;
 
 	public CentralView(GhostView ghostView,
 					   KeyboardController keyboardController,
@@ -141,8 +162,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	/**
-	 * FIXME : même remarque que dans le modèle du jeu; appliquer un design pattern
-	 * strategy; ça devient un peu dificile à lire
+	 * Dessine la vue : le cadre commun (labyrinthe, zones cachées) et, au milieu,
+	 * l'écran de l'état du jeu, choisi dans {@link #screens} (pattern Strategy,
+	 * comme les actions du modèle). Les états sans écran à eux montrent la partie.
 	 */
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
@@ -154,100 +176,122 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		// la zone de jeu est faite pour le labyrinthe le plus large (7F) : un plus étroit y est centré
 		g2d.translate(Math.max(0, (getWidth() - widthInPixels()) / 2), 0);
 		drawMaze(g2d);
-
-		if (snapshot.is(GameStatus.PROGRAM_STARTING)) {
-			drawOneCenterTextLine(g2d, ladybugMessagesBundle.getMessage("welcome"));
-			drawPresentationGhosts(g2d);
-		} else if (snapshot.is(GameStatus.ASK_FORCE_END_GAME)) {
-			drawLadybug(g2d, ladybugView);
-			drawGhosts(g2d);
-			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("exitGame")
-					, ladybugMessagesBundle.getMessage("yesNo"));
-		} else if (snapshot.is(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL)) {
-			drawGhosts(g2d);
-			drawThreeCenterTextLines(g2d, ladybugMessagesBundle.getMessage("continue")
-					, ladybugMessagesBundle.getMessage("previousGame")
-					, ladybugMessagesBundle.getMessage("yesNo"));
-		} else if (snapshot.is(GameStatus.GAME_STARTING)) {
-			drawOneCenterTextLine(g2d, ladybugMessagesBundle.getMessage("getReady"));
-		} else if (snapshot.is(GameStatus.LEVEL_STARTING)) {
-			drawLadybug(g2d, ladybugView);
-			drawGhosts(g2d);
-			var text = ladybugMessagesBundle.getMessage("level")
-					+ " "
-					+ Utils.integerToRoman(snapshot.numLevel()).toLowerCase();
-			drawOneCenterTextLine(g2d, text);
-		} else if (snapshot.is(GameStatus.PROGRAM_LOBBY)) {
-			drawGhosts(g2d);
-			drawLobby(g2d);
-		} else if (snapshot.is(GameStatus.PROGRAM_PRESENTATION)) {
-			drawGhosts(g2d);
-			if (localPreferences.isShowHelpForKeys()) {
-				drawCenterTextLines(g2d, ladybugMessagesBundle.getMessage("help.keyboard.title")
-						, ladybugMessagesBundle.getMessage("help.keyboard.sound")
-						, ladybugMessagesBundle.getMessage("help.keyboard.ladybug.skin")
-						, ladybugMessagesBundle.getMessage("help.keyboard.ghost.headband")
-						, ladybugMessagesBundle.getMessage("help.keyboard.ghost.hat")
-						, ladybugMessagesBundle.getMessage("help.keyboard.lamp")
-						, ladybugMessagesBundle.getMessage("help.keyboard.camouflage")
-						, ladybugMessagesBundle.getMessage("help.keyboard.ladybug.move")
-						, ladybugMessagesBundle.getMessage("help.keyboard.ghost.move")
-						, ladybugMessagesBundle.getMessage("help.keyboard.multi.player")
-						, ladybugMessagesBundle.getMessage("help.keyboard.pause")
-						, ladybugMessagesBundle.getMessage("help.keyboard.escape"));
-			} else if (localPreferences.isShowHelpForXboxes()) {
-				// convention Xbox (20.1) : A = oui, B = non ; Menu (≡) et Affichage (⧉) dessinés
-				drawCenterTextLines(g2d, ladybugMessagesBundle.getMessage("help.xbox.title")
-						, ladybugMessagesBundle.getMessage("help.xbox.yes")
-						, ladybugMessagesBundle.getMessage("help.xbox.no")
-						, ladybugMessagesBundle.getMessage("help.xbox.multi.player")
-						, ladybugMessagesBundle.getMessage("help.xbox.pause")
-						, ladybugMessagesBundle.getMessage("help.xbox.escape")
-						, ladybugMessagesBundle.getMessage("help.xbox.sound")
-						, ladybugMessagesBundle.getMessage("help.xbox.ladybug.skin")
-						, ladybugMessagesBundle.getMessage("help.xbox.ghost.headband")
-						, ladybugMessagesBundle.getMessage("help.xbox.ghost.hat")
-						, ladybugMessagesBundle.getMessage("help.xbox.ladybug.move")
-						, ladybugMessagesBundle.getMessage("help.xbox.ghost.move"));
-			} else if (localPreferences.isAtLeastOneXboxOneConnected()) {
-				drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("sOrAToStart")
-						, ladybugMessagesBundle.getMessage("f1OrViewForHelp"));
-			} else {
-				drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("sToStart")
-						, ladybugMessagesBundle.getMessage("f1ForHelp"));
-			}
-		} else if (snapshot.is(GameStatus.GAME_ENDING)
-		        || snapshot.is(GameStatus.GAME_END)) {
-			drawGhosts(g2d);
-			var levelText = ladybugMessagesBundle.getMessage("endLevel")
-					+ " "
-			        + Utils.integerToRoman(snapshot.numLevel()).toLowerCase();
-			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("gameOver"), levelText);
-		} else if (snapshot.is(GameStatus.GAME_WON)
-		        || snapshot.is(GameStatus.GAME_WINNING)) {
-			// I24 : dernier niveau réussi, écran de victoire avec le score final
-			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("victory"),
-			        ladybugMessagesBundle.getMessage("finalScore") + " " + snapshot.score());
-		} else if (snapshot.is(GameStatus.LEVEL_ENDING)) {
-			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("nextLevel")
-					, ladybugMessagesBundle.getMessage("getReady"));
-		} else if (snapshot.ladybug().status() == LadybugStatus.DYING) {
-			ladybugDyingView.inProgress(snapshot.ladybug().agonyDuration());
-			drawGhosts(g2d);
-			drawLadybug(g2d, ladybugDyingView);
-		} else if (snapshot.ladybug().status() == LadybugStatus.DEAD) {
-			ladybugDyingView.init();
-		} else if (snapshot.ladybug().status() != LadybugStatus.DEAD) {
-			drawLadybug(g2d, ladybugView);
-			drawGhosts(g2d);
-			drawScoresIncrement(g2d);
-			drawNewLifeText(g2d);
-		} else {
-			var msg = "NO DISPLAY FOR STATUS " + snapshot.status();
-			drawOneCenterTextLine(g2d, msg);
-			logger.error(msg);
-		}
+		screens.getOrDefault(snapshot.status(), inGameScreen).draw(g2d);
 		drawHiddenZones(g2d);
+	}
+
+	/** La table des écrans : un écran par état du jeu qui en a un. */
+	private Map<GameStatus, ScreenDrawing> screensByStatus() {
+		var table = new EnumMap<GameStatus, ScreenDrawing>(GameStatus.class);
+		table.put(GameStatus.PROGRAM_STARTING, this::drawWelcomeScreen);
+		table.put(GameStatus.ASK_FORCE_END_GAME, this::drawAskForceEndScreen);
+		table.put(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, this::drawAskKeepPreviousLevelScreen);
+		table.put(GameStatus.GAME_STARTING, this::drawGetReadyScreen);
+		table.put(GameStatus.LEVEL_STARTING, this::drawLevelStartScreen);
+		table.put(GameStatus.PROGRAM_LOBBY, this::drawLobbyScreen);
+		table.put(GameStatus.PROGRAM_PRESENTATION, this::drawPresentationScreen);
+		table.put(GameStatus.GAME_ENDING, this::drawGameOverScreen);
+		table.put(GameStatus.GAME_END, this::drawGameOverScreen);
+		table.put(GameStatus.GAME_WON, this::drawVictoryScreen);
+		table.put(GameStatus.GAME_WINNING, this::drawVictoryScreen);
+		table.put(GameStatus.LEVEL_ENDING, this::drawLevelEndScreen);
+		return table;
+	}
+
+	private void drawWelcomeScreen(Graphics2D g2d) {
+		drawOneCenterTextLine(g2d, ladybugMessagesBundle.getMessage("welcome"));
+		drawPresentationGhosts(g2d);
+	}
+
+	private void drawAskForceEndScreen(Graphics2D g2d) {
+		drawLadybug(g2d, ladybugView);
+		drawGhosts(g2d);
+		drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("exitGame"),
+		        ladybugMessagesBundle.getMessage("yesNo"));
+	}
+
+	private void drawAskKeepPreviousLevelScreen(Graphics2D g2d) {
+		drawGhosts(g2d);
+		drawThreeCenterTextLines(g2d, ladybugMessagesBundle.getMessage("continue"),
+		        ladybugMessagesBundle.getMessage("previousGame"), ladybugMessagesBundle.getMessage("yesNo"));
+	}
+
+	private void drawGetReadyScreen(Graphics2D g2d) {
+		drawOneCenterTextLine(g2d, ladybugMessagesBundle.getMessage("getReady"));
+	}
+
+	private void drawLevelStartScreen(Graphics2D g2d) {
+		drawLadybug(g2d, ladybugView);
+		drawGhosts(g2d);
+		drawOneCenterTextLine(g2d, withLevelNumber("level"));
+	}
+
+	private void drawLobbyScreen(Graphics2D g2d) {
+		drawGhosts(g2d);
+		drawLobby(g2d);
+	}
+
+	/** Présentation : l'aide demandée (clavier ou manette), sinon la touche pour commencer. */
+	private void drawPresentationScreen(Graphics2D g2d) {
+		drawGhosts(g2d);
+		if (localPreferences.isShowHelpForKeys()) {
+			drawCenterTextLines(g2d, messagesOf(KEYBOARD_HELP_KEYS));
+		} else if (localPreferences.isShowHelpForXboxes()) {
+			drawCenterTextLines(g2d, messagesOf(XBOX_HELP_KEYS));
+		} else if (localPreferences.isAtLeastOneXboxOneConnected()) {
+			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("sOrAToStart"),
+			        ladybugMessagesBundle.getMessage("f1OrViewForHelp"));
+		} else {
+			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("sToStart"),
+			        ladybugMessagesBundle.getMessage("f1ForHelp"));
+		}
+	}
+
+	private void drawGameOverScreen(Graphics2D g2d) {
+		drawGhosts(g2d);
+		drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("gameOver"), withLevelNumber("endLevel"));
+	}
+
+	/** I24 : dernier niveau réussi, écran de victoire avec le score final. */
+	private void drawVictoryScreen(Graphics2D g2d) {
+		drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("victory"),
+		        ladybugMessagesBundle.getMessage("finalScore") + " " + snapshot.score());
+	}
+
+	private void drawLevelEndScreen(Graphics2D g2d) {
+		drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("nextLevel"),
+		        ladybugMessagesBundle.getMessage("getReady"));
+	}
+
+	/** La partie, selon l'état de Ladybug : mourante, morte (rien à dessiner) ou en jeu. */
+	private void drawInGameScreen(Graphics2D g2d) {
+		switch (snapshot.ladybug().status()) {
+			case DYING -> drawDyingLadybugScreen(g2d);
+			case DEAD -> ladybugDyingView.init();
+			default -> drawPlayingScreen(g2d);
+		}
+	}
+
+	private void drawDyingLadybugScreen(Graphics2D g2d) {
+		ladybugDyingView.inProgress(snapshot.ladybug().agonyDuration());
+		drawGhosts(g2d);
+		drawLadybug(g2d, ladybugDyingView);
+	}
+
+	private void drawPlayingScreen(Graphics2D g2d) {
+		drawLadybug(g2d, ladybugView);
+		drawGhosts(g2d);
+		drawScoresIncrement(g2d);
+		drawNewLifeText(g2d);
+	}
+
+	/** Le message de cette clé suivi du numéro du niveau en chiffres romains (« niveau iv »). */
+	private String withLevelNumber(String key) {
+		return ladybugMessagesBundle.getMessage(key) + " " + Utils.integerToRoman(snapshot.numLevel()).toLowerCase();
+	}
+
+	private String[] messagesOf(List<String> keys) {
+		return keys.stream().map(ladybugMessagesBundle::getMessage).toArray(String[]::new);
 	}
 
 	/**
