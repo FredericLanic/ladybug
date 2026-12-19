@@ -116,13 +116,13 @@ class ArchitectureTest {
 	        .beFreeOfCycles();
 
 	/**
-	 * La vue se sert de ses écrans, jamais l'inverse : la règle précédente ne voit
-	 * que les grands packages, pas une boucle entre {@code view} et
-	 * {@code view.screen}.
+	 * La vue se sert de ses sous-paquets ({@code screen}, {@code fps}…), jamais
+	 * l'inverse : la règle précédente ne voit que les grands packages, pas une
+	 * boucle entre {@code view} et l'un d'eux.
 	 */
 	@ArchTest
-	static final ArchRule screensDoNotDependOnTheView = noClasses().that()
-	        .resideInAPackage("com.kycox.game.engine.view.screen..").should().dependOnClassesThat()
+	static final ArchRule viewSubPackagesDoNotDependOnTheView = noClasses().that()
+	        .resideInAPackage("com.kycox.game.engine.view.*..").should().dependOnClassesThat()
 	        .resideInAPackage("com.kycox.game.engine.view")
-	        .because("view dépend de view.screen, jamais l'inverse");
+	        .because("view dépend de ses sous-paquets, jamais l'inverse");
 }
