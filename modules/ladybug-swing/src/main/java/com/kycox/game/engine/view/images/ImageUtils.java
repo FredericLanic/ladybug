@@ -20,13 +20,16 @@ import java.awt.Image;
 import java.awt.image.BufferedImage;
 
 public final class ImageUtils {
+	/**
+	 * Superpose deux images : la seconde est dessinée par-dessus la première, à
+	 * la taille de la première.
+	 */
 	public static Image appendImages(Image image1, Image image2) {
-		var bufferedImage = new BufferedImage(image1.getWidth(null), image1.getHeight(null),
-		        BufferedImage.TYPE_INT_ARGB);
-		var graphics2D = bufferedImage.createGraphics();
-		graphics2D.drawImage(image1, 0, 0, null);
+		var merged = toArgb(image1);
+		var graphics2D = merged.createGraphics();
 		graphics2D.drawImage(image2, 0, 0, null);
-		return bufferedImage;
+		graphics2D.dispose();
+		return merged;
 	}
 
 	// https://www.baeldung.com/java-resize-image
@@ -38,43 +41,75 @@ public final class ImageUtils {
 		return resizedImage;
 	}
 
-	// Code récupéré à
-	// https://www.developpez.net/forums/d1194588/general-developpement/algorithme-mathematiques/traitement-d-images/pivoter-image-d-angle-java/
-	// FIXME : nécessite un refacto
-	public static Image rotateImage(Image imageIn, int angle) {
-		var bufferedImageIn = new BufferedImage(imageIn.getWidth(null), imageIn.getHeight(null),
+	/**
+	 * Tourne une image autour de son centre. Un angle positif tourne dans le sens
+	 * inverse des aiguilles d'une montre : à 90 degrés, le haut de l'image passe
+	 * à gauche.
+	 * <p>
+	 * L'image tournée est assez grande pour contenir toute l'image de départ.
+	 * Chaque pixel prend la couleur du pixel le plus proche dans l'image de
+	 * départ, sans lissage : les contours restent nets.
+	 */
+	public static Image rotateImage(Image image, int angleInDegrees) {
+		var source = toArgb(image);
+		var rotation = Rotation.ofDegrees(angleInDegrees);
+		var rotated = new BufferedImage(rotation.rotatedWidth(source), rotation.rotatedHeight(source),
 		        BufferedImage.TYPE_INT_ARGB);
-		var graphics2D = bufferedImageIn.createGraphics();
-		graphics2D.drawImage(imageIn, 0, 0, null);
-		// cosinus et sinus de l'angle de rotation
-		var cos = Math.cos(Math.PI * angle / 180.);
-		var sin = Math.sin(Math.PI * angle / 180.);
-		var widthIn = bufferedImageIn.getWidth();
-		var heightIn = bufferedImageIn.getHeight();
-		// Centre de l'image de départ
-		var centerXIn = widthIn / 2;
-		var centerYIn = heightIn / 2;
-		// dimension de la nouvelle image
-		var widthOut = (int) (widthIn * Math.abs(cos) + heightIn * Math.abs(sin));
-		var heightOut = (int) (widthIn * Math.abs(sin) + heightIn * Math.abs(cos));
-		// Centre de la nouvelle image
-		var centerXOut = widthOut / 2;
-		var centerYOut = heightOut / 2;
-		// Création de la nouvelle image
-		var newImage = new BufferedImage(widthOut, heightOut, BufferedImage.TYPE_INT_ARGB);
-		// pour chaque pixel de la nouvelle image
-		for (var yOut = 0; yOut < heightOut; yOut++) {
-			for (var xOut = 0; xOut < widthOut; xOut++) {
-				// pixel correspondant dans l'image de départ
-				var xIn = (int) Math.round(centerXIn + (xOut - centerXOut) * cos - (yOut - centerYOut) * sin);
-				var yIn = (int) Math.round(centerYIn + (xOut - centerXOut) * sin + (yOut - centerYOut) * cos);
-				// copie de la valeur
-				if (xIn >= 0 && xIn < widthIn && yIn >= 0 && yIn < heightIn) {
-					newImage.setRGB(xOut, yOut, bufferedImageIn.getRGB(xIn, yIn));
+		copyRotatedPixels(source, rotated, rotation);
+		return rotated;
+	}
+
+	private static BufferedImage toArgb(Image image) {
+		var argb = new BufferedImage(image.getWidth(null), image.getHeight(null), BufferedImage.TYPE_INT_ARGB);
+		var graphics2D = argb.createGraphics();
+		graphics2D.drawImage(image, 0, 0, null);
+		graphics2D.dispose();
+		return argb;
+	}
+
+	/**
+	 * Parcourt l'image tournée et va chercher, pour chaque pixel, le pixel
+	 * correspondant dans l'image de départ ; hors de l'image de départ, le pixel
+	 * reste transparent.
+	 */
+	private static void copyRotatedPixels(BufferedImage source, BufferedImage rotated, Rotation rotation) {
+		var sourceCenterX = source.getWidth() / 2;
+		var sourceCenterY = source.getHeight() / 2;
+		var rotatedCenterX = rotated.getWidth() / 2;
+		var rotatedCenterY = rotated.getHeight() / 2;
+		for (var y = 0; y < rotated.getHeight(); y++) {
+			for (var x = 0; x < rotated.getWidth(); x++) {
+				var dx = x - rotatedCenterX;
+				var dy = y - rotatedCenterY;
+				var sourceX = (int) Math.round(sourceCenterX + dx * rotation.cos() - dy * rotation.sin());
+				var sourceY = (int) Math.round(sourceCenterY + dx * rotation.sin() + dy * rotation.cos());
+				if (contains(source, sourceX, sourceY)) {
+					rotated.setRGB(x, y, source.getRGB(sourceX, sourceY));
 				}
 			}
 		}
-		return newImage;
+	}
+
+	private static boolean contains(BufferedImage image, int x, int y) {
+		return x >= 0 && x < image.getWidth() && y >= 0 && y < image.getHeight();
+	}
+
+	/** Cosinus et sinus d'un angle de rotation. */
+	private record Rotation(double cos, double sin) {
+		static Rotation ofDegrees(int angleInDegrees) {
+			var radians = Math.toRadians(angleInDegrees);
+			return new Rotation(Math.cos(radians), Math.sin(radians));
+		}
+
+		/** Largeur du cadre qui contient l'image tournée. */
+		int rotatedWidth(BufferedImage source) {
+			return (int) (source.getWidth() * Math.abs(cos) + source.getHeight() * Math.abs(sin));
+		}
+
+		/** Hauteur du cadre qui contient l'image tournée. */
+		int rotatedHeight(BufferedImage source) {
+			return (int) (source.getWidth() * Math.abs(sin) + source.getHeight() * Math.abs(cos));
+		}
 	}
 
 	private ImageUtils() {
