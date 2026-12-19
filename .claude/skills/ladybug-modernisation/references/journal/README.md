@@ -162,4 +162,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 15/12/2026 — PC : plusieurs Ladybug, tranches 4 et 5 (#262 à #274), sons du web
 - 16/12/2026 — PC : sons libres CC0 (#276, #277), vies des joueurs (#278), tags des tests (#279), clôture complète
 - 17/12/2026 — PC : mise en ligne sur Render (W8, #281 à #287), débit mesuré, piste B (images en différence) cadrée
-- 19/12/2026 — PC : images en différence (#288), tampon de lecture (#291), scan du projet terminé (#292 à #303), clôture complète
+- 19/12/2026 — PC : images en différence (#288), tampon de lecture (#291), scan du projet terminé (#292 à #303), clôture complète, plus de Pac-Man ni des anciens noms de fantômes

@@ -60,8 +60,8 @@ Un développeur Java expérimenté (Jeff) n'a pas osé se plonger dans le progra
   - aucun test ;
   - `java.util.Observable` a disparu : il est remplacé par des événements dont la source est `GameModel` (0 classe concernée).
 - **Sous-classes de fantômes quasi identiques** :
-  - `Clyde`, `Inky` et `Pinky` (39 lignes chacune) ne diffèrent que par la vitesse initiale (`getRealIndexSpeed` ou `getRealIndexSpeedMinus`) ;
-  - `Blinky` ajoute `BlinkySpeedIndex` ;
+  - Trois des quatre sous-classes de fantôme (39 lignes chacune) ne diffèrent que par la vitesse initiale (`getRealIndexSpeed` ou `getRealIndexSpeedMinus`) ;
+  - la quatrième ajoute l'indice de rage (aujourd'hui `RageSpeedIndex`) ;
   - le comportement est un `switch` sur `behaviour` dans `Ghost.moveByBehaviour()`.
 - **Fantôme joueur limité** :
   - le flag « joué par un humain » est stocké dans l'enum `GhostsBodyImages` (`Ghost.isComputed()` lit `color.isComputed()`, tirage dans `GameModel.java:242-246`), un état global sur une enum d'images (backlog CTEC1) ;
