@@ -66,3 +66,4 @@
 - 14/12/2026 : plusieurs Ladybug, tranche 3 (réseau et web) fusionnée (PR #260) ; reste la salle et les réglages (tranche 4), l'ordinateur intelligent (5) et le bureau (6).
 - 16/12/2026 : sons libres CC0, vies réservées aux joueurs (protocole 10) et tags sur les tests (PR #276 à #279) ; 1682 tests Java ; suite : tranche 6, le bureau Swing.
 - 17/12/2026 : W8 (mise en ligne) terminée : Render gratuit, code d'accès, limites, Dockerfile, en-têtes de sécurité (PR #281 à #287) ; suite W10, images en différence (`etape-w10-delta`, B1 faite).
+- 19/12 : chantier du scan du projet terminé (PR #291 à #303) : tampon de lecture, Sonar, refactorings C à F sous golden master, D38, règles dans CLAUDE.md.
