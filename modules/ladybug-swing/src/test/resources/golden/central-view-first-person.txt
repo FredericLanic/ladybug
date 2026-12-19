@@ -8,7 +8,7 @@ vue fillRect 0 0 200 100
 vue setColor #ff2d2016
 vue fillRect 0 100 200 100
 vue setColor #ff3044a5
-vue fillRect 0 59 1 81
+vue fillRect 0 60 1 80
 vue setColor #ff3044a5
 vue fillRect 1 60 1 80
 vue setColor #ff3044a5
@@ -28,7 +28,7 @@ vue fillRect 8 60 1 80
 vue setColor #ff3044a5
 vue fillRect 9 60 1 80
 vue setColor #ff3044a5
-vue fillRect 10 60 1 80
+vue fillRect 10 59 1 81
 vue setColor #ff3044a5
 vue fillRect 11 59 1 81
 vue setColor #ff3044a5
@@ -139,12 +139,12 @@ vue setColor #ff3044a5
 vue fillRect 64 60 1 80
 vue setColor #ff3044a5
 vue fillRect 65 59 1 81
-vue setColor #ff3044a5
+vue setColor #ff3044a4
 vue fillRect 66 60 1 80
 vue setColor #ff3044a5
 vue fillRect 67 60 1 80
 vue setColor #ff3044a5
-vue fillRect 68 60 1 80
+vue fillRect 68 59 1 81
 vue setColor #ff3044a5
 vue fillRect 69 60 1 80
 vue setColor #ff3044a5
@@ -270,10 +270,10 @@ vue fillRect 129 59 1 81
 vue setColor #ff3044a5
 vue fillRect 130 60 1 80
 vue setColor #ff3044a5
-vue fillRect 131 60 1 80
+vue fillRect 131 59 1 81
 vue setColor #ff3044a5
 vue fillRect 132 60 1 80
-vue setColor #ff3044a5
+vue setColor #ff3044a4
 vue fillRect 133 60 1 80
 vue setColor #ff3044a5
 vue fillRect 134 59 1 81
@@ -386,7 +386,7 @@ vue fillRect 187 60 1 80
 vue setColor #ff3044a5
 vue fillRect 188 59 1 81
 vue setColor #ff3044a5
-vue fillRect 189 60 1 80
+vue fillRect 189 59 1 81
 vue setColor #ff3044a5
 vue fillRect 190 60 1 80
 vue setColor #ff3044a5
@@ -406,7 +406,7 @@ vue fillRect 197 60 1 80
 vue setColor #ff3044a5
 vue fillRect 198 60 1 80
 vue setColor #ff3044a5
-vue fillRect 199 59 1 81
+vue fillRect 199 60 1 80
 vue getClip
 vue clipRect 72 0 57 200
 vue create
@@ -449,9 +449,9 @@ vue fillRect 0 0 200 100
 vue setColor #ff2d2016
 vue fillRect 0 100 200 100
 vue setColor #ff24337b
-vue fillRect 0 59 1 81
+vue fillRect 0 60 1 80
 vue setColor #ff24337b
-vue fillRect 1 59 1 81
+vue fillRect 1 60 1 80
 vue setColor #ff24337b
 vue fillRect 2 59 1 81
 vue setColor #ff24337b
@@ -469,7 +469,7 @@ vue fillRect 8 60 1 80
 vue setColor #ff24337b
 vue fillRect 9 59 1 81
 vue setColor #ff24337b
-vue fillRect 10 60 1 80
+vue fillRect 10 59 1 81
 vue setColor #ff24337b
 vue fillRect 11 59 1 81
 vue setColor #ff24337b
@@ -581,11 +581,11 @@ vue fillRect 64 59 1 81
 vue setColor #ff24337b
 vue fillRect 65 59 1 81
 vue setColor #ff24337b
-vue fillRect 66 59 1 81
+vue fillRect 66 60 1 80
 vue setColor #ff24337b
 vue fillRect 67 60 1 80
 vue setColor #ff24337b
-vue fillRect 68 60 1 80
+vue fillRect 68 59 1 81
 vue setColor #ff24337b
 vue fillRect 69 60 1 80
 vue setColor #ff24337b
@@ -711,11 +711,11 @@ vue fillRect 129 59 1 81
 vue setColor #ff24337b
 vue fillRect 130 60 1 80
 vue setColor #ff24337b
-vue fillRect 131 60 1 80
+vue fillRect 131 59 1 81
 vue setColor #ff24337b
 vue fillRect 132 60 1 80
 vue setColor #ff24337b
-vue fillRect 133 59 1 81
+vue fillRect 133 60 1 80
 vue setColor #ff24337b
 vue fillRect 134 59 1 81
 vue setColor #ff24337b
@@ -847,7 +847,7 @@ vue fillRect 197 60 1 80
 vue setColor #ff24337b
 vue fillRect 198 60 1 80
 vue setColor #ff24337b
-vue fillRect 199 59 1 81
+vue fillRect 199 60 1 80
 vue getClip
 vue clipRect 71 0 58 200
 vue create

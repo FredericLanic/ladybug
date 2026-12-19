@@ -49,7 +49,7 @@ public final class FirstPersonView {
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
 		var sprites = FpsSprites.of(snapshot, visibility);
 		// la caméra tourne en douceur vers le cap ; les commandes, elles, suivent le cap exact (un quart de tour)
-		var angle = camera.follow(Math.atan2(heading.y(), heading.x()), System.nanoTime());
+		var angle = camera.follow(StrictMath.atan2(heading.y(), heading.x()), System.nanoTime());
 		FpsRenderer.render(g2d, snapshot.maze(), cameraX, cameraY, angle, width, height, sprites);
 		minimap.draw(g2d, snapshot, visibility, width);
 	}
