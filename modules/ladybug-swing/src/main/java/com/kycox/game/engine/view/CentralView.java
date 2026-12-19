@@ -53,6 +53,10 @@ import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.visibility.VisibilityRule;
 
+/**
+ * La zone de jeu : elle reçoit la photo de chaque battement et dessine le
+ * labyrinthe, puis l'écran de l'état du jeu (ou la vue à la première personne).
+ */
 @GuiComponent
 public class CentralView extends JPanel implements ApplicationListener<EventGameModel> {
 	@Serial
