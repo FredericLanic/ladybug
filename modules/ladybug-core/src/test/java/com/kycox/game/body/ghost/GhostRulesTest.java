@@ -16,7 +16,6 @@
  */
 package com.kycox.game.body.ghost;
 
-import java.util.List;
 import static com.kycox.game.tools.GameMainConstants.POINT_DOWN;
 import static com.kycox.game.tools.GameMainConstants.POINT_LEFT;
 import static com.kycox.game.tools.GameMainConstants.POINT_RIGHT;
@@ -32,6 +31,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Random;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -40,17 +41,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import com.kycox.game.tools.Utils;
-import com.kycox.game.testutil.LevelFixtures;
-import com.kycox.game.constant.ghost.GhostBehaviour;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.constant.ghost.GhostBehaviour;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.maze.Border;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
 import com.kycox.game.testutil.Ghosts;
+import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.GameRandom;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.maths.GhostSensitiveBehaviour;
 import com.kycox.game.tools.maths.SpeedFunction;
 
@@ -61,6 +63,8 @@ import com.kycox.game.tools.maths.SpeedFunction;
  */
 class GhostRulesTest {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
+	/** Graine des tests de carrefour : les tirages qui suivent sont bien répartis. */
+	private static final long CROSSROADS_SEED = 20261219L;
 
 	private final Ghost ghost = Ghosts.named("Krok");
 	private final Maze maze = mock(Maze.class);
@@ -229,6 +233,45 @@ class GhostRulesTest {
 
 		assertThat(ghost.getDirection()).isEqualTo(POINT_ZERO);
 		assertThat(ghost.getPosition()).isEqualTo(onABlock);
+	}
+
+	@Test
+	@DisplayName("à un carrefour, il tire une sortie au sort, sans faire demi-tour")
+	void atACrossroadsItDrawsAnExitWithoutTurningBack() {
+		assertDrawsAmong(POINT_RIGHT, List.of(POINT_UP, POINT_RIGHT, POINT_DOWN));
+	}
+
+	@Test
+	@DisplayName("immobile à un carrefour, il tire une sortie au sort parmi les quatre")
+	void standingStillAtACrossroadsItDrawsAmongTheFourExits() {
+		assertDrawsAmong(POINT_ZERO, List.of(POINT_LEFT, POINT_UP, POINT_RIGHT, POINT_DOWN));
+	}
+
+	/**
+	 * Fait errer le fantôme 50 fois à partir du même carrefour, avec une graine
+	 * fixe, et compare chaque sortie à un tirage refait à part : un seul tirage
+	 * parmi les sorties, dans l'ordre gauche, haut, droite, bas. Cet ordre fixe
+	 * les parties rejouées avec une graine ({@link GameRandom}).
+	 */
+	private void assertDrawsAmong(Position direction, List<Position> exits) {
+		currentBlock();
+		var previousSeed = GameRandom.getSeed();
+		var draws = new Random(CROSSROADS_SEED);
+		GameRandom.reseed(CROSSROADS_SEED);
+		try {
+			for (var turn = 0; turn < 50; turn++) {
+				ghost.setPosition(onABlock);
+				ghost.setDirection(direction);
+
+				ghost.defaultMoving(maze);
+
+				var expected = exits.get(draws.nextInt(exits.size()));
+				assertThat(ghost.getDirection()).as("tirage %d", turn).isEqualTo(expected);
+				assertThat(ghost.getPosition()).isEqualTo(after(expected));
+			}
+		} finally {
+			GameRandom.reseed(previousSeed);
+		}
 	}
 
 	@Test

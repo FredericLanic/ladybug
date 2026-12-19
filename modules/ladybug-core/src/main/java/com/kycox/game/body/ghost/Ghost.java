@@ -16,31 +16,37 @@
  */
 package com.kycox.game.body.ghost;
 
-import com.kycox.game.tools.Position;
-import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.body.UserBody;
-import com.kycox.game.body.action.ghost.GhostActions;
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.constant.ghost.GhostBehaviour;
-import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.maze.Maze;
-import com.kycox.game.maze.ScreenBlock;
-import com.kycox.game.tools.maths.GhostSensitiveBehaviour;
-import com.kycox.game.tools.Utils;
-import com.kycox.game.maze.path.DistanceMap;
+import java.util.List;
+
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.kycox.game.body.UserBody;
+import com.kycox.game.body.action.ghost.GhostActions;
+import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.constant.ghost.GhostBehaviour;
+import com.kycox.game.constant.ghost.GhostStatus;
+import com.kycox.game.maze.Maze;
+import com.kycox.game.maze.ScreenBlock;
+import com.kycox.game.maze.path.DistanceMap;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
+import com.kycox.game.tools.maths.GhostSensitiveBehaviour;
 
 /**
  * Un fantôme. Classe concrète depuis l'étape 6.5 : ce qui distinguait Krok,
  * Fizz, Blub et Zorg (nom, couleur, comportement, vitesse) se règle dans le XML.
  */
 public class Ghost extends UserBody {
+	/**
+	 * Les quatre directions, dans l'ordre où le fantôme les examine. Cet ordre
+	 * fixe les tirages au sort, donc les parties rejouées avec une graine.
+	 */
+	private static final List<Position> DIRECTIONS_IN_ORDER = List.of(GameMainConstants.POINT_LEFT,
+	        GameMainConstants.POINT_UP, GameMainConstants.POINT_RIGHT, GameMainConstants.POINT_DOWN);
 	private static final Logger logger = LoggerFactory.getLogger(Ghost.class);
 	@Getter
 	private GhostBehaviour behaviour;
@@ -115,43 +121,40 @@ public class Ghost extends UserBody {
 	/** Vrai quand le fantôme a déjà fait demi-tour depuis la dernière case : un seul demi-tour entre deux cases. */
 	private boolean turnedBackBetweenCells;
 
-	// used only for debug view
+	/** Façon de se déplacer, affichée seulement en mode debug. */
 	public enum MoveStyle {
 		MOVE_TO, MOVE_SCARED, MOVE_DEFAULT, MOVE_REGENERATING
 	}
 
-	// FIXME : c'est une fonction un peu alambiquée en fait; un refacto me semble
-	// nécessaire
+	/**
+	 * Errance : sur chaque case, le fantôme tire au sort une sortie sans faire
+	 * demi-tour ; sans autre sortie, il fait demi-tour au fond d'un cul-de-sac,
+	 * ou s'arrête s'il est enfermé. Puis il avance d'un pas.
+	 */
 	void defaultMoving(Maze maze) {
-		List<Position> lstDirections = new ArrayList<>();
 		if (isPerfectOnABlock()) {
-			var currentScreenBlock = maze.getScreenBlock(getPositionBlock());
-			if (!currentScreenBlock.isBorderLeft() && getDirection().x() != 1) {
-				lstDirections.add(GameMainConstants.POINT_LEFT);
-			}
-			if (!currentScreenBlock.isBorderUp() && getDirection().y() != 1) {
-				lstDirections.add(GameMainConstants.POINT_UP);
-			}
-			if (!currentScreenBlock.isBorderRight() && getDirection().x() != -1) {
-				lstDirections.add(GameMainConstants.POINT_RIGHT);
-			}
-			if (!currentScreenBlock.isBorderDown() && getDirection().y() != -1) {
-				lstDirections.add(GameMainConstants.POINT_DOWN);
-			}
-			// mise à jour de la direction
-			if (lstDirections.isEmpty() && currentScreenBlock.isBlocked()) {
-				setDirection(GameMainConstants.POINT_ZERO);
-			} else if (lstDirections.isEmpty() && currentScreenBlock.isDeadEnd()) {
-				setDirection(currentScreenBlock.getDirectionInDeadEnd());
-			} else if (lstDirections.isEmpty()) {
-				// NOTE : je ne sais pas si on arrive un jour ici
-				logger.info("On ne devrait pas passer par ici");
-				setDirection(new Position(getDirection().x(), -getDirection().y()));
-			} else {
-				setDirection(lstDirections.get(Utils.generateRandomInt(lstDirections.size())));
-			}
+			setDirection(wanderingDirectionFrom(maze.getScreenBlock(getPositionBlock())));
 			moveStyle = MoveStyle.MOVE_DEFAULT;
 		}
+		moveOneStep();
+	}
+
+	private Position wanderingDirectionFrom(ScreenBlock block) {
+		var exits = exitsWithoutTurningBack(block);
+		if (exits.isEmpty()) {
+			return block.getDirectionInDeadEnd();
+		}
+		return exits.get(Utils.generateRandomInt(exits.size()));
+	}
+
+	/** Les sorties sans mur, hors demi-tour, dans l'ordre {@link #DIRECTIONS_IN_ORDER}. */
+	private List<Position> exitsWithoutTurningBack(ScreenBlock block) {
+		var reverse = getDirection().opposite();
+		return DIRECTIONS_IN_ORDER.stream().filter(d -> !d.equals(reverse) && canMove(d, block)).toList();
+	}
+
+	/** Avance d'un pas, à sa vitesse, dans sa direction. */
+	private void moveOneStep() {
 		setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
 	}
 
@@ -246,7 +249,7 @@ public class Ghost extends UserBody {
 			case REGENERATED -> { /* Do nothing */ }
 			case FLASH, SCARED, NORMAL -> {
 				move(maze.getScreenBlock(getPositionBlock()), ghostRequest);
-				setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+				moveOneStep();
 			}
 			default -> logger.error("Le statut " + getStatus() + " n'est pas reconnu, le fantôme est immobile !!");
 		}
@@ -257,7 +260,7 @@ public class Ghost extends UserBody {
 		if (!isPerfectOnABlock()) {
 			// entre deux cases : demi-tour si Ladybug est plus proche devant que derrière
 			turnBackBetweenCells(distances, true);
-			setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+			moveOneStep();
 			return;
 		}
 		var canScaredMove = false;
@@ -270,7 +273,7 @@ public class Ghost extends UserBody {
 		moveStyle = MoveStyle.MOVE_SCARED;
 		if (canScaredMove) {
 			setDirection(scaredDirection);
-			setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+			moveOneStep();
 		} else {
 			defaultMoving(maze);
 		}
@@ -292,7 +295,7 @@ public class Ghost extends UserBody {
 			// entre deux cases : demi-tour si Ladybug est plus proche derrière que devant
 			turnBackBetweenCells(distances, false);
 		}
-		setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+		moveOneStep();
 	}
 
 	/**
@@ -353,16 +356,14 @@ public class Ghost extends UserBody {
 		if (!current.equals(GameMainConstants.POINT_ZERO) && canMove(current, block)) {
 			return current;
 		}
-		var reverse = new Position(-current.x(), -current.y());
-		return java.util.stream.Stream
-		        .of(GameMainConstants.POINT_LEFT, GameMainConstants.POINT_UP, GameMainConstants.POINT_RIGHT,
-		                GameMainConstants.POINT_DOWN)
-		        .filter(d -> !d.equals(reverse) && canMove(d, block)).findFirst().orElse(reverse);
+		var reverse = current.opposite();
+		return DIRECTIONS_IN_ORDER.stream().filter(d -> !d.equals(reverse) && canMove(d, block)).findFirst()
+		        .orElse(reverse);
 	}
 
 	private void regeneratePointMoving(Maze maze) {
 		target = Utils.convertGraphicPointToBlockPoint(maze.getRevivorGhostPos());
-		// Le fantôme est arrivé au limite du block
+		// le fantôme est pile sur une case
 		if (isPerfectOnABlock()) {
 			// distances jusqu'au point de régénération
 			var distances = DistanceMap.from(target, maze, false);
@@ -388,7 +389,7 @@ public class Ghost extends UserBody {
 			}
 			moveStyle = MoveStyle.MOVE_REGENERATING;
 		}
-		setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+		moveOneStep();
 	}
 
 	private void scaredOrFlashedMoving(Position ladybugPosBlock, Maze maze) {
