@@ -16,7 +16,6 @@
  */
 package com.kycox.game.body.ghost;
 
-import java.util.List;
 import static com.kycox.game.tools.GameMainConstants.POINT_DOWN;
 import static com.kycox.game.tools.GameMainConstants.POINT_LEFT;
 import static com.kycox.game.tools.GameMainConstants.POINT_RIGHT;
@@ -32,6 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Random;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -41,18 +41,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import com.kycox.game.tools.Utils;
-import com.kycox.game.testutil.LevelFixtures;
-import com.kycox.game.constant.ghost.GhostBehaviour;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.constant.ghost.GhostBehaviour;
 import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.maze.Border;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
 import com.kycox.game.testutil.Ghosts;
+import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.GameRandom;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.maths.GhostSensitiveBehaviour;
 import com.kycox.game.tools.maths.SpeedFunction;
 
