@@ -25,6 +25,7 @@ import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
+import com.kycox.game.engine.model.GhostTakeoverWatch;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.NoticeCode;
 import com.kycox.game.protocol.ServerMessage;
@@ -92,8 +93,8 @@ public class WaitingRoom {
 	private boolean humanLadybugsAtLaunch;
 	/** Au lancement, des joueurs tenaient un fantôme : s'il n'en reste plus, la partie s'arrête. */
 	private boolean humanGhostsAtLaunch;
-	/** Les fantômes repris par l'ordinateur dont le joueur a déjà été prévenu. */
-	private final Set<String> takenOverGhosts = new LinkedHashSet<>();
+	/** Repère les fantômes repris par l'ordinateur ou rendus à leur joueur. */
+	private final GhostTakeoverWatch ghostTakeovers;
 	private int expectedPlayers;
 	private int countdownBeats;
 	private boolean gameRunning;
@@ -118,6 +119,7 @@ public class WaitingRoom {
 		this.maxPlayers = maxPlayers;
 		this.publisher = publisher;
 		this.toCharacter = toCharacter;
+		this.ghostTakeovers = new GhostTakeoverWatch(players::isGhostTakenOver);
 		// un battement de plus : celui qui charge le niveau, avant que la durée ne coure
 		this.startingBeats = TickCountdown.ticksFor(startingMilliseconds) + 1;
 	}
@@ -296,7 +298,7 @@ public class WaitingRoom {
 		if (gameModel.isProgramPresentation()) {
 			gameRunning = false;
 			countdownBeats = 0;
-			takenOverGhosts.clear();
+			ghostTakeovers.reset();
 			readyMembers.clear();
 			players.releaseGhosts();
 			releaseLadybugs();
@@ -317,15 +319,17 @@ public class WaitingRoom {
 	 * une, en est prévenu une seule fois, et lui seul.
 	 */
 	private void tellGhostsTakenOverOrReturned() {
-		members.stream().map(players::characterOf).flatMap(Optional::stream).filter(c -> !players.isLadybug(c))
-		        .forEach(character -> {
-			        var takenOver = players.isGhostTakenOver(character);
-			        if (takenOver && takenOverGhosts.add(character)) {
-				        toCharacter.accept(character, new ServerMessage.Notice(NoticeCode.GHOST_TAKEN_OVER));
-			        } else if (!takenOver && takenOverGhosts.remove(character)) {
-				        toCharacter.accept(character, new ServerMessage.Notice(NoticeCode.GHOST_RETURNED));
-			        }
-		        });
+		var humanGhosts = members.stream().map(players::characterOf).flatMap(Optional::stream)
+		        .filter(character -> !players.isLadybug(character)).toList();
+		ghostTakeovers.changes(humanGhosts).forEach(change -> toCharacter.accept(change.ghost(),
+		        new ServerMessage.Notice(noticeFor(change.kind()))));
+	}
+
+	private static NoticeCode noticeFor(GhostTakeoverWatch.Kind kind) {
+		return switch (kind) {
+		case TAKEN_OVER -> NoticeCode.GHOST_TAKEN_OVER;
+		case RETURNED -> NoticeCode.GHOST_RETURNED;
+		};
 	}
 
 	private void launch() {
