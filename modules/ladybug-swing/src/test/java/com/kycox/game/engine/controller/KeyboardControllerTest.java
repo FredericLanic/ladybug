@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,20 +16,7 @@
  */
 package com.kycox.game.engine.controller;
 
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.tools.Position;
 import static org.assertj.core.api.Assertions.assertThat;
-
-import java.awt.event.KeyEvent;
-import java.nio.file.Path;
-
-import javax.swing.JPanel;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.message.GameMessaging;
@@ -37,6 +24,18 @@ import com.kycox.game.input.InputSource;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.testutil.GameDriver;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.awt.event.KeyEvent;
+import java.nio.file.Path;
+import javax.swing.JPanel;
 
 /**
  * Chaque touche du clavier, envoyée au vrai {@link KeyboardController} sur le vrai

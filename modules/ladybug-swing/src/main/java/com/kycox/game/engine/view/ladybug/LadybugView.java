@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,11 +16,12 @@
  */
 package com.kycox.game.engine.view.ladybug;
 
+import com.kycox.game.engine.view.body.BodyImg;
 import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.engine.view.images.TimerView;
-import com.kycox.game.engine.view.body.BodyImg;
-import jakarta.annotation.PostConstruct;
 import com.kycox.game.launcher.GuiComponent;
+
+import jakarta.annotation.PostConstruct;
 
 import javax.swing.*;
 

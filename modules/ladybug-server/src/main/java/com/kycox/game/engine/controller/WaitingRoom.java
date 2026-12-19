@@ -18,18 +18,6 @@ package com.kycox.game.engine.controller;
 
 import static com.kycox.game.tools.GameMainConstants.PACE;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-
-import org.springframework.context.event.EventListener;
-
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugColor;
@@ -41,6 +29,18 @@ import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.NoticeCode;
 import com.kycox.game.protocol.ServerMessage;
 import com.kycox.game.tools.timer.TickCountdown;
+
+import org.springframework.context.event.EventListener;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * La salle d'attente (étapes W6a et W6b), une par partie du serveur : qui

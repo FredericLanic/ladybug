@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,22 +16,23 @@
  */
 package com.kycox.game.engine.view.map;
 
-import com.kycox.game.tools.Position;
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.engine.view.images.GameImages;
-import com.kycox.game.engine.view.images.LevelImages492;
+import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.engine.view.images.FruitSway;
-import com.kycox.game.properties.GameProperties;
+import com.kycox.game.engine.view.images.GameImages;
+import com.kycox.game.engine.view.images.LevelImages492;
 import com.kycox.game.engine.view.images.PointSprites;
-import org.springframework.beans.factory.annotation.Autowired;
-import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.engine.view.map.rendering.DisplayRendering;
+import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.engine.view.map.rendering.DisplayRendering;
-import com.kycox.game.launcher.GuiComponent;
+
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;

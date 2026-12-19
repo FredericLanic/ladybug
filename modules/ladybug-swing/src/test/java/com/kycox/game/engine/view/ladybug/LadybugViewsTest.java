@@ -20,11 +20,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.awt.Image;
-import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import com.kycox.game.engine.view.images.GameImages;
+import com.kycox.game.engine.view.images.LadybugImages;
+import com.kycox.game.properties.GameProperties;
+import com.kycox.game.tools.GameMainConstants;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,10 +31,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.kycox.game.engine.view.images.GameImages;
-import com.kycox.game.engine.view.images.LadybugImages;
-import com.kycox.game.properties.GameProperties;
-import com.kycox.game.tools.GameMainConstants;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Vues de Ladybug (I17a) : l'animation de la bouche ({@link LadybugView}), l'agonie

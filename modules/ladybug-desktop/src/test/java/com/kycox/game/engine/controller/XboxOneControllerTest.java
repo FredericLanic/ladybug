@@ -16,8 +16,6 @@
  */
 package com.kycox.game.engine.controller;
 
-import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.engine.model.PlayerInputs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -25,29 +23,31 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
-import java.util.Optional;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.engine.model.GameModelForController;
-import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.xbox.XboxOneConstants;
 import com.kycox.game.engine.controller.xboxone.Pad;
 import com.kycox.game.engine.controller.xboxone.PadState;
 import com.kycox.game.engine.controller.xboxone.XBoxOneControllerManager;
 import com.kycox.game.engine.controller.xboxone.XboxRequest;
-import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.message.GameMessaging;
+import com.kycox.game.engine.model.GameModelForController;
+import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.input.PlayerInput;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.testutil.Snapshots;
+import com.kycox.game.tools.GameMainConstants;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Boutons de la manette → actions sur le jeu (étapes 3.5.3d et 3.5.5), avec de

@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,13 +16,14 @@
  */
 package com.kycox.game.engine.view.ladybug;
 
-import com.kycox.game.tools.Position;
-import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.engine.view.body.BodyImg;
 import com.kycox.game.engine.view.images.GameImages;
+import com.kycox.game.engine.view.images.ImageUtils;
 import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.properties.GameProperties;
-import com.kycox.game.engine.view.images.ImageUtils;
-import com.kycox.game.engine.view.body.BodyImg;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;

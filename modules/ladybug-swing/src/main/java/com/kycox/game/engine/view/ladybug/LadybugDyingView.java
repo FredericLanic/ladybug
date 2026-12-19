@@ -16,13 +16,14 @@
  */
 package com.kycox.game.engine.view.ladybug;
 
-import com.kycox.game.tools.Position;
-import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.engine.view.body.BodyImg;
 import com.kycox.game.engine.view.images.GameImages;
 import com.kycox.game.engine.view.images.LadybugImages;
-import com.kycox.game.engine.view.body.BodyImg;
-import jakarta.annotation.PostConstruct;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+
+import jakarta.annotation.PostConstruct;
 
 import java.awt.Image;
 import java.util.List;

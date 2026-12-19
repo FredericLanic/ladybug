@@ -16,22 +16,22 @@
  */
 package com.kycox.game.engine.model;
 
-import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import java.util.List;
+import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.ghost.Ghost;
+import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.input.InputSource;
+import com.kycox.game.testutil.Ghosts;
+import com.kycox.game.tools.GameMainConstants;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.body.GhostsGroup;
-import com.kycox.game.input.InputSource;
-import com.kycox.game.body.ghost.GhostColor;
-import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.tools.GameMainConstants;
+import java.util.List;
 
 /**
  * Où trouver la boîte aux lettres de chaque joueur (étape 5.2) : celle du

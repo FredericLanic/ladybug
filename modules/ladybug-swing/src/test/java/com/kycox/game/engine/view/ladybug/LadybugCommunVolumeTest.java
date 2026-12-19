@@ -1,21 +1,37 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view.ladybug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.awt.Image;
-import java.awt.image.BufferedImage;
+import com.kycox.game.engine.view.body.BodyImg;
+import com.kycox.game.engine.view.images.ImageUtils;
+import com.kycox.game.engine.view.images.LadybugImages;
+import com.kycox.game.properties.GameProperties;
+import com.kycox.game.tools.GameMainConstants;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.engine.view.images.LadybugImages;
-import com.kycox.game.engine.view.body.BodyImg;
-import com.kycox.game.properties.GameProperties;
-import com.kycox.game.engine.view.images.ImageUtils;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
 
 /**
  * Ladybug en boule : l'éclairage est posé après la rotation (lumière fixe
