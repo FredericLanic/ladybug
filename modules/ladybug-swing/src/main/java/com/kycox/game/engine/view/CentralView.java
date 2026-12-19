@@ -18,10 +18,6 @@ package com.kycox.game.engine.view;
 
 import java.awt.*;
 import java.io.Serial;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.IntStream;
 
 import javax.swing.*;
 
@@ -37,7 +33,6 @@ import com.kycox.game.engine.view.fps.FpsRenderer;
 import com.kycox.game.engine.view.fps.FpsSprites;
 import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.engine.view.ghost.GhostView;
-import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import com.kycox.game.engine.view.images.GameFont;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
 import com.kycox.game.engine.view.ladybug.LadybugView;
@@ -47,103 +42,66 @@ import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.engine.view.map.ScreenBlockView;
 import com.kycox.game.engine.view.screen.BodiesDrawing;
 import com.kycox.game.engine.view.screen.CenteredText;
-import com.kycox.game.engine.view.screen.LobbyDrawing;
+import com.kycox.game.engine.view.screen.CharacterViews;
+import com.kycox.game.engine.view.screen.GamePopups;
+import com.kycox.game.engine.view.screen.GameScreens;
 import com.kycox.game.engine.view.screen.NewLifeEffect;
 import com.kycox.game.engine.view.screen.ScreenFrame;
+import com.kycox.game.engine.view.screen.ScreenMessages;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
-import com.kycox.game.snapshot.GhostSnapshot;
-import com.kycox.game.snapshot.ScoreMessageSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
-import com.kycox.game.tools.Utils;
 import com.kycox.game.visibility.VisibilityRule;
 
 @GuiComponent
 public class CentralView extends JPanel implements ApplicationListener<EventGameModel> {
 	@Serial
 	private static final long serialVersionUID = 1L;
-	private final Font defaultFont = GameFont.PACFONT.getDefaultFont();
-	private final Font scoreFont = new Font("CrackMan", Font.BOLD, 14);
-	private final transient CenteredText centeredText = new CenteredText(defaultFont, this::getFontMetrics);
 	/** Prototype FPS : largeur du plan, en part de la largeur de l'écran, avec un plafond en pixels. */
 	private static final double FPS_MINIMAP_WIDTH_RATIO = 0.28;
 	private static final double FPS_MINIMAP_MAX_WIDTH = 320;
 	/** Prototype FPS : distance du plan au bord de l'écran, en pixels. */
 	private static final int FPS_MINIMAP_MARGIN = 12;
-	/** Écran d'accueil : écart entre deux fantômes, en cases. */
-	private static final int PRESENTATION_GHOST_SPACING_IN_BLOCKS = 2;
-	/** Écran d'accueil : largeur de la rangée de fantômes, en cases (4 fantômes séparés d'une case). */
-	private static final int PRESENTATION_ROW_WIDTH_IN_BLOCKS = 7;
 	/** Prototype FPS : Ladybug sur le plan, en bleu vif (les fantômes sont rouge, rose, orange, cyan ou blancs). */
 	static final Color FPS_MINIMAP_LADYBUG = new Color(30, 144, 255);
-	/** Aide du clavier, ligne par ligne (clés des messages). */
-	private static final List<String> KEYBOARD_HELP_KEYS = List.of("help.keyboard.title", "help.keyboard.sound",
-	        "help.keyboard.ladybug.skin", "help.keyboard.ghost.headband", "help.keyboard.ghost.hat",
-	        "help.keyboard.lamp", "help.keyboard.camouflage", "help.keyboard.ladybug.move", "help.keyboard.ghost.move",
-	        "help.keyboard.multi.player", "help.keyboard.pause", "help.keyboard.escape");
-	/**
-	 * Aide de la manette, ligne par ligne. Convention Xbox (20.1) : A = oui,
-	 * B = non ; Menu (≡) et Affichage (⧉) sont dessinés.
-	 */
-	private static final List<String> XBOX_HELP_KEYS = List.of("help.xbox.title", "help.xbox.yes", "help.xbox.no",
-	        "help.xbox.multi.player", "help.xbox.pause", "help.xbox.escape", "help.xbox.sound",
-	        "help.xbox.ladybug.skin", "help.xbox.ghost.headband", "help.xbox.ghost.hat", "help.xbox.ladybug.move",
-	        "help.xbox.ghost.move");
-	/** Un message de points monte de ce nombre de pixels pendant son affichage, puis a disparu. */
-	private static final int SCORE_MESSAGE_RISE = 24;
 	/**
 	 * La photo du dernier battement (4.6) : la vue ne voit jamais le modèle
 	 * vivant. {@code null} avant le premier battement.
 	 */
 	private transient GameSnapshot snapshot;
-	private final transient GhostView ghostView;
 	private final transient KeyboardController keyboardController;
-	private final transient LadybugDyingView ladybugDyingView;
-	private final transient LadybugView ladybugView;
 	private final transient ScreenBlockView screenBlockView;
-	private final transient LadybugMessagesBundle ladybugMessagesBundle;
 	/** Réglages de ce poste (aide, manette, debug), lus sans passer par le modèle (4.5). */
 	private final transient LocalPreferences localPreferences;
-	/** Couleurs du labyrinthe, réglables dans le XML (7E). */
-	private final transient MazeTheme mazeTheme;
 	/** Voile du mode lampe (7E-3). */
 	private final transient LampVeil lampVeil;
 	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
-	private final transient BodiesDrawing bodies;
 	private final transient NewLifeEffect newLifeEffect = new NewLifeEffect();
 	/** Prototype FPS : l'angle dessiné de la caméra, qui tourne en douceur vers le cap. */
 	private final transient FpsCamera fpsCamera = new FpsCamera();
-	/** Le dessin d'un écran de la vue, choisi selon l'état du jeu. */
-	@FunctionalInterface
-	private interface ScreenDrawing {
-		void draw(Graphics2D g2d);
-	}
-
-	/** L'écran de chaque état du jeu qui en a un (pattern Strategy). */
-	private final transient Map<GameStatus, ScreenDrawing> screens = screensByStatus();
-	/** L'écran des états sans écran à eux : la partie. */
-	private final transient ScreenDrawing inGameScreen = this::drawInGameScreen;
+	/** Les écrans de la vue, un par état du jeu (pattern Strategy). */
+	private final transient GameScreens screens;
 
 	public CentralView(GhostView ghostView, KeyboardController keyboardController, LadybugDyingView ladybugDyingView,
 	        LadybugView ladybugView, ScreenBlockView screenBlockView, LadybugMessagesBundle ladybugMessagesBundle,
 	        LocalPreferences localPreferences, MazeTheme mazeTheme, LampVeil lampVeil) {
 		this.lampVeil = lampVeil;
 		this.localPreferences = localPreferences;
-		this.mazeTheme = mazeTheme;
-		this.ghostView = ghostView;
-		this.bodies = new BodiesDrawing(ghostView, lampVeil, localPreferences);
 		this.keyboardController = keyboardController;
-		this.ladybugDyingView = ladybugDyingView;
-		this.ladybugView = ladybugView;
 		this.screenBlockView = screenBlockView;
-		this.ladybugMessagesBundle = ladybugMessagesBundle;
+		var messages = new ScreenMessages(ladybugMessagesBundle);
+		var centeredText = new CenteredText(GameFont.PACFONT.getDefaultFont(), this::getFontMetrics);
+		var popups = new GamePopups(newLifeEffect, messages, mazeTheme, this::getFontMetrics);
+		this.screens = new GameScreens(new CharacterViews(ghostView, ladybugView, ladybugDyingView),
+		        new BodiesDrawing(ghostView, lampVeil, localPreferences), centeredText, messages, popups,
+		        localPreferences);
 	}
 
 	/**
 	 * Dessine la vue : le cadre commun (labyrinthe, zones cachées) et, au milieu,
-	 * l'écran de l'état du jeu, choisi dans {@link #screens} (pattern Strategy,
+	 * l'écran de l'état du jeu, donné par {@link GameScreens} (pattern Strategy,
 	 * comme les actions du modèle). Les états sans écran à eux montrent la partie.
 	 */
 	private void draw(Graphics g) {
@@ -156,123 +114,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		// la zone de jeu est faite pour le labyrinthe le plus large (7F) : un plus étroit y est centré
 		g2d.translate(Math.max(0, (getWidth() - widthInPixels()) / 2), 0);
 		drawMaze(g2d);
-		screens.getOrDefault(snapshot.status(), inGameScreen).draw(g2d);
+		screens.screenFor(snapshot.status()).draw(g2d, frame());
 		drawHiddenZones(g2d);
-	}
-
-	/** La table des écrans : un écran par état du jeu qui en a un. */
-	private Map<GameStatus, ScreenDrawing> screensByStatus() {
-		var table = new EnumMap<GameStatus, ScreenDrawing>(GameStatus.class);
-		table.put(GameStatus.PROGRAM_STARTING, this::drawWelcomeScreen);
-		table.put(GameStatus.ASK_FORCE_END_GAME, this::drawAskForceEndScreen);
-		table.put(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, this::drawAskKeepPreviousLevelScreen);
-		table.put(GameStatus.GAME_STARTING, this::drawGetReadyScreen);
-		table.put(GameStatus.LEVEL_STARTING, this::drawLevelStartScreen);
-		table.put(GameStatus.PROGRAM_LOBBY, this::drawLobbyScreen);
-		table.put(GameStatus.PROGRAM_PRESENTATION, this::drawPresentationScreen);
-		table.put(GameStatus.GAME_ENDING, this::drawGameOverScreen);
-		table.put(GameStatus.GAME_END, this::drawGameOverScreen);
-		table.put(GameStatus.GAME_WON, this::drawVictoryScreen);
-		table.put(GameStatus.GAME_WINNING, this::drawVictoryScreen);
-		table.put(GameStatus.LEVEL_ENDING, this::drawLevelEndScreen);
-		return table;
-	}
-
-	private void drawWelcomeScreen(Graphics2D g2d) {
-		centeredText.oneLine(g2d, frame(), ladybugMessagesBundle.getMessage("welcome"));
-		drawPresentationGhosts(g2d);
-	}
-
-	private void drawAskForceEndScreen(Graphics2D g2d) {
-		bodies.drawLadybug(g2d, frame(), ladybugView);
-		bodies.drawGhosts(g2d, frame());
-		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("exitGame"),
-		        ladybugMessagesBundle.getMessage("yesNo"));
-	}
-
-	private void drawAskKeepPreviousLevelScreen(Graphics2D g2d) {
-		bodies.drawGhosts(g2d, frame());
-		centeredText.threeLines(g2d, frame(), ladybugMessagesBundle.getMessage("continue"),
-		        ladybugMessagesBundle.getMessage("previousGame"), ladybugMessagesBundle.getMessage("yesNo"));
-	}
-
-	private void drawGetReadyScreen(Graphics2D g2d) {
-		centeredText.oneLine(g2d, frame(), ladybugMessagesBundle.getMessage("getReady"));
-	}
-
-	private void drawLevelStartScreen(Graphics2D g2d) {
-		bodies.drawLadybug(g2d, frame(), ladybugView);
-		bodies.drawGhosts(g2d, frame());
-		centeredText.oneLine(g2d, frame(), withLevelNumber("level"));
-	}
-
-	private void drawLobbyScreen(Graphics2D g2d) {
-		bodies.drawGhosts(g2d, frame());
-		drawLobby(g2d);
-	}
-
-	/** Présentation : l'aide demandée (clavier ou manette), sinon la touche pour commencer. */
-	private void drawPresentationScreen(Graphics2D g2d) {
-		bodies.drawGhosts(g2d, frame());
-		if (localPreferences.isShowHelpForKeys()) {
-			centeredText.spreadLines(g2d, frame(), messagesOf(KEYBOARD_HELP_KEYS));
-		} else if (localPreferences.isShowHelpForXboxes()) {
-			centeredText.spreadLines(g2d, frame(), messagesOf(XBOX_HELP_KEYS));
-		} else if (localPreferences.isAtLeastOneXboxOneConnected()) {
-			centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("sOrAToStart"),
-			        ladybugMessagesBundle.getMessage("f1OrViewForHelp"));
-		} else {
-			centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("sToStart"),
-			        ladybugMessagesBundle.getMessage("f1ForHelp"));
-		}
-	}
-
-	private void drawGameOverScreen(Graphics2D g2d) {
-		bodies.drawGhosts(g2d, frame());
-		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("gameOver"), withLevelNumber("endLevel"));
-	}
-
-	/** I24 : dernier niveau réussi, écran de victoire avec le score final. */
-	private void drawVictoryScreen(Graphics2D g2d) {
-		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("victory"),
-		        ladybugMessagesBundle.getMessage("finalScore") + " " + snapshot.score());
-	}
-
-	private void drawLevelEndScreen(Graphics2D g2d) {
-		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("nextLevel"),
-		        ladybugMessagesBundle.getMessage("getReady"));
-	}
-
-	/** La partie, selon l'état de Ladybug : mourante, morte (rien à dessiner) ou en jeu. */
-	private void drawInGameScreen(Graphics2D g2d) {
-		switch (snapshot.ladybug().status()) {
-			case DYING -> drawDyingLadybugScreen(g2d);
-			case DEAD -> ladybugDyingView.init();
-			default -> drawPlayingScreen(g2d);
-		}
-	}
-
-	private void drawDyingLadybugScreen(Graphics2D g2d) {
-		ladybugDyingView.inProgress(snapshot.ladybug().agonyDuration());
-		bodies.drawGhosts(g2d, frame());
-		bodies.drawLadybug(g2d, frame(), ladybugDyingView);
-	}
-
-	private void drawPlayingScreen(Graphics2D g2d) {
-		bodies.drawLadybug(g2d, frame(), ladybugView);
-		bodies.drawGhosts(g2d, frame());
-		drawScoresIncrement(g2d);
-		newLifeEffect.drawText(g2d, snapshot.ladybug().position(), () -> ladybugMessagesBundle.getMessage("newLife"),
-		        scoreFont, getFontMetrics(scoreFont), mazeTheme.newLifeGold());
-	}
-
-	/** Le message de cette clé suivi du numéro du niveau en chiffres romains (« niveau iv »). */
-	private String withLevelNumber(String key) {
-		return ladybugMessagesBundle.getMessage(key) + " " + Utils.integerToRoman(snapshot.numLevel()).toLowerCase();
-	}
-
-	private String[] messagesOf(List<String> keys) {
-		return keys.stream().map(ladybugMessagesBundle::getMessage).toArray(String[]::new);
 	}
 
 	/**
@@ -338,21 +181,6 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 	}
 
-	/** Le salon (20.3), dessiné à partir de sa seule photo. */
-	private void drawLobby(Graphics2D g2d) {
-		LobbyDrawing.draw(g2d, snapshot.lobby(), ladybugMessagesBundle::getMessage, this::characterImage,
-		        widthInPixels(), heightInPixels(), centeredText.metrics());
-	}
-
-	/** Le dessin d'un personnage du salon : Ladybug, ou le fantôme dans sa couleur. */
-	private Image characterImage(String character) {
-		if ("Ladybug".equals(character)) {
-			return ladybugView.getImage(GameMainConstants.POINT_RIGHT);
-		}
-		return snapshot.ghosts().stream().filter(g -> g.name().equals(character)).findFirst()
-		        .map(g -> GhostsBodyImages.of(g.color()).getImage()).orElse(null);
-	}
-
 	/** Durée de l'effet « vie gagnée » (celle du son), en millisecondes. */
 	public void setDurationLadybugNewLife(long millis) {
 		newLifeEffect.setDuration(millis);
@@ -400,31 +228,6 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 	}
 
-	/** Écran d'accueil : les fantômes alignés au milieu de l'écran, sous le message de bienvenue. */
-	private void drawPresentationGhosts(Graphics2D g2d) {
-		var ghosts = snapshot.ghosts();
-		var firstX = widthInPixels() / 2 - (PRESENTATION_ROW_WIDTH_IN_BLOCKS * GameMainConstants.BLOCK_SIZE) / 2;
-		var y = frame().middleY();
-		IntStream.range(0, ghosts.size())
-		        .forEach(rank -> g2d.drawImage(ghostView.getImage(ghosts.get(rank)),
-		                firstX + rank * PRESENTATION_GHOST_SPACING_IN_BLOCKS * GameMainConstants.BLOCK_SIZE, y, this));
-	}
-
-	private void drawScoresIncrement(Graphics2D g2d) {
-		g2d.setColor(Color.WHITE);
-		g2d.setFont(scoreFont);
-		var metrics = getFontMetrics(scoreFont);
-		// Affichage des scores incréments : ils montent et s'effacent, comme « +1 VIE »
-		var previous = g2d.getComposite();
-		for (ScoreMessageSnapshot message : snapshot.scoreMessages()) {
-			var x = message.position().x() + GameMainConstants.BLOCK_SIZE / 2 - metrics.stringWidth(message.value()) / 2;
-			var y = message.position().y() + GameMainConstants.BLOCK_SIZE / 2 - (int) (message.progress() * SCORE_MESSAGE_RISE);
-			g2d.setComposite(AlphaComposite.SrcOver.derive((float) Math.max(0, Math.min(1, 1 - message.progress()))));
-			g2d.drawString(message.value() + message.messageType().getEndMessage(), x, y);
-		}
-		g2d.setComposite(previous);
-	}
-
 	@PostConstruct
 	public void init() {
 		setFocusable(true);
@@ -449,6 +252,4 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		newLifeEffect.beat(snapshot.ladybug().newLife());
 		repaint();
 	}
-
-
 }

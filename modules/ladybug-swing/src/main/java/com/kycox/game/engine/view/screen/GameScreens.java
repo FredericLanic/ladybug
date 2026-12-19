@@ -1,0 +1,54 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.kycox.game.engine.view.screen;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.preferences.LocalPreferences;
+
+/** La fabrique des écrans : un écran par état du jeu qui en a un, sinon la partie. */
+public final class GameScreens {
+	private final Map<GameStatus, GameScreen> screens = new EnumMap<>(GameStatus.class);
+	private final GameScreen inGame;
+
+	public GameScreens(CharacterViews characters, BodiesDrawing bodies, CenteredText text, ScreenMessages messages,
+	        GamePopups popups, LocalPreferences preferences) {
+		inGame = new InGameScreen(characters, bodies, popups);
+		var gameOver = new GameOverScreen(bodies, text, messages);
+		var victory = new VictoryScreen(text, messages);
+		screens.put(GameStatus.PROGRAM_STARTING, new WelcomeScreen(characters, text, messages));
+		screens.put(GameStatus.ASK_FORCE_END_GAME,
+		        new AskForceEndScreen(bodies, characters.ladybug(), text, messages));
+		screens.put(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL,
+		        new AskKeepPreviousLevelScreen(bodies, text, messages));
+		screens.put(GameStatus.GAME_STARTING, new GetReadyScreen(text, messages));
+		screens.put(GameStatus.LEVEL_STARTING, new LevelStartScreen(bodies, characters.ladybug(), text, messages));
+		screens.put(GameStatus.PROGRAM_LOBBY, new LobbyScreen(characters, bodies, text, messages));
+		screens.put(GameStatus.PROGRAM_PRESENTATION, new PresentationScreen(bodies, text, messages, preferences));
+		screens.put(GameStatus.GAME_ENDING, gameOver);
+		screens.put(GameStatus.GAME_END, gameOver);
+		screens.put(GameStatus.GAME_WON, victory);
+		screens.put(GameStatus.GAME_WINNING, victory);
+		screens.put(GameStatus.LEVEL_ENDING, new LevelEndScreen(text, messages));
+	}
+
+	public GameScreen screenFor(GameStatus status) {
+		return screens.getOrDefault(status, inGame);
+	}
+}
