@@ -14,10 +14,9 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view;
+package com.kycox.game.engine.view.screen;
 
 import com.kycox.game.engine.view.map.LampVeil;
-import com.kycox.game.engine.view.map.MazeTheme;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -32,12 +31,7 @@ import com.kycox.game.body.ghost.Ghost.MoveStyle;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.ghost.GhostStatus;
-import com.kycox.game.engine.controller.KeyboardController;
-import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.ghost.GhostView;
-import com.kycox.game.engine.view.ladybug.LadybugDyingView;
-import com.kycox.game.engine.view.ladybug.LadybugView;
-import com.kycox.game.engine.view.map.ScreenBlockView;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.tools.Position;
@@ -50,10 +44,8 @@ class GhostTargetDrawingTest {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 	private static final Position TARGET = new Position(4, 1);
 
-	private final CentralView view = new CentralView(mock(GhostView.class), mock(KeyboardController.class),
-	        mock(LadybugDyingView.class), mock(LadybugView.class), mock(ScreenBlockView.class),
-	        mock(LadybugMessagesBundle.class), new LocalPreferences(), MazeTheme.defaults(),
-	        mock(LampVeil.class));
+	private final BodiesDrawing bodies = new BodiesDrawing(mock(GhostView.class), mock(LampVeil.class),
+	        new LocalPreferences());
 
 	private static GhostSnapshot redGhostAtOrigin(Position target) {
 		var origin = new Position(0, 0);
@@ -61,10 +53,10 @@ class GhostTargetDrawingTest {
 		        false, false, false, 0, MoveStyle.MOVE_TO, 0, target);
 	}
 
-	private static BufferedImage draw(CentralView view, GhostSnapshot ghost) {
+	private BufferedImage draw(GhostSnapshot ghost) {
 		var image = new BufferedImage(6 * BLOCK, 3 * BLOCK, BufferedImage.TYPE_INT_RGB); // fond noir
 		var g2d = image.createGraphics();
-		view.drawGhostTargets(g2d, List.of(ghost));
+		bodies.drawTargets(g2d, List.of(ghost), null);
 		g2d.dispose();
 		return image;
 	}
@@ -89,13 +81,13 @@ class GhostTargetDrawingTest {
 	@DisplayName("un petit fantôme rouge est posé au centre de la case visée")
 	void aSmallGhostIsDrawnOnTheTarget() {
 		// le trait pointillé n'en colore qu'une trentaine : au-delà, c'est le petit fantôme
-		assertThat(redPixelsOnTarget(draw(view, redGhostAtOrigin(TARGET)))).isGreaterThan(150);
+		assertThat(redPixelsOnTarget(draw(redGhostAtOrigin(TARGET)))).isGreaterThan(150);
 	}
 
 	@Test
 	@DisplayName("sans destination, rien n'est dessiné")
 	void nothingWithoutTarget() {
-		var image = draw(view, redGhostAtOrigin(null));
+		var image = draw(redGhostAtOrigin(null));
 		for (var y = 0; y < image.getHeight(); y++) {
 			for (var x = 0; x < image.getWidth(); x++) {
 				assertThat(image.getRGB(x, y) & 0xFFFFFF).isZero();

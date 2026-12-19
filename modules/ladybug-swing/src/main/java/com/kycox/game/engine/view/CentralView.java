@@ -40,13 +40,13 @@ import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import com.kycox.game.engine.view.images.GameFont;
-import com.kycox.game.engine.view.ladybug.LadybugCommun;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.engine.view.map.HiddenZoneMask;
 import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.engine.view.map.ScreenBlockView;
+import com.kycox.game.engine.view.screen.BodiesDrawing;
 import com.kycox.game.engine.view.screen.CenteredText;
 import com.kycox.game.engine.view.screen.LobbyDrawing;
 import com.kycox.game.engine.view.screen.ScreenFrame;
@@ -92,11 +92,6 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private static final int PRESENTATION_ROW_WIDTH_IN_BLOCKS = 7;
 	/** Prototype FPS : Ladybug sur le plan, en bleu vif (les fantômes sont rouge, rose, orange, cyan ou blancs). */
 	static final Color FPS_MINIMAP_LADYBUG = new Color(30, 144, 255);
-	/** Trait pointillé entre un fantôme et sa destination (mode debug). */
-	private static final Stroke TARGET_LINE = new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 0,
-	        new float[] { 6, 6 }, 0);
-	/** Opacité du petit fantôme posé sur la destination (mode debug). */
-	private static final float TARGET_GHOST_OPACITY = 0.75f;
 	/** Le texte « +1 VIE » monte de ce nombre de pixels par battement. */
 	private static final int NEW_LIFE_TEXT_RISE = 1;
 	/** Aide du clavier, ligne par ligne (clés des messages). */
@@ -132,6 +127,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	/** Voile du mode lampe (7E-3). */
 	private final transient LampVeil lampVeil;
 	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
+	private final transient BodiesDrawing bodies;
 	/** Prototype FPS : l'angle dessiné de la caméra, qui tourne en douceur vers le cap. */
 	private final transient FpsCamera fpsCamera = new FpsCamera();
 	/** Le dessin d'un écran de la vue, choisi selon l'état du jeu. */
@@ -152,6 +148,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		this.localPreferences = localPreferences;
 		this.mazeTheme = mazeTheme;
 		this.ghostView = ghostView;
+		this.bodies = new BodiesDrawing(ghostView, lampVeil, localPreferences);
 		this.keyboardController = keyboardController;
 		this.ladybugDyingView = ladybugDyingView;
 		this.ladybugView = ladybugView;
@@ -202,14 +199,14 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawAskForceEndScreen(Graphics2D g2d) {
-		drawLadybug(g2d, ladybugView);
-		drawGhosts(g2d);
+		bodies.drawLadybug(g2d, frame(), ladybugView);
+		bodies.drawGhosts(g2d, frame());
 		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("exitGame"),
 		        ladybugMessagesBundle.getMessage("yesNo"));
 	}
 
 	private void drawAskKeepPreviousLevelScreen(Graphics2D g2d) {
-		drawGhosts(g2d);
+		bodies.drawGhosts(g2d, frame());
 		centeredText.threeLines(g2d, frame(), ladybugMessagesBundle.getMessage("continue"),
 		        ladybugMessagesBundle.getMessage("previousGame"), ladybugMessagesBundle.getMessage("yesNo"));
 	}
@@ -219,19 +216,19 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawLevelStartScreen(Graphics2D g2d) {
-		drawLadybug(g2d, ladybugView);
-		drawGhosts(g2d);
+		bodies.drawLadybug(g2d, frame(), ladybugView);
+		bodies.drawGhosts(g2d, frame());
 		centeredText.oneLine(g2d, frame(), withLevelNumber("level"));
 	}
 
 	private void drawLobbyScreen(Graphics2D g2d) {
-		drawGhosts(g2d);
+		bodies.drawGhosts(g2d, frame());
 		drawLobby(g2d);
 	}
 
 	/** Présentation : l'aide demandée (clavier ou manette), sinon la touche pour commencer. */
 	private void drawPresentationScreen(Graphics2D g2d) {
-		drawGhosts(g2d);
+		bodies.drawGhosts(g2d, frame());
 		if (localPreferences.isShowHelpForKeys()) {
 			centeredText.spreadLines(g2d, frame(), messagesOf(KEYBOARD_HELP_KEYS));
 		} else if (localPreferences.isShowHelpForXboxes()) {
@@ -246,7 +243,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawGameOverScreen(Graphics2D g2d) {
-		drawGhosts(g2d);
+		bodies.drawGhosts(g2d, frame());
 		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("gameOver"), withLevelNumber("endLevel"));
 	}
 
@@ -272,13 +269,13 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 
 	private void drawDyingLadybugScreen(Graphics2D g2d) {
 		ladybugDyingView.inProgress(snapshot.ladybug().agonyDuration());
-		drawGhosts(g2d);
-		drawLadybug(g2d, ladybugDyingView);
+		bodies.drawGhosts(g2d, frame());
+		bodies.drawLadybug(g2d, frame(), ladybugDyingView);
 	}
 
 	private void drawPlayingScreen(Graphics2D g2d) {
-		drawLadybug(g2d, ladybugView);
-		drawGhosts(g2d);
+		bodies.drawLadybug(g2d, frame(), ladybugView);
+		bodies.drawGhosts(g2d, frame());
 		drawScoresIncrement(g2d);
 		drawNewLifeText(g2d);
 	}
@@ -382,75 +379,6 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	/** Hauteur du labyrinthe en pixels (étape 4.4 : calculée par la vue). */
 	private int heightInPixels() {
 		return frame().height();
-	}
-
-	/**
-	 * Dessine un fantôme éclairé comme le décor à sa position : en mode lampe il apparaît en fondu
-	 * au bord du cercle de lumière, au lieu de surgir en pleine lumière dans le noir.
-	 */
-	private void drawLitGhost(Graphics2D g2d, GhostSnapshot ghost, VisibilityRule visibility) {
-		var light = visibility.isEverythingVisible() || !ghost.computed() ? 1.0
-		        : lampVeil.lightAt(visibility.observers(), visibility.lightRadiusInPixels(), ghost.position());
-		var previous = g2d.getComposite();
-		if (light < 1.0) {
-			g2d.setComposite(AlphaComposite.SrcOver.derive((float) light));
-		}
-		g2d.drawImage(ghostView.getImage(ghost), ghost.position().x() + 1, ghost.position().y() + 1, this);
-		g2d.setComposite(previous);
-	}
-
-	private void drawGhosts(Graphics2D g2d) {
-		var ghosts = snapshot.ghosts();
-		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
-		var hiddenCells = snapshot.maze().hiddenCells();
-		ghosts.stream().filter(ghost -> visibility.isGhostVisible(ghost.position(), !ghost.computed()))
-		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), hiddenCells))
-		        .forEach(g -> drawLitGhost(g2d, g, visibility));
-
-		if (localPreferences.isDebugMode()) {
-			g2d.setColor(Color.RED);
-			ghosts.stream()
-					.filter(ghost -> ghost.maximumAttackDist() > 0)
-					.forEach(ghost -> g2d.drawOval(ghost.position().x() + 1 - ghost.maximumAttackDist() + GameMainConstants.BLOCK_SIZE / 2
-							, ghost.position().y() + 1 - ghost.maximumAttackDist() + GameMainConstants.BLOCK_SIZE / 2
-							, ghost.maximumAttackDist() * 2
-							, ghost.maximumAttackDist() * 2));
-			drawGhostTargets(g2d, ghosts);
-		}
-	}
-
-	/**
-	 * Mode debug : pour chaque fantôme qui vise une case, un trait pointillé de
-	 * sa couleur jusqu'à cette case, et un petit fantôme de sa couleur posé dessus.
-	 */
-	void drawGhostTargets(Graphics2D g2d, List<GhostSnapshot> ghosts) {
-		var previousStroke = g2d.getStroke();
-		var previousComposite = g2d.getComposite();
-		var half = GameMainConstants.BLOCK_SIZE / 2;
-		var miniSize = GameMainConstants.BLOCK_SIZE / 2;
-		for (var ghost : ghosts) {
-			ghost.targetBlock().ifPresent(block -> {
-				var target = Utils.convertBlockPointToGraphicPoint(block);
-				var targetX = target.x() + half;
-				var targetY = target.y() + half;
-				g2d.setComposite(previousComposite);
-				g2d.setColor(GhostPalette.of(ghost.color()));
-				g2d.setStroke(TARGET_LINE);
-				g2d.drawLine(ghost.position().x() + 1 + half, ghost.position().y() + 1 + half, targetX, targetY);
-				g2d.setComposite(AlphaComposite.SrcOver.derive(TARGET_GHOST_OPACITY));
-				g2d.drawImage(GhostsBodyImages.of(ghost.color()).getImage(), targetX - miniSize / 2,
-				        targetY - miniSize / 2, miniSize, miniSize, this);
-			});
-		}
-		g2d.setStroke(previousStroke);
-		g2d.setComposite(previousComposite);
-	}
-
-	private void drawLadybug(Graphics2D g2d, LadybugCommun ladybugCommon) {
-		var viewDirection = snapshot.ladybug().viewDirection();
-		var position = snapshot.ladybug().position();
-		var image = ladybugCommon.getImage(viewDirection);
-		g2d.drawImage(image, position.x() + 1, position.y() + 1, this);
 	}
 
 	private void drawMaze(Graphics2D g2d) {
