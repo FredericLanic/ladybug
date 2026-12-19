@@ -18,6 +18,7 @@
 import { createSoundPlayer } from './audio/sounds';
 import { currentLanguage, onLanguageChange, startLanguage, translatePage } from './i18n/language';
 import { gameUrl } from './net/connection';
+import { pacerWithClock } from './net/playout';
 import { IMAGES } from './render/images';
 import { createStage } from './render/stage';
 import { startChase } from './ui/chase';
@@ -143,4 +144,11 @@ startPage(
   screen,
   location,
   sounds,
+  pacerWithClock(
+    () => performance.now(),
+    (callback, milliseconds) => {
+      const timer = setInterval(callback, milliseconds);
+      return () => clearInterval(timer);
+    },
+  ),
 );

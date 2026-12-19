@@ -19,9 +19,11 @@ import type { Frame, Position } from '../protocol/messages';
 
 const at = ({ x, y }: Position) => `${Math.round(x)},${Math.round(y)}`;
 
-export function describeDebug(frame: Frame): string {
+/** Le texte du panneau ; `playout` dit l'état du tampon de lecture (rien sans tampon). */
+export function describeDebug(frame: Frame, playout = ''): string {
   const { ladybugs, ghosts } = frame;
   return [
+    ...(playout === '' ? [] : [[playout]]),
     ...ladybugs.map((ladybug) => [
       ladybug.name,
       `pos: ${at(ladybug.position)}`,

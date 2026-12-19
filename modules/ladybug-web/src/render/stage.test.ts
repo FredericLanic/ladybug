@@ -178,6 +178,24 @@ describe('dessin', () => {
     expect(set).not.toHaveBeenCalled();
   });
 
+  it('fait partir le glissement de l’heure prévue par le tampon, pas de l’heure du dessin', async () => {
+    const { screen, app, shown, layers, clock } = setUp();
+    await shown();
+    const at = (x: number) => ({ ...frame, ladybugs: [{ ...frame.ladybugs[0], position: { x, y: 0 } }] });
+    screen.draw(layout);
+    screen.draw(at(0), 0);
+    app().tick();
+    const [, , pictures] = layers()[1].children as unknown as [Graphics, Container, Container];
+    const ladybug = pictures.children.find((sprite) => sprite.position.x === 24 && sprite.position.y === 24)!;
+
+    // prévue à 40, rendue avec 10 ms de retard : le glissement est déjà au quart
+    clock.now = 50;
+    screen.draw(at(8), 40);
+    app().tick();
+
+    expect(ladybug.position.x).toBe(26);
+  });
+
   it('garde les images et les textes d’un dessin à l’autre', async () => {
     const { screen, app, shown, layers } = setUp();
     await shown();

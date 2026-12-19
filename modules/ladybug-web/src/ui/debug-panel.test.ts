@@ -28,5 +28,12 @@ describe('panneau debug', () => {
     expect(text).toContain(`${frame.ladybugs[0].name}\n  pos: `);
     expect(text).toContain(`${frame.ghosts[0].name}\n  pos: `);
     expect(text).toContain(`style: ${frame.ghosts[0].moveStyle}`);
+    expect(text.startsWith(frame.ladybugs[0].name)).toBe(true);
+  });
+
+  it('commence par l’état du tampon de lecture quand il y en a un', () => {
+    const text = describeDebug(sampleFrame('IN_GAME'), 'tampon: 2 image(s), pire écart: 63 ms');
+
+    expect(text.split('\n')[0]).toBe('tampon: 2 image(s), pire écart: 63 ms');
   });
 });

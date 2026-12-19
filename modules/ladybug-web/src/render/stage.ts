@@ -36,7 +36,8 @@ import { createVeil, type CanvasFactory } from './veil';
 import { BLOCK_SIZE, wallStrokes, type Stroke } from './walls';
 
 export interface Screen {
-  draw(message: Layout | Frame): void;
+  /** Dessine un message ; `at` est l'heure prévue de son affichage (maintenant par défaut). */
+  draw(message: Layout | Frame, at?: number): void;
   setDebug(on: boolean): void;
 }
 
@@ -231,13 +232,14 @@ export function createStage(
       debugOn = on;
       changed = true;
     },
-    draw(message) {
+    draw(message, at) {
       if (message.type === 'layout') {
         layout = message;
         // même numéro après un redémarrage du serveur : les murs sont refaits
         drawn = '';
       } else {
-        const time = now();
+        // le glissement part de l'heure prévue par le tampon : régulier même si le coup d'œil tarde
+        const time = at ?? now();
         motion = startMotion(motion, message, time);
         agonySince = agonyStarts(agonySince, message, time);
         newLifeSince = newLifeStart(newLifeSince, message, time);

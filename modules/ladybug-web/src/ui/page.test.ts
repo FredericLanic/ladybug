@@ -24,9 +24,10 @@ import { fakeMenu } from '../testing/fake-menu';
 import { fakeTarget } from '../testing/fake-target';
 import { sampleFrame } from '../testing/sample-frame';
 import { sampleLobby } from '../testing/sample-lobby';
+import { immediatePacer, type Paced, type PacerFactory, type Release } from '../net/playout';
 import { startPage, type PageElements } from './page';
 
-function setUp(search = '') {
+function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const socket = { ...fakeTarget(), send: vi.fn() };
   const keys = fakeTarget();
   const info = { textContent: '' };
@@ -88,6 +89,7 @@ function setUp(search = '') {
     screen,
     address,
     speaker,
+    pace,
   );
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 6, playerName: 'joueur-1' });
@@ -411,7 +413,47 @@ describe('page', () => {
     welcome();
     receive(frame);
 
-    expect(screen.draw).toHaveBeenCalledExactlyOnceWith(frame);
+    expect(screen.draw).toHaveBeenCalledExactlyOnceWith(frame, undefined);
+  });
+
+  it('fait passer les images et les labyrinthes par le tampon, à leur heure prévue', () => {
+    const pushed: Paced[] = [];
+    let release: Release = () => undefined;
+    const clear = vi.fn();
+    const pace: PacerFactory = (given) => {
+      release = given;
+      return { push: (message) => pushed.push(message), clear, describe: () => 'tampon: 2 image(s)' };
+    };
+    const { screen, keys, debug, socket, welcome, receive } = setUp('', pace);
+    welcome();
+    expect(clear).toHaveBeenCalledOnce();
+    keys.emit('keydown', { key: 'Enter' });
+    const frame = sampleFrame('IN_GAME');
+
+    receive(frame);
+    expect(pushed).toStrictEqual([frame]);
+    expect(screen.draw).not.toHaveBeenCalled();
+
+    release(frame, 120);
+    expect(screen.draw).toHaveBeenCalledExactlyOnceWith(frame, 120);
+    expect(debug.textContent).toContain('tampon: 2 image(s)');
+
+    socket.emit('close', {});
+    expect(clear).toHaveBeenCalledTimes(2);
+  });
+
+  it('jette les images en attente en quittant la partie', () => {
+    const clear = vi.fn();
+    const pace: PacerFactory = (release) => ({ push: (message) => release(message), clear, describe: () => '' });
+    const { confirmYes, keys, enter, receive } = setUp('', pace);
+    enter();
+    receive(sampleFrame('IN_GAME'));
+    clear.mockClear();
+
+    keys.emit('keydown', { key: 'Escape' });
+    confirmYes.emit('click');
+
+    expect(clear).toHaveBeenCalledOnce();
   });
 
   it('fait entendre les sons de chaque image, et les coupe en changeant de partie', () => {

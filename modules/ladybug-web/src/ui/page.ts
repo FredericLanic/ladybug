@@ -34,7 +34,8 @@ import {
 } from '../game/session';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
-import type { GhostLives, LobbyState, TeamMember } from '../protocol/messages';
+import { immediatePacer, isPaced, type PacerFactory } from '../net/playout';
+import type { GhostLives, LobbyState, ServerMessage, TeamMember } from '../protocol/messages';
 import { colorFolder, type ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { describeDebug } from './debug-panel';
@@ -131,6 +132,7 @@ export function startPage(
   screen: Screen,
   address: Address,
   speaker: Speaker,
+  pace: PacerFactory = immediatePacer,
 ): void {
   let session = NEW_SESSION;
   // le code du lien d'invitation, suivi une seule fois : « Quitter » ne doit pas y ramener
@@ -274,42 +276,60 @@ export function startPage(
     }
   };
 
+  /** Un message du serveur, à son heure : images et labyrinthes sortent du tampon de lecture. */
+  const handle = (message: ServerMessage, at?: number) => {
+    // la salle a répondu (ou refusé) : on peut redemander
+    asked = asked && message.type !== 'welcome' && message.type !== 'lobby' && message.type !== 'rejected';
+    show(receive(session, message));
+    if (message.type === 'welcome' && invitation !== '') {
+      const code = invitation;
+      invitation = '';
+      joinSession(code);
+    }
+    // après un refus, les listes reprennent ce que dit le serveur
+    const newColors = message.type === 'frame' && Object.keys(session.ghostColors).join() !== drawnColors;
+    if ((message.type === 'lobby' || message.type === 'rejected' || newColors) && session.lobby !== null) {
+      listRoom(session.lobby);
+    }
+    if (message.type === 'layout' || message.type === 'frame') {
+      screen.draw(message, at);
+    }
+    if (message.type === 'frame') {
+      speaker.play(message.sounds);
+    }
+    // une autre partie commence : les sons de la précédente s'arrêtent
+    if (message.type === 'welcome') {
+      speaker.stop();
+    }
+    if (debug && message.type === 'frame') {
+      elements.debug.textContent = describeDebug(message, pacer.describe());
+    }
+  };
+  // les images arrivent par à-coups : le tampon les rend une par battement
+  const pacer = pace(handle);
+
   const send = connect(socket, {
     received: (message) => {
-      // la salle a répondu (ou refusé) : on peut redemander
-      asked = asked && message.type !== 'welcome' && message.type !== 'lobby' && message.type !== 'rejected';
-      show(receive(session, message));
-      if (message.type === 'welcome' && invitation !== '') {
-        const code = invitation;
-        invitation = '';
-        joinSession(code);
-      }
-      // après un refus, les listes reprennent ce que dit le serveur
-      const newColors = message.type === 'frame' && Object.keys(session.ghostColors).join() !== drawnColors;
-      if ((message.type === 'lobby' || message.type === 'rejected' || newColors) && session.lobby !== null) {
-        listRoom(session.lobby);
-      }
-      if (message.type === 'layout' || message.type === 'frame') {
-        screen.draw(message);
-      }
-      if (message.type === 'frame') {
-        speaker.play(message.sounds);
-      }
-      // une autre partie commence : les sons de la précédente s'arrêtent
+      // une autre partie commence : les images de la précédente ne sont plus à montrer
       if (message.type === 'welcome') {
-        speaker.stop();
+        pacer.clear();
       }
-      if (debug && message.type === 'frame') {
-        elements.debug.textContent = describeDebug(message);
+      if (isPaced(message)) {
+        pacer.push(message);
+      } else {
+        handle(message);
       }
     },
     closed: () => {
+      pacer.clear();
       speaker.stop();
       show(disconnected(session));
     },
   });
 
   const leave = () => {
+    // les images encore en attente sont celles de la partie quittée
+    pacer.clear();
     send({ type: 'leave' });
     show(request(session, 'shared'));
   };
