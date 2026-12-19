@@ -84,3 +84,4 @@
 - **Mesure faussée par mon propre script (17/12)** : le script de joueurs simulés répondait à chaque « welcome » par `playSolo`, et le serveur renvoie un « welcome » après chaque changement de partie : boucle, débit annoncé 4 fois trop haut. Trouvé en voyant 679 « welcome » pour 1 frame. Leçon : compter les types de messages reçus avant de publier un chiffre.
 - **Le navigateur intégré ignore la politique de sécurité (17/12)** : l'écran noir du jeu venait de la CSP (PixiJS : `eval` et worker `blob:`), visible seulement dans Chrome avec un écouteur `securitypolicyviolation`.
 - **Compression WebSocket (17/12)** : active en local, absente derrière le proxy de Render ; vérifié par `ws.extensions` dans le vrai Chrome, pas supposé.
+- **Golden master FPS, deux échecs de suite en CI (19/12)** : `Math.cos/sin` oubliés dans `RayCaster` (Mac, ARM), puis `dispose()` appelé par le ramasse-miettes sur les faux `Graphics2D` (Windows). Le build local ne voyait ni l'un ni l'autre.
