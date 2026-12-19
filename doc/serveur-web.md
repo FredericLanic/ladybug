@@ -169,6 +169,8 @@ Le labyrinthe est lourd et change rarement : il est séparé de la `frame`.
 
 **Images en différence** (W10) : le contenu des cases pèse 84 % d'une image et ne change que dans 4 % d'entre elles. `ClientSessions` garde donc, pour chaque connexion, la dernière image reçue, et n'envoie que ce qui a changé (`FrameDiffer`). Une image complète part à l'arrivée, après chaque `layout`, quand `layoutVersion` change et toutes les 50 images. Dans le navigateur, `frame-assembler.ts` recolle chaque `frameDelta` sur la dernière image complète : le reste de la page ne voit que des `frame`. Le décodeur Java, strict, refuse un `frameDelta` aux champs absents : le client de test (`WebSocketGameTest`) le recolle aussi.
 
+**Tampon de lecture** (W10-B6) : par Internet, les images n'arrivent pas toutes les 40 ms pile (une en retard, puis deux collées). Le navigateur les faisait glisser 40 ms à partir de leur arrivée : un retard arrêtait le personnage, une rafale le faisait sauter. `net/playout.ts` garde maintenant trois images d'avance (80 ms de retard à l'écran) et les rend une par battement, en accélérant de 10 % quand il déborde et en ralentissant de 10 % quand il se vide. Le glissement part de l'heure prévue, pas de l'heure du dessin. Les labyrinthes passent par le même tampon pour garder l'ordre ; les sons, le bandeau et le panneau debug suivent les images. Au-delà de huit images en attente (onglet en veille), le tampon rattrape d'un coup. Le mode debug (Entrée) affiche l'état du tampon et le pire écart entre deux arrivées sur la dernière seconde.
+
 ### Une partie, du début à la fin
 
 ```mermaid
