@@ -95,3 +95,5 @@ plusieurs ladybug en meme temps (rouge, vert, violet), jusqu a 4 joueurs ; apres
 images en difference sur le web (frameDelta, protocole 11) : 12 Ko -> 2,3 Ko par image, car la compression WebSocket ne passe pas le proxy de Render (17/12/2026, etape W10)
 alleger les champs d'un fantome (environ 310 octets) ; cadence de 12 a 15 images par seconde si le debit reste trop haut (17/12/2026)
 a faire avant d'annoncer le jeu : fichier LICENSE (GPL v3), mentions legales du site, verification du nom Ladybug (17/12/2026)
+
+mettre un nom de domaine sur le service Render (CNAME vers xxx.onrender.com, Custom Domains dans Render, certificat HTTPS automatique) ; puis ajouter une section au document de deploiement et verifier la politique de securite avec le nouveau nom (17/12/2026)
