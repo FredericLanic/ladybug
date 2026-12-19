@@ -424,7 +424,7 @@ public class WaitingRoom {
 
 	/** Les noms des Ladybug en jeu, dans l'ordre : le premier est {@link PlayerInputs#LADYBUG_NAME}. */
 	private List<String> ladybugNames() {
-		return ladybugs.getLadybugs().stream().map(ladybug -> ladybug.getName()).toList();
+		return ladybugs.getLadybugs().stream().map(Ladybug::getName).toList();
 	}
 
 	/** Un Ladybug que la partie n'utilise plus : le joueur qui le tenait le rend. */
