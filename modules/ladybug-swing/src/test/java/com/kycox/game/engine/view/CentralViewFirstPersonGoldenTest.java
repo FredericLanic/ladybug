@@ -21,7 +21,6 @@ import static org.mockito.Mockito.mock;
 
 import java.awt.Graphics2D;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -79,16 +78,7 @@ class CentralViewFirstPersonGoldenTest {
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot(viewDirection)));
 		journal.append("== ").append(title).append('\n');
 
-		view.paintComponent(recordingGraphics(journal, "vue"));
-	}
-
-	/** Un dessin qui écrit chaque appel ; les copies (le plan, les fantômes) écrivent dans le même journal. */
-	private static Graphics2D recordingGraphics(StringBuilder journal, String origin) {
-		return mock(Graphics2D.class, call -> {
-			DrawingJournal.describe(journal, origin, call, Map.of());
-			return "create".equals(call.getMethod().getName()) ? recordingGraphics(journal, "copie")
-			        : RETURNS_DEFAULTS.answer(call);
-		});
+		view.paintComponent(DrawingJournal.recordingGraphics(journal, "vue"));
 	}
 
 	/** Ladybug au centre d'une pièce de 5 × 5 cases, un fantôme de chaque côté, dont un effrayé. */
