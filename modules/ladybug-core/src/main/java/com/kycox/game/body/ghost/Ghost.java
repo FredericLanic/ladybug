@@ -33,7 +33,6 @@ import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,6 +40,12 @@ import java.util.List;
  * Fizz, Blub et Zorg (nom, couleur, comportement, vitesse) se règle dans le XML.
  */
 public class Ghost extends UserBody {
+	/**
+	 * Les quatre directions, dans l'ordre où le fantôme les examine. Cet ordre
+	 * fixe les tirages au sort, donc les parties rejouées avec une graine.
+	 */
+	private static final List<Position> DIRECTIONS_IN_ORDER = List.of(GameMainConstants.POINT_LEFT,
+	        GameMainConstants.POINT_UP, GameMainConstants.POINT_RIGHT, GameMainConstants.POINT_DOWN);
 	private static final Logger logger = LoggerFactory.getLogger(Ghost.class);
 	@Getter
 	private GhostBehaviour behaviour;
@@ -120,39 +125,31 @@ public class Ghost extends UserBody {
 		MOVE_TO, MOVE_SCARED, MOVE_DEFAULT, MOVE_REGENERATING
 	}
 
-	// FIXME : c'est une fonction un peu alambiquée en fait; un refacto me semble
-	// nécessaire
+	/**
+	 * Errance : sur chaque case, le fantôme tire au sort une sortie sans faire
+	 * demi-tour ; sans autre sortie, il fait demi-tour au fond d'un cul-de-sac,
+	 * ou s'arrête s'il est enfermé. Puis il avance d'un pas.
+	 */
 	void defaultMoving(Maze maze) {
-		List<Position> lstDirections = new ArrayList<>();
 		if (isPerfectOnABlock()) {
-			var currentScreenBlock = maze.getScreenBlock(getPositionBlock());
-			if (!currentScreenBlock.isBorderLeft() && getDirection().x() != 1) {
-				lstDirections.add(GameMainConstants.POINT_LEFT);
-			}
-			if (!currentScreenBlock.isBorderUp() && getDirection().y() != 1) {
-				lstDirections.add(GameMainConstants.POINT_UP);
-			}
-			if (!currentScreenBlock.isBorderRight() && getDirection().x() != -1) {
-				lstDirections.add(GameMainConstants.POINT_RIGHT);
-			}
-			if (!currentScreenBlock.isBorderDown() && getDirection().y() != -1) {
-				lstDirections.add(GameMainConstants.POINT_DOWN);
-			}
-			// mise à jour de la direction
-			if (lstDirections.isEmpty() && currentScreenBlock.isBlocked()) {
-				setDirection(GameMainConstants.POINT_ZERO);
-			} else if (lstDirections.isEmpty() && currentScreenBlock.isDeadEnd()) {
-				setDirection(currentScreenBlock.getDirectionInDeadEnd());
-			} else if (lstDirections.isEmpty()) {
-				// NOTE : je ne sais pas si on arrive un jour ici
-				logger.info("On ne devrait pas passer par ici");
-				setDirection(new Position(getDirection().x(), -getDirection().y()));
-			} else {
-				setDirection(lstDirections.get(Utils.generateRandomInt(lstDirections.size())));
-			}
+			setDirection(wanderingDirectionFrom(maze.getScreenBlock(getPositionBlock())));
 			moveStyle = MoveStyle.MOVE_DEFAULT;
 		}
 		setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+	}
+
+	private Position wanderingDirectionFrom(ScreenBlock block) {
+		var exits = exitsWithoutTurningBack(block);
+		if (exits.isEmpty()) {
+			return block.getDirectionInDeadEnd();
+		}
+		return exits.get(Utils.generateRandomInt(exits.size()));
+	}
+
+	/** Les sorties sans mur, hors demi-tour, dans l'ordre {@link #DIRECTIONS_IN_ORDER}. */
+	private List<Position> exitsWithoutTurningBack(ScreenBlock block) {
+		var reverse = getDirection().opposite();
+		return DIRECTIONS_IN_ORDER.stream().filter(d -> !d.equals(reverse) && canMove(d, block)).toList();
 	}
 
 	private boolean hasTouchedLadybug(Ladybug ladybug) {
