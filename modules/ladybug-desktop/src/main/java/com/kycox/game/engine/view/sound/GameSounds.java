@@ -64,7 +64,7 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 		if (snapshot.hasSound(Sounds.LADYBUG_IS_DYING)) {
 			stopAllSounds();
 		}
-		// FIXME : je pense qu'on n'en a plus besoin
+		// Les musiques de début de niveau et d'entracte doivent être entendues seules.
 		if (snapshot.hasSound(Sounds.GAME_BEGIN_LEVEL)) {
 			stopAllSoundsExcept(Sounds.GAME_BEGIN_LEVEL);
 		}
