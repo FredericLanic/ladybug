@@ -16,22 +16,21 @@
  */
 package com.kycox.game.engine.view.ladybug;
 
-import com.kycox.game.tools.Position;
-import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.engine.view.body.BodyImg;
 import com.kycox.game.engine.view.images.GameImages;
 import com.kycox.game.engine.view.images.LadybugImages;
-import com.kycox.game.engine.view.body.BodyImg;
-import jakarta.annotation.PostConstruct;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.properties.GameProperties;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+
+import jakarta.annotation.PostConstruct;
 
 import java.awt.Image;
 import java.util.List;
 import java.util.stream.Stream;
 
-/**
- * Cinématique pour afficher / entendre lors de la mort de Ladybug
- *
- */
+/** La cinématique de la mort de Ladybug : elle se vide image après image, le temps du son. */
 @GuiComponent
 public class LadybugDyingView extends LadybugCommun {
 	/** Battements écoulés depuis le début de l'agonie. */
@@ -44,6 +43,11 @@ public class LadybugDyingView extends LadybugCommun {
 	        LadybugImages.LADYBUG_UP_2, LadybugImages.LADYBUG_UP_3, LadybugImages.LADYBUG_UP_4,
 	        LadybugImages.LADYBUG_UP_5, LadybugImages.LADYBUG_UP_6, LadybugImages.LADYBUG_UP_7,
 	        LadybugImages.LADYBUG_UP_8, LadybugImages.LADYBUG_UP_9).map(image -> new BodyImg(image.getImage())).toList();
+
+	/** @param gameProperties les réglages : peau de Ladybug et volume des personnages */
+	public LadybugDyingView(GameProperties gameProperties) {
+		super(gameProperties);
+	}
 
 	@PostConstruct
 	public void init() {

@@ -16,25 +16,25 @@
  */
 package com.kycox.game.engine.controller;
 
-import com.kycox.game.engine.model.PlayerInputs;
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.controller.xboxone.XBoxOneControllerManager;
 import com.kycox.game.engine.controller.xboxone.XboxRequest;
-import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.event.EventGameModel;
-import com.kycox.game.properties.GameProperties;
+import com.kycox.game.engine.message.GameMessaging;
+import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.LobbyCommand;
+import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
+import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
-import java.util.List;
-import java.util.function.Predicate;
+import com.kycox.game.tools.GameMainConstants;
 
 import org.springframework.context.ApplicationListener;
-import com.kycox.game.launcher.GuiComponent;
 
+import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * La manette Xbox pilote le jeu (comme le clavier, mais avec les boutons).
@@ -103,7 +103,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 		if (character.isEmpty()) {
 			return;
 		}
-		if (PlayerInputs.LADYBUG.equals(character.get())) {
+		if (PlayerInputs.LADYBUG_NAME.equals(character.get())) {
 			if (snapshot.ladybug().eatenAMegaPoint()) {
 				padManager.vibrate(padIndex, 0f, 0.5f, 100);
 			}

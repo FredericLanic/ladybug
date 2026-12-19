@@ -18,16 +18,16 @@ package com.kycox.game.engine.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.testutil.Ghosts;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 /** Les joueurs connectés (étape W2a) : choix d'un personnage. */
 class ConnectedPlayersTest {
@@ -47,20 +47,20 @@ class ConnectedPlayersTest {
 
 	@Test
 	void anAccountChoosesACharacterAndThenAnother() {
-		assertThat(players.choose("anna", PlayerInputs.LADYBUG)).isTrue();
+		assertThat(players.choose("anna", PlayerInputs.LADYBUG_NAME)).isTrue();
 		assertThat(players.choose("anna", "Krok")).isTrue();
 
 		assertThat(players.characterOf("anna")).contains("Krok");
-		assertThat(players.choose("ben", PlayerInputs.LADYBUG)).isTrue();
+		assertThat(players.choose("ben", PlayerInputs.LADYBUG_NAME)).isTrue();
 		assertThat(players.humanGhosts()).containsExactly("Krok");
 	}
 
 	@Test
 	void aTakenOrUnknownCharacterIsRefusedAndThePreviousChoiceKept() {
-		players.choose("anna", PlayerInputs.LADYBUG);
+		players.choose("anna", PlayerInputs.LADYBUG_NAME);
 		players.choose("ben", "Krok");
 
-		assertThat(players.choose("ben", PlayerInputs.LADYBUG)).isFalse();
+		assertThat(players.choose("ben", PlayerInputs.LADYBUG_NAME)).isFalse();
 		assertThat(players.choose("ben", "Casper")).isFalse();
 		assertThat(players.characterOf("ben")).contains("Krok");
 	}
@@ -75,7 +75,7 @@ class ConnectedPlayersTest {
 
 	@Test
 	void leavingOrWatchingFreesTheCharacter() {
-		players.choose("anna", PlayerInputs.LADYBUG);
+		players.choose("anna", PlayerInputs.LADYBUG_NAME);
 		players.choose("ben", "Krok");
 
 		assertThat(players.choose("anna", null)).isTrue();
@@ -98,7 +98,7 @@ class ConnectedPlayersTest {
 
 	@Test
 	void eachAccountReachesItsOwnCharacter() {
-		players.choose("anna", PlayerInputs.LADYBUG);
+		players.choose("anna", PlayerInputs.LADYBUG_NAME);
 		players.choose("ben", "Krok");
 		ghosts.setHumanPlayer(krok);
 
@@ -109,7 +109,7 @@ class ConnectedPlayersTest {
 	@Test
 	void eachLadybugHasItsOwnInputBox() {
 		players.choose("anna", "Paprika");
-		players.choose("ben", PlayerInputs.LADYBUG);
+		players.choose("ben", PlayerInputs.LADYBUG_NAME);
 
 		assertThat(players.inputOf("anna")).containsSame(paprika.getPlayerInput());
 		assertThat(players.inputOf("ben")).containsSame(ladybug.getPlayerInput());
@@ -142,7 +142,7 @@ class ConnectedPlayersTest {
 		paprika.setComputed(true);
 
 		assertThat(players.choose("anna", "Paprika")).isFalse();
-		assertThat(players.choose("anna", PlayerInputs.LADYBUG)).isTrue();
+		assertThat(players.choose("anna", PlayerInputs.LADYBUG_NAME)).isTrue();
 
 		paprika.setComputed(false);
 

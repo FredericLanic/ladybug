@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,17 +16,15 @@
  */
 package com.kycox.game.maze;
 
-import java.util.EnumSet;
-import java.util.Set;
-
-import com.kycox.game.tools.Position;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * Une case du labyrinthe : ses bordures ({@link Border}), ses indicateurs
@@ -36,17 +34,16 @@ import org.slf4j.LoggerFactory;
  * bits dans {@code content}.</p>
  */
 @Getter
-public class ScreenBlock implements Cloneable {
+public class ScreenBlock {
 	private static final int EATEN_POINT = 512;
 	private static final int GHOST_REVIVER = 64;
-	private static final Logger logger = LoggerFactory.getLogger(ScreenBlock.class);
 	private static final int MEGA_POINT = 32;
 	private static final int NOT_ACCESSIBLE = 128;
 	private static final int POINT = 16;
 	private static final int TELEPORTATION = 256;
 	/** Les bordures de la case (étape 7C : un ensemble typé, plus des bits). */
 	@Getter(AccessLevel.NONE)
-	private EnumSet<Border> borders;
+	private final EnumSet<Border> borders;
 	@Setter
 	private int content;
 	@Setter
@@ -60,7 +57,8 @@ public class ScreenBlock implements Cloneable {
 	 */
 	public ScreenBlock(int content, Set<Border> borders) {
 		this.content = content;
-		this.borders = borders.isEmpty() ? EnumSet.noneOf(Border.class) : EnumSet.copyOf(borders);
+		this.borders = EnumSet.noneOf(Border.class);
+		this.borders.addAll(borders);
 		resetIdRefFruit();
 	}
 
@@ -95,18 +93,6 @@ public class ScreenBlock implements Cloneable {
 	public void addTeleportation(Position destinationPoint) {
 		this.destinationPoint = destinationPoint;
 		content |= TELEPORTATION;
-	}
-
-	@Override
-	public ScreenBlock clone() {
-		ScreenBlock o = null;
-		try {
-			o = (ScreenBlock) super.clone();
-			o.borders = EnumSet.copyOf(borders);
-		} catch (CloneNotSupportedException cnse) {
-			logger.error(cnse.getMessage());
-		}
-		return o;
 	}
 
 	public Position getDirectionInDeadEnd() {
@@ -206,7 +192,8 @@ public class ScreenBlock implements Cloneable {
 	 * Remplace les bordures de la case (changement de mur, étape 7 bis).
 	 */
 	public void setBorders(Set<Border> newBorders) {
-		borders = newBorders.isEmpty() ? EnumSet.noneOf(Border.class) : EnumSet.copyOf(newBorders);
+		borders.clear();
+		borders.addAll(newBorders);
 	}
 
 	/**

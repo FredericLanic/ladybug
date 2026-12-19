@@ -18,18 +18,6 @@ package com.kycox.game.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.function.BooleanSupplier;
-
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.springframework.context.ApplicationContextInitializer;
-import org.springframework.context.support.GenericApplicationContext;
-
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.game.GameStatus;
@@ -42,6 +30,18 @@ import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.MoveDirection;
 import com.kycox.game.protocol.ServerMessage;
 import com.kycox.game.tools.GameRandom;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.context.ApplicationContextInitializer;
+import org.springframework.context.support.GenericApplicationContext;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
  * Une partie entière sur le serveur, avec une horloge simulée (étape W2b) : un
@@ -74,7 +74,7 @@ class ServerGameTest {
 
 			playUntil(loop, model::isProgramPresentation);
 			loop.submit(() -> {
-				players.choose("anna", PlayerInputs.LADYBUG);
+				players.choose("anna", PlayerInputs.LADYBUG_NAME);
 				model.startWithHumanGhosts(Set.of());
 			});
 			playUntil(loop, () -> status(model) == GameStatus.IN_GAME);
@@ -149,7 +149,7 @@ class ServerGameTest {
 			loop.submit(() -> {
 				assertThat(model.chooseLadybugCount(4)).isTrue();
 				// le premier Ladybug reste à un joueur, les trois autres sont à l'ordinateur
-				game.bean(ConnectedPlayers.class).choose("joueur0", PlayerInputs.LADYBUG);
+				game.bean(ConnectedPlayers.class).choose("joueur0", PlayerInputs.LADYBUG_NAME);
 				ladybugs.getLadybugs().stream().skip(1).forEach(l -> l.setComputed(true));
 				model.startWithHumanGhosts(Set.of());
 			});

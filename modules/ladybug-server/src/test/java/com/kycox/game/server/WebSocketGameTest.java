@@ -18,28 +18,6 @@ package com.kycox.game.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.WebSocket;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.time.Duration;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.CompletionStage;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
-
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.io.TempDir;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ClientMessage;
@@ -50,6 +28,27 @@ import com.kycox.game.protocol.Protocol;
 import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.ServerMessage;
 import com.kycox.game.tools.GameRandom;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Une partie jouée à travers un vrai WebSocket (étape W3), avec la vraie boucle.
@@ -118,13 +117,13 @@ class WebSocketGameTest {
 		assertThat(player.next(ServerMessage.Layout.class).cells()).isNotEmpty();
 
 		// la partie commune se regarde seulement
-		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
+		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG_NAME));
 		assertThat(player.next(ServerMessage.Rejected.class).reason()).isEqualTo(RejectionReason.CHARACTER_UNAVAILABLE);
 
 		player.send(new ClientMessage.CreateSession(1, new GameSettings(false, 1)));
 		var layout = player.next(ServerMessage.Layout.class);
 		var code = player.next(ServerMessage.SessionCreated.class).code();
-		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
+		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG_NAME));
 		player.send(new ClientMessage.Ready(true));
 		player.send(new ClientMessage.Start());
 		var frame = player.frameWith(GameStatus.IN_GAME);

@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,30 +16,38 @@
  */
 package com.kycox.game.engine.view.ladybug;
 
-import com.kycox.game.tools.Position;
-import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.engine.view.body.BodyImg;
 import com.kycox.game.engine.view.images.GameImages;
+import com.kycox.game.engine.view.images.ImageUtils;
 import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.properties.GameProperties;
-import com.kycox.game.engine.view.images.ImageUtils;
-import com.kycox.game.engine.view.body.BodyImg;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.awt.*;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Ce que les vues de Ladybug ont en commun : l'image courante, tournée selon la
+ * direction, avec sa peau et son volume selon les réglages.
+ */
 public abstract class LadybugCommun {
 	@Getter
 	@Setter
 	private BodyImg bodyUpCurrent;
 	private final Map<Position, Integer> convertPointToDegrees = new HashMap<>();
 
-	@Autowired
-	private GameProperties gameProperties;
+	private final GameProperties gameProperties;
+
+	/** @param gameProperties les réglages : peau de Ladybug et volume des personnages */
+	protected LadybugCommun(GameProperties gameProperties) {
+		this.gameProperties = gameProperties;
+	}
 
 	protected void addConvertPointToDegrees(Position point, Integer integer) {
 		convertPointToDegrees.put(point, integer);

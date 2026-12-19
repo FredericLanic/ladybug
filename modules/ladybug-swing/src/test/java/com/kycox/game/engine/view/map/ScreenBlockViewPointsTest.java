@@ -1,19 +1,28 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view.map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.awt.image.BufferedImage;
-import java.util.List;
-
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import com.kycox.game.engine.view.images.FruitImages;
-import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.engine.view.images.FruitImages;
+import com.kycox.game.engine.view.images.PointSprites;
 import com.kycox.game.engine.view.map.rendering.DisplayRendering;
 import com.kycox.game.engine.view.map.rendering.LinesRendering;
 import com.kycox.game.engine.view.map.rendering.TilesRendering492;
@@ -22,8 +31,14 @@ import com.kycox.game.engine.view.map.rendering.TilesRenderingRedLines;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
-import com.kycox.game.engine.view.images.PointSprites;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.awt.image.BufferedImage;
+import java.util.List;
 
 /**
  * Gommes, mégagomme et point de régénération : billes brillantes avec {@code sprites.volume},
@@ -34,14 +49,12 @@ class ScreenBlockViewPointsTest {
 	private static final int CENTER = SIZE / 2;
 
 	private static ScreenBlockView view(boolean volume) {
-		var view = new ScreenBlockView(mock(FruitImages.class),
-		        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
-		                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
-		        MazeTheme.defaults(), mock(MazeWallsImage.class));
 		var properties = mock(GameProperties.class);
 		when(properties.hasSpritesVolume()).thenReturn(volume);
-		ReflectionTestUtils.setField(view, "gameProperties", properties);
-		return view;
+		return new ScreenBlockView(mock(FruitImages.class),
+		        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
+		                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
+		        MazeTheme.defaults(), mock(MazeWallsImage.class), properties);
 	}
 
 	/** Dessine une case isolée portant la gomme, la mégagomme ou le point de régénération demandé. */

@@ -16,8 +16,6 @@
  */
 package com.kycox.game.engine.controller;
 
-import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.engine.model.PlayerInputs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -25,29 +23,31 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
-import java.util.Optional;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.engine.model.GameModelForController;
-import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.constant.xbox.XboxOneConstants;
 import com.kycox.game.engine.controller.xboxone.Pad;
 import com.kycox.game.engine.controller.xboxone.PadState;
 import com.kycox.game.engine.controller.xboxone.XBoxOneControllerManager;
 import com.kycox.game.engine.controller.xboxone.XboxRequest;
-import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.message.GameMessaging;
+import com.kycox.game.engine.model.GameModelForController;
+import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.input.PlayerInput;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.testutil.Snapshots;
+import com.kycox.game.tools.GameMainConstants;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Boutons de la manette → actions sur le jeu (étapes 3.5.3d et 3.5.5), avec de
@@ -377,12 +377,12 @@ class XboxOneControllerTest {
 
 	@Test
 	void aLostPadThatDrivesACharacterPausesTheGame() {
-		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG, InputSource.XBOX_PAD_2,
+		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG_NAME, InputSource.XBOX_PAD_2,
 		        "Krok"));
 		when(model.isInGame()).thenReturn(true);
 		press(PadState.disconnected(), Pad.connected().build()); // la manette 1 pilote Ladybug
 		verify(model).pauseGame();
-		verify(messaging).addPadLost(1, PlayerInputs.LADYBUG);
+		verify(messaging).addPadLost(1, PlayerInputs.LADYBUG_NAME);
 
 		press(Pad.connected().build(), Pad.connected().build()); // rebranchée
 		press(Pad.connected().build(), PadState.disconnected()); // la manette 2 (Krok) part
@@ -398,7 +398,7 @@ class XboxOneControllerTest {
 
 	@Test
 	void aFreePadTakesTheCharacterWhoWaits() {
-		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG));
+		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG_NAME));
 		when(model.isInGame()).thenReturn(true);
 		press(PadState.disconnected(), Pad.connected().build());
 		verify(model).pauseGame();
@@ -406,19 +406,19 @@ class XboxOneControllerTest {
 
 		press(PadState.disconnected(), Pad.connected().a().build()); // la manette 2, libre, appuie
 		verify(model).resumeGame();
-		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_2)).contains(PlayerInputs.LADYBUG);
+		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_2)).contains(PlayerInputs.LADYBUG_NAME);
 	}
 
 	@Test
 	void theSamePadComingBackResumesTheGame() {
-		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG));
+		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG_NAME));
 		when(model.isInGame()).thenReturn(true);
 		press(PadState.disconnected(), PadState.disconnected());
 		press(Pad.connected().build(), PadState.disconnected()); // rebranchée, au repos
 		verify(model, never()).resumeGame();
 		press(Pad.connected().b().build(), PadState.disconnected());
 		verify(model).resumeGame();
-		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG);
+		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG_NAME);
 	}
 
 	@Test

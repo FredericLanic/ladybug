@@ -16,28 +16,24 @@
  */
 package com.kycox.game.server.access;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 /**
  * Ne laisse passer que les navigateurs qui ont donné le code : les autres sont
  * envoyés vers la page de saisie, ou refusés (images, sons, WebSocket).
  */
 final class AccessFilter extends OncePerRequestFilter {
-	private static final Logger logger = LoggerFactory.getLogger(AccessFilter.class);
 	static final String COOKIE = "ladybug-access";
 	static final String PATH = "/access";
 	private static final String SESSION_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

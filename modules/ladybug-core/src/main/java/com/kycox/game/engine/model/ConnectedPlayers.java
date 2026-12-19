@@ -16,15 +16,15 @@
  */
 package com.kycox.game.engine.model;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.input.PlayerInput;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Qui joue quoi quand les joueurs sont connectés par le réseau (étape W2a) : un
@@ -53,7 +53,7 @@ public class ConnectedPlayers {
 	 * Le compte prend ce personnage et libère l'ancien.
 	 *
 	 * @param account   le compte connecté
-	 * @param character le nom d'un Ladybug en jeu ({@link PlayerInputs#LADYBUG} pour le premier), le nom d'un fantôme, ou
+	 * @param character le nom d'un Ladybug en jeu ({@link PlayerInputs#LADYBUG_NAME} pour le premier), le nom d'un fantôme, ou
 	 *                  {@code null} pour regarder
 	 * @return faux si le personnage est inconnu, déjà pris, ou s'il ne reste plus
 	 *         de place pour un fantôme humain (le choix d'avant est gardé)

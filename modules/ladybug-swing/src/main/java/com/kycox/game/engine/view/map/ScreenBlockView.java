@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,22 +16,21 @@
  */
 package com.kycox.game.engine.view.map;
 
-import com.kycox.game.tools.Position;
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.engine.view.images.GameImages;
-import com.kycox.game.engine.view.images.LevelImages492;
+import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.engine.view.images.FruitImages;
 import com.kycox.game.engine.view.images.FruitSway;
-import com.kycox.game.properties.GameProperties;
+import com.kycox.game.engine.view.images.GameImages;
+import com.kycox.game.engine.view.images.LevelImages492;
 import com.kycox.game.engine.view.images.PointSprites;
-import org.springframework.beans.factory.annotation.Autowired;
-import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.engine.view.map.rendering.DisplayRendering;
+import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;
-import com.kycox.game.engine.view.map.rendering.DisplayRendering;
-import com.kycox.game.launcher.GuiComponent;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -42,19 +41,18 @@ import java.util.Map;
 public class ScreenBlockView {
 
 	private final FruitImages fruitImages;
-	/** Absent dans les tests qui créent la vue à la main : les points restent alors plats. */
-	@Autowired(required = false)
-	private GameProperties gameProperties;
+	/** Les réglages : volume des points (billes) ou points plats. */
+	private final GameProperties gameProperties;
 
 	private final DisplayRendering displayRendering;
 	private final MazeTheme theme;
 	private final MazeWallsImage mazeWallsImage;
 
-	/** Marge autour de la case : les traits des murs débordent d'un ou deux pixels. */
 	/** Pixels de plus au rayon dessiné d'un cercle de vision de zone cachée (voir {@link #displayRevealed}). */
 	static final int EDGE_MARGIN = 6;
 	/** Ouverture à partir de laquelle une porte laisse passer : ce n'est plus un mur. */
 	private static final double PASSABLE_FROM = 0.5;
+	/** Marge autour de la case : les traits des murs débordent d'un ou deux pixels. */
 	private static final int MARGIN = 2;
 	/** Luminosité d'un pixel noir une fois doré (évite un or trop sombre). */
 	private static final double GOLD_FLOOR = 0.35;
@@ -77,8 +75,9 @@ public class ScreenBlockView {
 	private LevelRendering goldenWholeRendering;
 
 	public ScreenBlockView(FruitImages fruitImages, DisplayRendering displayRendering, MazeTheme theme,
-	        MazeWallsImage mazeWallsImage) {
+	        MazeWallsImage mazeWallsImage, GameProperties gameProperties) {
 		this.fruitImages = fruitImages;
+		this.gameProperties = gameProperties;
 		this.mazeWallsImage = mazeWallsImage;
 		this.theme = theme;
 		this.displayRendering = displayRendering;
@@ -335,7 +334,7 @@ public class ScreenBlockView {
 	}
 
 	private void displayPoints(Graphics2D g2d, CellSnapshot screenBlock, int x, int y) {
-		var volume = gameProperties != null && gameProperties.hasSpritesVolume();
+		var volume = gameProperties.hasSpritesVolume();
 		// affichage du point de survie des fantômes
 		if (screenBlock.ghostReviver()) {
 			if (volume) {

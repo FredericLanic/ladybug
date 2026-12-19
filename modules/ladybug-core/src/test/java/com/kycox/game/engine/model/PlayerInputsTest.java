@@ -16,22 +16,22 @@
  */
 package com.kycox.game.engine.model;
 
-import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.testutil.Ghosts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import java.util.List;
+import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.ghost.Ghost;
+import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.input.InputSource;
+import com.kycox.game.testutil.Ghosts;
+import com.kycox.game.tools.GameMainConstants;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.body.GhostsGroup;
-import com.kycox.game.input.InputSource;
-import com.kycox.game.body.ghost.GhostColor;
-import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.tools.GameMainConstants;
+import java.util.List;
 
 /**
  * Où trouver la boîte aux lettres de chaque joueur (étape 5.2) : celle du
@@ -77,8 +77,8 @@ class PlayerInputsTest {
 	@DisplayName("sans table du salon : flèches et manette 1 pour Ladybug, ZQSD et manette 2 pour le fantôme humain")
 	void withoutTableTheDefaultRouting() {
 		ghosts.setHumanPlayer(fizz);
-		assertThat(inputs.characterOf(InputSource.KEYBOARD_ARROWS)).contains(PlayerInputs.LADYBUG);
-		assertThat(inputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG);
+		assertThat(inputs.characterOf(InputSource.KEYBOARD_ARROWS)).contains(PlayerInputs.LADYBUG_NAME);
+		assertThat(inputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG_NAME);
 		assertThat(inputs.of(InputSource.KEYBOARD_ZQSD)).containsSame(fizz.getPlayerInput());
 		assertThat(inputs.of(InputSource.XBOX_PAD_2)).containsSame(fizz.getPlayerInput());
 		assertThat(inputs.of(InputSource.KEYBOARD_IJKL)).isEmpty();
@@ -89,22 +89,22 @@ class PlayerInputsTest {
 	void theLobbyTableRoutesEachDevice() {
 		ghosts.setHumanPlayer(krok);
 		ghosts.setHumanPlayer(fizz);
-		inputs.assign(java.util.Map.of(InputSource.XBOX_PAD_2, PlayerInputs.LADYBUG, InputSource.KEYBOARD_IJKL,
+		inputs.assign(java.util.Map.of(InputSource.XBOX_PAD_2, PlayerInputs.LADYBUG_NAME, InputSource.KEYBOARD_IJKL,
 		        krok.getName(), InputSource.KEYBOARD_ARROWS, fizz.getName()));
-		assertThat(inputs.characterOf(InputSource.XBOX_PAD_2)).contains(PlayerInputs.LADYBUG);
+		assertThat(inputs.characterOf(InputSource.XBOX_PAD_2)).contains(PlayerInputs.LADYBUG_NAME);
 		assertThat(inputs.of(InputSource.KEYBOARD_IJKL)).containsSame(krok.getPlayerInput());
 		assertThat(inputs.of(InputSource.KEYBOARD_ARROWS)).containsSame(fizz.getPlayerInput());
 		assertThat(inputs.of(InputSource.XBOX_PAD_1)).as("appareil hors de la table").isEmpty();
 		assertThat(inputs.of(InputSource.KEYBOARD_ZQSD)).isEmpty();
 
 		inputs.useDefaultAssignments();
-		assertThat(inputs.characterOf(InputSource.KEYBOARD_ARROWS)).contains(PlayerInputs.LADYBUG);
+		assertThat(inputs.characterOf(InputSource.KEYBOARD_ARROWS)).contains(PlayerInputs.LADYBUG_NAME);
 	}
 
 	// --- manette perdue (C57, 20.5.3b)
 
 	private static final java.util.Map<InputSource, String> TABLE = java.util.Map.of(InputSource.XBOX_PAD_1,
-	        PlayerInputs.LADYBUG, InputSource.XBOX_PAD_2, "Krok");
+	        PlayerInputs.LADYBUG_NAME, InputSource.XBOX_PAD_2, "Krok");
 
 	@Test
 	@DisplayName("un appareil libre prend le personnage qui attend ; un appareil déjà pris, non")
@@ -135,9 +135,9 @@ class PlayerInputsTest {
 		assertThat(inputs.releaseExpiredGhost(60_999, 60_000)).isEmpty();
 		assertThat(inputs.releaseExpiredGhost(61_000, 60_000)).contains("Krok");
 		assertThat(inputs.characterOf(InputSource.XBOX_PAD_2)).isEmpty();
-		assertThat(inputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG);
+		assertThat(inputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG_NAME);
 
-		inputs.waitFor(PlayerInputs.LADYBUG, InputSource.XBOX_PAD_1, 0);
+		inputs.waitFor(PlayerInputs.LADYBUG_NAME, InputSource.XBOX_PAD_1, 0);
 		assertThat(inputs.releaseExpiredGhost(10_000_000, 60_000)).isEmpty();
 		assertThat(inputs.waiting()).isPresent();
 	}
@@ -145,8 +145,8 @@ class PlayerInputsTest {
 	@Test
 	@DisplayName("par défaut, les flèches et la manette 1 pilotent Ladybug : l'un a un autre appareil")
 	void defaultDevicesShareLadybug() {
-		assertThat(inputs.hasOtherDevice(PlayerInputs.LADYBUG, InputSource.XBOX_PAD_1)).isTrue();
+		assertThat(inputs.hasOtherDevice(PlayerInputs.LADYBUG_NAME, InputSource.XBOX_PAD_1)).isTrue();
 		inputs.assign(TABLE);
-		assertThat(inputs.hasOtherDevice(PlayerInputs.LADYBUG, InputSource.XBOX_PAD_1)).isFalse();
+		assertThat(inputs.hasOtherDevice(PlayerInputs.LADYBUG_NAME, InputSource.XBOX_PAD_1)).isFalse();
 	}
 }

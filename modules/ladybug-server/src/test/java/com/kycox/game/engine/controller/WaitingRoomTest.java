@@ -26,25 +26,25 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Queue;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugColor;
-import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ServerMessage;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
 
 /** La salle d'attente (étapes W6a et W6b). */
 class WaitingRoomTest {
@@ -69,7 +69,7 @@ class WaitingRoomTest {
 
 	private static LadybugsGroup fourLadybugs() {
 		var all = new ArrayList<Ladybug>();
-		var names = List.of(PlayerInputs.LADYBUG, "Paprika", "Pickle", "Bubulle");
+		var names = List.of(PlayerInputs.LADYBUG_NAME, "Paprika", "Pickle", "Bubulle");
 		for (var i = 0; i < 4; i++) {
 			var ladybug = new Ladybug();
 			ladybug.setName(names.get(i));
@@ -162,9 +162,9 @@ class WaitingRoomTest {
 		join("anna", "bob");
 
 		assertThat(state().players()).containsExactly(
-		        new ServerMessage.Player("anna", PlayerInputs.LADYBUG, false, true),
+		        new ServerMessage.Player("anna", PlayerInputs.LADYBUG_NAME, false, true),
 		        new ServerMessage.Player("bob", "Krok", false, false));
-		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG, "Krok");
+		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG_NAME, "Krok");
 		assertThat(state().canStart()).isFalse();
 		assertThat(state().expectedPlayers()).isZero();
 		assertThat(state().maxPlayers()).isEqualTo(4);
@@ -225,7 +225,7 @@ class WaitingRoomTest {
 		join("bob");
 
 		assertThat(state().countdown()).isEqualTo(5);
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, null);
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, null);
 	}
 
 	@Test
@@ -234,14 +234,14 @@ class WaitingRoomTest {
 		expect("anna", 2);
 		join("bob", "carl");
 
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok", null);
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, "Krok", null);
 		choose("carl", "Fizz");
 		verify(refused).run();
 
 		room.leave("bob");
 		run();
 
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok");
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, "Krok");
 	}
 
 	@Test
@@ -252,7 +252,7 @@ class WaitingRoomTest {
 
 		expect("anna", 2);
 
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok");
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, "Krok");
 	}
 
 	@Test
@@ -260,10 +260,10 @@ class WaitingRoomTest {
 		join("anna", "bob", "carl");
 
 		expect("anna", 2);
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Krok", null);
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, "Krok", null);
 
 		expect("anna", 1);
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, null, null);
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, null, null);
 	}
 
 	@Test
@@ -273,9 +273,9 @@ class WaitingRoomTest {
 		choose("bob", null);
 		expect("anna", 3);
 
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, null);
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, null);
 		choose("bob", "Fizz");
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, "Fizz");
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, "Fizz");
 		verify(refused, never()).run();
 	}
 
@@ -287,7 +287,7 @@ class WaitingRoomTest {
 
 		choose("anna", null);
 
-		assertThat(seats()).containsExactly(null, PlayerInputs.LADYBUG);
+		assertThat(seats()).containsExactly(null, PlayerInputs.LADYBUG_NAME);
 	}
 
 	@Test
@@ -295,7 +295,7 @@ class WaitingRoomTest {
 		join("anna", "bob");
 		var messages = published.size();
 
-		choose("bob", PlayerInputs.LADYBUG);
+		choose("bob", PlayerInputs.LADYBUG_NAME);
 		choose("bob", "Krok");
 
 		verify(refused).run();
@@ -411,7 +411,7 @@ class WaitingRoomTest {
 		room.start("anna", refused);
 		run();
 		assertThat(state().canStart()).isFalse();
-		choose("anna", PlayerInputs.LADYBUG);
+		choose("anna", PlayerInputs.LADYBUG_NAME);
 		ready("anna");
 		when(gameModel.isProgramPresentation()).thenReturn(false);
 		room.start("anna", refused);
@@ -437,7 +437,7 @@ class WaitingRoomTest {
 		beats(1);
 
 		verify(refused, times(4)).run();
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG, null);
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME, null);
 
 		when(gameModel.isProgramPresentation()).thenReturn(true);
 		beats(STARTING_BEATS * 2);
@@ -465,7 +465,7 @@ class WaitingRoomTest {
 		when(gameModel.isProgramPresentation()).thenReturn(true);
 		beats(1);
 
-		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG);
+		assertThat(seats()).containsExactly(PlayerInputs.LADYBUG_NAME);
 	}
 
 	@Test
@@ -485,7 +485,7 @@ class WaitingRoomTest {
 
 	@Test
 	void someoneWhoNeverEnteredTakesNoSeatAndChangesNothingByLeaving() {
-		choose("visitor", PlayerInputs.LADYBUG);
+		choose("visitor", PlayerInputs.LADYBUG_NAME);
 
 		verify(refused).run();
 		assertThat(players.characterOf("visitor")).isEmpty();
@@ -505,7 +505,7 @@ class WaitingRoomTest {
 	void theLadybugsInPlayAreTheCharactersToChoose() {
 		join("anna");
 
-		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG, "Krok");
+		assertThat(state().characters()).startsWith(PlayerInputs.LADYBUG_NAME, "Krok");
 		assertThat(state().ladybugs()).containsExactly(new ServerMessage.LadybugSeat("Ladybug", LadybugColor.BLUE));
 		assertThat(state().maxPlayers()).isEqualTo(4);
 
@@ -580,7 +580,7 @@ class WaitingRoomTest {
 		ladybugCount("anna", 5);
 		verify(refused, times(2)).run();
 
-		choose("anna", PlayerInputs.LADYBUG);
+		choose("anna", PlayerInputs.LADYBUG_NAME);
 		ready("anna", "bob");
 		start("anna");
 		ladybugCount("anna", 2);
