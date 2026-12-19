@@ -26,6 +26,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
@@ -72,6 +74,7 @@ class CentralViewScreensTest {
 	private static final Position ORIGIN = new Position(0, 0);
 	private LadybugMessagesBundle messages;
 	private LadybugView ladybugView;
+	private GhostView ghostView;
 	private LadybugDyingView ladybugDyingView;
 	private LampVeil lampVeil;
 	private KeyboardController keyboardController;
@@ -83,11 +86,12 @@ class CentralViewScreensTest {
 		messages = mock(LadybugMessagesBundle.class);
 		when(messages.getMessage(anyString())).thenAnswer(call -> call.getArgument(0));
 		ladybugView = mock(LadybugView.class);
+		ghostView = mock(GhostView.class);
 		ladybugDyingView = mock(LadybugDyingView.class);
 		lampVeil = mock(LampVeil.class);
 		keyboardController = mock(KeyboardController.class);
 		preferences = new LocalPreferences();
-		view = new CentralView(mock(GhostView.class), keyboardController, ladybugDyingView, ladybugView,
+		view = new CentralView(ghostView, keyboardController, ladybugDyingView, ladybugView,
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), lampVeil);
 		view.setSize(200, 200);
 	}
@@ -104,7 +108,11 @@ class CentralViewScreensTest {
 
 	/** Un fantôme de l'ordinateur sur la case de Ladybug, avec un cercle d'attaque et une cible. */
 	private static GhostSnapshot ghost() {
-		return new GhostSnapshot("Krok", GhostColor.RED, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, true, 3, false,
+		return ghost("Krok");
+	}
+
+	private static GhostSnapshot ghost(String name) {
+		return new GhostSnapshot(name, GhostColor.RED, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, true, 3, false,
 		        false, false, 0, MoveStyle.MOVE_TO, 40, new Position(1, 1));
 	}
 
@@ -192,6 +200,30 @@ class CentralViewScreensTest {
 		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DEAD), false, LobbySnapshot.empty());
 
 		verify(ladybugDyingView).init();
+	}
+
+	@Test
+	@DisplayName("l'écran d'accueil aligne les fantômes au milieu, à deux cases d'écart")
+	void presentationLinesUpTheGhosts() {
+		var ghosts = List.of(ghost("Zorg"), ghost("Krok"), ghost("Blub"), ghost("Fizz"));
+		var images = ghosts.stream().map(ghost -> {
+			Image image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+			when(ghostView.getImage(ghost)).thenReturn(image);
+			return image;
+		}).toList();
+		var graphics = mock(Graphics2D.class);
+		when(graphics.create()).thenReturn(mock(Graphics2D.class));
+		var snapshot = new GameSnapshot(GameStatus.PROGRAM_STARTING, 1, 0, 1, ladybug(LadybugStatus.NORMAL), ghosts,
+		        maze(), false, LevelRendering.LINES_RENDERING, List.of(), List.of(), LobbySnapshot.empty());
+		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
+
+		view.paintComponent(graphics);
+
+		var block = GameMainConstants.BLOCK_SIZE;
+		var firstX = block - 7 * block / 2; // labyrinthe de 2 cases : milieu à une case
+		for (var rank = 0; rank < images.size(); rank++) {
+			verify(graphics).drawImage(images.get(rank), firstX + rank * 2 * block, block, view);
+		}
 	}
 
 	@Test
