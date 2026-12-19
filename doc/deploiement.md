@@ -46,6 +46,29 @@ Les réglages de Render changent : à revérifier dans son tableau de bord au mo
 
 L'offre gratuite met le serveur en veille après 15 minutes sans message : le premier arrivant attend environ une minute et la partie en cours est perdue.
 
+## 3 bis. Garder le serveur éveillé la journée (Synology, 19/12/2026)
+
+Pour éviter la veille de l'offre gratuite, le Synology de Frédéric envoie une requête GET toutes les 10 minutes, de 6 h à 22 h. La page `/access` répond 200 sans cookie ni code d'accès : le Synology ne connaît aucun secret, et ces requêtes ne comptent pas parmi les codes faux.
+
+Réglage dans le DSM : **Panneau de configuration → Planificateur de tâches → Créer → Tâche planifiée → Script défini par l'utilisateur**.
+
+| Onglet | Réglage |
+|---|---|
+| Général | nom `Réveil Ladybug`, compte ordinaire (pas `root`) |
+| Programmation | quotidien, première exécution 06:00, toutes les 10 minutes, dernière exécution 22:00 |
+| Paramètres de tâche | mail « uniquement lorsque le script se termine anormalement » (facultatif) |
+
+Script (l'adresse réelle du service remplace `<service>`) :
+
+```sh
+curl -fsS -o /dev/null --max-time 90 https://<service>.onrender.com/access
+```
+
+- `--max-time 90` laisse au serveur le temps de se réveiller ; `-f` fait échouer la tâche si la réponse n'est pas 200, d'où le mail.
+- Le serveur s'endort vers 22 h 15 ; la nuit, le premier joueur attend environ une minute.
+- Environ 500 heures par mois (16 h × 31 jours), sous les 750 heures gratuites annoncées par Render (à revérifier dans son tableau de bord).
+- Un redéploiement redémarre toujours le serveur et coupe la partie en cours.
+
 ## 4. Essayer l'image sur son poste (si Docker est installé)
 
 ```powershell
