@@ -47,6 +47,9 @@ import com.kycox.game.engine.view.map.HiddenZoneMask;
 import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.engine.view.map.ScreenBlockView;
+import com.kycox.game.engine.view.screen.CenteredText;
+import com.kycox.game.engine.view.screen.LobbyDrawing;
+import com.kycox.game.engine.view.screen.ScreenFrame;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -63,6 +66,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private static final long serialVersionUID = 1L;
 	private final Font defaultFont = GameFont.PACFONT.getDefaultFont();
 	private final Font scoreFont = new Font("CrackMan", Font.BOLD, 14);
+	private final transient CenteredText centeredText = new CenteredText(defaultFont, this::getFontMetrics);
 	/** Durée de l'effet « vie gagnée » (celle du son), en millisecondes. */
 	@Setter
 	private long durationLadybugNewLife;
@@ -193,31 +197,31 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawWelcomeScreen(Graphics2D g2d) {
-		drawOneCenterTextLine(g2d, ladybugMessagesBundle.getMessage("welcome"));
+		centeredText.oneLine(g2d, frame(), ladybugMessagesBundle.getMessage("welcome"));
 		drawPresentationGhosts(g2d);
 	}
 
 	private void drawAskForceEndScreen(Graphics2D g2d) {
 		drawLadybug(g2d, ladybugView);
 		drawGhosts(g2d);
-		drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("exitGame"),
+		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("exitGame"),
 		        ladybugMessagesBundle.getMessage("yesNo"));
 	}
 
 	private void drawAskKeepPreviousLevelScreen(Graphics2D g2d) {
 		drawGhosts(g2d);
-		drawThreeCenterTextLines(g2d, ladybugMessagesBundle.getMessage("continue"),
+		centeredText.threeLines(g2d, frame(), ladybugMessagesBundle.getMessage("continue"),
 		        ladybugMessagesBundle.getMessage("previousGame"), ladybugMessagesBundle.getMessage("yesNo"));
 	}
 
 	private void drawGetReadyScreen(Graphics2D g2d) {
-		drawOneCenterTextLine(g2d, ladybugMessagesBundle.getMessage("getReady"));
+		centeredText.oneLine(g2d, frame(), ladybugMessagesBundle.getMessage("getReady"));
 	}
 
 	private void drawLevelStartScreen(Graphics2D g2d) {
 		drawLadybug(g2d, ladybugView);
 		drawGhosts(g2d);
-		drawOneCenterTextLine(g2d, withLevelNumber("level"));
+		centeredText.oneLine(g2d, frame(), withLevelNumber("level"));
 	}
 
 	private void drawLobbyScreen(Graphics2D g2d) {
@@ -229,31 +233,31 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private void drawPresentationScreen(Graphics2D g2d) {
 		drawGhosts(g2d);
 		if (localPreferences.isShowHelpForKeys()) {
-			drawCenterTextLines(g2d, messagesOf(KEYBOARD_HELP_KEYS));
+			centeredText.spreadLines(g2d, frame(), messagesOf(KEYBOARD_HELP_KEYS));
 		} else if (localPreferences.isShowHelpForXboxes()) {
-			drawCenterTextLines(g2d, messagesOf(XBOX_HELP_KEYS));
+			centeredText.spreadLines(g2d, frame(), messagesOf(XBOX_HELP_KEYS));
 		} else if (localPreferences.isAtLeastOneXboxOneConnected()) {
-			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("sOrAToStart"),
+			centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("sOrAToStart"),
 			        ladybugMessagesBundle.getMessage("f1OrViewForHelp"));
 		} else {
-			drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("sToStart"),
+			centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("sToStart"),
 			        ladybugMessagesBundle.getMessage("f1ForHelp"));
 		}
 	}
 
 	private void drawGameOverScreen(Graphics2D g2d) {
 		drawGhosts(g2d);
-		drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("gameOver"), withLevelNumber("endLevel"));
+		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("gameOver"), withLevelNumber("endLevel"));
 	}
 
 	/** I24 : dernier niveau réussi, écran de victoire avec le score final. */
 	private void drawVictoryScreen(Graphics2D g2d) {
-		drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("victory"),
+		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("victory"),
 		        ladybugMessagesBundle.getMessage("finalScore") + " " + snapshot.score());
 	}
 
 	private void drawLevelEndScreen(Graphics2D g2d) {
-		drawTwoCenterTextLines(g2d, ladybugMessagesBundle.getMessage("nextLevel"),
+		centeredText.twoLines(g2d, frame(), ladybugMessagesBundle.getMessage("nextLevel"),
 		        ladybugMessagesBundle.getMessage("getReady"));
 	}
 
@@ -351,25 +355,10 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 	}
 
-	/**
-	 * Lignes centrées, réparties sur 13 cases de haut quel que soit leur nombre
-	 * (3.5.3c). Remplace {@code drawEightCenterTextLines}, qui plaçait à la main
-	 * exactement 8 lignes : l'aide du clavier en compte maintenant 12 (P, F6, F7
-	 * et Échap ajoutés).
-	 */
-	private void drawCenterTextLines(Graphics2D g2d, String... lines) {
-		var metrics = useDefaultTextStyle(g2d);
-		var top = heightInPixels() / 2.0 - 6.5 * GameMainConstants.BLOCK_SIZE;
-		var gap = lines.length > 1 ? 13.0 * GameMainConstants.BLOCK_SIZE / (lines.length - 1) : 0;
-		for (var i = 0; i < lines.length; i++) {
-			PadIcons.draw(g2d, lines[i], centeredX(PadIcons.width(lines[i], metrics)), (int) (top + i * gap), metrics);
-		}
-	}
-
 	/** Le salon (20.3), dessiné à partir de sa seule photo. */
 	private void drawLobby(Graphics2D g2d) {
 		LobbyDrawing.draw(g2d, snapshot.lobby(), ladybugMessagesBundle::getMessage, this::characterImage,
-		        widthInPixels(), heightInPixels(), getFontMetrics(defaultFont));
+		        widthInPixels(), heightInPixels(), centeredText.metrics());
 	}
 
 	/** Le dessin d'un personnage du salon : Ladybug, ou le fantôme dans sa couleur. */
@@ -381,14 +370,18 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		        .map(g -> GhostsBodyImages.of(g.color()).getImage()).orElse(null);
 	}
 
+	private ScreenFrame frame() {
+		return new ScreenFrame(snapshot, this);
+	}
+
 	/** Largeur du labyrinthe en pixels (étape 4.4 : calculée par la vue). */
 	private int widthInPixels() {
-		return snapshot.maze().nbrBlocksByLine() * GameMainConstants.BLOCK_SIZE;
+		return frame().width();
 	}
 
 	/** Hauteur du labyrinthe en pixels (étape 4.4 : calculée par la vue). */
 	private int heightInPixels() {
-		return snapshot.maze().nbrLines() * GameMainConstants.BLOCK_SIZE;
+		return frame().height();
 	}
 
 	/**
@@ -488,17 +481,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 	}
 
-	/** Une ligne de texte centrée, juste au-dessus du milieu de l'écran. */
-	private void drawOneCenterTextLine(Graphics2D g2d, String text) {
-		var metrics = useDefaultTextStyle(g2d);
-		g2d.drawString(text, centeredX(metrics.stringWidth(text)), middleY() - GameMainConstants.BLOCK_SIZE);
-	}
-
 	/** Écran d'accueil : les fantômes alignés au milieu de l'écran, sous le message de bienvenue. */
 	private void drawPresentationGhosts(Graphics2D g2d) {
 		var ghosts = snapshot.ghosts();
 		var firstX = widthInPixels() / 2 - (PRESENTATION_ROW_WIDTH_IN_BLOCKS * GameMainConstants.BLOCK_SIZE) / 2;
-		var y = middleY();
+		var y = frame().middleY();
 		IntStream.range(0, ghosts.size())
 		        .forEach(rank -> g2d.drawImage(ghostView.getImage(ghosts.get(rank)),
 		                firstX + rank * PRESENTATION_GHOST_SPACING_IN_BLOCKS * GameMainConstants.BLOCK_SIZE, y, this));
@@ -517,40 +504,6 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 			g2d.drawString(message.value() + message.messageType().getEndMessage(), x, y);
 		}
 		g2d.setComposite(previous);
-	}
-
-	/** Trois lignes de texte centrées, à deux cases d'écart, autour du milieu de l'écran. */
-	private void drawThreeCenterTextLines(Graphics2D g2d, String line1, String line2, String line3) {
-		var metrics = useDefaultTextStyle(g2d);
-		g2d.drawString(line1, centeredX(metrics.stringWidth(line1)), middleY() - 2 * GameMainConstants.BLOCK_SIZE);
-		g2d.drawString(line2, centeredX(metrics.stringWidth(line2)), middleY());
-		g2d.drawString(line3, centeredX(metrics.stringWidth(line3)), middleY() + 2 * GameMainConstants.BLOCK_SIZE);
-	}
-
-	/** Deux lignes centrées autour du milieu de l'écran, symboles de manette compris. */
-	private void drawTwoCenterTextLines(Graphics2D g2d, String line1, String line2) {
-		var metrics = useDefaultTextStyle(g2d);
-		PadIcons.draw(g2d, line1, centeredX(PadIcons.width(line1, metrics)), middleY() - GameMainConstants.BLOCK_SIZE,
-		        metrics);
-		PadIcons.draw(g2d, line2, centeredX(PadIcons.width(line2, metrics)), middleY() + GameMainConstants.BLOCK_SIZE,
-		        metrics);
-	}
-
-	/** Pose la couleur et la police des messages du centre de l'écran, et rend leurs mesures. */
-	private FontMetrics useDefaultTextStyle(Graphics2D g2d) {
-		g2d.setColor(Color.white);
-		g2d.setFont(defaultFont);
-		return getFontMetrics(defaultFont);
-	}
-
-	/** Abscisse qui centre un texte de cette largeur dans le labyrinthe. */
-	private int centeredX(int textWidth) {
-		return (widthInPixels() - textWidth) / 2;
-	}
-
-	/** Ordonnée du milieu du labyrinthe. */
-	private int middleY() {
-		return heightInPixels() / 2;
 	}
 
 	@PostConstruct
