@@ -17,6 +17,8 @@
 package com.kycox.game.engine.view;
 
 import java.awt.*;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Rectangle2D;
 import java.io.Serial;
 
 import javax.swing.*;
@@ -64,6 +66,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private static final double FPS_MINIMAP_MAX_WIDTH = 320;
 	/** Prototype FPS : distance du plan au bord de l'écran, en pixels. */
 	private static final int FPS_MINIMAP_MARGIN = 12;
+	/** Prototype FPS : rayon du disque d'un personnage sur le plan, en pixels du labyrinthe. */
+	private static final int FPS_MINIMAP_DISC_RADIUS = 16;
 	/** Prototype FPS : Ladybug sur le plan, en bleu vif (les fantômes sont rouge, rose, orange, cyan ou blancs). */
 	static final Color FPS_MINIMAP_LADYBUG = new Color(30, 144, 255);
 	/**
@@ -150,7 +154,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		map.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		// fond sombre, pour que le plan reste lisible sur n'importe quel mur
 		map.setColor(new Color(0, 0, 0, 170));
-		map.fill(new java.awt.geom.Rectangle2D.Double(left - 4, FPS_MINIMAP_MARGIN - 4,
+		map.fill(new Rectangle2D.Double(left - 4, FPS_MINIMAP_MARGIN - 4,
 		        widthInPixels() * scale + 8, heightInPixels() * scale + 8));
 		map.translate(left, FPS_MINIMAP_MARGIN);
 		map.scale(scale, scale);
@@ -170,9 +174,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	/** Un disque de la taille d'un personnage, centré en (x, y) dans le repère du labyrinthe. */
 	private static void drawMinimapDisc(Graphics2D map, double x, double y, Color color) {
 		map.setColor(color);
-		map.fill(new java.awt.geom.Ellipse2D.Double(x - 16, y - 16, 32, 32));
+		map.fill(new Ellipse2D.Double(x - FPS_MINIMAP_DISC_RADIUS, y - FPS_MINIMAP_DISC_RADIUS,
+		        2.0 * FPS_MINIMAP_DISC_RADIUS, 2.0 * FPS_MINIMAP_DISC_RADIUS));
 	}
-
 
 	/** En debug, les cases des zones cachées sont cerclées de rouge (chemins cachés). */
 	private void drawHiddenZones(Graphics2D g2d) {
@@ -190,38 +194,55 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		return new ScreenFrame(snapshot, this);
 	}
 
-	/** Largeur du labyrinthe en pixels (étape 4.4 : calculée par la vue). */
+	/** Largeur du labyrinthe en pixels. */
 	private int widthInPixels() {
 		return frame().width();
 	}
 
-	/** Hauteur du labyrinthe en pixels (étape 4.4 : calculée par la vue). */
+	/** Hauteur du labyrinthe en pixels. */
 	private int heightInPixels() {
 		return frame().height();
 	}
 
+	/** Le labyrinthe : ses murs, puis ce qui en cache une partie. */
 	private void drawMaze(Graphics2D g2d) {
-		if (newLifeEffect.isWallHighlightOn() && screenBlockView.usesTubeWalls(snapshot.levelRendering())) {
-			// effet doré, murs en tube : l'image des murs est dorée d'un seul bloc
-			screenBlockView.displayWholeMazeGolden(g2d, snapshot.maze(), snapshot.levelRendering());
-		} else if (newLifeEffect.isWallHighlightOn()) {
-			// effet doré : murs dessinés case par case, teintés d'or
-			for (var y = 0; y < heightInPixels(); y += GameMainConstants.BLOCK_SIZE) {
-				for (var x = 0; x < widthInPixels(); x += GameMainConstants.BLOCK_SIZE) {
-					screenBlockView.display(g2d, snapshot.maze(), snapshot.levelRendering(), x, y, true);
-				}
-			}
-		} else {
+		drawWalls(g2d);
+		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
+		drawHiddenCells(g2d, visibility);
+		drawLampVeil(g2d, visibility);
+	}
+
+	private void drawWalls(Graphics2D g2d) {
+		if (!newLifeEffect.isWallHighlightOn()) {
 			// image des murs gardée d'un battement à l'autre (7E-2)
 			screenBlockView.displayWholeMaze(g2d, snapshot.maze(), snapshot.levelRendering());
+		} else if (screenBlockView.usesTubeWalls(snapshot.levelRendering())) {
+			// effet doré, murs en tube : l'image des murs est dorée d'un seul bloc
+			screenBlockView.displayWholeMazeGolden(g2d, snapshot.maze(), snapshot.levelRendering());
+		} else {
+			drawGoldenWallsBlockByBlock(g2d);
 		}
-		// mode lampe : voile noir percé d'un cercle en dégradé autour de chaque observateur (7E-3)
-		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
-		// zones cachées : dessinées comme des murs, révélées autour d'un personnage qui y est (chemins cachés)
+	}
+
+	/** Effet doré : murs dessinés case par case, teintés d'or. */
+	private void drawGoldenWallsBlockByBlock(Graphics2D g2d) {
+		for (var y = 0; y < heightInPixels(); y += GameMainConstants.BLOCK_SIZE) {
+			for (var x = 0; x < widthInPixels(); x += GameMainConstants.BLOCK_SIZE) {
+				screenBlockView.display(g2d, snapshot.maze(), snapshot.levelRendering(), x, y, true);
+			}
+		}
+	}
+
+	/** Zones cachées : dessinées comme des murs, révélées autour d'un personnage qui y est (chemins cachés). */
+	private void drawHiddenCells(Graphics2D g2d, VisibilityRule visibility) {
 		var hiddenCells = snapshot.maze().hiddenCells();
 		screenBlockView.displayRevealed(g2d, snapshot.maze(), snapshot.levelRendering(),
 		        visibility.revealedHiddenCells(hiddenCells), visibility.hiddenZoneObserverCentres(hiddenCells),
 		        visibility.hiddenZoneVisionRadiusInPixels());
+	}
+
+	/** Mode lampe : voile noir percé d'un cercle en dégradé autour de chaque observateur (7E-3). */
+	private void drawLampVeil(Graphics2D g2d, VisibilityRule visibility) {
 		if (!visibility.isEverythingVisible()) {
 			lampVeil.draw(g2d, widthInPixels(), heightInPixels(), visibility.observers(),
 			        visibility.lightRadiusInPixels());
