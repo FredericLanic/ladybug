@@ -26,7 +26,6 @@ import java.util.stream.IntStream;
 import javax.swing.*;
 
 import jakarta.annotation.PostConstruct;
-import lombok.Setter;
 import org.springframework.context.ApplicationListener;
 
 import com.kycox.game.constant.game.GameStatus;
@@ -49,6 +48,7 @@ import com.kycox.game.engine.view.map.ScreenBlockView;
 import com.kycox.game.engine.view.screen.BodiesDrawing;
 import com.kycox.game.engine.view.screen.CenteredText;
 import com.kycox.game.engine.view.screen.LobbyDrawing;
+import com.kycox.game.engine.view.screen.NewLifeEffect;
 import com.kycox.game.engine.view.screen.ScreenFrame;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;
@@ -67,20 +67,6 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final Font defaultFont = GameFont.PACFONT.getDefaultFont();
 	private final Font scoreFont = new Font("CrackMan", Font.BOLD, 14);
 	private final transient CenteredText centeredText = new CenteredText(defaultFont, this::getFontMetrics);
-	/** Durée de l'effet « vie gagnée » (celle du son), en millisecondes. */
-	@Setter
-	private long durationLadybugNewLife;
-	/**
-	 * Battements restants de l'effet « vie gagnée » (murs dorés qui clignotent,
-	 * texte « +1 VIE »). Décompté à la réception de chaque photo, et non au
-	 * dessin : le signal « vie gagnée » ne dure qu'un battement et pouvait tomber
-	 * entre deux dessins (D25).
-	 */
-	private long newLifeBeatsLeft;
-	/** Durée totale de l'effet en cours, en battements. */
-	private long newLifeTotalBeats;
-	/** Les murs restent dorés 4 battements, puis normaux 4 battements, etc. */
-	private static final int BLINK_BEATS = 4;
 	/** Prototype FPS : largeur du plan, en part de la largeur de l'écran, avec un plafond en pixels. */
 	private static final double FPS_MINIMAP_WIDTH_RATIO = 0.28;
 	private static final double FPS_MINIMAP_MAX_WIDTH = 320;
@@ -92,8 +78,6 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private static final int PRESENTATION_ROW_WIDTH_IN_BLOCKS = 7;
 	/** Prototype FPS : Ladybug sur le plan, en bleu vif (les fantômes sont rouge, rose, orange, cyan ou blancs). */
 	static final Color FPS_MINIMAP_LADYBUG = new Color(30, 144, 255);
-	/** Le texte « +1 VIE » monte de ce nombre de pixels par battement. */
-	private static final int NEW_LIFE_TEXT_RISE = 1;
 	/** Aide du clavier, ligne par ligne (clés des messages). */
 	private static final List<String> KEYBOARD_HELP_KEYS = List.of("help.keyboard.title", "help.keyboard.sound",
 	        "help.keyboard.ladybug.skin", "help.keyboard.ghost.headband", "help.keyboard.ghost.hat",
@@ -128,6 +112,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient LampVeil lampVeil;
 	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
 	private final transient BodiesDrawing bodies;
+	private final transient NewLifeEffect newLifeEffect = new NewLifeEffect();
 	/** Prototype FPS : l'angle dessiné de la caméra, qui tourne en douceur vers le cap. */
 	private final transient FpsCamera fpsCamera = new FpsCamera();
 	/** Le dessin d'un écran de la vue, choisi selon l'état du jeu. */
@@ -277,7 +262,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		bodies.drawLadybug(g2d, frame(), ladybugView);
 		bodies.drawGhosts(g2d, frame());
 		drawScoresIncrement(g2d);
-		drawNewLifeText(g2d);
+		newLifeEffect.drawText(g2d, snapshot.ladybug().position(), () -> ladybugMessagesBundle.getMessage("newLife"),
+		        scoreFont, getFontMetrics(scoreFont), mazeTheme.newLifeGold());
 	}
 
 	/** Le message de cette clé suivi du numéro du niveau en chiffres romains (« niveau iv »). */
@@ -367,6 +353,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		        .map(g -> GhostsBodyImages.of(g.color()).getImage()).orElse(null);
 	}
 
+	/** Durée de l'effet « vie gagnée » (celle du son), en millisecondes. */
+	public void setDurationLadybugNewLife(long millis) {
+		newLifeEffect.setDuration(millis);
+	}
+
 	private ScreenFrame frame() {
 		return new ScreenFrame(snapshot, this);
 	}
@@ -382,10 +373,10 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void drawMaze(Graphics2D g2d) {
-		if (isWallHighlightOn() && screenBlockView.usesTubeWalls(snapshot.levelRendering())) {
+		if (newLifeEffect.isWallHighlightOn() && screenBlockView.usesTubeWalls(snapshot.levelRendering())) {
 			// effet doré, murs en tube : l'image des murs est dorée d'un seul bloc
 			screenBlockView.displayWholeMazeGolden(g2d, snapshot.maze(), snapshot.levelRendering());
-		} else if (isWallHighlightOn()) {
+		} else if (newLifeEffect.isWallHighlightOn()) {
 			// effet doré : murs dessinés case par case, teintés d'or
 			for (var y = 0; y < heightInPixels(); y += GameMainConstants.BLOCK_SIZE) {
 				for (var x = 0; x < widthInPixels(); x += GameMainConstants.BLOCK_SIZE) {
@@ -452,60 +443,10 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 	}
 
-	/**
-	 * Une vie gagnée lance l'effet pour la durée du son ; sinon, un battement de
-	 * moins (un battement = {@link GameMainConstants#PACE} ms).
-	 */
-	private void updateNewLifeEffect() {
-		if (snapshot.ladybug().newLife()) {
-			newLifeTotalBeats = Math.max(1, (durationLadybugNewLife + GameMainConstants.PACE - 1) / GameMainConstants.PACE);
-			newLifeBeatsLeft = newLifeTotalBeats;
-		} else if (newLifeBeatsLeft > 0) {
-			newLifeBeatsLeft--;
-		}
-	}
-
-	/** Vrai pendant toute la durée de l'effet « vie gagnée ». */
-	boolean isNewLifeEffectOn() {
-		return newLifeBeatsLeft > 0;
-	}
-
-	/** Battements écoulés depuis la vie gagnée. */
-	private long newLifeElapsedBeats() {
-		return newLifeTotalBeats - newLifeBeatsLeft;
-	}
-
-	/** Vrai pendant les phases allumées du clignotement : murs dorés. */
-	boolean isWallHighlightOn() {
-		return isNewLifeEffectOn() && (newLifeElapsedBeats() / BLINK_BEATS) % 2 == 0;
-	}
-
-	/**
-	 * Texte doré « +1 VIE » au-dessus de Ladybug, qui monte et s'efface pendant
-	 * l'effet, comme les messages de score (D25).
-	 */
-	private void drawNewLifeText(Graphics2D g2d) {
-		if (!isNewLifeEffectOn()) {
-			return;
-		}
-		var text = ladybugMessagesBundle.getMessage("newLife");
-		var opacity = (float) newLifeBeatsLeft / newLifeTotalBeats;
-		var position = snapshot.ladybug().position();
-		var metrics = getFontMetrics(scoreFont);
-		var x = position.x() + GameMainConstants.BLOCK_SIZE / 2 - metrics.stringWidth(text) / 2;
-		var y = position.y() - (int) (newLifeElapsedBeats() * NEW_LIFE_TEXT_RISE);
-		var previous = g2d.getComposite();
-		g2d.setComposite(AlphaComposite.SrcOver.derive(opacity));
-		g2d.setFont(scoreFont);
-		g2d.setColor(mazeTheme.newLifeGold());
-		g2d.drawString(text, x, y);
-		g2d.setComposite(previous);
-	}
-
 	@Override
 	public void onApplicationEvent(EventGameModel event) {
 		snapshot = event.getSnapshot();
-		updateNewLifeEffect();
+		newLifeEffect.beat(snapshot.ladybug().newLife());
 		repaint();
 	}
 
