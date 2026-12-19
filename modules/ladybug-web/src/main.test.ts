@@ -26,6 +26,12 @@ import { sampleLobby } from './testing/sample-lobby';
 const createStage = vi.hoisted(() => vi.fn(() => ({ draw: vi.fn(), setDebug: vi.fn() })));
 vi.mock('./render/stage', () => ({ createStage }));
 
+/**
+ * Le premier import de la page transforme tous les modules dont elle dépend : pendant le build
+ * complet, sur une machine chargée, les 5 s par défaut ne suffisent pas toujours.
+ */
+const PAGE_IMPORT_TIMEOUT_MS = 20_000;
+
 function fakeElement() {
   return {
     ...fakeTarget(),
@@ -38,7 +44,7 @@ function fakeElement() {
   };
 }
 
-describe('point d’entrée de la page', () => {
+describe('point d’entrée de la page', { timeout: PAGE_IMPORT_TIMEOUT_MS }, () => {
   const opened: string[] = [];
   let socket = fakeTarget();
 
