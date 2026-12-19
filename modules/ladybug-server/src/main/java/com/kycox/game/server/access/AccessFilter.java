@@ -20,8 +20,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
@@ -36,7 +34,6 @@ import java.util.Arrays;
  * envoyés vers la page de saisie, ou refusés (images, sons, WebSocket).
  */
 final class AccessFilter extends OncePerRequestFilter {
-	private static final Logger logger = LoggerFactory.getLogger(AccessFilter.class);
 	static final String COOKIE = "ladybug-access";
 	static final String PATH = "/access";
 	private static final String SESSION_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

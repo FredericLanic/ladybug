@@ -74,7 +74,7 @@ class ServerGameTest {
 
 			playUntil(loop, model::isProgramPresentation);
 			loop.submit(() -> {
-				players.choose("anna", PlayerInputs.LADYBUG);
+				players.choose("anna", PlayerInputs.LADYBUG_NAME);
 				model.startWithHumanGhosts(Set.of());
 			});
 			playUntil(loop, () -> status(model) == GameStatus.IN_GAME);
@@ -149,7 +149,7 @@ class ServerGameTest {
 			loop.submit(() -> {
 				assertThat(model.chooseLadybugCount(4)).isTrue();
 				// le premier Ladybug reste à un joueur, les trois autres sont à l'ordinateur
-				game.bean(ConnectedPlayers.class).choose("joueur0", PlayerInputs.LADYBUG);
+				game.bean(ConnectedPlayers.class).choose("joueur0", PlayerInputs.LADYBUG_NAME);
 				ladybugs.getLadybugs().stream().skip(1).forEach(l -> l.setComputed(true));
 				model.startWithHumanGhosts(Set.of());
 			});

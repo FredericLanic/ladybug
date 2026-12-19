@@ -29,6 +29,7 @@ import com.kycox.game.engine.view.map.rendering.TilesRendering492;
 import com.kycox.game.engine.view.map.rendering.TilesRendering584;
 import com.kycox.game.engine.view.map.rendering.TilesRenderingRedLines;
 import com.kycox.game.maze.FileLevel;
+import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.GameMainConstants;
@@ -63,7 +64,8 @@ class DoorTintOnScreenTest {
 	        new LinesRendering(THEME), new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines());
 	private final MazeWallsImage wallsImage = new MazeWallsImage(displayRendering, THEME);
 	/** Une seule vue pour tous les essais d'un test : c'est elle qui garde les masques en cache. */
-	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class), displayRendering, THEME, wallsImage);
+	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class), displayRendering, THEME, wallsImage,
+	        mock(GameProperties.class));
 
 	/** Porte en (2,3), couloir caché (3,3)-(7,3) derrière. */
 	private static MazeSnapshot doorOnTheLeft() {

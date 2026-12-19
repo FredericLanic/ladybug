@@ -377,12 +377,12 @@ class XboxOneControllerTest {
 
 	@Test
 	void aLostPadThatDrivesACharacterPausesTheGame() {
-		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG, InputSource.XBOX_PAD_2,
+		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG_NAME, InputSource.XBOX_PAD_2,
 		        "Krok"));
 		when(model.isInGame()).thenReturn(true);
 		press(PadState.disconnected(), Pad.connected().build()); // la manette 1 pilote Ladybug
 		verify(model).pauseGame();
-		verify(messaging).addPadLost(1, PlayerInputs.LADYBUG);
+		verify(messaging).addPadLost(1, PlayerInputs.LADYBUG_NAME);
 
 		press(Pad.connected().build(), Pad.connected().build()); // rebranchée
 		press(Pad.connected().build(), PadState.disconnected()); // la manette 2 (Krok) part
@@ -398,7 +398,7 @@ class XboxOneControllerTest {
 
 	@Test
 	void aFreePadTakesTheCharacterWhoWaits() {
-		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG));
+		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG_NAME));
 		when(model.isInGame()).thenReturn(true);
 		press(PadState.disconnected(), Pad.connected().build());
 		verify(model).pauseGame();
@@ -406,19 +406,19 @@ class XboxOneControllerTest {
 
 		press(PadState.disconnected(), Pad.connected().a().build()); // la manette 2, libre, appuie
 		verify(model).resumeGame();
-		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_2)).contains(PlayerInputs.LADYBUG);
+		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_2)).contains(PlayerInputs.LADYBUG_NAME);
 	}
 
 	@Test
 	void theSamePadComingBackResumesTheGame() {
-		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG));
+		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_1, PlayerInputs.LADYBUG_NAME));
 		when(model.isInGame()).thenReturn(true);
 		press(PadState.disconnected(), PadState.disconnected());
 		press(Pad.connected().build(), PadState.disconnected()); // rebranchée, au repos
 		verify(model, never()).resumeGame();
 		press(Pad.connected().b().build(), PadState.disconnected());
 		verify(model).resumeGame();
-		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG);
+		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG_NAME);
 	}
 
 	@Test

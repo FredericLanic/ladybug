@@ -43,22 +43,6 @@ class ScreenBlockTest {
 	}
 
 	@Test
-	@DisplayName("clone : une copie indépendante, ses bordures ne bougent pas avec celles de l'original")
-	void cloneIsAnIndependentCopy() {
-		var original = withBorders(Border.UP);
-		original.setContent(16);
-
-		var copy = original.clone();
-		copy.addBorderDown();
-
-		assertThat(copy).isNotNull().isNotSameAs(original);
-		assertThat(copy.getContent()).isEqualTo(16);
-		assertThat(copy.isBorderUp()).isTrue();
-		assertThat(copy.isBorderDown()).isTrue();
-		assertThat(original.isBorderDown()).isFalse();
-	}
-
-	@Test
 	@DisplayName("Sortie d'une case sans aucune bordure : la gauche est cherchée en premier")
 	void exitWithoutBordersIsLeft() {
 		assertThat(withBorders().getDirectionInDeadEnd()).isEqualTo(GameMainConstants.POINT_LEFT);

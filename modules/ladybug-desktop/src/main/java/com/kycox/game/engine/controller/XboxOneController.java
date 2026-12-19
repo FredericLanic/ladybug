@@ -103,7 +103,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 		if (character.isEmpty()) {
 			return;
 		}
-		if (PlayerInputs.LADYBUG.equals(character.get())) {
+		if (PlayerInputs.LADYBUG_NAME.equals(character.get())) {
 			if (snapshot.ladybug().eatenAMegaPoint()) {
 				padManager.vibrate(padIndex, 0f, 0.5f, 100);
 			}

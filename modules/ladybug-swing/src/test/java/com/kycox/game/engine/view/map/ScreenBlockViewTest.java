@@ -27,6 +27,7 @@ import com.kycox.game.engine.view.map.rendering.LinesRendering;
 import com.kycox.game.engine.view.map.rendering.TilesRendering492;
 import com.kycox.game.engine.view.map.rendering.TilesRendering584;
 import com.kycox.game.engine.view.map.rendering.TilesRenderingRedLines;
+import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.tools.GameMainConstants;
@@ -52,7 +53,7 @@ class ScreenBlockViewTest {
 	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class),
 	        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
 	                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
-	        MazeTheme.defaults(), mock(MazeWallsImage.class));
+	        MazeTheme.defaults(), mock(MazeWallsImage.class), mock(GameProperties.class));
 
 	private static MazeSnapshot oneCell(boolean wall) {
 		var cell = new CellSnapshot(new Position(0, 0), false, false, false, false, wall, false, false, false, false,

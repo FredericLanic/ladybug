@@ -17,6 +17,7 @@
 package com.kycox.game.properties;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -79,6 +80,6 @@ class GamePropertiesVolumeTest {
 	@Test
 	@DisplayName("init() écrit les réglages dans le journal sans erreur")
 	void initLogsTheSettings() {
-		new GameProperties("1", "0", "1", "1").init();
+		assertThatNoException().isThrownBy(() -> new GameProperties("1", "0", "1", "1").init());
 	}
 }

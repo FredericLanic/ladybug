@@ -39,7 +39,7 @@ import java.util.Optional;
  */
 public class PlayerInputs {
 	/** Le nom de Ladybug dans la table (les fantômes y sont par leur nom du XML). */
-	public static final String LADYBUG = "Ladybug";
+	public static final String LADYBUG_NAME = "Ladybug";
 
 	private final Ladybug ladybug;
 	private final GhostsGroup ghostsGroup;
@@ -114,7 +114,7 @@ public class PlayerInputs {
 	 * Ladybug, elle, attend sans limite.
 	 */
 	public Optional<String> releaseExpiredGhost(long nowMillis, long limitMillis) {
-		if (waiting == null || LADYBUG.equals(waiting.character()) || nowMillis - waiting.sinceMillis() < limitMillis) {
+		if (waiting == null || LADYBUG_NAME.equals(waiting.character()) || nowMillis - waiting.sinceMillis() < limitMillis) {
 			return Optional.empty();
 		}
 		var name = waiting.character();
@@ -135,13 +135,13 @@ public class PlayerInputs {
 	}
 
 	/**
-	 * Le personnage piloté par cet appareil ({@link #LADYBUG} ou le nom d'un
+	 * Le personnage piloté par cet appareil ({@link #LADYBUG_NAME} ou le nom d'un
 	 * fantôme), s'il en pilote un.
 	 */
 	public Optional<String> characterOf(InputSource device) {
 		if (assignments.isEmpty()) {
 			return switch (device) {
-				case KEYBOARD_ARROWS, XBOX_PAD_1 -> Optional.of(LADYBUG);
+				case KEYBOARD_ARROWS, XBOX_PAD_1 -> Optional.of(LADYBUG_NAME);
 				case KEYBOARD_ZQSD, XBOX_PAD_2 -> ghostsGroup.getHumanGhosts().stream().findFirst()
 				        .map(ghost -> ghost.getName());
 				default -> Optional.empty();
@@ -152,7 +152,7 @@ public class PlayerInputs {
 
 	/** La boîte aux lettres du personnage piloté par cet appareil, s'il en pilote un. */
 	public Optional<PlayerInput> of(InputSource device) {
-		return characterOf(device).flatMap(character -> LADYBUG.equals(character) ? Optional.of(ladybug())
+		return characterOf(device).flatMap(character -> LADYBUG_NAME.equals(character) ? Optional.of(ladybug())
 		        : ghost(character));
 	}
 

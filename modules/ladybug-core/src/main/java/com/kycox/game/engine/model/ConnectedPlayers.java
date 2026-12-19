@@ -53,7 +53,7 @@ public class ConnectedPlayers {
 	 * Le compte prend ce personnage et libère l'ancien.
 	 *
 	 * @param account   le compte connecté
-	 * @param character le nom d'un Ladybug en jeu ({@link PlayerInputs#LADYBUG} pour le premier), le nom d'un fantôme, ou
+	 * @param character le nom d'un Ladybug en jeu ({@link PlayerInputs#LADYBUG_NAME} pour le premier), le nom d'un fantôme, ou
 	 *                  {@code null} pour regarder
 	 * @return faux si le personnage est inconnu, déjà pris, ou s'il ne reste plus
 	 *         de place pour un fantôme humain (le choix d'avant est gardé)

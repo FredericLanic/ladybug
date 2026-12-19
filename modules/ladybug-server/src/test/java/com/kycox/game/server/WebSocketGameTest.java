@@ -117,13 +117,13 @@ class WebSocketGameTest {
 		assertThat(player.next(ServerMessage.Layout.class).cells()).isNotEmpty();
 
 		// la partie commune se regarde seulement
-		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
+		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG_NAME));
 		assertThat(player.next(ServerMessage.Rejected.class).reason()).isEqualTo(RejectionReason.CHARACTER_UNAVAILABLE);
 
 		player.send(new ClientMessage.CreateSession(1, new GameSettings(false, 1)));
 		var layout = player.next(ServerMessage.Layout.class);
 		var code = player.next(ServerMessage.SessionCreated.class).code();
-		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG));
+		player.send(new ClientMessage.ChooseCharacter(PlayerInputs.LADYBUG_NAME));
 		player.send(new ClientMessage.Ready(true));
 		player.send(new ClientMessage.Start());
 		var frame = player.frameWith(GameStatus.IN_GAME);

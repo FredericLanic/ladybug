@@ -418,7 +418,7 @@ public class WaitingRoom {
 		return ladybugs.getLadybugs().stream().filter(ladybug -> ladybug.getName().equals(name)).findFirst();
 	}
 
-	/** Les noms des Ladybug en jeu, dans l'ordre : le premier est {@link PlayerInputs#LADYBUG}. */
+	/** Les noms des Ladybug en jeu, dans l'ordre : le premier est {@link PlayerInputs#LADYBUG_NAME}. */
 	private List<String> ladybugNames() {
 		return ladybugs.getLadybugs().stream().map(ladybug -> ladybug.getName()).toList();
 	}

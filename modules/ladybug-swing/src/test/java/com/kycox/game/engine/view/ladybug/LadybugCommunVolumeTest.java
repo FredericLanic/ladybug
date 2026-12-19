@@ -28,7 +28,6 @@ import com.kycox.game.tools.GameMainConstants;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.awt.Image;
 import java.awt.image.BufferedImage;
@@ -41,7 +40,8 @@ class LadybugCommunVolumeTest {
 
 	/** Une Ladybug sans minuterie : seules les images et les angles nous intéressent. */
 	private static final class TestLadybug extends LadybugCommun {
-		TestLadybug() {
+		TestLadybug(GameProperties properties) {
+			super(properties);
 			addConvertPointToDegrees(GameMainConstants.POINT_UP, 0);
 			addConvertPointToDegrees(GameMainConstants.POINT_RIGHT, -90);
 			setBodyUpCurrent(new BodyImg(LadybugImages.LADYBUG_UP_FULL.getImage()));
@@ -52,9 +52,7 @@ class LadybugCommunVolumeTest {
 		var properties = mock(GameProperties.class);
 		when(properties.hasSpritesVolume()).thenReturn(volume);
 		when(properties.hasLadybugSkin()).thenReturn(skin);
-		var ladybug = new TestLadybug();
-		ReflectionTestUtils.setField(ladybug, "gameProperties", properties);
-		return ladybug;
+		return new TestLadybug(properties);
 	}
 
 	private static void assertSamePixels(Image actual, Image expected) {

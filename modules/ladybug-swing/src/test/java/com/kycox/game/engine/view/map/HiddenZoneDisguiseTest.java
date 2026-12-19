@@ -29,6 +29,7 @@ import com.kycox.game.engine.view.map.rendering.TilesRendering492;
 import com.kycox.game.engine.view.map.rendering.TilesRendering584;
 import com.kycox.game.engine.view.map.rendering.TilesRenderingRedLines;
 import com.kycox.game.maze.FileLevel;
+import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.GameMainConstants;
@@ -72,7 +73,8 @@ class HiddenZoneDisguiseTest {
 	private final DisplayRendering displayRendering = new DisplayRendering(new MazeOutline(),
 	        new LinesRendering(THEME), new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines());
 	private final MazeWallsImage wallsImage = new MazeWallsImage(displayRendering, THEME);
-	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class), displayRendering, THEME, wallsImage);
+	private final ScreenBlockView view = new ScreenBlockView(mock(FruitImages.class), displayRendering, THEME, wallsImage,
+	        mock(GameProperties.class));
 
 	/** Le niveau d'essai : une porte en (2,3), le couloir (3,3)-(7,3) caché derrière. */
 	private static MazeSnapshot hiddenMaze() {

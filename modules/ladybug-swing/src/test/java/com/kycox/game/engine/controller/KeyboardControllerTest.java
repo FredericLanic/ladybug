@@ -333,6 +333,7 @@ class KeyboardControllerTest {
 		game.beat();
 		press(KeyEvent.VK_O);
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
+		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_PRESENTATION);
 	}
 
 	@Test

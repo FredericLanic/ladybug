@@ -36,7 +36,6 @@ import com.kycox.game.tools.Position;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -50,14 +49,12 @@ class ScreenBlockViewPointsTest {
 	private static final int CENTER = SIZE / 2;
 
 	private static ScreenBlockView view(boolean volume) {
-		var view = new ScreenBlockView(mock(FruitImages.class),
-		        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
-		                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
-		        MazeTheme.defaults(), mock(MazeWallsImage.class));
 		var properties = mock(GameProperties.class);
 		when(properties.hasSpritesVolume()).thenReturn(volume);
-		ReflectionTestUtils.setField(view, "gameProperties", properties);
-		return view;
+		return new ScreenBlockView(mock(FruitImages.class),
+		        new DisplayRendering(new MazeOutline(), new LinesRendering(MazeTheme.defaults()),
+		                new TilesRendering492(), new TilesRendering584(), new TilesRenderingRedLines()),
+		        MazeTheme.defaults(), mock(MazeWallsImage.class), properties);
 	}
 
 	/** Dessine une case isolée portant la gomme, la mégagomme ou le point de régénération demandé. */

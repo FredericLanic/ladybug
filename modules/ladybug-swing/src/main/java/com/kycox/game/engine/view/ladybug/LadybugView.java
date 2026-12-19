@@ -20,11 +20,13 @@ import com.kycox.game.engine.view.body.BodyImg;
 import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.engine.view.images.TimerView;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.properties.GameProperties;
 
 import jakarta.annotation.PostConstruct;
 
-import javax.swing.*;
+import javax.swing.Timer;
 
+/** Ladybug en jeu : la bouche s'ouvre et se ferme au rythme de sa minuterie. */
 @GuiComponent
 public class LadybugView extends LadybugCommun implements TimerView {
 	private final BodyImg ladybugFull01 = new BodyImg(LadybugImages.LADYBUG_UP_FULL.getImage());
@@ -33,7 +35,12 @@ public class LadybugView extends LadybugCommun implements TimerView {
 	private final BodyImg ladybugUp2 = new BodyImg(LadybugImages.LADYBUG_UP_2.getImage());
 	private final BodyImg ladybugUp3 = new BodyImg(LadybugImages.LADYBUG_UP_1.getImage());
 
-    @Override
+	/** @param gameProperties les réglages : peau de Ladybug et volume des personnages */
+	public LadybugView(GameProperties gameProperties) {
+		super(gameProperties);
+	}
+
+	@Override
 	public void doAction() {
 		setNextImage();
 	}
@@ -41,7 +48,7 @@ public class LadybugView extends LadybugCommun implements TimerView {
 	@PostConstruct
 	private void init() {
 		initUpImages();
-        Timer timer = createTimer();
+		var timer = createTimer();
 		timer.start();
 	}
 

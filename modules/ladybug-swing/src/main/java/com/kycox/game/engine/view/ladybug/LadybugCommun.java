@@ -27,20 +27,27 @@ import com.kycox.game.tools.Position;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.awt.*;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Ce que les vues de Ladybug ont en commun : l'image courante, tournée selon la
+ * direction, avec sa peau et son volume selon les réglages.
+ */
 public abstract class LadybugCommun {
 	@Getter
 	@Setter
 	private BodyImg bodyUpCurrent;
 	private final Map<Position, Integer> convertPointToDegrees = new HashMap<>();
 
-	@Autowired
-	private GameProperties gameProperties;
+	private final GameProperties gameProperties;
+
+	/** @param gameProperties les réglages : peau de Ladybug et volume des personnages */
+	protected LadybugCommun(GameProperties gameProperties) {
+		this.gameProperties = gameProperties;
+	}
 
 	protected void addConvertPointToDegrees(Position point, Integer integer) {
 		convertPointToDegrees.put(point, integer);

@@ -51,9 +51,8 @@ class LadybugViewsTest {
 		return properties;
 	}
 
-	/** Prépare une vue comme le ferait Spring : réglages injectés, puis {@code @PostConstruct}. */
-	private static <T extends LadybugCommun> T prepared(T view, boolean skin, String... postConstructs) {
-		ReflectionTestUtils.setField(view, LadybugCommun.class, "gameProperties", properties(skin), GameProperties.class);
+	/** Prépare une vue comme le ferait Spring : réglages passés au constructeur, puis {@code @PostConstruct}. */
+	private static <T extends LadybugCommun> T prepared(T view, String... postConstructs) {
 		ReflectionTestUtils.invokeMethod(view, "initConvertPointToDegrees");
 		for (var method : postConstructs) {
 			ReflectionTestUtils.invokeMethod(view, method);
@@ -72,7 +71,7 @@ class LadybugViewsTest {
 	@Test
 	@DisplayName("Ladybug ouvre et ferme la bouche en cinq images, puis recommence")
 	void mouthAnimationLoopsOverFiveImages() {
-		var view = prepared(new LadybugView(), false, "initUpImages");
+		var view = prepared(new LadybugView(properties(false)), "initUpImages");
 		List<Image> images = new ArrayList<>();
 		for (var step = 0; step < 5; step++) {
 			images.add(view.getBodyUpCurrent().getImage());
@@ -87,14 +86,14 @@ class LadybugViewsTest {
 	@Test
 	@DisplayName("Au démarrage, Ladybug part de l'image bouche fermée et lance son minuteur")
 	void initStartsFromFullImage() {
-		var view = prepared(new LadybugView(), false, "init");
+		var view = prepared(new LadybugView(properties(false)), "init");
 		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(LadybugImages.LADYBUG_UP_FULL.getImage());
 	}
 
 	@Test
 	@DisplayName("Chaque direction a son angle : gauche, droite, haut et bas donnent des dessins différents")
 	void eachDirectionIsRotated() {
-		var view = prepared(new LadybugView(), false, "initUpImages");
+		var view = prepared(new LadybugView(properties(false)), "initUpImages");
 		view.doAction(); // bouche ouverte : l'image n'est pas symétrique
 		var up = Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_UP)));
 		assertThat(Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_ZERO)))).isEqualTo(up);
@@ -106,8 +105,8 @@ class LadybugViewsTest {
 	@Test
 	@DisplayName("La vue fixe (écran de présentation) tient compte du skin")
 	void staticViewFollowsSkin() {
-		var plain = prepared(new LadybugView(), false, "initUpImages").getStaticView();
-		var withSkin = prepared(new LadybugView(), true, "initUpImages").getStaticView();
+		var plain = prepared(new LadybugView(properties(false)), "initUpImages").getStaticView();
+		var withSkin = prepared(new LadybugView(properties(true)), "initUpImages").getStaticView();
 		assertThat(plain.getWidth(null)).isEqualTo(LadybugImages.LADYBUG_UP_2.getImage().getWidth(null));
 		assertThat(pixels(withSkin)).isNotEqualTo(pixels(plain));
 	}
@@ -116,7 +115,7 @@ class LadybugViewsTest {
 	@ValueSource(longs = { 1520, 3040 })
 	@DisplayName("Agonie : les dix images se répartissent sur la durée du son, puis plus rien")
 	void dyingImagesSpreadOverTheWholeSound(long duration) {
-		var view = prepared(new LadybugDyingView(), false, "init", "initUpDirection");
+		var view = prepared(new LadybugDyingView(properties(false)), "init", "initUpDirection");
 		List<Image> images = new ArrayList<>();
 		for (var beat = 1; beat * GameMainConstants.PACE <= duration; beat++) {
 			view.inProgress(duration);
@@ -137,7 +136,7 @@ class LadybugViewsTest {
 	@Test
 	@DisplayName("Agonie sans durée : l'image vide tout de suite")
 	void dyingWithoutDurationIsEmpty() {
-		var view = prepared(new LadybugDyingView(), false, "init", "initUpDirection");
+		var view = prepared(new LadybugDyingView(properties(false)), "init", "initUpDirection");
 		view.inProgress(0);
 		view.getImage(GameMainConstants.POINT_UP);
 		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(GameImages.EMPTY.getImage());
