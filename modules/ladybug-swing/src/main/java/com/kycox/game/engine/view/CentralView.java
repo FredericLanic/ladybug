@@ -45,6 +45,7 @@ import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import java.util.List;
+import java.util.stream.IntStream;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
@@ -81,6 +82,10 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private static final double FPS_MINIMAP_MAX_WIDTH = 320;
 	/** Prototype FPS : distance du plan au bord de l'écran, en pixels. */
 	private static final int FPS_MINIMAP_MARGIN = 12;
+	/** Écran d'accueil : écart entre deux fantômes, en cases. */
+	private static final int PRESENTATION_GHOST_SPACING_IN_BLOCKS = 2;
+	/** Écran d'accueil : largeur de la rangée de fantômes, en cases (4 fantômes séparés d'une case). */
+	private static final int PRESENTATION_ROW_WIDTH_IN_BLOCKS = 7;
 	/** Prototype FPS : Ladybug sur le plan, en bleu vif (les fantômes sont rouge, rose, orange, cyan ou blancs). */
 	static final Color FPS_MINIMAP_LADYBUG = new Color(30, 144, 255);
 	/** Trait pointillé entre un fantôme et sa destination (mode debug). */
@@ -456,16 +461,14 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		g2d.drawString(text, (x - metr.stringWidth(text)) / 2, y / 2 - GameMainConstants.BLOCK_SIZE);
 	}
 
-	/*
-	 * FIXME : utiliser les streams comme dans drawGhosts(Graphics2D g2d)
-	 */
+	/** Écran d'accueil : les fantômes alignés au milieu de l'écran, sous le message de bienvenue. */
 	private void drawPresentationGhosts(Graphics2D g2d) {
-		var x = widthInPixels() / 2 - (7 * GameMainConstants.BLOCK_SIZE) / 2;
+		var ghosts = snapshot.ghosts();
+		var firstX = widthInPixels() / 2 - (PRESENTATION_ROW_WIDTH_IN_BLOCKS * GameMainConstants.BLOCK_SIZE) / 2;
 		var y = heightInPixels() / 2;
-		for (GhostSnapshot ghost : snapshot.ghosts()) {
-			g2d.drawImage(ghostView.getImage(ghost), x, y, this);
-			x += 2 * GameMainConstants.BLOCK_SIZE;
-		}
+		IntStream.range(0, ghosts.size())
+		        .forEach(rank -> g2d.drawImage(ghostView.getImage(ghosts.get(rank)),
+		                firstX + rank * PRESENTATION_GHOST_SPACING_IN_BLOCKS * GameMainConstants.BLOCK_SIZE, y, this));
 	}
 
 	private void drawScoresIncrement(Graphics2D g2d) {
