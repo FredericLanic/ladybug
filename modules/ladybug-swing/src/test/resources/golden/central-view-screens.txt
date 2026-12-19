@@ -1,124 +1,124 @@
 == GAME_END / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « gameOver »
-dessin drawString « endLevel ii »
+dessin drawString « gameOver » 16 0
+dessin drawString « endLevel ii » 4 96
 == GAME_END / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « gameOver »
-dessin drawString « endLevel ii »
+dessin drawString « gameOver » 16 0
+dessin drawString « endLevel ii » 4 96
 == GAME_END / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « gameOver »
-dessin drawString « endLevel ii »
+dessin drawString « gameOver » 16 0
+dessin drawString « endLevel ii » 4 96
 == GAME_ENDING / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « gameOver »
-dessin drawString « endLevel ii »
+dessin drawString « gameOver » 16 0
+dessin drawString « endLevel ii » 4 96
 == GAME_ENDING / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « gameOver »
-dessin drawString « endLevel ii »
+dessin drawString « gameOver » 16 0
+dessin drawString « endLevel ii » 4 96
 == GAME_ENDING / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « gameOver »
-dessin drawString « endLevel ii »
+dessin drawString « gameOver » 16 0
+dessin drawString « endLevel ii » 4 96
 == GAME_WON / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « victory »
-dessin drawString « finalScore 1500 »
+dessin drawString « victory » 20 0
+dessin drawString « finalScore 1500 » -12 96
 == GAME_WON / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « victory »
-dessin drawString « finalScore 1500 »
+dessin drawString « victory » 20 0
+dessin drawString « finalScore 1500 » -12 96
 == GAME_WON / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « victory »
-dessin drawString « finalScore 1500 »
+dessin drawString « victory » 20 0
+dessin drawString « finalScore 1500 » -12 96
 == GAME_WINNING / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « victory »
-dessin drawString « finalScore 1500 »
+dessin drawString « victory » 20 0
+dessin drawString « finalScore 1500 » -12 96
 == GAME_WINNING / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « victory »
-dessin drawString « finalScore 1500 »
+dessin drawString « victory » 20 0
+dessin drawString « finalScore 1500 » -12 96
 == GAME_WINNING / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « victory »
-dessin drawString « finalScore 1500 »
+dessin drawString « victory » 20 0
+dessin drawString « finalScore 1500 » -12 96
 == GAME_START / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 agonie init
 == GAME_START / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
-dessin drawImage [Ladybug mourante]
-agonie inProgress
+dessin drawImage [Ladybug mourante] 1 1
+agonie inProgress 1000
 agonie getImage
 == GAME_START / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
@@ -126,41 +126,41 @@ dessin getComposite
 dessin setComposite
 == GAME_STARTING / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « getReady »
+dessin drawString « getReady » 16 0
 == GAME_STARTING / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « getReady »
+dessin drawString « getReady » 16 0
 == GAME_STARTING / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « getReady »
+dessin drawString « getReady » 16 0
 == IN_GAME / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 agonie init
 == IN_GAME / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
-dessin drawImage [Ladybug mourante]
-agonie inProgress
+dessin drawImage [Ladybug mourante] 1 1
+agonie inProgress 1000
 agonie getImage
 == IN_GAME / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
@@ -168,56 +168,56 @@ dessin getComposite
 dessin setComposite
 == ASK_FORCE_END_GAME / DEAD
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « exitGame »
-dessin drawString « yesNo »
+dessin drawString « exitGame » 16 0
+dessin drawString « yesNo » 28 96
 == ASK_FORCE_END_GAME / DYING
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « exitGame »
-dessin drawString « yesNo »
+dessin drawString « exitGame » 16 0
+dessin drawString « yesNo » 28 96
 == ASK_FORCE_END_GAME / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « exitGame »
-dessin drawString « yesNo »
+dessin drawString « exitGame » 16 0
+dessin drawString « yesNo » 28 96
 == LEVEL_END / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 agonie init
 == LEVEL_END / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
-dessin drawImage [Ladybug mourante]
-agonie inProgress
+dessin drawImage [Ladybug mourante] 1 1
+agonie inProgress 1000
 agonie getImage
 == LEVEL_END / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
@@ -225,44 +225,44 @@ dessin getComposite
 dessin setComposite
 == LEVEL_ENDING / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « nextLevel »
-dessin drawString « getReady »
+dessin drawString « nextLevel » 12 0
+dessin drawString « getReady » 16 96
 == LEVEL_ENDING / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « nextLevel »
-dessin drawString « getReady »
+dessin drawString « nextLevel » 12 0
+dessin drawString « getReady » 16 96
 == LEVEL_ENDING / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « nextLevel »
-dessin drawString « getReady »
+dessin drawString « nextLevel » 12 0
+dessin drawString « getReady » 16 96
 == LEVEL_START / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 agonie init
 == LEVEL_START / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
-dessin drawImage [Ladybug mourante]
-agonie inProgress
+dessin drawImage [Ladybug mourante] 1 1
+agonie inProgress 1000
 agonie getImage
 == LEVEL_START / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
@@ -270,182 +270,182 @@ dessin getComposite
 dessin setComposite
 == LEVEL_STARTING / DEAD
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « level ii »
+dessin drawString « level ii » 16 0
 == LEVEL_STARTING / DYING
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « level ii »
+dessin drawString « level ii » 16 0
 == LEVEL_STARTING / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « level ii »
+dessin drawString « level ii » 16 0
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « continue »
-dessin drawString « previousGame »
-dessin drawString « yesNo »
+dessin drawString « continue » 16 -48
+dessin drawString « previousGame » 0 48
+dessin drawString « yesNo » 28 144
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « continue »
-dessin drawString « previousGame »
-dessin drawString « yesNo »
+dessin drawString « continue » 16 -48
+dessin drawString « previousGame » 0 48
+dessin drawString « yesNo » 28 144
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « continue »
-dessin drawString « previousGame »
-dessin drawString « yesNo »
+dessin drawString « continue » 16 -48
+dessin drawString « previousGame » 0 48
+dessin drawString « yesNo » 28 144
 == PROGRAM_LOBBY / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « lobby.title »
+dessin drawString « lobby.title » 4 -240
 dessin setFont
 dessin getFontMetrics
-dessin drawString « lobby.header.character »
-dessin drawString « lobby.header.controls »
-dessin drawString « lobby.needLadybug »
+dessin drawString « lobby.header.character » 96 -144
+dessin drawString « lobby.header.controls » 408 -144
+dessin drawString « lobby.needLadybug » -20 -48
 dessin setColor #ff808080
-dessin drawRoundRect
-dessin drawString « lobby.button.play »
+dessin drawRoundRect -136 20 160 40 8 8
+dessin drawString « lobby.button.play » -124 48
 dessin setColor #ffffffff
 dessin setColor #ffffffff
-dessin drawRoundRect
-dessin drawString « lobby.button.back »
+dessin drawRoundRect 72 20 160 40 8 8
+dessin drawString « lobby.button.back » 84 48
 dessin setColor #ffffffff
 == PROGRAM_LOBBY / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « lobby.title »
+dessin drawString « lobby.title » 4 -240
 dessin setFont
 dessin getFontMetrics
-dessin drawString « lobby.header.character »
-dessin drawString « lobby.header.controls »
-dessin drawString « lobby.needLadybug »
+dessin drawString « lobby.header.character » 96 -144
+dessin drawString « lobby.header.controls » 408 -144
+dessin drawString « lobby.needLadybug » -20 -48
 dessin setColor #ff808080
-dessin drawRoundRect
-dessin drawString « lobby.button.play »
+dessin drawRoundRect -136 20 160 40 8 8
+dessin drawString « lobby.button.play » -124 48
 dessin setColor #ffffffff
 dessin setColor #ffffffff
-dessin drawRoundRect
-dessin drawString « lobby.button.back »
+dessin drawRoundRect 72 20 160 40 8 8
+dessin drawString « lobby.button.back » 84 48
 dessin setColor #ffffffff
 == PROGRAM_LOBBY / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « lobby.title »
+dessin drawString « lobby.title » 4 -240
 dessin setFont
 dessin getFontMetrics
-dessin drawString « lobby.header.character »
-dessin drawString « lobby.header.controls »
-dessin drawString « lobby.needLadybug »
+dessin drawString « lobby.header.character » 96 -144
+dessin drawString « lobby.header.controls » 408 -144
+dessin drawString « lobby.needLadybug » -20 -48
 dessin setColor #ff808080
-dessin drawRoundRect
-dessin drawString « lobby.button.play »
+dessin drawRoundRect -136 20 160 40 8 8
+dessin drawString « lobby.button.play » -124 48
 dessin setColor #ffffffff
 dessin setColor #ffffffff
-dessin drawRoundRect
-dessin drawString « lobby.button.back »
+dessin drawRoundRect 72 20 160 40 8 8
+dessin drawString « lobby.button.back » 84 48
 dessin setColor #ffffffff
 == PROGRAM_PRESENTATION / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « sToStart »
-dessin drawString « f1ForHelp »
+dessin drawString « sToStart » 16 0
+dessin drawString « f1ForHelp » 12 96
 == PROGRAM_PRESENTATION / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « sToStart »
-dessin drawString « f1ForHelp »
+dessin drawString « sToStart » 16 0
+dessin drawString « f1ForHelp » 12 96
 == PROGRAM_PRESENTATION / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « sToStart »
-dessin drawString « f1ForHelp »
+dessin drawString « sToStart » 16 0
+dessin drawString « f1ForHelp » 12 96
 == PROGRAM_PRESENTATION_START / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 agonie init
 == PROGRAM_PRESENTATION_START / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
-dessin drawImage [Ladybug mourante]
-agonie inProgress
+dessin drawImage [Ladybug mourante] 1 1
+agonie inProgress 1000
 agonie getImage
 == PROGRAM_PRESENTATION_START / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
@@ -453,23 +453,23 @@ dessin getComposite
 dessin setComposite
 == PROGRAM_START / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 agonie init
 == PROGRAM_START / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
-dessin drawImage [Ladybug mourante]
-agonie inProgress
+dessin drawImage [Ladybug mourante] 1 1
+agonie inProgress 1000
 agonie getImage
 == PROGRAM_START / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
@@ -477,44 +477,44 @@ dessin getComposite
 dessin setComposite
 == PROGRAM_STARTING / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « welcome »
-dessin drawImage [fantôme]
+dessin drawString « welcome » 20 0
+dessin drawImage [fantôme] -120 48
 == PROGRAM_STARTING / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « welcome »
-dessin drawImage [fantôme]
+dessin drawString « welcome » 20 0
+dessin drawImage [fantôme] -120 48
 == PROGRAM_STARTING / NORMAL
 dessin create
-dessin translate
+dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « welcome »
-dessin drawImage [fantôme]
+dessin drawString « welcome » 20 0
+dessin drawImage [fantôme] -120 48
 == NO_STATUS / DEAD
 dessin create
-dessin translate
+dessin translate 52 0
 agonie init
 == NO_STATUS / DYING
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
-dessin drawImage [Ladybug mourante]
-agonie inProgress
+dessin drawImage [Ladybug mourante] 1 1
+agonie inProgress 1000
 agonie getImage
 == NO_STATUS / NORMAL
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
@@ -522,71 +522,71 @@ dessin getComposite
 dessin setComposite
 == aide du clavier
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « help.keyboard.title »
-dessin drawString « help.keyboard.sound »
-dessin drawString « help.keyboard.ladybug.skin »
-dessin drawString « help.keyboard.ghost.headband »
-dessin drawString « help.keyboard.ghost.hat »
-dessin drawString « help.keyboard.lamp »
-dessin drawString « help.keyboard.camouflage »
-dessin drawString « help.keyboard.ladybug.move »
-dessin drawString « help.keyboard.ghost.move »
-dessin drawString « help.keyboard.multi.player »
-dessin drawString « help.keyboard.pause »
-dessin drawString « help.keyboard.escape »
+dessin drawString « help.keyboard.title » -28 -264
+dessin drawString « help.keyboard.sound » -28 -207
+dessin drawString « help.keyboard.ladybug.skin » -56 -150
+dessin drawString « help.keyboard.ghost.headband » -64 -93
+dessin drawString « help.keyboard.ghost.hat » -44 -37
+dessin drawString « help.keyboard.lamp » -24 19
+dessin drawString « help.keyboard.camouflage » -48 76
+dessin drawString « help.keyboard.ladybug.move » -56 133
+dessin drawString « help.keyboard.ghost.move » -48 189
+dessin drawString « help.keyboard.multi.player » -56 246
+dessin drawString « help.keyboard.pause » -28 303
+dessin drawString « help.keyboard.escape » -32 360
 == aide de la manette
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « help.xbox.title »
-dessin drawString « help.xbox.yes »
-dessin drawString « help.xbox.no »
-dessin drawString « help.xbox.multi.player »
-dessin drawString « help.xbox.pause »
-dessin drawString « help.xbox.escape »
-dessin drawString « help.xbox.sound »
-dessin drawString « help.xbox.ladybug.skin »
-dessin drawString « help.xbox.ghost.headband »
-dessin drawString « help.xbox.ghost.hat »
-dessin drawString « help.xbox.ladybug.move »
-dessin drawString « help.xbox.ghost.move »
+dessin drawString « help.xbox.title » -12 -264
+dessin drawString « help.xbox.yes » -4 -207
+dessin drawString « help.xbox.no » 0 -150
+dessin drawString « help.xbox.multi.player » -40 -93
+dessin drawString « help.xbox.pause » -12 -37
+dessin drawString « help.xbox.escape » -16 19
+dessin drawString « help.xbox.sound » -12 76
+dessin drawString « help.xbox.ladybug.skin » -40 133
+dessin drawString « help.xbox.ghost.headband » -48 189
+dessin drawString « help.xbox.ghost.hat » -28 246
+dessin drawString « help.xbox.ladybug.move » -40 303
+dessin drawString « help.xbox.ghost.move » -32 360
 == manette branchée
 dessin create
-dessin translate
+dessin translate 52 0
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « sOrAToStart »
-dessin drawString « f1OrViewForHelp »
+dessin drawString « sOrAToStart » 4 0
+dessin drawString « f1OrViewForHelp » -12 96
 == mode debug
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffff0000
-dessin drawOval
+dessin drawOval -15 -15 80 80
 dessin getStroke
 dessin getComposite
 dessin setComposite
 dessin setColor #ffff0000
 dessin setStroke
-dessin drawLine
+dessin drawLine 25 25 72 72
 dessin setComposite
-dessin drawImage [image]
+dessin drawImage [image] 60 60 24 24
 dessin setStroke
 dessin setComposite
 dessin setColor #ffffffff
@@ -599,10 +599,10 @@ dessin setStroke
 dessin setStroke
 == vie gagnée
 dessin create
-dessin translate
-dessin drawImage [Ladybug]
+dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
-dessin drawImage [fantôme]
+dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
@@ -612,5 +612,5 @@ dessin getComposite
 dessin setComposite
 dessin setFont
 dessin setColor #ffffc424
-dessin drawString « newLife »
+dessin drawString « newLife » -4 0
 dessin setComposite
