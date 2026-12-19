@@ -23,6 +23,8 @@ import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
 import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
@@ -62,19 +64,20 @@ import com.kycox.game.tools.Position;
 /**
  * Golden master des écrans de {@link CentralView} (étape E) : pour chaque état
  * du jeu et chaque état de Ladybug, le journal des appels de dessin (méthode,
- * texte, image) doit rester celui de la référence {@code central-view-screens}.
+ * texte, image, coordonnées) doit rester celui de la référence {@code central-view-screens}.
  *
- * <p>Les coordonnées ne sont pas écrites : elles dépendent des mesures de la
- * police, qui peuvent varier d'une machine à l'autre. Les textes viennent d'un
- * faux paquet de messages qui rend la clé demandée.
+ * <p>Les coordonnées sont calculées avec des mesures de police fixes
+ * ({@code LETTER_WIDTH} pixels par lettre), pour être les mêmes sur toutes les
+ * machines. Les textes viennent d'un faux paquet de messages qui rend la clé
+ * demandée.
  */
 class CentralViewScreensGoldenTest {
 	private static final Position ORIGIN = new Position(0, 0);
 	private static final Image GHOST = image();
 	private static final Image LADYBUG = image();
 	private static final Image DYING_LADYBUG = image();
-	/** Un vrai dessin, qui ne sert qu'à mesurer les textes à la place du dessin simulé. */
-	private static final Graphics2D MEASURING = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
+	/** Mesures de police fixes : chaque lettre fait cette largeur, sur toutes les machines. */
+	private static final int LETTER_WIDTH = 8;
 	private static final Map<Image, String> IMAGE_NAMES = Map.of(GHOST, "fantôme", LADYBUG, "Ladybug", DYING_LADYBUG,
 	        "Ladybug mourante");
 
@@ -94,7 +97,12 @@ class CentralViewScreensGoldenTest {
 		when(ladybugDyingView.getImage(any())).thenReturn(DYING_LADYBUG);
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, mock(KeyboardController.class), ladybugDyingView, ladybugView,
-		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class));
+		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class)) {
+			@Override
+			public FontMetrics getFontMetrics(Font font) {
+				return fixedMetrics(font);
+			}
+		};
 		view.setSize(200, 200);
 	}
 
@@ -135,8 +143,7 @@ class CentralViewScreensGoldenTest {
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var graphics = mock(Graphics2D.class);
 		when(graphics.create()).thenReturn(mock(Graphics2D.class));
-		when(graphics.getFontMetrics(any())).thenAnswer(call -> MEASURING.getFontMetrics(call.getArgument(0)));
-		when(graphics.getFontMetrics()).thenAnswer(call -> MEASURING.getFontMetrics());
+		when(graphics.getFontMetrics(any())).thenAnswer(call -> fixedMetrics(call.getArgument(0)));
 
 		view.paintComponent(graphics);
 
@@ -156,15 +163,39 @@ class CentralViewScreensGoldenTest {
 		}
 	}
 
-	/** Textes, images et couleurs seulement : les coordonnées et les polices dépendent de la machine. */
+	/** Textes, images, couleurs et nombres (coordonnées) ; les autres objets ne sont pas décrits. */
 	private static void describeArgument(StringBuilder journal, Object argument) {
-		if (argument instanceof String text) {
+		if (argument instanceof Number number) {
+			journal.append(' ').append(number);
+		} else if (argument instanceof String text) {
 			journal.append(" « ").append(text).append(" »");
 		} else if (argument instanceof Image image) {
 			journal.append(" [").append(IMAGE_NAMES.getOrDefault(image, "image")).append(']');
 		} else if (argument instanceof Color color) {
 			journal.append(" #").append(Integer.toHexString(color.getRGB()));
 		}
+	}
+
+	/** Des mesures qui ne dépendent pas de la machine : coordonnées identiques partout. */
+	private static FontMetrics fixedMetrics(Font font) {
+		return new FontMetrics(font) {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public int stringWidth(String text) {
+				return LETTER_WIDTH * text.length();
+			}
+
+			@Override
+			public int getAscent() {
+				return 2 * LETTER_WIDTH;
+			}
+
+			@Override
+			public int getDescent() {
+				return LETTER_WIDTH / 2;
+			}
+		};
 	}
 
 	private static Image image() {
