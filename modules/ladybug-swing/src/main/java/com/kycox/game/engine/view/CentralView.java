@@ -141,15 +141,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	/** L'écran des états sans écran à eux : la partie. */
 	private final transient ScreenDrawing inGameScreen = this::drawInGameScreen;
 
-	public CentralView(GhostView ghostView,
-					   KeyboardController keyboardController,
-					   LadybugDyingView ladybugDyingView,
-					   LadybugView ladybugView,
-					   ScreenBlockView screenBlockView,
-					   LadybugMessagesBundle ladybugMessagesBundle,
-					   LocalPreferences localPreferences,
-					   MazeTheme mazeTheme,
-					   LampVeil lampVeil)  {
+	public CentralView(GhostView ghostView, KeyboardController keyboardController, LadybugDyingView ladybugDyingView,
+	        LadybugView ladybugView, ScreenBlockView screenBlockView, LadybugMessagesBundle ladybugMessagesBundle,
+	        LocalPreferences localPreferences, MazeTheme mazeTheme, LampVeil lampVeil) {
 		this.lampVeil = lampVeil;
 		this.localPreferences = localPreferences;
 		this.mazeTheme = mazeTheme;
@@ -364,15 +358,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	 * et Échap ajoutés).
 	 */
 	private void drawCenterTextLines(Graphics2D g2d, String... lines) {
-		var x = widthInPixels();
-		var y = heightInPixels();
-		var metr = getFontMetrics(defaultFont);
-		g2d.setColor(Color.white);
-		g2d.setFont(defaultFont);
-		var top = y / 2.0 - 6.5 * GameMainConstants.BLOCK_SIZE;
+		var metrics = useDefaultTextStyle(g2d);
+		var top = heightInPixels() / 2.0 - 6.5 * GameMainConstants.BLOCK_SIZE;
 		var gap = lines.length > 1 ? 13.0 * GameMainConstants.BLOCK_SIZE / (lines.length - 1) : 0;
 		for (var i = 0; i < lines.length; i++) {
-			PadIcons.draw(g2d, lines[i], (x - PadIcons.width(lines[i], metr)) / 2, (int) (top + i * gap), metr);
+			PadIcons.draw(g2d, lines[i], centeredX(PadIcons.width(lines[i], metrics)), (int) (top + i * gap), metrics);
 		}
 	}
 
@@ -465,9 +455,9 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 
 	private void drawLadybug(Graphics2D g2d, LadybugCommun ladybugCommon) {
 		var viewDirection = snapshot.ladybug().viewDirection();
-		var getPosition = snapshot.ladybug().position();
+		var position = snapshot.ladybug().position();
 		var image = ladybugCommon.getImage(viewDirection);
-		g2d.drawImage(image, getPosition.x() + 1, getPosition.y() + 1, this);
+		g2d.drawImage(image, position.x() + 1, position.y() + 1, this);
 	}
 
 	private void drawMaze(Graphics2D g2d) {
@@ -517,11 +507,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private void drawScoresIncrement(Graphics2D g2d) {
 		g2d.setColor(Color.WHITE);
 		g2d.setFont(scoreFont);
-		var metr = getFontMetrics(scoreFont);
+		var metrics = getFontMetrics(scoreFont);
 		// Affichage des scores incréments : ils montent et s'effacent, comme « +1 VIE »
 		var previous = g2d.getComposite();
 		for (ScoreMessageSnapshot message : snapshot.scoreMessages()) {
-			var x = message.position().x() + GameMainConstants.BLOCK_SIZE / 2 - metr.stringWidth(message.value()) / 2;
+			var x = message.position().x() + GameMainConstants.BLOCK_SIZE / 2 - metrics.stringWidth(message.value()) / 2;
 			var y = message.position().y() + GameMainConstants.BLOCK_SIZE / 2 - (int) (message.progress() * SCORE_MESSAGE_RISE);
 			g2d.setComposite(AlphaComposite.SrcOver.derive((float) Math.max(0, Math.min(1, 1 - message.progress()))));
 			g2d.drawString(message.value() + message.messageType().getEndMessage(), x, y);
