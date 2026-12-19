@@ -4,8 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Outils d'images (étape 3.5.5) : redimensionner, superposer, pivoter.
@@ -63,5 +67,27 @@ class ImageUtilsTest {
 		assertThat(rotated.getWidth()).isEqualTo(3);
 		assertThat(new Color(rotated.getRGB(2, 2))).isEqualTo(Color.BLUE);
 		assertThat(new Color(rotated.getRGB(0, 0))).isEqualTo(Color.RED);
+	}
+
+	/**
+	 * Golden master : la rotation du vrai sprite de Ladybug garde exactement les
+	 * pixels obtenus avant le refactoring (étape C). Un seul pixel déplacé change
+	 * l'empreinte.
+	 */
+	@ParameterizedTest(name = "rotation de {0} degrés")
+	@CsvSource({ "0, 46, 46, 881255041", "90, 46, 46, -1831853439", "-90, 46, 46, -1151083391",
+	        "180, 46, 46, -822961023", "45, 65, 65, 1419451733" })
+	@DisplayName("la rotation du sprite de Ladybug garde exactement ses pixels")
+	void rotationKeepsEveryPixelOfTheLadybugSprite(int angle, int width, int height, int fingerprint) {
+		var rotated = (BufferedImage) ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_FULL.getImage(), angle);
+
+		assertThat(rotated.getWidth()).isEqualTo(width);
+		assertThat(rotated.getHeight()).isEqualTo(height);
+		assertThat(fingerprintOf(rotated)).isEqualTo(fingerprint);
+	}
+
+	private static int fingerprintOf(BufferedImage image) {
+		var width = image.getWidth();
+		return Arrays.hashCode(image.getRGB(0, 0, width, image.getHeight(), null, 0, width));
 	}
 }
