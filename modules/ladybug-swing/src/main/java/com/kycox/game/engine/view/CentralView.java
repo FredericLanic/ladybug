@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,45 +16,47 @@
  */
 package com.kycox.game.engine.view;
 
-import com.kycox.game.tools.Perception;
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.engine.view.images.GameFont;
-import com.kycox.game.constant.ladybug.LadybugStatus;
-import com.kycox.game.engine.controller.KeyboardController;
-import com.kycox.game.engine.message.LadybugMessagesBundle;
-import com.kycox.game.engine.event.EventGameModel;
-import com.kycox.game.constant.game.GameStatus;
-import com.kycox.game.tools.Utils;
-import com.kycox.game.engine.view.fps.FpsCamera;
-import com.kycox.game.engine.view.fps.FpsRenderer;
-import com.kycox.game.engine.view.fps.FpsSprites;
-import com.kycox.game.engine.view.ghost.GhostView;
-import com.kycox.game.engine.view.ladybug.LadybugCommun;
-import com.kycox.game.engine.view.ladybug.LadybugDyingView;
-import com.kycox.game.engine.view.ladybug.LadybugView;
-import com.kycox.game.engine.view.map.HiddenZoneMask;
-import com.kycox.game.engine.view.map.LampVeil;
-import com.kycox.game.engine.view.map.ScreenBlockView;
+import java.awt.*;
+import java.io.Serial;
+import java.util.List;
+import java.util.stream.IntStream;
+
+import javax.swing.*;
+
 import jakarta.annotation.PostConstruct;
 import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
-import com.kycox.game.launcher.GuiComponent;
-import com.kycox.game.engine.view.map.MazeTheme;
+
+import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.engine.controller.KeyboardController;
+import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.message.LadybugMessagesBundle;
+import com.kycox.game.engine.view.fps.FpsCamera;
+import com.kycox.game.engine.view.fps.FpsRenderer;
+import com.kycox.game.engine.view.fps.FpsSprites;
 import com.kycox.game.engine.view.ghost.GhostPalette;
+import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ghost.GhostsBodyImages;
-import java.util.List;
-import java.util.stream.IntStream;
+import com.kycox.game.engine.view.images.GameFont;
+import com.kycox.game.engine.view.ladybug.LadybugCommun;
+import com.kycox.game.engine.view.ladybug.LadybugDyingView;
+import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.engine.view.map.HiddenZoneMask;
+import com.kycox.game.engine.view.map.LampVeil;
+import com.kycox.game.engine.view.map.MazeTheme;
+import com.kycox.game.engine.view.map.ScreenBlockView;
+import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.ScoreMessageSnapshot;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Perception;
+import com.kycox.game.tools.Utils;
 import com.kycox.game.visibility.VisibilityRule;
-
-import javax.swing.*;
-import java.awt.*;
-import java.io.Serial;
 
 @GuiComponent
 public class CentralView extends JPanel implements ApplicationListener<EventGameModel> {
@@ -452,20 +454,17 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 	}
 
+	/** Une ligne de texte centrée, juste au-dessus du milieu de l'écran. */
 	private void drawOneCenterTextLine(Graphics2D g2d, String text) {
-		var x = widthInPixels();
-		var y = heightInPixels();
-		var metr = getFontMetrics(defaultFont);
-		g2d.setColor(Color.white);
-		g2d.setFont(defaultFont);
-		g2d.drawString(text, (x - metr.stringWidth(text)) / 2, y / 2 - GameMainConstants.BLOCK_SIZE);
+		var metrics = useDefaultTextStyle(g2d);
+		g2d.drawString(text, centeredX(metrics.stringWidth(text)), middleY() - GameMainConstants.BLOCK_SIZE);
 	}
 
 	/** Écran d'accueil : les fantômes alignés au milieu de l'écran, sous le message de bienvenue. */
 	private void drawPresentationGhosts(Graphics2D g2d) {
 		var ghosts = snapshot.ghosts();
 		var firstX = widthInPixels() / 2 - (PRESENTATION_ROW_WIDTH_IN_BLOCKS * GameMainConstants.BLOCK_SIZE) / 2;
-		var y = heightInPixels() / 2;
+		var y = middleY();
 		IntStream.range(0, ghosts.size())
 		        .forEach(rank -> g2d.drawImage(ghostView.getImage(ghosts.get(rank)),
 		                firstX + rank * PRESENTATION_GHOST_SPACING_IN_BLOCKS * GameMainConstants.BLOCK_SIZE, y, this));
@@ -486,25 +485,38 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		g2d.setComposite(previous);
 	}
 
+	/** Trois lignes de texte centrées, à deux cases d'écart, autour du milieu de l'écran. */
 	private void drawThreeCenterTextLines(Graphics2D g2d, String line1, String line2, String line3) {
-		var x = widthInPixels();
-		var y = heightInPixels();
-		var metr = getFontMetrics(defaultFont);
-		g2d.setColor(Color.white);
-		g2d.setFont(defaultFont);
-		g2d.drawString(line1, (x - metr.stringWidth(line1)) / 2, y / 2 - 2 * GameMainConstants.BLOCK_SIZE);
-		g2d.drawString(line2, (x - metr.stringWidth(line2)) / 2, y / 2);
-		g2d.drawString(line3, (x - metr.stringWidth(line3)) / 2, y / 2 + 2 * GameMainConstants.BLOCK_SIZE);
+		var metrics = useDefaultTextStyle(g2d);
+		g2d.drawString(line1, centeredX(metrics.stringWidth(line1)), middleY() - 2 * GameMainConstants.BLOCK_SIZE);
+		g2d.drawString(line2, centeredX(metrics.stringWidth(line2)), middleY());
+		g2d.drawString(line3, centeredX(metrics.stringWidth(line3)), middleY() + 2 * GameMainConstants.BLOCK_SIZE);
 	}
 
+	/** Deux lignes centrées autour du milieu de l'écran, symboles de manette compris. */
 	private void drawTwoCenterTextLines(Graphics2D g2d, String line1, String line2) {
-		var x = widthInPixels();
-		var y = heightInPixels();
-		var metr = getFontMetrics(defaultFont);
+		var metrics = useDefaultTextStyle(g2d);
+		PadIcons.draw(g2d, line1, centeredX(PadIcons.width(line1, metrics)), middleY() - GameMainConstants.BLOCK_SIZE,
+		        metrics);
+		PadIcons.draw(g2d, line2, centeredX(PadIcons.width(line2, metrics)), middleY() + GameMainConstants.BLOCK_SIZE,
+		        metrics);
+	}
+
+	/** Pose la couleur et la police des messages du centre de l'écran, et rend leurs mesures. */
+	private FontMetrics useDefaultTextStyle(Graphics2D g2d) {
 		g2d.setColor(Color.white);
 		g2d.setFont(defaultFont);
-		PadIcons.draw(g2d, line1, (x - PadIcons.width(line1, metr)) / 2, y / 2 - GameMainConstants.BLOCK_SIZE, metr);
-		PadIcons.draw(g2d, line2, (x - PadIcons.width(line2, metr)) / 2, y / 2 + GameMainConstants.BLOCK_SIZE, metr);
+		return getFontMetrics(defaultFont);
+	}
+
+	/** Abscisse qui centre un texte de cette largeur dans le labyrinthe. */
+	private int centeredX(int textWidth) {
+		return (widthInPixels() - textWidth) / 2;
+	}
+
+	/** Ordonnée du milieu du labyrinthe. */
+	private int middleY() {
+		return heightInPixels() / 2;
 	}
 
 	@PostConstruct

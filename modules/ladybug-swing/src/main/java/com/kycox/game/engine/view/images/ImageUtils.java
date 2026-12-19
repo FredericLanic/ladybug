@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -19,20 +19,27 @@ package com.kycox.game.engine.view.images;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 
+/**
+ * Outils d'images pour l'affichage : superposer, redimensionner et tourner.
+ */
 public final class ImageUtils {
 	/**
-	 * Superpose deux images : la seconde est dessinée par-dessus la première, à
-	 * la taille de la première.
+	 * Superpose deux images : le premier plan est dessiné par-dessus le fond, à
+	 * la taille du fond.
 	 */
-	public static Image appendImages(Image image1, Image image2) {
-		var merged = toArgb(image1);
+	public static Image appendImages(Image background, Image foreground) {
+		var merged = toArgb(background);
 		var graphics2D = merged.createGraphics();
-		graphics2D.drawImage(image2, 0, 0, null);
+		graphics2D.drawImage(foreground, 0, 0, null);
 		graphics2D.dispose();
 		return merged;
 	}
 
-	// https://www.baeldung.com/java-resize-image
+	/**
+	 * Redimensionne une image à la taille demandée, sans transparence.
+	 * <p>
+	 * Méthode décrite sur https://www.baeldung.com/java-resize-image
+	 */
 	public static Image resizeImage(Image originalImage, int targetWidth, int targetHeight) {
 		var resizedImage = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);
 		var graphics2D = resizedImage.createGraphics();
