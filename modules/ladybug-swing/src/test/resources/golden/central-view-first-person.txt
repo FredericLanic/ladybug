@@ -28,7 +28,7 @@ vue fillRect 8 60 1 80
 vue setColor #ff3044a5
 vue fillRect 9 60 1 80
 vue setColor #ff3044a5
-vue fillRect 10 59 1 81
+vue fillRect 10 60 1 80
 vue setColor #ff3044a5
 vue fillRect 11 59 1 81
 vue setColor #ff3044a5
@@ -139,12 +139,12 @@ vue setColor #ff3044a5
 vue fillRect 64 60 1 80
 vue setColor #ff3044a5
 vue fillRect 65 59 1 81
-vue setColor #ff3044a4
+vue setColor #ff3044a5
 vue fillRect 66 60 1 80
 vue setColor #ff3044a5
 vue fillRect 67 60 1 80
 vue setColor #ff3044a5
-vue fillRect 68 59 1 81
+vue fillRect 68 60 1 80
 vue setColor #ff3044a5
 vue fillRect 69 60 1 80
 vue setColor #ff3044a5
@@ -270,10 +270,10 @@ vue fillRect 129 59 1 81
 vue setColor #ff3044a5
 vue fillRect 130 60 1 80
 vue setColor #ff3044a5
-vue fillRect 131 59 1 81
+vue fillRect 131 60 1 80
 vue setColor #ff3044a5
 vue fillRect 132 60 1 80
-vue setColor #ff3044a4
+vue setColor #ff3044a5
 vue fillRect 133 60 1 80
 vue setColor #ff3044a5
 vue fillRect 134 59 1 81
@@ -386,7 +386,7 @@ vue fillRect 187 60 1 80
 vue setColor #ff3044a5
 vue fillRect 188 59 1 81
 vue setColor #ff3044a5
-vue fillRect 189 59 1 81
+vue fillRect 189 60 1 80
 vue setColor #ff3044a5
 vue fillRect 190 60 1 80
 vue setColor #ff3044a5
@@ -509,7 +509,7 @@ vue fillRect 28 59 1 81
 vue setColor #ff24337b
 vue fillRect 29 59 1 81
 vue setColor #ff24337b
-vue fillRect 30 60 1 80
+vue fillRect 30 59 1 81
 vue setColor #ff24337b
 vue fillRect 31 60 1 80
 vue setColor #ff24337b
@@ -711,7 +711,7 @@ vue fillRect 129 59 1 81
 vue setColor #ff24337b
 vue fillRect 130 60 1 80
 vue setColor #ff24337b
-vue fillRect 131 59 1 81
+vue fillRect 131 60 1 80
 vue setColor #ff24337b
 vue fillRect 132 60 1 80
 vue setColor #ff24337b

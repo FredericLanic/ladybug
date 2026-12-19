@@ -61,8 +61,8 @@ public final class RayCaster {
 		if (maze.cellAt(new Position(cellX, cellY)) == null) {
 			return new Hit(0, Face.NORTH, 0);
 		}
-		var dirX = Math.cos(angle);
-		var dirY = Math.sin(angle);
+		var dirX = StrictMath.cos(angle);
+		var dirY = StrictMath.sin(angle);
 		// distance à parcourir le long du rayon pour traverser une case entière
 		var deltaX = dirX == 0 ? Double.POSITIVE_INFINITY : Math.abs(1 / dirX);
 		var deltaY = dirY == 0 ? Double.POSITIVE_INFINITY : Math.abs(1 / dirY);
