@@ -50,10 +50,17 @@ public class GameMessaging {
 
 	/** « manette 2 deconnectee : blub attend » (C57) : la partie est mise en pause. */
 	public void addPadLost(int padNumber, String character) {
-		// Ladybug a son nom dans chaque langue (« cox » en français) ; les fantômes gardent le leur
-		var name = "Ladybug".equals(character) ? ladybugMessagesBundle.getMessage("msg.ladybug")
+		addFormatted("msg.padLost", padNumber, displayedName(character));
+	}
+
+	private void addFormatted(String key, Object... arguments) {
+		messages.add(MessageFormat.format(ladybugMessagesBundle.getMessage(key), arguments));
+	}
+
+	/** Ladybug a son nom dans chaque langue (« cox » en français) ; les fantômes gardent le leur. */
+	private String displayedName(String character) {
+		return "Ladybug".equals(character) ? ladybugMessagesBundle.getMessage("msg.ladybug")
 		        : character.toLowerCase(Locale.ROOT);
-		messages.add(MessageFormat.format(ladybugMessagesBundle.getMessage("msg.padLost"), padNumber, name));
 	}
 
 	public void addPlayerMode(boolean isMultiPlayer) {
