@@ -115,6 +115,12 @@ class ArchitectureTest {
 	static final ArchRule noCyclesBetweenTopLevelPackages = slices().matching("com.kycox.game.(*)..").should()
 	        .beFreeOfCycles();
 
+	/** Sur un poste, pas de serveur : le bureau et le futur libGDX n'en dépendent jamais. */
+	@ArchTest
+	static final ArchRule desktopDoesNotKnowTheServer = noClasses().should().dependOnClassesThat()
+	        .resideInAPackage("com.kycox.game.server..")
+	        .because("la partie sur un poste se joue sans serveur (décision du 19/12/2026)");
+
 	/**
 	 * La vue se sert de ses sous-paquets ({@code screen}, {@code fps}…), jamais
 	 * l'inverse : la règle précédente ne voit que les grands packages, pas une
