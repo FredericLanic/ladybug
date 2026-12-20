@@ -45,7 +45,7 @@ class GhostTargetDrawingTest {
 	private static final Position TARGET = new Position(4, 1);
 
 	private final BodiesDrawing bodies = new BodiesDrawing(mock(GhostView.class), mock(LampVeil.class),
-	        new LocalPreferences());
+	        new LocalPreferences(), new ProtectionBlink());
 
 	private static GhostSnapshot redGhostAtOrigin(Position target) {
 		var origin = new Position(0, 0);

@@ -20,6 +20,8 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
 
+import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import com.kycox.game.tools.GameMainConstants;
@@ -92,10 +94,16 @@ final class RoomScreen implements GameScreen {
 		return character.substring(0, 1).toLowerCase() + character.substring(1).toUpperCase();
 	}
 
-	/** Le fantôme dans sa couleur ; sinon, un Ladybug. */
+	/** Le fantôme ou le Ladybug, dans sa couleur. */
 	private Image imageOf(String character, ScreenFrame frame) {
 		return frame.snapshot().ghosts().stream().filter(ghost -> ghost.name().equals(character)).findFirst()
 		        .map(ghost -> GhostsBodyImages.of(ghost.color()).getImage())
-		        .orElseGet(() -> characters.ladybug().getImage(GameMainConstants.POINT_RIGHT));
+		        .orElseGet(() -> ladybugImage(character, frame));
+	}
+
+	private Image ladybugImage(String name, ScreenFrame frame) {
+		var color = frame.snapshot().ladybugs().stream().filter(ladybug -> ladybug.name().equals(name)).findFirst()
+		        .map(LadybugSnapshot::color).orElse(LadybugColor.BLUE);
+		return characters.ladybug().getImage(GameMainConstants.POINT_RIGHT, color);
 	}
 }

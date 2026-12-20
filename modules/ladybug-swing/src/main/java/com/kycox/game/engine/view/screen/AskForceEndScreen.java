@@ -36,7 +36,7 @@ final class AskForceEndScreen implements GameScreen {
 
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
-		bodies.drawLadybug(g2d, frame, ladybugView);
+		bodies.drawLadybugs(g2d, frame, ladybugView);
 		bodies.drawGhosts(g2d, frame);
 		text.twoLines(g2d, frame, messages.get("exitGame"), messages.get("yesNo"));
 	}

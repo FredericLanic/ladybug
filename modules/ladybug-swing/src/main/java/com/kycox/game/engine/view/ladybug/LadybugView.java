@@ -16,7 +16,11 @@
  */
 package com.kycox.game.engine.view.ladybug;
 
-import com.kycox.game.engine.view.body.BodyImg;
+import java.awt.Image;
+import java.util.List;
+
+import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.tools.Position;
 import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.engine.view.images.TimerView;
 import com.kycox.game.launcher.GuiComponent;
@@ -29,35 +33,34 @@ import javax.swing.Timer;
 /** Ladybug en jeu : la bouche s'ouvre et se ferme au rythme de sa minuterie. */
 @GuiComponent
 public class LadybugView extends LadybugCommun implements TimerView {
-	private final BodyImg ladybugFull01 = new BodyImg(LadybugImages.LADYBUG_UP_FULL.getImage());
-	private final BodyImg ladybugFull02 = new BodyImg(LadybugImages.LADYBUG_UP_FULL.getImage());
-	private final BodyImg ladybugUp1 = new BodyImg(LadybugImages.LADYBUG_UP_1.getImage());
-	private final BodyImg ladybugUp2 = new BodyImg(LadybugImages.LADYBUG_UP_2.getImage());
-	private final BodyImg ladybugUp3 = new BodyImg(LadybugImages.LADYBUG_UP_1.getImage());
+	/** Les images de la bouche qui s'ouvre et se ferme, dans l'ordre. */
+	private static final List<LadybugImages> MOUTH = List.of(LadybugImages.LADYBUG_UP_FULL,
+	        LadybugImages.LADYBUG_UP_1, LadybugImages.LADYBUG_UP_2, LadybugImages.LADYBUG_UP_1,
+	        LadybugImages.LADYBUG_UP_FULL);
+	/** La même pour tous les Ladybug : ils croquent au même rythme. */
+	private int step;
 
 	/** @param gameProperties les réglages : peau de Ladybug et volume des personnages */
 	public LadybugView(GameProperties gameProperties) {
 		super(gameProperties);
 	}
 
+	public Image getImage(Position direction, LadybugColor color) {
+		return dressed(currentFrame().getImage(color), direction);
+	}
+
+	LadybugImages currentFrame() {
+		return MOUTH.get(step);
+	}
+
 	@Override
 	public void doAction() {
-		setNextImage();
+		step = (step + 1) % MOUTH.size();
 	}
 
 	@PostConstruct
 	private void init() {
-		initUpImages();
 		var timer = createTimer();
 		timer.start();
-	}
-
-	private void initUpImages() {
-		ladybugFull01.setNext(ladybugUp1);
-		ladybugUp1.setNext(ladybugUp2);
-		ladybugUp2.setNext(ladybugUp3);
-		ladybugUp3.setNext(ladybugFull02);
-		ladybugFull02.setNext(ladybugFull01);
-		setBodyUpCurrent(ladybugFull01);
 	}
 }

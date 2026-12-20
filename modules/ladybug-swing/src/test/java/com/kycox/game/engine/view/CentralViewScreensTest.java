@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.menu.DesktopMenu;
@@ -229,8 +230,9 @@ class CentralViewScreensTest {
 
 		paint(GameStatus.PROGRAM_LOBBY, ladybug(LadybugStatus.NORMAL), false);
 
-		verify(ladybugView, atLeastOnce()).getImage(GameMainConstants.POINT_RIGHT);
+		verify(ladybugView, atLeastOnce()).getImage(GameMainConstants.POINT_RIGHT, LadybugColor.BLUE);
 		verify(messages).getMessage("room.watching");
+		verify(localRoom).seats();
 		verify(messages).getMessage("room.needLadybug");
 	}
 
@@ -239,8 +241,7 @@ class CentralViewScreensTest {
 	void dyingLadybugUsesTheDyingView() {
 		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DYING), false);
 
-		verify(ladybugDyingView).inProgress(1000);
-		verify(ladybugDyingView).getImage(ORIGIN);
+		verify(ladybugDyingView).nextImage(any());
 	}
 
 	@Test
@@ -248,7 +249,7 @@ class CentralViewScreensTest {
 	void deadLadybugResetsTheDyingView() {
 		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DEAD), false);
 
-		verify(ladybugDyingView).init();
+		verify(ladybugDyingView).forget("Ladybug");
 	}
 
 	@Test
@@ -282,7 +283,7 @@ class CentralViewScreensTest {
 
 		paint(GameStatus.IN_GAME);
 
-		verify(ladybugView).getImage(ORIGIN);
+		verify(ladybugView).getImage(ORIGIN, LadybugColor.BLUE);
 	}
 
 	@Test

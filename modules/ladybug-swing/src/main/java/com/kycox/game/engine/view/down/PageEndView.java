@@ -91,7 +91,7 @@ public class PageEndView extends JPanel implements ApplicationListener<EventGame
 		statusGameView.setGhostPlayers(snapshot.ghosts().stream().filter(GhostSnapshot::countsLives)
 		        .map(ghost -> new StatusGameView.PlayerLives(ghostView.getImage(ghost), ghost.leftLifes()))
 		        .toList());
-		statusGameView.setImageLadybugPlayer(ladybugView.getStaticView());
+		statusGameView.setImageLadybugPlayer(ladybugView.getStaticView(snapshot.ladybug().color()));
 		statusGameView.setInGame(snapshot.isInGame());
 		statusGameView.setLadybugNbrLifes(snapshot.ladybug().leftLifes());
 		statusGameView.setScore(snapshot.score());

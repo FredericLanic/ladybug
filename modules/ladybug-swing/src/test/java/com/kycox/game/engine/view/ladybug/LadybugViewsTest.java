@@ -20,6 +20,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.engine.view.images.ImageUtils;
+import com.kycox.game.snapshot.LadybugSnapshot;
+import com.kycox.game.tools.Position;
 import com.kycox.game.engine.view.images.GameImages;
 import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.properties.GameProperties;
@@ -28,6 +33,7 @@ import com.kycox.game.tools.GameMainConstants;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -68,46 +74,71 @@ class LadybugViewsTest {
 		return copy.getRGB(0, 0, copy.getWidth(), copy.getHeight(), null, 0, copy.getWidth());
 	}
 
+	private static final Position UP = GameMainConstants.POINT_UP;
+
+	private static LadybugSnapshot dying(String name, LadybugColor color, long duration) {
+		return new LadybugSnapshot(name, color, UP, UP, UP, LadybugStatus.DYING, 3, false, 0, false, false, duration,
+		        false);
+	}
+
+	private static int[] drawn(LadybugImages frame, LadybugColor color) {
+		return pixels(ImageUtils.rotateImage(frame.getImage(color), 0));
+	}
+
 	@Test
 	@DisplayName("Ladybug ouvre et ferme la bouche en cinq images, puis recommence")
 	void mouthAnimationLoopsOverFiveImages() {
-		var view = prepared(new LadybugView(properties(false)), "initUpImages");
-		List<Image> images = new ArrayList<>();
+		var view = prepared(new LadybugView(properties(false)));
+		List<LadybugImages> frames = new ArrayList<>();
 		for (var step = 0; step < 5; step++) {
-			images.add(view.getBodyUpCurrent().getImage());
+			frames.add(view.currentFrame());
 			view.doAction();
 		}
-		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(images.get(0));
-		assertThat(images).containsExactly(LadybugImages.LADYBUG_UP_FULL.getImage(),
-		        LadybugImages.LADYBUG_UP_1.getImage(), LadybugImages.LADYBUG_UP_2.getImage(),
-		        LadybugImages.LADYBUG_UP_1.getImage(), LadybugImages.LADYBUG_UP_FULL.getImage());
+		assertThat(view.currentFrame()).isEqualTo(frames.getFirst());
+		assertThat(frames).containsExactly(LadybugImages.LADYBUG_UP_FULL, LadybugImages.LADYBUG_UP_1,
+		        LadybugImages.LADYBUG_UP_2, LadybugImages.LADYBUG_UP_1, LadybugImages.LADYBUG_UP_FULL);
 	}
 
 	@Test
 	@DisplayName("Au démarrage, Ladybug part de l'image bouche fermée et lance son minuteur")
 	void initStartsFromFullImage() {
 		var view = prepared(new LadybugView(properties(false)), "init");
-		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(LadybugImages.LADYBUG_UP_FULL.getImage());
+		assertThat(view.currentFrame()).isEqualTo(LadybugImages.LADYBUG_UP_FULL);
+	}
+
+	@ParameterizedTest
+	@EnumSource(LadybugColor.class)
+	@DisplayName("chaque couleur a ses dix images, toutes différentes de celles des autres couleurs")
+	void everyColorHasItsImages(LadybugColor color) {
+		var other = color == LadybugColor.BLUE ? LadybugColor.RED : LadybugColor.BLUE;
+		for (var frame : LadybugImages.values()) {
+			assertThat(frame.getImage(color).getWidth(null)).isPositive();
+		}
+		assertThat(drawn(LadybugImages.LADYBUG_UP_2, color))
+		        .isNotEqualTo(drawn(LadybugImages.LADYBUG_UP_2, other));
 	}
 
 	@Test
 	@DisplayName("Chaque direction a son angle : gauche, droite, haut et bas donnent des dessins différents")
 	void eachDirectionIsRotated() {
-		var view = prepared(new LadybugView(properties(false)), "initUpImages");
+		var view = prepared(new LadybugView(properties(false)));
 		view.doAction(); // bouche ouverte : l'image n'est pas symétrique
-		var up = Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_UP)));
-		assertThat(Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_ZERO)))).isEqualTo(up);
-		assertThat(List.of(up, Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_LEFT))),
-		        Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_RIGHT))),
-		        Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_DOWN))))).doesNotHaveDuplicates();
+		var drawings = List.of(UP, GameMainConstants.POINT_LEFT, GameMainConstants.POINT_RIGHT,
+		        GameMainConstants.POINT_DOWN).stream()
+		        .map(direction -> Arrays.toString(pixels(view.getImage(direction, LadybugColor.BLUE)))).toList();
+
+		assertThat(drawings).doesNotHaveDuplicates();
+		assertThat(Arrays.toString(pixels(view.getImage(GameMainConstants.POINT_ZERO, LadybugColor.BLUE))))
+		        .isEqualTo(drawings.getFirst());
 	}
 
 	@Test
-	@DisplayName("La vue fixe (écran de présentation) tient compte du skin")
+	@DisplayName("La vue fixe (bandeau des vies) tient compte du skin")
 	void staticViewFollowsSkin() {
-		var plain = prepared(new LadybugView(properties(false)), "initUpImages").getStaticView();
-		var withSkin = prepared(new LadybugView(properties(true)), "initUpImages").getStaticView();
-		assertThat(plain.getWidth(null)).isEqualTo(LadybugImages.LADYBUG_UP_2.getImage().getWidth(null));
+		var plain = prepared(new LadybugView(properties(false))).getStaticView(LadybugColor.GREEN);
+		var withSkin = prepared(new LadybugView(properties(true))).getStaticView(LadybugColor.GREEN);
+		assertThat(plain.getWidth(null))
+		        .isEqualTo(LadybugImages.LADYBUG_UP_2.getImage(LadybugColor.GREEN).getWidth(null));
 		assertThat(pixels(withSkin)).isNotEqualTo(pixels(plain));
 	}
 
@@ -115,30 +146,43 @@ class LadybugViewsTest {
 	@ValueSource(longs = { 1520, 3040 })
 	@DisplayName("Agonie : les dix images se répartissent sur la durée du son, puis plus rien")
 	void dyingImagesSpreadOverTheWholeSound(long duration) {
-		var view = prepared(new LadybugDyingView(properties(false)), "init", "initUpDirection");
-		List<Image> images = new ArrayList<>();
+		var view = prepared(new LadybugDyingView(properties(false)));
+		List<String> drawings = new ArrayList<>();
 		for (var beat = 1; beat * GameMainConstants.PACE <= duration; beat++) {
-			view.inProgress(duration);
-			view.getImage(GameMainConstants.POINT_UP);
-			var image = view.getBodyUpCurrent().getImage();
-			if (images.isEmpty() || images.getLast() != image) {
-				images.add(image);
+			var drawing = Arrays.toString(pixels(view.nextImage(dying("Cox", LadybugColor.RED, duration))));
+			if (drawings.isEmpty() || !drawings.getLast().equals(drawing)) {
+				drawings.add(drawing);
 			}
 		}
-		assertThat(images).containsExactly(LadybugImages.LADYBUG_UP_FULL.getImage(),
-		        LadybugImages.LADYBUG_UP_1.getImage(), LadybugImages.LADYBUG_UP_2.getImage(),
-		        LadybugImages.LADYBUG_UP_3.getImage(), LadybugImages.LADYBUG_UP_4.getImage(),
-		        LadybugImages.LADYBUG_UP_5.getImage(), LadybugImages.LADYBUG_UP_6.getImage(),
-		        LadybugImages.LADYBUG_UP_7.getImage(), LadybugImages.LADYBUG_UP_8.getImage(),
-		        LadybugImages.LADYBUG_UP_9.getImage(), GameImages.EMPTY.getImage());
+		assertThat(drawings).hasSize(11).startsWith(
+		        Arrays.toString(drawn(LadybugImages.LADYBUG_UP_FULL, LadybugColor.RED))).endsWith(
+		                Arrays.toString(pixels(ImageUtils.rotateImage(GameImages.EMPTY.getImage(), 0))));
+	}
+
+	@Test
+	@DisplayName("chaque Ladybug a sa propre agonie, qui repart du début après oubli")
+	void eachLadybugHasItsOwnAgony() {
+		var view = prepared(new LadybugDyingView(properties(false)));
+		var cox = dying("Cox", LadybugColor.BLUE, 400);
+		var first = pixels(view.nextImage(cox));
+		for (var beat = 0; beat < 5; beat++) {
+			view.nextImage(cox);
+		}
+
+		assertThat(pixels(view.nextImage(dying("Paprika", LadybugColor.BLUE, 400)))).isEqualTo(first);
+		assertThat(pixels(view.nextImage(cox))).isNotEqualTo(first);
+
+		view.forget("Cox");
+
+		assertThat(pixels(view.nextImage(cox))).isEqualTo(first);
 	}
 
 	@Test
 	@DisplayName("Agonie sans durée : l'image vide tout de suite")
 	void dyingWithoutDurationIsEmpty() {
-		var view = prepared(new LadybugDyingView(properties(false)), "init", "initUpDirection");
-		view.inProgress(0);
-		view.getImage(GameMainConstants.POINT_UP);
-		assertThat(view.getBodyUpCurrent().getImage()).isSameAs(GameImages.EMPTY.getImage());
+		var view = prepared(new LadybugDyingView(properties(false)));
+
+		assertThat(pixels(view.nextImage(dying("Cox", LadybugColor.BLUE, 0))))
+		        .isEqualTo(pixels(ImageUtils.rotateImage(GameImages.EMPTY.getImage(), 0)));
 	}
 }

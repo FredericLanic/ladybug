@@ -39,6 +39,7 @@ import com.kycox.game.engine.view.map.HiddenZoneMask;
 import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.engine.view.map.ScreenBlockView;
+import com.kycox.game.engine.view.screen.ProtectionBlink;
 import com.kycox.game.engine.view.screen.BodiesDrawing;
 import com.kycox.game.engine.view.screen.CenteredText;
 import com.kycox.game.engine.view.screen.CharacterViews;
@@ -76,6 +77,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient LampVeil lampVeil;
 	private final transient HiddenZoneMask hiddenZoneMask = new HiddenZoneMask();
 	private final transient NewLifeEffect newLifeEffect = new NewLifeEffect();
+	private final transient ProtectionBlink protectionBlink = new ProtectionBlink();
 	/** Prototype FPS : le labyrinthe vu des yeux de Ladybug. */
 	private final transient FirstPersonView firstPersonView;
 	/** Les écrans de la vue, un par état du jeu (pattern Strategy). */
@@ -93,7 +95,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var centeredText = new CenteredText(GameFont.PACFONT.getDefaultFont(), this::getFontMetrics);
 		var popups = new GamePopups(newLifeEffect, messages, mazeTheme, this::getFontMetrics);
 		this.screens = new GameScreens(new CharacterViews(ghostView, ladybugView, ladybugDyingView),
-		        new BodiesDrawing(ghostView, lampVeil, localPreferences), centeredText, messages, popups,
+		        new BodiesDrawing(ghostView, lampVeil, localPreferences, protectionBlink), centeredText, messages, popups,
 		        localPreferences, menu, room);
 	}
 
@@ -209,6 +211,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	public void onApplicationEvent(EventGameModel event) {
 		snapshot = event.getSnapshot();
 		newLifeEffect.beat(snapshot.ladybug().newLife());
+		protectionBlink.beat();
 		repaint();
 	}
 }

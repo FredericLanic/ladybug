@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.kycox.game.engine.view.body.BodyImg;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.view.images.ImageUtils;
 import com.kycox.game.engine.view.images.LadybugImages;
 import com.kycox.game.properties.GameProperties;
@@ -28,6 +28,7 @@ import com.kycox.game.tools.GameMainConstants;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.awt.Image;
 import java.awt.image.BufferedImage;
@@ -40,11 +41,14 @@ class LadybugCommunVolumeTest {
 
 	/** Une Ladybug sans minuterie : seules les images et les angles nous intéressent. */
 	private static final class TestLadybug extends LadybugCommun {
+		private static final Image UP = LadybugImages.LADYBUG_UP_FULL.getImage(LadybugColor.BLUE);
+
 		TestLadybug(GameProperties properties) {
 			super(properties);
-			addConvertPointToDegrees(GameMainConstants.POINT_UP, 0);
-			addConvertPointToDegrees(GameMainConstants.POINT_RIGHT, -90);
-			setBodyUpCurrent(new BodyImg(LadybugImages.LADYBUG_UP_FULL.getImage()));
+		}
+
+		Image getImage(com.kycox.game.tools.Position direction) {
+			return dressed(UP, direction);
 		}
 	}
 
@@ -52,7 +56,9 @@ class LadybugCommunVolumeTest {
 		var properties = mock(GameProperties.class);
 		when(properties.hasSpritesVolume()).thenReturn(volume);
 		when(properties.hasLadybugSkin()).thenReturn(skin);
-		return new TestLadybug(properties);
+		var ladybug = new TestLadybug(properties);
+		ReflectionTestUtils.invokeMethod(ladybug, "initConvertPointToDegrees");
+		return ladybug;
 	}
 
 	private static void assertSamePixels(Image actual, Image expected) {
@@ -91,7 +97,7 @@ class LadybugCommunVolumeTest {
 		var right = ladybug.getImage(GameMainConstants.POINT_RIGHT);
 
 		assertSamePixels(right, BallLighting.apply(
-		        ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_FULL.getImage(), -90)));
+		        ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_FULL.getImage(LadybugColor.BLUE), -90)));
 	}
 
 	@Test
@@ -99,7 +105,7 @@ class LadybugCommunVolumeTest {
 	void flatWhenVolumeIsOff() {
 		var flat = ladybug(false, false).getImage(GameMainConstants.POINT_UP);
 
-		assertSamePixels(flat, ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_FULL.getImage(), 0));
+		assertSamePixels(flat, ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_FULL.getImage(LadybugColor.BLUE), 0));
 	}
 
 	@Test
@@ -122,8 +128,8 @@ class LadybugCommunVolumeTest {
 	@Test
 	@DisplayName("l'image fixe (getStaticView) est éclairée aussi")
 	void staticViewIsLit() {
-		var lit = (BufferedImage) ladybug(true, false).getStaticView();
-		var flat = (BufferedImage) ladybug(false, false).getStaticView();
+		var lit = (BufferedImage) ladybug(true, false).getStaticView(LadybugColor.BLUE);
+		var flat = (BufferedImage) ladybug(false, false).getStaticView(LadybugColor.BLUE);
 
 		assertThat(brightness(lit.getRGB(14, 28))).isNotEqualTo(brightness(flat.getRGB(14, 28)));
 	}

@@ -16,23 +16,33 @@
  */
 package com.kycox.game.engine.view.images;
 
-import lombok.Getter;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
-@Getter
+import com.kycox.game.body.ladybug.LadybugColor;
+
 public enum LadybugImages {
     LADYBUG_UP_1("up1.png"), LADYBUG_UP_2("up2.png"), LADYBUG_UP_3("up3.png"), LADYBUG_UP_4("up4.png"),
 	LADYBUG_UP_5("up5.png"), LADYBUG_UP_6("up6.png"), LADYBUG_UP_7("up7.png"), LADYBUG_UP_8("up8.png"),
 	LADYBUG_UP_9("up9.png"), LADYBUG_UP_FULL("upFull.png");
 
-	private final Image image;
-	private final ClassLoader classLoader = getClass().getClassLoader();
+	private final Map<LadybugColor, Image> images = new EnumMap<>(LadybugColor.class);
 
 	LadybugImages(String fileName) {
-		var pathName = "images/ladybug/color/blue/" + fileName;
-		image = new ImageIcon(Objects.requireNonNull(classLoader.getResource(pathName))).getImage();
+		for (var color : LadybugColor.values()) {
+			var pathName = "images/ladybug/color/" + color.name().toLowerCase(Locale.ROOT) + "/" + fileName;
+			var resource = Objects.requireNonNull(getClass().getClassLoader().getResource(pathName));
+			images.put(color, new ImageIcon(resource).getImage());
+		}
+	}
+
+	/** Cette image de l'animation, dans la couleur d'un Ladybug. */
+	public Image getImage(LadybugColor color) {
+		return images.get(color);
 	}
 }

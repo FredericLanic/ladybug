@@ -68,7 +68,7 @@ class PageEndViewTest {
 		var ghostImage = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
 		var ladybugImage = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
 		when(ghostView.getImage(any())).thenReturn(ghostImage);
-		when(ladybugView.getStaticView()).thenReturn(ladybugImage);
+		when(ladybugView.getStaticView(any())).thenReturn(ladybugImage);
 		when(gameMessaging.get()).thenReturn("READY");
 		var view = new PageEndView(gameMessaging, ghostView, ladybugView, screen, statusGameView);
 
