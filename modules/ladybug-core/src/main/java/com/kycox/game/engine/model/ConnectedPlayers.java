@@ -27,12 +27,12 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Qui joue quoi quand les joueurs sont connectés par le réseau (étape W2a) : un
- * compte choisit Ladybug ou un fantôme, et {@link #inputOf} dit où vont ses
- * directions. Un compte sans personnage regarde.
+ * Qui joue quel personnage : un membre (un compte sur le serveur, un appareil
+ * sur un poste) choisit un Ladybug ou un fantôme, et {@link #inputOf} dit où vont
+ * ses directions. Un membre sans personnage regarde.
  *
- * <p>Pendant du {@link Lobby} et des {@link PlayerInputs}, qui associent des
- * <b>appareils</b> branchés au poste. À n'appeler que sur le fil du jeu (voir
+ * <p>{@link PlayerInputs}, elle, associe les <b>appareils</b> d'un poste à leur
+ * personnage pendant la partie. À n'appeler que sur le fil du jeu (voir
  * {@link GameLoop#submit(Runnable)}).
  */
 public class ConnectedPlayers {
@@ -50,29 +50,30 @@ public class ConnectedPlayers {
 	}
 
 	/**
-	 * Le compte prend ce personnage et libère l'ancien.
+	 * Le membre prend ce personnage et libère l'ancien.
 	 *
-	 * @param account   le compte connecté
-	 * @param character le nom d'un Ladybug en jeu ({@link PlayerInputs#LADYBUG_NAME} pour le premier), le nom d'un fantôme, ou
+	 * @param member    le membre
+	 * @param character le nom d'un Ladybug en jeu ({@link PlayerInputs#LADYBUG_NAME} pour le premier),
+	 *                  le nom d'un fantôme, ou
 	 *                  {@code null} pour regarder
 	 * @return faux si le personnage est inconnu, déjà pris, ou s'il ne reste plus
 	 *         de place pour un fantôme humain (le choix d'avant est gardé)
 	 */
-	public boolean choose(String account, String character) {
+	public boolean choose(String member, String character) {
 		if (character == null) {
-			leave(account);
+			leave(member);
 			return true;
 		}
-		if (!isAvailable(account, character)) {
+		if (!isAvailable(member, character)) {
 			return false;
 		}
-		characters.put(account, character);
+		characters.put(member, character);
 		return true;
 	}
 
-	/** Le compte ne joue plus. */
-	public void leave(String account) {
-		characters.remove(account);
+	/** Le membre ne joue plus. */
+	public void leave(String member) {
+		characters.remove(member);
 	}
 
 	/**
@@ -83,9 +84,9 @@ public class ConnectedPlayers {
 		ghostsGroup.setAllComputed();
 	}
 
-	/** Le personnage du compte ; vide s'il regarde ou n'est pas connecté. */
-	public Optional<String> characterOf(String account) {
-		return Optional.ofNullable(characters.get(account));
+	/** Le personnage du membre ; vide s'il regarde ou n'est pas là. */
+	public Optional<String> characterOf(String member) {
+		return Optional.ofNullable(characters.get(member));
 	}
 
 	/** Les fantômes choisis, à donner à {@link GameModel#startWithHumanGhosts}. */
@@ -94,11 +95,10 @@ public class ConnectedPlayers {
 	}
 
 	/**
-	 * La boîte aux lettres du personnage de ce compte, que le contrôleur réseau
-	 * remplit ; vide s'il ne joue aucun personnage de la partie.
+	 * La boîte aux lettres du personnage de ce membre ; vide s'il ne joue aucun personnage de la partie.
 	 */
-	public Optional<PlayerInput> inputOf(String account) {
-		return characterOf(account).flatMap(character -> isLadybug(character) ? ladybugInput(character)
+	public Optional<PlayerInput> inputOf(String member) {
+		return characterOf(member).flatMap(character -> isLadybug(character) ? ladybugInput(character)
 		        : playerInputs.ghost(character));
 	}
 
@@ -118,9 +118,9 @@ public class ConnectedPlayers {
 		        .map(ladybug -> ladybug.getPlayerInput());
 	}
 
-	private boolean isAvailable(String account, String character) {
+	private boolean isAvailable(String member, String character) {
 		var taken = characters.entrySet().stream()
-		        .anyMatch(entry -> !entry.getKey().equals(account) && entry.getValue().equals(character));
+		        .anyMatch(entry -> !entry.getKey().equals(member) && entry.getValue().equals(character));
 		if (taken) {
 			return false;
 		}
@@ -129,7 +129,7 @@ public class ConnectedPlayers {
 			return ladybugs.getLadybugs().stream().noneMatch(l -> l.getName().equals(character) && l.isComputed());
 		}
 		var exists = ghostsGroup.getGhosts().stream().map(Ghost::getName).anyMatch(character::equals);
-		var others = characters.entrySet().stream().filter(entry -> !entry.getKey().equals(account))
+		var others = characters.entrySet().stream().filter(entry -> !entry.getKey().equals(member))
 		        .filter(entry -> !isLadybug(entry.getValue())).count();
 		return exists && others < lobby.maxHumanGhosts();
 	}
