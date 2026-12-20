@@ -17,7 +17,15 @@
 package com.kycox.game.engine.controller;
 
 import static com.kycox.game.input.InputSource.KEYBOARD_ARROWS;
+import static com.kycox.game.input.InputSource.KEYBOARD_IJKL;
+import static com.kycox.game.input.InputSource.XBOX_PAD_1;
 import static com.kycox.game.input.InputSource.KEYBOARD_ZQSD;
+import static com.kycox.game.menu.MenuCommand.BACK;
+import static com.kycox.game.menu.MenuCommand.CONFIRM;
+import static com.kycox.game.menu.MenuCommand.DOWN;
+import static com.kycox.game.menu.MenuCommand.LEFT;
+import static com.kycox.game.menu.MenuCommand.RIGHT;
+import static com.kycox.game.menu.MenuCommand.UP;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -40,7 +48,6 @@ import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.PlayerInputs;
-import com.kycox.game.engine.model.Room;
 
 /** La salle d'un poste : les appareils entrent, choisissent, règlent et lancent. */
 class LocalRoomTest {
@@ -75,18 +82,31 @@ class LocalRoomTest {
 	}
 
 	private List<String> characters() {
-		return room.members().stream().map(Room.Member::character).toList();
+		return room.seats().stream().map(LocalRoom.Seat::character).toList();
 	}
 
 	@Test
-	@DisplayName("chaque appareil qui entre reçoit un personnage, déjà confirmé")
-	void joiningDevicesAreSeatedAndReady() {
-		room.join(KEYBOARD_ARROWS);
-		room.join(KEYBOARD_ZQSD);
+	@DisplayName("chaque appareil entre par sa première commande et reçoit un personnage")
+	void theFirstCommandSeatsTheDevice() {
+		room.apply(KEYBOARD_ARROWS, LEFT);
+		room.apply(KEYBOARD_ZQSD, CONFIRM);
 
 		assertThat(characters()).containsExactly("Ladybug", "Krok");
-		assertThat(room.members()).allMatch(Room.Member::ready);
-		assertThat(room.characters()).containsExactly("Ladybug", "Krok", "Fizz", "Blub");
+		assertThat(room.seats()).extracting(LocalRoom.Seat::organizer).containsExactly(true, false);
+		assertThat(room.contains(KEYBOARD_ZQSD)).isTrue();
+		assertThat(room.canLaunch()).isTrue();
+	}
+
+	@Test
+	@DisplayName("« retour » d'un appareil absent ramène au menu ; présent, il se retire")
+	void backLeavesTheRoomOrTheDevice() {
+		room.apply(KEYBOARD_ARROWS, BACK);
+		verify(gameModel).leaveLobby();
+
+		room.join(KEYBOARD_ARROWS);
+		room.apply(KEYBOARD_ARROWS, BACK);
+
+		assertThat(room.seats()).isEmpty();
 	}
 
 	@Test
@@ -95,38 +115,21 @@ class LocalRoomTest {
 		room.join(KEYBOARD_ARROWS);
 		room.join(KEYBOARD_ZQSD);
 
-		room.changeCharacter(KEYBOARD_ZQSD, 1);
+		room.apply(KEYBOARD_ZQSD, RIGHT);
 		assertThat(characters()).containsExactly("Ladybug", "Fizz");
 
-		room.changeCharacter(KEYBOARD_ARROWS, 1);
+		room.apply(KEYBOARD_ARROWS, RIGHT);
 		assertThat(characters()).containsExactly("Krok", "Fizz");
 	}
 
 	@Test
-	@DisplayName("après le dernier personnage, on se retire, puis on peut revenir")
-	void afterTheLastCharacterTheDeviceWithdraws() {
+	@DisplayName("avant le premier personnage, on se retire")
+	void beforeTheFirstCharacterTheDeviceWithdraws() {
 		room.join(KEYBOARD_ARROWS);
 
-		room.changeCharacter(KEYBOARD_ARROWS, -1);
-		assertThat(room.members()).isEmpty();
+		room.apply(KEYBOARD_ARROWS, LEFT);
 
-		room.changeCharacter(KEYBOARD_ARROWS, 1);
-		assertThat(room.members()).isEmpty();
-
-		room.join(KEYBOARD_ARROWS);
-		assertThat(characters()).containsExactly("Ladybug");
-	}
-
-	@Test
-	@DisplayName("partir libère la place")
-	void leavingFreesTheCharacter() {
-		room.join(KEYBOARD_ARROWS);
-		room.join(KEYBOARD_ZQSD);
-
-		room.leave(KEYBOARD_ARROWS);
-		room.changeCharacter(KEYBOARD_ZQSD, -1);
-
-		assertThat(characters()).containsExactly("Ladybug");
+		assertThat(room.seats()).isEmpty();
 	}
 
 	@Test
@@ -135,16 +138,16 @@ class LocalRoomTest {
 		room.join(KEYBOARD_ARROWS);
 		room.join(KEYBOARD_ZQSD);
 
-		room.changeLadybugCount(KEYBOARD_ZQSD, 1);
-		assertThat(ladybugs.getLadybugs()).hasSize(1);
+		room.apply(KEYBOARD_ZQSD, UP);
+		assertThat(room.ladybugCount()).isEqualTo(1);
 
-		room.changeLadybugCount(KEYBOARD_ARROWS, 1);
-		assertThat(ladybugs.getLadybugs()).hasSize(2);
-		assertThat(room.characters()).startsWith("Ladybug", "Paprika");
+		room.apply(KEYBOARD_ARROWS, UP);
+		room.apply(KEYBOARD_ARROWS, UP);
+		assertThat(room.ladybugCount()).isEqualTo(2);
+		assertThat(room.canLaunch()).isTrue();
 
-		room.changeLadybugCount(KEYBOARD_ARROWS, 1);
-		assertThat(ladybugs.getLadybugs()).hasSize(2);
-		assertThat(room.members()).allMatch(Room.Member::ready);
+		room.apply(KEYBOARD_ARROWS, DOWN);
+		assertThat(room.ladybugCount()).isEqualTo(1);
 	}
 
 	@Test
@@ -153,29 +156,44 @@ class LocalRoomTest {
 		room.join(KEYBOARD_ARROWS);
 		room.join(KEYBOARD_ZQSD);
 
-		room.launch(KEYBOARD_ZQSD);
+		room.apply(KEYBOARD_ZQSD, CONFIRM);
 		verify(gameModel, never()).startLocalGame(any());
 
-		room.launch(KEYBOARD_ARROWS);
+		room.apply(KEYBOARD_ARROWS, CONFIRM);
 		verify(gameModel).startLocalGame(Map.of(KEYBOARD_ARROWS, "Ladybug", KEYBOARD_ZQSD, "Krok"));
+	}
+
+	@Test
+	@DisplayName("Entrée lance pour l'organisateur au clavier, pas pour un organisateur à la manette")
+	void enterLaunchesOnlyForAKeyboardOrganizer() {
+		room.launchFromKeyboard();
+		room.join(XBOX_PAD_1);
+		room.launchFromKeyboard();
+		verify(gameModel, never()).startLocalGame(any());
+
+		room.leave(XBOX_PAD_1);
+		room.join(KEYBOARD_IJKL);
+		room.launchFromKeyboard();
+		verify(gameModel).startLocalGame(Map.of(KEYBOARD_IJKL, "Ladybug"));
 	}
 
 	@Test
 	@DisplayName("après la partie, la salle se rouvre avec les mêmes appareils")
 	void theRoomReopensAfterTheGame() {
 		room.join(KEYBOARD_ARROWS);
-		room.launch(KEYBOARD_ARROWS);
+		room.apply(KEYBOARD_ARROWS, CONFIRM);
 
 		room.onBeat();
-		room.changeLadybugCount(KEYBOARD_ARROWS, 1);
-		assertThat(ladybugs.getLadybugs()).hasSize(1);
+		room.apply(KEYBOARD_ARROWS, UP);
+		assertThat(room.ladybugCount()).isEqualTo(1);
 
 		when(gameModel.isProgramPresentation()).thenReturn(true);
 		room.onBeat();
-		room.changeLadybugCount(KEYBOARD_ARROWS, 1);
+		room.reopen();
+		room.apply(KEYBOARD_ARROWS, UP);
 
-		assertThat(ladybugs.getLadybugs()).hasSize(2);
+		assertThat(room.ladybugCount()).isEqualTo(2);
 		assertThat(characters()).containsExactly("Ladybug");
-		assertThat(room.members()).allMatch(Room.Member::ready);
+		assertThat(room.canLaunch()).isTrue();
 	}
 }

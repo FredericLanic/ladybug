@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import static org.mockito.ArgumentMatchers.any;
@@ -58,7 +59,6 @@ import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
-import com.kycox.game.snapshot.LobbySnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.GoldenMaster;
 import com.kycox.game.tools.Position;
@@ -100,7 +100,7 @@ class CentralViewScreensGoldenTest {
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, mock(KeyboardController.class), ladybugDyingView, ladybugView,
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30)) {
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class)) {
 			@Override
 			public FontMetrics getFontMetrics(Font font) {
 				return fixedMetrics(font);
@@ -142,7 +142,7 @@ class CentralViewScreensGoldenTest {
 		createView();
 		settings.accept(preferences);
 		var snapshot = new GameSnapshot(status, 2, 1500, 1, ladybug(ladybugStatus, newLife), List.of(ghost()), maze(),
-		        false, LevelRendering.LINES_RENDERING, List.of(), List.of(), LobbySnapshot.empty());
+		        false, LevelRendering.LINES_RENDERING, List.of(), List.of());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var graphics = mock(Graphics2D.class);
 		when(graphics.create()).thenReturn(mock(Graphics2D.class));

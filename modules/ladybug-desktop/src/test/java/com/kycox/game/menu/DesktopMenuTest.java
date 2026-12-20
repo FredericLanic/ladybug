@@ -39,7 +39,7 @@ class DesktopMenuTest {
 	private static final int LAST_LEVEL = 30;
 
 	private final MenuActions actions = mock(MenuActions.class);
-	private final DesktopMenu menu = new DesktopMenu(actions, LAST_LEVEL);
+	private final DesktopMenu menu = new DesktopMenu(actions, LAST_LEVEL, 4);
 
 	private void apply(MenuCommand... commands) {
 		for (var command : commands) {
@@ -84,7 +84,7 @@ class DesktopMenuTest {
 
 		apply(CONFIRM);
 
-		verify(actions).playSolo(new MenuSettings(true, 3));
+		verify(actions).playSolo(new MenuSettings(true, 3, 1));
 	}
 
 	@Test
@@ -93,7 +93,7 @@ class DesktopMenuTest {
 
 		apply(CONFIRM);
 
-		verify(actions).playLocalMultiplayer(new MenuSettings(false, 1));
+		verify(actions).playLocalMultiplayer(new MenuSettings(false, 1, 1));
 	}
 
 	@Test
@@ -143,6 +143,18 @@ class DesktopMenuTest {
 		apply(CONFIRM, CONFIRM);
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
 		verifyNoInteractions(actions);
+	}
+
+	@Test
+	void theLadybugCountGoesRoundFromOneToTheMaximum() {
+		openSettings();
+		apply(DOWN, DOWN);
+		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.LADYBUG_COUNT);
+
+		apply(LEFT);
+		assertThat(menu.settings().ladybugCount()).isEqualTo(4);
+		apply(RIGHT, RIGHT);
+		assertThat(menu.settings().ladybugCount()).isEqualTo(2);
 	}
 
 	@Test

@@ -68,7 +68,7 @@ class LampFrameTest {
 		        new ScoreMessageSnapshot(pixels(20), "200", null, 0));
 		return new GameSnapshot(GameStatus.IN_GAME, 2, 150, 1, ladybug,
 		        List.of(ghost("Krok", 20, false), ghost("Fizz", 2, true)), maze, litLamp,
-		        LevelRendering.LINES_RENDERING, messages, List.of(), null);
+		        LevelRendering.LINES_RENDERING, messages, List.of());
 	}
 
 	/** Ladybug en colonne 0, Paprika en colonne 15 et Pickle, dans cet état, en colonne 17. */
@@ -77,8 +77,7 @@ class LampFrameTest {
 		return new GameSnapshot(one.status(), one.numLevel(), one.score(), one.nbrPlayers(),
 		        List.of(ladybug("Ladybug", 0, LadybugStatus.NORMAL), ladybug("Paprika", 15, LadybugStatus.NORMAL),
 		                ladybug("Pickle", 17, pickle)),
-		        one.ghosts(), one.maze(), one.litLampMode(), one.levelRendering(), one.scoreMessages(), one.sounds(),
-		        one.lobby());
+		        one.ghosts(), one.maze(), one.litLampMode(), one.levelRendering(), one.scoreMessages(), one.sounds());
 	}
 
 	private static LadybugSnapshot ladybug(String name, int column, LadybugStatus status) {

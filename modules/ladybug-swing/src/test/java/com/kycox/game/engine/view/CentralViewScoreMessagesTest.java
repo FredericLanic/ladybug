@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -60,7 +61,7 @@ class CentralViewScoreMessagesTest {
 		        mock(LadybugView.class), mock(ScreenBlockView.class),
 		        mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
 		        new LocalPreferences(), MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30));
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class));
 		view.setSize(SIZE, SIZE);
 		view.setBackground(Color.BLACK);
 	}
@@ -71,8 +72,7 @@ class CentralViewScoreMessagesTest {
 		var messages = progress < 0 ? List.<ScoreMessageSnapshot>of()
 		        : List.of(new ScoreMessageSnapshot(AT, "200", MessageType.POINT, progress));
 		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(),
-		        base.ladybug(), base.ghosts(), base.maze(), false, base.levelRendering(), messages, base.sounds(),
-		        base.lobby());
+		        base.ladybug(), base.ghosts(), base.maze(), false, base.levelRendering(), messages, base.sounds());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
 		var graphics = image.createGraphics();

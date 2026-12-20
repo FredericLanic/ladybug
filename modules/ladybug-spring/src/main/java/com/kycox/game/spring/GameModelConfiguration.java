@@ -28,7 +28,6 @@ import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.CurrentProgramStatus;
 import com.kycox.game.engine.model.Doors;
 import com.kycox.game.engine.model.LevelState;
-import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.engine.score.GroupMessages;
@@ -69,17 +68,6 @@ public class GameModelConfiguration {
 	@Bean
 	public LevelState levelState(DifficultyScale difficultyScale) {
 		return new LevelState(difficultyScale);
-	}
-
-	/**
-	 * Le salon : les fantômes sont ceux du XML, lus à chaque fois.
-	 *
-	 * @param ghostsGroup les fantômes du jeu
-	 * @return le salon
-	 */
-	@Bean
-	public Lobby lobby(GhostsGroup ghostsGroup) {
-		return new Lobby(ghostsGroup);
 	}
 
 	/**

@@ -33,7 +33,6 @@ import com.kycox.game.engine.model.CurrentProgramStatus;
 import com.kycox.game.engine.model.Doors;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.LevelState;
-import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.SnapshotPublisher;
 import com.kycox.game.engine.model.strategy.GameModelManageAction;
 import com.kycox.game.engine.model.strategy.ManageActionContext;
@@ -110,11 +109,11 @@ public class CoreBeansConfiguration {
 	        GameModelManageAction gameModelManageAction, Score gameScore, GhostsGroup groupGhosts,
 	        GroupMessages groupMessages, Ladybug ladybug, LadybugsGroup ladybugs, LadybugDying ladybugDying,
 	        NewSounds newSounds, Maze maze, LevelState levelState, ManageActionContext manageActionContext, SnapshotPublisher snapshotPublisher,
-	        TickScheduler tickScheduler, SuperPowerTimer superPowerTimer, SoundDurations soundDurations, Lobby lobby,
+	        TickScheduler tickScheduler, SuperPowerTimer superPowerTimer, SoundDurations soundDurations,
 	        PlayerInputs playerInputs) {
 		return new GameModel(currentProgramStatus, gameMessaging, gameModelManageAction, gameScore, groupGhosts,
 		        groupMessages, ladybug, ladybugs, ladybugDying, newSounds, maze, levelState, manageActionContext,
-		        snapshotPublisher, tickScheduler, superPowerTimer, soundDurations, lobby, playerInputs);
+		        snapshotPublisher, tickScheduler, superPowerTimer, soundDurations, playerInputs);
 	}
 
 	@Bean

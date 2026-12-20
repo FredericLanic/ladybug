@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,7 +79,7 @@ class CentralViewFirstPersonTest {
 		        mock(LadybugView.class), screenBlockView,
 		        mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
 		        preferences, MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30));
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class));
 		view.setSize(SIZE, SIZE);
 	}
 
@@ -94,7 +95,7 @@ class CentralViewFirstPersonTest {
 		var base = Snapshots.inGame(ladybug, ghosts);
 		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), ladybug,
 		        base.ghosts(), Mazes.emptyRoom(5), false, LevelRendering.LINES_RENDERING, base.scoreMessages(),
-		        base.sounds(), base.lobby());
+		        base.sounds());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
 		var graphics = image.createGraphics();

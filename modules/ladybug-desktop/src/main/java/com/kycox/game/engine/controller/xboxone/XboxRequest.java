@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.controller.xboxone;
 
 import com.kycox.game.constant.xbox.XboxOneConstants;
@@ -51,20 +67,6 @@ public class XboxRequest {
 	private boolean wasStickRight;
 	private boolean wasStickUp;
 	private boolean wasStickDown;
-	/** Stick droit tout juste poussé à gauche / à droite (une fois par poussée). */
-	@Getter
-	private boolean rightStickPushedLeft;
-	@Getter
-	private boolean rightStickPushedRight;
-	private boolean wasRightStickLeft;
-	private boolean wasRightStickRight;
-	/** Stick droit tout juste poussé en haut / en bas (salon : changer de ligne). */
-	@Getter
-	private boolean rightStickPushedUp;
-	@Getter
-	private boolean rightStickPushedDown;
-	private boolean wasRightStickUp;
-	private boolean wasRightStickDown;
 	/** État brut du battement précédent, pour reconnaître un appui. */
 	private PadState previous;
 	@Getter
@@ -155,7 +157,7 @@ public class XboxRequest {
 		start = pressed(controllerState.start(), previous.start());
 		rightStick = pressed(controllerState.rightStickClick(), previous.rightStickClick());
 		leftStick = pressed(controllerState.leftStickClick(), previous.leftStickClick());
-		// stick gauche poussé à gauche ou à droite : un seul « appui » par poussée (salon, 20.3)
+		// stick gauche poussé à gauche ou à droite : un seul « appui » par poussée (menu et salle)
 		var stickLeft = isLeftLeftStick();
 		var stickRight = isRightLeftStick();
 		var stickUp = isUpLeftStick();
@@ -168,19 +170,6 @@ public class XboxRequest {
 		wasStickRight = stickRight;
 		wasStickUp = stickUp;
 		wasStickDown = stickDown;
-		// stick droit à gauche / à droite : une fois par poussée (salon : changer de colonne)
-		var rightStickLeft = isLeftRightStick();
-		var rightStickRight = isRightRightStick();
-		rightStickPushedLeft = rightStickLeft && !wasRightStickLeft;
-		rightStickPushedRight = rightStickRight && !wasRightStickRight;
-		wasRightStickLeft = rightStickLeft;
-		wasRightStickRight = rightStickRight;
-		var rightStickUp = isUpRightStick();
-		var rightStickDown = isDownRightStick();
-		rightStickPushedUp = rightStickUp && !wasRightStickUp;
-		rightStickPushedDown = rightStickDown && !wasRightStickDown;
-		wasRightStickUp = rightStickUp;
-		wasRightStickDown = rightStickDown;
 		this.previous = controllerState;
 	}
 

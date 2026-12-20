@@ -72,6 +72,7 @@ class XboxOneControllerTest {
 	private final GhostsGroup ghostsGroup = mock(GhostsGroup.class);
 	private final PlayerInputs playerInputs = new PlayerInputs(new LadybugsGroup(java.util.List.of(ladybug)), ghostsGroup);
 	private final DesktopMenu menu = mock(DesktopMenu.class);
+	private final LocalRoom localRoom = mock(LocalRoom.class);
 	private XboxOneController controller;
 	/** La photo de la partie que reçoit la manette (4.6) : rien de spécial par défaut. */
 	private GameSnapshot snapshot = Snapshots.inGame(Snapshots.ladybug(false, false), List.of());
@@ -85,7 +86,7 @@ class XboxOneControllerTest {
 		when(humanGhost.getName()).thenReturn("Krok"); // la table du salon trouve les fantômes par leur nom (20.4)
 		when(ghostsGroup.getHumanGhosts()).thenReturn(List.of(humanGhost));
 		controller = new XboxOneController(padManager, messaging, properties, preferences,
-		        playerInputs, ladybugPad, ghostPad, menu);
+		        playerInputs, ladybugPad, ghostPad, menu, localRoom);
 		when(model.getLadybug()).thenReturn(ladybug);
 		when(model.getUnComputedGhost()).thenReturn(Optional.empty());
 		// comme au démarrage du jeu : les manettes sont lues une première fois au repos ;
@@ -239,72 +240,35 @@ class XboxOneControllerTest {
 	}
 
 	/**
-	 * Le salon à la manette (20.3), une ligne en deux temps : personnage au stick
-	 * gauche, A ; commandes au stick gauche, A ; le stick droit change de ligne et de
-	 * colonne ; la croix n'y sert pas. Sur « appuie sur A », la manette qui appuie prend
-	 * la ligne et vibre. B revient en arrière ; ≡ lance la partie ; la croix n'y
-	 * change ni le son ni les apparences.
+	 * La salle avec une manette : la croix ou le stick gauche choisissent, A fait
+	 * entrer, ≡ valide, B retire, ⧉ revient au menu.
 	 */
 	@Test
-	void theLobbyWithAPad() {
-		// les deux manettes restent branchées : l'une agit, l'autre est au repos
-		var lobby = new com.kycox.game.engine.model.Lobby(() -> List.of("Zorg", "Krok", "Blub", "Fizz"));
+	void theRoomWithAPad() {
 		when(model.isProgramLobby()).thenReturn(true);
-		when(model.getLobby()).thenReturn(lobby);
-		org.mockito.Mockito.doCallRealMethod().when(model).applyLobbyCommand(any());
 		var rest = Pad.connected().build();
 
-		press(Pad.connected().rightStick(0, -1f).build(), rest); // stick droit en bas : ligne 2
-		press(Pad.connected().dpadDown().build(), rest); // la croix n'agit pas dans le salon
-		assertThat(lobby.activeRow()).isEqualTo(1);
-		press(Pad.connected().leftStick(1f, 0).build(), rest); // stick gauche à droite : Zorg, ZQSD
-		press(Pad.connected().a().build(), rest); // personnage validé : place aux commandes
-		assertThat(lobby.activeColumn()).isEqualTo(com.kycox.game.engine.model.Lobby.Column.CONTROLS);
-		press(Pad.connected().b().build(), rest); // B : retour au personnage
-		assertThat(lobby.activeColumn()).isEqualTo(com.kycox.game.engine.model.Lobby.Column.CHARACTER);
-		press(Pad.connected().a().build(), rest); // de nouveau : commandes
-		press(Pad.connected().leftStick(-1f, 0).build(), rest); // ZQSD -> (flèches prises) -> « appuie sur A »
-		assertThat(lobby.rows().get(1).waitingForPad()).isTrue();
-
-		press(rest, Pad.connected().a().build()); // la manette 2 prend la ligne
-		assertThat(lobby.rows().get(1).device()).isEqualTo(InputSource.XBOX_PAD_2);
-		verify(padManager, org.mockito.Mockito.atLeastOnce()).vibrate(org.mockito.ArgumentMatchers.eq(1),
-		        org.mockito.ArgumentMatchers.anyFloat(), org.mockito.ArgumentMatchers.anyFloat(),
-		        org.mockito.ArgumentMatchers.anyInt());
-		press(Pad.connected().a().build(), rest); // commandes validées : ligne suivante
-		assertThat(lobby.activeRow()).isEqualTo(2);
-		verify(messaging, never()).addSoundMode(org.mockito.ArgumentMatchers.anyBoolean());
-
-		// stick droit : à droite les commandes, à gauche le personnage
-		press(Pad.connected().rightStick(1f, 0).build(), rest);
-		assertThat(lobby.activeColumn()).isEqualTo(com.kycox.game.engine.model.Lobby.Column.CONTROLS);
-		press(rest, rest);
-		press(Pad.connected().rightStick(-1f, 0).build(), rest);
-		assertThat(lobby.activeColumn()).isEqualTo(com.kycox.game.engine.model.Lobby.Column.CHARACTER);
-
-		// stick droit en haut / en bas : la ligne, comme la croix (convention PadState : positif = haut)
-		var row = lobby.activeRow();
-		press(Pad.connected().rightStick(0, -1f).build(), rest);
-		assertThat(lobby.activeRow()).isEqualTo(row + 1);
-		press(rest, rest);
-		press(Pad.connected().rightStick(0, 1f).build(), rest);
-		assertThat(lobby.activeRow()).isEqualTo(row);
-
-		press(Pad.connected().start().build(), rest);
-		verify(model).startFromLobby();
-
-		// la ligne des boutons : stick droit à droite pour « retour », A le valide
-		press(rest, rest);
-		for (var i = 0; i < lobby.rows().size() && !lobby.isOnButtons(); i++) { // stick droit en bas jusqu'aux boutons
-			press(Pad.connected().rightStick(0, -1f).build(), rest);
-			press(rest, rest);
+		press(Pad.connected().dpadUp().dpadRight().start().b().build(), rest);
+		for (var command : List.of(MenuCommand.UP, MenuCommand.RIGHT, MenuCommand.CONFIRM, MenuCommand.BACK)) {
+			verify(localRoom).apply(InputSource.XBOX_PAD_1, command);
 		}
-		assertThat(lobby.activeColumn()).isEqualTo(com.kycox.game.engine.model.Lobby.Column.PLAY);
-		press(Pad.connected().rightStick(1f, 0).build(), rest);
-		assertThat(lobby.activeColumn()).isEqualTo(com.kycox.game.engine.model.Lobby.Column.BACK);
-		press(rest, rest);
-		press(Pad.connected().a().build(), rest);
+		press(rest, Pad.connected().a().build());
+		verify(localRoom).join(InputSource.XBOX_PAD_2);
+		press(rest, Pad.connected().back().build());
 		verify(model).leaveLobby();
+		verify(messaging, never()).addSoundMode(org.mockito.ArgumentMatchers.anyBoolean());
+	}
+
+	@Test
+	void aPadThatEntersTheRoomVibrates() {
+		when(model.isProgramLobby()).thenReturn(true);
+		when(localRoom.contains(InputSource.XBOX_PAD_1)).thenReturn(false, true);
+
+		press(Pad.connected().a().build(), PadState.disconnected());
+
+		verify(padManager).vibrate(org.mockito.ArgumentMatchers.eq(0), org.mockito.ArgumentMatchers.anyFloat(),
+		        org.mockito.ArgumentMatchers.anyFloat(), org.mockito.ArgumentMatchers.anyInt());
+		verify(localRoom).leave(InputSource.XBOX_PAD_2);
 	}
 
 	@Test
@@ -332,31 +296,20 @@ class XboxOneControllerTest {
 	}
 
 	/**
-	 * Les manettes 3 et 4 sont lues comme les deux premières et peuvent prendre
-	 * une ligne du salon (20.5.2). Le test passe par la lecture du matériel
+	 * Les manettes 3 et 4 sont lues comme les deux premières et peuvent entrer dans
+	 * la salle. Le test passe par la lecture du matériel
 	 * ({@code onApplicationEvent}), seul chemin vers les manettes 3 et 4.
 	 */
 	@Test
-	void theThirdPadClaimsALobbyRow() {
-		var lobby = new com.kycox.game.engine.model.Lobby(() -> List.of("Zorg", "Krok", "Blub", "Fizz"));
+	void theThirdPadEntersTheRoom() {
 		when(model.isProgramLobby()).thenReturn(true);
-		when(model.getLobby()).thenReturn(lobby);
-		org.mockito.Mockito.doCallRealMethod().when(model).applyLobbyCommand(any());
 		when(padManager.isAvailable()).thenReturn(true);
 		var rest = Pad.connected().build();
 
 		readPads(rest, rest); // branchement : un bouton déjà enfoncé ne compterait pas (D28)
-		readPads(Pad.connected().rightStick(0, -1f).build(), rest); // la manette 1 descend à la ligne 2
-		readPads(Pad.connected().leftStick(1f, 0).build(), rest); // Zorg
-		readPads(Pad.connected().a().build(), rest); // personnage validé : place aux commandes
-		readPads(Pad.connected().leftStick(-1f, 0).build(), rest); // « appuie sur A »
-		assertThat(lobby.rows().get(1).waitingForPad()).isTrue();
+		readPads(rest, Pad.connected().a().build());
 
-		readPads(rest, Pad.connected().a().build()); // la manette 3 prend la ligne
-		assertThat(lobby.rows().get(1).device()).isEqualTo(InputSource.XBOX_PAD_3);
-		verify(padManager, org.mockito.Mockito.atLeastOnce()).vibrate(org.mockito.ArgumentMatchers.eq(2),
-		        org.mockito.ArgumentMatchers.anyFloat(), org.mockito.ArgumentMatchers.anyFloat(),
-		        org.mockito.ArgumentMatchers.anyInt());
+		verify(localRoom).join(InputSource.XBOX_PAD_3);
 	}
 
 	/** Un battement complet : Jamepad (simulé) donne l'état des manettes 1 et 3 ; 2 et 4 sont débranchées. */

@@ -68,7 +68,7 @@ class FpsSpritesTest {
 	private static GameSnapshot snapshot(MazeSnapshot maze, List<GhostSnapshot> ghosts) {
 		var base = Snapshots.inGame(Snapshots.ladybug(false, false), ghosts);
 		return new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), base.ladybug(), ghosts,
-		        maze, false, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds(), base.lobby());
+		        maze, false, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds());
 	}
 
 	/** Une pièce de 5 × 5 cases avec une gomme en (1, 1), une méga-gomme en (2, 2) et rien ailleurs. */

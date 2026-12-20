@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
@@ -76,7 +77,7 @@ class CentralViewFirstPersonGoldenTest {
 		var view = new CentralView(mock(GhostView.class), mock(KeyboardController.class), mock(LadybugDyingView.class),
 		        mock(LadybugView.class), mock(ScreenBlockView.class), mock(LadybugMessagesBundle.class), preferences,
 		        MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30));
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class));
 		view.setSize(SIZE, SIZE);
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot(viewDirection)));
 		journal.append("== ").append(title).append('\n');
@@ -92,8 +93,7 @@ class CentralViewFirstPersonGoldenTest {
 		        ghost(new Position(2, 0), GhostColor.PINK, GhostStatus.SCARED));
 		var base = Snapshots.inGame(ladybug, ghosts);
 		return new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), ladybug, base.ghosts(),
-		        Mazes.emptyRoom(5), false, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds(),
-		        base.lobby());
+		        Mazes.emptyRoom(5), false, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds());
 	}
 
 	private static GhostSnapshot ghost(Position block, GhostColor color, GhostStatus status) {

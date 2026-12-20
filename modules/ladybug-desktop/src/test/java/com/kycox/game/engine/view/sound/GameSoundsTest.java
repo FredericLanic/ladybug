@@ -50,7 +50,7 @@ class GameSoundsTest {
 		var base = Snapshots.inGame(Snapshots.ladybug(false, false), List.of());
 		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), base.ladybug(),
 		        base.ghosts(), base.maze(), false, LevelRendering.LINES_RENDERING, base.scoreMessages(),
-		        List.of(sounds), base.lobby());
+		        List.of(sounds));
 		return new EventGameModel(new Object(), snapshot);
 	}
 

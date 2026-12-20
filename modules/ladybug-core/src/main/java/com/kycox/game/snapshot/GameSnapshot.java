@@ -47,7 +47,7 @@ import java.util.List;
  */
 public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, List<LadybugSnapshot> ladybugs,
         List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
-        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, LobbySnapshot lobby) {
+        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) {
 
 	public GameSnapshot {
 		ladybugs = List.copyOf(ladybugs);
@@ -59,9 +59,9 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 	/** La photo d'une partie à un seul Ladybug. */
 	public GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, LadybugSnapshot ladybug,
 	        List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
-	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, LobbySnapshot lobby) {
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) {
 		this(status, numLevel, score, nbrPlayers, List.of(ladybug), ghosts, maze, litLampMode, levelRendering,
-		        scoreMessages, sounds, lobby);
+		        scoreMessages, sounds);
 	}
 
 	/** Le premier Ladybug du groupe : le seul que l'écran du bureau montre pour l'instant. */
