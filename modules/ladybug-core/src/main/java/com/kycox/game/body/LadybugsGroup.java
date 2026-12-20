@@ -28,6 +28,7 @@ import com.kycox.game.tools.Position;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 /** Les Ladybug d'une partie, comme {@link GhostsGroup} pour les fantômes. */
 public class LadybugsGroup {
@@ -58,6 +59,14 @@ public class LadybugsGroup {
 	 */
 	public List<Ladybug> getLadybugs() {
 		return all.subList(0, activeCount);
+	}
+
+	/**
+	 * @param name le nom du Ladybug
+	 * @return le Ladybug en jeu qui porte ce nom, s'il y en a un
+	 */
+	public Optional<Ladybug> inPlayNamed(String name) {
+		return getLadybugs().stream().filter(ladybug -> ladybug.getName().equals(name)).findFirst();
 	}
 
 	/**

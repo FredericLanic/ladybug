@@ -82,7 +82,7 @@ class CoreBeansConfigurationTest {
 
 		assertThat(status).isNotNull();
 		assertThat(maze).isNotNull();
-		assertThat(configuration.playerInputs(ladybug, ghosts)).isNotNull();
+		assertThat(configuration.playerInputs(new LadybugsGroup(List.of(ladybug)), ghosts)).isNotNull();
 		assertThat(configuration.gameMessaging(mock(LadybugMessagesBundle.class))).isNotNull();
 		assertThat(configuration.score(configuration.fruits())).isNotNull();
 		assertThat(configuration.doors(maze, new LadybugsGroup(List.of(ladybug)), ghosts, status, Optional.empty())).isNotNull();
@@ -105,7 +105,7 @@ class CoreBeansConfigurationTest {
 		                .fruits()), ghosts, configuration.groupMessages(), ladybug, mock(LadybugsGroup.class), configuration.ladybugDying(),
 		        configuration.newSounds(), mock(Maze.class), mock(LevelState.class), context,
 		        mock(SnapshotPublisher.class), configuration.tickScheduler(), configuration.superPowerTimer(),
-		        mock(SoundDurations.class), mock(Lobby.class), configuration.playerInputs(ladybug, ghosts));
+		        mock(SoundDurations.class), mock(Lobby.class), configuration.playerInputs(mock(LadybugsGroup.class), ghosts));
 
 		assertThat(context).isNotNull();
 		assertThat(model).isNotNull();

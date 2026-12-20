@@ -98,3 +98,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Sauvegarde des sessions sous Windows** (19/12/2026) : `sauvegarde-sessions.ps1` s'arrête quand une fiche mémoire n'existe pas encore dans la dernière synchro (message de `git show` traité comme une erreur). Contournement : la version `.sh` dans Git Bash. Script à corriger.
 
 - Retirer un état du programme qui durait un battement décale les parties de référence : le prouver en avançant d’un battement les touches de `GameScript`, puis comparer les événements avant de réenregistrer (20/12/2026).
+- **Leçon, Maven se lance depuis la racine** (20/12/2026) : depuis `modules/`, `mvn` échoue (`.mvn/settings.xml` introuvable). Cibler un module avec `-pl modules/<module> -am`.

@@ -112,7 +112,8 @@ public class Room {
 		watchers.remove(member);
 		readyMembers.remove(member);
 		if (inGame) {
-			players.characterOf(member).flatMap(this::ladybugNamed).ifPresent(ladybug -> ladybug.setComputed(true));
+			players.characterOf(member).flatMap(ladybugs::inPlayNamed)
+			        .ifPresent(ladybug -> ladybug.setComputed(true));
 		}
 		players.leave(member);
 		if (members.isEmpty()) {
@@ -322,10 +323,6 @@ public class Room {
 
 	private long membersHoldingLadybug() {
 		return heldCharacters().stream().filter(players::isLadybug).count();
-	}
-
-	private Optional<Ladybug> ladybugNamed(String name) {
-		return ladybugs.getLadybugs().stream().filter(ladybug -> ladybug.getName().equals(name)).findFirst();
 	}
 
 	/** Les noms des Ladybug en jeu, dans l'ordre : le premier est {@link PlayerInputs#LADYBUG_NAME}. */

@@ -26,6 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.xbox.XboxOneConstants;
@@ -69,7 +70,7 @@ class XboxOneControllerTest {
 	/** La boîte aux lettres du fantôme humain (5.2) : la manette 2 y écrit directement. */
 	private final PlayerInput ghostInput = new PlayerInput(() -> "Krok");
 	private final GhostsGroup ghostsGroup = mock(GhostsGroup.class);
-	private final PlayerInputs playerInputs = new PlayerInputs(ladybug, ghostsGroup);
+	private final PlayerInputs playerInputs = new PlayerInputs(new LadybugsGroup(java.util.List.of(ladybug)), ghostsGroup);
 	private final DesktopMenu menu = mock(DesktopMenu.class);
 	private XboxOneController controller;
 	/** La photo de la partie que reçoit la manette (4.6) : rien de spécial par défaut. */
@@ -77,6 +78,7 @@ class XboxOneControllerTest {
 
 	@BeforeEach
 	void setUp() {
+		when(ladybug.getName()).thenReturn(PlayerInputs.LADYBUG_NAME);
 		when(ladybug.getPlayerInput()).thenReturn(ladybugInput);
 		var humanGhost = mock(Ghost.class);
 		when(humanGhost.getPlayerInput()).thenReturn(ghostInput);

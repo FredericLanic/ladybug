@@ -38,10 +38,12 @@ import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;
 import lombok.Getter;
+import com.kycox.game.input.InputSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -213,7 +215,7 @@ public class GameModel implements GameModelForController {
 	 * @return faux, sans rien changer, si le nombre est impossible ou si une partie est en cours
 	 */
 	public boolean chooseLadybugCount(int count) {
-		if (count < 1 || count > ladybugs.capacity() || !currentProgramStatus.isProgramPresentation()) {
+		if (count < 1 || count > ladybugs.capacity() || !isChoosingPlayers()) {
 			return false;
 		}
 		ladybugs.setActiveCount(count);
@@ -227,6 +229,11 @@ public class GameModel implements GameModelForController {
 			ladybugs.chooseColor(0, LadybugColor.BLUE);
 		}
 		return true;
+	}
+
+	/** Aucune partie en cours : à la présentation, ou dans la salle d'un poste. */
+	private boolean isChoosingPlayers() {
+		return currentProgramStatus.isProgramPresentation() || currentProgramStatus.isProgramLobby();
 	}
 
 	@Override
@@ -362,9 +369,18 @@ public class GameModel implements GameModelForController {
 		if (!lobby.isReady()) {
 			return;
 		}
-		giveGhostsToHumans(lobby.rows().stream().filter(row -> row.isComplete() && !row.isLadybug())
-		        .map(Lobby.Row::character).toList());
-		playerInputs.assign(lobby.assignments());
+		startLocalGame(lobby.assignments());
+	}
+
+	/**
+	 * Départ d'une partie à plusieurs sur ce poste : les fantômes pris par un
+	 * appareil deviennent humains, et chaque appareil pilote son personnage.
+	 *
+	 * @param devices le personnage de chaque appareil
+	 */
+	public void startLocalGame(Map<InputSource, String> devices) {
+		giveGhostsToHumans(devices.values());
+		playerInputs.assign(devices);
 		startGame();
 	}
 

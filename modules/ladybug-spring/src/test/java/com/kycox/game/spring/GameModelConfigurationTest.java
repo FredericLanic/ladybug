@@ -19,6 +19,7 @@ package com.kycox.game.spring;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
+import com.kycox.game.engine.model.PlayerInputs;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -103,5 +104,7 @@ class GameModelConfigurationTest {
 		var ghosts = mock(GhostsGroup.class);
 
 		assertThat(configuration.lobby(ghosts)).isNotNull();
+		assertThat(configuration.connectedPlayers(ghosts, mock(LadybugsGroup.class), mock(PlayerInputs.class)))
+		        .isNotNull();
 	}
 }

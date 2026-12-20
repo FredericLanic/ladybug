@@ -34,8 +34,6 @@ import com.kycox.game.engine.controller.WaitingRoom;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
-import com.kycox.game.engine.model.Lobby;
-import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.MessageCodec;
 
 /**
@@ -80,9 +78,10 @@ public class GameConfiguration {
 
 	@Bean
 	public WaitingRoom waitingRoom(GameLoop gameLoop, ConnectedPlayers connectedPlayers, GameModel gameModel,
-	        LadybugsGroup ladybugs, GhostsGroup groupGhosts, Lobby lobby, List<MessageSink> sinks, SoundDurations soundDurations) {
+	        LadybugsGroup ladybugs, GhostsGroup groupGhosts, List<MessageSink> sinks, SoundDurations soundDurations) {
 		return new WaitingRoom(gameLoop, connectedPlayers, gameModel, ladybugs,
-		        () -> groupGhosts.getGhosts().stream().map(Ghost::getName).toList(), 1 + lobby.maxHumanGhosts(),
+		        () -> groupGhosts.getGhosts().stream().map(Ghost::getName).toList(),
+		        1 + connectedPlayers.maxHumanGhosts(),
 		        message -> sinks.forEach(sink -> sink.send(message)),
 		        (character, message) -> sinks.forEach(sink -> sink.sendToCharacter(character, message)),
 		        soundDurations.of(Sounds.GAME_BEGIN_LEVEL));
@@ -96,11 +95,5 @@ public class GameConfiguration {
 	@Bean
 	public GameBroadcaster gameBroadcaster(MessageFactory messageFactory, List<MessageSink> sinks) {
 		return new GameBroadcaster(messageFactory, sinks);
-	}
-
-	@Bean
-	public ConnectedPlayers connectedPlayers(GhostsGroup groupGhosts, LadybugsGroup ladybugs, PlayerInputs playerInputs,
-	        Lobby lobby) {
-		return new ConnectedPlayers(groupGhosts, ladybugs, playerInputs, lobby);
 	}
 }

@@ -43,8 +43,7 @@ class RoomTest {
 
 	private final LadybugsGroup ladybugs = fourLadybugs();
 	private final GhostsGroup ghostsGroup = mock(GhostsGroup.class);
-	private final Lobby lobby = mock(Lobby.class);
-	private final ConnectedPlayers players = new ConnectedPlayers(ghostsGroup, ladybugs, mock(PlayerInputs.class), lobby);
+	private final ConnectedPlayers players = new ConnectedPlayers(ghostsGroup, ladybugs, mock(PlayerInputs.class));
 	private final Room room = new Room(players, ladybugs, () -> GHOSTS, 4);
 
 	private static LadybugsGroup fourLadybugs() {
@@ -69,7 +68,6 @@ class RoomTest {
 			return ghost;
 		}).toList();
 		when(ghostsGroup.getGhosts()).thenReturn(ghosts);
-		when(lobby.maxHumanGhosts()).thenReturn(3);
 	}
 
 	private void join(String... ids) {

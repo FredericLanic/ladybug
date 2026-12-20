@@ -24,10 +24,12 @@ import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugDying;
 import com.kycox.game.engine.message.GameMessaging;
+import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.CurrentProgramStatus;
 import com.kycox.game.engine.model.Doors;
 import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.engine.model.Lobby;
+import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
@@ -78,5 +80,20 @@ public class GameModelConfiguration {
 	@Bean
 	public Lobby lobby(GhostsGroup ghostsGroup) {
 		return new Lobby(ghostsGroup);
+	}
+
+	/**
+	 * Qui joue quel personnage : les comptes sur le serveur, les appareils sur un
+	 * poste.
+	 *
+	 * @param groupGhosts  les fantômes du jeu
+	 * @param ladybugs     les Ladybug du jeu
+	 * @param playerInputs les boîtes aux lettres des joueurs
+	 * @return le registre des joueurs
+	 */
+	@Bean
+	public ConnectedPlayers connectedPlayers(GhostsGroup groupGhosts, LadybugsGroup ladybugs,
+	        PlayerInputs playerInputs) {
+		return new ConnectedPlayers(groupGhosts, ladybugs, playerInputs);
 	}
 }

@@ -58,7 +58,7 @@ class HumanGhostsTest {
 	void twoHumanGhostsHaveTheirOwnInputs() {
 		ghosts.setHumanPlayer(fizz);
 		ghosts.setHumanPlayer(blub);
-		var inputs = new PlayerInputs(mock(Ladybug.class), ghosts);
+		var inputs = new PlayerInputs(new LadybugsGroup(List.of(new Ladybug())), ghosts);
 
 		assertThat(ghosts.getHumanGhosts()).containsExactly(fizz, blub);
 		assertThat(inputs.ghost("Fizz")).containsSame(fizz.getPlayerInput());
