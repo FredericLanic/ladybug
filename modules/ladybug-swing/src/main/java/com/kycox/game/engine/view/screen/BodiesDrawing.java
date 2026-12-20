@@ -20,19 +20,25 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.Stroke;
 import java.awt.image.ImageObserver;
+import java.util.Comparator;
 import java.util.List;
 
 import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ghost.GhostsBodyImages;
-import com.kycox.game.engine.view.ladybug.LadybugCommun;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.engine.view.map.LampVeil;
 import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
+import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.visibility.VisibilityRule;
 
@@ -44,12 +50,18 @@ public final class BodiesDrawing {
 	        new float[] { 6, 6 }, 0);
 	/** Opacité du petit fantôme posé sur la destination (mode debug). */
 	private static final float TARGET_GHOST_OPACITY = 0.75f;
+	/** Opacité d'un Ladybug protégé, un temps sur deux. */
+	private static final float PROTECTED_OPACITY = 0.3f;
 
 	private final GhostView ghostView;
 	private final LampVeil lampVeil;
 	private final LocalPreferences localPreferences;
 
-	public BodiesDrawing(GhostView ghostView, LampVeil lampVeil, LocalPreferences localPreferences) {
+	private final ProtectionBlink blink;
+
+	public BodiesDrawing(GhostView ghostView, LampVeil lampVeil, LocalPreferences localPreferences,
+	        ProtectionBlink blink) {
+		this.blink = blink;
 		this.ghostView = ghostView;
 		this.lampVeil = lampVeil;
 		this.localPreferences = localPreferences;
@@ -71,10 +83,39 @@ public final class BodiesDrawing {
 		}
 	}
 
-	public void drawLadybug(Graphics2D g2d, ScreenFrame frame, LadybugCommun ladybugView) {
-		var ladybug = frame.snapshot().ladybug();
-		var image = ladybugView.getImage(ladybug.viewDirection());
-		g2d.drawImage(image, ladybug.position().x() + 1, ladybug.position().y() + 1, frame.observer());
+	/**
+	 * Les Ladybug d'un écran où la partie est arrêtée. Les morts ne sont pas
+	 * montrés, sauf s'ils le sont tous.
+	 */
+	public void drawLadybugs(Graphics2D g2d, ScreenFrame frame, LadybugView ladybugView) {
+		var all = playersLast(frame.snapshot());
+		var alive = all.stream().filter(ladybug -> ladybug.status() != LadybugStatus.DEAD).toList();
+		(alive.isEmpty() ? all : alive).forEach(ladybug -> drawLadybug(g2d, ladybug,
+		        ladybugView.getImage(ladybug.viewDirection(), ladybug.color()), frame.observer()));
+	}
+
+	/** Les Ladybug dans l'ordre du dessin : ceux des joueurs en dernier, donc par-dessus. */
+	List<LadybugSnapshot> playersLast(GameSnapshot snapshot) {
+		return snapshot.ladybugs().stream().sorted(Comparator.comparing(LadybugSnapshot::countsLives)).toList();
+	}
+
+	void drawLadybug(Graphics2D g2d, LadybugSnapshot ladybug, Image image, ImageObserver observer) {
+		if (ladybug.protectedFromGhosts() && blink.isFaded()) {
+			drawFaded(g2d, ladybug.position(), image, observer);
+		} else {
+			drawAt(g2d, ladybug.position(), image, observer);
+		}
+	}
+
+	private void drawFaded(Graphics2D g2d, Position position, Image image, ImageObserver observer) {
+		var previous = g2d.getComposite();
+		g2d.setComposite(AlphaComposite.SrcOver.derive(PROTECTED_OPACITY));
+		drawAt(g2d, position, image, observer);
+		g2d.setComposite(previous);
+	}
+
+	private void drawAt(Graphics2D g2d, Position position, Image image, ImageObserver observer) {
+		g2d.drawImage(image, position.x() + 1, position.y() + 1, observer);
 	}
 
 	/**

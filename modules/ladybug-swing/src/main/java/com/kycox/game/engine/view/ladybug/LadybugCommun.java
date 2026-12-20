@@ -16,7 +16,7 @@
  */
 package com.kycox.game.engine.view.ladybug;
 
-import com.kycox.game.engine.view.body.BodyImg;
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.view.images.GameImages;
 import com.kycox.game.engine.view.images.ImageUtils;
 import com.kycox.game.engine.view.images.LadybugImages;
@@ -25,8 +25,6 @@ import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
 
 import jakarta.annotation.PostConstruct;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.awt.*;
 import java.util.HashMap;
@@ -37,9 +35,6 @@ import java.util.Map;
  * direction, avec sa peau et son volume selon les réglages.
  */
 public abstract class LadybugCommun {
-	@Getter
-	@Setter
-	private BodyImg bodyUpCurrent;
 	private final Map<Position, Integer> convertPointToDegrees = new HashMap<>();
 
 	private final GameProperties gameProperties;
@@ -49,21 +44,13 @@ public abstract class LadybugCommun {
 		this.gameProperties = gameProperties;
 	}
 
-	protected void addConvertPointToDegrees(Position point, Integer integer) {
-		convertPointToDegrees.put(point, integer);
-	}
-
-	public Image getImage(Position direction) {
-		return rotatedWithSkinAndVolume(bodyUpCurrent.getImage(), direction);
-	}
-
 	/**
 	 * Image « vers le haut » avec son skin, tournée, puis éclairée en boule.
 	 * L'éclairage est posé <b>après</b> la rotation : la lumière reste fixe sur
 	 * l'écran (haut gauche, comme les fantômes) et l'ombre tombe toujours du même
 	 * côté, quelle que soit la direction de Ladybug.
 	 */
-	private Image rotatedWithSkinAndVolume(Image upImage, Position direction) {
+	protected Image dressed(Image upImage, Position direction) {
 		var withSkin = gameProperties.hasLadybugSkin()
 		        ? ImageUtils.appendImages(upImage, GameImages.LADYBUG_PLUGIN_OX_UP.getImage())
 		        : upImage;
@@ -71,8 +58,8 @@ public abstract class LadybugCommun {
 		return gameProperties.hasSpritesVolume() ? BallLighting.apply(rotated) : rotated;
 	}
 
-	public Image getStaticView() {
-		return rotatedWithSkinAndVolume(LadybugImages.LADYBUG_UP_2.getImage(), GameMainConstants.POINT_RIGHT);
+	public Image getStaticView(LadybugColor color) {
+		return dressed(LadybugImages.LADYBUG_UP_2.getImage(color), GameMainConstants.POINT_RIGHT);
 	}
 
 	@PostConstruct
@@ -82,9 +69,5 @@ public abstract class LadybugCommun {
 		convertPointToDegrees.put(GameMainConstants.POINT_LEFT, 90);
 		convertPointToDegrees.put(GameMainConstants.POINT_RIGHT, -90);
 		convertPointToDegrees.put(GameMainConstants.POINT_DOWN, 180);
-	}
-
-	protected void setNextImage() {
-		bodyUpCurrent = bodyUpCurrent.getNext();
 	}
 }

@@ -16,8 +16,10 @@
  */
 package com.kycox.game.engine.controller;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.context.event.EventListener;
@@ -46,6 +48,16 @@ public class LocalRoom {
 	public record Seat(InputSource device, String character, boolean organizer) {
 	}
 
+	/** Les boutons « + » et « − » de la salle. */
+	public enum RosterButton {
+		ADD, REMOVE
+	}
+
+	/** Durée pendant laquelle un bouton reste allumé, en battements. */
+	static final int LIT_BEATS = 5;
+
+	private RosterButton pressedButton;
+	private int litBeats;
 	private final ConnectedPlayers players;
 	private final GameModel gameModel;
 	private final LadybugsGroup ladybugs;
@@ -104,6 +116,46 @@ public class LocalRoom {
 		        .ifPresent(this::launch);
 	}
 
+	/** La touche « + » : le premier groupe de touches absent entre dans la salle. */
+	public void addKeyboardPlayer() {
+		absentKeyboard().ifPresent(device -> {
+			join(device);
+			light(RosterButton.ADD);
+		});
+	}
+
+	/** La touche « − » : le dernier arrivé quitte la salle. */
+	public void removeLastPlayer() {
+		var seats = seats();
+		if (!seats.isEmpty()) {
+			leave(seats.getLast().device());
+			light(RosterButton.REMOVE);
+		}
+	}
+
+	/** Faux quand le bouton n'aurait rien à faire. */
+	public boolean isUseful(RosterButton button) {
+		return switch (button) {
+		case ADD -> absentKeyboard().isPresent();
+		case REMOVE -> !room.members().isEmpty();
+		};
+	}
+
+	/** Vrai juste après un appui sur ce bouton. */
+	public boolean isLit(RosterButton button) {
+		return litBeats > 0 && button == pressedButton;
+	}
+
+	private Optional<InputSource> absentKeyboard() {
+		return Arrays.stream(InputSource.values()).filter(InputSource::isKeyboard).filter(device -> !contains(device))
+		        .findFirst();
+	}
+
+	private void light(RosterButton button) {
+		pressedButton = button;
+		litBeats = LIT_BEATS;
+	}
+
 	public boolean contains(InputSource device) {
 		return room.members().stream().anyMatch(member -> member.id().equals(idOf(device)));
 	}
@@ -127,6 +179,7 @@ public class LocalRoom {
 	/** La partie finie, la salle est prête à resservir avec les mêmes appareils. */
 	@EventListener(EventGameModel.class)
 	public void onBeat() {
+		litBeats = Math.max(0, litBeats - 1);
 		if (room.isInGame() && gameModel.isProgramPresentation()) {
 			room.endGame();
 			confirmChoices();

@@ -94,9 +94,9 @@ class CentralViewScreensGoldenTest {
 		var ghostView = mock(GhostView.class);
 		when(ghostView.getImage(any())).thenReturn(GHOST);
 		var ladybugView = mock(LadybugView.class);
-		when(ladybugView.getImage(any())).thenReturn(LADYBUG);
+		when(ladybugView.getImage(any(), any())).thenReturn(LADYBUG);
 		ladybugDyingView = mock(LadybugDyingView.class);
-		when(ladybugDyingView.getImage(any())).thenReturn(DYING_LADYBUG);
+		when(ladybugDyingView.nextImage(any())).thenReturn(DYING_LADYBUG);
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, mock(KeyboardController.class), ladybugDyingView, ladybugView,
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class),

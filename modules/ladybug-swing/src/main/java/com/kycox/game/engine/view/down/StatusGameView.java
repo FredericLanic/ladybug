@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -33,20 +33,20 @@ public class StatusGameView extends JPanel {
 	private static final long serialVersionUID = 4546077700634533519L;
 	@Setter
 	private String currentProgramMessage;
-	/** Les fantômes joués par des humains, dans l'ordre du groupe (vide en solo). */
-	private transient List<PlayerLives> ghostPlayers = List.of();
-	@Setter
-	private transient Image imageLadybugPlayer;
+	/** Les personnages des joueurs : les Ladybug, puis les fantômes humains. */
+	private transient List<PlayerLives> players = List.of();
 	@Setter
 	private boolean inGame;
-	@Setter
-	private int ladybugNbrLifes;
 	@Setter
 	private int score;
 	private final Font smallFont = new Font("CrackMan", Font.BOLD, 14);
 
 	/** Écart entre la fin d'un dessin et le début du joueur suivant (place du « x 3 »). */
 	static final int SLOT_GAP = 30;
+	/** Lignes et marge des textes calés à droite. */
+	private static final int FIRST_LINE = 10;
+	private static final int SECOND_LINE = 30;
+	private static final int RIGHT_MARGIN = 5;
 
 	/**
 	 * Un joueur dans le bandeau : son dessin et ses vies restantes (20.4.3).
@@ -72,45 +72,42 @@ public class StatusGameView extends JPanel {
 		return Math.max(1, Math.min(bandHeight - 2 * delta, MAX_IMAGE_SIZE));
 	}
 
-	/**
-	 * Abscisse du joueur numéro {@code index} : Ladybug en 0, puis chaque fantôme
-	 * humain à sa suite (20.4.3, jusqu'à 3 fantômes).
-	 */
+	/** Abscisse du joueur numéro {@code index}, chacun à la suite du précédent. */
 	static int slotX(int index, int imageSize, int delta) {
 		return delta + index * (imageSize + SLOT_GAP);
 	}
 
-	/** Les fantômes humains à dessiner après Ladybug ; une liste vide en solo. */
-	public void setGhostPlayers(List<PlayerLives> ghostPlayers) {
-		this.ghostPlayers = List.copyOf(ghostPlayers);
+	public void setPlayers(List<PlayerLives> players) {
+		this.players = List.copyOf(players);
 	}
 
 	void display(Graphics g) {
 		var delta = 2;
-		var imageBorderSize = imageSize(getHeight(), delta);
-		// number ladybug lifes
-		displayNbrLifes(g, ImageUtils.resizeImage(imageLadybugPlayer, imageBorderSize, imageBorderSize),
-		        ladybugNbrLifes, slotX(0, imageBorderSize, delta), 0);
-		// vies de chaque fantôme humain, à la suite de Ladybug
-		for (var index = 0; index < ghostPlayers.size(); index++) {
-			var ghost = ghostPlayers.get(index);
-			displayNbrLifes(g, ImageUtils.resizeImage(ghost.image(), imageBorderSize, imageBorderSize), ghost.lives(),
-			        slotX(index + 1, imageBorderSize, delta), 0);
+		var size = imageSize(getHeight(), delta);
+		for (var index = 0; index < players.size(); index++) {
+			var player = players.get(index);
+			displayNbrLifes(g, ImageUtils.resizeImage(player.image(), size, size), player.lives(),
+			        slotX(index, size, delta), 0);
 		}
 		if (inGame) {
-			displayCentralMessage(g, "Score: " + score);
+			displayScore(g, "Score: " + score, slotX(players.size(), size, delta));
 		}
-		 displayMessageToRight(g, currentProgramMessage);
+		displayMessageToRight(g, currentProgramMessage);
 	}
 
-	private void displayCentralMessage(Graphics g, String gameMessage) {
-		if (gameMessage != null) {
-			g.setFont(smallFont);
-			g.setColor(Color.WHITE);
-			var metr = getFontMetrics(smallFont);
-			var coordX = (getWidth() - metr.stringWidth(gameMessage)) / 2;
-			var coordY = getHeight() / 4;
-			g.drawString(gameMessage, coordX, coordY);
+	/**
+	 * Le score au milieu du bandeau ; quand les joueurs arrivent jusque-là, il passe
+	 * à droite, sous le message.
+	 */
+	private void displayScore(Graphics g, String text, int playersEnd) {
+		g.setFont(smallFont);
+		g.setColor(Color.WHITE);
+		var width = getFontMetrics(smallFont).stringWidth(text);
+		var centered = (getWidth() - width) / 2;
+		if (centered >= playersEnd) {
+			g.drawString(text, centered, getHeight() / 4);
+		} else {
+			g.drawString(text, getWidth() - width - RIGHT_MARGIN, SECOND_LINE);
 		}
 	}
 
@@ -123,9 +120,8 @@ public class StatusGameView extends JPanel {
 		g.setFont(smallFont);
 		g.setColor(Color.WHITE);
 		var metr = getFontMetrics(smallFont);
-		var coordX = getWidth() - metr.stringWidth(message) - 5;
-		var coordY = 10;
-		g.drawString(message, coordX, coordY);
+		var coordX = getWidth() - metr.stringWidth(message) - RIGHT_MARGIN;
+		g.drawString(message, coordX, FIRST_LINE);
 	}
 
 	private void displayNbrLifes(Graphics g, Image imageBody, int nbrLifes, int x, int y) {

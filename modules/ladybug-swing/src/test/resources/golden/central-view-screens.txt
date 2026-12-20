@@ -103,7 +103,7 @@ dessin drawString « finalScore 1500 » -12 96
 == GAME_START / DEAD
 dessin create
 dessin translate 52 0
-agonie init
+agonie forget « Ladybug »
 == GAME_START / DYING
 dessin create
 dessin translate 52 0
@@ -111,8 +111,7 @@ dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin drawImage [Ladybug mourante] 1 1
-agonie inProgress 1000
-agonie getImage
+agonie nextImage
 == GAME_START / NORMAL
 dessin create
 dessin translate 52 0
@@ -124,6 +123,7 @@ dessin setColor #ffffffff
 dessin setFont
 dessin getComposite
 dessin setComposite
+agonie forget « Ladybug »
 == GAME_STARTING / DEAD
 dessin create
 dessin translate 52 0
@@ -145,7 +145,7 @@ dessin drawString « getReady » 16 0
 == IN_GAME / DEAD
 dessin create
 dessin translate 52 0
-agonie init
+agonie forget « Ladybug »
 == IN_GAME / DYING
 dessin create
 dessin translate 52 0
@@ -153,8 +153,7 @@ dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin drawImage [Ladybug mourante] 1 1
-agonie inProgress 1000
-agonie getImage
+agonie nextImage
 == IN_GAME / NORMAL
 dessin create
 dessin translate 52 0
@@ -166,6 +165,7 @@ dessin setColor #ffffffff
 dessin setFont
 dessin getComposite
 dessin setComposite
+agonie forget « Ladybug »
 == ASK_FORCE_END_GAME / DEAD
 dessin create
 dessin translate 52 0
@@ -202,7 +202,7 @@ dessin drawString « yesNo » 28 96
 == LEVEL_END / DEAD
 dessin create
 dessin translate 52 0
-agonie init
+agonie forget « Ladybug »
 == LEVEL_END / DYING
 dessin create
 dessin translate 52 0
@@ -210,8 +210,7 @@ dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin drawImage [Ladybug mourante] 1 1
-agonie inProgress 1000
-agonie getImage
+agonie nextImage
 == LEVEL_END / NORMAL
 dessin create
 dessin translate 52 0
@@ -223,6 +222,7 @@ dessin setColor #ffffffff
 dessin setFont
 dessin getComposite
 dessin setComposite
+agonie forget « Ladybug »
 == LEVEL_ENDING / DEAD
 dessin create
 dessin translate 52 0
@@ -247,7 +247,7 @@ dessin drawString « getReady » 16 96
 == LEVEL_START / DEAD
 dessin create
 dessin translate 52 0
-agonie init
+agonie forget « Ladybug »
 == LEVEL_START / DYING
 dessin create
 dessin translate 52 0
@@ -255,8 +255,7 @@ dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin drawImage [Ladybug mourante] 1 1
-agonie inProgress 1000
-agonie getImage
+agonie nextImage
 == LEVEL_START / NORMAL
 dessin create
 dessin translate 52 0
@@ -268,6 +267,7 @@ dessin setColor #ffffffff
 dessin setFont
 dessin getComposite
 dessin setComposite
+agonie forget « Ladybug »
 == LEVEL_STARTING / DEAD
 dessin create
 dessin translate 52 0
@@ -301,7 +301,7 @@ dessin drawString « level ii » 16 0
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / DEAD
 dessin create
 dessin translate 52 0
-agonie init
+agonie forget « Ladybug »
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / DYING
 dessin create
 dessin translate 52 0
@@ -309,8 +309,7 @@ dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin drawImage [Ladybug mourante] 1 1
-agonie inProgress 1000
-agonie getImage
+agonie nextImage
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / NORMAL
 dessin create
 dessin translate 52 0
@@ -322,6 +321,7 @@ dessin setColor #ffffffff
 dessin setFont
 dessin getComposite
 dessin setComposite
+agonie forget « Ladybug »
 == PROGRAM_LOBBY / DEAD
 dessin create
 dessin translate 52 0
@@ -336,6 +336,19 @@ dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « room.ladybugs  » -8 -42
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 26 36 36
+dessin drawLine 9 44 27 44
+dessin drawLine 18 35 18 53
+dessin setStroke
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 70 36 36
+dessin drawLine 9 88 27 88
+dessin setStroke
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
@@ -358,6 +371,19 @@ dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « room.ladybugs  » -8 -42
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 26 36 36
+dessin drawLine 9 44 27 44
+dessin drawLine 18 35 18 53
+dessin setStroke
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 70 36 36
+dessin drawLine 9 88 27 88
+dessin setStroke
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
@@ -380,6 +406,19 @@ dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « room.ladybugs  » -8 -42
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 26 36 36
+dessin drawLine 9 44 27 44
+dessin drawLine 18 35 18 53
+dessin setStroke
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 70 36 36
+dessin drawLine 9 88 27 88
+dessin setStroke
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
@@ -481,7 +520,7 @@ dessin drawString « f1ForHelp » 12 228
 == PROGRAM_PRESENTATION_START / DEAD
 dessin create
 dessin translate 52 0
-agonie init
+agonie forget « Ladybug »
 == PROGRAM_PRESENTATION_START / DYING
 dessin create
 dessin translate 52 0
@@ -489,8 +528,7 @@ dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin drawImage [Ladybug mourante] 1 1
-agonie inProgress 1000
-agonie getImage
+agonie nextImage
 == PROGRAM_PRESENTATION_START / NORMAL
 dessin create
 dessin translate 52 0
@@ -502,10 +540,11 @@ dessin setColor #ffffffff
 dessin setFont
 dessin getComposite
 dessin setComposite
+agonie forget « Ladybug »
 == PROGRAM_START / DEAD
 dessin create
 dessin translate 52 0
-agonie init
+agonie forget « Ladybug »
 == PROGRAM_START / DYING
 dessin create
 dessin translate 52 0
@@ -513,8 +552,7 @@ dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin drawImage [Ladybug mourante] 1 1
-agonie inProgress 1000
-agonie getImage
+agonie nextImage
 == PROGRAM_START / NORMAL
 dessin create
 dessin translate 52 0
@@ -526,6 +564,7 @@ dessin setColor #ffffffff
 dessin setFont
 dessin getComposite
 dessin setComposite
+agonie forget « Ladybug »
 == PROGRAM_STARTING / DEAD
 dessin create
 dessin translate 52 0
@@ -550,7 +589,7 @@ dessin drawImage [fantôme] -120 48
 == NO_STATUS / DEAD
 dessin create
 dessin translate 52 0
-agonie init
+agonie forget « Ladybug »
 == NO_STATUS / DYING
 dessin create
 dessin translate 52 0
@@ -558,8 +597,7 @@ dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin drawImage [Ladybug mourante] 1 1
-agonie inProgress 1000
-agonie getImage
+agonie nextImage
 == NO_STATUS / NORMAL
 dessin create
 dessin translate 52 0
@@ -571,6 +609,7 @@ dessin setColor #ffffffff
 dessin setFont
 dessin getComposite
 dessin setComposite
+agonie forget « Ladybug »
 == aide du clavier
 dessin create
 dessin translate 52 0
@@ -667,6 +706,7 @@ dessin getStroke
 dessin setColor #ffff0000
 dessin setStroke
 dessin setStroke
+agonie forget « Ladybug »
 == vie gagnée
 dessin create
 dessin translate 52 0
@@ -684,3 +724,4 @@ dessin setFont
 dessin setColor #ffffc424
 dessin drawString « newLife » -4 0
 dessin setComposite
+agonie forget « Ladybug »

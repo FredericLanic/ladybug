@@ -62,6 +62,7 @@ public class KeyboardController extends KeyAdapter {
 		var keyCode = e.getKeyCode();
 		// dans la salle, Entrée lance la partie : elle n'y bascule pas le mode debug
 		if (gameModelForController.isProgramLobby()) {
+			manageRosterKeys(e.getKeyChar());
 			manageKeysInRoom(keyCode);
 			return;
 		}
@@ -191,6 +192,19 @@ public class KeyboardController extends KeyAdapter {
 	 * organise, le nombre de Ladybug (haut, bas). Espace fait entrer les flèches,
 	 * Entrée lance la partie et Échap revient au menu.
 	 */
+	/**
+	 * « + » et « − » ajoutent et retirent un joueur. Lus par leur caractère : leur
+	 * code de touche change d'un clavier à l'autre (« = » est le « + » sans Maj).
+	 */
+	private void manageRosterKeys(char key) {
+		switch (key) {
+			case '+', '=' -> localRoom.addKeyboardPlayer();
+			case '-' -> localRoom.removeLastPlayer();
+			default -> {
+			}
+		}
+	}
+
 	private void manageKeysInRoom(int keyCode) {
 		switch (keyCode) {
 			case KeyEvent.VK_ENTER -> localRoom.launchFromKeyboard();

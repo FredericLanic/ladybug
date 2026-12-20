@@ -95,7 +95,7 @@ class ImageUtilsTest {
 	        "180, 46, 46, -822961023", "45, 65, 65, 1419451733" })
 	@DisplayName("la rotation du sprite de Ladybug garde exactement ses pixels")
 	void rotationKeepsEveryPixelOfTheLadybugSprite(int angle, int width, int height, int fingerprint) {
-		var rotated = (BufferedImage) ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_FULL.getImage(), angle);
+		var rotated = (BufferedImage) ImageUtils.rotateImage(LadybugImages.LADYBUG_UP_FULL.getImage(com.kycox.game.body.ladybug.LadybugColor.BLUE), angle);
 
 		assertThat(rotated.getWidth()).isEqualTo(width);
 		assertThat(rotated.getHeight()).isEqualTo(height);

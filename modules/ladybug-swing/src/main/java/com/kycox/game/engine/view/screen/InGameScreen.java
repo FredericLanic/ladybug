@@ -18,7 +18,13 @@ package com.kycox.game.engine.view.screen;
 
 import java.awt.Graphics2D;
 
-/** La partie, selon l'état de Ladybug : mourante, morte (rien à dessiner) ou en jeu. */
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.snapshot.LadybugSnapshot;
+
+/**
+ * La partie, chaque Ladybug selon son état : mourant, mort (pas dessiné) ou en jeu.
+ * Quand ils sont tous morts, rien n'est dessiné.
+ */
 final class InGameScreen implements GameScreen {
 	private final CharacterViews characters;
 	private final BodiesDrawing bodies;
@@ -32,22 +38,25 @@ final class InGameScreen implements GameScreen {
 
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
-		switch (frame.snapshot().ladybug().status()) {
-			case DYING -> drawDying(g2d, frame);
-			case DEAD -> characters.dyingLadybug().init();
-			default -> drawPlaying(g2d, frame);
+		var ladybugs = bodies.playersLast(frame.snapshot());
+		ladybugs.stream().filter(ladybug -> ladybug.status() != LadybugStatus.DYING)
+		        .forEach(ladybug -> characters.dyingLadybug().forget(ladybug.name()));
+		var dying = ladybugs.stream().filter(ladybug -> ladybug.status() == LadybugStatus.DYING).toList();
+		var playing = ladybugs.stream().filter(InGameScreen::isPlaying).toList();
+		if (dying.isEmpty() && playing.isEmpty()) {
+			return;
+		}
+		playing.forEach(ladybug -> bodies.drawLadybug(g2d, ladybug,
+		        characters.ladybug().getImage(ladybug.viewDirection(), ladybug.color()), frame.observer()));
+		bodies.drawGhosts(g2d, frame);
+		dying.forEach(ladybug -> bodies.drawLadybug(g2d, ladybug, characters.dyingLadybug().nextImage(ladybug),
+		        frame.observer()));
+		if (!playing.isEmpty()) {
+			popups.draw(g2d, frame);
 		}
 	}
 
-	private void drawDying(Graphics2D g2d, ScreenFrame frame) {
-		characters.dyingLadybug().inProgress(frame.snapshot().ladybug().agonyDuration());
-		bodies.drawGhosts(g2d, frame);
-		bodies.drawLadybug(g2d, frame, characters.dyingLadybug());
-	}
-
-	private void drawPlaying(Graphics2D g2d, ScreenFrame frame) {
-		bodies.drawLadybug(g2d, frame, characters.ladybug());
-		bodies.drawGhosts(g2d, frame);
-		popups.draw(g2d, frame);
+	private static boolean isPlaying(LadybugSnapshot ladybug) {
+		return ladybug.status() != LadybugStatus.DYING && ladybug.status() != LadybugStatus.DEAD;
 	}
 }

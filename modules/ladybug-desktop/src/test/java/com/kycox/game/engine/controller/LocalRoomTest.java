@@ -196,4 +196,44 @@ class LocalRoomTest {
 		assertThat(characters()).containsExactly("Ladybug");
 		assertThat(room.canLaunch()).isTrue();
 	}
+
+	@Test
+	@DisplayName("« + » fait entrer les groupes de touches un à un, « − » retire le dernier arrivé")
+	void plusAndMinusManageThePlayers() {
+		room.removeLastPlayer();
+		room.join(XBOX_PAD_1);
+		for (var press = 0; press < 4; press++) {
+			room.addKeyboardPlayer();
+		}
+
+		assertThat(room.seats()).extracting(LocalRoom.Seat::device).containsExactly(XBOX_PAD_1, KEYBOARD_ARROWS,
+		        KEYBOARD_ZQSD, KEYBOARD_IJKL);
+
+		room.removeLastPlayer();
+
+		assertThat(room.contains(KEYBOARD_IJKL)).isFalse();
+		assertThat(room.seats()).hasSize(3);
+	}
+
+	@Test
+	@DisplayName("un bouton grise quand il n'a rien à faire et s'allume un instant à l'appui")
+	void theRosterButtonsReact() {
+		assertThat(room.isUseful(LocalRoom.RosterButton.REMOVE)).isFalse();
+		room.removeLastPlayer();
+		assertThat(room.isLit(LocalRoom.RosterButton.REMOVE)).isFalse();
+
+		room.addKeyboardPlayer();
+
+		assertThat(room.isLit(LocalRoom.RosterButton.ADD)).isTrue();
+		assertThat(room.isLit(LocalRoom.RosterButton.REMOVE)).isFalse();
+		for (var beat = 0; beat < LocalRoom.LIT_BEATS; beat++) {
+			room.onBeat();
+		}
+		assertThat(room.isLit(LocalRoom.RosterButton.ADD)).isFalse();
+
+		room.addKeyboardPlayer();
+		room.addKeyboardPlayer();
+		assertThat(room.isUseful(LocalRoom.RosterButton.ADD)).isFalse();
+		assertThat(room.isUseful(LocalRoom.RosterButton.REMOVE)).isTrue();
+	}
 }
