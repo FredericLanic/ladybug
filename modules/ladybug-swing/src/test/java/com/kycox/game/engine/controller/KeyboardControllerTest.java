@@ -20,14 +20,19 @@ import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.menu.DesktopMenu;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
+import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.testutil.GameDriver;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -407,5 +412,27 @@ class KeyboardControllerTest {
 		press(KeyEvent.VK_UP); // les flèches sont libres : elles reprennent Ladybug
 		assertThat(game.inputs().waiting()).isEmpty();
 		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ARROWS)).contains("Ladybug");
+	}
+
+	/** La flèche « haut » envoyée alors que le regard est tourné vers la gauche, avec une photo donnée. */
+	private Position upRequestSeenWith(boolean firstPersonAllowed) {
+		startLevelOne();
+		press(KeyEvent.VK_F8);
+		preferences().followFpsHeading(GameMainConstants.POINT_LEFT);
+		var snapshot = mock(GameSnapshot.class);
+		when(snapshot.allowsFirstPersonView()).thenReturn(firstPersonAllowed);
+		keyboard.onApplicationEvent(new EventGameModel(this, snapshot));
+		press(KeyEvent.VK_UP);
+		return game.inputs().ladybug().requested();
+	}
+
+	@Test
+	void arrowsFollowTheHeadingWhenTheFirstPersonViewIsShown() {
+		assertThat(upRequestSeenWith(true)).isEqualTo(GameMainConstants.POINT_LEFT);
+	}
+
+	@Test
+	void arrowsStayAbsoluteWhenTheGameStaysInTheTopView() {
+		assertThat(upRequestSeenWith(false)).isEqualTo(GameMainConstants.POINT_UP);
 	}
 }

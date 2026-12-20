@@ -29,6 +29,8 @@ import com.kycox.game.menu.MenuCommand;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 
 import org.springframework.context.ApplicationListener;
@@ -115,28 +117,30 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	}
 
 	private void doVibrationsInGame(GameSnapshot snapshot, InputSource device, int padIndex) {
-		var character = playerInputs.characterOf(device);
-		if (character.isEmpty()) {
-			return;
+		playerInputs.characterOf(device).ifPresent(character -> {
+			snapshot.ladybugs().stream().filter(ladybug -> ladybug.name().equals(character)).findFirst()
+			        .ifPresent(ladybug -> vibrateForLadybug(ladybug, padIndex));
+			snapshot.ghosts().stream().filter(ghost -> ghost.name().equals(character) && !ghost.computed())
+			        .findFirst().ifPresent(ghost -> vibrateForGhost(ghost, padIndex));
+		});
+	}
+
+	private void vibrateForLadybug(LadybugSnapshot ladybug, int padIndex) {
+		if (ladybug.eatenAMegaPoint()) {
+			padManager.vibrate(padIndex, 0f, 0.5f, 100);
 		}
-		if (PlayerInputs.LADYBUG_NAME.equals(character.get())) {
-			if (snapshot.ladybug().eatenAMegaPoint()) {
-				padManager.vibrate(padIndex, 0f, 0.5f, 100);
-			}
-			if (snapshot.ladybug().toBeTeleported()) {
-				padManager.vibrate(padIndex, 0f, 0.5f, 50);
-			}
-			return;
+		if (ladybug.toBeTeleported()) {
+			padManager.vibrate(padIndex, 0f, 0.5f, 50);
 		}
-		snapshot.ghosts().stream().filter(ghost -> ghost.name().equals(character.get()) && !ghost.computed())
-		        .findFirst().ifPresent(ghost -> {
-			        if (ghost.toBeTeleported()) {
-				        padManager.vibrate(padIndex, 0f, 0.5f, 50);
-			        }
-			        if (ghost.dying()) {
-				        padManager.vibrate(padIndex, 0f, 0.5f, 100);
-			        }
-		        });
+	}
+
+	private void vibrateForGhost(GhostSnapshot ghost, int padIndex) {
+		if (ghost.toBeTeleported()) {
+			padManager.vibrate(padIndex, 0f, 0.5f, 50);
+		}
+		if (ghost.dying()) {
+			padManager.vibrate(padIndex, 0f, 0.5f, 100);
+		}
 	}
 
 	private boolean isOneXboxOneConnected() {

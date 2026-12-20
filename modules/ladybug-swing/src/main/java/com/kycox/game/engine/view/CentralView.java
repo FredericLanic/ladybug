@@ -107,7 +107,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
 		// prototype FPS : en pleine partie, la vue à la première personne remplace la vue du dessus
-		if (localPreferences.isFpsView() && snapshot.is(GameStatus.IN_GAME)) {
+		if (localPreferences.isFpsView() && snapshot.is(GameStatus.IN_GAME) && snapshot.allowsFirstPersonView()) {
 			firstPersonView.draw(g2d, snapshot, getWidth(), getHeight());
 			return;
 		}
@@ -210,7 +210,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	@Override
 	public void onApplicationEvent(EventGameModel event) {
 		snapshot = event.getSnapshot();
-		newLifeEffect.beat(snapshot.ladybug().newLife());
+		newLifeEffect.beat(snapshot.playerLadybug().newLife());
 		protectionBlink.beat();
 		repaint();
 	}

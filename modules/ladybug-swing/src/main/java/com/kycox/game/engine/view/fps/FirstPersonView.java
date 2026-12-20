@@ -41,7 +41,7 @@ public final class FirstPersonView {
 	}
 
 	public void draw(Graphics2D g2d, GameSnapshot snapshot, int width, int height) {
-		var ladybug = snapshot.ladybug();
+		var ladybug = snapshot.playerLadybug();
 		preferences.followFpsHeading(ladybug.viewDirection());
 		var heading = preferences.getFpsHeading();
 		var cameraX = (double) ladybug.position().x() / GameMainConstants.BLOCK_SIZE + 0.5;
