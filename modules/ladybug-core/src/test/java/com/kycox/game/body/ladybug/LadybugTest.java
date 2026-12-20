@@ -121,6 +121,20 @@ class LadybugTest {
 		assertThat(ladybug.isEatenAPoint()).isFalse();
 	}
 
+	@ParameterizedTest
+	@EnumSource(value = LadybugStatus.class, names = { "DYING", "DEAD" })
+	@DisplayName("prise au battement d'une méga-gomme et d'un téléporteur, elle ne les signale plus ensuite")
+	void aCaughtLadybugDropsTheFlagsOfHerLastBeat(LadybugStatus status) {
+		currentBlock(MEGA_POINT).addTeleportation(new Position(5, 5));
+		ladybug.setActions(maze);
+		ladybug.setStatus(status);
+
+		ladybug.setActions(maze);
+
+		assertThat(ladybug.isEatenAMegaPoint()).isFalse();
+		assertThat(ladybug.isToBeTeleported()).isFalse();
+	}
+
 	@Test
 	@DisplayName("morte, elle ne mange plus rien")
 	void aDeadLadybugEatsNothing() {

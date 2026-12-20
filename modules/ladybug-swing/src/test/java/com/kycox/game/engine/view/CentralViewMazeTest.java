@@ -138,7 +138,7 @@ class CentralViewMazeTest {
 		view.setSize(viewWidth, 200);
 		var base = Snapshots.inGame(Snapshots.ladybugWithNewLife(false), List.of());
 		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(),
-		        base.ladybug(), base.ghosts(), maze(), false, LevelRendering.LINES_RENDERING, base.scoreMessages(),
+		        base.ladybugs().getFirst(), base.ghosts(), maze(), false, LevelRendering.LINES_RENDERING, base.scoreMessages(),
 		        base.sounds());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var graphics = new BufferedImage(viewWidth, 200, BufferedImage.TYPE_INT_RGB).createGraphics();

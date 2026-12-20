@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,21 +16,23 @@
  */
 package com.kycox.game.engine.view.left;
 
+import java.awt.*;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.swing.*;
+
+import org.springframework.context.ApplicationListener;
+
 import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.engine.view.images.MainGraphicStructure;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.view.ghost.GhostPalette;
+import com.kycox.game.engine.view.images.MainGraphicStructure;
+import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.Position;
-import org.springframework.context.ApplicationListener;
-import com.kycox.game.launcher.GuiComponent;
-import com.kycox.game.preferences.LocalPreferences;
-
-import javax.swing.*;
-import java.awt.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @GuiComponent
 public class PageLeftView extends JPanel implements ApplicationListener<EventGameModel>, MainGraphicStructure {
@@ -57,11 +59,12 @@ public class PageLeftView extends JPanel implements ApplicationListener<EventGam
 
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
-		drawLadybugInfos(g2d, snapshot.ladybug());
-		drawGhostsInfos(g2d, snapshot.ghosts(), snapshot.ladybug());
+		var ladybug = snapshot.playerLadybug();
+		drawLadybugInfos(g2d, ladybug);
+		drawGhostsInfos(g2d, snapshot.ghosts(), ladybug);
 	}
 
-	private void drawGhostsInfos(Graphics2D g2d, java.util.List<GhostSnapshot> ghosts, LadybugSnapshot ladybug) {
+	private void drawGhostsInfos(Graphics2D g2d, List<GhostSnapshot> ghosts, LadybugSnapshot ladybug) {
 		AtomicInteger y = new AtomicInteger(250);
 
 		ghosts.forEach(

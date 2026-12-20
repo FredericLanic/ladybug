@@ -20,6 +20,9 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationListener;
+
+import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.model.PlayerInputs;
@@ -29,10 +32,11 @@ import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuCommand;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
+import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 
 @GuiComponent
-public class KeyboardController extends KeyAdapter {
+public class KeyboardController extends KeyAdapter implements ApplicationListener<EventGameModel> {
 	private final GameModelForController gameModelForController;
 	private final GameProperties gameProperties;
 	/** Réglages de ce poste (aide, son, debug), écrits sans passer par le modèle (4.5). */
@@ -44,6 +48,8 @@ public class KeyboardController extends KeyAdapter {
 	private final DesktopMenu menu;
 	/** La salle du poste, montrée avant une partie à plusieurs. */
 	private final LocalRoom localRoom;
+	/** La dernière photo de la partie ; {@code null} avant le premier battement. */
+	private GameSnapshot lastSnapshot;
 
 	public KeyboardController(GameModelForController gameModelForController, GameProperties gameProperties,
 	        LocalPreferences localPreferences, GameMessaging gameMessaging, PlayerInputs playerInputs,
@@ -161,10 +167,23 @@ public class KeyboardController extends KeyAdapter {
 			gameModelForController.resumeGame(); // C57 : un appareil libre prend le personnage qui attend
 		}
 		// en vue FPS, les flèches deviennent relatives au regard ; les autres groupes de touches restent absolus
-		var requested = keys == InputSource.KEYBOARD_ARROWS && localPreferences.isFpsView()
+		var requested = keys == InputSource.KEYBOARD_ARROWS && arrowsFollowTheGaze()
 		        ? relativeTo(localPreferences.getFpsHeading(), direction)
 		        : direction;
 		playerInputs.of(keys).ifPresent(input -> input.request(requested, keys));
+	}
+
+	/**
+	 * Vrai quand la vue à la première personne est choisie et que la composition de
+	 * la partie la permet, même avant que la partie ne soit à l'écran.
+	 */
+	private boolean arrowsFollowTheGaze() {
+		return localPreferences.isFpsView() && lastSnapshot != null && lastSnapshot.allowsFirstPersonView();
+	}
+
+	@Override
+	public void onApplicationEvent(EventGameModel event) {
+		lastSnapshot = event.getSnapshot();
 	}
 
 	/** @return vrai si la touche est une commande du menu */

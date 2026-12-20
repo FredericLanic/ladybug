@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
@@ -216,5 +217,51 @@ class CentralViewFirstPersonTest {
 		paint(GameMainConstants.POINT_LEFT);
 
 		assertThat(preferences.getFpsHeading()).isEqualTo(GameMainConstants.POINT_LEFT);
+	}
+
+	/** Deux Ladybug : le premier à la case (1, 1), le second à la case (3, 3). */
+	private BufferedImage paintTwoLadybugs(boolean firstIsHuman) {
+		var photo = Snapshots.inGame(ladybugAt("Ladybug", 1, firstIsHuman), List.of());
+		var snapshot = new GameSnapshot(photo.status(), photo.numLevel(), photo.score(), photo.nbrPlayers(),
+		        List.of(ladybugAt("Ladybug", 1, firstIsHuman), ladybugAt("Pickle", 3, true)), List.of(),
+		        Mazes.emptyRoom(5), false, LevelRendering.LINES_RENDERING, photo.scoreMessages(), photo.sounds());
+		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
+		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
+		var graphics = image.createGraphics();
+		view.paintComponent(graphics);
+		graphics.dispose();
+		return image;
+	}
+
+	private static LadybugSnapshot ladybugAt(String name, int cell, boolean human) {
+		return new LadybugSnapshot(name, LadybugColor.BLUE, new Position(cell * BLOCK, cell * BLOCK),
+		        new Position(cell, cell), GameMainConstants.POINT_RIGHT, LadybugStatus.NORMAL, 3, false, 0, false,
+		        false, 0, false, human);
+	}
+
+	@Test
+	@DisplayName("le plan suit le Ladybug du joueur, même s'il n'est pas le premier")
+	void mapFollowsTheHumanLadybug() {
+		preferences.toggleFpsView();
+
+		var image = paintTwoLadybugs(false);
+
+		assertThat(new Color(image.getRGB(mapPixelX(3), mapPixelY(3)))).isEqualTo(FpsMinimap.LADYBUG_COLOR);
+	}
+
+	@Test
+	@DisplayName("à deux joueurs, F8 ne change rien : la vue du dessus reste")
+	void twoPlayersStayInTheTopView() {
+		preferences.toggleFpsView();
+
+		var scale = new double[1];
+		org.mockito.Mockito.doAnswer(call -> {
+			scale[0] = ((Graphics2D) call.getArgument(0)).getTransform().getScaleX();
+			return null;
+		}).when(screenBlockView).displayWholeMaze(any(), any(), any());
+
+		paintTwoLadybugs(true);
+
+		assertThat(scale[0]).isEqualTo(1.0);
 	}
 }

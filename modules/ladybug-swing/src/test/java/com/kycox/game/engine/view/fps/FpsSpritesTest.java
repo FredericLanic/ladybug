@@ -67,7 +67,7 @@ class FpsSpritesTest {
 
 	private static GameSnapshot snapshot(MazeSnapshot maze, List<GhostSnapshot> ghosts) {
 		var base = Snapshots.inGame(Snapshots.ladybug(false, false), ghosts);
-		return new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), base.ladybug(), ghosts,
+		return new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), base.ladybugs().getFirst(), ghosts,
 		        maze, false, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds());
 	}
 

@@ -134,7 +134,7 @@ class GameModelTest {
 
 		assertThat(snapshot.ladybugs()).extracting(LadybugSnapshot::position)
 		        .containsExactly(new Position(0, 0), new Position(48, 0));
-		assertThat(snapshot.ladybug().position()).isEqualTo(new Position(0, 0));
+		assertThat(snapshot.ladybugs().getFirst().position()).isEqualTo(new Position(0, 0));
 		assertThat(snapshot.ladybugs()).extracting(LadybugSnapshot::color)
 		        .containsExactly(LadybugColor.BLUE, LadybugColor.RED);
 	}

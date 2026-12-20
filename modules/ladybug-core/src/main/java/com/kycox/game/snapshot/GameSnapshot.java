@@ -17,6 +17,7 @@
 package com.kycox.game.snapshot;
 
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.constant.sounds.Sounds;
 
@@ -64,9 +65,24 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 		        scoreMessages, sounds);
 	}
 
-	/** Le premier Ladybug du groupe : le seul que l'écran du bureau montre pour l'instant. */
-	public LadybugSnapshot ladybug() {
-		return ladybugs.get(0);
+	/**
+	 * Le Ladybug que suivent les écrans d'un poste : le premier d'un joueur encore en
+	 * jeu, sinon le premier d'un joueur, sinon le premier du groupe.
+	 */
+	public LadybugSnapshot playerLadybug() {
+		var held = ladybugs.stream().filter(LadybugSnapshot::countsLives).toList();
+		return held.stream().filter(ladybug -> ladybug.status() != LadybugStatus.DEAD).findFirst()
+		        .orElseGet(() -> held.isEmpty() ? ladybugs.getFirst() : held.getFirst());
+	}
+
+	/**
+	 * La vue à la première personne n'a qu'une caméra : elle demande un joueur seul,
+	 * qui dirige un Ladybug. Sans aucun joueur sur les Ladybug, leurs vies comptent
+	 * toutes : un Ladybug unique convient alors aussi.
+	 */
+	public boolean allowsFirstPersonView() {
+		return ghosts.stream().noneMatch(GhostSnapshot::countsLives)
+		        && ladybugs.stream().filter(LadybugSnapshot::countsLives).count() == 1;
 	}
 
 	/** Les fantômes joués par des humains, dans l'ordre du groupe (vide en solo). */

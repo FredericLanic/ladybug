@@ -29,6 +29,7 @@ import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.xbox.XboxOneConstants;
 import com.kycox.game.engine.controller.xboxone.Pad;
 import com.kycox.game.engine.controller.xboxone.PadState;
@@ -43,8 +44,10 @@ import com.kycox.game.input.PlayerInput;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.testutil.Snapshots;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,6 +60,7 @@ import java.util.Optional;
  * fausses manettes : aucune manette n'a besoin d'être branchée.
  */
 class XboxOneControllerTest {
+	private static final Position ORIGIN = new Position(0, 0);
 	private final XboxRequest ladybugPad = new XboxRequest();
 	private final XboxRequest ghostPad = new XboxRequest();
 	private final GameModelForController model = mock(GameModelForController.class);
@@ -188,6 +192,24 @@ class XboxOneControllerTest {
 		verify(padManager).vibrate(XboxOneConstants.LADYBUG_XBOXONE_INDEX, 0f, 0.5f, 50);
 		verify(padManager).vibrate(XboxOneConstants.GHOST_XBOXONE_INDEX, 0f, 0.5f, 50);
 		verify(padManager).vibrate(XboxOneConstants.GHOST_XBOXONE_INDEX, 0f, 0.5f, 100);
+	}
+
+	@Test
+	void eachPadVibratesForItsOwnLadybug() {
+		when(model.isInGame()).thenReturn(true);
+		playerInputs.assign(java.util.Map.of(InputSource.XBOX_PAD_3, "Cox"));
+		var first = Snapshots.ladybug(false, false);
+		var third = new LadybugSnapshot("Cox", ORIGIN, ORIGIN, ORIGIN, LadybugStatus.NORMAL, 3, false, 0, true, true,
+		        0);
+		var base = Snapshots.inGame(first, List.of());
+		snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(),
+		        List.of(first, third), base.ghosts(), base.maze(), base.litLampMode(), base.levelRendering(),
+		        base.scoreMessages(), base.sounds());
+
+		press(Pad.connected());
+
+		verify(padManager).vibrate(2, 0f, 0.5f, 100);
+		verify(padManager).vibrate(2, 0f, 0.5f, 50);
 	}
 
 	// --- partout

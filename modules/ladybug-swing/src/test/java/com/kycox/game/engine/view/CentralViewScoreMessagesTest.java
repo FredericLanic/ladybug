@@ -72,7 +72,7 @@ class CentralViewScoreMessagesTest {
 		var messages = progress < 0 ? List.<ScoreMessageSnapshot>of()
 		        : List.of(new ScoreMessageSnapshot(AT, "200", MessageType.POINT, progress));
 		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(),
-		        base.ladybug(), base.ghosts(), base.maze(), false, base.levelRendering(), messages, base.sounds());
+		        base.ladybugs().getFirst(), base.ghosts(), base.maze(), false, base.levelRendering(), messages, base.sounds());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
 		var graphics = image.createGraphics();

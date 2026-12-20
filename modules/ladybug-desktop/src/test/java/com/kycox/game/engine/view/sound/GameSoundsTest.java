@@ -48,7 +48,7 @@ class GameSoundsTest {
 
 	private static EventGameModel eventWith(Sounds... sounds) {
 		var base = Snapshots.inGame(Snapshots.ladybug(false, false), List.of());
-		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), base.ladybug(),
+		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), base.ladybugs().getFirst(),
 		        base.ghosts(), base.maze(), false, LevelRendering.LINES_RENDERING, base.scoreMessages(),
 		        List.of(sounds));
 		return new EventGameModel(new Object(), snapshot);
