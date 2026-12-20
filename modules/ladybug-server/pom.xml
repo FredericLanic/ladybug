@@ -66,6 +66,13 @@
 			<artifactId>spring-boot-starter-websocket</artifactId>
 		</dependency>
 
+		<!-- le client réseau du bureau, seulement pour le test de bout en bout -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-client</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
 		<!-- tests : JUnit 5, AssertJ, Mockito (versions gérées par Spring Boot), ArchUnit -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
