@@ -35,19 +35,21 @@ public class DesktopMenu {
 
 	/** Les lignes de « Paramètres », de haut en bas. */
 	public enum Row {
-		LIT_LAMP, START_LEVEL, RETURN
+		LIT_LAMP, START_LEVEL, LADYBUG_COUNT, RETURN
 	}
 
 	private final MenuActions actions;
 	private final int lastLevel;
+	private final int maxLadybugs;
 	private Screen screen = Screen.MAIN;
 	private Entry selectedEntry = Entry.SOLO;
 	private Row selectedRow = Row.LIT_LAMP;
-	private MenuSettings settings = new MenuSettings(false, 1);
+	private MenuSettings settings = new MenuSettings(false, 1, 1);
 
-	public DesktopMenu(MenuActions actions, int lastLevel) {
+	public DesktopMenu(MenuActions actions, int lastLevel, int maxLadybugs) {
 		this.actions = actions;
 		this.lastLevel = lastLevel;
+		this.maxLadybugs = maxLadybugs;
 	}
 
 	public void apply(MenuCommand command) {
@@ -114,6 +116,11 @@ public class DesktopMenu {
 		} while (!isAvailable(selectedEntry));
 	}
 
+	/** La valeur suivante ou précédente, de 1 à {@code max}, en boucle. */
+	private static int rotate(int value, int step, int max) {
+		return Math.floorMod(value - 1 + step, max) + 1;
+	}
+
 	private static <T> T neighbour(T[] values, int index, int step) {
 		return values[Math.floorMod(index + step, values.length)];
 	}
@@ -145,9 +152,12 @@ public class DesktopMenu {
 
 	private void changeValue(int step) {
 		switch (selectedRow) {
-		case LIT_LAMP -> settings = new MenuSettings(!settings.litLamp(), settings.startLevel());
+		case LIT_LAMP -> settings = new MenuSettings(!settings.litLamp(), settings.startLevel(),
+		        settings.ladybugCount());
 		case START_LEVEL -> settings = new MenuSettings(settings.litLamp(),
-		        Math.floorMod(settings.startLevel() - 1 + step, lastLevel) + 1);
+		        rotate(settings.startLevel(), step, lastLevel), settings.ladybugCount());
+		case LADYBUG_COUNT -> settings = new MenuSettings(settings.litLamp(), settings.startLevel(),
+		        rotate(settings.ladybugCount(), step, maxLadybugs));
 		case RETURN -> {
 			// pas de valeur sur cette ligne
 		}

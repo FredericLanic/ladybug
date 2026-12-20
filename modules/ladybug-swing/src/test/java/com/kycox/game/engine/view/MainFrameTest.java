@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,7 +69,7 @@ class MainFrameTest {
 		when(screen.getBorderWidth()).thenReturn(231.0);
 		// vrais panneaux, jamais dessinés : leurs dépendances ne servent pas ici
 		gameView = new CentralView(null, null, null, null, null, null, null, null, null,
-		        new DesktopMenu(mock(MenuActions.class), 30));
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class));
 		pageEndView = new PageEndView(null, null, null, screen, new StatusGameView());
 		pageLeftView = new PageLeftView(null);
 		frame = new MainFrame(gameView, pageEndView, pageLeftView, screen);

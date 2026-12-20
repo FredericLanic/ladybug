@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import static org.mockito.ArgumentMatchers.any;
@@ -71,7 +72,7 @@ class CentralViewMazeTest {
 		        mock(LadybugView.class), screenBlockView, mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
 		        new LocalPreferences(),
 		        MazeTheme.defaults(), lampVeil,
-		        new DesktopMenu(mock(MenuActions.class), 30));
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class));
 		view.setSize(200, 200);
 	}
 
@@ -85,8 +86,7 @@ class CentralViewMazeTest {
 	private void paint(LadybugSnapshot ladybug, boolean lamp) {
 		var base = Snapshots.inGame(ladybug, List.of());
 		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), ladybug,
-		        base.ghosts(), maze(), lamp, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds(),
-		        base.lobby());
+		        base.ghosts(), maze(), lamp, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var graphics = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB).createGraphics();
 		view.paintComponent(graphics);
@@ -139,7 +139,7 @@ class CentralViewMazeTest {
 		var base = Snapshots.inGame(Snapshots.ladybugWithNewLife(false), List.of());
 		var snapshot = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(),
 		        base.ladybug(), base.ghosts(), maze(), false, LevelRendering.LINES_RENDERING, base.scoreMessages(),
-		        base.sounds(), base.lobby());
+		        base.sounds());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var graphics = new BufferedImage(viewWidth, 200, BufferedImage.TYPE_INT_RGB).createGraphics();
 		view.paintComponent(graphics);

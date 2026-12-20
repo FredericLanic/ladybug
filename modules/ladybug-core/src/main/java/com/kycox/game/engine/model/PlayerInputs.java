@@ -33,7 +33,7 @@ import java.util.Optional;
  * sans connaître le modèle du jeu.
  *
  * <p>Depuis 20.4, une <b>table de routage</b> « appareil → personnage » dit à
- * qui va chaque appareil : le salon la remplit au lancement d'une partie à
+ * qui va chaque appareil : la salle la remplit au lancement d'une partie à
  * plusieurs ({@link #assign}). Sans table (solo, ou ancien mode deux joueurs),
  * la répartition d'avant reste : flèches et manette 1 pour Ladybug, ZQSD et
  * manette 2 pour le fantôme humain.
@@ -44,7 +44,7 @@ public class PlayerInputs {
 
 	private final LadybugsGroup ladybugs;
 	private final GhostsGroup ghostsGroup;
-	/** La table remplie par le salon ; vide : répartition par défaut. */
+	/** La table remplie par la salle ; vide : répartition par défaut. */
 	private Map<InputSource, String> assignments = Map.of();
 
 	public PlayerInputs(LadybugsGroup ladybugs, GhostsGroup ghostsGroup) {
@@ -52,7 +52,7 @@ public class PlayerInputs {
 		this.ghostsGroup = ghostsGroup;
 	}
 
-	/** La table du salon : chaque appareil pilote ce personnage, les autres ne pilotent rien. */
+	/** La table de la salle : chaque appareil pilote ce personnage, les autres ne pilotent rien. */
 	public void assign(Map<InputSource, String> table) {
 		assignments = Map.copyOf(table);
 		waiting = null;

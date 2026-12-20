@@ -21,8 +21,6 @@ import com.kycox.game.engine.controller.xboxone.XboxRequest;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.GameModelForController;
-import com.kycox.game.engine.model.Lobby;
-import com.kycox.game.engine.model.LobbyCommand;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
@@ -35,7 +33,10 @@ import com.kycox.game.tools.GameMainConstants;
 
 import org.springframework.context.ApplicationListener;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 /**
@@ -52,9 +53,14 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	private static final List<InputSource> PAD_DEVICES = List.of(InputSource.XBOX_PAD_1, InputSource.XBOX_PAD_2,
 	        InputSource.XBOX_PAD_3, InputSource.XBOX_PAD_4);
 
+	/** La croix ou le stick gauche, dans le menu comme dans la salle. */
+	private static final Map<MenuCommand, Predicate<XboxRequest>> DIRECTIONS = new EnumMap<>(Map.of(
+	        MenuCommand.UP, pad -> pad.isDpadUp() || pad.isLeftStickPushedUp(),
+	        MenuCommand.DOWN, pad -> pad.isDpadDown() || pad.isLeftStickPushedDown(),
+	        MenuCommand.LEFT, pad -> pad.isDpadLeft() || pad.isLeftStickPushedLeft(),
+	        MenuCommand.RIGHT, pad -> pad.isDpadRight() || pad.isLeftStickPushedRight()));
+
 	private final XBoxOneControllerManager padManager;
-	/** La manette affichée sur la ligne active du salon, pour ne la faire vibrer qu'une fois. */
-	private InputSource lastHighlightedDevice;
 	private final GameMessaging gameMessaging;
 	private GameModelForController gameModelForController;
 	private final GameProperties gameProperties;
@@ -68,6 +74,8 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	private final PlayerInputs playerInputs;
 	/** Le menu d'accueil, montré sur l'écran de présentation. */
 	private final DesktopMenu menu;
+	/** La salle du poste, montrée avant une partie à plusieurs. */
+	private final LocalRoom localRoom;
 
 	public XboxOneController(XBoxOneControllerManager padManager,
 							 GameMessaging gameMessaging,
@@ -76,8 +84,10 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 							 PlayerInputs playerInputs,
 							 XboxRequest xboxOneLadybug,
 							 XboxRequest xboxOneUnComputedGhost,
-							 DesktopMenu menu) {
+							 DesktopMenu menu,
+							 LocalRoom localRoom) {
 		this.menu = menu;
+		this.localRoom = localRoom;
 		this.playerInputs = playerInputs;
 		this.padManager = padManager;
 		this.gameMessaging = gameMessaging;
@@ -85,7 +95,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 		this.localPreferences = localPreferences;
 		this.xboxOneLadybug = xboxOneLadybug;
 		this.xboxOneUnComputedGhost = xboxOneUnComputedGhost;
-		// les manettes 3 et 4 n'ont pas de rôle fixe : elles n'existent que par le salon
+		// les manettes 3 et 4 n'ont pas de rôle fixe : elles n'existent que par la salle
 		this.pads = List.of(xboxOneLadybug, xboxOneUnComputedGhost, new XboxRequest(), new XboxRequest());
 	}
 
@@ -96,7 +106,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 
 	/**
 	 * Vibrations lues dans la photo de la partie (4.6), et non dans le modèle. Chaque
-	 * manette vibre pour le personnage qu'elle pilote (table du salon, 20.4).
+	 * manette vibre pour le personnage qu'elle pilote (table de la salle, 20.4).
 	 */
 	private void doVibrationsInGame(GameSnapshot snapshot) {
 		for (var i = 0; i < PAD_DEVICES.size(); i++) {
@@ -172,10 +182,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	 * B pour revenir ; ⧉ tenu montre l'aide.
 	 */
 	private void manageMenuWithPads() {
-		applyToMenuIf(pad -> pad.isDpadUp() || pad.isLeftStickPushedUp(), MenuCommand.UP);
-		applyToMenuIf(pad -> pad.isDpadDown() || pad.isLeftStickPushedDown(), MenuCommand.DOWN);
-		applyToMenuIf(pad -> pad.isDpadLeft() || pad.isLeftStickPushedLeft(), MenuCommand.LEFT);
-		applyToMenuIf(pad -> pad.isDpadRight() || pad.isLeftStickPushedRight(), MenuCommand.RIGHT);
+		DIRECTIONS.forEach((command, direction) -> applyToMenuIf(direction, command));
 		applyToMenuIf(XboxRequest::isAButton, MenuCommand.CONFIRM);
 		applyToMenuIf(XboxRequest::isBButton, MenuCommand.BACK);
 		localPreferences.setShowHelpForXboxes(anyPad(XboxRequest::isBackButton));
@@ -220,7 +227,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 
 	/**
 	 * Les déplacements d'une manette (les deux sticks), envoyés au personnage
-	 * qu'elle pilote d'après la table du salon (20.4).
+	 * qu'elle pilote d'après la table de la salle (20.4).
 	 */
 	private void managePadInGame(XboxRequest pad, InputSource device) {
 		if (!pad.isConnected()) {
@@ -252,13 +259,11 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 		gameModelForController = model;
 		localPreferences.setAtLeastOneXboxOneConnected(isOneXboxOneConnected());
 		setProgramMessagesAccordingXboxOneConnectionOrDisconnection();
-		// dans le salon, la croix choisit un personnage : pas de son ni d'apparence
+		// dans la salle, la croix choisit un personnage : pas de son ni d'apparence
 		if (gameModelForController.isProgramLobby()) {
-			signalConnectedPads();
 			for (var i = 0; i < pads.size(); i++) {
-				manageXboxInLobby(pads.get(i), PAD_DEVICES.get(i));
+				managePadInRoom(pads.get(i), PAD_DEVICES.get(i));
 			}
-			vibrateTheHighlightedPad();
 			return;
 		}
 		// dans le menu, la croix déplace le curseur : pas de son ni d'apparence
@@ -281,86 +286,47 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	}
 
 	/**
-	 * Le salon (20.3), pour une manette (schéma choisi par Frédéric) : une ligne en
-	 * deux temps, le personnage puis les commandes. Le stick gauche (gauche /
-	 * droite) choisit la valeur de l'étape en cours ; A
-	 * valide l'étape (sur « appuie sur A », la manette qui appuie prend la ligne) ;
-	 * B revient en arrière ; le stick droit passe du personnage (à gauche) aux
-	 * commandes (à droite) et change de ligne (en haut / en bas) ; la croix n'y sert
-	 * pas ; ≡ lance la partie, ⧉ revient à la présentation. Chaque
-	 * appui devient une commande du salon.
+	 * La salle, pour une manette : A la fait entrer, la croix ou le stick gauche
+	 * choisissent, ≡ lance la partie, B la retire et ⧉ revient au menu. Débranchée,
+	 * elle perd sa place.
 	 */
-	private void manageXboxInLobby(XboxRequest pad, InputSource device) {
+	private void managePadInRoom(XboxRequest pad, InputSource device) {
 		if (!pad.isConnected()) {
+			localRoom.leave(device);
 			return;
 		}
-		var lobby = gameModelForController.getLobby();
-		if (pad.isStart()) {
-			gameModelForController.startFromLobby();
-		} else if (pad.isBackPressed()) {
+		if (pad.isBackPressed()) {
 			gameModelForController.leaveLobby();
-		} else if (pad.isAButton()) {
-			var rows = lobby.rows();
-			var activeWaits = lobby.activeRow() < rows.size() && rows.get(lobby.activeRow()).waitingForPad();
-			if (activeWaits) {
-				gameModelForController.applyLobbyCommand(new LobbyCommand.Claim(device));
-				vibrate(device); // « c'est bien cette manette »
-			} else {
-				gameModelForController.applyLobbyCommand(new LobbyCommand.Confirm()); // ou le bouton choisi
+			return;
+		}
+		var wasThere = localRoom.contains(device);
+		commandsOf(pad).forEach(command -> localRoom.apply(device, command));
+		if (pad.isAButton()) {
+			localRoom.join(device);
+		}
+		if (!wasThere && localRoom.contains(device)) {
+			vibrate(device); // « c'est bien cette manette »
+		}
+	}
+
+	private static List<MenuCommand> commandsOf(XboxRequest pad) {
+		var commands = new ArrayList<MenuCommand>();
+		DIRECTIONS.forEach((command, direction) -> {
+			if (direction.test(pad)) {
+				commands.add(command);
 			}
-		} else if (pad.isBButton()) {
-			gameModelForController.applyLobbyCommand(new LobbyCommand.Back());
-		} else if (pad.isRightStickPushedUp()) {
-			gameModelForController.applyLobbyCommand(new LobbyCommand.MoveRow(-1));
-		} else if (pad.isRightStickPushedDown()) {
-			gameModelForController.applyLobbyCommand(new LobbyCommand.MoveRow(1));
-		} else if (pad.isRightStickPushedRight() && isLeftColumn(lobby.activeColumn())) {
-			gameModelForController.applyLobbyCommand(new LobbyCommand.SwitchColumn()); // à droite : commandes, ou « retour »
-		} else if (pad.isRightStickPushedLeft() && !isLeftColumn(lobby.activeColumn())) {
-			gameModelForController.applyLobbyCommand(new LobbyCommand.SwitchColumn()); // à gauche : personnage, ou « jouer »
-		} else if (pad.isLeftStickPushedLeft()) {
-			gameModelForController.applyLobbyCommand(new LobbyCommand.ChangeValue(-1));
-		} else if (pad.isLeftStickPushedRight()) {
-			gameModelForController.applyLobbyCommand(new LobbyCommand.ChangeValue(1));
+		});
+		if (pad.isStart()) {
+			commands.add(MenuCommand.CONFIRM);
 		}
-	}
-
-	/** La colonne de gauche : le personnage, ou le bouton « jouer » sur la ligne des boutons. */
-	private static boolean isLeftColumn(Lobby.Column column) {
-		return column == Lobby.Column.CHARACTER || column == Lobby.Column.PLAY;
-	}
-
-	/** Le salon ne propose que les manettes branchées (de 1 à 4). */
-	private void signalConnectedPads() {
-		var connected = new java.util.HashSet<InputSource>();
-		for (var i = 0; i < pads.size(); i++) {
-			if (pads.get(i).isConnected()) {
-				connected.add(PAD_DEVICES.get(i));
-			}
+		if (pad.isBButton()) {
+			commands.add(MenuCommand.BACK);
 		}
-		gameModelForController.getLobby().setConnectedPads(connected);
-	}
-
-	/**
-	 * Quand la ligne active affiche une manette, celle-ci vibre brièvement : son
-	 * joueur sait que c'est la sienne (les manettes Xbox n'ont pas de voyant de
-	 * numéro de joueur).
-	 */
-	private void vibrateTheHighlightedPad() {
-		var lobby = gameModelForController.getLobby();
-		var rows = lobby.rows();
-		var highlighted = lobby.activeRow() < rows.size() ? rows.get(lobby.activeRow()).device() : null;
-		if (highlighted != lastHighlightedDevice) {
-			lastHighlightedDevice = highlighted;
-			vibrate(highlighted);
-		}
+		return commands;
 	}
 
 	private void vibrate(InputSource device) {
-		var index = device == null ? -1 : PAD_DEVICES.indexOf(device);
-		if (index >= 0) {
-			padManager.vibrate(index, 0.4f, 0.4f, 150);
-		}
+		padManager.vibrate(PAD_DEVICES.indexOf(device), 0.4f, 0.4f, 150);
 	}
 
 	/** « Quitter la partie ? » : A = oui, quitter ; B = non, continuer. */

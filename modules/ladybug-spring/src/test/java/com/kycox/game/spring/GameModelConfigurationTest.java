@@ -99,11 +99,10 @@ class GameModelConfigurationTest {
 	}
 
 	@Test
-	@DisplayName("le salon est construit sur les fantômes du jeu")
-	void theLobbyIsBuiltOnTheGhosts() {
+	@DisplayName("le registre des joueurs est construit")
+	void thePlayerRegistryIsBuilt() {
 		var ghosts = mock(GhostsGroup.class);
 
-		assertThat(configuration.lobby(ghosts)).isNotNull();
 		assertThat(configuration.connectedPlayers(ghosts, mock(LadybugsGroup.class), mock(PlayerInputs.class)))
 		        .isNotNull();
 	}

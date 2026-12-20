@@ -28,7 +28,6 @@ import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
-import com.kycox.game.snapshot.LobbySnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.snapshot.ScoreMessageSnapshot;
 
@@ -57,16 +56,7 @@ public final class GameSnapshotFactory {
 		                .map(m -> new ScoreMessageSnapshot(m.getPosition(), m.getValue(), m.getMessageType(),
 		                        m.getProgress()))
 		                .toList(),
-		        Arrays.stream(Sounds.values()).filter(model.getNewSounds()::hasSound).toList(),
-		        lobbyOf(model.getLobby()));
-	}
-
-	/** La photo du salon (20.3) : l'appareil par son nom, pour ne pas lier la photo aux entrées. */
-	static LobbySnapshot lobbyOf(Lobby lobby) {
-		return new LobbySnapshot(lobby.rows().stream()
-		        .map(row -> new LobbySnapshot.RowSnapshot(row.character(),
-		                row.device() == null ? null : row.device().name(), row.waitingForPad()))
-		        .toList(), lobby.activeRow(), lobby.activeColumn().name(), lobby.isReady());
+		        Arrays.stream(Sounds.values()).filter(model.getNewSounds()::hasSound).toList());
 	}
 
 	/** Tous les Ladybug ; l'agonie dure le temps du même son pour chacun. */

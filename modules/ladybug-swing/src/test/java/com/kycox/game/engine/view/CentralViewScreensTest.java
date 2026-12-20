@@ -16,6 +16,8 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.LocalRoom;
+import com.kycox.game.input.InputSource;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.menu.MenuCommand;
@@ -61,7 +63,6 @@ import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
-import com.kycox.game.snapshot.LobbySnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.tools.Position;
 
@@ -83,7 +84,8 @@ class CentralViewScreensTest {
 	private KeyboardController keyboardController;
 	private LocalPreferences preferences;
 	private CentralView view;
-	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30);
+	private final LocalRoom localRoom = mock(LocalRoom.class);
+	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30, 4);
 
 	@BeforeEach
 	void createView() {
@@ -97,7 +99,7 @@ class CentralViewScreensTest {
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, keyboardController, ladybugDyingView, ladybugView,
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), lampVeil,
-		        menu);
+		        menu, localRoom);
 		view.setSize(200, 200);
 	}
 
@@ -121,9 +123,9 @@ class CentralViewScreensTest {
 		        false, false, 0, MoveStyle.MOVE_TO, 40, new Position(1, 1));
 	}
 
-	private void paint(GameStatus status, LadybugSnapshot ladybug, boolean lamp, LobbySnapshot lobby) {
+	private void paint(GameStatus status, LadybugSnapshot ladybug, boolean lamp) {
 		var snapshot = new GameSnapshot(status, 1, 0, 1, ladybug, List.of(ghost()), maze(), lamp,
-		        LevelRendering.LINES_RENDERING, List.of(), List.of(), lobby);
+		        LevelRendering.LINES_RENDERING, List.of(), List.of());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 		var graphics = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB).createGraphics();
 		view.paintComponent(graphics);
@@ -131,7 +133,7 @@ class CentralViewScreensTest {
 	}
 
 	private void paint(GameStatus status) {
-		paint(status, ladybug(LadybugStatus.NORMAL), false, LobbySnapshot.empty());
+		paint(status, ladybug(LadybugStatus.NORMAL), false);
 	}
 
 	@ParameterizedTest(name = "{0} affiche « {1} »")
@@ -217,21 +219,25 @@ class CentralViewScreensTest {
 	}
 
 	@Test
-	@DisplayName("le salon dessine Ladybug et le fantôme choisis, et rien pour un personnage inconnu")
-	void lobbyDrawsTheChosenCharacters() {
-		var rows = List.of(new LobbySnapshot.RowSnapshot("Ladybug", "KEYBOARD_ARROWS", false),
-		        new LobbySnapshot.RowSnapshot("Krok", null, true), new LobbySnapshot.RowSnapshot("Nobody", null, false));
-		var lobby = new LobbySnapshot(rows, 0, "CHARACTER", false);
+	@DisplayName("la salle dessine chaque place, qu'elle ait un personnage ou non")
+	void theRoomDrawsItsSeats() {
+		when(localRoom.seats()).thenReturn(List.of(
+		        new LocalRoom.Seat(InputSource.KEYBOARD_ARROWS, "Ladybug", true),
+		        new LocalRoom.Seat(InputSource.XBOX_PAD_1, "Krok", false),
+		        new LocalRoom.Seat(InputSource.KEYBOARD_ZQSD, null, false)));
+		when(localRoom.ladybugCount()).thenReturn(2);
 
-		paint(GameStatus.PROGRAM_LOBBY, ladybug(LadybugStatus.NORMAL), false, lobby);
+		paint(GameStatus.PROGRAM_LOBBY, ladybug(LadybugStatus.NORMAL), false);
 
 		verify(ladybugView, atLeastOnce()).getImage(GameMainConstants.POINT_RIGHT);
+		verify(messages).getMessage("room.watching");
+		verify(messages).getMessage("room.needLadybug");
 	}
 
 	@Test
 	@DisplayName("Ladybug mourante est dessinée par sa vue d'agonie")
 	void dyingLadybugUsesTheDyingView() {
-		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DYING), false, LobbySnapshot.empty());
+		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DYING), false);
 
 		verify(ladybugDyingView).inProgress(1000);
 		verify(ladybugDyingView).getImage(ORIGIN);
@@ -240,7 +246,7 @@ class CentralViewScreensTest {
 	@Test
 	@DisplayName("Ladybug morte remet sa vue d'agonie à zéro")
 	void deadLadybugResetsTheDyingView() {
-		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DEAD), false, LobbySnapshot.empty());
+		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DEAD), false);
 
 		verify(ladybugDyingView).init();
 	}
@@ -257,7 +263,7 @@ class CentralViewScreensTest {
 		var graphics = mock(Graphics2D.class);
 		when(graphics.create()).thenReturn(mock(Graphics2D.class));
 		var snapshot = new GameSnapshot(GameStatus.PROGRAM_STARTING, 1, 0, 1, ladybug(LadybugStatus.NORMAL), ghosts,
-		        maze(), false, LevelRendering.LINES_RENDERING, List.of(), List.of(), LobbySnapshot.empty());
+		        maze(), false, LevelRendering.LINES_RENDERING, List.of(), List.of());
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
 
 		view.paintComponent(graphics);
@@ -284,7 +290,7 @@ class CentralViewScreensTest {
 	void lampModeLightsTheGhostLikeTheMaze() {
 		when(lampVeil.lightAt(any(), anyDouble(), any())).thenReturn(0.5);
 
-		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.NORMAL), true, LobbySnapshot.empty());
+		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.NORMAL), true);
 
 		verify(lampVeil).lightAt(any(), anyDouble(), any());
 	}

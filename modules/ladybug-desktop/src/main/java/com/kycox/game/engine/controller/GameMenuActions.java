@@ -26,14 +26,18 @@ import com.kycox.game.menu.MenuSettings;
 public class GameMenuActions implements MenuActions {
 	private final GameModel gameModel;
 
-	public GameMenuActions(GameModel gameModel) {
+	private final LocalRoom localRoom;
+
+	public GameMenuActions(GameModel gameModel, LocalRoom localRoom) {
 		this.gameModel = gameModel;
+		this.localRoom = localRoom;
 	}
 
 	/** En solo, la lampe suit le niveau : le réglage ne concerne que le multijoueur. */
 	@Override
 	public void playSolo(MenuSettings settings) {
 		gameModel.chooseSettings(settings.litLamp(), settings.startLevel(), true);
+		gameModel.chooseLadybugCount(settings.ladybugCount());
 		gameModel.setMultiPlayers(false);
 		gameModel.startGame();
 	}
@@ -42,6 +46,7 @@ public class GameMenuActions implements MenuActions {
 	public void playLocalMultiplayer(MenuSettings settings) {
 		gameModel.chooseSettings(settings.litLamp(), settings.startLevel(), false);
 		gameModel.openLobby();
+		localRoom.reopen();
 	}
 
 	@Override

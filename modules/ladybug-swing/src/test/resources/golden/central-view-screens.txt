@@ -328,66 +328,66 @@ dessin translate 52 0
 dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « lobby.title » 4 -240
+dessin drawString « room.title » 8 -102
+dessin setColor #ffffffff
 dessin setFont
-dessin getFontMetrics
-dessin drawString « lobby.header.character » 96 -144
-dessin drawString « lobby.header.controls » 408 -144
-dessin drawString « lobby.needLadybug » -20 -48
-dessin setColor #ff808080
-dessin drawRoundRect -136 20 160 40 8 8
-dessin drawString « lobby.button.play » -124 48
 dessin setColor #ffffffff
+dessin drawString « room.ladybugs  » -8 -42
 dessin setColor #ffffffff
-dessin drawRoundRect 72 20 160 40 8 8
-dessin drawString « lobby.button.back » 84 48
+dessin setFont
 dessin setColor #ffffffff
+dessin drawString « room.needLadybug » -16 108
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.join » 12 168
 == PROGRAM_LOBBY / DYING
 dessin create
 dessin translate 52 0
 dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « lobby.title » 4 -240
+dessin drawString « room.title » 8 -102
+dessin setColor #ffffffff
 dessin setFont
-dessin getFontMetrics
-dessin drawString « lobby.header.character » 96 -144
-dessin drawString « lobby.header.controls » 408 -144
-dessin drawString « lobby.needLadybug » -20 -48
-dessin setColor #ff808080
-dessin drawRoundRect -136 20 160 40 8 8
-dessin drawString « lobby.button.play » -124 48
 dessin setColor #ffffffff
+dessin drawString « room.ladybugs  » -8 -42
 dessin setColor #ffffffff
-dessin drawRoundRect 72 20 160 40 8 8
-dessin drawString « lobby.button.back » 84 48
+dessin setFont
 dessin setColor #ffffffff
+dessin drawString « room.needLadybug » -16 108
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.join » 12 168
 == PROGRAM_LOBBY / NORMAL
 dessin create
 dessin translate 52 0
 dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « lobby.title » 4 -240
+dessin drawString « room.title » 8 -102
+dessin setColor #ffffffff
 dessin setFont
-dessin getFontMetrics
-dessin drawString « lobby.header.character » 96 -144
-dessin drawString « lobby.header.controls » 408 -144
-dessin drawString « lobby.needLadybug » -20 -48
-dessin setColor #ff808080
-dessin drawRoundRect -136 20 160 40 8 8
-dessin drawString « lobby.button.play » -124 48
 dessin setColor #ffffffff
+dessin drawString « room.ladybugs  » -8 -42
 dessin setColor #ffffffff
-dessin drawRoundRect 72 20 160 40 8 8
-dessin drawString « lobby.button.back » 84 48
+dessin setFont
 dessin setColor #ffffffff
+dessin drawString « room.needLadybug » -16 108
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.join » 12 168
 == PROGRAM_PRESENTATION / DEAD
 dessin create
 dessin translate 52 0

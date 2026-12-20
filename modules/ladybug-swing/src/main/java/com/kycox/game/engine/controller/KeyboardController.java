@@ -22,7 +22,6 @@ import java.util.Optional;
 
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.GameModelForController;
-import com.kycox.game.engine.model.LobbyCommand;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
@@ -43,11 +42,14 @@ public class KeyboardController extends KeyAdapter {
 	private final PlayerInputs playerInputs;
 	/** Le menu d'accueil, montré sur l'écran de présentation. */
 	private final DesktopMenu menu;
+	/** La salle du poste, montrée avant une partie à plusieurs. */
+	private final LocalRoom localRoom;
 
 	public KeyboardController(GameModelForController gameModelForController, GameProperties gameProperties,
 	        LocalPreferences localPreferences, GameMessaging gameMessaging, PlayerInputs playerInputs,
-	        DesktopMenu menu) {
+	        DesktopMenu menu, LocalRoom localRoom) {
 		this.menu = menu;
+		this.localRoom = localRoom;
 		this.playerInputs = playerInputs;
 		this.gameModelForController = gameModelForController;
 		this.gameProperties = gameProperties;
@@ -58,9 +60,9 @@ public class KeyboardController extends KeyAdapter {
 	@Override
 	public void keyPressed(KeyEvent e) {
 		var keyCode = e.getKeyCode();
-		// dans le salon, Entrée lance la partie : elle n'y bascule pas le mode debug
+		// dans la salle, Entrée lance la partie : elle n'y bascule pas le mode debug
 		if (gameModelForController.isProgramLobby()) {
-			manageKeysInLobby(keyCode);
+			manageKeysInRoom(keyCode);
 			return;
 		}
 		// dans le menu, Entrée valide : elle n'y bascule pas le mode debug
@@ -184,29 +186,28 @@ public class KeyboardController extends KeyAdapter {
 	}
 
 	/**
-	 * Le salon (20.3) : flèches (ou ZQSD, ou IJKL) haut / bas pour la ligne,
-	 * gauche / droite pour la valeur ; Espace valide l'étape (personnage, puis
-	 * commandes, ou le bouton de la dernière ligne), Retour arrière revient en
-	 * arrière ; raccourcis : Entrée lance la partie (si le salon est prêt), Échap
-	 * revient à la présentation. Chaque touche devient une commande du salon.
+	 * La salle : chaque groupe de touches (flèches, ZQSD, IJKL) entre par sa
+	 * première touche, puis choisit son personnage (gauche, droite) et, s'il
+	 * organise, le nombre de Ladybug (haut, bas). Espace fait entrer les flèches,
+	 * Entrée lance la partie et Échap revient au menu.
 	 */
-	private void manageKeysInLobby(int keyCode) {
+	private void manageKeysInRoom(int keyCode) {
 		switch (keyCode) {
-			case KeyEvent.VK_ENTER -> gameModelForController.startFromLobby();
+			case KeyEvent.VK_ENTER -> localRoom.launchFromKeyboard();
 			case KeyEvent.VK_ESCAPE -> gameModelForController.leaveLobby();
-			default -> lobbyCommandOf(keyCode).ifPresent(gameModelForController::applyLobbyCommand);
+			case KeyEvent.VK_SPACE -> localRoom.join(InputSource.KEYBOARD_ARROWS);
+			case KeyEvent.VK_UP -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.UP);
+			case KeyEvent.VK_DOWN -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.DOWN);
+			case KeyEvent.VK_LEFT -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.LEFT);
+			case KeyEvent.VK_RIGHT -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.RIGHT);
+			case KeyEvent.VK_Z -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.UP);
+			case KeyEvent.VK_S -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.DOWN);
+			case KeyEvent.VK_Q -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.LEFT);
+			case KeyEvent.VK_D -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.RIGHT);
+			case KeyEvent.VK_I -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.UP);
+			case KeyEvent.VK_K -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.DOWN);
+			case KeyEvent.VK_J -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.LEFT);
+			case KeyEvent.VK_L -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.RIGHT);
 		}
-	}
-
-	private static Optional<LobbyCommand> lobbyCommandOf(int keyCode) {
-		return Optional.ofNullable(switch (keyCode) {
-			case KeyEvent.VK_UP, KeyEvent.VK_Z, KeyEvent.VK_I -> new LobbyCommand.MoveRow(-1);
-			case KeyEvent.VK_DOWN, KeyEvent.VK_S, KeyEvent.VK_K -> new LobbyCommand.MoveRow(1);
-			case KeyEvent.VK_LEFT, KeyEvent.VK_Q, KeyEvent.VK_J -> new LobbyCommand.ChangeValue(-1);
-			case KeyEvent.VK_RIGHT, KeyEvent.VK_D, KeyEvent.VK_L -> new LobbyCommand.ChangeValue(1);
-			case KeyEvent.VK_SPACE -> new LobbyCommand.Confirm(); // comme A à la manette
-			case KeyEvent.VK_BACK_SPACE -> new LobbyCommand.Back(); // comme B à la manette
-			default -> null;
-		});
 	}
 }

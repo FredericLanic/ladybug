@@ -99,3 +99,5 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 
 - Retirer un état du programme qui durait un battement décale les parties de référence : le prouver en avançant d’un battement les touches de `GameScript`, puis comparer les événements avant de réenregistrer (20/12/2026).
 - **Leçon, Maven se lance depuis la racine** (20/12/2026) : depuis `modules/`, `mvn` échoue (`.mvn/settings.xml` introuvable). Cibler un module avec `-pl modules/<module> -am`.
+- **Leçon, en-tête de copyright** (20/12/2026) : `Body.java` porte encore 2021. Reprendre son texte en écrivant **2026**.
+- **Leçon, golden master sans lire `target/`** (20/12/2026) : réenregistrer un seul test avec `-Dtest=… -Dgolden.update=true`, puis relire le diff de la référence.

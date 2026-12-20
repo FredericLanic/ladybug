@@ -16,6 +16,8 @@
  */
 package com.kycox.game.engine.controller;
 
+import com.kycox.game.engine.model.ConnectedPlayers;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.menu.DesktopMenu;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -55,9 +57,12 @@ class KeyboardControllerTest {
 	@BeforeEach
 	void startGame() {
 		game = GameDriver.start(42, saveDirectory);
+		var room = new LocalRoom(game.bean(ConnectedPlayers.class), game.model(), game.bean(LadybugsGroup.class),
+		        game.model().getGroupGhosts());
 		keyboard = new KeyboardController(game.keys(), game.bean(GameProperties.class),
 		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs(),
-		        new DesktopMenu(new GameMenuActions(game.model()), game.model().getLevelState().lastLevel()));
+		        new DesktopMenu(new GameMenuActions(game.model(), room), game.model().getLevelState().lastLevel(), 4),
+		        room);
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.beat();
 	}
@@ -204,38 +209,34 @@ class KeyboardControllerTest {
 	}
 
 	/**
-	 * Le salon au clavier (20.3) : haut / bas pour la ligne, gauche / droite pour
-	 * la valeur, Espace pour passer aux commandes ; Entrée lance la partie, avec les
-	 * fantômes choisis joués par des humains ; Entrée n'y bascule pas le debug.
+	 * La salle au clavier : chaque groupe de touches entre puis choisit ; Entrée
+	 * lance, avec les fantômes choisis joués par des humains, sans basculer le debug.
 	 */
 	@Test
-	void theLobbyWithTheKeyboard() {
+	void theRoomWithTheKeyboard() {
 		chooseLocalMultiplayer();
-		var lobby = game.model().getLobby();
-		press(KeyEvent.VK_DOWN); // ligne 2
-		press(KeyEvent.VK_RIGHT); // premier fantôme, ZQSD
-		press(KeyEvent.VK_RIGHT); // fantôme suivant
-		var chosen = lobby.rows().get(1).character();
-		press(KeyEvent.VK_SPACE); // colonne « commandes »
-		press(KeyEvent.VK_RIGHT); // ZQSD -> IJKL
-		assertThat(lobby.rows().get(1).device()).isEqualTo(InputSource.KEYBOARD_IJKL);
+		press(KeyEvent.VK_SPACE); // les flèches entrent : Ladybug
+		press(KeyEvent.VK_L); // IJKL entre : un fantôme
+		press(KeyEvent.VK_Z); // ZQSD entre
+		press(KeyEvent.VK_Q); // ZQSD se retire : avant son fantôme, plus rien de libre
 
 		press(KeyEvent.VK_ENTER);
-		assertThat(preferences().isDebugMode()).as("Entrée ne bascule pas le debug dans le salon").isFalse();
+		assertThat(preferences().isDebugMode()).as("Entrée ne bascule pas le debug dans la salle").isFalse();
 		game.beat();
+
 		assertThat(game.status()).isNotEqualTo(GameStatus.PROGRAM_LOBBY);
-		assertThat(game.model().getGroupGhosts().getHumanGhosts()).extracting(g -> g.getName()).containsExactly(chosen);
-		// 20.4 : chaque groupe de touches pilote le personnage choisi dans le salon
 		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ARROWS)).contains("Ladybug");
-		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_IJKL)).contains(chosen);
+		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_IJKL)).contains("Zorg");
 		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ZQSD)).isEmpty();
+		assertThat(game.model().getGroupGhosts().getHumanGhosts()).extracting(ghost -> ghost.getName())
+		        .containsExactly("Zorg");
 	}
 
-	/** 20.4 : Cox en ZQSD dans le salon ; en jeu, les flèches ne font plus rien, Q la fait aller à gauche. */
+	/** Cox en ZQSD : en jeu, les flèches ne font plus rien, Q la fait aller à gauche. */
 	@Test
-	void ladybugFollowsTheKeysChosenInTheLobby() {
+	void ladybugFollowsTheKeysChosenInTheRoom() {
 		chooseLocalMultiplayer();
-		press(KeyEvent.VK_RIGHT); // Cox : flèches -> ZQSD
+		press(KeyEvent.VK_Z);
 		press(KeyEvent.VK_ENTER);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
 
@@ -248,36 +249,20 @@ class KeyboardControllerTest {
 		assertThat(game.inputs().ladybug().lastSource()).contains(InputSource.KEYBOARD_ZQSD);
 	}
 
-	/** Les boutons du salon (20.3 ter) : au-dessus de Cox, « jouer », que valide Espace. */
+	/** Chaque touche de la salle a sa commande : aucune ne la quitte, sauf Échap. */
 	@Test
-	void thePlayButtonStartsTheGame() {
+	void everyRoomKeyKeepsTheRoomOpen() {
 		chooseLocalMultiplayer();
-		press(KeyEvent.VK_UP); // au-dessus de Cox : la ligne des boutons, sur « jouer »
-		press(KeyEvent.VK_SPACE);
-		game.beat();
-		assertThat(game.status()).isNotEqualTo(GameStatus.PROGRAM_LOBBY);
+		for (var key : new int[] { KeyEvent.VK_UP, KeyEvent.VK_DOWN, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT,
+		        KeyEvent.VK_S, KeyEvent.VK_D, KeyEvent.VK_I, KeyEvent.VK_K, KeyEvent.VK_J, KeyEvent.VK_A }) {
+			press(key);
+		}
+		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_LOBBY);
 	}
 
 	@Test
-	void theBackButtonLeavesTheLobby() {
+	void enterDoesNothingWithoutAnyPlayer() {
 		chooseLocalMultiplayer();
-		press(KeyEvent.VK_UP);
-		press(KeyEvent.VK_RIGHT); // « retour »
-		press(KeyEvent.VK_SPACE);
-		game.beat();
-		assertThat(game.status()).isNotEqualTo(GameStatus.PROGRAM_LOBBY);
-	}
-
-	@Test
-	void enterDoesNothingUntilTheLobbyIsReady() {
-		chooseLocalMultiplayer();
-		// une ligne de fantôme attend sa manette (« appuie sur A ») : le salon n'est pas prêt
-		game.model().getLobby().setConnectedPads(java.util.Set.of(InputSource.XBOX_PAD_2));
-		press(KeyEvent.VK_DOWN); // ligne 2
-		press(KeyEvent.VK_RIGHT); // un fantôme, ZQSD
-		press(KeyEvent.VK_SPACE); // colonne « commandes »
-		press(KeyEvent.VK_LEFT); // ZQSD -> (flèches de Cox) -> « appuie sur A »
-		assertThat(game.model().getLobby().rows().get(1).waitingForPad()).isTrue();
 		press(KeyEvent.VK_ENTER);
 		game.beat();
 		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_LOBBY);

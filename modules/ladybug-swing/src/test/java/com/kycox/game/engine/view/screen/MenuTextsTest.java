@@ -44,8 +44,11 @@ class MenuTextsTest {
 			texts.load(reader);
 		}
 
-		texts.stringPropertyNames().stream().filter(key -> key.startsWith("menu.") || key.startsWith("credits."))
-		        .map(texts::getProperty).forEach(text -> {
+		texts.stringPropertyNames().stream().filter(key -> key.startsWith("menu.") || key.startsWith("credits.")
+		        || key.startsWith("room."))
+		        .map(texts::getProperty)
+		        // les symboles de manette ({MENU}…) sont dessinés, pas écrits avec la police
+		        .map(text -> text.replaceAll("\\{[A-Z_]+}", "")).forEach(text -> {
 			        assertThat(font.canDisplayUpTo(text)).as(text).isEqualTo(-1);
 			        assertThat(text).as(text).doesNotContainPattern("[0-9()]");
 			        assertThat(font.getStringBounds(text, context).getWidth()).as(text)

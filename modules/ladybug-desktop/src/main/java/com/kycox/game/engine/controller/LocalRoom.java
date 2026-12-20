@@ -31,6 +31,7 @@ import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.Room;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.menu.MenuCommand;
 
 /**
  * La salle d'un poste : chaque appareil (groupe de touches ou manette) en est un
@@ -40,6 +41,11 @@ import com.kycox.game.launcher.GuiComponent;
  */
 @GuiComponent
 public class LocalRoom {
+
+	/** Une place, telle qu'on la montre ; {@code character} est {@code null} s'il attend. */
+	public record Seat(InputSource device, String character, boolean organizer) {
+	}
+
 	private final ConnectedPlayers players;
 	private final GameModel gameModel;
 	private final LadybugsGroup ladybugs;
@@ -53,7 +59,13 @@ public class LocalRoom {
 		        1 + players.maxHumanGhosts());
 	}
 
-	/** L'appareil entre et reçoit un personnage libre. */
+	/** Ouvre la salle, avec les appareils de la fois précédente. */
+	public void reopen() {
+		room.adaptToLadybugCount();
+		confirmChoices();
+	}
+
+	/** L'appareil entre et reçoit un personnage libre ; sans effet s'il est déjà là. */
 	public void join(InputSource device) {
 		room.join(idOf(device));
 		confirmChoices();
@@ -66,12 +78,74 @@ public class LocalRoom {
 	}
 
 	/**
+	 * Une commande d'un appareil. La première le fait entrer, sauf « retour » qui
+	 * ramène alors au menu. Ensuite : gauche et droite changent de personnage, haut
+	 * et bas le nombre de Ladybug, « valider » lance la partie et « retour » le
+	 * retire de la salle.
+	 */
+	public void apply(InputSource device, MenuCommand command) {
+		if (!contains(device)) {
+			enterOrGoBack(device, command);
+			return;
+		}
+		switch (command) {
+		case LEFT -> changeCharacter(device, -1);
+		case RIGHT -> changeCharacter(device, 1);
+		case UP -> changeLadybugCount(device, 1);
+		case DOWN -> changeLadybugCount(device, -1);
+		case CONFIRM -> launch(device);
+		case BACK -> leave(device);
+		}
+	}
+
+	/** La touche Entrée : le clavier entier sert l'organisateur, s'il joue au clavier. */
+	public void launchFromKeyboard() {
+		seats().stream().filter(Seat::organizer).map(Seat::device).filter(InputSource::isKeyboard).findFirst()
+		        .ifPresent(this::launch);
+	}
+
+	public boolean contains(InputSource device) {
+		return room.members().stream().anyMatch(member -> member.id().equals(idOf(device)));
+	}
+
+	/** Les places, dans l'ordre d'arrivée. */
+	public List<Seat> seats() {
+		return room.members().stream().map(
+		        member -> new Seat(InputSource.valueOf(member.id()), member.character(), member.organizer()))
+		        .toList();
+	}
+
+	public int ladybugCount() {
+		return ladybugs.getLadybugs().size();
+	}
+
+	/** Vrai quand l'organisateur peut lancer la partie. */
+	public boolean canLaunch() {
+		return room.canStart();
+	}
+
+	/** La partie finie, la salle est prête à resservir avec les mêmes appareils. */
+	@EventListener(EventGameModel.class)
+	public void onBeat() {
+		if (room.isInGame() && gameModel.isProgramPresentation()) {
+			room.endGame();
+			confirmChoices();
+		}
+	}
+
+	private void enterOrGoBack(InputSource device, MenuCommand command) {
+		if (command == MenuCommand.BACK) {
+			gameModel.leaveLobby();
+		} else {
+			join(device);
+		}
+	}
+
+	/**
 	 * L'appareil passe au personnage libre suivant ou précédent. Entre le dernier
 	 * et le premier se trouve « je me retire » : il quitte alors la salle.
-	 *
-	 * @param step {@code 1} pour le suivant, {@code -1} pour le précédent
 	 */
-	public void changeCharacter(InputSource device, int step) {
+	private void changeCharacter(InputSource device, int step) {
 		var characters = room.characters();
 		var withdrawal = characters.size();
 		var slots = withdrawal + 1;
@@ -90,39 +164,20 @@ public class LocalRoom {
 	}
 
 	/** L'organisateur, premier arrivé, ajoute ou retire un Ladybug. */
-	public void changeLadybugCount(InputSource device, int step) {
-		if (room.canSetUp(idOf(device)) && gameModel.chooseLadybugCount(ladybugs.getLadybugs().size() + step)) {
+	private void changeLadybugCount(InputSource device, int step) {
+		if (room.canSetUp(idOf(device)) && gameModel.chooseLadybugCount(ladybugCount() + step)) {
 			room.adaptToLadybugCount();
 			confirmChoices();
 		}
 	}
 
 	/** L'organisateur lance la partie, si un appareil tient un Ladybug. */
-	public void launch(InputSource device) {
+	private void launch(InputSource device) {
 		if (!room.canLaunch(idOf(device))) {
 			return;
 		}
 		room.launch();
 		gameModel.startLocalGame(charactersByDevice());
-	}
-
-	/** La partie finie, la salle se rouvre avec les mêmes appareils. */
-	@EventListener(EventGameModel.class)
-	public void onBeat() {
-		if (room.isInGame() && gameModel.isProgramPresentation()) {
-			room.endGame();
-			confirmChoices();
-		}
-	}
-
-	/** Les membres, dans l'ordre d'arrivée. */
-	public List<Room.Member> members() {
-		return room.members();
-	}
-
-	/** Les personnages de la partie : les Ladybug en jeu, puis les fantômes. */
-	public List<String> characters() {
-		return room.characters();
 	}
 
 	/** Les places changent à chaque demande : ceux qui en ont une la confirment. */

@@ -33,9 +33,9 @@ public final class ScreenMessages {
 		return bundle.getMessage(key);
 	}
 
-	/** Le message suivi du numéro du niveau en chiffres romains (« niveau iv »). */
-	String withLevelNumber(String key, int level) {
-		return get(key) + " " + Utils.integerToRoman(level).toLowerCase();
+	/** Le message suivi d'un nombre en chiffres romains (« niveau iv ») : la police n'a pas de chiffres. */
+	String withRomanNumber(String key, int number) {
+		return get(key) + " " + Utils.integerToRoman(number).toLowerCase();
 	}
 
 	String[] all(List<String> keys) {

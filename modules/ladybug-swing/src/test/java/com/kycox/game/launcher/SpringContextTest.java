@@ -32,6 +32,7 @@ import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.model.GameModel;
+import com.kycox.game.input.InputSource;
 import com.kycox.game.engine.loop.SwingGameLoop;
 import com.kycox.game.engine.view.MainFrame;
 import com.kycox.game.tools.maths.DifficultyScale;
@@ -80,7 +81,9 @@ class SpringContextTest {
 	void theLocalRoomCanBeBuiltFromTheGameBeans() {
 		var room = context.getAutowireCapableBeanFactory().createBean(LocalRoom.class);
 
-		assertThat(room.characters()).startsWith("Ladybug", "Zorg");
+		room.join(InputSource.KEYBOARD_ARROWS);
+
+		assertThat(room.seats()).extracting(LocalRoom.Seat::character).containsExactly("Ladybug");
 	}
 
 	@Test

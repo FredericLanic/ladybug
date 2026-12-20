@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view.fps;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,7 +68,7 @@ class FpsSpritesTest {
 	private static GameSnapshot snapshot(MazeSnapshot maze, List<GhostSnapshot> ghosts) {
 		var base = Snapshots.inGame(Snapshots.ladybug(false, false), ghosts);
 		return new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(), base.ladybug(), ghosts,
-		        maze, false, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds(), base.lobby());
+		        maze, false, LevelRendering.LINES_RENDERING, base.scoreMessages(), base.sounds());
 	}
 
 	/** Une pièce de 5 × 5 cases avec une gomme en (1, 1), une méga-gomme en (2, 2) et rien ailleurs. */

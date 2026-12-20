@@ -83,7 +83,6 @@ class GameModelBeatTest {
 		        mock(Score.class), mock(GhostsGroup.class), groupMessages, mock(Ladybug.class),
 		        mock(LadybugsGroup.class), mock(LadybugDying.class), mock(NewSounds.class), mock(Maze.class), mock(LevelState.class), manageActionContext,
 		        publisher, tickScheduler, superPowerTimer, mock(SoundDurations.class),
-		        new Lobby(List::of), // un vrai salon, sans fantôme : il répond toujours
 		        mock(PlayerInputs.class));
 	}
 

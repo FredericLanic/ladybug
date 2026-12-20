@@ -34,6 +34,6 @@ final class GameOverScreen implements GameScreen {
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
 		bodies.drawGhosts(g2d, frame);
 		text.twoLines(g2d, frame, messages.get("gameOver"),
-		        messages.withLevelNumber("endLevel", frame.snapshot().numLevel()));
+		        messages.withRomanNumber("endLevel", frame.snapshot().numLevel()));
 	}
 }

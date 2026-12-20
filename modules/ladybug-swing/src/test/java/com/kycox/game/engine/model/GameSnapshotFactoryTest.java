@@ -123,24 +123,6 @@ class GameSnapshotFactoryTest {
 		assertThat(snapshot.nbrPlayers()).isEqualTo(1);
 	}
 
-	/** Le salon (20.3) arrive dans la photo : c'est elle que l'écran du salon lira. */
-	@Test
-	void theLobbyIsInTheSnapshot() {
-		var lobby = game.bean(Lobby.class);
-		lobby.apply(new LobbyCommand.MoveRow(1));
-		lobby.apply(new LobbyCommand.ChangeValue(1)); // ligne 2 : le premier fantôme du XML, ZQSD
-		var firstGhost = game.model().getGroupGhosts().getGhosts().get(0).getName();
-
-		var snapshot = GameSnapshotFactory.of(game.model());
-
-		assertThat(snapshot.lobby().rows()).hasSize(4); // Cox et 3 fantômes au plus (C52)
-		assertThat(snapshot.lobby().rows().subList(0, 2)).containsExactly(
-		        new com.kycox.game.snapshot.LobbySnapshot.RowSnapshot("Ladybug", "KEYBOARD_ARROWS", false),
-		        new com.kycox.game.snapshot.LobbySnapshot.RowSnapshot(firstGhost, "KEYBOARD_ZQSD", false));
-		assertThat(snapshot.lobby().activeRow()).isEqualTo(1);
-		assertThat(snapshot.lobby().ready()).isTrue();
-	}
-
 	@Test
 	@DisplayName("la photo donne les vies de chaque fantôme joué par un humain, dans l'ordre du groupe")
 	void everyHumanGhostKeepsItsOwnLives() {

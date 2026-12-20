@@ -32,7 +32,6 @@ import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.model.CurrentProgramStatus;
 import com.kycox.game.engine.model.LevelState;
-import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.SnapshotPublisher;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameAskForceEndGame;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsEnding;
@@ -105,7 +104,7 @@ class CoreBeansConfigurationTest {
 		                .fruits()), ghosts, configuration.groupMessages(), ladybug, mock(LadybugsGroup.class), configuration.ladybugDying(),
 		        configuration.newSounds(), mock(Maze.class), mock(LevelState.class), context,
 		        mock(SnapshotPublisher.class), configuration.tickScheduler(), configuration.superPowerTimer(),
-		        mock(SoundDurations.class), mock(Lobby.class), configuration.playerInputs(mock(LadybugsGroup.class), ghosts));
+		        mock(SoundDurations.class), configuration.playerInputs(mock(LadybugsGroup.class), ghosts));
 
 		assertThat(context).isNotNull();
 		assertThat(model).isNotNull();

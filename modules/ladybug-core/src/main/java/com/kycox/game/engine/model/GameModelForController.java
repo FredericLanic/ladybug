@@ -49,34 +49,14 @@ public interface GameModelForController extends GameCommon {
 
 	void setMultiPlayers(boolean isMuliPlayers);
 
-	/** Le salon (20.3) : les contrôleurs lui envoient des commandes ({@code LobbyCommand}). */
-	Lobby getLobby();
-
-	/** Ouvre le salon depuis la présentation (touche 2, Y à la manette, C53). */
+	/** Ouvre la salle du poste depuis le menu (C53). */
 	void openLobby();
 
 	boolean isProgramLobby();
 
-	/** Quitte le salon : retour à la présentation (la configuration est gardée). */
+	/** Quitte la salle : retour à la présentation (la salle est gardée). */
 	void leaveLobby();
 
-	/** Lance la partie si le salon est prêt (Cox a un joueur, chaque ligne a ses commandes). */
-	void startFromLobby();
-
-	/**
-	 * Envoie une commande au salon, puis fait ce qu'il demande (20.3 ter) : les
-	 * boutons « jouer » et « retour » lancent la partie ou ramènent à la
-	 * présentation. Le salon décide, le jeu agit.
-	 */
-	default void applyLobbyCommand(com.kycox.game.engine.model.LobbyCommand command) {
-		switch (getLobby().apply(command)) {
-			case PLAY -> startFromLobby();
-			case BACK -> leaveLobby();
-			case NONE -> {
-				// rien d'autre à faire
-			}
-		}
-	}
 
 
 

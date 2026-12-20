@@ -24,7 +24,6 @@ import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -78,7 +77,6 @@ class GameModelTest {
 	private final Ghost fizz = Ghosts.named("Fizz");
 	private final GhostsGroup ghosts = new GhostsGroup();
 	private PlayerInputs playerInputs;
-	private Lobby lobby;
 	private GameModel model;
 
 	@BeforeEach
@@ -86,13 +84,12 @@ class GameModelTest {
 		krok.setColor(GhostColor.RED);
 		fizz.setColor(GhostColor.PINK);
 		ghosts.setGhosts(List.of(krok, fizz));
-		lobby = new Lobby(ghosts);
 		group = new LadybugsGroup(List.of(ladybug, new Ladybug()));
 		group.setActiveCount(1);
 		playerInputs = new PlayerInputs(group, ghosts);
 		model = new GameModel(status, messaging, manageAction, score, ghosts, mock(GroupMessages.class), ladybug,
 		        group, ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
-		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, lobby, playerInputs);
+		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, playerInputs);
 	}
 
 	@Test
@@ -121,7 +118,7 @@ class GameModelTest {
 		var messages = mock(GroupMessages.class);
 		return GameSnapshotFactory.of(new GameModel(status, messaging, manageAction, score, ghosts, messages, ladybug,
 		        group, ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
-		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, lobby, playerInputs));
+		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, playerInputs));
 	}
 
 	@Test
@@ -284,13 +281,13 @@ class GameModelTest {
 	}
 
 	@Test
-	@DisplayName("ouvrir le salon replace le curseur en haut, le quitter ramène à la présentation")
-	void theLobbyOpensAndCloses() {
-		lobby.apply(new LobbyCommand.MoveRow(1));
+	@DisplayName("ouvrir la salle rend les Ladybug à prendre, la quitter ramène à la présentation")
+	void theRoomOpensAndCloses() {
+		ladybug.setComputed(true);
 
 		model.openLobby();
 
-		assertThat(lobby.activeRow()).isZero();
+		assertThat(ladybug.isComputed()).isFalse();
 		assertThat(model.isProgramLobby()).isTrue();
 
 		model.leaveLobby();
@@ -300,37 +297,13 @@ class GameModelTest {
 	}
 
 	@Test
-	@DisplayName("lancer depuis le salon : le fantôme choisi devient humain et suit ses commandes")
-	void startingFromTheLobbyAppliesTheChoices() {
-		fizz.setComputed(false);
-		lobby.apply(new LobbyCommand.MoveRow(1));
-		lobby.apply(new LobbyCommand.ChangeCharacter(1));
+	@DisplayName("en solo à plusieurs Ladybug, seul le premier a un joueur")
+	void inSoloTheOtherLadybugsBelongToTheComputer() {
+		group.setActiveCount(2);
 
-		model.startFromLobby();
+		model.setMultiPlayers(false);
 
-		assertThat(ghosts.getHumanGhosts()).containsExactly(krok);
-		assertThat(playerInputs.characterOf(InputSource.KEYBOARD_ZQSD)).contains("Krok");
-		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_1)).isEmpty();
-		assertThat(status.isGameStart()).isTrue();
-	}
-
-	@Test
-	@DisplayName("un salon pas prêt ne lance rien")
-	void anUnreadyLobbyStartsNothing() {
-		status.setProgramLobby();
-		krok.setComputed(false);
-		lobby.setConnectedPads(Set.of(InputSource.XBOX_PAD_1));
-		lobby.apply(new LobbyCommand.MoveRow(1));
-		lobby.apply(new LobbyCommand.ChangeCharacter(1));
-		lobby.apply(new LobbyCommand.ChangeControls(1));
-		lobby.apply(new LobbyCommand.ChangeControls(1));
-		lobby.setConnectedPads(Set.of()); // la manette choisie se débranche
-		assertThat(lobby.isReady()).isFalse();
-
-		model.startFromLobby();
-
-		assertThat(model.isProgramLobby()).isTrue();
-		assertThat(krok.isComputed()).isFalse();
+		assertThat(group.getLadybugs()).extracting(Ladybug::isComputed).containsExactly(false, true);
 	}
 
 	@Test
@@ -405,6 +378,20 @@ class GameModelTest {
 		status.setProgramLobby();
 
 		assertThat(model.chooseLadybugCount(2)).isTrue();
+	}
+
+	@Test
+	@DisplayName("un Ladybug qui entre en jeu n'est plus laissé à l'ordinateur par un solo")
+	void aLadybugComingIntoPlayIsNoLongerComputed() {
+		status.setProgramPresentation();
+		model.chooseLadybugCount(2);
+		model.setMultiPlayers(false);
+		model.chooseLadybugCount(1);
+		model.openLobby();
+
+		model.chooseLadybugCount(2);
+
+		assertThat(group.getLadybugs()).noneMatch(Ladybug::isComputed);
 	}
 
 	@Test

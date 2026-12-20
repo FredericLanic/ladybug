@@ -86,10 +86,7 @@ public class GameModel implements GameModelForController {
 	private final TickScheduler tickScheduler;
 	private final SuperPowerTimer superPowerTimer;
 	private final SoundDurations soundDurations;
-	/** Le salon : qui joue quel fantôme avant une partie à plusieurs (20.2). */
-	@Getter
-	private final Lobby lobby;
-	/** Les boîtes aux lettres des joueurs : le salon y dépose sa table « appareil → personnage » (20.4). */
+	/** Les boîtes aux lettres des joueurs : la salle y dépose sa table « appareil → personnage » (20.4). */
 	private final PlayerInputs playerInputs;
 	/** Durée de la fin de partie, avant le retour à l'écran de présentation. */
 	private static final long TIME_ENDING_MILLISECONDS = 1500;
@@ -111,7 +108,6 @@ public class GameModel implements GameModelForController {
 					 TickScheduler tickScheduler,
 					 SuperPowerTimer superPowerTimer,
 					 SoundDurations soundDurations,
-					 Lobby lobby,
 					 PlayerInputs playerInputs
 	) {
 		this.currentProgramStatus = currentProgramStatus;
@@ -132,7 +128,6 @@ public class GameModel implements GameModelForController {
 		this.tickScheduler = tickScheduler;
 		this.superPowerTimer = superPowerTimer;
 		this.soundDurations = soundDurations;
-		this.lobby = lobby;
 		this.playerInputs = playerInputs;
 	}
 
@@ -223,6 +218,7 @@ public class GameModel implements GameModelForController {
 		ladybugs.getLadybugs().forEach(l -> {
 			l.setLeftLifes(GameMainConstants.NBR_INIT_LIFE);
 			l.setStatus(LadybugStatus.DEAD);
+			l.setComputed(false);
 		});
 		if (count == 1) {
 			// en solo, toujours le Ladybug bleu avec le logo OX
@@ -332,6 +328,9 @@ public class GameModel implements GameModelForController {
 	@Override
 	public void setMultiPlayers(boolean isMuliPlayers) {
 		groupGhosts.setAllComputed();
+		// en solo, seul le premier Ladybug a un joueur
+		var first = ladybugs.getLadybugs().get(0);
+		ladybugs.getLadybugs().forEach(ladybug -> ladybug.setComputed(ladybug != first));
 		playerInputs.useDefaultAssignments(); // flèches et manette 1 pour Ladybug, ZQSD et manette 2 pour le fantôme
 		if (isMuliPlayers) {
 			// même tirage qu'avant 4.2 (une couleur parmi quatre, dans le même ordre) :
@@ -344,7 +343,8 @@ public class GameModel implements GameModelForController {
 
 	@Override
 	public void openLobby() {
-		lobby.resetCursor(); // la configuration précédente est gardée
+		// les Ladybug laissés à l'ordinateur par un solo redeviennent à prendre
+		ladybugs.getLadybugs().forEach(ladybug -> ladybug.setComputed(false));
 		currentProgramStatus.setProgramLobby();
 	}
 
@@ -356,20 +356,6 @@ public class GameModel implements GameModelForController {
 	@Override
 	public void leaveLobby() {
 		currentProgramStatus.setProgramPresentation();
-	}
-
-	/**
-	 * Lance la partie choisie dans le salon (20.3) : les fantômes pris par un joueur
-	 * deviennent humains, les autres restent à l'ordinateur ; puis la partie
-	 * commence comme en solo. Chaque appareil choisi pilote
-	 * son personnage (20.4) : le salon donne sa table aux boîtes aux lettres.
-	 */
-	@Override
-	public void startFromLobby() {
-		if (!lobby.isReady()) {
-			return;
-		}
-		startLocalGame(lobby.assignments());
 	}
 
 	/**
@@ -385,7 +371,7 @@ public class GameModel implements GameModelForController {
 	}
 
 	/**
-	 * Départ d'une partie entre joueurs connectés (étape W2a) : sans salon
+	 * Départ d'une partie entre joueurs connectés (étape W2a) : sans salle
 	 * d'appareils, la partie commence au niveau choisi.
 	 *
 	 * @param ghostNames les fantômes joués par un humain, les autres restent à l'ordinateur

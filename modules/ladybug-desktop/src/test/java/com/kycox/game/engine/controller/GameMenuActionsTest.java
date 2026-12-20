@@ -31,25 +31,28 @@ import org.junit.jupiter.api.Test;
 /** Ce que les entrées du menu demandent au jeu. */
 class GameMenuActionsTest {
 	private final GameModel gameModel = mock(GameModel.class);
-	private final GameMenuActions actions = new GameMenuActions(gameModel);
+	private final LocalRoom localRoom = mock(LocalRoom.class);
+	private final GameMenuActions actions = new GameMenuActions(gameModel, localRoom);
 
 	@Test
 	void soloStartsAloneWithTheChosenSettings() {
-		actions.playSolo(new MenuSettings(true, 4));
+		actions.playSolo(new MenuSettings(true, 4, 2));
 
 		var order = inOrder(gameModel);
 		order.verify(gameModel).chooseSettings(true, 4, true);
+		order.verify(gameModel).chooseLadybugCount(2);
 		order.verify(gameModel).setMultiPlayers(false);
 		order.verify(gameModel).startGame();
 	}
 
 	@Test
 	void theLocalMultiplayerOpensTheLobbyWithTheChosenSettings() {
-		actions.playLocalMultiplayer(new MenuSettings(false, 2));
+		actions.playLocalMultiplayer(new MenuSettings(false, 2, 1));
 
-		var order = inOrder(gameModel);
+		var order = inOrder(gameModel, localRoom);
 		order.verify(gameModel).chooseSettings(false, 2, false);
 		order.verify(gameModel).openLobby();
+		order.verify(localRoom).reopen();
 	}
 
 	@Test
@@ -64,7 +67,9 @@ class GameMenuActionsTest {
 		var levelState = mock(LevelState.class);
 		when(levelState.lastLevel()).thenReturn(30);
 
-		assertThat(new MenuConfiguration().desktopMenu(actions, levelState).settings().startLevel()).isEqualTo(1);
+		assertThat(new MenuConfiguration()
+		        .desktopMenu(actions, levelState, mock(com.kycox.game.body.LadybugsGroup.class)).settings().startLevel())
+		        .isEqualTo(1);
 
 		verify(levelState).lastLevel();
 	}
