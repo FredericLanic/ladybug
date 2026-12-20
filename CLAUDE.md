@@ -62,5 +62,6 @@ Toujours le modèle **le moins cher qui fait bien la tâche** :
 - Début de session : `/ladybug-arrivee` ; sauvegarde : `/ladybug-cloture complete` (détail dans ces deux skills, nouveau poste : `doc/demarrage-windows.md`).
 
 ## Build
-- **Mac** : `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` avant `mvn` (Java 25 par défaut casse Lombok).
-- **Windows** : rien à exporter, `mvn` suffit (le `java` du PATH est le JDK 21 Eclipse Adoptium). Pour forcer : `$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot'`.
+- Ladybug reste en **Java 21** (migration en Java 25 plus tard, Frédéric, 20/12/2026). `maven-toolchains-plugin` compile et teste avec un JDK 21, même si Maven tourne avec un JDK plus récent.
+- Si le Java par défaut du poste est plus récent : définir `JAVA21_HOME` vers le JDK 21 (Windows et Mac). Sans cela, la construction s’arrête avec « Cannot find matching toolchain ».
+- Lancer le jeu avec Java 21 : `lancer-bureau.ps1` (PC) ou `lancer-bureau.sh` (Mac).
