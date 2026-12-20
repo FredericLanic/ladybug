@@ -26,7 +26,6 @@ import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.testutil.GameDriver;
 import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.tools.Position;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

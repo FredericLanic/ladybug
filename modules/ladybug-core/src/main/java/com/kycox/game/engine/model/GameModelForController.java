@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -17,7 +17,6 @@
 package com.kycox.game.engine.model;
 
 import com.kycox.game.constant.contract.GameCommon;
-import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 
@@ -82,7 +81,6 @@ public interface GameModelForController extends GameCommon {
 
 
 	void startGame();
-
 
     void initNumLevel();
 

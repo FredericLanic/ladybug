@@ -16,7 +16,6 @@
  */
 package com.kycox.game.body;
 
-import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.tools.GameMainConstants;
