@@ -119,7 +119,7 @@ public final class GameJournal {
 				ghostBlock.put(ghost.name(), ghost.block());
 			});
 			// sons demandés à ce battement (3.5.3a), dans l'ordre de l'énumération
-			var ladybug = game.ladybug();
+			var ladybug = game.ladybugs().getFirst();
 			return new Snapshot(String.valueOf(game.status()), game.numLevel(), game.score(), ladybug.leftLifes(),
 			        String.valueOf(ladybug.status()), ladybug.block(), ghostStatus, ghostBlock, game.sounds());
 		}

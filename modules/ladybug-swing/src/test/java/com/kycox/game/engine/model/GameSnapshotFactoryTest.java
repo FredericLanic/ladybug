@@ -68,8 +68,8 @@ class GameSnapshotFactoryTest {
 		assertThat(snapshot.isInGame()).isTrue();
 		assertThat(snapshot.numLevel()).isEqualTo(model.getCurrentProgramStatus().getNumLevel());
 		assertThat(snapshot.score()).isEqualTo(model.getGameScore().getScore());
-		assertThat(snapshot.ladybug().position()).isEqualTo(model.getLadybug().getPosition());
-		assertThat(snapshot.ladybug().leftLifes()).isEqualTo(model.getLadybug().getLeftLifes());
+		assertThat(snapshot.ladybugs().getFirst().position()).isEqualTo(model.getLadybug().getPosition());
+		assertThat(snapshot.ladybugs().getFirst().leftLifes()).isEqualTo(model.getLadybug().getLeftLifes());
 		assertThat(snapshot.ghosts()).extracting(g -> g.name())
 		        .containsExactlyElementsOf(model.getGroupGhosts().getGhosts().stream().map(g -> g.getName()).toList());
 		assertThat(snapshot.litLampMode()).isEqualTo(model.getLevelState().isLitLampMode());
@@ -104,12 +104,12 @@ class GameSnapshotFactoryTest {
 	@DisplayName("la photo ne bouge plus quand le jeu continue, et ses listes ne se modifient pas")
 	void theSnapshotIsFrozen() {
 		var snapshot = GameSnapshotFactory.of(game.model());
-		var ladybugBefore = snapshot.ladybug();
+		var ladybugBefore = snapshot.ladybugs().getFirst();
 		var cellsBefore = snapshot.maze().cells();
 
 		game.beats(100);
 
-		assertThat(snapshot.ladybug()).isSameAs(ladybugBefore);
+		assertThat(snapshot.ladybugs().getFirst()).isSameAs(ladybugBefore);
 		assertThat(snapshot.maze().cells()).isSameAs(cellsBefore);
 		assertThatThrownBy(() -> snapshot.ghosts().clear()).isInstanceOf(UnsupportedOperationException.class);
 		assertThatThrownBy(() -> snapshot.maze().cells().clear()).isInstanceOf(UnsupportedOperationException.class);

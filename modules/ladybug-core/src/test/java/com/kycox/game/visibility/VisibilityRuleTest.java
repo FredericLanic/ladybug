@@ -115,7 +115,6 @@ class VisibilityRuleTest {
 		var ladybug = mock(LadybugSnapshot.class);
 		when(ladybug.position()).thenReturn(LADYBUG);
 		var snapshot = mock(GameSnapshot.class);
-		when(snapshot.ladybug()).thenReturn(ladybug);
 		when(snapshot.ladybugs()).thenReturn(List.of(ladybug));
 		when(snapshot.ghosts()).thenReturn(List.of(ghosts));
 		when(snapshot.isInGame()).thenReturn(inGame);
@@ -168,7 +167,6 @@ class VisibilityRuleTest {
 	private static VisibilityRule ruleOfTeam(LadybugSnapshot... ladybugs) {
 		var snapshot = snapshot(true, true);
 		when(snapshot.ladybugs()).thenReturn(List.of(ladybugs));
-		when(snapshot.ladybug()).thenReturn(ladybugs[0]);
 		return VisibilityRule.of(snapshot, Perception.STANDARD);
 	}
 

@@ -65,11 +65,6 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 		        scoreMessages, sounds);
 	}
 
-	/** Le premier Ladybug du groupe : le seul que l'écran du bureau montre pour l'instant. */
-	public LadybugSnapshot ladybug() {
-		return ladybugs.get(0);
-	}
-
 	/**
 	 * Le Ladybug que suivent les écrans d'un poste : le premier d'un joueur encore en
 	 * jeu, sinon le premier d'un joueur, sinon le premier du groupe.
@@ -77,7 +72,7 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 	public LadybugSnapshot playerLadybug() {
 		var held = ladybugs.stream().filter(LadybugSnapshot::countsLives).toList();
 		return held.stream().filter(ladybug -> ladybug.status() != LadybugStatus.DEAD).findFirst()
-		        .orElseGet(() -> held.isEmpty() ? ladybug() : held.getFirst());
+		        .orElseGet(() -> held.isEmpty() ? ladybugs.getFirst() : held.getFirst());
 	}
 
 	/**

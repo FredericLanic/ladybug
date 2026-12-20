@@ -74,7 +74,7 @@ public final class VisibilityRule {
 	 */
 	private static List<LadybugSnapshot> lampBearers(GameSnapshot snapshot) {
 		var alive = snapshot.ladybugs().stream().filter(ladybug -> ladybug.status() != LadybugStatus.DEAD).toList();
-		return alive.isEmpty() ? List.of(snapshot.ladybug()) : alive;
+		return alive.isEmpty() ? List.of(snapshot.ladybugs().getFirst()) : alive;
 	}
 
 	/** Tout est-il visible (hors partie ou sans mode lampe) ? Alors aucune case n'est masquée. */
