@@ -108,3 +108,7 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Bureau en ligne, tranche 7** (Frédéric, 20/12/2026) : adresse du serveur et code d'accès dans un réglage local du poste, seul le code de session se tape ; « Prêt » envoyé tout seul ; Échap confirme puis quitte ; la photo de la partie portera les lampes et les vies cachées ; zones cachées simplifiées en première version ; police du système pour les chiffres ; tampon de lecture dès la 7f ; `http://` seulement si l'adresse le dit. Détail : `plan/15e-plusieurs-ladybug-tranche-7.md`.
 - **Leçon, worktree et Maven** (20/12/2026) : dans un worktree, `mvn verify`, jamais `mvn install` (`~/.m2` est partagé avec les autres copies de travail).
 - **Leçon, `couverture-branche` et fichiers neufs** (20/12/2026) : le script ignore les fichiers non suivis par git ; faire `git add -N` avant de le lancer.
+
+## Tranche 7b : la photo reconstruite (20/12/2026)
+- « Jeu local » et « poste en ligne » se disent par un type (`Viewpoint.Local` / `Viewpoint.Remote`), pas par un nom `null` : sans lampe, un spectateur en ligne avait sinon la même valeur qu'un jeu local et recevait la vue à la première personne du joueur seul.
+- Piège de test : un `mock(GameSnapshot.class)` qui atteint `VisibilityRule` a besoin de `viewpoint()` ; avec `RETURNS_DEEP_STUBS`, passer par `doReturn` (interface scellée).

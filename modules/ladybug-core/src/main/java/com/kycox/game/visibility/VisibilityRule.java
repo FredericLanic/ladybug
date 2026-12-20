@@ -61,11 +61,17 @@ public final class VisibilityRule {
 	 * ; ailleurs (présentation, fin de niveau...), tout est visible.
 	 */
 	public static VisibilityRule of(GameSnapshot snapshot, Perception perception) {
+		var given = snapshot.viewpoint().lamps();
+		var observers = given.isEmpty() ? observersIn(snapshot) : given;
+		var veiled = snapshot.isInGame() || snapshot.is(GameStatus.LEVEL_STARTING);
+		return new VisibilityRule(!veiled || !snapshot.litLampMode(), observers, perception);
+	}
+
+	private static List<Position> observersIn(GameSnapshot snapshot) {
 		var observers = new ArrayList<Position>();
 		lampBearers(snapshot).forEach(ladybug -> observers.add(ladybug.position()));
 		snapshot.ghosts().stream().filter(ghost -> !ghost.computed()).forEach(ghost -> observers.add(ghost.position()));
-		var veiled = snapshot.isInGame() || snapshot.is(GameStatus.LEVEL_STARTING);
-		return new VisibilityRule(!veiled || !snapshot.litLampMode(), observers, perception);
+		return observers;
 	}
 
 	/**
@@ -74,7 +80,7 @@ public final class VisibilityRule {
 	 */
 	private static List<LadybugSnapshot> lampBearers(GameSnapshot snapshot) {
 		var alive = snapshot.ladybugs().stream().filter(ladybug -> ladybug.status() != LadybugStatus.DEAD).toList();
-		return alive.isEmpty() ? List.of(snapshot.ladybugs().getFirst()) : alive;
+		return alive.isEmpty() ? snapshot.ladybugs().stream().limit(1).toList() : alive;
 	}
 
 	/** Tout est-il visible (hors partie ou sans mode lampe) ? Alors aucune case n'est masquée. */

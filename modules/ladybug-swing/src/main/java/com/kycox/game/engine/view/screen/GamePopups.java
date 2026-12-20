@@ -49,8 +49,8 @@ public final class GamePopups {
 
 	void draw(Graphics2D g2d, ScreenFrame frame) {
 		drawScores(g2d, frame);
-		newLifeEffect.drawText(g2d, frame.snapshot().playerLadybug().position(), () -> messages.get("newLife"), font,
-		        metricsOf.apply(font), mazeTheme.newLifeGold());
+		frame.snapshot().playerLadybug().ifPresent(ladybug -> newLifeEffect.drawText(g2d, ladybug.position(),
+		        () -> messages.get("newLife"), font, metricsOf.apply(font), mazeTheme.newLifeGold()));
 	}
 
 	/** Les points gagnés montent et s'effacent. */

@@ -52,6 +52,7 @@ import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.visibility.VisibilityRule;
@@ -210,7 +211,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	@Override
 	public void onApplicationEvent(EventGameModel event) {
 		snapshot = event.getSnapshot();
-		newLifeEffect.beat(snapshot.playerLadybug().newLife());
+		newLifeEffect.beat(snapshot.playerLadybug().map(LadybugSnapshot::newLife).orElse(false));
 		protectionBlink.beat();
 		repaint();
 	}

@@ -16,6 +16,9 @@
  */
 package com.kycox.game.server;
 
+import com.kycox.game.tools.Perception;
+import com.kycox.game.visibility.VisibilityRule;
+import com.kycox.game.client.SnapshotAssembler;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
@@ -87,6 +90,76 @@ class LampFrameTest {
 
 	private static List<String> ladybugNames(Frame frame) {
 		return frame.ladybugs().stream().map(LadybugSnapshot::name).toList();
+	}
+
+	@Test
+	void theDesktopRebuildsThePhotoItWouldHaveSeen() {
+		var source = snapshot(true, Set.of());
+		var desktop = new SnapshotAssembler();
+		desktop.layout(factory.layout(source));
+
+		var rebuilt = desktop.snapshot(factory.frame(source, "Ladybug"), "Ladybug").orElseThrow();
+
+		assertThat(rebuilt.lives()).isEqualTo(source.lives());
+		assertThat(rebuilt.viewpoint().lamps()).containsExactly(pixels(0));
+		assertThat(VisibilityRule.of(rebuilt, Perception.STANDARD).observers()).containsExactly(pixels(0));
+		assertThat(rebuilt.ladybugs()).isEqualTo(source.ladybugs());
+		assertThat(rebuilt.maze().cellAt(new Position(1, 0))).isEqualTo(source.maze().cellAt(new Position(1, 0)));
+		// hors de la lampe : la case est là, sa gomme non
+		assertThat(rebuilt.maze().cells()).hasSameSizeAs(source.maze().cells());
+		assertThat(rebuilt.maze().cellAt(new Position(20, 0)).point()).isFalse();
+	}
+
+	/** Sur plusieurs lignes, l'ordre des cases du serveur et du bureau doit être le même. */
+	@Test
+	void theDesktopPutsEveryCellBackInItsPlace() {
+		var cells = IntStream.range(0, 6).mapToObj(index -> new CellSnapshot(new Position(index % 3, index / 3),
+		        index % 2 == 0, index < 3, index == 4, index > 2, false, index != 1, index == 5, false, false,
+		        GameMainConstants.NOFRUITID)).toList();
+		var plain = snapshot(false, Set.of());
+		var source = new GameSnapshot(plain.status(), plain.numLevel(), plain.score(), plain.nbrPlayers(),
+		        plain.ladybugs(), plain.ghosts(), new MazeSnapshot(1, 3, 2, cells), false, plain.levelRendering(),
+		        plain.scoreMessages(), plain.sounds());
+		var desktop = new SnapshotAssembler();
+		desktop.layout(factory.layout(source));
+
+		var rebuilt = desktop.snapshot(factory.frame(source, "Ladybug"), "Ladybug").orElseThrow();
+
+		// les fantômes diffèrent : le serveur tait leurs secrets
+		assertThat(rebuilt.maze().cells()).isEqualTo(source.maze().cells());
+		assertThat(rebuilt.ladybugs()).isEqualTo(source.ladybugs());
+		assertThat(rebuilt.scoreMessages()).isEqualTo(source.scoreMessages());
+		assertThat(rebuilt.lives()).isEqualTo(source.lives());
+	}
+
+	@Test
+	void theDesktopOnlySeesTheHiddenCellsItsLampReveals() {
+		var near = new Position(1, 0);
+		var far = new Position(20, 0);
+		var plain = snapshot(true, Set.of(near, far));
+		// le labyrinthe déguisé : les deux cases cachées y sont des murs
+		var disguised = plain.maze().cells().stream()
+		        .map(cell -> Set.of(near, far).contains(cell.coordinate()) ? wall(cell.coordinate()) : cell).toList();
+		var maze = new MazeSnapshot(1, WIDTH, 1, plain.maze().cells(), plain.maze().doors(), Set.of(near, far),
+		        disguised, false);
+		var source = new GameSnapshot(plain.status(), plain.numLevel(), plain.score(), plain.nbrPlayers(),
+		        plain.ladybugs(), plain.ghosts(), maze, true, plain.levelRendering(), plain.scoreMessages(),
+		        plain.sounds());
+		var desktop = new SnapshotAssembler();
+		desktop.layout(factory.layout(source));
+		var frame = factory.frame(source, "Ladybug");
+
+		var rebuilt = desktop.snapshot(frame, "Ladybug").orElseThrow().maze();
+
+		assertThat(rebuilt.cellAt(near).notAccessible()).isFalse();
+		assertThat(rebuilt.cellAt(near).borderUp()).isTrue();
+		assertThat(rebuilt.cellAt(far).notAccessible()).isTrue();
+		assertThat(rebuilt.doors()).isEqualTo(frame.doors()).isNotEmpty();
+	}
+
+	private static CellSnapshot wall(Position coordinate) {
+		return new CellSnapshot(coordinate, true, true, true, true, true, false, false, false, false,
+		        GameMainConstants.NOFRUITID);
 	}
 
 	@Test

@@ -59,9 +59,10 @@ public class PageLeftView extends JPanel implements ApplicationListener<EventGam
 
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
-		var ladybug = snapshot.playerLadybug();
-		drawLadybugInfos(g2d, ladybug);
-		drawGhostsInfos(g2d, snapshot.ghosts(), ladybug);
+		snapshot.playerLadybug().ifPresent(ladybug -> {
+			drawLadybugInfos(g2d, ladybug);
+			drawGhostsInfos(g2d, snapshot.ghosts(), ladybug);
+		});
 	}
 
 	private void drawGhostsInfos(Graphics2D g2d, List<GhostSnapshot> ghosts, LadybugSnapshot ladybug) {
@@ -71,7 +72,7 @@ public class PageLeftView extends JPanel implements ApplicationListener<EventGam
 			ghost -> {
 				g2d.setColor(GhostPalette.of(ghost.color()));
 
-				g2d.drawString(ghost.name(), 10  , y.getAndAdd(20));
+				g2d.drawString(ghost.name(), 10, y.getAndAdd(20));
 				g2d.setColor(Color.WHITE);
 				g2d.drawString("pos: " + shortPosition(ghost.position()), 20, y.getAndAdd(20));
 				g2d.drawString("status: " + ghost.status(), 20, y.getAndAdd(20));

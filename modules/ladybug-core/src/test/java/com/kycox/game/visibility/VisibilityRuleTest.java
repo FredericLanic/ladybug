@@ -16,6 +16,7 @@
  */
 package com.kycox.game.visibility;
 
+import com.kycox.game.snapshot.Viewpoint;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -115,6 +116,7 @@ class VisibilityRuleTest {
 		var ladybug = mock(LadybugSnapshot.class);
 		when(ladybug.position()).thenReturn(LADYBUG);
 		var snapshot = mock(GameSnapshot.class);
+		when(snapshot.viewpoint()).thenReturn(Viewpoint.LOCAL);
 		when(snapshot.ladybugs()).thenReturn(List.of(ladybug));
 		when(snapshot.ghosts()).thenReturn(List.of(ghosts));
 		when(snapshot.isInGame()).thenReturn(inGame);
@@ -153,6 +155,25 @@ class VisibilityRuleTest {
 		assertThat(VisibilityRule.of(snapshot(false, true), Perception.STANDARD).isEverythingVisible()).isTrue();
 		assertThat(VisibilityRule.of(snapshot(true, false), Perception.STANDARD).isEverythingVisible()).isTrue();
 		assertThat(VisibilityRule.of(snapshot(true, true), Perception.STANDARD).isEverythingVisible()).isFalse();
+	}
+
+	@Test
+	@DisplayName("En réseau : les lumières reçues remplacent celles qu'on calculerait")
+	void theGivenLampsAreTheObservers() {
+		var snapshot = snapshot(true, true);
+		when(snapshot.viewpoint()).thenReturn(new Viewpoint.Remote("Pickle", List.of(east(LADYBUG, 5))));
+		when(snapshot.ladybugs()).thenReturn(List.of());
+
+		assertThat(VisibilityRule.of(snapshot, Perception.STANDARD).observers()).containsExactly(east(LADYBUG, 5));
+	}
+
+	@Test
+	@DisplayName("Sans aucun Ladybug dans la photo, la règle ne plante pas")
+	void noLadybugMeansNoObserver() {
+		var snapshot = snapshot(true, true);
+		when(snapshot.ladybugs()).thenReturn(List.of());
+
+		assertThat(VisibilityRule.of(snapshot, Perception.STANDARD).observers()).isEmpty();
 	}
 
 	// --- plusieurs Ladybug ---

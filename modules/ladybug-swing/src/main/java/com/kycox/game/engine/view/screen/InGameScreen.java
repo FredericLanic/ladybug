@@ -43,7 +43,9 @@ final class InGameScreen implements GameScreen {
 		        .forEach(ladybug -> characters.dyingLadybug().forget(ladybug.name()));
 		var dying = ladybugs.stream().filter(ladybug -> ladybug.status() == LadybugStatus.DYING).toList();
 		var playing = ladybugs.stream().filter(InGameScreen::isPlaying).toList();
-		if (dying.isEmpty() && playing.isEmpty()) {
+		// en réseau, la lampe peut cacher les Ladybug encore en jeu : la partie continue
+		var maybeHidden = !frame.snapshot().viewpoint().showsEveryone();
+		if (!maybeHidden && dying.isEmpty() && playing.isEmpty()) {
 			return;
 		}
 		playing.forEach(ladybug -> bodies.drawLadybug(g2d, ladybug,
@@ -51,7 +53,7 @@ final class InGameScreen implements GameScreen {
 		bodies.drawGhosts(g2d, frame);
 		dying.forEach(ladybug -> bodies.drawLadybug(g2d, ladybug, characters.dyingLadybug().nextImage(ladybug),
 		        frame.observer()));
-		if (!playing.isEmpty()) {
+		if (maybeHidden || !playing.isEmpty()) {
 			popups.draw(g2d, frame);
 		}
 	}

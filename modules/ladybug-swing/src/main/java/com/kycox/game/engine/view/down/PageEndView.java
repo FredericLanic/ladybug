@@ -16,25 +16,31 @@
  */
 package com.kycox.game.engine.view.down;
 
-import com.kycox.game.snapshot.GhostSnapshot;
-import com.kycox.game.snapshot.LadybugSnapshot;
-import com.kycox.game.engine.view.images.MainGraphicStructure;
-import com.kycox.game.engine.message.GameMessaging;
-import com.kycox.game.engine.event.EventGameModel;
-import com.kycox.game.snapshot.GameSnapshot;
-import com.kycox.game.tools.timer.SimpleTimer;
-import com.kycox.game.engine.view.images.Screen;
-import com.kycox.game.engine.view.ghost.GhostView;
-import com.kycox.game.engine.view.ladybug.LadybugView;
-import jakarta.annotation.PostConstruct;
-import org.springframework.context.ApplicationListener;
-import com.kycox.game.launcher.GuiComponent;
-
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Image;
 import java.util.List;
-import java.util.stream.Stream;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.BoxLayout;
+import javax.swing.JPanel;
+
+import org.springframework.context.ApplicationListener;
+
+import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.message.GameMessaging;
+import com.kycox.game.engine.view.ghost.GhostView;
+import com.kycox.game.engine.view.ghost.GhostsBodyImages;
+import com.kycox.game.engine.view.images.MainGraphicStructure;
+import com.kycox.game.engine.view.images.Screen;
+import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.LivesSnapshot;
+import com.kycox.game.tools.timer.SimpleTimer;
+
+import jakarta.annotation.PostConstruct;
 
 @GuiComponent
 public class PageEndView extends JPanel implements ApplicationListener<EventGameModel>, MainGraphicStructure {
@@ -104,12 +110,21 @@ public class PageEndView extends JPanel implements ApplicationListener<EventGame
 
 	/** Les personnages dont les vies comptent : les Ladybug, puis les fantômes. */
 	private List<StatusGameView.PlayerLives> players() {
-		var ladybugs = snapshot.ladybugs().stream().filter(LadybugSnapshot::countsLives).map(
-		        ladybug -> new StatusGameView.PlayerLives(ladybugView.getStaticView(ladybug.color()),
-		                ladybug.leftLifes()));
-		var ghosts = snapshot.ghosts().stream().filter(GhostSnapshot::countsLives)
-		        .map(ghost -> new StatusGameView.PlayerLives(ghostView.getImage(ghost), ghost.leftLifes()));
-		return Stream.concat(ladybugs, ghosts).toList();
+		return snapshot.lives().stream().map(this::playerLives).toList();
+	}
+
+	private StatusGameView.PlayerLives playerLives(LivesSnapshot lives) {
+		var image = switch (lives) {
+		case LivesSnapshot.OfLadybug ladybug -> ladybugView.getStaticView(ladybug.color());
+		case LivesSnapshot.OfGhost ghost -> imageOf(ghost);
+		};
+		return new StatusGameView.PlayerLives(image, lives.leftLifes());
+	}
+
+	/** Le fantôme tel qu'il est à l'écran ; caché par la lampe, son corps au repos. */
+	private Image imageOf(LivesSnapshot.OfGhost lives) {
+		return snapshot.ghosts().stream().filter(ghost -> ghost.name().equals(lives.name())).findFirst()
+		        .map(ghostView::getImage).orElseGet(() -> GhostsBodyImages.of(lives.color()).getImage());
 	}
 
 	@Override

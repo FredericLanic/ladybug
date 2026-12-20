@@ -16,6 +16,11 @@
  */
 package com.kycox.game.engine.view.down;
 
+import com.kycox.game.snapshot.Viewpoint;
+import com.kycox.game.snapshot.LivesSnapshot;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.engine.view.ghost.GhostsBodyImages;
+import com.kycox.game.body.ghost.GhostColor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -79,6 +84,23 @@ class PageEndViewTest {
 		verify(statusGameView).setInGame(true);
 		verify(statusGameView).setScore(0);
 		verify(statusGameView).setCurrentProgramMessage("READY");
+	}
+
+	@Test
+	@DisplayName("en réseau, les vies d'un fantôme caché par la lampe restent au bandeau")
+	void theLivesOfAHiddenGhostStay() {
+		var statusGameView = mock(StatusGameView.class);
+		var seen = Snapshots.inGame(Snapshots.ladybug(false, false), List.of());
+		var lives = List.<LivesSnapshot>of(new LivesSnapshot.OfGhost("Krok", GhostColor.RED, 2));
+		var snapshot = new GameSnapshot(seen.status(), 1, 0, 2, seen.ladybugs(), seen.ghosts(), seen.maze(), true,
+		        seen.levelRendering(), List.of(), List.of(), lives, Viewpoint.LOCAL);
+		var view = new PageEndView(gameMessaging, ghostView, ladybugView, screen, statusGameView);
+
+		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
+
+		verify(statusGameView).setPlayers(
+		        List.of(new StatusGameView.PlayerLives(GhostsBodyImages.of(GhostColor.RED).getImage(), 2)));
+		verify(ghostView, never()).getImage(any());
 	}
 
 	@Test

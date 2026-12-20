@@ -41,7 +41,7 @@ class GameSnapshotTest {
 	void followsTheHumanLadybug() {
 		var photo = photo(List.of(computed("Ladybug"), human("Pickle", LadybugStatus.NORMAL)));
 
-		assertThat(photo.playerLadybug().name()).isEqualTo("Pickle");
+		assertThat(photo.playerLadybug()).map(LadybugSnapshot::name).contains("Pickle");
 	}
 
 	@Test
@@ -49,16 +49,16 @@ class GameSnapshotTest {
 	void prefersAHumanStillInPlay() {
 		var photo = photo(List.of(human("Ladybug", LadybugStatus.DEAD), human("Pickle", LadybugStatus.NORMAL)));
 
-		assertThat(photo.playerLadybug().name()).isEqualTo("Pickle");
+		assertThat(photo.playerLadybug()).map(LadybugSnapshot::name).contains("Pickle");
 	}
 
 	@Test
 	@DisplayName("tous les joueurs morts : le premier d'entre eux ; aucun joueur : le premier du groupe")
 	void fallsBackToTheFirst() {
-		assertThat(photo(List.of(computed("Ladybug"), human("Pickle", LadybugStatus.DEAD))).playerLadybug().name())
-		        .isEqualTo("Pickle");
-		assertThat(photo(List.of(computed("Ladybug"), computed("Pickle"))).playerLadybug().name())
-		        .isEqualTo("Ladybug");
+		assertThat(photo(List.of(computed("Ladybug"), human("Pickle", LadybugStatus.DEAD))).playerLadybug()).map(LadybugSnapshot::name)
+		        .contains("Pickle");
+		assertThat(photo(List.of(computed("Ladybug"), computed("Pickle"))).playerLadybug()).map(LadybugSnapshot::name)
+		        .contains("Ladybug");
 	}
 
 	@Test
@@ -77,6 +77,48 @@ class GameSnapshotTest {
 		assertThat(photo(List.of(human("Ladybug", LadybugStatus.NORMAL)), ghost(false)).allowsFirstPersonView())
 		        .isFalse();
 		assertThat(photo(List.of(computed("Ladybug")), ghost(false)).allowsFirstPersonView()).isFalse();
+	}
+
+	@Test
+	@DisplayName("en réseau, le Ladybug suivi est celui du poste tant qu'il est en jeu")
+	void followsTheOwnLadybugOnline() {
+		var playing = seenBy("Pickle", human("Ladybug", LadybugStatus.NORMAL), human("Pickle", LadybugStatus.NORMAL));
+		var out = seenBy("Pickle", human("Ladybug", LadybugStatus.NORMAL), human("Pickle", LadybugStatus.DEAD));
+
+		assertThat(playing.playerLadybug()).map(LadybugSnapshot::name).contains("Pickle");
+		assertThat(out.playerLadybug()).map(LadybugSnapshot::name).contains("Ladybug");
+	}
+
+	@Test
+	@DisplayName("aucun Ladybug visible : rien à suivre, et pas de vue à la première personne")
+	void toleratesAPhotoWithoutLadybug() {
+		var photo = photo(List.of());
+
+		assertThat(photo.playerLadybug()).isEmpty();
+		assertThat(photo.allowsFirstPersonView()).isFalse();
+	}
+
+	@Test
+	@DisplayName("un spectateur en réseau ne prend pas la vue d'un autre")
+	void aSpectatorHasNoFirstPersonView() {
+		assertThat(seenBy(null, human("Ladybug", LadybugStatus.NORMAL)).allowsFirstPersonView()).isFalse();
+		assertThat(seenBy("Krok", human("Ladybug", LadybugStatus.NORMAL)).allowsFirstPersonView()).isFalse();
+		assertThat(seenBy("Ladybug", human("Ladybug", LadybugStatus.NORMAL)).allowsFirstPersonView()).isTrue();
+	}
+
+	@Test
+	@DisplayName("les vies sont celles des joueurs, Ladybug puis fantômes")
+	void countsTheLivesOfThePlayers() {
+		var photo = photo(List.of(human("Ladybug", LadybugStatus.NORMAL), computed("Pickle")), ghost(false));
+
+		assertThat(photo.lives()).containsExactly(new LivesSnapshot.OfLadybug("Ladybug", LadybugColor.BLUE, 3),
+		        new LivesSnapshot.OfGhost("Krok", GhostColor.RED, 3));
+	}
+
+	private static GameSnapshot seenBy(String character, LadybugSnapshot... ladybugs) {
+		var local = photo(List.of(ladybugs));
+		return new GameSnapshot(local.status(), 1, 0, 1, local.ladybugs(), local.ghosts(), local.maze(), false,
+		        local.levelRendering(), List.of(), List.of(), local.lives(), new Viewpoint.Remote(character, List.of()));
 	}
 
 	private static GameSnapshot photo(List<LadybugSnapshot> ladybugs, GhostSnapshot... ghosts) {
