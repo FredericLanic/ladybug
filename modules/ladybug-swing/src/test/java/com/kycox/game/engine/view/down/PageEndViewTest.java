@@ -74,10 +74,9 @@ class PageEndViewTest {
 
 		view.onApplicationEvent(eventWithOneHumanGhost());
 
-		verify(statusGameView).setGhostPlayers(List.of(new StatusGameView.PlayerLives(ghostImage, 3)));
-		verify(statusGameView).setImageLadybugPlayer(ladybugImage);
+		verify(statusGameView).setPlayers(List.of(new StatusGameView.PlayerLives(ladybugImage, 3),
+		        new StatusGameView.PlayerLives(ghostImage, 3)));
 		verify(statusGameView).setInGame(true);
-		verify(statusGameView).setLadybugNbrLifes(3);
 		verify(statusGameView).setScore(0);
 		verify(statusGameView).setCurrentProgramMessage("READY");
 	}

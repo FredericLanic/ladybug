@@ -25,6 +25,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Taille du dessin de Ladybug à côté des vies (étape 2.8) : toute la hauteur de
@@ -70,8 +72,7 @@ class StatusGameViewTest {
 		var view = new StatusGameView();
 		view.setSize(672, 50);
 		var sprite = new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB);
-		view.setImageLadybugPlayer(sprite);
-		view.setGhostPlayers(List.of(new StatusGameView.PlayerLives(sprite, 3),
+		view.setPlayers(List.of(new StatusGameView.PlayerLives(sprite, 3), new StatusGameView.PlayerLives(sprite, 3),
 		        new StatusGameView.PlayerLives(sprite, 2), new StatusGameView.PlayerLives(sprite, 1)));
 		var image = new BufferedImage(672, 50, BufferedImage.TYPE_INT_RGB);
 		var graphics = image.createGraphics();
@@ -88,8 +89,8 @@ class StatusGameViewTest {
 		var view = new StatusGameView();
 		view.init();
 		view.setSize(WIDTH, HEIGHT);
-		view.setImageLadybugPlayer(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
-		view.setLadybugNbrLifes(3);
+		view.setPlayers(List.of(new StatusGameView.PlayerLives(
+		        new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB), 3)));
 		view.setScore(1250);
 		view.setInGame(inGame);
 		view.setCurrentProgramMessage(message);
@@ -152,5 +153,23 @@ class StatusGameViewTest {
 			}
 		}
 		assertThat(yellow).isPositive();
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 50, 72 })
+	@DisplayName("six joueurs sur le Mac ou le HP : le score passe à droite et reste dans le bandeau")
+	void theScoreStaysVisibleBesideSixPlayers(int height) {
+		var view = band(true, null);
+		view.setSize(WIDTH, height);
+		var sprite = new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB);
+		view.setPlayers(java.util.Collections.nCopies(6, new StatusGameView.PlayerLives(sprite, 3)));
+		var image = new BufferedImage(WIDTH, height, BufferedImage.TYPE_INT_RGB);
+		var graphics = image.createGraphics();
+		view.paintComponent(graphics);
+		graphics.dispose();
+
+		var playersEnd = StatusGameView.slotX(6, StatusGameView.imageSize(height, 2), 2);
+		assertThat(whitePixels(image, playersEnd, WIDTH)).isPositive();
+		assertThat(whitePixels(image, 0, playersEnd)).isZero();
 	}
 }

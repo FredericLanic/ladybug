@@ -17,6 +17,7 @@
 package com.kycox.game.engine.view.down;
 
 import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.engine.view.images.MainGraphicStructure;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.event.EventGameModel;
@@ -28,6 +29,9 @@ import com.kycox.game.engine.view.ladybug.LadybugView;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.ApplicationListener;
 import com.kycox.game.launcher.GuiComponent;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 import javax.swing.*;
 import java.awt.*;
@@ -88,18 +92,24 @@ public class PageEndView extends JPanel implements ApplicationListener<EventGame
 	}
 
 	private void setVariableToScoreView() {
-		statusGameView.setGhostPlayers(snapshot.ghosts().stream().filter(GhostSnapshot::countsLives)
-		        .map(ghost -> new StatusGameView.PlayerLives(ghostView.getImage(ghost), ghost.leftLifes()))
-		        .toList());
-		statusGameView.setImageLadybugPlayer(ladybugView.getStaticView(snapshot.ladybug().color()));
+		statusGameView.setPlayers(players());
 		statusGameView.setInGame(snapshot.isInGame());
-		statusGameView.setLadybugNbrLifes(snapshot.ladybug().leftLifes());
 		statusGameView.setScore(snapshot.score());
 		if (!simpleTimer.isRunning()) {
 			var newMessage = gameMessaging.get();
 			statusGameView.setCurrentProgramMessage(newMessage);
 			simpleTimer.launch(DURATION_MESSAGE_SHOWING);
 		}
+	}
+
+	/** Les personnages dont les vies comptent : les Ladybug, puis les fantômes. */
+	private List<StatusGameView.PlayerLives> players() {
+		var ladybugs = snapshot.ladybugs().stream().filter(LadybugSnapshot::countsLives).map(
+		        ladybug -> new StatusGameView.PlayerLives(ladybugView.getStaticView(ladybug.color()),
+		                ladybug.leftLifes()));
+		var ghosts = snapshot.ghosts().stream().filter(GhostSnapshot::countsLives)
+		        .map(ghost -> new StatusGameView.PlayerLives(ghostView.getImage(ghost), ghost.leftLifes()));
+		return Stream.concat(ladybugs, ghosts).toList();
 	}
 
 	@Override
