@@ -31,6 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -45,6 +46,7 @@ import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
+import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.PlayerInputs;
@@ -55,13 +57,16 @@ class LocalRoomTest {
 	private final LadybugsGroup ladybugs = new LadybugsGroup(List.of(new Ladybug(), paprika));
 	private final GhostsGroup ghosts = mock(GhostsGroup.class);
 	private final GameModel gameModel = mock(GameModel.class);
+	private final GameMessaging messaging = mock(GameMessaging.class);
+	private Ghost krok;
 	private LocalRoom room;
 
 	@BeforeEach
 	void aRoomWithOneLadybugAndThreeGhosts() {
 		paprika.setName("Paprika");
 		ladybugs.setActiveCount(1);
-		var three = List.of(ghost("Krok"), ghost("Fizz"), ghost("Blub"));
+		krok = ghost("Krok");
+		var three = List.of(krok, ghost("Fizz"), ghost("Blub"));
 		when(ghosts.getGhosts()).thenReturn(three);
 		when(gameModel.chooseLadybugCount(anyInt())).thenAnswer(call -> {
 			int count = call.getArgument(0);
@@ -72,13 +77,55 @@ class LocalRoomTest {
 			return true;
 		});
 		var players = new ConnectedPlayers(ghosts, ladybugs, mock(PlayerInputs.class));
-		room = new LocalRoom(players, gameModel, ladybugs, ghosts);
+		room = new LocalRoom(players, gameModel, ladybugs, ghosts, messaging);
 	}
 
 	private static Ghost ghost(String name) {
 		var ghost = mock(Ghost.class);
 		when(ghost.getName()).thenReturn(name);
 		return ghost;
+	}
+
+	private void launchWithKrok() {
+		room.apply(KEYBOARD_ARROWS, LEFT);
+		room.apply(KEYBOARD_ZQSD, CONFIRM);
+		room.apply(KEYBOARD_ARROWS, CONFIRM);
+	}
+
+	@Test
+	@DisplayName("un fantôme repris puis rendu est annoncé une fois à chaque passage")
+	void aGhostTakenOverThenReturnedIsAnnouncedOnce() {
+		launchWithKrok();
+
+		when(krok.isTakenOver()).thenReturn(true);
+		room.onBeat();
+		room.onBeat();
+		verify(messaging).addGhostTakenOver("Krok");
+
+		when(krok.isTakenOver()).thenReturn(false);
+		room.onBeat();
+		room.onBeat();
+		verify(messaging).addGhostReturned("Krok");
+	}
+
+	@Test
+	@DisplayName("rien hors partie, et la reprise est de nouveau annoncée à la partie suivante")
+	void takeoversAreOnlyAnnouncedDuringAGame() {
+		when(krok.isTakenOver()).thenReturn(true);
+		room.apply(KEYBOARD_ARROWS, LEFT);
+		room.apply(KEYBOARD_ZQSD, CONFIRM);
+		room.onBeat();
+		verify(messaging, never()).addGhostTakenOver(any());
+
+		room.apply(KEYBOARD_ARROWS, CONFIRM);
+		room.onBeat();
+		when(gameModel.isProgramPresentation()).thenReturn(true);
+		room.onBeat();
+		when(gameModel.isProgramPresentation()).thenReturn(false);
+		room.apply(KEYBOARD_ARROWS, CONFIRM);
+		room.onBeat();
+
+		verify(messaging, times(2)).addGhostTakenOver("Krok");
 	}
 
 	private List<String> characters() {

@@ -28,8 +28,10 @@ import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameModel;
+import com.kycox.game.engine.model.GhostTakeoverWatch;
 import com.kycox.game.engine.model.Room;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
@@ -62,13 +64,19 @@ public class LocalRoom {
 	private final GameModel gameModel;
 	private final LadybugsGroup ladybugs;
 	private final Room room;
+	private final GameMessaging gameMessaging;
+	/** Les fantômes que l'ordinateur vient de reprendre ou de rendre, à annoncer. */
+	private final GhostTakeoverWatch ghostTakeovers;
 
-	public LocalRoom(ConnectedPlayers players, GameModel gameModel, LadybugsGroup ladybugs, GhostsGroup ghostsGroup) {
+	public LocalRoom(ConnectedPlayers players, GameModel gameModel, LadybugsGroup ladybugs, GhostsGroup ghostsGroup,
+	        GameMessaging gameMessaging) {
 		this.players = players;
 		this.gameModel = gameModel;
 		this.ladybugs = ladybugs;
 		this.room = new Room(players, ladybugs, () -> ghostsGroup.getGhosts().stream().map(Ghost::getName).toList(),
 		        1 + players.maxHumanGhosts());
+		this.gameMessaging = gameMessaging;
+		this.ghostTakeovers = new GhostTakeoverWatch(players::isGhostTakenOver);
 	}
 
 	/** Ouvre la salle, avec les appareils de la fois précédente. */
@@ -176,14 +184,37 @@ public class LocalRoom {
 		return room.canStart();
 	}
 
-	/** La partie finie, la salle est prête à resservir avec les mêmes appareils. */
+	/**
+	 * En partie, annonce les fantômes repris ou rendus. La partie finie, la salle
+	 * est prête à resservir avec les mêmes appareils.
+	 */
 	@EventListener(EventGameModel.class)
 	public void onBeat() {
 		litBeats = Math.max(0, litBeats - 1);
-		if (room.isInGame() && gameModel.isProgramPresentation()) {
-			room.endGame();
-			confirmChoices();
+		if (!room.isInGame()) {
+			return;
 		}
+		if (gameModel.isProgramPresentation()) {
+			closeGame();
+		} else {
+			announceGhostTakeovers();
+		}
+	}
+
+	private void closeGame() {
+		ghostTakeovers.reset();
+		room.endGame();
+		confirmChoices();
+	}
+
+	/** Tout le monde lit le même écran : le message nomme le fantôme. */
+	private void announceGhostTakeovers() {
+		ghostTakeovers.changes(room.heldGhosts()).forEach(change -> {
+			switch (change.kind()) {
+			case TAKEN_OVER -> gameMessaging.addGhostTakenOver(change.ghost());
+			case RETURNED -> gameMessaging.addGhostReturned(change.ghost());
+			}
+		});
 	}
 
 	private void enterOrGoBack(InputSource device, MenuCommand command) {

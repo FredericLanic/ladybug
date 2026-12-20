@@ -16,16 +16,16 @@
  */
 package com.kycox.game.engine.message;
 
-
 import java.text.MessageFormat;
-import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
+/** La file des messages passagers montrés au joueur, lus un par un. */
 public class GameMessaging {
 
-	private List<String> messages;
+	private final List<String> messages;
 	private final LadybugMessagesBundle ladybugMessagesBundle;
 
 	public GameMessaging(LadybugMessagesBundle ladybugMessagesBundle) {
@@ -34,8 +34,8 @@ public class GameMessaging {
 	}
 
 	public String get() {
-        return messages.stream().findFirst().map(first -> {
-			messages.remove(0);
+		return messages.stream().findFirst().map(first -> {
+			messages.removeFirst();
 			return first;
 		}).orElse("");
 	}
@@ -50,10 +50,27 @@ public class GameMessaging {
 
 	/** « manette 2 deconnectee : blub attend » (C57) : la partie est mise en pause. */
 	public void addPadLost(int padNumber, String character) {
-		// Ladybug a son nom dans chaque langue (« cox » en français) ; les fantômes gardent le leur
-		var name = "Ladybug".equals(character) ? ladybugMessagesBundle.getMessage("msg.ladybug")
+		addFormatted("msg.padLost", padNumber, displayedName(character));
+	}
+
+	private void addFormatted(String key, Object... arguments) {
+		messages.add(MessageFormat.format(ladybugMessagesBundle.getMessage(key), arguments));
+	}
+
+	/** Ladybug a son nom dans chaque langue (« cox » en français) ; les fantômes gardent le leur. */
+	private String displayedName(String character) {
+		return "Ladybug".equals(character) ? ladybugMessagesBundle.getMessage("msg.ladybug")
 		        : character.toLowerCase(Locale.ROOT);
-		messages.add(MessageFormat.format(ladybugMessagesBundle.getMessage("msg.padLost"), padNumber, name));
+	}
+
+	/** Le fantôme d'un joueur n'a plus de vie : l'ordinateur le reprend (C50). */
+	public void addGhostTakenOver(String ghost) {
+		addFormatted("msg.ghostTakenOver", displayedName(ghost));
+	}
+
+	/** Le fantôme a regagné une vie : son joueur le dirige de nouveau. */
+	public void addGhostReturned(String ghost) {
+		addFormatted("msg.ghostReturned", displayedName(ghost));
 	}
 
 	public void addPlayerMode(boolean isMultiPlayer) {
