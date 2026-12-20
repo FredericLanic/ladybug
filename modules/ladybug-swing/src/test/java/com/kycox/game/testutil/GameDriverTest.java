@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -44,9 +44,7 @@ class GameDriverTest {
 			assertThat(presentation).isBetween(63, 66);
 
 			game.beat();
-			game.keys().startGame(); // touche S
-			game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
-			game.keys().initializeLevelNumAndStartGame(true); // touche N : niveau 1
+			game.keys().startGame(); // entrée Solo
 			var startBeat = game.beatCount();
 			var inGame = game.beatsUntil(GameStatus.IN_GAME, 500);
 
@@ -62,9 +60,7 @@ class GameDriverTest {
 		// (le clavier et la manette n'envoient « S » que pendant la présentation)
 		try (var game = GameDriver.start(42, saveDirectory)) {
 			game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
-			game.keys().startGame(); // touche S, avant le premier battement de présentation
-			game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
-			game.keys().initializeLevelNumAndStartGame(true);
+			game.keys().startGame(); // avant le premier battement de présentation
 
 			assertThat(game.beatsUntil(GameStatus.IN_GAME, 500)).isPositive();
 		}
@@ -95,8 +91,6 @@ class GameDriverTest {
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.beat();
 		game.keys().startGame();
-		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
-		game.keys().initializeLevelNumAndStartGame(true);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
 	}
 }

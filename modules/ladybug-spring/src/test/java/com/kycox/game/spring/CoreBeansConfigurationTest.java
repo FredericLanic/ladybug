@@ -34,7 +34,6 @@ import com.kycox.game.engine.model.CurrentProgramStatus;
 import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.SnapshotPublisher;
-import com.kycox.game.engine.model.strategy.actions.GameModelAskKeepPreviousGameLevel;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameAskForceEndGame;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsEnding;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsWon;
@@ -97,8 +96,7 @@ class CoreBeansConfigurationTest {
 		        mock(GameModelGameIsStarting.class), mock(GameModelLevelIsStarting.class),
 		        mock(GameModelGameIsInGame.class), mock(GameModelGameAskForceEndGame.class),
 		        mock(GameModelLevelIsEnded.class), mock(GameModelLevelIsEnding.class),
-		        mock(GameModelGameIsEnding.class), mock(GameModelGameIsWon.class), mock(GameModelNoAction.class),
-		        mock(GameModelAskKeepPreviousGameLevel.class));
+		        mock(GameModelGameIsEnding.class), mock(GameModelGameIsWon.class), mock(GameModelNoAction.class));
 		var ladybug = mock(Ladybug.class);
 		var ghosts = mock(GhostsGroup.class);
 

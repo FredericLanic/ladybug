@@ -1,6 +1,21 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model.strategy;
 
-import com.kycox.game.tools.Position;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.model.strategy.actions.*;
 
@@ -24,8 +39,7 @@ public class ManageActionContext {
 							   GameModelLevelIsEnding gameModelLevelIsEnding,
 							   GameModelGameIsEnding gameModelGameIsEnding,
 							   GameModelGameIsWon gameModelGameIsWon,
-							   GameModelNoAction gameModelNoAction,
-							   GameModelAskKeepPreviousGameLevel gameModelAskKeepPreviousGameLevel) {
+							   GameModelNoAction gameModelNoAction) {
 		this.gameModelGameIsEnding = gameModelGameIsEnding;
 		this.gameModelLevelIsStarting = gameModelLevelIsStarting;
 		this.gameModelLevelIsEnded = gameModelLevelIsEnded;
@@ -36,7 +50,6 @@ public class ManageActionContext {
 		mapGameContext.put(GameStatus.PROGRAM_PRESENTATION, gameModelPresentation);
 		// le salon (20.3) : même fond que la présentation, les fantômes se promènent
 		mapGameContext.put(GameStatus.PROGRAM_LOBBY, gameModelPresentation);
-		mapGameContext.put(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, gameModelAskKeepPreviousGameLevel);
 		mapGameContext.put(GameStatus.GAME_START, gameModelGameIsStarting);
 		mapGameContext.put(GameStatus.LEVEL_START, gameModelLevelIsStarting);
 		mapGameContext.put(GameStatus.IN_GAME, gameModelGameIsInGame);

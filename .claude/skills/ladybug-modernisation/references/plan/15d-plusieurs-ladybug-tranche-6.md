@@ -36,7 +36,7 @@ Le menu du bureau propose **les trois modes**. « Multijoueur web » : le bureau
 12. **Crédits** : même texte que le web, une seule source.
 13. Fuite des Ladybug de l'ordinateur superposés : **branche à part, après 6e**.
 14. Un seul poste : **pas de serveur**. Garde-fou ArchUnit : `ladybug-desktop` et `ladybug-swing` ne dépendent jamais de `ladybug-server` (le futur client réseau sera un module à part, dépendant de `ladybug-protocol`).
-15. Menu du bureau : **Solo, Multijoueur sur ce poste, Multijoueur web**, Paramètres, Crédits, Quitter. « Multijoueur web » : le bureau Swing se connecte au serveur (pas d'ouverture du navigateur), en **tranche 7**, juste après ; grisé en tranche 6.
+15. Menu du bureau : **Solo, Multijoueur sur ce poste, Multijoueur web**, Paramètres, Crédits (pas de « Quitter » : Échap/B quitte). « Multijoueur web » : le bureau Swing se connecte au serveur (pas d'ouverture du navigateur), en **tranche 7**, juste après ; grisé en tranche 6.
 16. Tranche 7 : **une personne par poste** d'abord ; I36 ensuite, pour le bureau et le navigateur ensemble.
 
 ## Sous-étapes (une branche et une PR chacune)
@@ -59,9 +59,9 @@ Le menu du bureau propose **les trois modes**. « Multijoueur web » : le bureau
 
 ### 6c : menu d'accueil du bureau
 - Fait en deux PR : le menu, puis le retrait de la question « reprendre l'ancien niveau ? ». Lampe : mêmes règles que le web. Langue et Crédits partagés : plus tard.
-- Écrans : Solo, Multijoueur sur ce poste, Multijoueur web (grisé, « bientôt »), Paramètres (lampe, niveau de départ, langue), Crédits, Quitter ; clavier et manette (flèches, Entrée/A, Échap/B). Remplace l'accueil S / 1 / 2 et la question « reprendre l'ancien niveau ? ».
+- Écrans : Solo, Multijoueur sur ce poste, Multijoueur web (grisé, « bientôt »), Paramètres (lampe, niveau de départ, langue), Crédits (« Quitter » retiré : Échap/B quitte) ; clavier et manette (flèches, Entrée/A, Échap/B). Remplace l'accueil S / 1 / 2 et la question « reprendre l'ancien niveau ? ».
 - Fichiers : `DesktopMenu` (`ladybug-desktop`), `MenuScreen` (Swing), `KeyboardController`, `XboxOneController` ; textes des Crédits partagés avec le web.
-- Répartition : **Swing dessine, `ladybug-desktop` décide.** `MenuScreen` dessine l'état donné par `DesktopMenu` ; `KeyboardController` et `XboxOneController` traduisent les touches en commandes (ligne suivante, valider, retour). `DesktopMenu` tient l'état (ligne, écran ouvert, entrée grisée), reçoit les commandes et décide de l'action via l'interface `MenuActions` (`ladybug-desktop`) : solo, salle sur ce poste, Multijoueur web (tranche 7), paramètre, quitter. L'implémentation de `ladybug-desktop` appelle `GameModel` ; « Quitter » est branché par le programme Swing. Même découpage que `menu.ts` (web) et que `LobbyCommand` / `Outcome`. libGDX réutilisera `DesktopMenu` ; la tranche 7 ajoutera une action, sans changer le menu.
+- Répartition : **Swing dessine, `ladybug-desktop` décide.** `MenuScreen` dessine l'état donné par `DesktopMenu` ; `KeyboardController` et `XboxOneController` traduisent les touches en commandes (ligne suivante, valider, retour). `DesktopMenu` tient l'état (ligne, écran ouvert, entrée grisée), reçoit les commandes et décide de l'action via l'interface `MenuActions` (`ladybug-desktop`) : solo, salle sur ce poste, Multijoueur web (tranche 7), paramètre, quitter (Échap/B). L'implémentation de `ladybug-desktop` appelle `GameModel`. Même découpage que `menu.ts` (web) et que `LobbyCommand` / `Outcome`. libGDX réutilisera `DesktopMenu` ; la tranche 7 ajoutera une action, sans changer le menu.
 - Tests : navigation de `DesktopMenu`, rendu de `MenuScreen` sur une image hors écran, niveau de départ appliqué.
 - Clean Code : le menu ne dessine pas, l'écran ne décide pas ; plus de `switch` de touches éparpillés.
 - Clean Architecture : navigation hors du cœur (pas une règle du jeu) ; ArchUnit : bureau sans `ladybug-server`.

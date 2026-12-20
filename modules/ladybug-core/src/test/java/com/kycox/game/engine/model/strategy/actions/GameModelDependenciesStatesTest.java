@@ -19,9 +19,6 @@ package com.kycox.game.engine.model.strategy.actions;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -40,14 +37,13 @@ import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
 import com.kycox.game.engine.sound.NewSounds;
 import com.kycox.game.maze.Maze;
-import com.kycox.game.maze.repo.LevelRepository;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;
 
 /**
  * Les états du jeu reçoivent leurs collaborateurs par {@link GameModelDependencies}
- * (étape 8.5c-4) : on vérifie que chacun les trouve, et le comportement des deux états
- * les plus simples (fantôme mort, reprise de l'ancien niveau).
+ * (étape 8.5c-4) : on vérifie que chacun les trouve, et le comportement de l'état
+ * le plus simple (fantôme mort).
  */
 class GameModelDependenciesStatesTest {
 	private CurrentProgramStatus status;
@@ -85,30 +81,4 @@ class GameModelDependenciesStatesTest {
 		assertThat(state.getLevelState()).isSameAs(dependencies.levelState());
 	}
 
-	@Test
-	@DisplayName("sans niveau sauvegardé, on lance directement une nouvelle partie")
-	void withoutASavedLevelANewGameStarts() {
-		var repository = mock(LevelRepository.class);
-		when(repository.getNumLevel()).thenReturn(0);
-
-		new GameModelAskKeepPreviousGameLevel(dependencies, repository).programBeat();
-
-		verify(status).setGameStart();
-		verify(ladybug, never()).move(maze);
-	}
-
-	@Test
-	@DisplayName("avec un niveau sauvegardé, les personnages bougent en attendant la réponse du joueur")
-	void withASavedLevelTheBodiesMoveWhileWaiting() {
-		var repository = mock(LevelRepository.class);
-		when(repository.getNumLevel()).thenReturn(4);
-
-		new GameModelAskKeepPreviousGameLevel(dependencies, repository).programBeat();
-
-		verify(ladybug).setActions(maze);
-		verify(ghosts).setActions(ladybugs, maze);
-		verify(ladybug).move(maze);
-		verify(ghosts).moveWithoutPlayerRequests(ladybugs, maze);
-		verify(status, never()).setGameStart();
-	}
 }

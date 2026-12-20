@@ -16,7 +16,6 @@
  */
 package com.kycox.game.engine.model;
 
-import com.kycox.game.tools.Position;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.constant.ladybug.LadybugStatus;
@@ -272,11 +271,6 @@ public class GameModel implements GameModelForController {
 	}
 
 	@Override
-	public boolean isProgramAskKeepPreviousGameLevel() {
-		return currentProgramStatus.isProgramAskKeepPreviousGameLevel();
-	}
-
-	@Override
 	public boolean isInGame() {
 		return currentProgramStatus.isInGame();
 	}
@@ -359,8 +353,8 @@ public class GameModel implements GameModelForController {
 
 	/**
 	 * Lance la partie choisie dans le salon (20.3) : les fantômes pris par un joueur
-	 * deviennent humains, les autres restent à l'ordinateur ; ensuite, même suite
-	 * qu'avec S (« reprendre l'ancien niveau ? »). Chaque appareil choisi pilote
+	 * deviennent humains, les autres restent à l'ordinateur ; puis la partie
+	 * commence comme en solo. Chaque appareil choisi pilote
 	 * son personnage (20.4) : le salon donne sa table aux boîtes aux lettres.
 	 */
 	@Override
@@ -376,7 +370,7 @@ public class GameModel implements GameModelForController {
 
 	/**
 	 * Départ d'une partie entre joueurs connectés (étape W2a) : sans salon
-	 * d'appareils, et sans la question du niveau, la partie commence au niveau 1.
+	 * d'appareils, la partie commence au niveau choisi.
 	 *
 	 * @param ghostNames les fantômes joués par un humain, les autres restent à l'ordinateur
 	 */
@@ -384,7 +378,6 @@ public class GameModel implements GameModelForController {
 		giveGhostsToHumans(ghostNames);
 		playerInputs.useDefaultAssignments();
 		startGame();
-		initializeLevelNumAndStartGame(true);
 		// le niveau se charge au battement qui vient, sans l'attente « Prêt » du bureau
 		currentProgramStatus.setLevelStart();
 	}
@@ -398,20 +391,7 @@ public class GameModel implements GameModelForController {
 	@Override
 	public void startGame() {
 		logger.info("Initialize a new game");
-		currentProgramStatus.setProgramAskKeepPreviousGameLevel();
-	}
-
-	@Override
-	public void initNumLevel() {
 		currentProgramStatus.initNumLevel();
-	}
-
-	@Override
-	public void initializeLevelNumAndStartGame(boolean resetLevelNum) {
-		if (resetLevelNum) {
-			initNumLevel();
-		}
-		currentProgramStatus.getStoredNumLevel();
 		currentProgramStatus.setGameStart();
 	}
 

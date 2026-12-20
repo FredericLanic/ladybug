@@ -79,7 +79,7 @@ public class GhostsGroup {
 	}
 
 	/**
-	 * Présentation et question « reprendre l'ancien niveau ? » : les fantômes
+	 * Présentation : les fantômes
 	 * humains bougent sans suivre d'ordre, mais leurs ordres sont gardés pour la
 	 * partie.
 	 */

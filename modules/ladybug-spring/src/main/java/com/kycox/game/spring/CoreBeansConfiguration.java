@@ -37,7 +37,6 @@ import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.SnapshotPublisher;
 import com.kycox.game.engine.model.strategy.GameModelManageAction;
 import com.kycox.game.engine.model.strategy.ManageActionContext;
-import com.kycox.game.engine.model.strategy.actions.GameModelAskKeepPreviousGameLevel;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameAskForceEndGame;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsEnding;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsWon;
@@ -130,12 +129,11 @@ public class CoreBeansConfiguration {
 	        GameModelGameIsInGame gameModelGameIsInGame, GameModelGameAskForceEndGame gameModelGameAskForceEndGame,
 	        GameModelLevelIsEnded gameModelLevelIsEnded, GameModelLevelIsEnding gameModelLevelIsEnding,
 	        GameModelGameIsEnding gameModelGameIsEnding, GameModelGameIsWon gameModelGameIsWon,
-	        GameModelNoAction gameModelNoAction, GameModelAskKeepPreviousGameLevel gameModelAskKeepPreviousGameLevel) {
+	        GameModelNoAction gameModelNoAction) {
 		return new ManageActionContext(gameModelProgramStarting, gameModelPresentationStarting, gameModelPresentation,
 		        gameModelGameIsStarting, gameModelLevelIsStarting, gameModelGameIsInGame, gameModelGameAskForceEndGame,
 		        gameModelLevelIsEnded, gameModelLevelIsEnding, gameModelGameIsEnding, gameModelGameIsWon,
-		        gameModelNoAction,
-		        gameModelAskKeepPreviousGameLevel);
+		        gameModelNoAction);
 	}
 
 	@Bean

@@ -80,10 +80,7 @@ class CurrentProgramStatusTest {
 		        new Change("setProgramStarting", CurrentProgramStatus::setProgramStarting,
 		                GameStatus.PROGRAM_STARTING, CurrentProgramStatus::isProgramStarting),
 		        new Change("setProgramLobby", CurrentProgramStatus::setProgramLobby, GameStatus.PROGRAM_LOBBY,
-		                CurrentProgramStatus::isProgramLobby),
-		        new Change("setProgramAskKeepPreviousGameLevel", CurrentProgramStatus::setProgramAskKeepPreviousGameLevel,
-		                GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL,
-		                CurrentProgramStatus::isProgramAskKeepPreviousGameLevel));
+		                CurrentProgramStatus::isProgramLobby));
 	}
 
 	@ParameterizedTest(name = "{0}")

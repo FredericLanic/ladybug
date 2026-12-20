@@ -70,8 +70,6 @@ public class KeyboardController extends KeyAdapter {
 		manageCommonKeys(keyCode);
 		if (gameModelForController.isInGame()) {
 			manageKeysInGame(keyCode);
-		} else if(gameModelForController.isProgramAskKeepPreviousGameLevel()) {
-			manageKeysInAskKeepPreviousGameLevel(keyCode);
 		} else if (gameModelForController.isGameAskForceEndGame()) {
 			manageKeysInAskEndGame(keyCode);
 		}
@@ -81,13 +79,6 @@ public class KeyboardController extends KeyAdapter {
 		switch (keyCode) {
 			case KeyEvent.VK_Y, KeyEvent.VK_O -> gameModelForController.forceStopGame();
 			case KeyEvent.VK_N -> gameModelForController.setInGame();
-		}
-	}
-
-	private void manageKeysInAskKeepPreviousGameLevel(int keyCode) {
-		switch (keyCode) {
-			case KeyEvent.VK_Y, KeyEvent.VK_O -> gameModelForController.initializeLevelNumAndStartGame(false);
-			case KeyEvent.VK_N -> gameModelForController.initializeLevelNumAndStartGame(true);
 		}
 	}
 

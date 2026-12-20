@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -45,13 +45,11 @@ public class CurrentProgramStatus {
 		this.levelRepository = levelRepository;
 	}
 
-	// KYLIAN C'EST ICI
 	public void initNumLevel() {
 		numLevel = 0;
 		storeNumLevel();
 	}
 
-	// KYLIAN C'EST ICI AUSSI
 	public void getStoredNumLevel() {
 		setNumLevel(levelRepository.getNumLevel());
 	}
@@ -108,8 +106,6 @@ public class CurrentProgramStatus {
 	public boolean isLevelStarting() {
 		return gameStatus == GameStatus.LEVEL_STARTING;
 	}
-
-	public boolean isProgramAskKeepPreviousGameLevel() { return gameStatus == GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL;}
 
 	public boolean isProgramPresentation() {
 		return gameStatus == GameStatus.PROGRAM_PRESENTATION;
@@ -217,11 +213,6 @@ public class CurrentProgramStatus {
 
 	public boolean isProgramLobby() {
 		return gameStatus == GameStatus.PROGRAM_LOBBY;
-	}
-
-	public void setProgramAskKeepPreviousGameLevel() {
-		gameStatus = GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL;
-		logger.info("Passage du status en " + gameStatus);
 	}
 
 	@Override

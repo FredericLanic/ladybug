@@ -125,19 +125,6 @@ class XboxOneControllerTest {
 		assertThat(preferences.isShowHelpForXboxes()).isTrue();
 	}
 
-	// --- question « reprendre le niveau ? »
-
-	@Test
-	void keepPreviousLevelQuestion() {
-		// convention Xbox (20.1) : A = oui, reprendre ; B = non, nouvelle partie
-		when(model.isProgramAskKeepPreviousGameLevel()).thenReturn(true);
-		press(Pad.connected().a());
-		verify(model).initializeLevelNumAndStartGame(false);
-
-		press(Pad.connected().b());
-		verify(model).initializeLevelNumAndStartGame(true);
-	}
-
 	// --- en partie
 
 	@Test
@@ -221,18 +208,18 @@ class XboxOneControllerTest {
 
 	/**
 	 * D28 (20.1) : un bouton tenu d'un écran à l'autre n'agit qu'une fois. Avec la
-	 * convention Xbox, A sert à « reprendre » puis à « oui, quitter » : A tenu
-	 * depuis la question ne doit pas confirmer la sortie demandée plus tard.
+	 * convention Xbox, A sert à « valider » puis à « oui, quitter » : A tenu
+	 * depuis le menu ne doit pas confirmer la sortie demandée plus tard.
 	 */
 	@Test
 	void aButtonHeldFromOneScreenToTheNextDoesNotActAgain() {
 		var aHeld = Pad.connected().a();
-		when(model.isProgramAskKeepPreviousGameLevel()).thenReturn(true);
+		when(model.isProgramPresentation()).thenReturn(true);
 		press(aHeld);
-		verify(model).initializeLevelNumAndStartGame(false);
+		verify(menu).apply(MenuCommand.CONFIRM);
 
 		// écrans de transition, puis en jeu : A toujours tenu
-		when(model.isProgramAskKeepPreviousGameLevel()).thenReturn(false);
+		when(model.isProgramPresentation()).thenReturn(false);
 		press(aHeld);
 		when(model.isInGame()).thenReturn(true);
 		press(aHeld);

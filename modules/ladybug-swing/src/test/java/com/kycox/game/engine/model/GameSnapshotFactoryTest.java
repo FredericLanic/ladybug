@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -50,7 +50,6 @@ class GameSnapshotFactoryTest {
 		game = GameDriver.start(42, saveDirectory);
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.keys().startGame();
-		game.keys().initializeLevelNumAndStartGame(true);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
 	}
 

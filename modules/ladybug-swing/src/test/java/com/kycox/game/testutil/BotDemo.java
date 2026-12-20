@@ -1,7 +1,22 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.testutil;
 
 import java.nio.file.Path;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.swing.SwingUtilities;
@@ -36,8 +51,8 @@ import com.kycox.game.launcher.GuiComponent;
  * ou, dans IntelliJ, le triangle vert à côté de {@code main}.
  *
  * <p>La démo démarre toute seule : après {@value #PRESENTATION_BEATS} battements
- * (≈ 4 s) sur l'écran de présentation, elle fait comme les touches S puis N
- * (nouvelle partie au niveau 1), et recommence à chaque fin de partie. Le
+ * (≈ 4 s) sur l'écran de présentation, elle lance une nouvelle partie,
+ * comme « Solo » dans le menu, et recommence à chaque fin de partie. Le
  * clavier reste actif : appuyer sur 2 pendant la présentation pour jouer le
  * fantôme humain en ZQSD contre le bot ; Échap pour quitter.
  */
@@ -58,24 +73,15 @@ public final class BotDemo {
 		var ladybug = context.getBean(PlayerInputs.class).ladybug();
 		var bot = new AimingBot();
 		var beatsOnPresentation = new AtomicInteger();
-		var answered = new AtomicBoolean();
 		ApplicationListener<EventGameModel> playsLadybug = event -> {
 			var snapshot = event.getSnapshot();
-			// comme S, puis N : nouvelle partie au niveau 1 (hors du battement en cours)
+			// comme « Solo » dans le menu : nouvelle partie (hors du battement en cours)
 			if (snapshot.is(GameStatus.PROGRAM_PRESENTATION)) {
 				if (beatsOnPresentation.incrementAndGet() == PRESENTATION_BEATS) {
 					SwingUtilities.invokeLater(model::startGame);
 				}
 			} else {
 				beatsOnPresentation.set(0);
-			}
-			// une seule fois par question, même si elle dure plusieurs battements
-			if (snapshot.is(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL)) {
-				if (!answered.getAndSet(true)) {
-					SwingUtilities.invokeLater(() -> model.initializeLevelNumAndStartGame(true));
-				}
-			} else {
-				answered.set(false);
 			}
 			if (snapshot.is(GameStatus.IN_GAME)) {
 				var direction = bot.decide(model);
