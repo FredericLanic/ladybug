@@ -85,8 +85,8 @@ Le menu du bureau propose **les trois modes**. « Multijoueur web » : le bureau
 - Vibrations : `XboxOneController` cherche le Ladybug de la manette par son nom.
 - `GameSnapshot.ladybug()` supprimée (commit à part) : `VisibilityRule` lit `ladybugs().getFirst()`.
 
-### 6g : messages de reprise sur le bureau, essai, documentation
-- Les deux messages (anglais et français) dans les popups Swing, lus depuis `GhostTakeoverWatch`.
+### 6g : messages de reprise sur le bureau, essai, documentation — code fait le 20/12/2026
+- Les deux messages (anglais et français) dans la **barre du bas** (`GameMessaging`), et non en popups au-dessus du labyrinthe ; `LocalRoom` les déclenche avec `GhostTakeoverWatch`.
 - Essai à la main : clavier et manette, 1 à 3 Ladybug, solo et multijoueur ; doc (`ARCHITECTURE.md` si besoin), journal.
 
 ### Tranche 7 (esquisse, plan détaillé à faire) : le bureau rejoint une partie du serveur

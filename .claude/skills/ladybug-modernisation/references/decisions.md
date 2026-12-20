@@ -104,3 +104,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Leçon, PowerShell et apostrophe courbe** (20/12/2026) : `’` ferme une chaîne entre apostrophes dans un `.ps1` ; écrire ces messages entre guillemets droits.
 - **Java 25 sur le PC** (20/12/2026) : depuis le JDK 23, `javac` n’exécute plus Lombok par défaut ; `maven-toolchains-plugin` compile et teste avec un JDK 21 (`JAVA21_HOME`).
 - **Vue à la première personne** (Frédéric, 20/12/2026, 6f) : seulement pour un joueur seul qui dirige un Ladybug (ni à deux, ni sur un fantôme). La règle vit dans le cœur (`GameSnapshot.allowsFirstPersonView()`) pour qu'un autre client puisse la réutiliser.
+- **Reprise d'un fantôme sur le bureau** (Frédéric, 20/12/2026, 6g) : les messages s'affichent dans la barre du bas, pas au-dessus du labyrinthe (la photo de la partie reste inchangée) ; `LocalRoom` les déclenche, comme `WaitingRoom` sur le serveur ; web et bureau gardent chacun leurs textes.
