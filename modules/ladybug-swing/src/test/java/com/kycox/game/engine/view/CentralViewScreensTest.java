@@ -233,6 +233,8 @@ class CentralViewScreensTest {
 		verify(ladybugView, atLeastOnce()).getImage(GameMainConstants.POINT_RIGHT, LadybugColor.BLUE);
 		verify(messages).getMessage("room.watching");
 		verify(localRoom).seats();
+		verify(localRoom).isUseful(LocalRoom.RosterButton.ADD);
+		verify(localRoom).isLit(LocalRoom.RosterButton.REMOVE);
 		verify(messages).getMessage("room.needLadybug");
 	}
 

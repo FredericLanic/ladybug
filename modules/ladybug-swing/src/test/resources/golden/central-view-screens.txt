@@ -336,6 +336,19 @@ dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « room.ladybugs  » -8 -42
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 26 36 36
+dessin drawLine 9 44 27 44
+dessin drawLine 18 35 18 53
+dessin setStroke
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 70 36 36
+dessin drawLine 9 88 27 88
+dessin setStroke
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
@@ -358,6 +371,19 @@ dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « room.ladybugs  » -8 -42
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 26 36 36
+dessin drawLine 9 44 27 44
+dessin drawLine 18 35 18 53
+dessin setStroke
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 70 36 36
+dessin drawLine 9 88 27 88
+dessin setStroke
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
@@ -380,6 +406,19 @@ dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « room.ladybugs  » -8 -42
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 26 36 36
+dessin drawLine 9 44 27 44
+dessin drawLine 18 35 18 53
+dessin setStroke
+dessin getStroke
+dessin setColor #ff808080
+dessin setStroke
+dessin drawOval 0 70 36 36
+dessin drawLine 9 88 27 88
+dessin setStroke
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff

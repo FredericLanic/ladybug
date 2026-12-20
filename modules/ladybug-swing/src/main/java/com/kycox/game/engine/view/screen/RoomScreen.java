@@ -16,13 +16,16 @@
  */
 package com.kycox.game.engine.view.screen;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Stroke;
 
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.engine.controller.LocalRoom;
+import com.kycox.game.engine.controller.LocalRoom.RosterButton;
 import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import com.kycox.game.tools.GameMainConstants;
 
@@ -37,6 +40,10 @@ final class RoomScreen implements GameScreen {
 	/** Les lignes d'un appareil sont en plus petit, pour tenir dans 15 cases. */
 	private static final float TEXT_SIZE = 24f;
 	private static final Color ORGANIZER = Color.yellow;
+	private static final int BUTTON_SIZE = BLOCK * 3 / 4;
+	private static final int BUTTON_GAP = 8;
+	private static final int SIGN_HALF = BUTTON_SIZE / 4;
+	private static final Stroke BUTTON_LINE = new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
 
 	private final LocalRoom room;
 	private final CharacterViews characters;
@@ -63,6 +70,8 @@ final class RoomScreen implements GameScreen {
 		text.line(g2d, frame, messages.withRomanNumber("room.ladybugs", room.ladybugCount()), top + ROW_SPACING,
 		        Color.white);
 		var baseline = top + 3 * ROW_SPACING;
+		// une lettre est posée sur sa ligne de base : son milieu est un peu plus haut
+		drawRosterButtons(g2d, frame, baseline - BLOCK / 4 + Math.max(0, seats.size() - 1) * ROW_SPACING / 2);
 		for (var seat : seats) {
 			drawSeat(g2d, frame, seat, baseline);
 			baseline += ROW_SPACING;
@@ -70,6 +79,35 @@ final class RoomScreen implements GameScreen {
 		text.line(g2d, frame, messages.get(room.canLaunch() ? "room.launch" : "room.needLadybug"),
 		        baseline + ROW_SPACING / 2, Color.white);
 		text.line(g2d, frame, messages.get("room.join"), baseline + ROW_SPACING * 3 / 2, Color.white);
+	}
+
+	/** À droite de la liste : les boutons « + » au-dessus de « − », centrés sur elle. */
+	private void drawRosterButtons(Graphics2D g2d, ScreenFrame frame, int listMiddle) {
+		var x = frame.width() - 2 * BLOCK;
+		drawRosterButton(g2d, RosterButton.ADD, x, listMiddle - BUTTON_SIZE - BUTTON_GAP / 2);
+		drawRosterButton(g2d, RosterButton.REMOVE, x, listMiddle + BUTTON_GAP / 2);
+	}
+
+	private void drawRosterButton(Graphics2D g2d, RosterButton button, int x, int y) {
+		var previous = g2d.getStroke();
+		g2d.setColor(colorOf(button));
+		g2d.setStroke(BUTTON_LINE);
+		g2d.drawOval(x, y, BUTTON_SIZE, BUTTON_SIZE);
+		var centerX = x + BUTTON_SIZE / 2;
+		var centerY = y + BUTTON_SIZE / 2;
+		g2d.drawLine(centerX - SIGN_HALF, centerY, centerX + SIGN_HALF, centerY);
+		if (button == RosterButton.ADD) {
+			g2d.drawLine(centerX, centerY - SIGN_HALF, centerX, centerY + SIGN_HALF);
+		}
+		g2d.setStroke(previous);
+	}
+
+	/** Les couleurs du menu : jaune pour l'action, gris quand elle est impossible. */
+	private Color colorOf(RosterButton button) {
+		if (room.isLit(button)) {
+			return Color.yellow;
+		}
+		return room.isUseful(button) ? Color.white : Color.gray;
 	}
 
 	private void drawSeat(Graphics2D g2d, ScreenFrame frame, LocalRoom.Seat seat, int baseline) {

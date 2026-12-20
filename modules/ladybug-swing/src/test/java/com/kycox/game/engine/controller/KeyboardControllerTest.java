@@ -261,6 +261,20 @@ class KeyboardControllerTest {
 	}
 
 	@Test
+	void plusAndMinusAddAndRemovePlayersInTheRoom() {
+		chooseLocalMultiplayer();
+		for (var key : new char[] { '+', '=', 'x', '+', '-' }) {
+			keyboard.keyPressed(new KeyEvent(SOURCE, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_UNDEFINED, key));
+		}
+		press(KeyEvent.VK_ENTER);
+		game.beat();
+
+		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ARROWS)).contains("Ladybug");
+		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ZQSD)).isPresent();
+		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_IJKL)).isEmpty();
+	}
+
+	@Test
 	void enterDoesNothingWithoutAnyPlayer() {
 		chooseLocalMultiplayer();
 		press(KeyEvent.VK_ENTER);
