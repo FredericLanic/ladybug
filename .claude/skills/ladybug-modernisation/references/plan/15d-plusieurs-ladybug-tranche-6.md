@@ -74,9 +74,10 @@ Le menu du bureau propose **les trois modes**. « Multijoueur web » : le bureau
 - **Arrêt pour un essai à la main** après 6d-2, avec un seul Ladybug (les autres ne sont dessinés qu'à partir de 6e).
 
 ### 6e : tous les Ladybug dessinés, en couleur, vies au bandeau
-- Fichiers : `BodiesDrawing` (test nouveau), `LadybugCommun` (image par couleur), `PageEndView`, `StatusGameView`.
-- Clean Code : `drawLadybug(g, ladybug)` appelée en boucle.
+- **Fait le 20/12** : `BodiesDrawing`, `InGameScreen` (chaque Ladybug selon son état), `LadybugImages` (quatre couleurs), `LadybugCommun`, `LadybugView`, `LadybugDyingView` (une agonie par Ladybug), `ProtectionBlink` (nouveau, comme sur le web), `RoomScreen`, `PageEndView`, `StatusGameView` (score à droite quand les joueurs arrivent au milieu).
+- `LadybugColor` ajoutée aux énumérations que les vues peuvent lire (`ArchitectureTest`), comme `GhostColor`.
 - Clean Architecture : les vues ne lisent que le `GameSnapshot`.
+- Ajouté à la demande (20/12) : dans la salle, boutons ronds « + » et « − » (touches + et −) qui font entrer le groupe de touches suivant ou retirent le dernier arrivé ; `LocalRoom`, `KeyboardController`, `RoomScreen`.
 
 ### 6f : le Ladybug du joueur pour FPS, minicarte, panneau de gauche
 - `GameSnapshot.playerLadybug()` : premier Ladybug tenu par un humain, sinon le premier. Fichiers : `GameSnapshot`, `FirstPersonView`, `FpsMinimap`, `PageLeftView`, `CentralView`, `GamePopups`, `GameScreens`.
