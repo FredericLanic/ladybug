@@ -79,9 +79,11 @@ Le menu du bureau propose **les trois modes**. « Multijoueur web » : le bureau
 - Clean Architecture : les vues ne lisent que le `GameSnapshot`.
 - Ajouté à la demande (20/12) : dans la salle, boutons ronds « + » et « − » (touches + et −) qui font entrer le groupe de touches suivant ou retirent le dernier arrivé ; `LocalRoom`, `KeyboardController`, `RoomScreen`.
 
-### 6f : le Ladybug du joueur pour FPS, minicarte, panneau de gauche
-- `GameSnapshot.playerLadybug()` : premier Ladybug tenu par un humain, sinon le premier. Fichiers : `GameSnapshot`, `FirstPersonView`, `FpsMinimap`, `PageLeftView`, `CentralView`, `GamePopups`, `GameScreens`.
-- Clean Code : nom d'intention ; `ladybug()` renommée ou supprimée s'il ne reste plus d'appel justifié (commit à part).
+### 6f : le Ladybug du joueur (FPS, minicarte, panneau de gauche, vibrations) — faite le 20/12/2026
+- `GameSnapshot.playerLadybug()` : premier Ladybug d’un joueur encore en jeu, sinon le premier d’un joueur, sinon le premier. Fichiers : `GameSnapshot`, `FirstPersonView`, `FpsMinimap`, `PageLeftView`, `CentralView`, `GamePopups`.
+- Vue à la première personne seulement pour un joueur seul sur un Ladybug (`GameSnapshot.allowsFirstPersonView()`) : `CentralView` et `KeyboardController` (flèches relatives au regard).
+- Vibrations : `XboxOneController` cherche le Ladybug de la manette par son nom.
+- `GameSnapshot.ladybug()` supprimée (commit à part) : `VisibilityRule` lit `ladybugs().getFirst()`.
 
 ### 6g : messages de reprise sur le bureau, essai, documentation
 - Les deux messages (anglais et français) dans les popups Swing, lus depuis `GhostTakeoverWatch`.
