@@ -16,24 +16,31 @@
  */
 package com.kycox.game.engine.view.down;
 
-import com.kycox.game.engine.view.images.MainGraphicStructure;
-import com.kycox.game.engine.message.GameMessaging;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Image;
+import java.util.List;
+
+import javax.swing.BoxLayout;
+import javax.swing.JPanel;
+
+import org.springframework.context.ApplicationListener;
+
 import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.message.GameMessaging;
+import com.kycox.game.engine.view.ghost.GhostView;
+import com.kycox.game.engine.view.ghost.GhostsBodyImages;
+import com.kycox.game.engine.view.images.MainGraphicStructure;
+import com.kycox.game.engine.view.images.Screen;
+import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.LivesSnapshot;
 import com.kycox.game.tools.timer.SimpleTimer;
-import com.kycox.game.engine.view.images.Screen;
-import com.kycox.game.engine.view.ghost.GhostView;
-import com.kycox.game.engine.view.ghost.GhostsBodyImages;
-import com.kycox.game.engine.view.ladybug.LadybugView;
+
 import jakarta.annotation.PostConstruct;
-import org.springframework.context.ApplicationListener;
-import com.kycox.game.launcher.GuiComponent;
-
-import java.util.List;
-
-import javax.swing.*;
-import java.awt.*;
 
 @GuiComponent
 public class PageEndView extends JPanel implements ApplicationListener<EventGameModel>, MainGraphicStructure {
