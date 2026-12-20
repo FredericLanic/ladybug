@@ -22,6 +22,8 @@ import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.constant.sounds.Sounds;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Une photo figée de la partie, prise à la fin de chaque battement : tout ce
@@ -38,23 +40,36 @@ import java.util.List;
  * @param numLevel       numéro du niveau
  * @param score          score de la partie
  * @param nbrPlayers     1 (Ladybug) plus un par fantôme joué par un humain
- * @param ladybugs       les Ladybug de la partie, dans l'ordre du groupe, au moins un
+ * @param ladybugs       les Ladybug de la partie, dans l'ordre du groupe ; en réseau avec la
+ *                       lampe, seulement ceux que le poste voit
  * @param ghosts         les fantômes, dans l'ordre du groupe
  * @param maze           le labyrinthe
  * @param litLampMode    mode lampe (cercle de lumière autour des joueurs)
  * @param levelRendering style de dessin des murs
  * @param scoreMessages  messages de score affichés dans le labyrinthe
  * @param sounds         sons demandés pendant ce battement, dans l'ordre de l'énumération
+ * @param lives          les vies des joueurs, Ladybug puis fantômes
+ * @param viewpoint      d'où la photo est regardée
  */
 public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, List<LadybugSnapshot> ladybugs,
         List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
-        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) {
+        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, List<LivesSnapshot> lives,
+        Viewpoint viewpoint) {
 
 	public GameSnapshot {
 		ladybugs = List.copyOf(ladybugs);
 		ghosts = List.copyOf(ghosts);
 		scoreMessages = List.copyOf(scoreMessages);
 		sounds = List.copyOf(sounds);
+		lives = List.copyOf(lives);
+	}
+
+	/** La photo d'un jeu local : tous les personnages y sont, les vies s'en déduisent. */
+	public GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, List<LadybugSnapshot> ladybugs,
+	        List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) {
+		this(status, numLevel, score, nbrPlayers, ladybugs, ghosts, maze, litLampMode, levelRendering, scoreMessages,
+		        sounds, livesOf(ladybugs, ghosts), Viewpoint.LOCAL);
 	}
 
 	/** La photo d'une partie à un seul Ladybug. */
@@ -66,23 +81,41 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 	}
 
 	/**
-	 * Le Ladybug que suivent les écrans d'un poste : le premier d'un joueur encore en
-	 * jeu, sinon le premier d'un joueur, sinon le premier du groupe.
+	 * Le Ladybug que suivent les écrans d'un poste : celui du poste s'il est en jeu,
+	 * sinon le premier d'un joueur encore en jeu, sinon le premier d'un joueur, sinon
+	 * le premier du groupe. Vide quand la lampe les cache tous.
 	 */
-	public LadybugSnapshot playerLadybug() {
-		var held = ladybugs.stream().filter(LadybugSnapshot::countsLives).toList();
-		return held.stream().filter(ladybug -> ladybug.status() != LadybugStatus.DEAD).findFirst()
-		        .orElseGet(() -> held.isEmpty() ? ladybugs.getFirst() : held.getFirst());
+	public Optional<LadybugSnapshot> playerLadybug() {
+		var own = viewpoint.own().flatMap(
+		        name -> ladybugs.stream().filter(ladybug -> ladybug.name().equals(name)).findFirst());
+		return own.filter(GameSnapshot::isStillInPlay).or(this::firstPlayerLadybug);
 	}
 
 	/**
 	 * La vue à la première personne n'a qu'une caméra : elle demande un joueur seul,
-	 * qui dirige un Ladybug. Sans aucun joueur sur les Ladybug, leurs vies comptent
-	 * toutes : un Ladybug unique convient alors aussi.
+	 * qui dirige un Ladybug, et, en réseau, que ce joueur soit celui du poste.
 	 */
 	public boolean allowsFirstPersonView() {
-		return ghosts.stream().noneMatch(GhostSnapshot::countsLives)
-		        && ladybugs.stream().filter(LadybugSnapshot::countsLives).count() == 1;
+		return lives.size() == 1 && lives.getFirst() instanceof LivesSnapshot.OfLadybug alone
+		        && viewpoint.mayFollow(alone.name());
+	}
+
+	private Optional<LadybugSnapshot> firstPlayerLadybug() {
+		var held = ladybugs.stream().filter(LadybugSnapshot::countsLives).toList();
+		return held.stream().filter(GameSnapshot::isStillInPlay).findFirst()
+		        .or(() -> (held.isEmpty() ? ladybugs : held).stream().findFirst());
+	}
+
+	private static boolean isStillInPlay(LadybugSnapshot ladybug) {
+		return ladybug.status() != LadybugStatus.DEAD;
+	}
+
+	private static List<LivesSnapshot> livesOf(List<LadybugSnapshot> ladybugs, List<GhostSnapshot> ghosts) {
+		Stream<LivesSnapshot> ofLadybugs = ladybugs.stream().filter(LadybugSnapshot::countsLives).map(
+		        ladybug -> new LivesSnapshot.OfLadybug(ladybug.name(), ladybug.color(), ladybug.leftLifes()));
+		Stream<LivesSnapshot> ofGhosts = ghosts.stream().filter(GhostSnapshot::countsLives)
+		        .map(ghost -> new LivesSnapshot.OfGhost(ghost.name(), ghost.color(), ghost.leftLifes()));
+		return Stream.concat(ofLadybugs, ofGhosts).toList();
 	}
 
 	/** Les fantômes joués par des humains, dans l'ordre du groupe (vide en solo). */

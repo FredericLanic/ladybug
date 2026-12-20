@@ -215,6 +215,13 @@ public class OnlineSession implements GameTransport.Listener {
 		return Optional.ofNullable(lobby);
 	}
 
+	/** Le personnage que la salle donne à ce poste ; vide pour un spectateur. */
+	public Optional<String> character() {
+		return lobby().stream().flatMap(state -> state.players().stream())
+		        .filter(player -> player.name().equals(playerName) && player.character() != null)
+		        .map(ServerMessage.Player::character).findFirst();
+	}
+
 	/** Le dernier refus reçu depuis la dernière demande de session. */
 	public Optional<RejectionReason> rejection() {
 		return Optional.ofNullable(rejection);

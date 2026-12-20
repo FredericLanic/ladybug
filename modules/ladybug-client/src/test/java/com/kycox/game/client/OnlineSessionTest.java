@@ -109,6 +109,25 @@ class OnlineSessionTest {
 	}
 
 	@Test
+	void theRoomTellsWhichCharacterIsOurs() {
+		welcome();
+		session.joinSession("XY45");
+		welcome();
+		var others = new ServerMessage.Player("joueur-1", "Krok", true, true);
+		assertThat(session.character()).isEmpty();
+
+		receive(room(others, new ServerMessage.Player("joueur-3", null, false, false)));
+		assertThat(session.character()).isEmpty();
+
+		receive(room(others, new ServerMessage.Player("joueur-3", "Ladybug", false, false)));
+		assertThat(session.character()).contains("Ladybug");
+	}
+
+	private static ServerMessage.LobbyState room(ServerMessage.Player... players) {
+		return new ServerMessage.LobbyState(List.of(players), List.of(), false, 2, 5, 0, List.of());
+	}
+
+	@Test
 	void joiningKeepsTheCodeAsked() {
 		welcome();
 

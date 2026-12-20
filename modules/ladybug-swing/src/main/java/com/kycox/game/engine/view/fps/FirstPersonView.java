@@ -20,6 +20,7 @@ import java.awt.Graphics2D;
 
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.visibility.VisibilityRule;
@@ -41,7 +42,10 @@ public final class FirstPersonView {
 	}
 
 	public void draw(Graphics2D g2d, GameSnapshot snapshot, int width, int height) {
-		var ladybug = snapshot.playerLadybug();
+		snapshot.playerLadybug().ifPresent(ladybug -> drawFrom(g2d, snapshot, ladybug, width, height));
+	}
+
+	private void drawFrom(Graphics2D g2d, GameSnapshot snapshot, LadybugSnapshot ladybug, int width, int height) {
 		preferences.followFpsHeading(ladybug.viewDirection());
 		var heading = preferences.getFpsHeading();
 		var cameraX = (double) ladybug.position().x() / GameMainConstants.BLOCK_SIZE + 0.5;

@@ -16,7 +16,9 @@
  */
 package com.kycox.game.engine.view.screen;
 
+import com.kycox.game.snapshot.Viewpoint;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -143,12 +145,37 @@ class LadybugsDrawingTest {
 		verify(game.popups(), never()).draw(any(), any());
 	}
 
+	@Test
+	@DisplayName("en réseau, la lampe peut cacher tous les Ladybug : la partie reste dessinée")
+	void theGameGoesOnWhenTheLampHidesEveryLadybug() {
+		var game = inGame();
+		doReturn(new Viewpoint.Remote(null, List.of(new Position(0, 0)))).when(game.ghosts()).viewpoint();
+
+		game.screen().draw(g2d, game.frame());
+
+		verify(game.ghosts(), atLeastOnce()).ghosts();
+		verify(game.popups()).draw(g2d, game.frame());
+	}
+
+	@Test
+	@DisplayName("en réseau sans lampe, quand tous sont morts, rien n'est dessiné")
+	void nothingIsDrawnOnlineWithoutLampWhenEveryoneIsDead() {
+		var game = inGame(ladybug(LadybugColor.BLUE, 0, LadybugStatus.DEAD, false, true));
+		doReturn(new Viewpoint.Remote(null, List.of())).when(game.ghosts()).viewpoint();
+
+		game.screen().draw(g2d, game.frame());
+
+		verifyNoInteractions(g2d);
+	}
+
 	private record Game(InGameScreen screen, ScreenFrame frame, GameSnapshot ghosts, GamePopups popups) {
 	}
 
 	private Game inGame(LadybugSnapshot... ladybugs) {
 		var snapshot = mock(GameSnapshot.class, RETURNS_DEEP_STUBS);
 		when(snapshot.ladybugs()).thenReturn(List.of(ladybugs));
+		// doReturn : un « deep stub » ne sait pas simuler une interface scellée
+		doReturn(Viewpoint.LOCAL).when(snapshot).viewpoint();
 		when(snapshot.ghosts()).thenReturn(List.of());
 		when(view.getImage(any(), eq(LadybugColor.RED))).thenReturn(red);
 		var popups = mock(GamePopups.class);

@@ -59,9 +59,10 @@ public class PageLeftView extends JPanel implements ApplicationListener<EventGam
 
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
-		var ladybug = snapshot.playerLadybug();
-		drawLadybugInfos(g2d, ladybug);
-		drawGhostsInfos(g2d, snapshot.ghosts(), ladybug);
+		snapshot.playerLadybug().ifPresent(ladybug -> {
+			drawLadybugInfos(g2d, ladybug);
+			drawGhostsInfos(g2d, snapshot.ghosts(), ladybug);
+		});
 	}
 
 	private void drawGhostsInfos(Graphics2D g2d, List<GhostSnapshot> ghosts, LadybugSnapshot ladybug) {
