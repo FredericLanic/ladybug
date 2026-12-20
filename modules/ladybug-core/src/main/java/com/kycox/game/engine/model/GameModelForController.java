@@ -82,12 +82,6 @@ public interface GameModelForController extends GameCommon {
 
 	void startGame();
 
-    void initNumLevel();
-
-	boolean isProgramAskKeepPreviousGameLevel();
-
-	void initializeLevelNumAndStartGame(boolean initialize);
-
 	void askForceEndGame();
 
 	boolean isGameAskForceEndGame();

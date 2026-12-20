@@ -48,10 +48,10 @@ class GoldenMasterGameTest {
 	@Test
 	void soloGame() {
 		var script = GameScript.soloLevelOne()
-		        .at(240, LEFT).at(330, UP).at(420, RIGHT).at(520, DOWN).at(600, LEFT).at(700, UP)
-		        .at(820, RIGHT).at(900, UP).at(1000, LEFT).at(1150, DOWN).at(1300, RIGHT).at(1450, UP)
-		        .at(1600, LEFT).at(1750, DOWN).at(1900, RIGHT).at(2050, UP).at(2200, LEFT).at(2400, DOWN)
-		        .at(2600, RIGHT).at(2800, UP);
+		        .at(239, LEFT).at(329, UP).at(419, RIGHT).at(519, DOWN).at(599, LEFT).at(699, UP)
+		        .at(819, RIGHT).at(899, UP).at(999, LEFT).at(1149, DOWN).at(1299, RIGHT).at(1449, UP)
+		        .at(1599, LEFT).at(1749, DOWN).at(1899, RIGHT).at(2049, UP).at(2199, LEFT).at(2399, DOWN)
+		        .at(2599, RIGHT).at(2799, UP);
 		try (var game = GameDriver.start(42, saveDirectory)) {
 			script.play(game, BEATS);
 			GoldenMaster.assertMatches("solo-seed42", game.journal().text());
@@ -61,13 +61,13 @@ class GoldenMasterGameTest {
 	@Test
 	void twoPlayersGame() {
 		var script = GameScript.twoPlayersLevelOne()
-		        .at(240, LEFT).at(250, GHOST_DOWN).at(330, UP).at(400, GHOST_LEFT).at(420, RIGHT)
-		        .at(520, DOWN).at(560, GHOST_DOWN).at(600, LEFT).at(700, UP).at(720, GHOST_RIGHT)
-		        .at(820, RIGHT).at(880, GHOST_UP).at(900, UP).at(1000, LEFT).at(1040, GHOST_LEFT)
-		        .at(1150, DOWN).at(1200, GHOST_DOWN).at(1300, RIGHT).at(1450, UP).at(1500, GHOST_RIGHT)
-		        .at(1600, LEFT).at(1750, DOWN).at(1800, GHOST_UP).at(1900, RIGHT).at(2050, UP)
-		        .at(2100, GHOST_LEFT).at(2200, LEFT).at(2400, DOWN).at(2450, GHOST_DOWN).at(2600, RIGHT)
-		        .at(2800, UP);
+		        .at(239, LEFT).at(249, GHOST_DOWN).at(329, UP).at(399, GHOST_LEFT).at(419, RIGHT)
+		        .at(519, DOWN).at(559, GHOST_DOWN).at(599, LEFT).at(699, UP).at(719, GHOST_RIGHT)
+		        .at(819, RIGHT).at(879, GHOST_UP).at(899, UP).at(999, LEFT).at(1039, GHOST_LEFT)
+		        .at(1149, DOWN).at(1199, GHOST_DOWN).at(1299, RIGHT).at(1449, UP).at(1499, GHOST_RIGHT)
+		        .at(1599, LEFT).at(1749, DOWN).at(1799, GHOST_UP).at(1899, RIGHT).at(2049, UP)
+		        .at(2099, GHOST_LEFT).at(2199, LEFT).at(2399, DOWN).at(2449, GHOST_DOWN).at(2599, RIGHT)
+		        .at(2799, UP);
 		try (var game = GameDriver.start(42, saveDirectory)) {
 			script.play(game, BEATS);
 			GoldenMaster.assertMatches("two-players-seed42", game.journal().text());

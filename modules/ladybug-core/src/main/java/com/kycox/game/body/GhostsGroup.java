@@ -16,6 +16,7 @@
  */
 package com.kycox.game.body;
 
+import com.kycox.game.tools.Position;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.tools.GameMainConstants;
@@ -78,7 +79,7 @@ public class GhostsGroup {
 	}
 
 	/**
-	 * Présentation et question « reprendre l'ancien niveau ? » : les fantômes
+	 * Présentation : les fantômes
 	 * humains bougent sans suivre d'ordre, mais leurs ordres sont gardés pour la
 	 * partie.
 	 */

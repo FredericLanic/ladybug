@@ -19,7 +19,6 @@ package com.kycox.game.testutil;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
@@ -70,17 +69,19 @@ class GeneratedMarathonTest {
 		assertThat(outcomes).as("parties avec un problème").allSatisfy(o -> assertThat(o.problem()).isNull());
 	}
 
+	private static void startAt(GameDriver game, int level) {
+		game.model().getCurrentProgramStatus().chooseStartLevel(level);
+		game.keys().startGame();
+	}
+
 	private Outcome play(int party, int levels) throws IOException {
-		Files.writeString(saveDirectory.resolve("numLevel.txt"), Integer.toString(FIRST_GENERATED_LEVEL - 1));
 		var lastLevel = FIRST_GENERATED_LEVEL + levels - 1;
 		var deaths = 0;
 		try (var game = GameDriver.start(party, saveDirectory)) {
 			var bot = new AimingBot();
 			var rules = new GameRules(party);
 			game.beats(GameScript.START_BEAT);
-			game.keys().startGame();
-			game.beat();
-			game.keys().initializeLevelNumAndStartGame(false);
+			startAt(game, FIRST_GENERATED_LEVEL);
 			var level = 0;
 			var beatsOnLevel = 0;
 			var wasInGame = false;
@@ -109,9 +110,7 @@ class GeneratedMarathonTest {
 						// fin de partie : on reprend au niveau en cours, comme « garder le niveau »
 						deaths++;
 						wasInGame = false;
-						game.keys().startGame();
-						game.beat();
-						game.keys().initializeLevelNumAndStartGame(false);
+						startAt(game, level);
 					}
 					game.beat();
 					rules.check(game);

@@ -301,36 +301,27 @@ dessin drawString « level ii » 16 0
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / DEAD
 dessin create
 dessin translate 52 0
-dessin getComposite
-dessin drawImage [fantôme] 1 1
-dessin setComposite
-dessin setColor #ffffffff
-dessin setFont
-dessin drawString « continue » 16 -48
-dessin drawString « previousGame » 0 48
-dessin drawString « yesNo » 28 144
+agonie init
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / DYING
 dessin create
 dessin translate 52 0
 dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
-dessin setColor #ffffffff
-dessin setFont
-dessin drawString « continue » 16 -48
-dessin drawString « previousGame » 0 48
-dessin drawString « yesNo » 28 144
+dessin drawImage [Ladybug mourante] 1 1
+agonie inProgress 1000
+agonie getImage
 == PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL / NORMAL
 dessin create
 dessin translate 52 0
+dessin drawImage [Ladybug] 1 1
 dessin getComposite
 dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « continue » 16 -48
-dessin drawString « previousGame » 0 48
-dessin drawString « yesNo » 28 144
+dessin getComposite
+dessin setComposite
 == PROGRAM_LOBBY / DEAD
 dessin create
 dessin translate 52 0

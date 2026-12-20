@@ -36,8 +36,6 @@ public final class GameScreens {
 		screens.put(GameStatus.PROGRAM_STARTING, new WelcomeScreen(characters, text, messages));
 		screens.put(GameStatus.ASK_FORCE_END_GAME,
 		        new AskForceEndScreen(bodies, characters.ladybug(), text, messages));
-		screens.put(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL,
-		        new AskKeepPreviousLevelScreen(bodies, text, messages));
 		screens.put(GameStatus.GAME_STARTING, new GetReadyScreen(text, messages));
 		screens.put(GameStatus.LEVEL_STARTING, new LevelStartScreen(bodies, characters.ladybug(), text, messages));
 		screens.put(GameStatus.PROGRAM_LOBBY, new LobbyScreen(characters, bodies, text, messages));

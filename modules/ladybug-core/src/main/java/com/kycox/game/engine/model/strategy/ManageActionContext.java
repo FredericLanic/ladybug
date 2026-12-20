@@ -39,8 +39,7 @@ public class ManageActionContext {
 							   GameModelLevelIsEnding gameModelLevelIsEnding,
 							   GameModelGameIsEnding gameModelGameIsEnding,
 							   GameModelGameIsWon gameModelGameIsWon,
-							   GameModelNoAction gameModelNoAction,
-							   GameModelAskKeepPreviousGameLevel gameModelAskKeepPreviousGameLevel) {
+							   GameModelNoAction gameModelNoAction) {
 		this.gameModelGameIsEnding = gameModelGameIsEnding;
 		this.gameModelLevelIsStarting = gameModelLevelIsStarting;
 		this.gameModelLevelIsEnded = gameModelLevelIsEnded;
@@ -51,7 +50,6 @@ public class ManageActionContext {
 		mapGameContext.put(GameStatus.PROGRAM_PRESENTATION, gameModelPresentation);
 		// le salon (20.3) : même fond que la présentation, les fantômes se promènent
 		mapGameContext.put(GameStatus.PROGRAM_LOBBY, gameModelPresentation);
-		mapGameContext.put(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, gameModelAskKeepPreviousGameLevel);
 		mapGameContext.put(GameStatus.GAME_START, gameModelGameIsStarting);
 		mapGameContext.put(GameStatus.LEVEL_START, gameModelLevelIsStarting);
 		mapGameContext.put(GameStatus.IN_GAME, gameModelGameIsInGame);

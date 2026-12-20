@@ -50,7 +50,6 @@ class GameSnapshotFactoryTest {
 		game = GameDriver.start(42, saveDirectory);
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.keys().startGame();
-		game.keys().initializeLevelNumAndStartGame(true);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
 	}
 

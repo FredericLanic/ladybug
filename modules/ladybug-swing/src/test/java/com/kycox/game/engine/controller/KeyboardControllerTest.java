@@ -91,11 +91,9 @@ class KeyboardControllerTest {
 		press(KeyEvent.VK_SPACE);
 	}
 
-	/** Solo puis N, comme un joueur : niveau 1, en jeu. */
+	/** Solo, comme un joueur : la partie commence, en jeu. */
 	private void startLevelOne() {
 		chooseSolo();
-		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
-		press(KeyEvent.VK_N);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
 	}
 
@@ -179,16 +177,6 @@ class KeyboardControllerTest {
 		assertThat(game.keys().isInGame()).isTrue();
 	}
 
-	/** À la question « reprendre la partie précédente ? », O garde le niveau sauvegardé. */
-	@Test
-	void yesKeepsThePreviousLevel() {
-		chooseSolo();
-		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
-		press(KeyEvent.VK_Y);
-
-		assertThat(game.beatsUntil(GameStatus.IN_GAME, 500)).isPositive();
-	}
-
 	@Test
 	void theStartLevelChosenInTheSettingsIsPlayed() {
 		int[] toSettingsLevelThreeAndBack = { KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_SPACE, KeyEvent.VK_DOWN,
@@ -249,8 +237,6 @@ class KeyboardControllerTest {
 		chooseLocalMultiplayer();
 		press(KeyEvent.VK_RIGHT); // Cox : flèches -> ZQSD
 		press(KeyEvent.VK_ENTER);
-		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
-		press(KeyEvent.VK_N);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
 
 		press(KeyEvent.VK_LEFT);

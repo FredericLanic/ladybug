@@ -311,7 +311,7 @@ class GameModelTest {
 		assertThat(ghosts.getHumanGhosts()).containsExactly(krok);
 		assertThat(playerInputs.characterOf(InputSource.KEYBOARD_ZQSD)).contains("Krok");
 		assertThat(playerInputs.characterOf(InputSource.XBOX_PAD_1)).isEmpty();
-		assertThat(model.isProgramAskKeepPreviousGameLevel()).isTrue();
+		assertThat(status.isGameStart()).isTrue();
 	}
 
 	@Test
@@ -334,25 +334,13 @@ class GameModelTest {
 	}
 
 	@Test
-	@DisplayName("une nouvelle partie au niveau 1 efface le niveau sauvegardé")
-	void startingOverResetsTheStoredLevel() {
+	@DisplayName("lancer une partie efface le niveau sauvegardé, sans rien demander")
+	void startingAGameForgetsTheStoredLevel() {
 		status.setNumLevel(7);
 
-		model.initializeLevelNumAndStartGame(true);
+		model.startGame();
 
 		verify(repository).saveNumLevel(0);
-		assertThat(status.isGameStart()).isTrue();
-	}
-
-	@Test
-	@DisplayName("reprendre l'ancien niveau relit le niveau sauvegardé sans l'effacer")
-	void keepingTheLevelReadsTheStoredOne() {
-		when(repository.getNumLevel()).thenReturn(5);
-
-		model.initializeLevelNumAndStartGame(false);
-
-		assertThat(status.getNumLevel()).isEqualTo(5);
-		verify(repository, never()).saveNumLevel(0);
 		assertThat(status.isGameStart()).isTrue();
 	}
 
@@ -363,7 +351,6 @@ class GameModelTest {
 		assertThat(model.isInGame()).isTrue();
 		assertThat(model.isGameAskForceEndGame()).isFalse();
 		assertThat(model.isProgramPresentation()).isFalse();
-		assertThat(model.isProgramAskKeepPreviousGameLevel()).isFalse();
 		assertThat(model.isProgramLobby()).isFalse();
 
 		model.askForceEndGame();

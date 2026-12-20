@@ -107,8 +107,6 @@ public class CurrentProgramStatus {
 		return gameStatus == GameStatus.LEVEL_STARTING;
 	}
 
-	public boolean isProgramAskKeepPreviousGameLevel() { return gameStatus == GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL;}
-
 	public boolean isProgramPresentation() {
 		return gameStatus == GameStatus.PROGRAM_PRESENTATION;
 	}
@@ -215,11 +213,6 @@ public class CurrentProgramStatus {
 
 	public boolean isProgramLobby() {
 		return gameStatus == GameStatus.PROGRAM_LOBBY;
-	}
-
-	public void setProgramAskKeepPreviousGameLevel() {
-		gameStatus = GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL;
-		logger.info("Passage du status en " + gameStatus);
 	}
 
 	@Override

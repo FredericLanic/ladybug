@@ -63,14 +63,6 @@ public final class CenteredText {
 		drawWithPadIcons(g2d, frame, line2, frame.middleY() + BLOCK, metrics);
 	}
 
-	/** Trois lignes, à deux cases d'écart, autour du milieu. */
-	public void threeLines(Graphics2D g2d, ScreenFrame frame, String line1, String line2, String line3) {
-		var metrics = useStyle(g2d);
-		g2d.drawString(line1, centeredX(frame, metrics.stringWidth(line1)), frame.middleY() - 2 * BLOCK);
-		g2d.drawString(line2, centeredX(frame, metrics.stringWidth(line2)), frame.middleY());
-		g2d.drawString(line3, centeredX(frame, metrics.stringWidth(line3)), frame.middleY() + 2 * BLOCK);
-	}
-
 	/**
 	 * Des lignes réparties sur la même hauteur quel que soit leur nombre (3.5.3c),
 	 * pour les écrans d'aide.

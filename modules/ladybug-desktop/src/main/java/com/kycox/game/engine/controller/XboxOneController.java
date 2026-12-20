@@ -167,16 +167,6 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 		}
 	}
 
-	/** « Reprendre l'ancien niveau ? » : A = oui, reprendre ; B = non, nouvelle partie. */
-	private void manageBothXboxesOneInAskKeepPreviousGameLevel() {
-		if (anyPad(XboxRequest::isAButton)) {
-			gameModelForController.initializeLevelNumAndStartGame(false);
-		}
-		if (anyPad(XboxRequest::isBButton)) {
-			gameModelForController.initializeLevelNumAndStartGame(true);
-		}
-	}
-
 	/**
 	 * Le menu d'accueil : croix ou stick gauche pour se déplacer, A pour valider,
 	 * B pour revenir ; ⧉ tenu montre l'aide.
@@ -277,9 +267,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 			return;
 		}
 		manageBothXboxesOneCommon();
-		if(gameModelForController.isProgramAskKeepPreviousGameLevel()) {
-			manageBothXboxesOneInAskKeepPreviousGameLevel();
-		} else if (gameModelForController.isInGame()) {
+		if (gameModelForController.isInGame()) {
 			manageBothXboxesOneInGame();
 			for (var i = 0; i < pads.size(); i++) {
 				pauseIfPadLost(i);
