@@ -62,6 +62,11 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	        MenuCommand.LEFT, pad -> pad.isDpadLeft() || pad.isLeftStickPushedLeft(),
 	        MenuCommand.RIGHT, pad -> pad.isDpadRight() || pad.isLeftStickPushedRight()));
 
+	/** Vibration d'une manette : force du moteur droit et les deux durées. */
+	private static final float PULSE_STRENGTH = 0.5f;
+	private static final int LONG_PULSE_MILLIS = 100;
+	private static final int SHORT_PULSE_MILLIS = 50;
+
 	private final XBoxOneControllerManager padManager;
 	private final GameMessaging gameMessaging;
 	private GameModelForController gameModelForController;
@@ -127,19 +132,19 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 
 	private void vibrateForLadybug(LadybugSnapshot ladybug, int padIndex) {
 		if (ladybug.eatenAMegaPoint()) {
-			padManager.vibrate(padIndex, 0f, 0.5f, 100);
+			padManager.vibrate(padIndex, 0f, PULSE_STRENGTH, LONG_PULSE_MILLIS);
 		}
 		if (ladybug.toBeTeleported()) {
-			padManager.vibrate(padIndex, 0f, 0.5f, 50);
+			padManager.vibrate(padIndex, 0f, PULSE_STRENGTH, SHORT_PULSE_MILLIS);
 		}
 	}
 
 	private void vibrateForGhost(GhostSnapshot ghost, int padIndex) {
 		if (ghost.toBeTeleported()) {
-			padManager.vibrate(padIndex, 0f, 0.5f, 50);
+			padManager.vibrate(padIndex, 0f, PULSE_STRENGTH, SHORT_PULSE_MILLIS);
 		}
 		if (ghost.dying()) {
-			padManager.vibrate(padIndex, 0f, 0.5f, 100);
+			padManager.vibrate(padIndex, 0f, PULSE_STRENGTH, LONG_PULSE_MILLIS);
 		}
 	}
 
@@ -284,7 +289,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 				managePadInGame(pads.get(i), PAD_DEVICES.get(i));
 			}
 			doVibrationsInGame(snapshot);
-		} else if(gameModelForController.isGameAskForceEndGame()) {
+		} else if (gameModelForController.isGameAskForceEndGame()) {
 			manageBothXboxesOneInAskForceEndGame();
 		}
 	}
