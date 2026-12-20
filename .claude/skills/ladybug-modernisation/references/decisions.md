@@ -101,3 +101,5 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Leçon, Maven se lance depuis la racine** (20/12/2026) : depuis `modules/`, `mvn` échoue (`.mvn/settings.xml` introuvable). Cibler un module avec `-pl modules/<module> -am`.
 - **Leçon, en-tête de copyright** (20/12/2026) : `Body.java` porte encore 2021. Reprendre son texte en écrivant **2026**.
 - **Leçon, golden master sans lire `target/`** (20/12/2026) : réenregistrer un seul test avec `-Dtest=… -Dgolden.update=true`, puis relire le diff de la référence.
+- **Leçon, PowerShell et apostrophe courbe** (20/12/2026) : `’` ferme une chaîne entre apostrophes dans un `.ps1` ; écrire ces messages entre guillemets droits.
+- **Java 25 sur le PC** (20/12/2026) : depuis le JDK 23, `javac` n’exécute plus Lombok par défaut ; `maven-toolchains-plugin` compile et teste avec un JDK 21 (`JAVA21_HOME`).
