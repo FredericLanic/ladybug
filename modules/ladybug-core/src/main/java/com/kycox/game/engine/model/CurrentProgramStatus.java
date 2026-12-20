@@ -205,7 +205,7 @@ public class CurrentProgramStatus {
 		logger.info("Passage du status en " + gameStatus);
 	}
 
-	/** Le salon : les joueurs rejoignent et choisissent leur personnage (20.3). */
+	/** La salle du poste : les joueurs entrent et choisissent leur personnage. */
 	public void setProgramLobby() {
 		gameStatus = GameStatus.PROGRAM_LOBBY;
 		logger.info("Passage du status en " + gameStatus);
