@@ -51,6 +51,7 @@ Le menu du bureau propose **les trois modes**. « Multijoueur web » : le bureau
 ### 6b : règles de la salle dans le cœur
 - Fichiers : `Room` (nouveau, cœur) ; `WaitingRoom` garde sessions, compte à rebours et envoi des messages.
 - Un membre est un identifiant : compte (web) ou appareil (bureau).
+- `WaitingRoom` garde aussi les appels à `GameModel` : `Room` ne le connaît pas, et `adaptToLadybugCount()` s'appelle après `chooseLadybugCount`.
 - Tests : tests de `WaitingRoom` comme filet, `RoomTest` dans le cœur. Web inchangé.
 - Clean Code : fonctions déjà nommées (`fillSeats`, `canStart`…) déplacées telles quelles, sans doublon.
 - Clean Architecture : règle vers le cœur, réseau au serveur. Coupée en deux PR si elle grossit trop.
