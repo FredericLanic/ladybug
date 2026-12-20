@@ -120,3 +120,9 @@ Plan rédigé le 20/12/2026, décisions de Frédéric le même jour, relu sous O
 
 ## Pour plus tard (hors tranche 7)
 I36 (plusieurs personnes par poste en réseau), reconnexion automatique, Ladybug de l'ordinateur superposés.
+
+### 7b — fait le 20/12/2026, écarts au plan
+- `GameSnapshot` gagne `lives` (les vies des joueurs) et `viewpoint` (scellé : `Local` ou `Remote`, avec le personnage et les lampes) plutôt qu'une liste de lampes et un nom séparés.
+- `GameSnapshotFactory` inchangée : le constructeur à onze arguments déduit les vies.
+- `playerLadybug()` rend un `Optional`.
+- En ligne, un spectateur n'a jamais la vue à la première personne, et les fantômes restent dessinés même si la lampe ne montre aucun Ladybug en jeu.
