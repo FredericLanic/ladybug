@@ -38,10 +38,12 @@ import com.kycox.game.tools.Utils;
 import com.kycox.game.tools.timer.SuperPowerTimer;
 import com.kycox.game.tools.timer.TickScheduler;
 import lombok.Getter;
+import com.kycox.game.input.InputSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -362,9 +364,18 @@ public class GameModel implements GameModelForController {
 		if (!lobby.isReady()) {
 			return;
 		}
-		giveGhostsToHumans(lobby.rows().stream().filter(row -> row.isComplete() && !row.isLadybug())
-		        .map(Lobby.Row::character).toList());
-		playerInputs.assign(lobby.assignments());
+		startLocalGame(lobby.assignments());
+	}
+
+	/**
+	 * Départ d'une partie à plusieurs sur ce poste : les fantômes pris par un
+	 * appareil deviennent humains, et chaque appareil pilote son personnage.
+	 *
+	 * @param devices le personnage de chaque appareil
+	 */
+	public void startLocalGame(Map<InputSource, String> devices) {
+		giveGhostsToHumans(devices.values());
+		playerInputs.assign(devices);
 		startGame();
 	}
 

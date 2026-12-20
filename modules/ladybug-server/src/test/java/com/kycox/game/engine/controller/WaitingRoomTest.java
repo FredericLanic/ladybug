@@ -34,7 +34,6 @@ import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
-import com.kycox.game.engine.model.Lobby;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.protocol.ServerMessage;
 
@@ -57,8 +56,7 @@ class WaitingRoomTest {
 	private final GameModel gameModel = mock(GameModel.class);
 	private final LadybugsGroup ladybugs = fourLadybugs();
 	private final GhostsGroup ghostsGroup = mock(GhostsGroup.class);
-	private final Lobby lobby = mock(Lobby.class);
-	private final ConnectedPlayers players = new ConnectedPlayers(ghostsGroup, ladybugs, mock(PlayerInputs.class), lobby);
+	private final ConnectedPlayers players = new ConnectedPlayers(ghostsGroup, ladybugs, mock(PlayerInputs.class));
 	private final List<ServerMessage> published = new ArrayList<>();
 	private final Queue<Runnable> commands = new ArrayDeque<>();
 	private final Runnable refused = mock(Runnable.class);
@@ -97,7 +95,6 @@ class WaitingRoomTest {
 			return ghost;
 		}).toList();
 		when(ghostsGroup.getGhosts()).thenReturn(ghosts);
-		when(lobby.maxHumanGhosts()).thenReturn(3);
 		when(gameModel.isProgramPresentation()).thenReturn(true);
 		doAnswer(invocation -> commands.add(invocation.getArgument(0))).when(gameLoop).submit(any());
 	}

@@ -42,7 +42,7 @@ class ConnectedPlayersTest {
 	void setUp() {
 		paprika.setName("Paprika");
 		ghosts.setGhosts(List.of(krok, fizz));
-		players = new ConnectedPlayers(ghosts, new LadybugsGroup(List.of(ladybug, paprika)), new PlayerInputs(ladybug, ghosts), new Lobby(ghosts));
+		players = new ConnectedPlayers(ghosts, new LadybugsGroup(List.of(ladybug, paprika)), new PlayerInputs(ladybug, ghosts));
 	}
 
 	@Test
@@ -71,6 +71,15 @@ class ConnectedPlayersTest {
 
 		assertThat(players.choose("ben", "Fizz")).isFalse();
 		assertThat(players.choose("anna", "Fizz")).isTrue();
+	}
+
+	@Test
+	void atMostThreeGhostsAreHuman() {
+		assertThat(players.maxHumanGhosts()).isEqualTo(1);
+
+		ghosts.setGhosts(List.of(krok, fizz, Ghosts.named("Blub"), Ghosts.named("Zorg"), Ghosts.named("Casper")));
+
+		assertThat(players.maxHumanGhosts()).isEqualTo(ConnectedPlayers.MAX_HUMAN_GHOSTS);
 	}
 
 	@Test

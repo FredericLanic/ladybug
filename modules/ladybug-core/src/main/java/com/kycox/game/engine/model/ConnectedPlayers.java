@@ -18,6 +18,7 @@ package com.kycox.game.engine.model;
 
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
+import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.input.PlayerInput;
 
@@ -36,17 +37,28 @@ import java.util.Optional;
  * {@link GameLoop#submit(Runnable)}).
  */
 public class ConnectedPlayers {
+	/** Au plus 3 fantômes joués par des humains (C52). */
+	static final int MAX_HUMAN_GHOSTS = 3;
+
 	private final GhostsGroup ghostsGroup;
 	private final LadybugsGroup ladybugs;
 	private final PlayerInputs playerInputs;
-	private final Lobby lobby;
 	private final Map<String, String> characters = new LinkedHashMap<>();
 
-	public ConnectedPlayers(GhostsGroup ghostsGroup, LadybugsGroup ladybugs, PlayerInputs playerInputs, Lobby lobby) {
+	public ConnectedPlayers(GhostsGroup ghostsGroup, LadybugsGroup ladybugs, PlayerInputs playerInputs) {
 		this.ghostsGroup = ghostsGroup;
 		this.ladybugs = ladybugs;
 		this.playerInputs = playerInputs;
-		this.lobby = lobby;
+	}
+
+	/** Fantômes jouables par des humains : 3 au plus, et au moins un pour l'ordinateur. */
+	public int maxHumanGhosts() {
+		return humanGhostSeats(ghostsGroup.getGhosts().size());
+	}
+
+	/** La même règle pour qui ne connaît que le nombre de fantômes. */
+	static int humanGhostSeats(int ghostCount) {
+		return Math.max(0, Math.min(MAX_HUMAN_GHOSTS, ghostCount - 1));
 	}
 
 	/**
@@ -109,13 +121,12 @@ public class ConnectedPlayers {
 
 	/** Vrai si ce personnage est un Ladybug en jeu (et non un fantôme). */
 	public boolean isLadybug(String character) {
-		return ladybugs.getLadybugs().stream().anyMatch(ladybug -> ladybug.getName().equals(character));
+		return ladybugs.inPlayNamed(character).isPresent();
 	}
 
 	/** La boîte aux lettres du Ladybug de ce nom : chaque Ladybug a la sienne. */
 	private Optional<PlayerInput> ladybugInput(String name) {
-		return ladybugs.getLadybugs().stream().filter(ladybug -> ladybug.getName().equals(name)).findFirst()
-		        .map(ladybug -> ladybug.getPlayerInput());
+		return ladybugs.inPlayNamed(name).map(Ladybug::getPlayerInput);
 	}
 
 	private boolean isAvailable(String member, String character) {
@@ -126,11 +137,11 @@ public class ConnectedPlayers {
 		}
 		if (isLadybug(character)) {
 			// un Ladybug que l'ordinateur pilote n'est pas à prendre
-			return ladybugs.getLadybugs().stream().noneMatch(l -> l.getName().equals(character) && l.isComputed());
+			return !ladybugs.inPlayNamed(character).orElseThrow().isComputed();
 		}
 		var exists = ghostsGroup.getGhosts().stream().map(Ghost::getName).anyMatch(character::equals);
 		var others = characters.entrySet().stream().filter(entry -> !entry.getKey().equals(member))
 		        .filter(entry -> !isLadybug(entry.getValue())).count();
-		return exists && others < lobby.maxHumanGhosts();
+		return exists && others < maxHumanGhosts();
 	}
 }

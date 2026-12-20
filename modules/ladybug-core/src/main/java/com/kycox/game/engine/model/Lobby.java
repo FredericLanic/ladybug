@@ -62,8 +62,6 @@ import java.util.function.Supplier;
 public class Lobby {
 	/** Le nom de Ladybug parmi les personnages. */
 	public static final String LADYBUG = PlayerInputs.LADYBUG_NAME;
-	/** Au plus 3 fantômes joués par des humains (C52). */
-	static final int MAX_HUMAN_GHOSTS = 3;
 	/** Les commandes possibles, dans l'ordre de la liste ; {@code null} : « appuie sur A ». */
 	private static final List<InputSource> CONTROLS = Arrays.asList(InputSource.KEYBOARD_ARROWS,
 	        InputSource.KEYBOARD_ZQSD, InputSource.KEYBOARD_IJKL, InputSource.XBOX_PAD_1, InputSource.XBOX_PAD_2,
@@ -131,7 +129,7 @@ public class Lobby {
 
 	/** Fantômes jouables par des humains : 3 au plus, et au moins un pour l'ordinateur. */
 	public int maxHumanGhosts() {
-		return Math.max(0, Math.min(MAX_HUMAN_GHOSTS, ghostNames.get().size() - 1));
+		return ConnectedPlayers.humanGhostSeats(ghostNames.get().size());
 	}
 
 	/** Les lignes : Cox et les fantômes jouables (créées au premier usage, puis gardées d'une partie à l'autre). */
