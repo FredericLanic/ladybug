@@ -67,11 +67,11 @@ Le menu du bureau propose **les trois modes**. « Multijoueur web » : le bureau
 - Clean Architecture : navigation hors du cœur (pas une règle du jeu) ; ArchUnit : bureau sans `ladybug-server`.
 
 ### 6d : salle Multijoueur du bureau sur `Room`
-- But : nombre de Ladybug, liste des personnages (Ladybug et fantômes), une ligne par appareil ; rejoindre par Espace/A ; le premier arrivé règle et lance ; Ladybug sans joueur à l'ordinateur. Le solo passe par le même réglage du nombre de Ladybug.
-- Fichiers : `LobbyScreen`, `LobbyDrawing` (réécrits), `GameModel.startFromLobby` ; ancien `Lobby` supprimé (tests utiles repris dans `RoomTest`).
-- Clean Code : code mort supprimé ; `startFromLobby` découpé (`giveGhostsToHumans`, `setUpLadybugs`, `assignInputs`).
-- Clean Architecture : une seule source de règles web et bureau.
-- **Arrêt pour un essai à la main** avant 6e.
+- But : plusieurs personnes devant le même écran rejoignent la salle avec leur groupe de touches ou leur manette et choisissent leur personnage ; la première arrivée règle le nombre de Ladybug et lance ; pas de serveur.
+- Décisions (Frédéric, 20/12/2026) : rejoindre par une première touche de son groupe (flèches, ZQSD, IJKL ; Espace pour les flèches, A pour une manette) ; gauche / droite changent de personnage, haut / bas le nombre de Ladybug (organisateur), Entrée / Start lance, Échap revient au menu en gardant la salle ; « je me retire » parmi les personnages, B à la manette ; pas de « Prêt » (confirmation automatique) ; nombre de Ladybug en solo dans Paramètres, 1 par défaut ; manette débranchée dans la salle : elle perd sa place, en partie rien ne change.
+- **6d-1 (fait)** : limite des fantômes humains dans `ConnectedPlayers`, ordres envoyés à chaque Ladybug (`PlayerInputs`), nombre de Ladybug réglable dans la salle, `LocalRoom` (`ladybug-desktop`, paquet `engine.controller` pour éviter une boucle), `GameModel.startLocalGame`.
+- **6d-2** : `KeyboardController`, `XboxOneController`, `GameMenuActions`, `LobbyScreen`, `LobbyDrawing` ; suppression de `Lobby`, `LobbyCommand`, `LobbySnapshot`, `startFromLobby` (tests utiles de `LobbyTest` repris dans `RoomTest`) ; nombre de Ladybug en solo ; garde-fou ArchUnit (bureau sans `ladybug-server`).
+- **Arrêt pour un essai à la main** après 6d-2, avec un seul Ladybug (les autres ne sont dessinés qu'à partir de 6e).
 
 ### 6e : tous les Ladybug dessinés, en couleur, vies au bandeau
 - Fichiers : `BodiesDrawing` (test nouveau), `LadybugCommun` (image par couleur), `PageEndView`, `StatusGameView`.
