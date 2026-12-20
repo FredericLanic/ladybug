@@ -63,6 +63,16 @@ public class GameMessaging {
 		        : character.toLowerCase(Locale.ROOT);
 	}
 
+	/** Le fantôme d'un joueur n'a plus de vie : l'ordinateur le reprend (C50). */
+	public void addGhostTakenOver(String ghost) {
+		addFormatted("msg.ghostTakenOver", displayedName(ghost));
+	}
+
+	/** Le fantôme a regagné une vie : son joueur le dirige de nouveau. */
+	public void addGhostReturned(String ghost) {
+		addFormatted("msg.ghostReturned", displayedName(ghost));
+	}
+
 	public void addPlayerMode(boolean isMultiPlayer) {
 		addMessage(isMultiPlayer ? "msg.twoPlayersMode" : "msg.onePlayerMode");
 	}

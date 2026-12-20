@@ -95,6 +95,19 @@ class GameMessagingTest {
 	}
 
 	@Test
+	@DisplayName("fantôme repris ou rendu : le message le nomme")
+	void aGhostTakenOverOrReturnedIsNamed() {
+		when(bundle.getMessage("msg.ghostTakenOver")).thenReturn("{0} : l''ordi le reprend");
+		when(bundle.getMessage("msg.ghostReturned")).thenReturn("{0} revient");
+
+		messaging.addGhostTakenOver("Krok");
+		messaging.addGhostReturned("Krok");
+
+		assertThat(messaging.get()).isEqualTo("krok : l'ordi le reprend");
+		assertThat(messaging.get()).isEqualTo("krok revient");
+	}
+
+	@Test
 	@DisplayName("manette perdue : un fantôme est nommé en minuscules")
 	void aLostPadNamesAGhostInLowerCase() {
 		when(bundle.getMessage("msg.padLost")).thenReturn("manette {0} : {1} attend");

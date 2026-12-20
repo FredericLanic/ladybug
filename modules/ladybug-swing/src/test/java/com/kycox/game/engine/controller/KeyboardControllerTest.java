@@ -63,7 +63,7 @@ class KeyboardControllerTest {
 	void startGame() {
 		game = GameDriver.start(42, saveDirectory);
 		var room = new LocalRoom(game.bean(ConnectedPlayers.class), game.model(), game.bean(LadybugsGroup.class),
-		        game.model().getGroupGhosts());
+		        game.model().getGroupGhosts(), game.bean(GameMessaging.class));
 		keyboard = new KeyboardController(game.keys(), game.bean(GameProperties.class),
 		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs(),
 		        new DesktopMenu(new GameMenuActions(game.model(), room), game.model().getLevelState().lastLevel(), 4),
