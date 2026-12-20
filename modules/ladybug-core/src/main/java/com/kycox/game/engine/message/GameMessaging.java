@@ -16,16 +16,16 @@
  */
 package com.kycox.game.engine.message;
 
-
 import java.text.MessageFormat;
-import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
+/** La file des messages passagers montrés au joueur, lus un par un. */
 public class GameMessaging {
 
-	private List<String> messages;
+	private final List<String> messages;
 	private final LadybugMessagesBundle ladybugMessagesBundle;
 
 	public GameMessaging(LadybugMessagesBundle ladybugMessagesBundle) {
@@ -34,8 +34,8 @@ public class GameMessaging {
 	}
 
 	public String get() {
-        return messages.stream().findFirst().map(first -> {
-			messages.remove(0);
+		return messages.stream().findFirst().map(first -> {
+			messages.removeFirst();
 			return first;
 		}).orElse("");
 	}
