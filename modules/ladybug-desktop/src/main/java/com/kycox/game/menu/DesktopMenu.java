@@ -20,8 +20,7 @@ package com.kycox.game.menu;
  * Le menu d'accueil du poste : l'écran ouvert, la ligne choisie et les
  * réglages. Il décide, il ne dessine rien et ne connaît aucune touche.
  *
- * <p>Les touches arrivent sur le fil de l'affichage, les manettes sur celui du
- * jeu : les méthodes sont synchronisées.
+ * <p>À n'appeler que sur le fil de l'affichage, où arrivent touches et manettes.
  */
 public class DesktopMenu {
 
@@ -31,7 +30,7 @@ public class DesktopMenu {
 
 	/** Les entrées de l'écran principal, de haut en bas. */
 	public enum Entry {
-		SOLO, LOCAL_MULTIPLAYER, WEB_MULTIPLAYER, SETTINGS, CREDITS, QUIT
+		SOLO, LOCAL_MULTIPLAYER, WEB_MULTIPLAYER, SETTINGS, CREDITS
 	}
 
 	/** Les lignes de « Paramètres », de haut en bas. */
@@ -51,7 +50,7 @@ public class DesktopMenu {
 		this.lastLevel = lastLevel;
 	}
 
-	public synchronized void apply(MenuCommand command) {
+	public void apply(MenuCommand command) {
 		switch (screen) {
 		case MAIN -> applyOnMain(command);
 		case SETTINGS -> applyOnSettings(command);
@@ -59,19 +58,19 @@ public class DesktopMenu {
 		}
 	}
 
-	public synchronized Screen screen() {
+	public Screen screen() {
 		return screen;
 	}
 
-	public synchronized Entry selectedEntry() {
+	public Entry selectedEntry() {
 		return selectedEntry;
 	}
 
-	public synchronized Row selectedRow() {
+	public Row selectedRow() {
 		return selectedRow;
 	}
 
-	public synchronized MenuSettings settings() {
+	public MenuSettings settings() {
 		return settings;
 	}
 
@@ -125,7 +124,6 @@ public class DesktopMenu {
 		case LOCAL_MULTIPLAYER -> actions.playLocalMultiplayer(settings);
 		case SETTINGS -> openSettings();
 		case CREDITS -> screen = Screen.CREDITS;
-		case QUIT -> actions.quit();
 		case WEB_MULTIPLAYER -> {
 			// le curseur ne s'y arrête pas
 		}

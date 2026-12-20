@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.controller;
 
+import com.kycox.game.menu.DesktopMenu;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kycox.game.constant.game.GameStatus;
@@ -56,7 +57,8 @@ class KeyboardControllerTest {
 	void startGame() {
 		game = GameDriver.start(42, saveDirectory);
 		keyboard = new KeyboardController(game.keys(), game.bean(GameProperties.class),
-		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs());
+		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs(),
+		        new DesktopMenu(new GameMenuActions(game.model()), game.model().getLevelState().lastLevel()));
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.beat();
 	}
@@ -79,9 +81,20 @@ class KeyboardControllerTest {
 		keyboard.keyReleased(new KeyEvent(SOURCE, KeyEvent.KEY_RELEASED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED));
 	}
 
-	/** S puis N, comme un joueur : niveau 1, en jeu. */
+	/** « Solo » est choisi à l'ouverture du menu. */
+	private void chooseSolo() {
+		press(KeyEvent.VK_SPACE);
+	}
+
+	/** « Multijoueur sur ce poste » : la deuxième entrée du menu. */
+	private void chooseLocalMultiplayer() {
+		press(KeyEvent.VK_DOWN);
+		press(KeyEvent.VK_SPACE);
+	}
+
+	/** Solo puis N, comme un joueur : niveau 1, en jeu. */
 	private void startLevelOne() {
-		press(KeyEvent.VK_S);
+		chooseSolo();
 		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
 		press(KeyEvent.VK_N);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
@@ -126,8 +139,6 @@ class KeyboardControllerTest {
 		release(KeyEvent.VK_A); // une autre touche relâchée : rien ne se passe
 		press(KeyEvent.VK_F2);
 		press(KeyEvent.VK_F2); // le son revient comme avant
-		press(KeyEvent.VK_ENTER);
-		press(KeyEvent.VK_ENTER);
 		press(KeyEvent.VK_F3);
 		press(KeyEvent.VK_F4);
 		press(KeyEvent.VK_F5);
@@ -172,7 +183,7 @@ class KeyboardControllerTest {
 	/** À la question « reprendre la partie précédente ? », O garde le niveau sauvegardé. */
 	@Test
 	void yesKeepsThePreviousLevel() {
-		press(KeyEvent.VK_S);
+		chooseSolo();
 		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
 		press(KeyEvent.VK_Y);
 
@@ -180,15 +191,28 @@ class KeyboardControllerTest {
 	}
 
 	@Test
-	void oneKeepsTheSoloGame() {
-		press(KeyEvent.VK_1);
+	void theStartLevelChosenInTheSettingsIsPlayed() {
+		int[] toSettingsLevelThreeAndBack = { KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_SPACE, KeyEvent.VK_DOWN,
+		        KeyEvent.VK_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_ESCAPE, KeyEvent.VK_UP, KeyEvent.VK_UP };
+		for (var key : toSettingsLevelThreeAndBack) {
+			press(key);
+		}
+
+		startLevelOne();
+
+		assertThat(game.model().getCurrentProgramStatus().getNumLevel()).isEqualTo(3);
+	}
+
+	@Test
+	void soloHasNoHumanGhost() {
+		chooseSolo();
 		assertThat(game.model().getUnComputedGhost()).isEmpty();
 	}
 
-	/** C53 (20.3) : la touche 2 ouvre le salon, où chacun choisit son personnage. */
+	/** C53 (20.3) : le menu ouvre le salon, où chacun choisit son personnage. */
 	@Test
-	void twoOpensTheLobby() {
-		press(KeyEvent.VK_2);
+	void theMenuOpensTheLobby() {
+		chooseLocalMultiplayer();
 		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_LOBBY);
 	}
 
@@ -199,7 +223,7 @@ class KeyboardControllerTest {
 	 */
 	@Test
 	void theLobbyWithTheKeyboard() {
-		press(KeyEvent.VK_2);
+		chooseLocalMultiplayer();
 		var lobby = game.model().getLobby();
 		press(KeyEvent.VK_DOWN); // ligne 2
 		press(KeyEvent.VK_RIGHT); // premier fantôme, ZQSD
@@ -223,7 +247,7 @@ class KeyboardControllerTest {
 	/** 20.4 : Cox en ZQSD dans le salon ; en jeu, les flèches ne font plus rien, Q la fait aller à gauche. */
 	@Test
 	void ladybugFollowsTheKeysChosenInTheLobby() {
-		press(KeyEvent.VK_2);
+		chooseLocalMultiplayer();
 		press(KeyEvent.VK_RIGHT); // Cox : flèches -> ZQSD
 		press(KeyEvent.VK_ENTER);
 		game.beatsUntil(GameStatus.PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, 10);
@@ -242,7 +266,7 @@ class KeyboardControllerTest {
 	/** Les boutons du salon (20.3 ter) : au-dessus de Cox, « jouer », que valide Espace. */
 	@Test
 	void thePlayButtonStartsTheGame() {
-		press(KeyEvent.VK_2);
+		chooseLocalMultiplayer();
 		press(KeyEvent.VK_UP); // au-dessus de Cox : la ligne des boutons, sur « jouer »
 		press(KeyEvent.VK_SPACE);
 		game.beat();
@@ -251,7 +275,7 @@ class KeyboardControllerTest {
 
 	@Test
 	void theBackButtonLeavesTheLobby() {
-		press(KeyEvent.VK_2);
+		chooseLocalMultiplayer();
 		press(KeyEvent.VK_UP);
 		press(KeyEvent.VK_RIGHT); // « retour »
 		press(KeyEvent.VK_SPACE);
@@ -261,7 +285,7 @@ class KeyboardControllerTest {
 
 	@Test
 	void enterDoesNothingUntilTheLobbyIsReady() {
-		press(KeyEvent.VK_2);
+		chooseLocalMultiplayer();
 		// une ligne de fantôme attend sa manette (« appuie sur A ») : le salon n'est pas prêt
 		game.model().getLobby().setConnectedPads(java.util.Set.of(InputSource.XBOX_PAD_2));
 		press(KeyEvent.VK_DOWN); // ligne 2
@@ -276,7 +300,7 @@ class KeyboardControllerTest {
 
 	@Test
 	void escapeLeavesTheLobby() {
-		press(KeyEvent.VK_2);
+		chooseLocalMultiplayer();
 		press(KeyEvent.VK_ESCAPE);
 		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_PRESENTATION);
 	}
@@ -384,7 +408,8 @@ class KeyboardControllerTest {
 	}
 
 	@Test
-	void enterSwitchesTheDebugMode() {
+	void enterSwitchesTheDebugModeInGame() {
+		startLevelOne();
 		var before = preferences().isDebugMode();
 		press(KeyEvent.VK_ENTER);
 		assertThat(preferences().isDebugMode()).isNotEqualTo(before);

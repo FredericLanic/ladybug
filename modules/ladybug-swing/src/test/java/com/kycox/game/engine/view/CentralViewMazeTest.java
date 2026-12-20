@@ -1,5 +1,7 @@
 package com.kycox.game.engine.view;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -52,7 +54,8 @@ class CentralViewMazeTest {
 		view = new CentralView(mock(GhostView.class), mock(KeyboardController.class), mock(LadybugDyingView.class),
 		        mock(LadybugView.class), screenBlockView, mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
 		        new LocalPreferences(),
-		        MazeTheme.defaults(), lampVeil);
+		        MazeTheme.defaults(), lampVeil,
+		        new DesktopMenu(mock(MenuActions.class), 30));
 		view.setSize(200, 200);
 	}
 

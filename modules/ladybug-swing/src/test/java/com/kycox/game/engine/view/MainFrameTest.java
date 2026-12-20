@@ -1,5 +1,7 @@
 package com.kycox.game.engine.view;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.mockito.Mockito.mock;
@@ -49,7 +51,8 @@ class MainFrameTest {
 		when(screen.getBottomGapHeight()).thenReturn(51.0);
 		when(screen.getBorderWidth()).thenReturn(231.0);
 		// vrais panneaux, jamais dessinés : leurs dépendances ne servent pas ici
-		gameView = new CentralView(null, null, null, null, null, null, null, null, null);
+		gameView = new CentralView(null, null, null, null, null, null, null, null, null,
+		        new DesktopMenu(mock(MenuActions.class), 30));
 		pageEndView = new PageEndView(null, null, null, screen, new StatusGameView());
 		pageLeftView = new PageLeftView(null);
 		frame = new MainFrame(gameView, pageEndView, pageLeftView, screen);

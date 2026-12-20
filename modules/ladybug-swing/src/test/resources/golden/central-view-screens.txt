@@ -405,8 +405,28 @@ dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « sToStart » 16 0
-dessin drawString « f1ForHelp » 12 96
+dessin setColor #ffffff00
+dessin drawString « menu.solo » 12 -132
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » -40 -60
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ff808080
+dessin drawString « menu.multiplayer.web » -32 12
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.settings » -4 84
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.credits » 0 156
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « f1ForHelp » 12 228
 == PROGRAM_PRESENTATION / DYING
 dessin create
 dessin translate 52 0
@@ -415,8 +435,28 @@ dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « sToStart » 16 0
-dessin drawString « f1ForHelp » 12 96
+dessin setColor #ffffff00
+dessin drawString « menu.solo » 12 -132
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » -40 -60
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ff808080
+dessin drawString « menu.multiplayer.web » -32 12
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.settings » -4 84
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.credits » 0 156
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « f1ForHelp » 12 228
 == PROGRAM_PRESENTATION / NORMAL
 dessin create
 dessin translate 52 0
@@ -425,8 +465,28 @@ dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « sToStart » 16 0
-dessin drawString « f1ForHelp » 12 96
+dessin setColor #ffffff00
+dessin drawString « menu.solo » 12 -132
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » -40 -60
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ff808080
+dessin drawString « menu.multiplayer.web » -32 12
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.settings » -4 84
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.credits » 0 156
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « f1ForHelp » 12 228
 == PROGRAM_PRESENTATION_START / DEAD
 dessin create
 dessin translate 52 0
@@ -529,16 +589,15 @@ dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
 dessin drawString « help.keyboard.title » -28 -264
-dessin drawString « help.keyboard.sound » -28 -207
-dessin drawString « help.keyboard.ladybug.skin » -56 -150
-dessin drawString « help.keyboard.ghost.headband » -64 -93
-dessin drawString « help.keyboard.ghost.hat » -44 -37
-dessin drawString « help.keyboard.lamp » -24 19
-dessin drawString « help.keyboard.camouflage » -48 76
-dessin drawString « help.keyboard.ladybug.move » -56 133
-dessin drawString « help.keyboard.ghost.move » -48 189
-dessin drawString « help.keyboard.multi.player » -56 246
-dessin drawString « help.keyboard.pause » -28 303
+dessin drawString « help.keyboard.sound » -28 -201
+dessin drawString « help.keyboard.ladybug.skin » -56 -139
+dessin drawString « help.keyboard.ghost.headband » -64 -76
+dessin drawString « help.keyboard.ghost.hat » -44 -14
+dessin drawString « help.keyboard.lamp » -24 48
+dessin drawString « help.keyboard.camouflage » -48 110
+dessin drawString « help.keyboard.ladybug.move » -56 172
+dessin drawString « help.keyboard.ghost.move » -48 235
+dessin drawString « help.keyboard.pause » -28 297
 dessin drawString « help.keyboard.escape » -32 360
 == aide de la manette
 dessin create
@@ -551,9 +610,9 @@ dessin setFont
 dessin drawString « help.xbox.title » -12 -264
 dessin drawString « help.xbox.yes » -4 -207
 dessin drawString « help.xbox.no » 0 -150
-dessin drawString « help.xbox.multi.player » -40 -93
-dessin drawString « help.xbox.pause » -12 -37
-dessin drawString « help.xbox.escape » -16 19
+dessin drawString « help.xbox.pause » -12 -93
+dessin drawString « help.xbox.escape » -16 -37
+dessin drawString « help.xbox.in.game » -20 19
 dessin drawString « help.xbox.sound » -12 76
 dessin drawString « help.xbox.ladybug.skin » -40 133
 dessin drawString « help.xbox.ghost.headband » -48 189
@@ -568,8 +627,28 @@ dessin drawImage [fantôme] 1 1
 dessin setComposite
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « sOrAToStart » 4 0
-dessin drawString « f1OrViewForHelp » -12 96
+dessin setColor #ffffff00
+dessin drawString « menu.solo » 12 -132
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » -40 -60
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ff808080
+dessin drawString « menu.multiplayer.web » -32 12
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.settings » -4 84
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.credits » 0 156
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « f1OrViewForHelp » -12 228
 == mode debug
 dessin create
 dessin translate 52 0

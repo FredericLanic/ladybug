@@ -1,5 +1,7 @@
 package com.kycox.game.engine.view;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -41,7 +43,8 @@ class CentralViewScoreMessagesTest {
 		view = new CentralView(mock(GhostView.class), mock(KeyboardController.class), mock(LadybugDyingView.class),
 		        mock(LadybugView.class), mock(ScreenBlockView.class),
 		        mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
-		        new LocalPreferences(), MazeTheme.defaults(), mock(LampVeil.class));
+		        new LocalPreferences(), MazeTheme.defaults(), mock(LampVeil.class),
+		        new DesktopMenu(mock(MenuActions.class), 30));
 		view.setSize(SIZE, SIZE);
 		view.setBackground(Color.BLACK);
 	}

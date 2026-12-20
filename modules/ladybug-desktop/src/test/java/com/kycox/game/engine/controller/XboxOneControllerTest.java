@@ -16,6 +16,8 @@
  */
 package com.kycox.game.engine.controller;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuCommand;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -68,6 +70,7 @@ class XboxOneControllerTest {
 	private final PlayerInput ghostInput = new PlayerInput(() -> "Krok");
 	private final GhostsGroup ghostsGroup = mock(GhostsGroup.class);
 	private final PlayerInputs playerInputs = new PlayerInputs(ladybug, ghostsGroup);
+	private final DesktopMenu menu = mock(DesktopMenu.class);
 	private XboxOneController controller;
 	/** La photo de la partie que reçoit la manette (4.6) : rien de spécial par défaut. */
 	private GameSnapshot snapshot = Snapshots.inGame(Snapshots.ladybug(false, false), List.of());
@@ -80,7 +83,7 @@ class XboxOneControllerTest {
 		when(humanGhost.getName()).thenReturn("Krok"); // la table du salon trouve les fantômes par leur nom (20.4)
 		when(ghostsGroup.getHumanGhosts()).thenReturn(List.of(humanGhost));
 		controller = new XboxOneController(padManager, messaging, properties, preferences,
-		        playerInputs, ladybugPad, ghostPad);
+		        playerInputs, ladybugPad, ghostPad, menu);
 		when(model.getLadybug()).thenReturn(ladybug);
 		when(model.getUnComputedGhost()).thenReturn(Optional.empty());
 		// comme au démarrage du jeu : les manettes sont lues une première fois au repos ;
@@ -102,21 +105,24 @@ class XboxOneControllerTest {
 	// --- écran de présentation
 
 	@Test
-	void presentationButtons() {
+	void theCrossAndTheButtonsDriveTheMenu() {
 		when(model.isProgramPresentation()).thenReturn(true);
-		press(Pad.connected().a().x().back());
-		verify(model).startGame();
-		verify(model).setMultiPlayers(false);
-		assertThat(preferences.isShowHelpForXboxes()).isTrue();
+
+		press(Pad.connected().dpadUp().dpadDown().dpadLeft().dpadRight().a().b());
+
+		for (var command : MenuCommand.values()) {
+			verify(menu).apply(command);
+		}
+		verify(properties, never()).changeLadybugSkin();
 	}
 
 	@Test
-	void presentationYOpensTheLobbyAndBQuits() {
+	void theViewButtonShowsTheHelpWhileHeld() {
 		when(model.isProgramPresentation()).thenReturn(true);
-		press(Pad.connected().y().b());
-		verify(model).openLobby(); // C53 : Y ouvre le salon
-		verify(model).programForceExit();
-		assertThat(preferences.isShowHelpForXboxes()).isFalse();
+
+		press(Pad.connected().back());
+
+		assertThat(preferences.isShowHelpForXboxes()).isTrue();
 	}
 
 	// --- question « reprendre le niveau ? »

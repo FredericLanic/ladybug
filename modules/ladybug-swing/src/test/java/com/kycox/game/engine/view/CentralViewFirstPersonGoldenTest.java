@@ -16,6 +16,8 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
 
@@ -73,7 +75,8 @@ class CentralViewFirstPersonGoldenTest {
 		preferences.toggleFpsView();
 		var view = new CentralView(mock(GhostView.class), mock(KeyboardController.class), mock(LadybugDyingView.class),
 		        mock(LadybugView.class), mock(ScreenBlockView.class), mock(LadybugMessagesBundle.class), preferences,
-		        MazeTheme.defaults(), mock(LampVeil.class));
+		        MazeTheme.defaults(), mock(LampVeil.class),
+		        new DesktopMenu(mock(MenuActions.class), 30));
 		view.setSize(SIZE, SIZE);
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot(viewDirection)));
 		journal.append("== ").append(title).append('\n');

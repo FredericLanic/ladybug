@@ -18,7 +18,6 @@ package com.kycox.game.menu;
 
 import static com.kycox.game.menu.DesktopMenu.Entry.CREDITS;
 import static com.kycox.game.menu.DesktopMenu.Entry.LOCAL_MULTIPLAYER;
-import static com.kycox.game.menu.DesktopMenu.Entry.QUIT;
 import static com.kycox.game.menu.DesktopMenu.Entry.SETTINGS;
 import static com.kycox.game.menu.DesktopMenu.Entry.SOLO;
 import static com.kycox.game.menu.DesktopMenu.Entry.WEB_MULTIPLAYER;
@@ -74,7 +73,7 @@ class DesktopMenuTest {
 		apply(UP);
 		assertThat(menu.selectedEntry()).isEqualTo(LOCAL_MULTIPLAYER);
 		apply(UP, UP);
-		assertThat(menu.selectedEntry()).isEqualTo(QUIT);
+		assertThat(menu.selectedEntry()).isEqualTo(CREDITS);
 	}
 
 	@Test
@@ -149,15 +148,6 @@ class DesktopMenuTest {
 	@Test
 	void theGameIsLeftByBackOnTheMainScreen() {
 		apply(BACK);
-
-		verify(actions).quit();
-	}
-
-	@Test
-	void theGameIsLeftByTheQuitEntry() {
-		select(QUIT);
-
-		apply(CONFIRM);
 
 		verify(actions).quit();
 	}

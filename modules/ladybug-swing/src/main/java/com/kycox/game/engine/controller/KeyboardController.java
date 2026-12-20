@@ -16,18 +16,21 @@
  */
 package com.kycox.game.engine.controller;
 
-import com.kycox.game.engine.model.PlayerInputs;
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.engine.model.GameModelForController;
-import com.kycox.game.engine.message.GameMessaging;
-import com.kycox.game.properties.GameProperties;
-import com.kycox.game.engine.model.LobbyCommand;
-import com.kycox.game.input.InputSource;
-import com.kycox.game.preferences.LocalPreferences;
-import com.kycox.game.launcher.GuiComponent;
-
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.Optional;
+
+import com.kycox.game.engine.message.GameMessaging;
+import com.kycox.game.engine.model.GameModelForController;
+import com.kycox.game.engine.model.LobbyCommand;
+import com.kycox.game.engine.model.PlayerInputs;
+import com.kycox.game.input.InputSource;
+import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuCommand;
+import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.properties.GameProperties;
+import com.kycox.game.tools.GameMainConstants;
 
 @GuiComponent
 public class KeyboardController extends KeyAdapter {
@@ -38,9 +41,13 @@ public class KeyboardController extends KeyAdapter {
 	private final GameMessaging gameMessaging;
 	/** Les ordres de déplacement vont directement au joueur concerné (5.1). */
 	private final PlayerInputs playerInputs;
+	/** Le menu d'accueil, montré sur l'écran de présentation. */
+	private final DesktopMenu menu;
 
 	public KeyboardController(GameModelForController gameModelForController, GameProperties gameProperties,
-	        LocalPreferences localPreferences, GameMessaging gameMessaging, PlayerInputs playerInputs) {
+	        LocalPreferences localPreferences, GameMessaging gameMessaging, PlayerInputs playerInputs,
+	        DesktopMenu menu) {
+		this.menu = menu;
 		this.playerInputs = playerInputs;
 		this.gameModelForController = gameModelForController;
 		this.gameProperties = gameProperties;
@@ -56,10 +63,12 @@ public class KeyboardController extends KeyAdapter {
 			manageKeysInLobby(keyCode);
 			return;
 		}
+		// dans le menu, Entrée valide : elle n'y bascule pas le mode debug
+		if (gameModelForController.isProgramPresentation() && applyToMenu(keyCode)) {
+			return;
+		}
 		manageCommonKeys(keyCode);
-		if (gameModelForController.isProgramPresentation()) {
-			manageKeysInPresentation(keyCode);
-		} else if (gameModelForController.isInGame()) {
+		if (gameModelForController.isInGame()) {
 			manageKeysInGame(keyCode);
 		} else if(gameModelForController.isProgramAskKeepPreviousGameLevel()) {
 			manageKeysInAskKeepPreviousGameLevel(keyCode);
@@ -164,15 +173,23 @@ public class KeyboardController extends KeyAdapter {
 		playerInputs.of(keys).ifPresent(input -> input.request(requested, keys));
 	}
 
-	private void manageKeysInPresentation(int keyCode) {
-		// Gestion des touches durant la présentation
-		switch (keyCode) {
-			case KeyEvent.VK_S -> gameModelForController.startGame();
-			case KeyEvent.VK_1 -> gameModelForController.setMultiPlayers(false);
-			// plusieurs joueurs : le salon, où chacun choisit son appareil et son personnage (C53, C56)
-			case KeyEvent.VK_2 -> gameModelForController.openLobby();
-			case KeyEvent.VK_ESCAPE -> gameModelForController.programForceExit();
-		}
+	/** @return vrai si la touche est une commande du menu */
+	private boolean applyToMenu(int keyCode) {
+		var command = menuCommandOf(keyCode);
+		command.ifPresent(menu::apply);
+		return command.isPresent();
+	}
+
+	private static Optional<MenuCommand> menuCommandOf(int keyCode) {
+		return Optional.ofNullable(switch (keyCode) {
+			case KeyEvent.VK_UP, KeyEvent.VK_Z, KeyEvent.VK_I -> MenuCommand.UP;
+			case KeyEvent.VK_DOWN, KeyEvent.VK_S, KeyEvent.VK_K -> MenuCommand.DOWN;
+			case KeyEvent.VK_LEFT, KeyEvent.VK_Q, KeyEvent.VK_J -> MenuCommand.LEFT;
+			case KeyEvent.VK_RIGHT, KeyEvent.VK_D, KeyEvent.VK_L -> MenuCommand.RIGHT;
+			case KeyEvent.VK_ENTER, KeyEvent.VK_SPACE -> MenuCommand.CONFIRM;
+			case KeyEvent.VK_ESCAPE, KeyEvent.VK_BACK_SPACE -> MenuCommand.BACK;
+			default -> null;
+		});
 	}
 
 	/**
@@ -190,8 +207,8 @@ public class KeyboardController extends KeyAdapter {
 		}
 	}
 
-	private static java.util.Optional<LobbyCommand> lobbyCommandOf(int keyCode) {
-		return java.util.Optional.ofNullable(switch (keyCode) {
+	private static Optional<LobbyCommand> lobbyCommandOf(int keyCode) {
+		return Optional.ofNullable(switch (keyCode) {
 			case KeyEvent.VK_UP, KeyEvent.VK_Z, KeyEvent.VK_I -> new LobbyCommand.MoveRow(-1);
 			case KeyEvent.VK_DOWN, KeyEvent.VK_S, KeyEvent.VK_K -> new LobbyCommand.MoveRow(1);
 			case KeyEvent.VK_LEFT, KeyEvent.VK_Q, KeyEvent.VK_J -> new LobbyCommand.ChangeValue(-1);
