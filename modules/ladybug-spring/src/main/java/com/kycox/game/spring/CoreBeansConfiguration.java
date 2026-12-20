@@ -78,8 +78,8 @@ public class CoreBeansConfiguration {
 	}
 
 	@Bean
-	public PlayerInputs playerInputs(Ladybug ladybug, GhostsGroup ghostsGroup) {
-		return new PlayerInputs(ladybug, ghostsGroup);
+	public PlayerInputs playerInputs(LadybugsGroup ladybugs, GhostsGroup ghostsGroup) {
+		return new PlayerInputs(ladybugs, ghostsGroup);
 	}
 
 	@Bean

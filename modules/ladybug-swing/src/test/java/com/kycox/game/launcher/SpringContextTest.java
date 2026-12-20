@@ -30,6 +30,7 @@ import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.loop.SwingGameLoop;
 import com.kycox.game.engine.view.MainFrame;
@@ -73,6 +74,13 @@ class SpringContextTest {
 	void theXmlEndsTheGameAtLevelThirty() {
 		// I24 : la difficulté plafonne au niveau 30, et le niveau 30 réussi gagne la partie
 		assertThat(context.getBean(DifficultyScale.class)).isEqualTo(new DifficultyScale(30, 30));
+	}
+
+	@Test
+	void theLocalRoomCanBeBuiltFromTheGameBeans() {
+		var room = context.getAutowireCapableBeanFactory().createBean(LocalRoom.class);
+
+		assertThat(room.characters()).startsWith("Ladybug", "Zorg");
 	}
 
 	@Test

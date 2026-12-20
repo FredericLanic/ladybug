@@ -42,7 +42,8 @@ class ConnectedPlayersTest {
 	void setUp() {
 		paprika.setName("Paprika");
 		ghosts.setGhosts(List.of(krok, fizz));
-		players = new ConnectedPlayers(ghosts, new LadybugsGroup(List.of(ladybug, paprika)), new PlayerInputs(ladybug, ghosts));
+		var ladybugs = new LadybugsGroup(List.of(ladybug, paprika));
+		players = new ConnectedPlayers(ghosts, ladybugs, new PlayerInputs(ladybugs, ghosts));
 	}
 
 	@Test

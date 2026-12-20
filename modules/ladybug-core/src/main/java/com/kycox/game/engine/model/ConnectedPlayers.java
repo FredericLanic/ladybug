@@ -18,7 +18,6 @@ package com.kycox.game.engine.model;
 
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
-import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.input.PlayerInput;
 
@@ -110,8 +109,7 @@ public class ConnectedPlayers {
 	 * La boîte aux lettres du personnage de ce membre ; vide s'il ne joue aucun personnage de la partie.
 	 */
 	public Optional<PlayerInput> inputOf(String member) {
-		return characterOf(member).flatMap(character -> isLadybug(character) ? ladybugInput(character)
-		        : playerInputs.ghost(character));
+		return characterOf(member).flatMap(playerInputs::inputOf);
 	}
 
 	/** Vrai si l'ordinateur a repris ce fantôme parce que son joueur n'a plus de vie. */
@@ -122,11 +120,6 @@ public class ConnectedPlayers {
 	/** Vrai si ce personnage est un Ladybug en jeu (et non un fantôme). */
 	public boolean isLadybug(String character) {
 		return ladybugs.inPlayNamed(character).isPresent();
-	}
-
-	/** La boîte aux lettres du Ladybug de ce nom : chaque Ladybug a la sienne. */
-	private Optional<PlayerInput> ladybugInput(String name) {
-		return ladybugs.inPlayNamed(name).map(Ladybug::getPlayerInput);
 	}
 
 	private boolean isAvailable(String member, String character) {

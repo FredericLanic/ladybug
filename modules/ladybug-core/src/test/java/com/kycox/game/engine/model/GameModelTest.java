@@ -86,10 +86,10 @@ class GameModelTest {
 		krok.setColor(GhostColor.RED);
 		fizz.setColor(GhostColor.PINK);
 		ghosts.setGhosts(List.of(krok, fizz));
-		playerInputs = new PlayerInputs(ladybug, ghosts);
 		lobby = new Lobby(ghosts);
 		group = new LadybugsGroup(List.of(ladybug, new Ladybug()));
 		group.setActiveCount(1);
+		playerInputs = new PlayerInputs(group, ghosts);
 		model = new GameModel(status, messaging, manageAction, score, ghosts, mock(GroupMessages.class), ladybug,
 		        group, ladybugDying, newSounds, mock(Maze.class), levelState, context, mock(SnapshotPublisher.class),
 		        mock(TickScheduler.class), mock(SuperPowerTimer.class), durations, lobby, playerInputs);
@@ -397,6 +397,23 @@ class GameModelTest {
 		verify(levelState).chooseLampRule(LampRule.NEVER);
 		model.chooseSettings(true, 1, true);
 		verify(levelState).chooseLampRule(LampRule.DRAWN_FROM_LEVEL_4);
+	}
+
+	@Test
+	@DisplayName("le nombre de Ladybug se règle aussi dans la salle du poste")
+	void ladybugCountIsChosenInTheLobby() {
+		status.setProgramLobby();
+
+		assertThat(model.chooseLadybugCount(2)).isTrue();
+	}
+
+	@Test
+	@DisplayName("une partie sur un poste donne son fantôme à l'appareil qui l'a choisi")
+	void aLocalGameGivesEachDeviceItsCharacter() {
+		model.startLocalGame(java.util.Map.of(InputSource.KEYBOARD_IJKL, "Fizz"));
+
+		assertThat(ghosts.getHumanGhosts()).containsExactly(fizz);
+		assertThat(playerInputs.characterOf(InputSource.KEYBOARD_IJKL)).contains("Fizz");
 	}
 
 	@Test

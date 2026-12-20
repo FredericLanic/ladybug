@@ -215,7 +215,7 @@ public class GameModel implements GameModelForController {
 	 * @return faux, sans rien changer, si le nombre est impossible ou si une partie est en cours
 	 */
 	public boolean chooseLadybugCount(int count) {
-		if (count < 1 || count > ladybugs.capacity() || !currentProgramStatus.isProgramPresentation()) {
+		if (count < 1 || count > ladybugs.capacity() || !isChoosingPlayers()) {
 			return false;
 		}
 		ladybugs.setActiveCount(count);
@@ -229,6 +229,11 @@ public class GameModel implements GameModelForController {
 			ladybugs.chooseColor(0, LadybugColor.BLUE);
 		}
 		return true;
+	}
+
+	/** Aucune partie en cours : à la présentation, ou dans la salle d'un poste. */
+	private boolean isChoosingPlayers() {
+		return currentProgramStatus.isProgramPresentation() || currentProgramStatus.isProgramLobby();
 	}
 
 	@Override

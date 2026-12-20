@@ -17,9 +17,9 @@
 package com.kycox.game.engine.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.Ladybug;
@@ -41,6 +41,7 @@ class PlayerInputsTest {
 	private final Ghost krok = Ghosts.named("Krok");
 	private final Ghost fizz = Ghosts.named("Fizz");
 	private final GhostsGroup ghosts = new GhostsGroup();
+	private final Ladybug paprika = new Ladybug();
 	private PlayerInputs inputs;
 
 	@BeforeEach
@@ -49,7 +50,8 @@ class PlayerInputsTest {
 		fizz.setColor(GhostColor.PINK);
 		ghosts.setGhosts(List.of(krok, fizz));
 		ghosts.setAllComputed();
-		inputs = new PlayerInputs(mock(Ladybug.class), ghosts);
+		paprika.setName("Paprika");
+		inputs = new PlayerInputs(new LadybugsGroup(List.of(new Ladybug(), paprika)), ghosts);
 	}
 
 	@Test
@@ -99,6 +101,24 @@ class PlayerInputsTest {
 
 		inputs.useDefaultAssignments();
 		assertThat(inputs.characterOf(InputSource.KEYBOARD_ARROWS)).contains(PlayerInputs.LADYBUG_NAME);
+	}
+
+	@Test
+	@DisplayName("chaque Ladybug reçoit les ordres de son appareil")
+	void eachLadybugIsReachedByItsDevice() {
+		inputs.assign(java.util.Map.of(InputSource.KEYBOARD_IJKL, "Paprika"));
+
+		assertThat(inputs.of(InputSource.KEYBOARD_IJKL)).containsSame(paprika.getPlayerInput());
+	}
+
+	@Test
+	@DisplayName("un Ladybug qui attend un appareil n'est jamais rendu à l'ordinateur")
+	void aWaitingLadybugIsNeverReleased() {
+		inputs.assign(java.util.Map.of(InputSource.XBOX_PAD_2, "Paprika"));
+		inputs.waitFor("Paprika", InputSource.XBOX_PAD_2, 0);
+
+		assertThat(inputs.releaseExpiredGhost(Long.MAX_VALUE, 0)).isEmpty();
+		assertThat(inputs.waiting()).isPresent();
 	}
 
 	// --- manette perdue (C57, 20.5.3b)

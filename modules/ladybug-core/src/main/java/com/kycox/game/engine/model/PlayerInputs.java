@@ -17,6 +17,7 @@
 package com.kycox.game.engine.model;
 
 import com.kycox.game.body.GhostsGroup;
+import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.input.PlayerInput;
@@ -41,13 +42,13 @@ public class PlayerInputs {
 	/** Le nom de Ladybug dans la table (les fantômes y sont par leur nom du XML). */
 	public static final String LADYBUG_NAME = "Ladybug";
 
-	private final Ladybug ladybug;
+	private final LadybugsGroup ladybugs;
 	private final GhostsGroup ghostsGroup;
 	/** La table remplie par le salon ; vide : répartition par défaut. */
 	private Map<InputSource, String> assignments = Map.of();
 
-	public PlayerInputs(Ladybug ladybug, GhostsGroup ghostsGroup) {
-		this.ladybug = ladybug;
+	public PlayerInputs(LadybugsGroup ladybugs, GhostsGroup ghostsGroup) {
+		this.ladybugs = ladybugs;
 		this.ghostsGroup = ghostsGroup;
 	}
 
@@ -111,10 +112,11 @@ public class PlayerInputs {
 	/**
 	 * Le fantôme qui attend depuis plus de {@code limitMillis} est rendu à
 	 * l'ordinateur (C57) : son nom est rendu, sa place dans la table libérée.
-	 * Ladybug, elle, attend sans limite.
+	 * Un Ladybug, lui, attend sans limite.
 	 */
 	public Optional<String> releaseExpiredGhost(long nowMillis, long limitMillis) {
-		if (waiting == null || LADYBUG_NAME.equals(waiting.character()) || nowMillis - waiting.sinceMillis() < limitMillis) {
+		if (waiting == null || ladybugs.inPlayNamed(waiting.character()).isPresent()
+		        || nowMillis - waiting.sinceMillis() < limitMillis) {
 			return Optional.empty();
 		}
 		var name = waiting.character();
@@ -152,13 +154,17 @@ public class PlayerInputs {
 
 	/** La boîte aux lettres du personnage piloté par cet appareil, s'il en pilote un. */
 	public Optional<PlayerInput> of(InputSource device) {
-		return characterOf(device).flatMap(character -> LADYBUG_NAME.equals(character) ? Optional.of(ladybug())
-		        : ghost(character));
+		return characterOf(device).flatMap(this::inputOf);
 	}
 
-	/** Les ordres donnés à Ladybug. */
+	/** La boîte aux lettres de ce personnage : un Ladybug en jeu, sinon un fantôme joué par un humain. */
+	public Optional<PlayerInput> inputOf(String character) {
+		return ladybugs.inPlayNamed(character).map(Ladybug::getPlayerInput).or(() -> ghost(character));
+	}
+
+	/** Les ordres donnés au premier Ladybug. */
 	public PlayerInput ladybug() {
-		return ladybug.getPlayerInput();
+		return ladybugs.getLadybugs().get(0).getPlayerInput();
 	}
 
 	/**
