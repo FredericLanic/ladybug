@@ -35,6 +35,7 @@
 	<modules>
 		<module>modules/ladybug-core</module>
 		<module>modules/ladybug-protocol</module>
+		<module>modules/ladybug-client</module>
 		<module>modules/ladybug-spring</module>
 		<module>modules/ladybug-web</module>
 		<module>modules/ladybug-server</module>
@@ -61,10 +62,10 @@
 		<sonar.organization>fredericlanic</sonar.organization>
 		<sonar.projectKey>FredericLanic_ladybug</sonar.projectKey>
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
-		<!-- 8.5d-2 : tous les modules lisent le rapport agrégé du desktop, qui compte aussi
+		<!-- 8.5d-2 : tous les modules lisent le rapport agrégé de swing, qui compte aussi
 		     les parties complètes pour les classes du cœur. W1 : le protocole, dont le desktop ne dépend
-		     pas, ajoute son propre rapport, comme le serveur (liste séparée par des virgules) -->
-		<sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/modules/ladybug-swing/target/site/jacoco-aggregate/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-protocol/target/site/jacoco/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-server/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		     pas, ajoute son propre rapport, comme le serveur et le client réseau (liste séparée par des virgules) -->
+		<sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/modules/ladybug-swing/target/site/jacoco-aggregate/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-protocol/target/site/jacoco/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-server/target/site/jacoco/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-client/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
 	</properties>
 
 	<dependencyManagement>
