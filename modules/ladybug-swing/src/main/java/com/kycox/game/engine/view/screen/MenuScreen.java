@@ -90,7 +90,7 @@ final class MenuScreen {
 		var settings = menu.settings();
 		return switch (row) {
 		case LIT_LAMP -> messages.get("menu.lamp") + " " + messages.get(settings.litLamp() ? "menu.on" : "menu.off");
-		case START_LEVEL -> messages.withLevelNumber("menu.start.level", settings.startLevel());
+		case START_LEVEL -> messages.withRomanNumber("menu.start.level", settings.startLevel());
 		case RETURN -> messages.get("menu.return");
 		};
 	}

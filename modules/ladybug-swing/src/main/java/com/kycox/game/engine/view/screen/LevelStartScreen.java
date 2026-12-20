@@ -38,6 +38,6 @@ final class LevelStartScreen implements GameScreen {
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
 		bodies.drawLadybug(g2d, frame, ladybugView);
 		bodies.drawGhosts(g2d, frame);
-		text.oneLine(g2d, frame, messages.withLevelNumber("level", frame.snapshot().numLevel()));
+		text.oneLine(g2d, frame, messages.withRomanNumber("level", frame.snapshot().numLevel()));
 	}
 }
