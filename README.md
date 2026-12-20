@@ -67,8 +67,8 @@ Here are the keyboard controls you will use
 |------|-------------|
 | Arrows | Change Ladybug's direction |
 | Z Q S D | Change the ghost's direction (two-player mode) |
-| 1 or 2 | Choose the game mode: 1 or 2 players - before the game |
-| S | Start the game (presentation screen) |
+| Arrows, Enter or Space | Move in the main menu and choose: solo, several players on this PC, settings, credits |
+| Escape or Backspace | Go back in the menu; on the main screen, leave the game |
 | F1 | Show the help |
 | F2 | Sound (on/off) |
 | F3 | Remove / show the logo on Ladybug's T-shirt |
@@ -78,7 +78,7 @@ Here are the keyboard controls you will use
 | F7 | Ghost camouflage (on/off) |
 | P or Pause | Pause / resume the level (P: for Mac keyboards) |
 | ESC | End the level or leave the game |
-| Enter | Switch the game to "debug" mode |
+| Enter | Switch the game to "debug" mode (outside the menu) |
 
 I leave you the pleasure of guessing which XboxOne gamepad buttons go with these actions.
 
