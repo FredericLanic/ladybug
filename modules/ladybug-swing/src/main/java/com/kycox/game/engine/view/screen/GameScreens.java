@@ -21,6 +21,7 @@ import java.util.Map;
 
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.menu.DesktopMenu;
 
 /** La fabrique des écrans : un écran par état du jeu qui en a un, sinon la partie. */
 public final class GameScreens {
@@ -28,7 +29,7 @@ public final class GameScreens {
 	private final GameScreen inGame;
 
 	public GameScreens(CharacterViews characters, BodiesDrawing bodies, CenteredText text, ScreenMessages messages,
-	        GamePopups popups, LocalPreferences preferences) {
+	        GamePopups popups, LocalPreferences preferences, DesktopMenu menu) {
 		inGame = new InGameScreen(characters, bodies, popups);
 		var gameOver = new GameOverScreen(bodies, text, messages);
 		var victory = new VictoryScreen(text, messages);
@@ -40,7 +41,8 @@ public final class GameScreens {
 		screens.put(GameStatus.GAME_STARTING, new GetReadyScreen(text, messages));
 		screens.put(GameStatus.LEVEL_STARTING, new LevelStartScreen(bodies, characters.ladybug(), text, messages));
 		screens.put(GameStatus.PROGRAM_LOBBY, new LobbyScreen(characters, bodies, text, messages));
-		screens.put(GameStatus.PROGRAM_PRESENTATION, new PresentationScreen(bodies, text, messages, preferences));
+		screens.put(GameStatus.PROGRAM_PRESENTATION, new PresentationScreen(bodies, text, messages, preferences,
+		        new MenuScreen(menu, text, messages, preferences)));
 		screens.put(GameStatus.GAME_ENDING, gameOver);
 		screens.put(GameStatus.GAME_END, gameOver);
 		screens.put(GameStatus.GAME_WON, victory);

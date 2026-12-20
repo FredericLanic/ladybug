@@ -16,6 +16,8 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -97,7 +99,8 @@ class CentralViewScreensGoldenTest {
 		when(ladybugDyingView.getImage(any())).thenReturn(DYING_LADYBUG);
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, mock(KeyboardController.class), ladybugDyingView, ladybugView,
-		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class)) {
+		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class),
+		        new DesktopMenu(mock(MenuActions.class), 30)) {
 			@Override
 			public FontMetrics getFontMetrics(Font font) {
 				return fixedMetrics(font);

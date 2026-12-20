@@ -47,6 +47,7 @@ import com.kycox.game.engine.view.screen.NewLifeEffect;
 import com.kycox.game.engine.view.screen.ScreenFrame;
 import com.kycox.game.engine.view.screen.ScreenMessages;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.GameMainConstants;
@@ -81,7 +82,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 
 	public CentralView(GhostView ghostView, KeyboardController keyboardController, LadybugDyingView ladybugDyingView,
 	        LadybugView ladybugView, ScreenBlockView screenBlockView, LadybugMessagesBundle ladybugMessagesBundle,
-	        LocalPreferences localPreferences, MazeTheme mazeTheme, LampVeil lampVeil) {
+	        LocalPreferences localPreferences, MazeTheme mazeTheme, LampVeil lampVeil, DesktopMenu menu) {
 		this.lampVeil = lampVeil;
 		this.localPreferences = localPreferences;
 		this.keyboardController = keyboardController;
@@ -92,7 +93,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var popups = new GamePopups(newLifeEffect, messages, mazeTheme, this::getFontMetrics);
 		this.screens = new GameScreens(new CharacterViews(ghostView, ladybugView, ladybugDyingView),
 		        new BodiesDrawing(ghostView, lampVeil, localPreferences), centeredText, messages, popups,
-		        localPreferences);
+		        localPreferences, menu);
 	}
 
 	/**

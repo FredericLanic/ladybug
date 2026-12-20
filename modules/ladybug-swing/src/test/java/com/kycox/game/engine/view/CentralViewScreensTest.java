@@ -16,6 +16,9 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
+import com.kycox.game.menu.MenuCommand;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -80,6 +83,7 @@ class CentralViewScreensTest {
 	private KeyboardController keyboardController;
 	private LocalPreferences preferences;
 	private CentralView view;
+	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30);
 
 	@BeforeEach
 	void createView() {
@@ -92,7 +96,8 @@ class CentralViewScreensTest {
 		keyboardController = mock(KeyboardController.class);
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, keyboardController, ladybugDyingView, ladybugView,
-		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), lampVeil);
+		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), lampVeil,
+		        menu);
 		view.setSize(200, 200);
 	}
 
@@ -134,12 +139,50 @@ class CentralViewScreensTest {
 	        "PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, continue", "GAME_STARTING, getReady", "LEVEL_STARTING, level",
 	        "GAME_ENDING, gameOver", "GAME_END, gameOver", "LEVEL_ENDING, nextLevel",
 	        "GAME_WON, victory", "GAME_WINNING, finalScore",
-	        "PROGRAM_PRESENTATION, sToStart" })
+	        "PROGRAM_PRESENTATION, menu.solo" })
 	@DisplayName("chaque état du jeu écrit son propre texte")
 	void eachStatusWritesItsText(GameStatus status, String key) {
 		paint(status);
 
 		verify(messages, atLeastOnce()).getMessage(key);
+	}
+
+	@ParameterizedTest(name = "les paramètres affichent « {0} »")
+	@CsvSource({ "menu.lamp", "menu.off", "menu.start.level", "menu.return" })
+	void settingsWriteTheirRows(String key) {
+		openMenuEntry(DesktopMenu.Entry.SETTINGS);
+
+		paint(GameStatus.PROGRAM_PRESENTATION);
+
+		verify(messages).getMessage(key);
+	}
+
+	@Test
+	@DisplayName("la lampe allumée s'affiche dans les paramètres")
+	void settingsShowTheLitLamp() {
+		openMenuEntry(DesktopMenu.Entry.SETTINGS);
+		menu.apply(MenuCommand.RIGHT);
+
+		paint(GameStatus.PROGRAM_PRESENTATION);
+
+		verify(messages).getMessage("menu.on");
+	}
+
+	@ParameterizedTest(name = "les crédits affichent « {0} »")
+	@CsvSource({ "credits.author", "credits.licence", "credits.source.code", "credits.sounds", "menu.return" })
+	void creditsWriteTheirLines(String key) {
+		openMenuEntry(DesktopMenu.Entry.CREDITS);
+
+		paint(GameStatus.PROGRAM_PRESENTATION);
+
+		verify(messages).getMessage(key);
+	}
+
+	private void openMenuEntry(DesktopMenu.Entry entry) {
+		while (menu.selectedEntry() != entry) {
+			menu.apply(MenuCommand.DOWN);
+		}
+		menu.apply(MenuCommand.CONFIRM);
 	}
 
 	@Test
@@ -150,7 +193,7 @@ class CentralViewScreensTest {
 		paint(GameStatus.PROGRAM_PRESENTATION);
 
 		verify(messages).getMessage("help.keyboard.title");
-		verify(messages, never()).getMessage("sToStart");
+		verify(messages, never()).getMessage("menu.solo");
 	}
 
 	@Test
@@ -164,13 +207,13 @@ class CentralViewScreensTest {
 	}
 
 	@Test
-	@DisplayName("avec une manette branchée, la présentation propose S ou A pour jouer")
-	void presentationWithAPadOffersSOrA() {
+	@DisplayName("avec une manette branchée, le menu rappelle comment afficher son aide")
+	void presentationWithAPadMentionsItsHelp() {
 		preferences.setAtLeastOneXboxOneConnected(true);
 
 		paint(GameStatus.PROGRAM_PRESENTATION);
 
-		verify(messages).getMessage("sOrAToStart");
+		verify(messages).getMessage("f1OrViewForHelp");
 	}
 
 	@Test

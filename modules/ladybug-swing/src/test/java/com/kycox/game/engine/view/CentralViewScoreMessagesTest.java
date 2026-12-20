@@ -1,5 +1,23 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -41,7 +59,8 @@ class CentralViewScoreMessagesTest {
 		view = new CentralView(mock(GhostView.class), mock(KeyboardController.class), mock(LadybugDyingView.class),
 		        mock(LadybugView.class), mock(ScreenBlockView.class),
 		        mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
-		        new LocalPreferences(), MazeTheme.defaults(), mock(LampVeil.class));
+		        new LocalPreferences(), MazeTheme.defaults(), mock(LampVeil.class),
+		        new DesktopMenu(mock(MenuActions.class), 30));
 		view.setSize(SIZE, SIZE);
 		view.setBackground(Color.BLACK);
 	}

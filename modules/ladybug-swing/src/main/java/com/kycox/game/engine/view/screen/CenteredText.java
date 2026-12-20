@@ -49,6 +49,13 @@ public final class CenteredText {
 		g2d.drawString(text, centeredX(frame, metrics.stringWidth(text)), frame.middleY() - BLOCK);
 	}
 
+	/** Une ligne à la hauteur et de la couleur voulues, symboles de manette compris. */
+	public void line(Graphics2D g2d, ScreenFrame frame, String line, int baseline, Color color) {
+		var metrics = useStyle(g2d);
+		g2d.setColor(color);
+		drawWithPadIcons(g2d, frame, line, baseline, metrics);
+	}
+
 	/** Deux lignes autour du milieu, symboles de manette compris. */
 	public void twoLines(Graphics2D g2d, ScreenFrame frame, String line1, String line2) {
 		var metrics = useStyle(g2d);

@@ -21,19 +21,19 @@ import java.util.List;
 
 import com.kycox.game.preferences.LocalPreferences;
 
-/** La présentation : l'aide demandée (clavier ou manette), sinon la touche pour commencer. */
+/** La présentation : l'aide demandée (clavier ou manette), sinon le menu d'accueil. */
 final class PresentationScreen implements GameScreen {
 	/** Aide du clavier, ligne par ligne (clés des messages). */
 	private static final List<String> KEYBOARD_HELP_KEYS = List.of("help.keyboard.title", "help.keyboard.sound",
 	        "help.keyboard.ladybug.skin", "help.keyboard.ghost.headband", "help.keyboard.ghost.hat",
 	        "help.keyboard.lamp", "help.keyboard.camouflage", "help.keyboard.ladybug.move", "help.keyboard.ghost.move",
-	        "help.keyboard.multi.player", "help.keyboard.pause", "help.keyboard.escape");
+	        "help.keyboard.pause", "help.keyboard.escape");
 	/**
 	 * Aide de la manette, ligne par ligne. Convention Xbox (20.1) : A = oui,
 	 * B = non ; Menu (≡) et Affichage (⧉) sont dessinés.
 	 */
 	private static final List<String> XBOX_HELP_KEYS = List.of("help.xbox.title", "help.xbox.yes", "help.xbox.no",
-	        "help.xbox.multi.player", "help.xbox.pause", "help.xbox.escape", "help.xbox.sound",
+	        "help.xbox.pause", "help.xbox.escape", "help.xbox.in.game", "help.xbox.sound",
 	        "help.xbox.ladybug.skin", "help.xbox.ghost.headband", "help.xbox.ghost.hat", "help.xbox.ladybug.move",
 	        "help.xbox.ghost.move");
 
@@ -41,8 +41,11 @@ final class PresentationScreen implements GameScreen {
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final LocalPreferences preferences;
+	private final MenuScreen menuScreen;
 
-	PresentationScreen(BodiesDrawing bodies, CenteredText text, ScreenMessages messages, LocalPreferences preferences) {
+	PresentationScreen(BodiesDrawing bodies, CenteredText text, ScreenMessages messages, LocalPreferences preferences,
+	        MenuScreen menuScreen) {
+		this.menuScreen = menuScreen;
 		this.bodies = bodies;
 		this.text = text;
 		this.messages = messages;
@@ -56,10 +59,8 @@ final class PresentationScreen implements GameScreen {
 			text.spreadLines(g2d, frame, messages.all(KEYBOARD_HELP_KEYS));
 		} else if (preferences.isShowHelpForXboxes()) {
 			text.spreadLines(g2d, frame, messages.all(XBOX_HELP_KEYS));
-		} else if (preferences.isAtLeastOneXboxOneConnected()) {
-			text.twoLines(g2d, frame, messages.get("sOrAToStart"), messages.get("f1OrViewForHelp"));
 		} else {
-			text.twoLines(g2d, frame, messages.get("sToStart"), messages.get("f1ForHelp"));
+			menuScreen.draw(g2d, frame);
 		}
 	}
 }

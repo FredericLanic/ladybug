@@ -16,6 +16,8 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -75,7 +77,8 @@ class CentralViewFirstPersonTest {
 		view = new CentralView(mock(GhostView.class), mock(KeyboardController.class), mock(LadybugDyingView.class),
 		        mock(LadybugView.class), screenBlockView,
 		        mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
-		        preferences, MazeTheme.defaults(), mock(LampVeil.class));
+		        preferences, MazeTheme.defaults(), mock(LampVeil.class),
+		        new DesktopMenu(mock(MenuActions.class), 30));
 		view.setSize(SIZE, SIZE);
 	}
 

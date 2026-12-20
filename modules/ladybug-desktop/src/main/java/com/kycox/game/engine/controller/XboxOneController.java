@@ -26,6 +26,8 @@ import com.kycox.game.engine.model.LobbyCommand;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuCommand;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -64,6 +66,8 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	private final LocalPreferences localPreferences;
 	/** Les ordres de déplacement vont directement au joueur concerné (5.1). */
 	private final PlayerInputs playerInputs;
+	/** Le menu d'accueil, montré sur l'écran de présentation. */
+	private final DesktopMenu menu;
 
 	public XboxOneController(XBoxOneControllerManager padManager,
 							 GameMessaging gameMessaging,
@@ -71,7 +75,9 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 							 LocalPreferences localPreferences,
 							 PlayerInputs playerInputs,
 							 XboxRequest xboxOneLadybug,
-							 XboxRequest xboxOneUnComputedGhost) {
+							 XboxRequest xboxOneUnComputedGhost,
+							 DesktopMenu menu) {
+		this.menu = menu;
 		this.playerInputs = playerInputs;
 		this.padManager = padManager;
 		this.gameMessaging = gameMessaging;
@@ -171,22 +177,24 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 		}
 	}
 
-	private void manageBothXboxesOneInPresentation() {
-		if (anyPad(XboxRequest::isAButton)) {
-			gameModelForController.startGame();
+	/**
+	 * Le menu d'accueil : croix ou stick gauche pour se déplacer, A pour valider,
+	 * B pour revenir ; ⧉ tenu montre l'aide.
+	 */
+	private void manageMenuWithPads() {
+		applyToMenuIf(pad -> pad.isDpadUp() || pad.isLeftStickPushedUp(), MenuCommand.UP);
+		applyToMenuIf(pad -> pad.isDpadDown() || pad.isLeftStickPushedDown(), MenuCommand.DOWN);
+		applyToMenuIf(pad -> pad.isDpadLeft() || pad.isLeftStickPushedLeft(), MenuCommand.LEFT);
+		applyToMenuIf(pad -> pad.isDpadRight() || pad.isLeftStickPushedRight(), MenuCommand.RIGHT);
+		applyToMenuIf(XboxRequest::isAButton, MenuCommand.CONFIRM);
+		applyToMenuIf(XboxRequest::isBButton, MenuCommand.BACK);
+		localPreferences.setShowHelpForXboxes(anyPad(XboxRequest::isBackButton));
+	}
+
+	private void applyToMenuIf(Predicate<XboxRequest> criterion, MenuCommand command) {
+		if (anyPad(criterion)) {
+			menu.apply(command);
 		}
-		if (anyPad(XboxRequest::isBButton)) {
-			gameModelForController.programForceExit();
-		}
-		if (anyPad(XboxRequest::isXButton)) {
-			gameModelForController.setMultiPlayers(false);
-		}
-		// plusieurs joueurs : le salon (C53)
-		if (anyPad(XboxRequest::isYButton)) {
-			gameModelForController.openLobby();
-		}
-		localPreferences
-		        .setShowHelpForXboxes(anyPad(XboxRequest::isBackButton));
 	}
 
 	/**
@@ -263,10 +271,13 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 			vibrateTheHighlightedPad();
 			return;
 		}
-		manageBothXboxesOneCommon();
+		// dans le menu, la croix déplace le curseur : pas de son ni d'apparence
 		if (gameModelForController.isProgramPresentation()) {
-			manageBothXboxesOneInPresentation();
-		} else if(gameModelForController.isProgramAskKeepPreviousGameLevel()) {
+			manageMenuWithPads();
+			return;
+		}
+		manageBothXboxesOneCommon();
+		if(gameModelForController.isProgramAskKeepPreviousGameLevel()) {
 			manageBothXboxesOneInAskKeepPreviousGameLevel();
 		} else if (gameModelForController.isInGame()) {
 			manageBothXboxesOneInGame();
