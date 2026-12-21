@@ -86,7 +86,9 @@ public final class FpsMinimap {
 			        FpsSprites.isScared(ghost) ? Color.WHITE : GhostPalette.of(ghost.color()));
 		}
 		// Ladybug en dernier : elle reste visible même quand un fantôme est sur la même case
-		snapshot.playerLadybug().ifPresent(ladybug -> drawDisc(map, ladybug.position(), LADYBUG_COLOR));
+		// un fantôme suivi est déjà dessiné avec les autres, à sa couleur
+		snapshot.followedCharacter().filter(followed -> !followed.ghost())
+		        .ifPresent(followed -> drawDisc(map, followed.position(), LADYBUG_COLOR));
 	}
 
 	/** Un disque de la taille d'un personnage, au milieu de la case dont voici le coin haut-gauche. */

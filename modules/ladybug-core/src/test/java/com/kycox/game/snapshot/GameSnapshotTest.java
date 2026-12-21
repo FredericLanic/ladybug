@@ -76,7 +76,34 @@ class GameSnapshotTest {
 		        .allowsFirstPersonView()).isFalse();
 		assertThat(photo(List.of(human("Ladybug", LadybugStatus.NORMAL)), ghost(false)).allowsFirstPersonView())
 		        .isFalse();
-		assertThat(photo(List.of(computed("Ladybug")), ghost(false)).allowsFirstPersonView()).isFalse();
+	}
+
+	@Test
+	@DisplayName("un joueur seul sur un fantôme a aussi droit à la première personne")
+	void aLonePlayerOnAGhostMayUseTheFirstPersonView() {
+		var photo = photo(List.of(computed("Ladybug")), ghost(false));
+
+		assertThat(photo.allowsFirstPersonView()).isTrue();
+		assertThat(photo.followedCharacter()).contains(new FollowedCharacter("Krok", ORIGIN, ORIGIN, true));
+	}
+
+	@Test
+	@DisplayName("en réseau, chaque poste suit son personnage, même à plusieurs joueurs, Ladybug ou fantôme")
+	void everyOnlineStationFollowsItsOwnCharacter() {
+		var team = List.of(human("Ladybug", LadybugStatus.NORMAL), human("Pickle", LadybugStatus.NORMAL));
+		var asLadybug = seenBy("Pickle", team, ghost(false));
+		var asGhost = seenBy("Krok", team, ghost(false));
+
+		assertThat(asLadybug.followedCharacter()).map(FollowedCharacter::name).contains("Pickle");
+		assertThat(asLadybug.followedCharacter()).map(FollowedCharacter::ghost).contains(false);
+		assertThat(asGhost.followedCharacter()).map(FollowedCharacter::ghost).contains(true);
+		assertThat(asGhost.allowsFirstPersonView()).isTrue();
+	}
+
+	@Test
+	@DisplayName("en réseau, un personnage absent de la photo ne donne pas de caméra")
+	void aMissingCharacterGivesNoCamera() {
+		assertThat(seenBy("Fantome", List.of(human("Ladybug", LadybugStatus.NORMAL))).followedCharacter()).isEmpty();
 	}
 
 	@Test
@@ -102,7 +129,7 @@ class GameSnapshotTest {
 	@DisplayName("un spectateur en réseau ne prend pas la vue d'un autre")
 	void aSpectatorHasNoFirstPersonView() {
 		assertThat(seenBy(null, human("Ladybug", LadybugStatus.NORMAL)).allowsFirstPersonView()).isFalse();
-		assertThat(seenBy("Krok", human("Ladybug", LadybugStatus.NORMAL)).allowsFirstPersonView()).isFalse();
+		assertThat(seenBy("Fantome", human("Ladybug", LadybugStatus.NORMAL)).allowsFirstPersonView()).isFalse();
 		assertThat(seenBy("Ladybug", human("Ladybug", LadybugStatus.NORMAL)).allowsFirstPersonView()).isTrue();
 	}
 
@@ -116,7 +143,11 @@ class GameSnapshotTest {
 	}
 
 	private static GameSnapshot seenBy(String character, LadybugSnapshot... ladybugs) {
-		var local = photo(List.of(ladybugs));
+		return seenBy(character, List.of(ladybugs));
+	}
+
+	private static GameSnapshot seenBy(String character, List<LadybugSnapshot> ladybugs, GhostSnapshot... ghosts) {
+		var local = photo(ladybugs, ghosts);
 		return new GameSnapshot(local.status(), 1, 0, 1, local.ladybugs(), local.ghosts(), local.maze(), false,
 		        local.levelRendering(), List.of(), List.of(), local.lives(), new Viewpoint.Remote(character, List.of()));
 	}

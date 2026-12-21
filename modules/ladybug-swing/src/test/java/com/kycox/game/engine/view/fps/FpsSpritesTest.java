@@ -32,6 +32,7 @@ import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.visibility.VisibilityRule;
 import com.kycox.game.engine.view.fps.FpsRenderer.Sprite;
 import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.Viewpoint;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
@@ -127,6 +128,22 @@ class FpsSpritesTest {
 
 		assertThat(FpsSprites.visibleGhosts(snapshot, EVERYTHING_VISIBLE)).containsExactly(near, far);
 		assertThat(FpsSprites.visibleGhosts(snapshot, LAMP_AT_ORIGIN)).containsExactly(near);
+	}
+
+	@Test
+	@DisplayName("Un joueur sur un fantôme ne voit pas son propre sprite, mais celui des autres")
+	void theFollowedGhostIsNotASprite() {
+		var mine = ghost(GhostColor.RED, ORIGIN, GhostStatus.NORMAL, false, false);
+		var other = new GhostSnapshot("Autre", GhostColor.PINK, FAR, ORIGIN, ORIGIN, GhostStatus.NORMAL, true, 3,
+		        false, false, false, 0, MoveStyle.MOVE_DEFAULT, 0, null);
+		var base = snapshot(Mazes.emptyRoom(5), List.of(mine, other));
+		var photo = new GameSnapshot(base.status(), base.numLevel(), base.score(), base.nbrPlayers(),
+		        List.of(base.ladybugs().getFirst()), List.of(mine, other), base.maze(), false,
+		        base.levelRendering(), base.scoreMessages(), base.sounds(), base.lives(),
+		        new Viewpoint.Remote("Ghost", List.of()));
+
+		assertThat(FpsSprites.of(photo, EVERYTHING_VISIBLE)).hasSize(1);
+		assertThat(FpsSprites.of(base, EVERYTHING_VISIBLE)).hasSize(2);
 	}
 
 	@Test
