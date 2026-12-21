@@ -52,6 +52,11 @@ public class OnlineRoomWatcher implements OnlinePolling {
 		}
 	}
 
+	@Override
+	public boolean isPlaying() {
+		return mode.inOnlineGame();
+	}
+
 	private void showInMenu(ClientMode.Closure closure) {
 		switch (closure) {
 		case LEFT -> menu.backToOnlineScreen();
