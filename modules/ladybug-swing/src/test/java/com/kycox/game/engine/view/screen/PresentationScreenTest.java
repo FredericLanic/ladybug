@@ -34,12 +34,13 @@ import com.kycox.game.tools.GameMainConstants;
 class PresentationScreenTest {
 	private final Graphics2D g2d = mock(Graphics2D.class);
 	private final ScreenFrame frame = mock(ScreenFrame.class);
+	private final BodiesDrawing bodies = mock(BodiesDrawing.class);
 	private final CenteredText text = mock(CenteredText.class);
 	private final ScreenMessages messages = mock(ScreenMessages.class);
 	private final LocalPreferences preferences = new LocalPreferences();
 	private final MenuScreen menuScreen = mock(MenuScreen.class);
 	private final ChaseStrip chaseStrip = mock(ChaseStrip.class);
-	private final PresentationScreen screen = new PresentationScreen(text, messages, preferences, menuScreen,
+	private final PresentationScreen screen = new PresentationScreen(bodies, text, messages, preferences, menuScreen,
 	        chaseStrip);
 
 	PresentationScreenTest() {
@@ -53,6 +54,22 @@ class PresentationScreenTest {
 
 		verify(chaseStrip).draw(g2d, frame, 500 - 9 * GameMainConstants.BLOCK_SIZE);
 		verify(menuScreen).draw(g2d, frame);
+	}
+
+	@Test
+	void noGhostWandersBehindTheMenuOutsideDebugMode() {
+		screen.draw(g2d, frame);
+
+		verify(bodies, never()).drawGhosts(any(), any());
+	}
+
+	@Test
+	void inDebugModeTheGhostsAndTheirCirclesComeBackBehindTheMenu() {
+		preferences.toggleDebugMode();
+
+		screen.draw(g2d, frame);
+
+		verify(bodies).drawGhosts(g2d, frame);
 	}
 
 	@Test

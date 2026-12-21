@@ -41,14 +41,16 @@ final class PresentationScreen implements GameScreen {
 	/** La bande de la poursuite, au-dessus du milieu du labyrinthe : le menu et son titre sont dessous. */
 	private static final int CHASE_TOP_OFFSET = 9 * GameMainConstants.BLOCK_SIZE;
 
+	private final BodiesDrawing bodies;
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final LocalPreferences preferences;
 	private final MenuScreen menuScreen;
 	private final ChaseStrip chaseStrip;
 
-	PresentationScreen(CenteredText text, ScreenMessages messages, LocalPreferences preferences,
-	        MenuScreen menuScreen, ChaseStrip chaseStrip) {
+	PresentationScreen(BodiesDrawing bodies, CenteredText text, ScreenMessages messages,
+	        LocalPreferences preferences, MenuScreen menuScreen, ChaseStrip chaseStrip) {
+		this.bodies = bodies;
 		this.menuScreen = menuScreen;
 		this.chaseStrip = chaseStrip;
 		this.text = text;
@@ -63,8 +65,16 @@ final class PresentationScreen implements GameScreen {
 		} else if (preferences.isShowHelpForXboxes()) {
 			text.spreadLines(g2d, frame, messages.all(XBOX_HELP_KEYS));
 		} else {
+			drawWanderingGhostsInDebugMode(g2d, frame);
 			chaseStrip.draw(g2d, frame, Math.max(0, frame.middleY() - CHASE_TOP_OFFSET));
 			menuScreen.draw(g2d, frame);
+		}
+	}
+
+	/** Les fantômes qui errent derrière le menu, avec leurs cercles d'attaque et leurs cibles : un outil de mise au point. */
+	private void drawWanderingGhostsInDebugMode(Graphics2D g2d, ScreenFrame frame) {
+		if (preferences.isDebugMode()) {
+			bodies.drawGhosts(g2d, frame);
 		}
 	}
 }
