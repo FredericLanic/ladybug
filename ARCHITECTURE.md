@@ -51,7 +51,7 @@ Un « battement » est un pas de temps du jeu : **25 par seconde**.
 2. **Le modèle** (`engine.model.GameModel.beat()`) : il fait avancer la partie selon son état (une classe par état : `GameModelGameIsPlaying`, `GameModelLadybugIsDead`…). Il lit les ordres des joueurs, déplace Ladybug et les fantômes (`body`) dans le labyrinthe (`maze`), compte les points.
 3. **La photo** : en fin de battement, le modèle publie un événement Spring, `EventGameModel`, qui contient un `GameSnapshot` fabriqué par `GameSnapshotFactory`.
 4. **Les spectateurs** : `CentralView` (le dessin), `GameSounds` (les sons) et `XboxOneController` (les vibrations de la manette) écoutent cet événement. Ils ne lisent que la photo, jamais le modèle vivant.
-5. **Les ordres** : `KeyboardController` et `XboxOneController` écrivent ce que veulent les joueurs dans des `PlayerInput` (via `PlayerInputs`, le tableau « qui joue quel personnage »). Le modèle les relit au battement suivant.
+5. **Les ordres** : `KeyboardController` et `XboxOneController` écrivent ce que veulent les joueurs dans des `PlayerInput` (via `PlayerInputs`, le tableau « qui joue quel personnage »). Le modèle les relit au battement suivant. Les ordres qui changent l'écran ou la partie (pause, quitter, retour au menu) passent par `ControlTarget` (`ladybug-desktop`, sans type Swing) : `LocalControlTarget` les renvoie au modèle du poste. La boucle (`SwingGameLoop`) fait lire les manettes avant chaque battement par `PadPolling` ; les vibrations restent sur l'événement.
 
 ```
  clavier / manette ──► PlayerInput ──► GameModel.beat() ──► GameSnapshot
