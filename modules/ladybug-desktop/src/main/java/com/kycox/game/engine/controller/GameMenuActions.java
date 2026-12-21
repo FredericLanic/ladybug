@@ -21,6 +21,8 @@ import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.menu.MenuSettings;
 import com.kycox.game.menu.OnlineProgress;
+import com.kycox.game.online.OnlineConnector;
+import com.kycox.game.protocol.GameSettings;
 
 import java.util.function.Consumer;
 
@@ -31,9 +33,12 @@ public class GameMenuActions implements MenuActions {
 
 	private final LocalRoom localRoom;
 
-	public GameMenuActions(GameModel gameModel, LocalRoom localRoom) {
+	private final OnlineConnector connector;
+
+	public GameMenuActions(GameModel gameModel, LocalRoom localRoom, OnlineConnector connector) {
 		this.gameModel = gameModel;
 		this.localRoom = localRoom;
+		this.connector = connector;
 	}
 
 	/** En solo, la lampe suit le niveau : le réglage ne concerne que le multijoueur. */
@@ -60,17 +65,19 @@ public class GameMenuActions implements MenuActions {
 
 	@Override
 	public void createOnline(MenuSettings settings, Consumer<OnlineProgress> progress) {
-		// branché à la connexion en 7d-3
+		// un seul joueur attendu : la salle distante (7e) change ce nombre
+		connector.connect(session -> session.createSession(1, new GameSettings(settings.litLamp(), settings.startLevel())),
+		        progress);
 	}
 
 	@Override
 	public void joinOnline(String code, Consumer<OnlineProgress> progress) {
-		// branché à la connexion en 7d-3
+		connector.connect(session -> session.joinSession(code), progress);
 	}
 
 	@Override
 	public void cancelOnline() {
-		// branché à la connexion en 7d-3
+		connector.cancel();
 	}
 
 	@Override

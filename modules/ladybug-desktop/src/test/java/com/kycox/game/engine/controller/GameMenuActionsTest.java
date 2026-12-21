@@ -25,6 +25,7 @@ import static org.mockito.Mockito.when;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.menu.MenuSettings;
+import com.kycox.game.online.OnlineConnector;
 
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +33,8 @@ import org.junit.jupiter.api.Test;
 class GameMenuActionsTest {
 	private final GameModel gameModel = mock(GameModel.class);
 	private final LocalRoom localRoom = mock(LocalRoom.class);
-	private final GameMenuActions actions = new GameMenuActions(gameModel, localRoom);
+	private final OnlineConnector connector = mock(OnlineConnector.class);
+	private final GameMenuActions actions = new GameMenuActions(gameModel, localRoom, connector);
 
 	@Test
 	void soloStartsAloneWithTheChosenSettings() {

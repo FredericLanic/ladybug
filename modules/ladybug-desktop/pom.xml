@@ -22,6 +22,12 @@
 			<artifactId>ladybug-core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- le client réseau : se connecter à une partie du serveur en ligne (7d) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- l'assemblage Spring du cœur, partagé avec le futur serveur (8.5d-3) -->
 		<dependency>
 			<groupId>com.kycox</groupId>
