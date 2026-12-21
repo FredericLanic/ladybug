@@ -63,7 +63,7 @@ final class PresentationScreen implements GameScreen {
 		} else if (preferences.isShowHelpForXboxes()) {
 			text.spreadLines(g2d, frame, messages.all(XBOX_HELP_KEYS));
 		} else {
-			chaseStrip.draw(g2d, frame, frame.middleY() - CHASE_TOP_OFFSET);
+			chaseStrip.draw(g2d, frame, Math.max(0, frame.middleY() - CHASE_TOP_OFFSET));
 			menuScreen.draw(g2d, frame);
 		}
 	}

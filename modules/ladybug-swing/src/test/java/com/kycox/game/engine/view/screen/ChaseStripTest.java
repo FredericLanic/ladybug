@@ -30,8 +30,10 @@ import static org.mockito.Mockito.when;
 
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.awt.image.ImageObserver;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -66,7 +68,7 @@ class ChaseStripTest {
 		strip = new ChaseStrip(ladybug, new MenuChase(), () -> now);
 	}
 
-	private java.util.List<Image> drawnImages() {
+	private List<Image> drawnImages() {
 		var images = ArgumentCaptor.forClass(Image.class);
 		verify(g2d, atLeastOnce()).drawImage(images.capture(), anyInt(), anyInt(), eq(observer));
 		return images.getAllValues();
@@ -126,7 +128,7 @@ class ChaseStripTest {
 	@Test
 	void theDrawingIsCutToTheStripAndTheFormerCutIsPutBack() {
 		now += 3_000;
-		var previous = new java.awt.Rectangle(0, 0, 5, 5);
+		var previous = new Rectangle(0, 0, 5, 5);
 		when(g2d.getClip()).thenReturn(previous);
 
 		strip.draw(g2d, frame, TOP);
@@ -139,11 +141,10 @@ class ChaseStripTest {
 
 	@Test
 	void theRunStartsWhenTheStripIsCreatedWhateverTheClockSays() {
-		var late = new ChaseStrip(ladybug, new MenuChase(), () -> now + 0);
+		strip.draw(g2d, frame, TOP);
 
-		late.draw(g2d, frame, TOP);
-
-		verify(g2d, atLeastOnce()).clipRect(0, TOP, WIDTH, MenuChase.STRIP_HEIGHT);
-		assertThat(drawnImages()).isNotEmpty();
+		var xs = ArgumentCaptor.forClass(Integer.class);
+		verify(g2d, atLeastOnce()).drawImage(any(Image.class), xs.capture(), anyInt(), eq(observer));
+		assertThat(xs.getAllValues()).allSatisfy(x -> assertThat(x + MenuChase.FIGURE_SIZE).isNotPositive());
 	}
 }

@@ -56,6 +56,15 @@ class PresentationScreenTest {
 	}
 
 	@Test
+	void theChaseNeverStartsAboveTheScreen() {
+		when(frame.middleY()).thenReturn(100);
+
+		screen.draw(g2d, frame);
+
+		verify(chaseStrip).draw(g2d, frame, 0);
+	}
+
+	@Test
 	void theKeyboardHelpReplacesTheMenuAndTheChase() {
 		preferences.setShowHelpForKeys(true);
 

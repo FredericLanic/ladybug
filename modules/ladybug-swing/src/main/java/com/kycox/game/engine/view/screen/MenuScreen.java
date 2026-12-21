@@ -220,6 +220,6 @@ final class MenuScreen {
 	private int boxWidth(ScreenFrame frame, List<Line> lines) {
 		var widest = lines.stream().filter(line -> line.kind().isEntry()).mapToInt(line -> entryBox.widthFor(line.text()))
 		        .max().orElse(0);
-		return Math.min(frame.width(), Math.max(MIN_BOX_WIDTH, widest));
+		return Math.min(frame.width() - 2 * BLOCK, Math.max(MIN_BOX_WIDTH, widest));
 	}
 }

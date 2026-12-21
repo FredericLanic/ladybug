@@ -67,6 +67,7 @@ final class EntryBox {
 		var top = baseline - metrics.getAscent() - PADDING_Y;
 		var height = metrics.getAscent() + metrics.getDescent() + 2 * PADDING_Y;
 		var previousStroke = g2d.getStroke();
+		var previousAntialiasing = g2d.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
 		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		if (state == State.SELECTED) {
 			g2d.setColor(FRAME);
@@ -76,6 +77,7 @@ final class EntryBox {
 		g2d.setColor(state == State.UNAVAILABLE ? UNAVAILABLE_FRAME : FRAME);
 		g2d.drawRoundRect(left, top, width, height, ARC, ARC);
 		g2d.setStroke(previousStroke);
+		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, previousAntialiasing);
 		text.line(g2d, frame, label, baseline, state == State.UNAVAILABLE ? UNAVAILABLE_TEXT : Color.white);
 	}
 }
