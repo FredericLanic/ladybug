@@ -87,14 +87,12 @@ public class OnlineGame {
 	}
 
 	private void tell(NoticeCode code) {
-		var ghost = session.character().orElse(null);
-		if (ghost == null) {
-			return;
-		}
-		switch (code) {
-		case GHOST_TAKEN_OVER -> messaging.addGhostTakenOver(ghost);
-		case GHOST_RETURNED -> messaging.addGhostReturned(ghost);
-		}
+		session.character().ifPresent(ghost -> {
+			switch (code) {
+			case GHOST_TAKEN_OVER -> messaging.addGhostTakenOver(ghost);
+			case GHOST_RETURNED -> messaging.addGhostReturned(ghost);
+			}
+		});
 	}
 
 	/** Le temps passe : le tampon rend les images dont l'heure est venue. */
