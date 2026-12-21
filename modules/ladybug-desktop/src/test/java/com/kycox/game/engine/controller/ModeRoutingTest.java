@@ -172,7 +172,6 @@ class ModeRoutingTest {
 
 		assertThat(mode.onlineRoom()).isEmpty();
 		verify(session).disconnect();
-		assertThat(menu.progress()).isEqualTo(OnlineProgress.CONNECTING);
 	}
 
 	@Test

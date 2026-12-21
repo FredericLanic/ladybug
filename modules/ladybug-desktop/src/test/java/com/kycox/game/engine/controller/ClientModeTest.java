@@ -84,6 +84,17 @@ class ClientModeTest {
 	}
 
 	@Test
+	void abandoningARoomClosesItAsLostAndCutsTheLink() {
+		mode.enterOnlineRoom(session);
+
+		mode.abandonOnlineRoom();
+
+		assertThat(mode.onlineRoom()).isEmpty();
+		verify(session).disconnect();
+		assertThat(mode.takeClosure()).contains(ClientMode.Closure.LOST);
+	}
+
+	@Test
 	void leavingWithoutARoomDoesNothing() {
 		mode.leaveOnlineRoom();
 
