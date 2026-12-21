@@ -41,7 +41,6 @@ import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.controller.LocalRoom.RosterButton;
 import com.kycox.game.engine.controller.LocalRoom.Seat;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
-import com.kycox.game.engine.view.images.GameFont;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -71,12 +70,12 @@ class RoomScreenTest {
 		when(snapshot.maze().nbrLines()).thenReturn(BLOCKS);
 		when(snapshot.ghosts()).thenReturn(List.of());
 		when(snapshot.ladybugs()).thenReturn(List.of());
-		frame = new ScreenFrame(snapshot, null);
+		frame = ScreenFrame.inWindow(snapshot, null, BLOCKS * GameMainConstants.BLOCK_SIZE, 720);
 		var metricsSource = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
-		var text = new CenteredText(GameFont.PACFONT.getDefaultFont(), metricsSource::getFontMetrics);
-		when(g2d.getFont()).thenReturn(GameFont.PACFONT.getDefaultFont());
+		var text = new CenteredText(MenuLayout.TEXT_FONT, metricsSource::getFontMetrics);
+		when(g2d.getFont()).thenReturn(MenuLayout.TEXT_FONT);
 		var characters = new CharacterViews(null, ladybugView, null);
-		screen = new RoomScreen(room, characters, mock(BodiesDrawing.class), text, new ScreenMessages(bundle));
+		screen = new RoomScreen(room, characters, text, new ScreenMessages(bundle));
 		when(room.ladybugCount()).thenReturn(2);
 		when(room.isUseful(RosterButton.ADD)).thenReturn(true);
 	}
@@ -88,12 +87,12 @@ class RoomScreenTest {
 	}
 
 	@Test
-	void anEmptyRoomShowsTheTitleTheLadybugCountAndTheHelp() {
+	void anEmptyRoomShowsTheLadybugCountAndTheHelp() {
 		when(room.seats()).thenReturn(List.of());
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).containsExactly("room.title", "room.ladybugs", "room.needLadybug", "room.join");
+		assertThat(askedKeys).containsExactly("room.ladybugs", "room.needLadybug", "room.join");
 	}
 
 	@Test
@@ -107,12 +106,12 @@ class RoomScreenTest {
 	}
 
 	@Test
-	void aSeatShowsTheCharacterAndTheDeviceInTheGameStyle() {
+	void aSeatShowsTheCharacterAndTheDevice() {
 		when(room.seats()).thenReturn(List.of(new Seat(InputSource.KEYBOARD_ZQSD, "Zorg", false)));
 
 		screen.draw(g2d, frame);
 
-		assertThat(drawnTexts()).contains("zORG", "room.device.KEYBOARD_ZQSD");
+		assertThat(drawnTexts()).contains("Zorg", "room.device.KEYBOARD_ZQSD");
 	}
 
 	@Test
@@ -153,7 +152,7 @@ class RoomScreenTest {
 	}
 
 	@Test
-	void theRosterButtonsAreLitWhenPressedAndGrayWhenUseless() {
+	void theRosterButtonsAreFilledWhenPressedAndGrayWhenUseless() {
 		when(room.seats()).thenReturn(List.of());
 		when(room.isLit(RosterButton.ADD)).thenReturn(true);
 
@@ -161,6 +160,6 @@ class RoomScreenTest {
 
 		var colors = ArgumentCaptor.forClass(Color.class);
 		verify(g2d, atLeastOnce()).setColor(colors.capture());
-		assertThat(colors.getAllValues()).contains(Color.yellow, Color.gray);
+		assertThat(colors.getAllValues()).contains(EntryBox.FRAME, new Color(0x444444));
 	}
 }

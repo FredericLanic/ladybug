@@ -18,8 +18,6 @@ package com.kycox.game.engine.view.screen;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.kycox.game.engine.view.images.GameFont;
-import com.kycox.game.tools.GameMainConstants;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -34,11 +32,9 @@ import java.util.Properties;
 import java.util.stream.Stream;
 
 /**
- * Les textes des salles s'écrivent avec la police du jeu, qui n'a pas tous les caractères ; ceux du menu, avec la
- * police simple de la page web, dans la largeur d'un bouton.
+ * Les textes du menu et des salles s'écrivent avec la police simple de la page web, dans la largeur d'un bouton.
  */
 class MenuTextsTest {
-	private static final int NARROWEST_MAZE_IN_BLOCKS = 15;
 	private static final int PADDING_IN_BUTTON = 20;
 
 	private static Properties load(String file) throws IOException {
@@ -58,25 +54,11 @@ class MenuTextsTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "/messages.properties", "/messages_fr.properties" })
-	void everyRoomTextFitsTheNarrowestMazeInTheGameFont(String file) throws IOException {
-		var font = GameFont.PACFONT.getDefaultFont();
-		var context = new FontRenderContext(null, true, false);
-
-		textsOf(load(file), "room.").forEach(text -> {
-			assertThat(font.canDisplayUpTo(text)).as(text).isEqualTo(-1);
-			assertThat(text).as(text).doesNotContainPattern("[0-9()]");
-			assertThat(font.getStringBounds(text, context).getWidth()).as(text)
-			        .isLessThan(NARROWEST_MAZE_IN_BLOCKS * GameMainConstants.BLOCK_SIZE);
-		});
-	}
-
-	@ParameterizedTest
-	@ValueSource(strings = { "/messages.properties", "/messages_fr.properties" })
-	void everyMenuTextFitsInAButtonInTheWebFont(String file) throws IOException {
+	void everyMenuAndRoomTextFitsInAButtonInTheWebFont(String file) throws IOException {
 		var font = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
 		var context = new FontRenderContext(null, true, false);
 
-		textsOf(load(file), "menu.", "credits.", "f1").forEach(text -> assertThat(font.getStringBounds(text, context).getWidth())
+		textsOf(load(file), "menu.", "credits.", "f1", "room.").forEach(text -> assertThat(font.getStringBounds(text, context).getWidth())
 		        .as(text).isLessThan(MenuLayout.BOX_WIDTH - PADDING_IN_BUTTON));
 	}
 }

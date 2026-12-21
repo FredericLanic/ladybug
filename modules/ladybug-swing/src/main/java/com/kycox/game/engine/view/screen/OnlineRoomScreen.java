@@ -27,28 +27,19 @@ import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.OnlineRoom;
 import com.kycox.game.engine.controller.RoomPicture;
+import com.kycox.game.menu.ClickZones.Bounds;
 import com.kycox.game.menu.CopyFeedback;
-import com.kycox.game.tools.GameMainConstants;
 
 /**
- * La salle d'une session du serveur : le code à donner aux invités, le nombre de Ladybug et de
- * joueurs, une ligne par joueur et ce qu'il reste à faire. Elle dessine ce que
- * {@link OnlineRoom} lui montre ; le serveur décide.
+ * La salle d'une session du serveur, comme la colonne de la page web : un cadre pour le code et le lien à copier, un
+ * cadre pour le nombre de joueurs et de Ladybug et une ligne par joueur, puis ce qu'il reste à faire. Elle dessine
+ * ce que {@link OnlineRoom} lui montre ; le serveur décide.
  */
 final class OnlineRoomScreen implements GameScreen {
-	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
-	private static final int ROW_SPACING = BLOCK * 5 / 4;
-	/** La page se mesure en demi-lignes : titre, code et lien à copier, joueurs, Ladybug, les sièges, le pied et l'aide. */
-	private static final int TITLE_ROW = 0;
-	private static final int CODE_LABEL_ROW = 2;
-	private static final int CODE_VALUE_ROW = 4;
-	private static final int LINK_LABEL_ROW = 6;
-	private static final int LINK_VALUE_ROW = 8;
-	private static final int PLAYERS_ROW = 11;
-	private static final int LADYBUGS_ROW = 13;
-	private static final int FIRST_SEAT_ROW = 16;
-	/** Les demi-lignes autour des sièges : celles d'avant (jusqu'au premier siège) et le pied avec l'aide. */
-	private static final int FIXED_HALF_ROWS = FIRST_SEAT_ROW + 3;
+	private static final int CODE_SIZE = 20;
+	private static final int LINK_SIZE = 12;
+	/** Le nombre de joueurs et de Ladybug est dans une petite zone à droite de son nom. */
+	private static final int COUNT_WIDTH = 56;
 
 	private static final Map<RoomPicture.Refusal, String> REFUSAL_KEYS = Map.of(
 	        RoomPicture.Refusal.CHARACTER_TAKEN, "room.online.refused.character",
@@ -58,58 +49,74 @@ final class OnlineRoomScreen implements GameScreen {
 	        RoomPicture.Refusal.OTHER, "room.online.refused");
 
 	private final ClientMode mode;
-	private final BodiesDrawing bodies;
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final SeatRowPainter seatPainter;
 	private final CopyRow copyRow;
+	private final ControlBox countBox;
 	/** Les couleurs des Ladybug de la salle courante, lues par le dessin d'une ligne. */
 	private Map<String, LadybugColor> ladybugColors = Map.of();
 
-	OnlineRoomScreen(ClientMode mode, CharacterViews characters, BodiesDrawing bodies, CenteredText text,
-	        ScreenMessages messages, CopyRow copyRow) {
+	/** @param text écrit avec la police du menu */
+	OnlineRoomScreen(ClientMode mode, CharacterViews characters, CenteredText text, ScreenMessages messages,
+	        CopyRow copyRow) {
 		this.copyRow = copyRow;
 		this.mode = mode;
-		this.bodies = bodies;
 		this.text = text;
 		this.messages = messages;
+		this.countBox = new ControlBox(text.withFont(MenuLayout.CONTROL_FONT));
 		this.seatPainter = new SeatRowPainter(characters, text, messages,
 		        (name, frame) -> Optional.ofNullable(ladybugColors.get(name)));
 	}
 
+	/** La salle est sur fond noir, comme la page web : pas de labyrinthe derrière elle. */
+	@Override
+	public boolean showsMaze() {
+		return false;
+	}
+
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
-		bodies.drawGhosts(g2d, frame);
 		mode.onlineRoom().flatMap(OnlineRoom::picture).ifPresentOrElse(picture -> draw(g2d, frame, picture),
 		        () -> text.oneLine(g2d, frame, messages.get("room.online.opening")));
 	}
 
 	private void draw(Graphics2D g2d, ScreenFrame frame, RoomPicture picture) {
 		ladybugColors = picture.ladybugColors();
-		var top = frame.middleY() - (picture.seats().size() * 2 + FIXED_HALF_ROWS) * ROW_SPACING / 4;
-		text.line(g2d, frame, messages.get("room.online.title"), rowAt(top, TITLE_ROW), Color.white);
-		// le code et le lien portent des chiffres : la police du jeu n'en a pas
-		copyRow.draw(g2d, frame, messages.get("room.online.code"), picture.code(), CopyFeedback.Target.CODE,
-		        rowAt(top, CODE_LABEL_ROW), rowAt(top, CODE_VALUE_ROW));
-		if (!picture.invitation().isEmpty()) {
-			copyRow.draw(g2d, frame, messages.get("room.online.invitation"), picture.invitation(),
-			        CopyFeedback.Target.LINK, rowAt(top, LINK_LABEL_ROW), rowAt(top, LINK_VALUE_ROW));
+		var invite = drawInvitation(g2d, frame, picture);
+		var room = new RoomFrame(frame, invite.nextTop(), 2 + picture.seats().size());
+		room.draw(g2d);
+		drawCount(g2d, room.row(0), messages.get("room.online.players"), picture.expectedPlayers());
+		drawCount(g2d, room.row(1), messages.get("room.ladybugs"), picture.ladybugCount());
+		var seats = picture.seats();
+		for (var i = 0; i < seats.size(); i++) {
+			seatPainter.draw(g2d, frame, lineOf(seats.get(i)), room.row(2 + i));
 		}
-		text.line(g2d, frame, messages.withRomanNumber("room.online.players", picture.expectedPlayers()),
-		        rowAt(top, PLAYERS_ROW), Color.white);
-		text.line(g2d, frame, messages.withRomanNumber("room.ladybugs", picture.ladybugCount()),
-		        rowAt(top, LADYBUGS_ROW), Color.white);
-		var baseline = rowAt(top, FIRST_SEAT_ROW);
-		for (var seat : picture.seats()) {
-			seatPainter.draw(g2d, frame, lineOf(seat), baseline);
-			baseline += ROW_SPACING;
-		}
-		drawFooter(g2d, frame, picture, baseline + ROW_SPACING / 2);
+		drawFooter(g2d, frame, picture, room.nextTop());
 	}
 
-	/** La ligne de base de la demi-ligne {@code halfRows}, comptée depuis le haut de la page. */
-	private static int rowAt(int top, int halfRows) {
-		return top + ROW_SPACING * halfRows / 2;
+	/** Le cadre du code et, si le serveur est connu, du lien d'invitation. */
+	private RoomFrame drawInvitation(Graphics2D g2d, ScreenFrame frame, RoomPicture picture) {
+		var hasLink = !picture.invitation().isEmpty();
+		var invite = new RoomFrame(frame, MenuLayout.top(frame), hasLink ? 2 : 1);
+		invite.draw(g2d);
+		copyRow.draw(g2d, invite.row(0), messages.get("room.online.code"), picture.code(), CopyFeedback.Target.CODE,
+		        CODE_SIZE);
+		if (hasLink) {
+			copyRow.draw(g2d, invite.row(1), messages.get("room.online.invitation"), picture.invitation(),
+			        CopyFeedback.Target.LINK, LINK_SIZE);
+		}
+		return invite;
+	}
+
+	/** Un nom à gauche, son nombre dans une petite zone à droite. */
+	private void drawCount(Graphics2D g2d, Bounds row, String label, int count) {
+		var metrics = text.metrics();
+		g2d.setFont(metrics.getFont());
+		g2d.setColor(Color.white);
+		g2d.drawString(label, row.x(), MenuLayout.baselineIn(metrics, row.y(), row.height()));
+		countBox.draw(g2d, new Bounds(row.x() + row.width() - COUNT_WIDTH, row.y(), COUNT_WIDTH, row.height()),
+		        Integer.toString(count), ControlBox.State.NORMAL);
 	}
 
 	private SeatRowPainter.Line lineOf(RoomPicture.Seat seat) {
@@ -119,9 +126,10 @@ final class OnlineRoomScreen implements GameScreen {
 	}
 
 	/** Le décompte s'il court, sinon ce qu'il reste à faire ; un refus du serveur passe avant l'aide. */
-	private void drawFooter(Graphics2D g2d, ScreenFrame frame, RoomPicture picture, int baseline) {
+	private void drawFooter(Graphics2D g2d, ScreenFrame frame, RoomPicture picture, int top) {
+		var baseline = MenuLayout.baselineIn(text.metrics(), top, RoomFrame.ROW_HEIGHT);
 		if (picture.countdown() > 0) {
-			text.line(g2d, frame, messages.withRomanNumber("room.online.countdown", picture.countdown()), baseline,
+			text.line(g2d, frame, messages.withNumber("room.online.countdown", picture.countdown()), baseline,
 			        Color.yellow);
 		} else if (picture.refusal().isPresent()) {
 			text.line(g2d, frame, messages.get(REFUSAL_KEYS.get(picture.refusal().get())), baseline, Color.red);
@@ -129,7 +137,7 @@ final class OnlineRoomScreen implements GameScreen {
 			text.line(g2d, frame, messages.get(nextStepKey(picture)), baseline, Color.white);
 		}
 		text.line(g2d, frame, messages.get(isReady(picture) ? "room.online.change" : "room.online.help"),
-		        baseline + ROW_SPACING, Color.white);
+		        baseline + RoomFrame.ROW_HEIGHT, Color.white);
 	}
 
 	/** Ce que ce poste a à faire : lancer, choisir un personnage, se déclarer prêt, ou attendre le départ. */

@@ -16,95 +16,88 @@
  */
 package com.kycox.game.engine.view.screen;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
 
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.controller.LocalRoom.RosterButton;
-import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.menu.ClickZones.Bounds;
 
 /**
- * La salle du poste : le nombre de Ladybug, puis une ligne par appareil (le
- * personnage et ses commandes), l'organisateur en jaune, et ce qu'il reste à
- * faire. Elle dessine, {@link LocalRoom} décide.
+ * La salle du poste, comme la colonne de la page web : un cadre avec le nombre de Ladybug, puis une ligne par appareil
+ * (le personnage et ses commandes), l'organisateur en jaune, et ce qu'il reste à faire. Elle dessine,
+ * {@link LocalRoom} décide.
  */
 final class RoomScreen implements GameScreen {
-	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
-	private static final int ROW_SPACING = BLOCK * 5 / 4;
-	private static final int BUTTON_SIZE = BLOCK * 3 / 4;
-	private static final int BUTTON_GAP = 8;
-	private static final int SIGN_HALF = BUTTON_SIZE / 4;
-	private static final Stroke BUTTON_LINE = new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+	private static final int SIGN_WIDTH = RoomFrame.ROW_HEIGHT;
+	private static final int COUNT_WIDTH = 40;
+	private static final int GAP = 8;
 
 	private final LocalRoom room;
 	private final SeatRowPainter seatPainter;
-	private final BodiesDrawing bodies;
 	private final CenteredText text;
 	private final ScreenMessages messages;
+	private final ControlBox controlBox;
 
-	RoomScreen(LocalRoom room, CharacterViews characters, BodiesDrawing bodies, CenteredText text,
-	        ScreenMessages messages) {
+	/** @param text écrit avec la police du menu */
+	RoomScreen(LocalRoom room, CharacterViews characters, CenteredText text, ScreenMessages messages) {
 		this.room = room;
 		this.seatPainter = new SeatRowPainter(characters, text, messages, SeatRowPainter::fromPhoto);
-		this.bodies = bodies;
 		this.text = text;
 		this.messages = messages;
+		this.controlBox = new ControlBox(text.withFont(MenuLayout.CONTROL_FONT));
+	}
+
+	/** La salle est sur fond noir, comme la page web : pas de labyrinthe derrière elle. */
+	@Override
+	public boolean showsMaze() {
+		return false;
 	}
 
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
-		bodies.drawGhosts(g2d, frame);
 		var seats = room.seats();
-		// titre, nombre de Ladybug, une ligne par appareil, puis deux lignes d'aide
-		var top = frame.middleY() - (seats.size() + 5) * ROW_SPACING / 2;
-		text.line(g2d, frame, messages.get("room.title"), top, Color.white);
-		text.line(g2d, frame, messages.withRomanNumber("room.ladybugs", room.ladybugCount()), top + ROW_SPACING,
-		        Color.white);
-		var baseline = top + 3 * ROW_SPACING;
-		// une lettre est posée sur sa ligne de base : son milieu est un peu plus haut
-		drawRosterButtons(g2d, frame, baseline - BLOCK / 4 + Math.max(0, seats.size() - 1) * ROW_SPACING / 2);
-		for (var seat : seats) {
-			seatPainter.draw(g2d, frame, lineOf(seat), baseline);
-			baseline += ROW_SPACING;
+		var roomFrame = new RoomFrame(frame, MenuLayout.top(frame), 1 + seats.size());
+		roomFrame.draw(g2d);
+		drawLadybugCount(g2d, roomFrame.row(0));
+		for (var i = 0; i < seats.size(); i++) {
+			seatPainter.draw(g2d, frame, lineOf(seats.get(i)), roomFrame.row(1 + i));
 		}
-		text.line(g2d, frame, messages.get(room.canLaunch() ? "room.launch" : "room.needLadybug"),
-		        baseline + ROW_SPACING / 2, Color.white);
-		text.line(g2d, frame, messages.get("room.join"), baseline + ROW_SPACING * 3 / 2, Color.white);
+		drawFooter(g2d, frame, roomFrame.nextTop());
+	}
+
+	/** Le nom à gauche ; à droite, « − », le nombre, puis « + ». */
+	private void drawLadybugCount(Graphics2D g2d, Bounds row) {
+		var metrics = text.metrics();
+		g2d.setFont(metrics.getFont());
+		g2d.setColor(Color.white);
+		g2d.drawString(messages.get("room.ladybugs"), row.x(), MenuLayout.baselineIn(metrics, row.y(), row.height()));
+		var right = row.x() + row.width();
+		var plus = new Bounds(right - SIGN_WIDTH, row.y(), SIGN_WIDTH, row.height());
+		var count = new Bounds(plus.x() - GAP - COUNT_WIDTH, row.y(), COUNT_WIDTH, row.height());
+		var minus = new Bounds(count.x() - GAP - SIGN_WIDTH, row.y(), SIGN_WIDTH, row.height());
+		controlBox.draw(g2d, minus, "−", stateOf(RosterButton.REMOVE));
+		controlBox.draw(g2d, count, Integer.toString(room.ladybugCount()), ControlBox.State.NORMAL);
+		controlBox.draw(g2d, plus, "+", stateOf(RosterButton.ADD));
+	}
+
+	/** Rempli quand la touche est pressée, grisé quand elle ne sert à rien. */
+	private ControlBox.State stateOf(RosterButton button) {
+		if (room.isLit(button)) {
+			return ControlBox.State.FOCUSED;
+		}
+		return room.isUseful(button) ? ControlBox.State.NORMAL : ControlBox.State.DISABLED;
+	}
+
+	private void drawFooter(Graphics2D g2d, ScreenFrame frame, int top) {
+		var baseline = MenuLayout.baselineIn(text.metrics(), top, RoomFrame.ROW_HEIGHT);
+		text.line(g2d, frame, messages.get(room.canLaunch() ? "room.launch" : "room.needLadybug"), baseline,
+		        Color.white);
+		text.line(g2d, frame, messages.get("room.join"), baseline + RoomFrame.ROW_HEIGHT, Color.white);
 	}
 
 	private SeatRowPainter.Line lineOf(LocalRoom.Seat seat) {
 		return new SeatRowPainter.Line(seat.character(), messages.get("room.device." + seat.device()),
 		        seat.organizer());
-	}
-
-	/** À droite de la liste : les boutons « + » au-dessus de « − », centrés sur elle. */
-	private void drawRosterButtons(Graphics2D g2d, ScreenFrame frame, int listMiddle) {
-		var x = frame.width() - 2 * BLOCK;
-		drawRosterButton(g2d, RosterButton.ADD, x, listMiddle - BUTTON_SIZE - BUTTON_GAP / 2);
-		drawRosterButton(g2d, RosterButton.REMOVE, x, listMiddle + BUTTON_GAP / 2);
-	}
-
-	private void drawRosterButton(Graphics2D g2d, RosterButton button, int x, int y) {
-		var previous = g2d.getStroke();
-		g2d.setColor(colorOf(button));
-		g2d.setStroke(BUTTON_LINE);
-		g2d.drawOval(x, y, BUTTON_SIZE, BUTTON_SIZE);
-		var centerX = x + BUTTON_SIZE / 2;
-		var centerY = y + BUTTON_SIZE / 2;
-		g2d.drawLine(centerX - SIGN_HALF, centerY, centerX + SIGN_HALF, centerY);
-		if (button == RosterButton.ADD) {
-			g2d.drawLine(centerX, centerY - SIGN_HALF, centerX, centerY + SIGN_HALF);
-		}
-		g2d.setStroke(previous);
-	}
-
-	/** Les couleurs du menu : jaune pour l'action, gris quand elle est impossible. */
-	private Color colorOf(RosterButton button) {
-		if (room.isLit(button)) {
-			return Color.yellow;
-		}
-		return room.isUseful(button) ? Color.white : Color.gray;
 	}
 }
