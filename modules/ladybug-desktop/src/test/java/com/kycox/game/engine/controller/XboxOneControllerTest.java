@@ -89,7 +89,7 @@ class XboxOneControllerTest {
 		when(humanGhost.getPlayerInput()).thenReturn(ghostInput);
 		when(humanGhost.getName()).thenReturn("Krok"); // la table du salon trouve les fantômes par leur nom (20.4)
 		when(ghostsGroup.getHumanGhosts()).thenReturn(List.of(humanGhost));
-		controller = new XboxOneController(padManager, messaging, properties, preferences,
+		controller = new XboxOneController(new LocalControlTarget(model), padManager, messaging, properties, preferences,
 		        playerInputs, ladybugPad, ghostPad, menu, localRoom);
 		when(model.getLadybug()).thenReturn(ladybug);
 		when(model.getUnComputedGhost()).thenReturn(Optional.empty());
@@ -102,7 +102,7 @@ class XboxOneControllerTest {
 	private void press(PadState ladybugState, PadState ghostState) {
 		ladybugPad.readCurrentState(ladybugState);
 		ghostPad.readCurrentState(ghostState);
-		controller.handleRequests(model, snapshot);
+		controller.handleRequests(snapshot);
 	}
 
 	private void press(Pad ladybugState) {
