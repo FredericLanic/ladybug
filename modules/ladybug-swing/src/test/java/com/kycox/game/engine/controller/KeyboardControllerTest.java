@@ -99,6 +99,7 @@ class KeyboardControllerTest {
 	/** « Multijoueur sur ce poste » : la deuxième entrée du menu. */
 	private void chooseLocalMultiplayer() {
 		press(KeyEvent.VK_DOWN);
+		press(KeyEvent.VK_DOWN);
 		press(KeyEvent.VK_SPACE);
 	}
 
@@ -190,7 +191,7 @@ class KeyboardControllerTest {
 
 	@Test
 	void theStartLevelChosenInTheSettingsIsPlayed() {
-		// solo, local, web, puis les paramètres (l'entrée web est allumée depuis 7f)
+		// solo, web, local, puis les paramètres (l'entrée web est allumée depuis 7f)
 		int[] toSettingsLevelThreeAndBack = { KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_SPACE,
 		        KeyEvent.VK_DOWN, KeyEvent.VK_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_ESCAPE, KeyEvent.VK_UP,
 		        KeyEvent.VK_UP, KeyEvent.VK_UP };

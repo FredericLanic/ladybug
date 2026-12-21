@@ -52,7 +52,6 @@ class KeyboardControllerCodeTest {
 		when(target.phase()).thenReturn(ControlPhase.MENU);
 		when(actions.isOnlineAvailable()).thenReturn(true);
 		menu.apply(MenuCommand.DOWN);
-		menu.apply(MenuCommand.DOWN);
 		menu.apply(MenuCommand.CONFIRM); // multijoueur web
 		menu.apply(MenuCommand.DOWN);
 		menu.apply(MenuCommand.CONFIRM); // rejoindre
