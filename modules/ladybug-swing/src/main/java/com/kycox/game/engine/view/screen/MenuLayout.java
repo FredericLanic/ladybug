@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view.screen;
 
+import java.awt.Font;
 import java.awt.FontMetrics;
 
 /**
@@ -37,6 +38,11 @@ final class MenuLayout {
 	static final int BOX_HEIGHT = 38;
 	/** D'un bouton au suivant : sa hauteur et 8 pixels de marge de chaque côté, qui se rejoignent. */
 	private static final int BOX_PITCH = 46;
+
+	/** La police des textes du menu et des salles : celle de la page web, simple, de 16 pixels. */
+	static final Font TEXT_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
+	/** La police des boutons, listes et champs des cadres : 14 pixels. */
+	static final Font CONTROL_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
 
 	private MenuLayout() {
 	}
@@ -68,6 +74,11 @@ final class MenuLayout {
 
 	/** La ligne de base d'un texte centré en hauteur dans un bouton dont voici le bord haut. */
 	static int baselineIn(FontMetrics metrics, int boxTop) {
-		return boxTop + (BOX_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2;
+		return baselineIn(metrics, boxTop, BOX_HEIGHT);
+	}
+
+	/** La ligne de base d'un texte centré en hauteur dans une zone de cette hauteur. */
+	static int baselineIn(FontMetrics metrics, int top, int height) {
+		return top + (height + metrics.getAscent() - metrics.getDescent()) / 2;
 	}
 }
