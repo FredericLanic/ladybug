@@ -20,7 +20,7 @@ import java.awt.Graphics2D;
 
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.snapshot.GameSnapshot;
-import com.kycox.game.snapshot.LadybugSnapshot;
+import com.kycox.game.snapshot.FollowedCharacter;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.visibility.VisibilityRule;
@@ -42,14 +42,14 @@ public final class FirstPersonView {
 	}
 
 	public void draw(Graphics2D g2d, GameSnapshot snapshot, int width, int height) {
-		snapshot.playerLadybug().ifPresent(ladybug -> drawFrom(g2d, snapshot, ladybug, width, height));
+		snapshot.followedCharacter().ifPresent(followed -> drawFrom(g2d, snapshot, followed, width, height));
 	}
 
-	private void drawFrom(Graphics2D g2d, GameSnapshot snapshot, LadybugSnapshot ladybug, int width, int height) {
-		preferences.followFpsHeading(ladybug.viewDirection());
+	private void drawFrom(Graphics2D g2d, GameSnapshot snapshot, FollowedCharacter followed, int width, int height) {
+		preferences.followFpsHeading(followed.direction());
 		var heading = preferences.getFpsHeading();
-		var cameraX = (double) ladybug.position().x() / GameMainConstants.BLOCK_SIZE + 0.5;
-		var cameraY = (double) ladybug.position().y() / GameMainConstants.BLOCK_SIZE + 0.5;
+		var cameraX = (double) followed.position().x() / GameMainConstants.BLOCK_SIZE + 0.5;
+		var cameraY = (double) followed.position().y() / GameMainConstants.BLOCK_SIZE + 0.5;
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
 		var sprites = FpsSprites.of(snapshot, visibility);
 		// la caméra tourne en douceur vers le cap ; les commandes, elles, suivent le cap exact (un quart de tour)

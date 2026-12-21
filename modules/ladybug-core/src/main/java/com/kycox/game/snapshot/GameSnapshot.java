@@ -92,12 +92,26 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 	}
 
 	/**
-	 * La vue à la première personne n'a qu'une caméra : elle demande un joueur seul,
-	 * qui dirige un Ladybug, et, en réseau, que ce joueur soit celui du poste.
+	 * La vue à la première personne n'a qu'une caméra : elle demande qu'une seule personne
+	 * joue à ce poste, avec un Ladybug ou un fantôme.
 	 */
 	public boolean allowsFirstPersonView() {
-		return lives.size() == 1 && lives.getFirst() instanceof LivesSnapshot.OfLadybug alone
-		        && viewpoint.mayFollow(alone.name());
+		return followedCharacter().isPresent();
+	}
+
+	/** Le personnage que suit la caméra de ce poste, s'il est dans la photo. */
+	public Optional<FollowedCharacter> followedCharacter() {
+		return viewpoint.followed(lives).flatMap(name -> ladybugNamed(name).or(() -> ghostNamed(name)));
+	}
+
+	private Optional<FollowedCharacter> ladybugNamed(String name) {
+		return ladybugs.stream().filter(ladybug -> ladybug.name().equals(name)).findFirst()
+		        .map(ladybug -> new FollowedCharacter(name, ladybug.position(), ladybug.viewDirection(), false));
+	}
+
+	private Optional<FollowedCharacter> ghostNamed(String name) {
+		return ghosts.stream().filter(ghost -> ghost.name().equals(name)).findFirst()
+		        .map(ghost -> new FollowedCharacter(name, ghost.position(), ghost.direction(), true));
 	}
 
 	private Optional<LadybugSnapshot> firstPlayerLadybug() {

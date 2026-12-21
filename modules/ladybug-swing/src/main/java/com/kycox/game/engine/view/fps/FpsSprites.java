@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view.fps;
 
 import java.awt.Color;
@@ -9,6 +25,7 @@ import com.kycox.game.visibility.VisibilityRule;
 import com.kycox.game.engine.view.fps.FpsRenderer.Kind;
 import com.kycox.game.engine.view.fps.FpsRenderer.Sprite;
 import com.kycox.game.engine.view.ghost.GhostPalette;
+import com.kycox.game.snapshot.FollowedCharacter;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.tools.GameMainConstants;
@@ -61,6 +78,9 @@ public final class FpsSprites {
 			        : new Sprite(x, y, POINT_RADIUS, POINT_LIFT, POINT_COLOR));
 		}
 		for (var ghost : visibleGhosts(snapshot, visibility)) {
+			if (isTheCamera(ghost, snapshot)) {
+				continue;
+			}
 			var scared = isScared(ghost);
 			sprites.add(new Sprite((double) ghost.position().x() / block + 0.5, (double) ghost.position().y() / block + 0.5,
 			        GHOST_RADIUS, GHOST_LIFT, scared ? SCARED_COLOR : GhostPalette.of(ghost.color()),
@@ -79,6 +99,12 @@ public final class FpsSprites {
 		        .filter(ghost -> !ghost.dying() && ghost.status() != GhostStatus.DYING)
 		        .filter(ghost -> visibility.isGhostVisible(ghost.position(), !ghost.computed()))
 		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), hiddenCells)).toList();
+	}
+
+	/** La caméra est dans le fantôme que joue ce poste : il ne se dessine pas devant ses propres yeux. */
+	private static boolean isTheCamera(GhostSnapshot ghost, GameSnapshot snapshot) {
+		return snapshot.followedCharacter().filter(FollowedCharacter::ghost)
+		        .map(followed -> followed.name().equals(ghost.name())).orElse(false);
 	}
 
 	/** Un fantôme effrayé : il a peur de Ladybug, qui vient de manger une méga-gomme. */
