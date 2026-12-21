@@ -22,21 +22,39 @@ import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 
 /**
- * Ce qu'un écran reçoit pour se dessiner : la photo du battement, et le
- * composant qui suit le chargement des images.
+ * Ce qu'un écran reçoit pour se dessiner : la photo du battement, le composant qui suit le chargement des images, et
+ * la zone où il dessine. Cette zone est celle du labyrinthe ; un écran sans labyrinthe, comme le menu, reçoit
+ * toute la fenêtre ({@link #inWindow}).
+ *
+ * @param windowWidth  la largeur de la fenêtre en pixels, ou {@link #MAZE_AREA} quand la zone est celle du labyrinthe
+ * @param windowHeight la hauteur de la fenêtre en pixels, ou {@link #MAZE_AREA}
  */
-public record ScreenFrame(GameSnapshot snapshot, ImageObserver observer) {
-	/** Largeur du labyrinthe en pixels (étape 4.4 : calculée par la vue). */
+public record ScreenFrame(GameSnapshot snapshot, ImageObserver observer, int windowWidth, int windowHeight) {
+	/** La zone de dessin est celle du labyrinthe : pas de fenêtre. */
+	static final int MAZE_AREA = 0;
+
+	/** Un cadre dont la zone de dessin est celle du labyrinthe. */
+	public ScreenFrame(GameSnapshot snapshot, ImageObserver observer) {
+		this(snapshot, observer, MAZE_AREA, MAZE_AREA);
+	}
+
+	/** Un cadre dont la zone de dessin est toute la fenêtre, pour un écran qui n'a pas besoin du labyrinthe. */
+	public static ScreenFrame inWindow(GameSnapshot snapshot, ImageObserver observer, int width, int height) {
+		return new ScreenFrame(snapshot, observer, width, height);
+	}
+
+	/** Largeur de la zone de dessin en pixels : celle du labyrinthe, ou celle de la fenêtre. */
 	public int width() {
-		return snapshot.maze().nbrBlocksByLine() * GameMainConstants.BLOCK_SIZE;
+		return windowWidth != MAZE_AREA ? windowWidth
+		        : snapshot.maze().nbrBlocksByLine() * GameMainConstants.BLOCK_SIZE;
 	}
 
-	/** Hauteur du labyrinthe en pixels. */
+	/** Hauteur de la zone de dessin en pixels : celle du labyrinthe, ou celle de la fenêtre. */
 	public int height() {
-		return snapshot.maze().nbrLines() * GameMainConstants.BLOCK_SIZE;
+		return windowHeight != MAZE_AREA ? windowHeight : snapshot.maze().nbrLines() * GameMainConstants.BLOCK_SIZE;
 	}
 
-	/** Ordonnée du milieu du labyrinthe. */
+	/** Ordonnée du milieu de la zone de dessin. */
 	public int middleY() {
 		return height() / 2;
 	}

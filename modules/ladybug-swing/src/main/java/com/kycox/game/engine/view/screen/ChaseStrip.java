@@ -40,7 +40,8 @@ import com.kycox.game.tools.Position;
  * images du jeu (fantômes de couleur, apeurés au retour, Ladybug qui croque).
  */
 public final class ChaseStrip {
-	private static final LadybugColor LADYBUG_COLOR = LadybugColor.RED;
+	/** La couleur du Ladybug du menu : la poursuite et le titre montrent le même. */
+	static final LadybugColor MENU_LADYBUG_COLOR = LadybugColor.BLUE;
 
 	private final LadybugView ladybug;
 	private final MenuChase chase;
@@ -72,7 +73,7 @@ public final class ChaseStrip {
 
 	private Image imageOf(ChaseFigure figure) {
 		if (figure.role() == Role.LADYBUG) {
-			return ladybug.getChompingImage(figure.mouthFrame(), directionOf(figure.heading()), LADYBUG_COLOR);
+			return ladybug.getChompingImage(figure.mouthFrame(), directionOf(figure.heading()), MENU_LADYBUG_COLOR);
 		}
 		var scared = figure.role() == Role.SCARED_GHOST;
 		// apeurés, les fantômes sont tous gris : une seule image par direction

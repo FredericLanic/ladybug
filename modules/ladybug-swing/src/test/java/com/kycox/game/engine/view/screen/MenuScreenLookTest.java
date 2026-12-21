@@ -99,7 +99,7 @@ class MenuScreenLookTest {
 	void theTitleCarriesTheLadybugOfTheGame() {
 		screen.draw(g2d, frame);
 
-		verify(ladybug).getStaticView(LadybugColor.RED);
+		verify(ladybug).getStaticView(LadybugColor.BLUE);
 	}
 
 	@Test
@@ -157,9 +157,9 @@ class MenuScreenLookTest {
 		assertThat(count(FILLED)).isGreaterThan(6 * 48 * 30);
 	}
 
-	/** Le centre du premier cadre : la première entrée est à 1,5 case au-dessus des suivantes, tout en haut du menu. */
-	private int firstEntryY() {
-		return SIZE / 2 - 5 * 72 / 2;
+	/** Un point au milieu du bouton de ce rang, en commençant à 0. */
+	private int entryY(int index) {
+		return MenuLayout.boxTop(frame, index) + MenuLayout.BOX_HEIGHT / 2;
 	}
 
 	@Test
@@ -167,11 +167,11 @@ class MenuScreenLookTest {
 		when(actions.isOnlineAvailable()).thenReturn(true);
 		screen.draw(g2d, frame);
 
-		// la deuxième entrée : « Multijoueur local »
-		var secondY = firstEntryY() + 72 - 10;
-		assertThat(zones.hover(SIZE / 2, secondY)).isTrue();
+		// la troisième entrée : le jeu sur ce poste
+		var thirdY = entryY(2);
+		assertThat(zones.hover(SIZE / 2, thirdY)).isTrue();
 		assertThat(menu.selectedEntry()).isEqualTo(DesktopMenu.Entry.LOCAL_MULTIPLAYER);
-		assertThat(zones.click(SIZE / 2, firstEntryY() + 4 * 72 - 10)).isTrue();
+		assertThat(zones.click(SIZE / 2, entryY(4))).isTrue();
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
 	}
 
@@ -180,7 +180,7 @@ class MenuScreenLookTest {
 		when(actions.isOnlineAvailable()).thenReturn(false);
 		screen.draw(g2d, frame);
 
-		assertThat(zones.click(SIZE / 2, firstEntryY() + 2 * 72 - 10)).isFalse();
+		assertThat(zones.click(SIZE / 2, entryY(1))).isFalse();
 	}
 
 	@Test
@@ -188,7 +188,7 @@ class MenuScreenLookTest {
 		screen.draw(g2d, frame);
 
 		assertThat(zones.hover(SIZE / 2, 20)).isFalse();
-		assertThat(zones.hover(SIZE / 2, firstEntryY() + 5 * 72 - 10)).isFalse();
+		assertThat(zones.hover(SIZE / 2, entryY(5))).isFalse();
 	}
 
 	@Test

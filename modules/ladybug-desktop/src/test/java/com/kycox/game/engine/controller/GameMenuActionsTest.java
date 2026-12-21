@@ -93,16 +93,16 @@ class GameMenuActionsTest {
 
 	@Test
 	@SuppressWarnings("unchecked")
-	void creatingOnlineAsksForASessionWithTheChosenSettings() {
+	void creatingOnlineAsksForASessionOfTheChosenSizeAndSettings() {
 		var progress = mock(Consumer.class);
 		var entered = ArgumentCaptor.forClass(Consumer.class);
 		var session = mock(OnlineSession.class);
 
-		actions.createOnline(new MenuSettings(true, 4, 1), progress);
+		actions.createOnline(new MenuSettings(true, 4, 1), 3, progress);
 		verify(connector).connect(entered.capture(), any());
 		entered.getValue().accept(session);
 
-		verify(session).createSession(1, new GameSettings(true, 4));
+		verify(session).createSession(3, new GameSettings(true, 4));
 	}
 
 	@Test
@@ -141,7 +141,7 @@ class GameMenuActionsTest {
 	void aFailureDoesNotEnterTheRoom() {
 		var menuProgress = mock(Consumer.class);
 		var progress = ArgumentCaptor.forClass(Consumer.class);
-		actions.createOnline(new MenuSettings(false, 1, 1), menuProgress);
+		actions.createOnline(new MenuSettings(false, 1, 1), 2, menuProgress);
 		verify(connector).connect(any(), progress.capture());
 
 		progress.getValue().accept(OnlineProgress.UNREACHABLE);
@@ -155,7 +155,7 @@ class GameMenuActionsTest {
 	void aConnectionCancelledBeforeTheAnswerEntersNothing() {
 		var progress = ArgumentCaptor.forClass(Consumer.class);
 		when(connector.session()).thenReturn(Optional.empty());
-		actions.createOnline(new MenuSettings(false, 1, 1), mock(Consumer.class));
+		actions.createOnline(new MenuSettings(false, 1, 1), 2, mock(Consumer.class));
 		verify(connector).connect(any(), progress.capture());
 
 		progress.getValue().accept(OnlineProgress.CONNECTED);

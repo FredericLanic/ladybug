@@ -17,6 +17,7 @@
 package com.kycox.game.engine.view.screen;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,24 +25,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.OnlineProgress;
 import com.kycox.game.preferences.LocalPreferences;
-import com.kycox.game.tools.GameMainConstants;
 
 /** Le menu d'accueil, dessiné d'après l'état de {@link DesktopMenu} : le titre, puis les entrées encadrées. */
 final class MenuScreen {
-	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
-	private static final int LINE_SPACING = BLOCK * 3 / 2;
-	/** Le titre est toujours au même endroit, au-dessus du milieu du labyrinthe : les entrées s'ouvrent dessous. */
-	private static final int TITLE_ABOVE_MIDDLE = 6 * BLOCK + BLOCK / 2;
+	/** La police du menu est celle de la page web : une police simple de 16 pixels. */
+	private static final Font MENU_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
 	private static final String TITLE = "Ladybug";
-	private static final LadybugColor TITLE_LADYBUG_COLOR = LadybugColor.RED;
-	/** Les cadres ne sont jamais plus étroits que cela, même autour d'un mot court. */
-	private static final int MIN_BOX_WIDTH = 6 * BLOCK;
 	private static final Color FAILURE = Color.red;
 	private static final Color YELLOW = Color.yellow;
 	private static final List<String> CREDIT_KEYS = List.of("credits.author", "credits.licence",
@@ -54,26 +48,27 @@ final class MenuScreen {
 	private final LadybugView ladybug;
 	private final EntryBox entryBox;
 	private final ClickZones clickZones;
+	private final OnlineForm onlineForm;
 
 	MenuScreen(DesktopMenu menu, CenteredText text, ScreenMessages messages, LocalPreferences preferences,
 	        LadybugView ladybug, ClickZones clickZones) {
 		this.clickZones = clickZones;
 		this.menu = menu;
-		this.text = text;
+		this.text = text.withFont(MENU_FONT);
 		this.messages = messages;
 		this.preferences = preferences;
 		this.ladybug = ladybug;
-		this.entryBox = new EntryBox(text);
+		this.entryBox = new EntryBox(this.text);
+		this.onlineForm = new OnlineForm(menu, this.text, messages, clickZones);
 	}
 
 	void draw(Graphics2D g2d, ScreenFrame frame) {
-		text.title(g2d, frame, TITLE, frame.middleY() - TITLE_ABOVE_MIDDLE,
-		        ladybug.getStaticView(TITLE_LADYBUG_COLOR));
+		text.title(g2d, frame, TITLE, MenuLayout.titleBaseline(frame),
+		        ladybug.getStaticView(ChaseStrip.MENU_LADYBUG_COLOR));
 		drawLines(g2d, frame, switch (menu.screen()) {
-		case MAIN -> mainLines();
+		case MAIN, ONLINE -> mainLines();
 		case SETTINGS -> settingsLines();
 		case CREDITS -> creditsLines();
-		case ONLINE -> onlineLines();
 		case ONLINE_CODE -> codeLines();
 		case ONLINE_STATUS -> statusLines();
 		});
@@ -85,7 +80,7 @@ final class MenuScreen {
 		PLAIN,
 		/** Un message d'échec, en rouge. */
 		FAILURE,
-		/** Le code de session, avec la police du système : le code a des chiffres. */
+		/** Le code de session, en jaune. */
 		CODE,
 		/** Une entrée qu'on peut choisir. */
 		ENTRY,
@@ -93,10 +88,6 @@ final class MenuScreen {
 		SELECTED_ENTRY,
 		/** Une entrée qu'on ne peut pas choisir. */
 		UNAVAILABLE_ENTRY;
-
-		boolean isEntry() {
-			return this == ENTRY || this == SELECTED_ENTRY || this == UNAVAILABLE_ENTRY;
-		}
 
 		EntryBox.State boxState() {
 			return switch (this) {
@@ -124,6 +115,9 @@ final class MenuScreen {
 	private List<Line> mainLines() {
 		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(label(entry), kindOf(entry),
 		        () -> menu.hover(entry), () -> menu.click(entry))).toList();
+		if (menu.screen() == DesktopMenu.Screen.ONLINE) {
+			return lines;
+		}
 		var hint = preferences.isAtLeastOneXboxOneConnected() ? "f1OrViewForHelp" : "f1ForHelp";
 		return append(lines, Line.plain(messages.get(hint)));
 	}
@@ -155,8 +149,8 @@ final class MenuScreen {
 		var settings = menu.settings();
 		return switch (row) {
 		case LIT_LAMP -> messages.get("menu.lamp") + " " + messages.get(settings.litLamp() ? "menu.on" : "menu.off");
-		case START_LEVEL -> messages.withRomanNumber("menu.start.level", settings.startLevel());
-		case LADYBUG_COUNT -> messages.withRomanNumber("menu.ladybugs", settings.ladybugCount());
+		case START_LEVEL -> messages.withNumber("menu.start.level", settings.startLevel());
+		case LADYBUG_COUNT -> messages.withNumber("menu.ladybugs", settings.ladybugCount());
 		case RETURN -> messages.get("menu.return");
 		};
 	}
@@ -164,16 +158,6 @@ final class MenuScreen {
 	private List<Line> creditsLines() {
 		var lines = CREDIT_KEYS.stream().map(key -> Line.plain(messages.get(key))).toList();
 		return append(lines, new Line(messages.get("menu.return"), Kind.SELECTED_ENTRY, ClickZones.NO_ACTION, menu::clickReturnOnCredits));
-	}
-
-	private List<Line> onlineLines() {
-		return Arrays.stream(DesktopMenu.OnlineEntry.values())
-		        .map(entry -> new Line(messages.get(switch (entry) {
-		        case CREATE -> "menu.online.create";
-		        case JOIN -> "menu.online.join";
-		        case RETURN -> "menu.return";
-		        }), entry == menu.selectedOnlineEntry() ? Kind.SELECTED_ENTRY : Kind.ENTRY, () -> menu.hover(entry),
-		                () -> menu.click(entry))).toList();
 	}
 
 	private List<Line> codeLines() {
@@ -206,36 +190,34 @@ final class MenuScreen {
 		return Stream.concat(lines.stream(), Stream.of(last)).toList();
 	}
 
-	/** Les lignes, centrées autour du milieu du labyrinthe ; les entrées ont toutes le même cadre. */
+	/** Les lignes, l'une sous l'autre sous le titre, chacune dans la place d'un bouton. */
 	private void drawLines(Graphics2D g2d, ScreenFrame frame, List<Line> lines) {
-		var top = frame.middleY() - (lines.size() - 1) * LINE_SPACING / 2;
-		var boxWidth = boxWidth(frame, lines);
 		for (var i = 0; i < lines.size(); i++) {
-			drawLine(g2d, frame, lines.get(i), top + i * LINE_SPACING, boxWidth);
+			drawLine(g2d, frame, lines.get(i), MenuLayout.boxTop(frame, i));
+		}
+		if (menu.screen() == DesktopMenu.Screen.ONLINE) {
+			onlineForm.draw(g2d, frame, MenuLayout.boxTop(frame, lines.size()));
 		}
 	}
 
-	private void drawLine(Graphics2D g2d, ScreenFrame frame, Line line, int baseline, int boxWidth) {
+	private void drawLine(Graphics2D g2d, ScreenFrame frame, Line line, int boxTop) {
 		switch (line.kind()) {
-		case PLAIN -> text.line(g2d, frame, line.text(), baseline, Color.white);
-		case FAILURE -> text.line(g2d, frame, line.text(), baseline, FAILURE);
-		case CODE -> text.systemLine(g2d, frame, line.text(), baseline, YELLOW);
-		case ENTRY, SELECTED_ENTRY, UNAVAILABLE_ENTRY -> drawEntry(g2d, frame, line, baseline, boxWidth);
+		case PLAIN -> drawText(g2d, frame, line, boxTop, Color.white);
+		case FAILURE -> drawText(g2d, frame, line, boxTop, FAILURE);
+		case CODE -> drawText(g2d, frame, line, boxTop, YELLOW);
+		case ENTRY, SELECTED_ENTRY, UNAVAILABLE_ENTRY -> drawEntry(g2d, frame, line, boxTop);
 		}
+	}
+
+	private void drawText(Graphics2D g2d, ScreenFrame frame, Line line, int boxTop, Color color) {
+		text.line(g2d, frame, line.text(), MenuLayout.baselineIn(text.metrics(), boxTop), color);
 	}
 
 	/** Le cadre de l'entrée, puis, si on peut la choisir, la zone où la souris la reconnaît. */
-	private void drawEntry(Graphics2D g2d, ScreenFrame frame, Line line, int baseline, int boxWidth) {
-		entryBox.draw(g2d, frame, line.text(), baseline, boxWidth, line.kind().boxState());
+	private void drawEntry(Graphics2D g2d, ScreenFrame frame, Line line, int boxTop) {
+		entryBox.draw(g2d, frame, line.text(), boxTop, line.kind().boxState());
 		if (line.kind() != Kind.UNAVAILABLE_ENTRY) {
-			clickZones.add(entryBox.boundsOf(frame, baseline, boxWidth), line.onHover(), line.onClick());
+			clickZones.add(EntryBox.boundsOf(frame, boxTop), line.onHover(), line.onClick());
 		}
-	}
-
-	/** La largeur du plus large des textes encadrés, sans passer sous le minimum ni dépasser le labyrinthe. */
-	private int boxWidth(ScreenFrame frame, List<Line> lines) {
-		var widest = lines.stream().filter(line -> line.kind().isEntry()).mapToInt(line -> entryBox.widthFor(line.text()))
-		        .max().orElse(0);
-		return Math.min(frame.width() - 2 * BLOCK, Math.max(MIN_BOX_WIDTH, widest));
 	}
 }

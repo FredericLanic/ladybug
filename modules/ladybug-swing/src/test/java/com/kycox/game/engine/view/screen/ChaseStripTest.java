@@ -93,9 +93,9 @@ class ChaseStripTest {
 		strip.draw(g2d, frame, TOP);
 
 		verify(ladybug, atLeastOnce()).getChompingImage(anyInt(), eq(GameMainConstants.POINT_RIGHT),
-		        eq(LadybugColor.RED));
+		        eq(LadybugColor.BLUE));
 		verify(ladybug, atLeastOnce()).getChompingImage(anyInt(), eq(GameMainConstants.POINT_LEFT),
-		        eq(LadybugColor.RED));
+		        eq(LadybugColor.BLUE));
 	}
 
 	@Test

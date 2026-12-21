@@ -22,4 +22,12 @@ import java.awt.Graphics2D;
 @FunctionalInterface
 public interface GameScreen {
 	void draw(Graphics2D g2d, ScreenFrame frame);
+
+	/**
+	 * Un écran qui n'a pas besoin du labyrinthe derrière lui, comme le menu, le dit ici : la vue ne le dessine alors
+	 * pas.
+	 */
+	default boolean showsMaze() {
+		return true;
+	}
 }

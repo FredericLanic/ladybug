@@ -152,14 +152,14 @@ class CentralViewMouseTest {
 	}
 
 	@Test
-	void aWiderWindowCentersTheMazeAndTheZonesFollowIt() {
+	void aWiderWindowCentersTheMenuAndTheZonesFollowIt() {
 		view.setSize(MAZE_WIDTH + 280, MAZE_WIDTH);
 		paintTheMenu();
 		var windowX = 140 + MAZE_WIDTH / 2;
 
 		var y = heightOf(DesktopMenu.Entry.CREDITS, windowX);
 
-		// à gauche du labyrinthe centré, la même colonne ne touche rien
+		// loin à gauche du menu centré, la même colonne ne touche rien
 		view.mouseMovedTo(100, y);
 		assertThat(view.getCursor().getType()).isEqualTo(Cursor.DEFAULT_CURSOR);
 	}

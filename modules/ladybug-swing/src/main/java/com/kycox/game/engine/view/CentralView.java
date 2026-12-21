@@ -50,6 +50,7 @@ import com.kycox.game.engine.view.screen.CenteredText;
 import com.kycox.game.engine.view.screen.ChaseStrip;
 import com.kycox.game.engine.view.screen.CharacterViews;
 import com.kycox.game.engine.view.screen.GamePopups;
+import com.kycox.game.engine.view.screen.GameScreen;
 import com.kycox.game.engine.view.screen.GameScreens;
 import com.kycox.game.engine.view.screen.NewLifeEffect;
 import com.kycox.game.engine.view.screen.ScreenFrame;
@@ -143,10 +144,16 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 			return;
 		}
 		// la zone de jeu est faite pour le labyrinthe le plus large (7F) : un plus étroit y est centré
-		g2d.translate(mazeLeft(), 0);
-		drawMaze(g2d);
-		screens.screenFor(snapshot.status()).draw(g2d, frame());
-		drawHiddenZones(g2d);
+		g2d.translate(areaLeft(), 0);
+		var screen = currentScreen();
+		var withMaze = screen.showsMaze();
+		if (withMaze) {
+			drawMaze(g2d);
+		}
+		screen.draw(g2d, frame());
+		if (withMaze) {
+			drawHiddenZones(g2d);
+		}
 	}
 
 	/** En debug, les cases des zones cachées sont cerclées de rouge (chemins cachés). */
@@ -161,21 +168,28 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		newLifeEffect.setDuration(millis);
 	}
 
-	/** Le bord gauche du labyrinthe dans la zone de jeu : celle-ci est faite pour le plus large, un plus étroit y est centré. */
-	private int mazeLeft() {
-		return Math.max(0, (getWidth() - widthInPixels()) / 2);
+	private GameScreen currentScreen() {
+		return screens.screenFor(snapshot.status());
+	}
+
+	/**
+	 * Le bord gauche de la zone de dessin de l'écran : celle du labyrinthe, que la zone de jeu (faite pour le plus
+	 * large) centre, ou toute la fenêtre pour un écran sans labyrinthe, qui commence au bord.
+	 */
+	private int areaLeft() {
+		return Math.max(0, (getWidth() - frame().width()) / 2);
 	}
 
 	/** La souris bouge : la zone qui est dessous réagit, et le curseur devient une main. */
 	void mouseMovedTo(int windowX, int windowY) {
-		var overAZone = snapshot != null && clickZones.hover(windowX - mazeLeft(), windowY);
+		var overAZone = snapshot != null && clickZones.hover(windowX - areaLeft(), windowY);
 		setCursor(Cursor.getPredefinedCursor(overAZone ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
 	}
 
 	/** Un clic : la zone qui est dessous agit. */
 	void mousePressedAt(int windowX, int windowY) {
 		if (snapshot != null) {
-			clickZones.click(windowX - mazeLeft(), windowY);
+			clickZones.click(windowX - areaLeft(), windowY);
 		}
 	}
 
@@ -196,18 +210,23 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		});
 	}
 
+	/** La zone de dessin de l'écran courant : celle du labyrinthe, ou toute la fenêtre pour un écran qui s'en passe. */
 	private ScreenFrame frame() {
+		return currentScreen().showsMaze() ? mazeFrame() : ScreenFrame.inWindow(snapshot, this, getWidth(), getHeight());
+	}
+
+	private ScreenFrame mazeFrame() {
 		return new ScreenFrame(snapshot, this);
 	}
 
 	/** Largeur du labyrinthe en pixels. */
 	private int widthInPixels() {
-		return frame().width();
+		return mazeFrame().width();
 	}
 
 	/** Hauteur du labyrinthe en pixels. */
 	private int heightInPixels() {
-		return frame().height();
+		return mazeFrame().height();
 	}
 
 	/** Le labyrinthe : ses murs, puis ce qui en cache une partie. */

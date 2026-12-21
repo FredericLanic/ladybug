@@ -429,9 +429,9 @@ dessin setColor #ffffffff
 dessin drawString « room.join » 12 168
 == PROGRAM_PRESENTATION / DEAD
 dessin create
-dessin translate 52 0
+dessin translate 0 0
 dessin getClip
-dessin clipRect 0 0 96 62
+dessin clipRect 0 0 200 62
 dessin drawImage [image] -462 1
 dessin drawImage [image] -378 8
 dessin drawImage [image] -314 15
@@ -440,79 +440,79 @@ dessin drawImage [Ladybug] -115 8
 dessin setClip
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « Ladybug » 11 -264
-dessin drawImage [Ladybug] 83 -261
+dessin drawString « Ladybug » 65 131
+dessin drawImage [Ladybug] 133 134
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setColor #ff6464ff
-dessin fillRoundRect 48 -158 0 40 16 16
+dessin fillRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 -158 0 40 16 16
+dessin drawRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.solo » 12 -132
-dessin getStroke
-dessin getRenderingHint
-dessin setRenderingHint
-dessin setStroke
-dessin setColor #ff6464ff
-dessin drawRoundRect 48 -86 0 40 16 16
-dessin setStroke
-dessin setRenderingHint
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « menu.multiplayer.local » -40 -60
+dessin drawString « menu.solo » 64 192
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 48 -14 0 40 16 16
+dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « menu.multiplayer.web » -32 12
+dessin drawString « menu.multiplayer.web » 20 238
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 58 0 40 16 16
+dessin drawRoundRect -50 259 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.settings » -4 84
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 130 0 40 16 16
+dessin drawRoundRect -50 305 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.credits » 0 156
+dessin drawString « menu.settings » 48 330
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 351 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « f1ForHelp » 12 228
+dessin drawString « menu.credits » 52 376
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « f1ForHelp » 64 422
 == PROGRAM_PRESENTATION / DYING
 dessin create
-dessin translate 52 0
+dessin translate 0 0
 dessin getClip
-dessin clipRect 0 0 96 62
+dessin clipRect 0 0 200 62
 dessin drawImage [image] -462 1
 dessin drawImage [image] -378 8
 dessin drawImage [image] -314 15
@@ -521,79 +521,79 @@ dessin drawImage [Ladybug] -115 8
 dessin setClip
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « Ladybug » 11 -264
-dessin drawImage [Ladybug] 83 -261
+dessin drawString « Ladybug » 65 131
+dessin drawImage [Ladybug] 133 134
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setColor #ff6464ff
-dessin fillRoundRect 48 -158 0 40 16 16
+dessin fillRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 -158 0 40 16 16
+dessin drawRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.solo » 12 -132
-dessin getStroke
-dessin getRenderingHint
-dessin setRenderingHint
-dessin setStroke
-dessin setColor #ff6464ff
-dessin drawRoundRect 48 -86 0 40 16 16
-dessin setStroke
-dessin setRenderingHint
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « menu.multiplayer.local » -40 -60
+dessin drawString « menu.solo » 64 192
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 48 -14 0 40 16 16
+dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « menu.multiplayer.web » -32 12
+dessin drawString « menu.multiplayer.web » 20 238
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 58 0 40 16 16
+dessin drawRoundRect -50 259 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.settings » -4 84
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 130 0 40 16 16
+dessin drawRoundRect -50 305 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.credits » 0 156
+dessin drawString « menu.settings » 48 330
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 351 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « f1ForHelp » 12 228
+dessin drawString « menu.credits » 52 376
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « f1ForHelp » 64 422
 == PROGRAM_PRESENTATION / NORMAL
 dessin create
-dessin translate 52 0
+dessin translate 0 0
 dessin getClip
-dessin clipRect 0 0 96 62
+dessin clipRect 0 0 200 62
 dessin drawImage [image] -462 1
 dessin drawImage [image] -378 8
 dessin drawImage [image] -314 15
@@ -602,74 +602,74 @@ dessin drawImage [Ladybug] -115 8
 dessin setClip
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « Ladybug » 11 -264
-dessin drawImage [Ladybug] 83 -261
+dessin drawString « Ladybug » 65 131
+dessin drawImage [Ladybug] 133 134
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setColor #ff6464ff
-dessin fillRoundRect 48 -158 0 40 16 16
+dessin fillRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 -158 0 40 16 16
+dessin drawRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.solo » 12 -132
-dessin getStroke
-dessin getRenderingHint
-dessin setRenderingHint
-dessin setStroke
-dessin setColor #ff6464ff
-dessin drawRoundRect 48 -86 0 40 16 16
-dessin setStroke
-dessin setRenderingHint
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « menu.multiplayer.local » -40 -60
+dessin drawString « menu.solo » 64 192
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 48 -14 0 40 16 16
+dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « menu.multiplayer.web » -32 12
+dessin drawString « menu.multiplayer.web » 20 238
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 58 0 40 16 16
+dessin drawRoundRect -50 259 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.settings » -4 84
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 130 0 40 16 16
+dessin drawRoundRect -50 305 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.credits » 0 156
+dessin drawString « menu.settings » 48 330
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 351 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « f1ForHelp » 12 228
+dessin drawString « menu.credits » 52 376
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « f1ForHelp » 64 422
 == PROGRAM_PRESENTATION_START / DEAD
 dessin create
 dessin translate 52 0
@@ -765,42 +765,42 @@ dessin setComposite
 agonie forget « Ladybug »
 == aide du clavier
 dessin create
-dessin translate 52 0
+dessin translate 0 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « help.keyboard.title » -28 -264
-dessin drawString « help.keyboard.sound » -28 -201
-dessin drawString « help.keyboard.ladybug.skin » -56 -139
-dessin drawString « help.keyboard.ghost.headband » -64 -76
-dessin drawString « help.keyboard.ghost.hat » -44 -14
-dessin drawString « help.keyboard.lamp » -24 48
-dessin drawString « help.keyboard.camouflage » -48 110
-dessin drawString « help.keyboard.ladybug.move » -56 172
-dessin drawString « help.keyboard.ghost.move » -48 235
-dessin drawString « help.keyboard.pause » -28 297
-dessin drawString « help.keyboard.escape » -32 360
+dessin drawString « help.keyboard.title » 24 -212
+dessin drawString « help.keyboard.sound » 24 -149
+dessin drawString « help.keyboard.ladybug.skin » -4 -87
+dessin drawString « help.keyboard.ghost.headband » -12 -24
+dessin drawString « help.keyboard.ghost.hat » 8 37
+dessin drawString « help.keyboard.lamp » 28 100
+dessin drawString « help.keyboard.camouflage » 4 162
+dessin drawString « help.keyboard.ladybug.move » -4 224
+dessin drawString « help.keyboard.ghost.move » 4 287
+dessin drawString « help.keyboard.pause » 24 349
+dessin drawString « help.keyboard.escape » 20 412
 == aide de la manette
 dessin create
-dessin translate 52 0
+dessin translate 0 0
 dessin setColor #ffffffff
 dessin setFont
-dessin drawString « help.xbox.title » -12 -264
-dessin drawString « help.xbox.yes » -4 -207
-dessin drawString « help.xbox.no » 0 -150
-dessin drawString « help.xbox.pause » -12 -93
-dessin drawString « help.xbox.escape » -16 -37
-dessin drawString « help.xbox.in.game » -20 19
-dessin drawString « help.xbox.sound » -12 76
-dessin drawString « help.xbox.ladybug.skin » -40 133
-dessin drawString « help.xbox.ghost.headband » -48 189
-dessin drawString « help.xbox.ghost.hat » -28 246
-dessin drawString « help.xbox.ladybug.move » -40 303
-dessin drawString « help.xbox.ghost.move » -32 360
+dessin drawString « help.xbox.title » 40 -212
+dessin drawString « help.xbox.yes » 48 -155
+dessin drawString « help.xbox.no » 52 -98
+dessin drawString « help.xbox.pause » 40 -41
+dessin drawString « help.xbox.escape » 36 14
+dessin drawString « help.xbox.in.game » 32 71
+dessin drawString « help.xbox.sound » 40 128
+dessin drawString « help.xbox.ladybug.skin » 12 185
+dessin drawString « help.xbox.ghost.headband » 4 241
+dessin drawString « help.xbox.ghost.hat » 24 298
+dessin drawString « help.xbox.ladybug.move » 12 355
+dessin drawString « help.xbox.ghost.move » 20 412
 == manette branchée
 dessin create
-dessin translate 52 0
+dessin translate 0 0
 dessin getClip
-dessin clipRect 0 0 96 62
+dessin clipRect 0 0 200 62
 dessin drawImage [image] -462 1
 dessin drawImage [image] -378 8
 dessin drawImage [image] -314 15
@@ -809,74 +809,74 @@ dessin drawImage [Ladybug] -115 8
 dessin setClip
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « Ladybug » 11 -264
-dessin drawImage [Ladybug] 83 -261
+dessin drawString « Ladybug » 65 131
+dessin drawImage [Ladybug] 133 134
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setColor #ff6464ff
-dessin fillRoundRect 48 -158 0 40 16 16
+dessin fillRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 -158 0 40 16 16
+dessin drawRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.solo » 12 -132
-dessin getStroke
-dessin getRenderingHint
-dessin setRenderingHint
-dessin setStroke
-dessin setColor #ff6464ff
-dessin drawRoundRect 48 -86 0 40 16 16
-dessin setStroke
-dessin setRenderingHint
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « menu.multiplayer.local » -40 -60
+dessin drawString « menu.solo » 64 192
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 48 -14 0 40 16 16
+dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « menu.multiplayer.web » -32 12
+dessin drawString « menu.multiplayer.web » 20 238
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 58 0 40 16 16
+dessin drawRoundRect -50 259 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.settings » -4 84
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 48 130 0 40 16 16
+dessin drawRoundRect -50 305 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.credits » 0 156
+dessin drawString « menu.settings » 48 330
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 351 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « f1OrViewForHelp » -12 228
+dessin drawString « menu.credits » 52 376
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « f1OrViewForHelp » 40 422
 == mode debug
 dessin create
 dessin translate 52 0

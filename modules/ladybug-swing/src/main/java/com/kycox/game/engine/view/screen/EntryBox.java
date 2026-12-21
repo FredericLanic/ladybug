@@ -32,9 +32,7 @@ final class EntryBox {
 	static final Color FRAME = new Color(0x6464ff);
 	private static final Color UNAVAILABLE_FRAME = new Color(0x444444);
 	private static final Color UNAVAILABLE_TEXT = new Color(0x888888);
-	private static final BasicStroke FRAME_STROKE = new BasicStroke(3);
-	private static final int PADDING_X = 24;
-	private static final int PADDING_Y = 10;
+	private static final BasicStroke FRAME_STROKE = new BasicStroke(2);
 	private static final int ARC = 16;
 
 	/** Ce que l'entrée montre d'elle-même. */
@@ -53,25 +51,15 @@ final class EntryBox {
 		this.text = text;
 	}
 
-	/** La largeur que prend le texte dans son cadre. */
-	int widthFor(String label) {
-		return text.metrics().stringWidth(label) + 2 * PADDING_X;
-	}
-
 	/** Où est le cadre d'une entrée : le dessin le trace, et la souris y reconnaît l'entrée. */
-	ClickZones.Bounds boundsOf(ScreenFrame frame, int baseline, int width) {
-		var metrics = text.metrics();
-		return new ClickZones.Bounds((frame.width() - width) / 2, baseline - metrics.getAscent() - PADDING_Y, width,
-		        metrics.getAscent() + metrics.getDescent() + 2 * PADDING_Y);
+	static ClickZones.Bounds boundsOf(ScreenFrame frame, int boxTop) {
+		return new ClickZones.Bounds((frame.width() - MenuLayout.BOX_WIDTH) / 2, boxTop, MenuLayout.BOX_WIDTH,
+		        MenuLayout.BOX_HEIGHT);
 	}
 
-	/**
-	 * Le cadre, centré dans le labyrinthe, puis le texte au centre du cadre.
-	 *
-	 * @param width la largeur du cadre ; commune à toutes les entrées d'un écran
-	 */
-	void draw(Graphics2D g2d, ScreenFrame frame, String label, int baseline, int width, State state) {
-		var bounds = boundsOf(frame, baseline, width);
+	/** Le cadre, centré dans la zone de dessin, puis le texte au centre du cadre. */
+	void draw(Graphics2D g2d, ScreenFrame frame, String label, int boxTop, State state) {
+		var bounds = boundsOf(frame, boxTop);
 		var previousStroke = g2d.getStroke();
 		var previousAntialiasing = g2d.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
 		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -84,6 +72,7 @@ final class EntryBox {
 		g2d.drawRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
 		g2d.setStroke(previousStroke);
 		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, previousAntialiasing);
-		text.line(g2d, frame, label, baseline, state == State.UNAVAILABLE ? UNAVAILABLE_TEXT : Color.white);
+		text.line(g2d, frame, label, MenuLayout.baselineIn(text.metrics(), boxTop),
+		        state == State.UNAVAILABLE ? UNAVAILABLE_TEXT : Color.white);
 	}
 }

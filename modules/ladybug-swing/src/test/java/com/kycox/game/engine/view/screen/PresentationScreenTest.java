@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view.screen;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -28,7 +29,6 @@ import java.awt.Graphics2D;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.preferences.LocalPreferences;
-import com.kycox.game.tools.GameMainConstants;
 
 /** La présentation : la poursuite et le menu ensemble, l'aide à leur place. */
 class PresentationScreenTest {
@@ -44,15 +44,28 @@ class PresentationScreenTest {
 	        chaseStrip);
 
 	PresentationScreenTest() {
-		when(frame.middleY()).thenReturn(500);
+		when(frame.height()).thenReturn(1000);
 		when(messages.all(any())).thenReturn(new String[] { "aide" });
+	}
+
+	@Test
+	void theMenuNeedsNoMazeBehindIt() {
+		assertThat(screen.showsMaze()).isFalse();
+	}
+
+	@Test
+	void anotherScreenShowsTheMazeByDefault() {
+		GameScreen other = (graphics, anyFrame) -> {
+		};
+
+		assertThat(other.showsMaze()).isTrue();
 	}
 
 	@Test
 	void theMenuIsDrawnWithTheChaseAboveIt() {
 		screen.draw(g2d, frame);
 
-		verify(chaseStrip).draw(g2d, frame, 500 - 9 * GameMainConstants.BLOCK_SIZE);
+		verify(chaseStrip).draw(g2d, frame, MenuLayout.chaseTop(frame));
 		verify(menuScreen).draw(g2d, frame);
 	}
 
@@ -70,15 +83,6 @@ class PresentationScreenTest {
 		screen.draw(g2d, frame);
 
 		verify(bodies).drawGhosts(g2d, frame);
-	}
-
-	@Test
-	void theChaseNeverStartsAboveTheScreen() {
-		when(frame.middleY()).thenReturn(100);
-
-		screen.draw(g2d, frame);
-
-		verify(chaseStrip).draw(g2d, frame, 0);
 	}
 
 	@Test

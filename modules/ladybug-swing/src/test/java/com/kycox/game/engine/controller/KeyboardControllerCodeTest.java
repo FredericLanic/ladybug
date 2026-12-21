@@ -52,7 +52,6 @@ class KeyboardControllerCodeTest {
 		when(target.phase()).thenReturn(ControlPhase.MENU);
 		when(actions.isOnlineAvailable()).thenReturn(true);
 		menu.apply(MenuCommand.DOWN);
-		menu.apply(MenuCommand.DOWN);
 		menu.apply(MenuCommand.CONFIRM); // multijoueur web
 		menu.apply(MenuCommand.DOWN);
 		menu.apply(MenuCommand.CONFIRM); // rejoindre
@@ -103,7 +102,8 @@ class KeyboardControllerCodeTest {
 	void escapeLeavesTheCodeScreen() {
 		press(KeyEvent.VK_ESCAPE, KeyEvent.CHAR_UNDEFINED);
 
-		assertThat(menu.isEnteringCode()).isFalse();
+		// retour aux cadres : « Code » reste choisi, les lettres y vont directement
+		assertThat(menu.isEnteringCode()).isTrue();
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
 	}
 }
