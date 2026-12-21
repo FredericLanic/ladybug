@@ -91,6 +91,7 @@ class OnlineRoomScreenTest {
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
 		screen = new OnlineRoomScreen(mode, characters, mock(BodiesDrawing.class), text, messages);
+		when(session.code()).thenReturn(Optional.of("K3M9"));
 		when(session.playerName()).thenReturn(Optional.of(ME));
 	}
 
@@ -126,8 +127,38 @@ class OnlineRoomScreenTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).contains("room.online.title", "room.online.players",
-		        "room.ladybugs", "room.online.you", "room.online.waiting", "room.online.help");
+		assertThat(drawnTexts()).contains("K3M9");
+		assertThat(askedKeys).contains("room.online.title", "room.online.code", "room.online.players",
+		        "room.ladybugs", "room.online.you", "room.online.seat.ready", "room.online.waiting",
+		        "room.online.change");
+	}
+
+	@Test
+	void aPlayerWithACharacterThatIsNotReadyIsAskedToBeReady() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", false, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.ready", "room.online.help")
+		        .doesNotContain("room.online.seat.ready", "room.online.change");
+	}
+
+	@Test
+	void aSpectatorIsAskedToChooseACharacter() {
+		inTheRoom(false, 0, new Player(ME, null, false, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.choose").doesNotContain("room.online.ready");
+	}
+
+	@Test
+	void aPlayerNotYetInTheRoomIsAskedToChooseACharacter() {
+		inTheRoom(false, 0, new Player("joueur-2", "Krok", false, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.choose");
 	}
 
 	@Test

@@ -20,6 +20,8 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.ClientMode;
@@ -37,9 +39,11 @@ final class OnlineRoomScreen implements GameScreen {
 	private static final int ROW_SPACING = BLOCK * 5 / 4;
 	/** La page se mesure en demi-lignes : titre, code, indication, joueurs, Ladybug, les sièges, le pied et l'aide. */
 	private static final int TITLE_ROW = 0;
-	private static final int PLAYERS_ROW = 2;
-	private static final int LADYBUGS_ROW = 4;
-	private static final int FIRST_SEAT_ROW = 7;
+	private static final int CODE_ROW = 2;
+	private static final int CODE_HINT_ROW = 3;
+	private static final int PLAYERS_ROW = 5;
+	private static final int LADYBUGS_ROW = 7;
+	private static final int FIRST_SEAT_ROW = 10;
 	/** Les demi-lignes autour des sièges : celles d'avant (jusqu'au premier siège) et le pied avec l'aide. */
 	private static final int FIXED_HALF_ROWS = FIRST_SEAT_ROW + 3;
 
@@ -79,6 +83,9 @@ final class OnlineRoomScreen implements GameScreen {
 		ladybugColors = picture.ladybugColors();
 		var top = frame.middleY() - (picture.seats().size() * 2 + FIXED_HALF_ROWS) * ROW_SPACING / 4;
 		text.line(g2d, frame, messages.get("room.online.title"), rowAt(top, TITLE_ROW), Color.white);
+		// le code porte des chiffres : la police du jeu n'en a pas
+		text.systemLine(g2d, frame, picture.code(), rowAt(top, CODE_ROW), Color.yellow);
+		text.line(g2d, frame, messages.get("room.online.code"), rowAt(top, CODE_HINT_ROW), Color.white);
 		text.line(g2d, frame, messages.withRomanNumber("room.online.players", picture.expectedPlayers()),
 		        rowAt(top, PLAYERS_ROW), Color.white);
 		text.line(g2d, frame, messages.withRomanNumber("room.ladybugs", picture.ladybugCount()),
@@ -97,8 +104,9 @@ final class OnlineRoomScreen implements GameScreen {
 	}
 
 	private SeatRowPainter.Line lineOf(RoomPicture.Seat seat) {
-		return new SeatRowPainter.Line(seat.character(), seat.mine() ? messages.get("room.online.you") : "",
-		        seat.organizer());
+		var tags = Stream.of(seat.mine() ? messages.get("room.online.you") : "",
+		        seat.ready() ? messages.get("room.online.seat.ready") : "").filter(tag -> !tag.isEmpty());
+		return new SeatRowPainter.Line(seat.character(), tags.collect(Collectors.joining(" ")), seat.organizer());
 	}
 
 	/** Le décompte s'il court, sinon ce qu'il reste à faire ; un refus du serveur passe avant l'aide. */
@@ -109,9 +117,25 @@ final class OnlineRoomScreen implements GameScreen {
 		} else if (picture.refusal().isPresent()) {
 			text.line(g2d, frame, messages.get(REFUSAL_KEYS.get(picture.refusal().get())), baseline, Color.red);
 		} else {
-			text.line(g2d, frame, messages.get(picture.canLaunch() ? "room.launch" : "room.online.waiting"), baseline,
-			        Color.white);
+			text.line(g2d, frame, messages.get(nextStepKey(picture)), baseline, Color.white);
 		}
-		text.line(g2d, frame, messages.get("room.online.help"), baseline + ROW_SPACING, Color.white);
+		text.line(g2d, frame, messages.get(isReady(picture) ? "room.online.change" : "room.online.help"),
+		        baseline + ROW_SPACING, Color.white);
+	}
+
+	/** Ce que ce poste a à faire : lancer, choisir un personnage, se déclarer prêt, ou attendre le départ. */
+	private static String nextStepKey(RoomPicture picture) {
+		if (picture.canLaunch()) {
+			return "room.launch";
+		}
+		var mine = picture.mySeat();
+		if (mine.isEmpty() || mine.get().character() == null) {
+			return "room.online.choose";
+		}
+		return mine.get().ready() ? "room.online.waiting" : "room.online.ready";
+	}
+
+	private static boolean isReady(RoomPicture picture) {
+		return picture.mySeat().map(RoomPicture.Seat::ready).orElse(false);
 	}
 }
