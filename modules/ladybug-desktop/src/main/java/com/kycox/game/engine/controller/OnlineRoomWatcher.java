@@ -20,9 +20,14 @@ import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.OnlineProgress;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /** À chaque réveil de la boucle, lit le serveur et, si la salle se ferme, ramène le menu à l'écran « en ligne ». */
 @GuiComponent
 public class OnlineRoomWatcher implements OnlinePolling {
+	private static final Logger logger = LoggerFactory.getLogger(OnlineRoomWatcher.class);
+
 	private final ClientMode mode;
 	private final DesktopMenu menu;
 
@@ -33,8 +38,18 @@ public class OnlineRoomWatcher implements OnlinePolling {
 
 	@Override
 	public void poll() {
-		mode.refresh();
+		refreshWithoutBreakingTheLocalGame();
 		mode.takeClosure().ifPresent(this::showInMenu);
+	}
+
+	/** Un message illisible ne doit pas arrêter la boucle du jeu local : la salle est abandonnée. */
+	private void refreshWithoutBreakingTheLocalGame() {
+		try {
+			mode.refresh();
+		} catch (RuntimeException e) {
+			logger.error("The online room cannot be read, leaving it", e);
+			mode.abandonOnlineRoom();
+		}
 	}
 
 	private void showInMenu(ClientMode.Closure closure) {

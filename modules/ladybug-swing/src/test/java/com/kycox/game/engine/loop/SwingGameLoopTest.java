@@ -20,6 +20,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.Test;
@@ -53,7 +54,7 @@ class SwingGameLoopTest {
 		loop.wakeUp();
 		loop.wakeUp();
 
-		verify(online, org.mockito.Mockito.times(2)).poll();
+		verify(online, times(2)).poll();
 	}
 
 	@Test

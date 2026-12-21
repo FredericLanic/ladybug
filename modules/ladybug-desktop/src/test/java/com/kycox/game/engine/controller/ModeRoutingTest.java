@@ -17,7 +17,10 @@
 package com.kycox.game.engine.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -123,7 +126,7 @@ class ModeRoutingTest {
 		room.leave(InputSource.XBOX_PAD_1);
 
 		verifyNoInteractions(localRoom);
-		verify(session, org.mockito.Mockito.times(2)).launch();
+		verify(session, times(2)).launch();
 		assertThat(room.contains(InputSource.XBOX_PAD_1)).isTrue();
 	}
 
@@ -143,7 +146,7 @@ class ModeRoutingTest {
 	void theWatcherShowsAFailureWhenTheLinkIsLost() {
 		var actions = mock(MenuActions.class);
 		var menu = new DesktopMenu(actions, 30, 4);
-		org.mockito.Mockito.when(actions.isOnlineAvailable()).thenReturn(true);
+		when(actions.isOnlineAvailable()).thenReturn(true);
 		menu.apply(MenuCommand.DOWN);
 		menu.apply(MenuCommand.DOWN);
 		menu.apply(MenuCommand.CONFIRM);
@@ -151,12 +154,32 @@ class ModeRoutingTest {
 		menu.showProgress(OnlineProgress.CONNECTED);
 		var watcher = new OnlineRoomWatcher(mode, menu);
 		mode.enterOnlineRoom(session);
-		org.mockito.Mockito.when(session.isLost()).thenReturn(true);
+		when(session.isLost()).thenReturn(true);
 
 		watcher.poll();
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_STATUS);
 		assertThat(menu.progress()).isEqualTo(OnlineProgress.UNREACHABLE);
+	}
+
+	@Test
+	void anUnreadableMessageAbandonsTheRoomInsteadOfBreakingTheLoop() {
+		var menu = new DesktopMenu(mock(MenuActions.class), 30, 4);
+		mode.enterOnlineRoom(session);
+		doThrow(new IllegalStateException("bad")).when(session).drain();
+
+		new OnlineRoomWatcher(mode, menu).poll();
+
+		assertThat(mode.onlineRoom()).isEmpty();
+		verify(session).disconnect();
+		assertThat(menu.progress()).isEqualTo(OnlineProgress.CONNECTING);
+	}
+
+	@Test
+	void abandoningWithoutARoomDoesNothing() {
+		mode.abandonOnlineRoom();
+
+		assertThat(mode.takeClosure()).isEmpty();
 	}
 
 	@Test

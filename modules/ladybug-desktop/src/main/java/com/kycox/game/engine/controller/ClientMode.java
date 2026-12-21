@@ -66,6 +66,14 @@ public class ClientMode {
 		}
 	}
 
+	/** La salle ne peut plus être lue : la liaison est coupée et le poste revient au jeu local. */
+	public void abandonOnlineRoom() {
+		if (room != null) {
+			room.disconnect();
+			close(Closure.LOST);
+		}
+	}
+
 	/** Le joueur quitte la salle et le serveur : retour au jeu local. */
 	public void leaveOnlineRoom() {
 		if (room != null) {
