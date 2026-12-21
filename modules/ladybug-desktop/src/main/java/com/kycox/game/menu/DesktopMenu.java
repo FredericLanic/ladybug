@@ -71,6 +71,58 @@ public class DesktopMenu {
 		}
 	}
 
+	/** La souris est sur une entrée de l'écran principal : elle devient l'entrée choisie, si elle peut l'être. */
+	public void hover(Entry entry) {
+		if (screen == Screen.MAIN && isAvailable(entry)) {
+			selectedEntry = entry;
+		}
+	}
+
+	/** Un clic sur une entrée de l'écran principal : la choisir, puis la valider. */
+	public void click(Entry entry) {
+		hover(entry);
+		if (screen == Screen.MAIN && selectedEntry == entry) {
+			apply(MenuCommand.CONFIRM);
+		}
+	}
+
+	/** La souris est sur une ligne de « Paramètres » : elle devient la ligne choisie. */
+	public void hover(Row row) {
+		if (screen == Screen.SETTINGS) {
+			selectedRow = row;
+		}
+	}
+
+	/** Un clic sur une ligne de « Paramètres » : la choisir, puis la valider (la valeur suivante, ou le retour). */
+	public void click(Row row) {
+		hover(row);
+		if (screen == Screen.SETTINGS) {
+			apply(MenuCommand.CONFIRM);
+		}
+	}
+
+	/** La souris est sur une ligne de l'écran « en ligne » : elle devient la ligne choisie. */
+	public void hover(OnlineEntry entry) {
+		if (screen == Screen.ONLINE) {
+			selectedOnlineEntry = entry;
+		}
+	}
+
+	/** Un clic sur une ligne de l'écran « en ligne » : la choisir, puis la valider. */
+	public void click(OnlineEntry entry) {
+		hover(entry);
+		if (screen == Screen.ONLINE) {
+			apply(MenuCommand.CONFIRM);
+		}
+	}
+
+	/** Un clic sur « Retour » des crédits : revenir à l'écran principal. */
+	public void clickReturnOnCredits() {
+		if (screen == Screen.CREDITS) {
+			apply(MenuCommand.CONFIRM);
+		}
+	}
+
 	public Screen screen() {
 		return screen;
 	}

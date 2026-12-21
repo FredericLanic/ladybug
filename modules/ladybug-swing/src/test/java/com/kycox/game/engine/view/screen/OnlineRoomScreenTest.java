@@ -45,6 +45,7 @@ import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.images.GameFont;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.preferences.LocalPreferences;
@@ -225,7 +226,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileInAnOnlineRoomTheGameScreensShowTheOnlineRoomWhateverTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones());
 		var local = screens.screenFor(GameStatus.PROGRAM_PRESENTATION);
 		mode.enterOnlineRoom(session);
 
@@ -239,7 +240,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileTheOnlineGameIsPlayedTheGameScreensFollowTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones());
 		mode.enterOnlineRoom(session);
 		when(game.isPlaying()).thenReturn(true);
 

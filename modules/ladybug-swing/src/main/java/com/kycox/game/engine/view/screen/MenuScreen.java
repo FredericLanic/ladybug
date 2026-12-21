@@ -26,6 +26,7 @@ import java.util.stream.Stream;
 
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.OnlineProgress;
 import com.kycox.game.preferences.LocalPreferences;
@@ -52,9 +53,11 @@ final class MenuScreen {
 	private final LocalPreferences preferences;
 	private final LadybugView ladybug;
 	private final EntryBox entryBox;
+	private final ClickZones clickZones;
 
 	MenuScreen(DesktopMenu menu, CenteredText text, ScreenMessages messages, LocalPreferences preferences,
-	        LadybugView ladybug) {
+	        LadybugView ladybug, ClickZones clickZones) {
+		this.clickZones = clickZones;
 		this.menu = menu;
 		this.text = text;
 		this.messages = messages;
@@ -104,19 +107,26 @@ final class MenuScreen {
 		}
 	}
 
-	private record Line(String text, Kind kind) {
-		static Line entry(String text, boolean selected) {
-			return new Line(text, selected ? Kind.SELECTED_ENTRY : Kind.ENTRY);
-		}
+	/**
+	 * @param onHover ce que fait la souris qui arrive sur une entrée
+	 * @param onClick ce que fait un clic sur une entrée
+	 */
+	private record Line(String text, Kind kind, Runnable onHover, Runnable onClick) {
+		private static final Runnable NOTHING = () -> {
+		};
 
 		static Line plain(String text) {
-			return new Line(text, Kind.PLAIN);
+			return new Line(text, Kind.PLAIN, NOTHING, NOTHING);
+		}
+
+		static Line of(String text, Kind kind) {
+			return new Line(text, kind, NOTHING, NOTHING);
 		}
 	}
 
 	private List<Line> mainLines() {
-		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(label(entry), kindOf(entry)))
-		        .toList();
+		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(label(entry), kindOf(entry),
+		        () -> menu.hover(entry), () -> menu.click(entry))).toList();
 		var hint = preferences.isAtLeastOneXboxOneConnected() ? "f1OrViewForHelp" : "f1ForHelp";
 		return append(lines, Line.plain(messages.get(hint)));
 	}
@@ -139,8 +149,9 @@ final class MenuScreen {
 	}
 
 	private List<Line> settingsLines() {
-		return Arrays.stream(DesktopMenu.Row.values()).map(row -> Line.entry(label(row), row == menu.selectedRow()))
-		        .toList();
+		return Arrays.stream(DesktopMenu.Row.values()).map(row -> new Line(label(row),
+		        row == menu.selectedRow() ? Kind.SELECTED_ENTRY : Kind.ENTRY, () -> menu.hover(row),
+		        () -> menu.click(row))).toList();
 	}
 
 	private String label(DesktopMenu.Row row) {
@@ -155,20 +166,22 @@ final class MenuScreen {
 
 	private List<Line> creditsLines() {
 		var lines = CREDIT_KEYS.stream().map(key -> Line.plain(messages.get(key))).toList();
-		return append(lines, Line.entry(messages.get("menu.return"), true));
+		return append(lines, new Line(messages.get("menu.return"), Kind.SELECTED_ENTRY, () -> {
+		}, menu::clickReturnOnCredits));
 	}
 
 	private List<Line> onlineLines() {
 		return Arrays.stream(DesktopMenu.OnlineEntry.values())
-		        .map(entry -> Line.entry(messages.get(switch (entry) {
+		        .map(entry -> new Line(messages.get(switch (entry) {
 		        case CREATE -> "menu.online.create";
 		        case JOIN -> "menu.online.join";
 		        case RETURN -> "menu.return";
-		        }), entry == menu.selectedOnlineEntry())).toList();
+		        }), entry == menu.selectedOnlineEntry() ? Kind.SELECTED_ENTRY : Kind.ENTRY, () -> menu.hover(entry),
+		                () -> menu.click(entry))).toList();
 	}
 
 	private List<Line> codeLines() {
-		return List.of(Line.plain(messages.get("menu.online.code")), new Line(codeText(), Kind.CODE),
+		return List.of(Line.plain(messages.get("menu.online.code")), Line.of(codeText(), Kind.CODE),
 		        Line.plain(messages.get("menu.online.code.hint1")), Line.plain(messages.get("menu.online.code.hint2")));
 	}
 
@@ -185,7 +198,7 @@ final class MenuScreen {
 	private List<Line> statusLines() {
 		var progress = menu.progress();
 		var kind = progress.isFailure() ? Kind.FAILURE : Kind.PLAIN;
-		var lines = new ArrayList<>(List.of(new Line(messages.get(
+		var lines = new ArrayList<>(List.of(Line.of(messages.get(
 		        "menu.online." + progress.name().toLowerCase(Locale.ROOT)), kind)));
 		if (progress == OnlineProgress.CONNECTING) {
 			lines.add(Line.plain(messages.get("menu.online.waking")));
@@ -211,8 +224,15 @@ final class MenuScreen {
 		case PLAIN -> text.line(g2d, frame, line.text(), baseline, Color.white);
 		case FAILURE -> text.line(g2d, frame, line.text(), baseline, FAILURE);
 		case CODE -> text.systemLine(g2d, frame, line.text(), baseline, YELLOW);
-		case ENTRY, SELECTED_ENTRY, UNAVAILABLE_ENTRY ->
-		        entryBox.draw(g2d, frame, line.text(), baseline, boxWidth, line.kind().boxState());
+		case ENTRY, SELECTED_ENTRY, UNAVAILABLE_ENTRY -> drawEntry(g2d, frame, line, baseline, boxWidth);
+		}
+	}
+
+	/** Le cadre de l'entrée, puis, si on peut la choisir, la zone où la souris la reconnaît. */
+	private void drawEntry(Graphics2D g2d, ScreenFrame frame, Line line, int baseline, int boxWidth) {
+		entryBox.draw(g2d, frame, line.text(), baseline, boxWidth, line.kind().boxState());
+		if (line.kind() != Kind.UNAVAILABLE_ENTRY) {
+			clickZones.add(entryBox.boundsOf(frame, baseline, boxWidth), line.onHover(), line.onClick());
 		}
 	}
 

@@ -21,6 +21,8 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+import com.kycox.game.menu.ClickZones;
+
 /**
  * Une entrée du menu dans son cadre, comme les boutons de la page web : un cadre bleu, et l'entrée choisie
  * remplie de bleu au lieu d'être écrite en jaune.
@@ -56,26 +58,30 @@ final class EntryBox {
 		return text.metrics().stringWidth(label) + 2 * PADDING_X;
 	}
 
+	/** Où est le cadre d'une entrée : le dessin le trace, et la souris y reconnaît l'entrée. */
+	ClickZones.Bounds boundsOf(ScreenFrame frame, int baseline, int width) {
+		var metrics = text.metrics();
+		return new ClickZones.Bounds((frame.width() - width) / 2, baseline - metrics.getAscent() - PADDING_Y, width,
+		        metrics.getAscent() + metrics.getDescent() + 2 * PADDING_Y);
+	}
+
 	/**
 	 * Le cadre, centré dans le labyrinthe, puis le texte au centre du cadre.
 	 *
 	 * @param width la largeur du cadre ; commune à toutes les entrées d'un écran
 	 */
 	void draw(Graphics2D g2d, ScreenFrame frame, String label, int baseline, int width, State state) {
-		var metrics = text.metrics();
-		var left = (frame.width() - width) / 2;
-		var top = baseline - metrics.getAscent() - PADDING_Y;
-		var height = metrics.getAscent() + metrics.getDescent() + 2 * PADDING_Y;
+		var bounds = boundsOf(frame, baseline, width);
 		var previousStroke = g2d.getStroke();
 		var previousAntialiasing = g2d.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
 		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		if (state == State.SELECTED) {
 			g2d.setColor(FRAME);
-			g2d.fillRoundRect(left, top, width, height, ARC, ARC);
+			g2d.fillRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
 		}
 		g2d.setStroke(FRAME_STROKE);
 		g2d.setColor(state == State.UNAVAILABLE ? UNAVAILABLE_FRAME : FRAME);
-		g2d.drawRoundRect(left, top, width, height, ARC, ARC);
+		g2d.drawRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
 		g2d.setStroke(previousStroke);
 		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, previousAntialiasing);
 		text.line(g2d, frame, label, baseline, state == State.UNAVAILABLE ? UNAVAILABLE_TEXT : Color.white);

@@ -26,6 +26,7 @@ import static org.mockito.Mockito.when;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.images.GameFont;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.menu.MenuCommand;
@@ -65,7 +66,7 @@ class MenuScreenOnlineTest {
 		when(snapshot.maze().nbrLines()).thenReturn(BLOCKS);
 		frame = new ScreenFrame(snapshot, null);
 		var text = new CenteredText(GameFont.PACFONT.getDefaultFont(), g2d::getFontMetrics);
-		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug);
+		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug, new ClickZones());
 		when(actions.isOnlineAvailable()).thenReturn(true);
 	}
 
