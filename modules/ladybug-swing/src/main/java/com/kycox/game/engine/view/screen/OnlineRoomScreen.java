@@ -37,11 +37,9 @@ final class OnlineRoomScreen implements GameScreen {
 	private static final int ROW_SPACING = BLOCK * 5 / 4;
 	/** La page se mesure en demi-lignes : titre, code, indication, joueurs, Ladybug, les sièges, le pied et l'aide. */
 	private static final int TITLE_ROW = 0;
-	private static final int CODE_ROW = 2;
-	private static final int CODE_HINT_ROW = 3;
-	private static final int PLAYERS_ROW = 5;
-	private static final int LADYBUGS_ROW = 7;
-	private static final int FIRST_SEAT_ROW = 10;
+	private static final int PLAYERS_ROW = 2;
+	private static final int LADYBUGS_ROW = 4;
+	private static final int FIRST_SEAT_ROW = 7;
 	/** Les demi-lignes autour des sièges : celles d'avant (jusqu'au premier siège) et le pied avec l'aide. */
 	private static final int FIXED_HALF_ROWS = FIRST_SEAT_ROW + 3;
 
@@ -81,9 +79,6 @@ final class OnlineRoomScreen implements GameScreen {
 		ladybugColors = picture.ladybugColors();
 		var top = frame.middleY() - (picture.seats().size() * 2 + FIXED_HALF_ROWS) * ROW_SPACING / 4;
 		text.line(g2d, frame, messages.get("room.online.title"), rowAt(top, TITLE_ROW), Color.white);
-		// le code porte des chiffres : la police du jeu n'en a pas
-		text.systemLine(g2d, frame, picture.code(), rowAt(top, CODE_ROW), Color.yellow);
-		text.line(g2d, frame, messages.get("room.online.code"), rowAt(top, CODE_HINT_ROW), Color.white);
 		text.line(g2d, frame, messages.withRomanNumber("room.online.players", picture.expectedPlayers()),
 		        rowAt(top, PLAYERS_ROW), Color.white);
 		text.line(g2d, frame, messages.withRomanNumber("room.ladybugs", picture.ladybugCount()),

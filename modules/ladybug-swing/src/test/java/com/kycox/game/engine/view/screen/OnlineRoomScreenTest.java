@@ -91,7 +91,6 @@ class OnlineRoomScreenTest {
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
 		screen = new OnlineRoomScreen(mode, characters, mock(BodiesDrawing.class), text, messages);
-		when(session.code()).thenReturn(Optional.of("K3M9"));
 		when(session.playerName()).thenReturn(Optional.of(ME));
 	}
 
@@ -127,8 +126,7 @@ class OnlineRoomScreenTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(drawnTexts()).contains("K3M9");
-		assertThat(askedKeys).contains("room.online.title", "room.online.code", "room.online.players",
+		assertThat(askedKeys).contains("room.online.title", "room.online.players",
 		        "room.ladybugs", "room.online.you", "room.online.waiting", "room.online.help");
 	}
 

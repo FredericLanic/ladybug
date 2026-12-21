@@ -210,7 +210,7 @@ public class OnlineRoom implements RoomControls {
 
 	private RoomPicture pictureOf(ServerMessage.LobbyState state) {
 		var seats = seatsOf(state);
-		return new RoomPicture(session.code().orElse(""), seats, state.ladybugs().size(), state.expectedPlayers(),
+		return new RoomPicture(seats, state.ladybugs().size(), state.expectedPlayers(),
 		        state.countdown(), isOrganizer(seats) && state.canStart(), colorsOf(state), refusal());
 	}
 

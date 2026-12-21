@@ -95,12 +95,11 @@ class OnlineRoomTest {
 	}
 
 	@Test
-	void thePictureShowsTheCodeTheSeatsAndTheColors() {
+	void thePictureShowsTheSeatsAndTheColors() {
 		receive(lobby(true, 2, 0, player(ME, "Ladybug", true, true), player("joueur-2", null, false, false)));
 
 		var picture = room.picture().orElseThrow();
 
-		assertThat(picture.code()).isEqualTo("K3M9");
 		assertThat(picture.seats()).containsExactly(new RoomPicture.Seat(ME, "Ladybug", true, true, true),
 		        new RoomPicture.Seat("joueur-2", null, false, false, false));
 		assertThat(picture.ladybugCount()).isEqualTo(2);

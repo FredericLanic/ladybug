@@ -26,7 +26,6 @@ import java.util.Optional;
  * Ce que l'écran de la salle du serveur montre, tel que le serveur l'annonce : l'écran
  * dessine cette photo, il ne parle jamais au serveur.
  *
- * @param code            le code de la session, à donner aux invités
  * @param seats           les joueurs, dans l'ordre d'arrivée
  * @param ladybugCount    le nombre de Ladybug de la partie
  * @param expectedPlayers le nombre de joueurs attendus ; 0 : pas encore choisi
@@ -35,7 +34,7 @@ import java.util.Optional;
  * @param ladybugColors   la couleur de chaque Ladybug, par son nom
  * @param refusal         la dernière demande que le serveur a refusée
  */
-public record RoomPicture(String code, List<Seat> seats, int ladybugCount, int expectedPlayers, int countdown,
+public record RoomPicture(List<Seat> seats, int ladybugCount, int expectedPlayers, int countdown,
         boolean canLaunch, Map<String, LadybugColor> ladybugColors, Optional<Refusal> refusal) {
 
 	/** Un joueur ; {@code character} est {@code null} s'il regarde. */
