@@ -132,3 +132,9 @@ Ajoutée avant la 7c à la demande de Frédéric : la vue est permise à une per
 
 ### Contrôle ajouté (21/12/2026) : le pont Swing / libGDX
 En 7c et en 7d, aucun type `java.awt` ou `javax.swing` ne doit entrer dans `ladybug-desktop` pour les parties partagées (`ControlTarget`, saisie du code, états du menu). Voir la décision « Swing et libGDX côte à côte » dans `decisions.md`.
+
+### 7c — fait le 21/12/2026, écarts au plan
+- `ControlPhase` (enum) remplace les quatre questions sur le modèle ; `PadPolling` est la petite interface que `SwingGameLoop` appelle.
+- Le cœur change un peu : `GameLoop` gagne un crochet « avant chaque battement » (une commande qui se redépose ne marche pas : la file est vidée jusqu'au bout).
+- La table des touches (`DirectionKeys`) reste dans `ladybug-swing` ; la traduction commune à libGDX attend I17b.
+- `ladybug-desktop` n'a aucun type `java.awt` / `javax.swing` : déjà vérifié par `SocleSansSwingTest`.
