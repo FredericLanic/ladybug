@@ -64,6 +64,8 @@ public final class MenuChase {
 	private static final double BACK_START = 0.5;
 	private static final double BACK_END = 0.95;
 	private static final int CHARACTERS = GHOST_COUNT + 1;
+	/** Ladybug ferme la file, derrière les fantômes. */
+	private static final int LADYBUG_RANK = GHOST_COUNT;
 
 	/** Gardé d'un appel à l'autre : en créer un à chaque tirage serait plus lent et moins sûr. */
 	private final RandomGenerator random;
@@ -88,29 +90,33 @@ public final class MenuChase {
 	 * @param elapsedMillis le temps écoulé, de n'importe quelle origine, qui ne recule pas
 	 * @param width         la largeur de l'écran, en pixels
 	 * @return les fantômes puis Ladybug de la traversée en cours ; rien dans la pause entre les deux
+	 *
+	 * <p>Change l'état interne (les écarts et les avances tirés au hasard) : le temps ne doit pas reculer, et un
+	 * seul fil, celui de l'affichage, doit l'appeler.
 	 */
 	public List<ChaseFigure> figures(long elapsedMillis, int width) {
 		var phase = (double) Math.floorMod(elapsedMillis, CYCLE_MILLIS) / CYCLE_MILLIS;
 		var cycle = Math.floorDiv(elapsedMillis, CYCLE_MILLIS);
 		if (phase < OUT_END) {
-			return queue(elapsedMillis, 2 * cycle, true, -QUEUE_WIDTH + (width + QUEUE_WIDTH) * phase / OUT_END);
+			return queue(elapsedMillis, 2 * cycle, Heading.RIGHT, Role.GHOST,
+			        -QUEUE_WIDTH + (width + QUEUE_WIDTH) * phase / OUT_END);
 		}
 		if (phase >= BACK_START && phase < BACK_END) {
 			var progress = (phase - BACK_START) / (BACK_END - BACK_START);
-			return queue(elapsedMillis, 2 * cycle + 1, false, width - (width + QUEUE_WIDTH) * progress);
+			return queue(elapsedMillis, 2 * cycle + 1, Heading.LEFT, Role.SCARED_GHOST,
+			        width - (width + QUEUE_WIDTH) * progress);
 		}
 		return List.of();
 	}
 
-	private List<ChaseFigure> queue(long elapsedMillis, long traversalNumber, boolean out, double origin) {
+	private List<ChaseFigure> queue(long elapsedMillis, long traversalNumber, Heading heading, Role ghostRole,
+	        double origin) {
 		drawGapExtrasIfNew(traversalNumber);
 		shiftDriftsIfNew(elapsedMillis);
-		var heading = out ? Heading.RIGHT : Heading.LEFT;
-		var ghostRole = out ? Role.GHOST : Role.SCARED_GHOST;
 		var figures = new ArrayList<ChaseFigure>(CHARACTERS);
 		var offset = 0;
 		for (var rank = 0; rank < CHARACTERS; rank++) {
-			var ghost = rank < GHOST_COUNT;
+			var ghost = rank != LADYBUG_RANK;
 			offset += rank == 0 ? 0 : FIGURE_SIZE + GAP + gapExtras[rank];
 			var extra = ghost ? 0 : LADYBUG_EXTRA_GAP;
 			var x = (int) Math.round(origin) + offset + extra + currentDrift(rank, elapsedMillis);
@@ -128,7 +134,7 @@ public final class MenuChase {
 		traversal = traversalNumber;
 		// le premier reste en tête de file, chacun des suivants prend son écart
 		for (var rank = 1; rank < CHARACTERS; rank++) {
-			gapExtras[rank] = rank < GHOST_COUNT ? random.nextInt(MAX_GAP_EXTRA + 1) : 0;
+			gapExtras[rank] = rank != LADYBUG_RANK ? random.nextInt(MAX_GAP_EXTRA + 1) : 0;
 		}
 	}
 

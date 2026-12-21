@@ -83,11 +83,12 @@ public final class CenteredText {
 		var titleMetrics = metricsOf.apply(titleFont);
 		var textWidth = titleMetrics.stringWidth(title);
 		var iconWidth = icon.getWidth(null);
+		var iconHeight = icon.getHeight(null);
 		var left = centeredX(frame, textWidth + TITLE_GAP + iconWidth);
 		g2d.setFont(titleFont);
 		g2d.setColor(Color.white);
 		g2d.drawString(title, left, baseline);
-		g2d.drawImage(icon, left + textWidth + TITLE_GAP, baseline - iconWidth + titleMetrics.getDescent(),
+		g2d.drawImage(icon, left + textWidth + TITLE_GAP, baseline - iconHeight + titleMetrics.getDescent(),
 		        frame.observer());
 	}
 

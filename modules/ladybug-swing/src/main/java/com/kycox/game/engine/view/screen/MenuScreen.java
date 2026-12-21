@@ -16,13 +16,6 @@
  */
 package com.kycox.game.engine.view.screen;
 
-import com.kycox.game.body.ladybug.LadybugColor;
-import com.kycox.game.engine.view.ladybug.LadybugView;
-import com.kycox.game.preferences.LocalPreferences;
-import com.kycox.game.menu.DesktopMenu;
-import com.kycox.game.menu.OnlineProgress;
-import com.kycox.game.tools.GameMainConstants;
-
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
@@ -30,6 +23,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
+
+import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.OnlineProgress;
+import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.tools.GameMainConstants;
 
 /** Le menu d'accueil, dessiné d'après l'état de {@link DesktopMenu} : le titre, puis les entrées encadrées. */
 final class MenuScreen {
@@ -175,11 +175,11 @@ final class MenuScreen {
 	/** Les cases séparées, celle du curseur entre crochets. */
 	private String codeText() {
 		var cells = menu.code().cells();
-		var text = new StringBuilder();
+		var display = new StringBuilder();
 		for (var i = 0; i < cells.length(); i++) {
-			text.append(i == menu.code().cursor() ? "[" + cells.charAt(i) + "]" : " " + cells.charAt(i) + " ");
+			display.append(i == menu.code().cursor() ? "[" + cells.charAt(i) + "]" : " " + cells.charAt(i) + " ");
 		}
-		return text.toString();
+		return display.toString();
 	}
 
 	private List<Line> statusLines() {

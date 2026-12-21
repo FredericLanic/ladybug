@@ -39,7 +39,7 @@ import com.kycox.game.tools.Position;
  * La poursuite du menu, comme sur la page web : les places viennent de {@link MenuChase}, cette classe y pose les
  * images du jeu (fantômes de couleur, apeurés au retour, Ladybug qui croque).
  */
-final class ChaseStrip {
+public final class ChaseStrip {
 	private static final LadybugColor LADYBUG_COLOR = LadybugColor.RED;
 
 	private final LadybugView ladybug;
@@ -53,7 +53,7 @@ final class ChaseStrip {
 	}
 
 	/** @param clock l'horloge, en millisecondes ; la poursuite part de sa valeur à la création */
-	ChaseStrip(LadybugView ladybug, MenuChase chase, LongSupplier clock) {
+	public ChaseStrip(LadybugView ladybug, MenuChase chase, LongSupplier clock) {
 		this.ladybug = ladybug;
 		this.chase = chase;
 		this.clock = clock;
@@ -74,8 +74,10 @@ final class ChaseStrip {
 		if (figure.role() == Role.LADYBUG) {
 			return ladybug.getChompingImage(figure.mouthFrame(), directionOf(figure.heading()), LADYBUG_COLOR);
 		}
-		return ghostImages.computeIfAbsent(new GhostLook(figure.rank(), figure.role() == Role.SCARED_GHOST,
-		        figure.heading()), ChaseStrip::composeGhost);
+		var scared = figure.role() == Role.SCARED_GHOST;
+		// apeurés, les fantômes sont tous gris : une seule image par direction
+		return ghostImages.computeIfAbsent(new GhostLook(scared ? 0 : figure.rank(), scared, figure.heading()),
+		        ChaseStrip::composeGhost);
 	}
 
 	private static Image composeGhost(GhostLook look) {

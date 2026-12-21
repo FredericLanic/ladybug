@@ -225,7 +225,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileInAnOnlineRoomTheGameScreensShowTheOnlineRoomWhateverTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode);
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class));
 		var local = screens.screenFor(GameStatus.PROGRAM_PRESENTATION);
 		mode.enterOnlineRoom(session);
 
@@ -239,7 +239,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileTheOnlineGameIsPlayedTheGameScreensFollowTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode);
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class));
 		mode.enterOnlineRoom(session);
 		when(game.isPlaying()).thenReturn(true);
 

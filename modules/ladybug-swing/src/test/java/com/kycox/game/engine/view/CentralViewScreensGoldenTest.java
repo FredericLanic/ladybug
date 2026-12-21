@@ -21,6 +21,7 @@ import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
@@ -62,6 +63,9 @@ import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.GoldenMaster;
+import com.kycox.game.engine.view.screen.ChaseStrip;
+import com.kycox.game.menu.MenuChase;
+import java.util.Random;
 import com.kycox.game.tools.Position;
 
 /**
@@ -96,12 +100,16 @@ class CentralViewScreensGoldenTest {
 		when(ghostView.getImage(any())).thenReturn(GHOST);
 		var ladybugView = mock(LadybugView.class);
 		when(ladybugView.getImage(any(), any())).thenReturn(LADYBUG);
+		when(ladybugView.getStaticView(any())).thenReturn(LADYBUG);
+		when(ladybugView.getChompingImage(anyInt(), any(), any())).thenReturn(LADYBUG);
 		ladybugDyingView = mock(LadybugDyingView.class);
 		when(ladybugDyingView.nextImage(any())).thenReturn(DYING_LADYBUG);
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, mock(KeyboardController.class), ladybugDyingView, ladybugView,
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class)) {
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class),
+		        // horloge et hasard fixés : la poursuite du menu est la même à chaque essai
+		        new ChaseStrip(ladybugView, new MenuChase(new Random(1)), () -> 0L)) {
 			@Override
 			public FontMetrics getFontMetrics(Font font) {
 				return fixedMetrics(font);

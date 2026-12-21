@@ -26,6 +26,7 @@ import com.kycox.game.menu.MenuCommand;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
@@ -94,6 +95,9 @@ class CentralViewScreensTest {
 		messages = mock(LadybugMessagesBundle.class);
 		when(messages.getMessage(anyString())).thenAnswer(call -> call.getArgument(0));
 		ladybugView = mock(LadybugView.class);
+		var titleImage = new java.awt.image.BufferedImage(48, 48, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+		when(ladybugView.getStaticView(any())).thenReturn(titleImage);
+		when(ladybugView.getChompingImage(anyInt(), any(), any())).thenReturn(titleImage);
 		ghostView = mock(GhostView.class);
 		ladybugDyingView = mock(LadybugDyingView.class);
 		lampVeil = mock(LampVeil.class);
