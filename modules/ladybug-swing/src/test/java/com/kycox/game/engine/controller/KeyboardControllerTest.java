@@ -190,8 +190,10 @@ class KeyboardControllerTest {
 
 	@Test
 	void theStartLevelChosenInTheSettingsIsPlayed() {
-		int[] toSettingsLevelThreeAndBack = { KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_SPACE, KeyEvent.VK_DOWN,
-		        KeyEvent.VK_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_ESCAPE, KeyEvent.VK_UP, KeyEvent.VK_UP };
+		// solo, local, web, puis les paramètres (l'entrée web est allumée depuis 7f)
+		int[] toSettingsLevelThreeAndBack = { KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_SPACE,
+		        KeyEvent.VK_DOWN, KeyEvent.VK_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_ESCAPE, KeyEvent.VK_UP,
+		        KeyEvent.VK_UP, KeyEvent.VK_UP };
 		for (var key : toSettingsLevelThreeAndBack) {
 			press(key);
 		}

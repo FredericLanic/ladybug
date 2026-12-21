@@ -237,4 +237,19 @@ class OnlineGameTest {
 
 		verifyNoInteractions(messaging);
 	}
+
+	/** Le serveur est lu par le fil de l'affichage : les photos sont publiées par le fil qui appelle la partie. */
+	@Test
+	void thePhotosArePublishedByTheThreadThatCallsTheGame() throws InterruptedException {
+		var publishers = new ArrayList<Thread>();
+		var onTheDisplayThread = new OnlineGame(session, photo -> publishers.add(Thread.currentThread()), messaging,
+		        () -> now);
+		var display = new Thread(() -> onTheDisplayThread.receive(List.of(layout(), frame(GameStatus.IN_GAME, 1),
+		        frame(GameStatus.IN_GAME, 2), frame(GameStatus.IN_GAME, 3))));
+
+		display.start();
+		display.join();
+
+		assertThat(publishers).containsExactly(display);
+	}
 }
