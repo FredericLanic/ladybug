@@ -37,6 +37,8 @@ public class LadybugView extends LadybugCommun implements TimerView {
 	private static final List<LadybugImages> MOUTH = List.of(LadybugImages.LADYBUG_UP_FULL,
 	        LadybugImages.LADYBUG_UP_1, LadybugImages.LADYBUG_UP_2, LadybugImages.LADYBUG_UP_1,
 	        LadybugImages.LADYBUG_UP_FULL);
+	/** Les quatre images de la poursuite du menu : la bouche se ferme puis s'ouvre, sans la répétition de la fin. */
+	private static final List<LadybugImages> CHOMP = MOUTH.subList(0, 4);
 	/** La même pour tous les Ladybug : ils croquent au même rythme. */
 	private int step;
 
@@ -47,6 +49,15 @@ public class LadybugView extends LadybugCommun implements TimerView {
 
 	public Image getImage(Position direction, LadybugColor color) {
 		return dressed(currentFrame().getImage(color), direction);
+	}
+
+	/**
+	 * L'image de la bouche à un temps de la poursuite du menu, qui compte lui-même ses images au lieu de suivre la minuterie.
+	 *
+	 * @param mouthFrame l'image de la bouche, de 0 à 3
+	 */
+	public Image getChompingImage(int mouthFrame, Position direction, LadybugColor color) {
+		return dressed(CHOMP.get(mouthFrame).getImage(color), direction);
 	}
 
 	LadybugImages currentFrame() {

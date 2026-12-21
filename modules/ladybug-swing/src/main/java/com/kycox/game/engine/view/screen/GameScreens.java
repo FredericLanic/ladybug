@@ -37,7 +37,7 @@ public final class GameScreens {
 
 	public GameScreens(CharacterViews characters, BodiesDrawing bodies, CenteredText text, ScreenMessages messages,
 	        GamePopups popups, LocalPreferences preferences, DesktopMenu menu, LocalRoom room,
-	        ClientMode mode) {
+	        ClientMode mode, ChaseStrip chaseStrip) {
 		this.mode = mode;
 		onlineRoom = new OnlineRoomScreen(mode, characters, bodies, text, messages);
 		inGame = new InGameScreen(characters, bodies, popups);
@@ -50,7 +50,8 @@ public final class GameScreens {
 		screens.put(GameStatus.LEVEL_STARTING, new LevelStartScreen(bodies, characters.ladybug(), text, messages));
 		screens.put(GameStatus.PROGRAM_LOBBY, new RoomScreen(room, characters, bodies, text, messages));
 		screens.put(GameStatus.PROGRAM_PRESENTATION, new PresentationScreen(bodies, text, messages, preferences,
-		        new MenuScreen(menu, text, messages, preferences)));
+		        new MenuScreen(menu, text, messages, preferences, characters.ladybug()),
+		        chaseStrip));
 		screens.put(GameStatus.GAME_ENDING, gameOver);
 		screens.put(GameStatus.GAME_END, gameOver);
 		screens.put(GameStatus.GAME_WON, victory);

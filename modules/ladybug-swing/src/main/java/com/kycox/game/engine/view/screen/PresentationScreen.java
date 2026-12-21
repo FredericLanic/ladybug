@@ -20,8 +20,9 @@ import java.awt.Graphics2D;
 import java.util.List;
 
 import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.tools.GameMainConstants;
 
-/** La présentation : l'aide demandée (clavier ou manette), sinon le menu d'accueil. */
+/** La présentation : l'aide demandée (clavier ou manette), sinon le menu d'accueil et la poursuite qui passe au-dessus. */
 final class PresentationScreen implements GameScreen {
 	/** Aide du clavier, ligne par ligne (clés des messages). */
 	private static final List<String> KEYBOARD_HELP_KEYS = List.of("help.keyboard.title", "help.keyboard.sound",
@@ -37,16 +38,21 @@ final class PresentationScreen implements GameScreen {
 	        "help.xbox.ladybug.skin", "help.xbox.ghost.headband", "help.xbox.ghost.hat", "help.xbox.ladybug.move",
 	        "help.xbox.ghost.move");
 
+	/** La bande de la poursuite, au-dessus du milieu du labyrinthe : le menu et son titre sont dessous. */
+	private static final int CHASE_TOP_OFFSET = 9 * GameMainConstants.BLOCK_SIZE;
+
 	private final BodiesDrawing bodies;
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final LocalPreferences preferences;
 	private final MenuScreen menuScreen;
+	private final ChaseStrip chaseStrip;
 
-	PresentationScreen(BodiesDrawing bodies, CenteredText text, ScreenMessages messages, LocalPreferences preferences,
-	        MenuScreen menuScreen) {
-		this.menuScreen = menuScreen;
+	PresentationScreen(BodiesDrawing bodies, CenteredText text, ScreenMessages messages,
+	        LocalPreferences preferences, MenuScreen menuScreen, ChaseStrip chaseStrip) {
 		this.bodies = bodies;
+		this.menuScreen = menuScreen;
+		this.chaseStrip = chaseStrip;
 		this.text = text;
 		this.messages = messages;
 		this.preferences = preferences;
@@ -54,13 +60,21 @@ final class PresentationScreen implements GameScreen {
 
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
-		bodies.drawGhosts(g2d, frame);
 		if (preferences.isShowHelpForKeys()) {
 			text.spreadLines(g2d, frame, messages.all(KEYBOARD_HELP_KEYS));
 		} else if (preferences.isShowHelpForXboxes()) {
 			text.spreadLines(g2d, frame, messages.all(XBOX_HELP_KEYS));
 		} else {
+			drawWanderingGhostsInDebugMode(g2d, frame);
+			chaseStrip.draw(g2d, frame, Math.max(0, frame.middleY() - CHASE_TOP_OFFSET));
 			menuScreen.draw(g2d, frame);
+		}
+	}
+
+	/** Les fantômes qui errent derrière le menu, avec leurs cercles d'attaque et leurs cibles : un outil de mise au point. */
+	private void drawWanderingGhostsInDebugMode(Graphics2D g2d, ScreenFrame frame) {
+		if (preferences.isDebugMode()) {
+			bodies.drawGhosts(g2d, frame);
 		}
 	}
 }
