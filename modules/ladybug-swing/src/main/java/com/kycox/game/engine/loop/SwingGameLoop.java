@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.loop;
 
 import static com.kycox.game.tools.GameMainConstants.PACE;
@@ -7,6 +23,7 @@ import javax.swing.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.kycox.game.engine.controller.PadPolling;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.launcher.GuiComponent;
@@ -28,8 +45,12 @@ public class SwingGameLoop {
 	private final GameLoop gameLoop;
 	private final Timer timer = new Timer(PACE / 2, event -> wakeUp());
 
-	public SwingGameLoop(GameModel gameModel) {
-		this.gameLoop = new GameLoop(gameModel);
+	/**
+	 * @param gameModel le modèle à faire battre
+	 * @param pads      lus avant chaque battement, comme à chaque battement du jeu local
+	 */
+	public SwingGameLoop(GameModel gameModel, PadPolling pads) {
+		this.gameLoop = new GameLoop(gameModel, pads::poll);
 	}
 
 	/** Démarre la boucle (appelé une fois la fenêtre affichée). */

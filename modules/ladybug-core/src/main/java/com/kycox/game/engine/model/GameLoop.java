@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.model;
 
 import static com.kycox.game.tools.GameMainConstants.PACE;
@@ -34,6 +50,7 @@ public class GameLoop {
 	private final LongSupplier nanoClock;
 	private final BeatPacer beatPacer = new BeatPacer(PACE, MAX_CATCH_UP);
 	private final Queue<Runnable> commands = new ConcurrentLinkedQueue<>();
+	private final Runnable beforeEachBeat;
 
 	public GameLoop(GameModel gameModel) {
 		this(gameModel, System::nanoTime);
@@ -44,8 +61,25 @@ public class GameLoop {
 	 * @param nanoClock l'heure en nanosecondes ; un test donne la sienne
 	 */
 	public GameLoop(GameModel gameModel, LongSupplier nanoClock) {
+		this(gameModel, nanoClock, () -> {
+		});
+	}
+
+	/**
+	 * @param gameModel      le modèle à faire battre
+	 * @param nanoClock      l'heure en nanosecondes ; un test donne la sienne
+	 * @param beforeEachBeat ce que l'hôte fait avant chaque battement, y compris ceux rattrapés (le bureau
+	 *                       y lit les manettes)
+	 */
+	public GameLoop(GameModel gameModel, LongSupplier nanoClock, Runnable beforeEachBeat) {
 		this.gameModel = gameModel;
 		this.nanoClock = nanoClock;
+		this.beforeEachBeat = beforeEachBeat;
+	}
+
+	/** Une boucle dont l'hôte agit avant chaque battement, à l'heure du système. */
+	public GameLoop(GameModel gameModel, Runnable beforeEachBeat) {
+		this(gameModel, System::nanoTime, beforeEachBeat);
 	}
 
 	/** Dépose une action à exécuter avant le prochain battement ; appelable depuis n'importe quel fil. */
@@ -57,6 +91,7 @@ public class GameLoop {
 	public void wakeUp() {
 		var beats = beatPacer.beatsDue(nanoClock.getAsLong());
 		for (var i = 0; i < beats; i++) {
+			beforeEachBeat.run();
 			runCommands();
 			gameModel.beat();
 		}

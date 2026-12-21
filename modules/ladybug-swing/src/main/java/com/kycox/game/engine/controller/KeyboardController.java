@@ -24,7 +24,6 @@ import org.springframework.context.ApplicationListener;
 
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.GameMessaging;
-import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
@@ -34,10 +33,16 @@ import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 
+/**
+ * Le clavier pilote le jeu : chaque touche est traduite selon l'écran montré ({@link ControlTarget#phase()}),
+ * puis l'ordre part vers la cible des ordres, la salle ou le menu.
+ */
 @GuiComponent
 public class KeyboardController extends KeyAdapter implements ApplicationListener<EventGameModel> {
-	private final GameModelForController gameModelForController;
+	/** Où vont les ordres de jeu : pause, quitter, retour au menu. */
+	private final ControlTarget target;
 	private final GameProperties gameProperties;
 	/** Réglages de ce poste (aide, son, debug), écrits sans passer par le modèle (4.5). */
 	private final LocalPreferences localPreferences;
@@ -51,13 +56,13 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	/** La dernière photo de la partie ; {@code null} avant le premier battement. */
 	private GameSnapshot lastSnapshot;
 
-	public KeyboardController(GameModelForController gameModelForController, GameProperties gameProperties,
+	public KeyboardController(ControlTarget target, GameProperties gameProperties,
 	        LocalPreferences localPreferences, GameMessaging gameMessaging, PlayerInputs playerInputs,
 	        DesktopMenu menu, LocalRoom localRoom) {
 		this.menu = menu;
 		this.localRoom = localRoom;
 		this.playerInputs = playerInputs;
-		this.gameModelForController = gameModelForController;
+		this.target = target;
 		this.gameProperties = gameProperties;
 		this.localPreferences = localPreferences;
 		this.gameMessaging = gameMessaging;
@@ -66,28 +71,34 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	@Override
 	public void keyPressed(KeyEvent e) {
 		var keyCode = e.getKeyCode();
-		// dans la salle, Entrée lance la partie : elle n'y bascule pas le mode debug
-		if (gameModelForController.isProgramLobby()) {
-			manageRosterKeys(e.getKeyChar());
-			manageKeysInRoom(keyCode);
-			return;
-		}
-		// dans le menu, Entrée valide : elle n'y bascule pas le mode debug
-		if (gameModelForController.isProgramPresentation() && applyToMenu(keyCode)) {
-			return;
-		}
-		manageCommonKeys(keyCode);
-		if (gameModelForController.isInGame()) {
-			manageKeysInGame(keyCode);
-		} else if (gameModelForController.isGameAskForceEndGame()) {
-			manageKeysInAskEndGame(keyCode);
+		switch (target.phase()) {
+			// dans la salle, Entrée lance la partie : elle n'y bascule pas le mode debug
+			case ROOM -> {
+				manageRosterKeys(e.getKeyChar());
+				manageKeysInRoom(keyCode);
+			}
+			// dans le menu, Entrée valide : elle n'y bascule pas le mode debug
+			case MENU -> {
+				if (!applyToMenu(keyCode)) {
+					manageCommonKeys(keyCode);
+				}
+			}
+			case GAME -> {
+				manageCommonKeys(keyCode);
+				manageKeysInGame(keyCode);
+			}
+			case QUIT_QUESTION -> {
+				manageCommonKeys(keyCode);
+				manageKeysInAskEndGame(keyCode);
+			}
+			case OTHER -> manageCommonKeys(keyCode);
 		}
 	}
 
 	private void manageKeysInAskEndGame(int keyCode) {
 		switch (keyCode) {
-			case KeyEvent.VK_Y, KeyEvent.VK_O -> gameModelForController.forceStopGame();
-			case KeyEvent.VK_N -> gameModelForController.setInGame();
+			case KeyEvent.VK_Y, KeyEvent.VK_O -> target.quitGame();
+			case KeyEvent.VK_N -> target.continueGame();
 		}
 	}
 
@@ -107,32 +118,21 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 			case KeyEvent.VK_F3 -> gameProperties.changeLadybugSkin();
 			case KeyEvent.VK_F4 -> gameProperties.changeGhostHeadBand();
 			case KeyEvent.VK_F5 -> gameProperties.changeGhostHat();
-			case KeyEvent.VK_F7 -> gameModelForController.manageGhostCamouflage();
+			case KeyEvent.VK_F7 -> target.toggleGhostCamouflage();
  		}
 	}
 
 	private void manageKeysInGame(int keyCode) {
+		// déplacements : chaque groupe de touches pilote le personnage que lui donne la table (20.4)
+		DirectionKeys.of(keyCode).ifPresent(key -> move(key.group(), key.point()));
 		switch (keyCode) {
-			// déplacements : chaque groupe de touches pilote le personnage que lui donne la table (20.4)
-			case KeyEvent.VK_UP -> move(InputSource.KEYBOARD_ARROWS, GameMainConstants.POINT_UP);
-			case KeyEvent.VK_DOWN -> move(InputSource.KEYBOARD_ARROWS, GameMainConstants.POINT_DOWN);
-			case KeyEvent.VK_LEFT -> move(InputSource.KEYBOARD_ARROWS, GameMainConstants.POINT_LEFT);
-			case KeyEvent.VK_RIGHT -> move(InputSource.KEYBOARD_ARROWS, GameMainConstants.POINT_RIGHT);
-			case KeyEvent.VK_Z -> move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_UP);
-			case KeyEvent.VK_S -> move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_DOWN);
-			case KeyEvent.VK_Q -> move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_LEFT);
-			case KeyEvent.VK_D -> move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_RIGHT);
-			case KeyEvent.VK_I -> move(InputSource.KEYBOARD_IJKL, GameMainConstants.POINT_UP);
-			case KeyEvent.VK_K -> move(InputSource.KEYBOARD_IJKL, GameMainConstants.POINT_DOWN);
-			case KeyEvent.VK_J -> move(InputSource.KEYBOARD_IJKL, GameMainConstants.POINT_LEFT);
-			case KeyEvent.VK_L -> move(InputSource.KEYBOARD_IJKL, GameMainConstants.POINT_RIGHT);
 			// Partie en pause
 			// P en plus de Pause : la touche Pause n'existe pas sur un clavier Mac (C33)
-			case KeyEvent.VK_PAUSE, KeyEvent.VK_P -> gameModelForController.setGameInPause();
+			case KeyEvent.VK_PAUSE, KeyEvent.VK_P -> target.togglePause();
 			// Arret de la partie
-			case KeyEvent.VK_ESCAPE -> gameModelForController.askForceEndGame();
+			case KeyEvent.VK_ESCAPE -> target.askToQuitGame();
 			// Mode lampe allumée
-			case KeyEvent.VK_F6 -> gameModelForController.changeLitLampMode();
+			case KeyEvent.VK_F6 -> target.toggleLitLamp();
 			// Prototype FPS : vue à la première personne
 			case KeyEvent.VK_F8 -> localPreferences.toggleFpsView();
 		}
@@ -147,8 +147,7 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	 * @param arrow   direction « à l'écran » de la flèche pressée (haut, bas, gauche ou droite)
 	 * @return la direction réelle à demander au personnage
 	 */
-	static com.kycox.game.tools.Position relativeTo(com.kycox.game.tools.Position heading,
-	        com.kycox.game.tools.Position arrow) {
+	static Position relativeTo(Position heading, Position arrow) {
 		if (GameMainConstants.POINT_LEFT.equals(arrow)) {
 			return heading.turnedLeft();
 		}
@@ -162,9 +161,9 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	}
 
 	/** Un déplacement, envoyé au personnage que pilote ce groupe de touches (s'il en pilote un). */
-	private void move(InputSource keys, com.kycox.game.tools.Position direction) {
+	private void move(InputSource keys, Position direction) {
 		if (playerInputs.resume(keys)) {
-			gameModelForController.resumeGame(); // C57 : un appareil libre prend le personnage qui attend
+			target.resumeGame(); // C57 : un appareil libre prend le personnage qui attend
 		}
 		// en vue FPS, les flèches deviennent relatives au regard ; les autres groupes de touches restent absolus
 		var requested = keys == InputSource.KEYBOARD_ARROWS && arrowsFollowTheGaze()
@@ -194,23 +193,13 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	}
 
 	private static Optional<MenuCommand> menuCommandOf(int keyCode) {
-		return Optional.ofNullable(switch (keyCode) {
-			case KeyEvent.VK_UP, KeyEvent.VK_Z, KeyEvent.VK_I -> MenuCommand.UP;
-			case KeyEvent.VK_DOWN, KeyEvent.VK_S, KeyEvent.VK_K -> MenuCommand.DOWN;
-			case KeyEvent.VK_LEFT, KeyEvent.VK_Q, KeyEvent.VK_J -> MenuCommand.LEFT;
-			case KeyEvent.VK_RIGHT, KeyEvent.VK_D, KeyEvent.VK_L -> MenuCommand.RIGHT;
+		return DirectionKeys.of(keyCode).map(DirectionKeys.Key::direction).or(() -> Optional.ofNullable(switch (keyCode) {
 			case KeyEvent.VK_ENTER, KeyEvent.VK_SPACE -> MenuCommand.CONFIRM;
 			case KeyEvent.VK_ESCAPE, KeyEvent.VK_BACK_SPACE -> MenuCommand.BACK;
 			default -> null;
-		});
+		}));
 	}
 
-	/**
-	 * La salle : chaque groupe de touches (flèches, ZQSD, IJKL) entre par sa
-	 * première touche, puis choisit son personnage (gauche, droite) et, s'il
-	 * organise, le nombre de Ladybug (haut, bas). Espace fait entrer les flèches,
-	 * Entrée lance la partie et Échap revient au menu.
-	 */
 	/**
 	 * « + » et « − » ajoutent et retirent un joueur. Lus par leur caractère : leur
 	 * code de touche change d'un clavier à l'autre (« = » est le « + » sans Maj).
@@ -224,23 +213,18 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 		}
 	}
 
+	/**
+	 * La salle : chaque groupe de touches (flèches, ZQSD, IJKL) entre par sa
+	 * première touche, puis choisit son personnage (gauche, droite) et, s'il
+	 * organise, le nombre de Ladybug (haut, bas). Espace fait entrer les flèches,
+	 * Entrée lance la partie et Échap revient au menu.
+	 */
 	private void manageKeysInRoom(int keyCode) {
+		DirectionKeys.of(keyCode).ifPresent(key -> localRoom.apply(key.group(), key.direction()));
 		switch (keyCode) {
 			case KeyEvent.VK_ENTER -> localRoom.launchFromKeyboard();
-			case KeyEvent.VK_ESCAPE -> gameModelForController.leaveLobby();
+			case KeyEvent.VK_ESCAPE -> target.leaveRoom();
 			case KeyEvent.VK_SPACE -> localRoom.join(InputSource.KEYBOARD_ARROWS);
-			case KeyEvent.VK_UP -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.UP);
-			case KeyEvent.VK_DOWN -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.DOWN);
-			case KeyEvent.VK_LEFT -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.LEFT);
-			case KeyEvent.VK_RIGHT -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.RIGHT);
-			case KeyEvent.VK_Z -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.UP);
-			case KeyEvent.VK_S -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.DOWN);
-			case KeyEvent.VK_Q -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.LEFT);
-			case KeyEvent.VK_D -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.RIGHT);
-			case KeyEvent.VK_I -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.UP);
-			case KeyEvent.VK_K -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.DOWN);
-			case KeyEvent.VK_J -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.LEFT);
-			case KeyEvent.VK_L -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.RIGHT);
 		}
 	}
 }

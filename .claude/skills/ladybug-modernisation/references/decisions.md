@@ -129,3 +129,9 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Contrôle** : aucun type `java.awt` ou `javax.swing` dans l'interface du pont ni dans `ladybug-desktop` pour les parties partagées (à vérifier en 7c, 7d et en I17b).
 - **Choix à l'assemblage** : un réglage (par exemple `ladybug.ui=swing|libgdx`) et deux jeux de beans dans `ladybug-spring`.
 - **Quand** : l'interface du pont se dessine avec le premier écran libGDX (I17b), d'après ce qu'il demande vraiment ; la 7c et la 7d suivent déjà cette direction côté commandes et menu.
+
+## 7c : d'où viennent les ordres (Frédéric, 21/12/2026)
+- Clavier et manettes parlent à `ControlTarget` (dans `ladybug-desktop`, sans type Swing) : `phase()` (`ControlPhase` : menu, salle, partie, « quitter ? », autre) et neuf ordres nommés par intention. `LocalControlTarget` les renvoie au modèle ; en 7f, `OnlineControlTarget` les enverra au serveur.
+- **La lecture des manettes est appelée par la boucle** (`PadPolling.poll()`), une fois avant chaque battement, rattrapages compris : même cadence qu'avant, car lire à chaque réveil du minuteur (deux fois par battement) aurait doublé la lecture des sticks. Les vibrations restent sur l'événement `EventGameModel`.
+- **Leçon** : une commande que la boucle se redépose elle-même tourne sans fin, car `GameLoop.runCommands` vide la file jusqu'au bout. Pour agir avant chaque battement, `GameLoop` a un crochet `beforeEachBeat` (écart avec le plan : le cœur change un peu, sans rien savoir du bureau).
+- Les douze touches de déplacement sont écrites une fois (`DirectionKeys`, dans `ladybug-swing` car elles utilisent `KeyEvent`). Un écran libGDX aura sa propre table (I17b).

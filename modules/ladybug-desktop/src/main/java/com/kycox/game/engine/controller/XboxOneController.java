@@ -20,7 +20,6 @@ import com.kycox.game.engine.controller.xboxone.XBoxOneControllerManager;
 import com.kycox.game.engine.controller.xboxone.XboxRequest;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.GameMessaging;
-import com.kycox.game.engine.model.GameModelForController;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
@@ -50,7 +49,7 @@ import java.util.function.Predicate;
  * avec une fausse manette ({@code PadState}).
  */
 @GuiComponent
-public class XboxOneController implements ApplicationListener<EventGameModel> {
+public class XboxOneController implements ApplicationListener<EventGameModel>, PadPolling {
 	/** L'appareil de chaque manette, dans l'ordre des numéros SDL. */
 	private static final List<InputSource> PAD_DEVICES = List.of(InputSource.XBOX_PAD_1, InputSource.XBOX_PAD_2,
 	        InputSource.XBOX_PAD_3, InputSource.XBOX_PAD_4);
@@ -69,7 +68,8 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 
 	private final XBoxOneControllerManager padManager;
 	private final GameMessaging gameMessaging;
-	private GameModelForController gameModelForController;
+	/** Où vont les ordres de jeu : pause, quitter, retour au menu. */
+	private final ControlTarget target;
 	private final GameProperties gameProperties;
 	private final XboxRequest xboxOneLadybug;
 	private final XboxRequest xboxOneUnComputedGhost;
@@ -84,7 +84,8 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	/** La salle du poste, montrée avant une partie à plusieurs. */
 	private final LocalRoom localRoom;
 
-	public XboxOneController(XBoxOneControllerManager padManager,
+	public XboxOneController(ControlTarget target,
+							 XBoxOneControllerManager padManager,
 							 GameMessaging gameMessaging,
 							 GameProperties gameProperties,
 							 LocalPreferences localPreferences,
@@ -93,6 +94,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 							 XboxRequest xboxOneUnComputedGhost,
 							 DesktopMenu menu,
 							 LocalRoom localRoom) {
+		this.target = target;
 		this.menu = menu;
 		this.localRoom = localRoom;
 		this.playerInputs = playerInputs;
@@ -179,10 +181,10 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	 */
 	private void manageBothXboxesOneInGame() {
 		if (anyPad(XboxRequest::isBackPressed)) {
-			gameModelForController.askForceEndGame();
+			target.askToQuitGame();
 		}
 		if (anyPad(XboxRequest::isStart)) {
-			gameModelForController.setGameInPause();
+			target.togglePause();
 		}
 	}
 
@@ -215,7 +217,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 		playerInputs.characterOf(device).filter(character -> !playerInputs.hasOtherDevice(character, device))
 		        .ifPresent(character -> {
 			playerInputs.waitFor(character, device, System.currentTimeMillis());
-			gameModelForController.pauseGame();
+			target.pauseGame();
 			gameMessaging.addPadLost(padIndex + 1, character);
 		});
 	}
@@ -224,7 +226,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	private void resumeIfPadActs(int padIndex) {
 		var pad = pads.get(padIndex);
 		if (pad.isConnected() && hasActivity(pad) && playerInputs.resume(PAD_DEVICES.get(padIndex))) {
-			gameModelForController.resumeGame();
+			target.resumeGame();
 		}
 	}
 
@@ -259,38 +261,42 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	}
 
 	/**
-	 * Traduit l'état des deux manettes (déjà lu) en actions sur le jeu. Séparé de
-	 * la lecture du matériel pour être testé avec une fausse manette. Les
-	 * commandes passent par le modèle ; ce qui est lu (vibrations) vient de la
-	 * photo de la partie (4.6).
+	 * Traduit l'état des manettes (déjà lu) en actions sur le jeu. Séparé de la
+	 * lecture du matériel pour être testé avec une fausse manette. Les commandes
+	 * passent par la cible des ordres.
 	 */
-	void handleRequests(GameModelForController model, GameSnapshot snapshot) {
-		gameModelForController = model;
+	void handleRequests() {
 		localPreferences.setAtLeastOneXboxOneConnected(isOneXboxOneConnected());
 		setProgramMessagesAccordingXboxOneConnectionOrDisconnection();
-		// dans la salle, la croix choisit un personnage : pas de son ni d'apparence
-		if (gameModelForController.isProgramLobby()) {
-			for (var i = 0; i < pads.size(); i++) {
-				managePadInRoom(pads.get(i), PAD_DEVICES.get(i));
+		switch (target.phase()) {
+			// dans la salle, la croix choisit un personnage : pas de son ni d'apparence
+			case ROOM -> manageRoomWithPads();
+			// dans le menu, la croix déplace le curseur : pas de son ni d'apparence
+			case MENU -> manageMenuWithPads();
+			case GAME -> {
+				manageBothXboxesOneCommon();
+				manageGameWithPads();
 			}
-			return;
-		}
-		// dans le menu, la croix déplace le curseur : pas de son ni d'apparence
-		if (gameModelForController.isProgramPresentation()) {
-			manageMenuWithPads();
-			return;
-		}
-		manageBothXboxesOneCommon();
-		if (gameModelForController.isInGame()) {
-			manageBothXboxesOneInGame();
-			for (var i = 0; i < pads.size(); i++) {
-				pauseIfPadLost(i);
-				resumeIfPadActs(i);
-				managePadInGame(pads.get(i), PAD_DEVICES.get(i));
+			case QUIT_QUESTION -> {
+				manageBothXboxesOneCommon();
+				manageBothXboxesOneInAskForceEndGame();
 			}
-			doVibrationsInGame(snapshot);
-		} else if (gameModelForController.isGameAskForceEndGame()) {
-			manageBothXboxesOneInAskForceEndGame();
+			case OTHER -> manageBothXboxesOneCommon();
+		}
+	}
+
+	private void manageRoomWithPads() {
+		for (var i = 0; i < pads.size(); i++) {
+			managePadInRoom(pads.get(i), PAD_DEVICES.get(i));
+		}
+	}
+
+	private void manageGameWithPads() {
+		manageBothXboxesOneInGame();
+		for (var i = 0; i < pads.size(); i++) {
+			pauseIfPadLost(i);
+			resumeIfPadActs(i);
+			managePadInGame(pads.get(i), PAD_DEVICES.get(i));
 		}
 	}
 
@@ -305,7 +311,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 			return;
 		}
 		if (pad.isBackPressed()) {
-			gameModelForController.leaveLobby();
+			target.leaveRoom();
 			return;
 		}
 		var wasThere = localRoom.contains(device);
@@ -341,10 +347,10 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 	/** « Quitter la partie ? » : A = oui, quitter ; B = non, continuer. */
 	private void manageBothXboxesOneInAskForceEndGame() {
 		if (anyPad(XboxRequest::isBButton)) {
-			gameModelForController.setInGame();
+			target.continueGame();
 		}
 		if (anyPad(XboxRequest::isAButton)) {
-			gameModelForController.forceStopGame();
+			target.quitGame();
 		}
 	}
 
@@ -370,16 +376,22 @@ public class XboxOneController implements ApplicationListener<EventGameModel> {
 		}
 	}
 
+	/** Appelée par la boucle avant chaque battement. */
 	@Override
-	public void onApplicationEvent(EventGameModel event) {
+	public void poll() {
 		// Manette indisponible (échec du chargement de Jamepad) : rien à lire
 		if (!padManager.isAvailable()) {
 			return;
 		}
-		Object obj = event.getSource();
-		if (obj instanceof GameModelForController eventGameModelForController) {
-			readXboxOneStates();
-			handleRequests(eventGameModelForController, event.getSnapshot());
+		readXboxOneStates();
+		handleRequests();
+	}
+
+	/** Les vibrations viennent de la photo de la partie (4.6) : elles restent sur l'événement. */
+	@Override
+	public void onApplicationEvent(EventGameModel event) {
+		if (padManager.isAvailable() && target.phase() == ControlPhase.GAME) {
+			doVibrationsInGame(event.getSnapshot());
 		}
 	}
 }
