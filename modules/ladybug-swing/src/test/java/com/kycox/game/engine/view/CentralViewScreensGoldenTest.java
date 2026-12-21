@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
@@ -100,7 +101,7 @@ class CentralViewScreensGoldenTest {
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, mock(KeyboardController.class), ladybugDyingView, ladybugView,
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class)) {
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class)) {
 			@Override
 			public FontMetrics getFontMetrics(Font font) {
 				return fixedMetrics(font);

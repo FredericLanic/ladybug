@@ -26,6 +26,7 @@ import org.springframework.context.ApplicationListener;
 
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.controller.KeyboardController;
+import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
@@ -86,7 +87,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 
 	public CentralView(GhostView ghostView, KeyboardController keyboardController, LadybugDyingView ladybugDyingView,
 	        LadybugView ladybugView, ScreenBlockView screenBlockView, LadybugMessagesBundle ladybugMessagesBundle,
-	        LocalPreferences localPreferences, MazeTheme mazeTheme, LampVeil lampVeil, DesktopMenu menu, LocalRoom room) {
+	        LocalPreferences localPreferences, MazeTheme mazeTheme, LampVeil lampVeil, DesktopMenu menu, LocalRoom room,
+	        ClientMode mode) {
 		this.lampVeil = lampVeil;
 		this.localPreferences = localPreferences;
 		this.keyboardController = keyboardController;
@@ -97,7 +99,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var popups = new GamePopups(newLifeEffect, messages, mazeTheme, this::getFontMetrics);
 		this.screens = new GameScreens(new CharacterViews(ghostView, ladybugView, ladybugDyingView),
 		        new BodiesDrawing(ghostView, lampVeil, localPreferences, protectionBlink), centeredText, messages, popups,
-		        localPreferences, menu, room);
+		        localPreferences, menu, room, mode);
 	}
 
 	/**

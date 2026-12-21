@@ -20,17 +20,26 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.menu.DesktopMenu;
 
-/** La fabrique des écrans : un écran par état du jeu qui en a un, sinon la partie. */
+/**
+ * La fabrique des écrans : un écran par état du jeu qui en a un, sinon la partie. Dans la salle
+ * d'une session du serveur, l'écran de cette salle passe avant : le jeu du poste reste au menu.
+ */
 public final class GameScreens {
 	private final Map<GameStatus, GameScreen> screens = new EnumMap<>(GameStatus.class);
 	private final GameScreen inGame;
+	private final GameScreen onlineRoom;
+	private final ClientMode mode;
 
 	public GameScreens(CharacterViews characters, BodiesDrawing bodies, CenteredText text, ScreenMessages messages,
-	        GamePopups popups, LocalPreferences preferences, DesktopMenu menu, LocalRoom room) {
+	        GamePopups popups, LocalPreferences preferences, DesktopMenu menu, LocalRoom room,
+	        ClientMode mode) {
+		this.mode = mode;
+		onlineRoom = new OnlineRoomScreen(mode, characters, bodies, text, messages);
 		inGame = new InGameScreen(characters, bodies, popups);
 		var gameOver = new GameOverScreen(bodies, text, messages);
 		var victory = new VictoryScreen(text, messages);
@@ -50,6 +59,9 @@ public final class GameScreens {
 	}
 
 	public GameScreen screenFor(GameStatus status) {
+		if (mode.onlineRoom().isPresent()) {
+			return onlineRoom;
+		}
 		return screens.getOrDefault(status, inGame);
 	}
 }

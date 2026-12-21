@@ -176,6 +176,16 @@ class OnlineSessionTest {
 	}
 
 	@Test
+	void aRejectionCanBeForgotten() {
+		welcome();
+		receive(new ServerMessage.Rejected(RejectionReason.CHARACTER_UNAVAILABLE));
+
+		session.clearRejection();
+
+		assertThat(session.rejection()).isEmpty();
+	}
+
+	@Test
 	void leavingGoesBackToTheSharedGame() {
 		welcome();
 		session.joinSession("XY45");

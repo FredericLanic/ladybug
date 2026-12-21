@@ -135,6 +135,11 @@ public class DesktopMenu {
 		}
 	}
 
+	/** La salle du serveur est quittée : le menu reprend sur l'écran « en ligne ». */
+	public void backToOnlineScreen() {
+		screen = Screen.ONLINE;
+	}
+
 	private void applyOnMain(MenuCommand command) {
 		switch (command) {
 		case UP -> moveEntry(-1);

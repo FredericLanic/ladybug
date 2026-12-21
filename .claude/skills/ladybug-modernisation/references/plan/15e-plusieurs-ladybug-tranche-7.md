@@ -143,3 +143,7 @@ En 7c et en 7d, aucun type `java.awt` ou `javax.swing` ne doit entrer dans `lady
 - Écrans `ONLINE`, `ONLINE_CODE`, `ONLINE_STATUS` dans `DesktopMenu` ; `CodeEntry`, `OnlineProgress`, `OnlineConnector`, `OnlineSettings` (`com.kycox.game.online`) ; `MenuScreen` dessine les trois écrans. L'entrée reste grisée jusqu'à 7f.
 - `OnlineConnector` crée la session avec 1 joueur attendu : la salle distante (7e) change ce nombre.
 - La constante du code (4 cases, alphabet) est dupliquée serveur/bureau (voir `decisions.md`).
+
+### 7e — fait le 21/12/2026, écarts au plan
+- Nouveaux types non prévus : `RoomControls`, `ClientMode`, `ModeControlTarget`, `ModeRoomControls`, `OnlinePolling`, `OnlineRoomWatcher`, `RoomPicture`. `OnlineRoom` rapproche l'état (confirmation automatique) au lieu d'envoyer `Ready` après chaque choix. Voir `decisions.md`.
+- `OnlineSession.clearRejection()` ajouté au client.

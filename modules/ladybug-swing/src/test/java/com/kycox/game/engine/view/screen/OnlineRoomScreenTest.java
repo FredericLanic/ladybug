@@ -1,0 +1,207 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.kycox.game.engine.view.screen;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.client.OnlineSession;
+import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.engine.controller.ClientMode;
+import com.kycox.game.engine.controller.LocalRoom;
+import com.kycox.game.engine.message.LadybugMessagesBundle;
+import com.kycox.game.engine.view.images.GameFont;
+import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
+import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.protocol.RejectionReason;
+import com.kycox.game.protocol.ServerMessage.LadybugSeat;
+import com.kycox.game.protocol.ServerMessage.LobbyState;
+import com.kycox.game.protocol.ServerMessage.Player;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.tools.GameMainConstants;
+
+/** La salle d'une session du serveur, dessinée sur un faux écran : les textes, le code et les joueurs. */
+class OnlineRoomScreenTest {
+	private static final int BLOCKS = 15;
+	private static final String ME = "joueur-1";
+
+	private final ClientMode mode = new ClientMode();
+	private final OnlineSession session = mock(OnlineSession.class);
+	private final LadybugView ladybugView = mock(LadybugView.class);
+	private final Graphics2D g2d = mock(Graphics2D.class);
+	private final List<String> askedKeys = new ArrayList<>();
+	private final ScreenFrame frame;
+	private final CharacterViews characters;
+	private final CenteredText text;
+	private final ScreenMessages messages;
+	private final OnlineRoomScreen screen;
+
+	OnlineRoomScreenTest() {
+		var bundle = mock(LadybugMessagesBundle.class);
+		when(bundle.getMessage(anyString())).thenAnswer(call -> {
+			String key = call.getArgument(0);
+			askedKeys.add(key);
+			return key;
+		});
+		var snapshot = mock(GameSnapshot.class, RETURNS_DEEP_STUBS);
+		when(snapshot.maze().nbrBlocksByLine()).thenReturn(BLOCKS);
+		when(snapshot.maze().nbrLines()).thenReturn(BLOCKS);
+		when(snapshot.ghosts()).thenReturn(List.of());
+		frame = new ScreenFrame(snapshot, null);
+		var metricsSource = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
+		text = new CenteredText(GameFont.PACFONT.getDefaultFont(), metricsSource::getFontMetrics);
+		when(g2d.getFont()).thenReturn(GameFont.PACFONT.getDefaultFont());
+		when(g2d.getFontMetrics(any())).thenReturn(metricsSource.getFontMetrics());
+		characters = new CharacterViews(null, ladybugView, null);
+		messages = new ScreenMessages(bundle);
+		screen = new OnlineRoomScreen(mode, characters, mock(BodiesDrawing.class), text, messages);
+		when(session.code()).thenReturn(Optional.of("K3M9"));
+		when(session.playerName()).thenReturn(Optional.of(ME));
+	}
+
+	private static <T> T any() {
+		return org.mockito.ArgumentMatchers.any();
+	}
+
+	private void inTheRoom(boolean canStart, int countdown, Player... players) {
+		var state = new LobbyState(List.of(players), List.of("Ladybug", "Krok"), canStart, 2, 4, countdown,
+		        List.of(new LadybugSeat("Ladybug", LadybugColor.RED)));
+		when(session.lobby()).thenReturn(Optional.of(state));
+		mode.enterOnlineRoom(session);
+	}
+
+	private List<String> drawnTexts() {
+		var texts = ArgumentCaptor.forClass(String.class);
+		verify(g2d, atLeastOnce()).drawString(texts.capture(), anyInt(), anyInt());
+		return texts.getAllValues();
+	}
+
+	@Test
+	void beforeTheServerDescribesTheRoomTheScreenSaysItIsOpening() {
+		mode.enterOnlineRoom(session);
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).containsExactly("room.online.opening");
+	}
+
+	@Test
+	void theRoomShowsTheCodeInTheSystemFontAndTheCounts() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(drawnTexts()).contains("K3M9");
+		assertThat(askedKeys).contains("room.online.title", "room.online.code", "room.online.players",
+		        "room.ladybugs", "room.online.you", "room.online.waiting", "room.online.help");
+	}
+
+	@Test
+	void theLadybugOfASeatIsDrawnInTheColorOfTheRoom() {
+		var image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+		when(ladybugView.getImage(GameMainConstants.POINT_RIGHT, LadybugColor.RED)).thenReturn(image);
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		verify(g2d).drawImage(eq((Image) image), anyInt(), anyInt(), anyInt(), anyInt(), eq(null));
+	}
+
+	@Test
+	void theOthersAreNotMarkedAsMe() {
+		inTheRoom(false, 0, new Player("joueur-2", "Krok", true, false));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).doesNotContain("room.online.you");
+	}
+
+	@Test
+	void theOrganizerWhoCanLaunchSeesTheLaunchHint() {
+		inTheRoom(true, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.launch").doesNotContain("room.online.waiting");
+	}
+
+	@Test
+	void aRunningCountdownTakesTheFooter() {
+		inTheRoom(true, 3, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.countdown").doesNotContain("room.launch");
+	}
+
+	@Test
+	void aRefusalIsShownInPlaceOfTheHint() {
+		when(session.rejection()).thenReturn(Optional.of(RejectionReason.CHARACTER_UNAVAILABLE));
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.refused.character").doesNotContain("room.online.waiting");
+	}
+
+	@Test
+	void everyRefusalHasItsOwnText() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+		for (var reason : List.of(RejectionReason.PLAYER_COUNT_REFUSED, RejectionReason.LADYBUG_COUNT_REFUSED,
+		        RejectionReason.START_IMPOSSIBLE, RejectionReason.SETTINGS_REFUSED)) {
+			when(session.rejection()).thenReturn(Optional.of(reason));
+			screen.draw(g2d, frame);
+		}
+
+		assertThat(askedKeys).contains("room.online.refused.players", "room.online.refused.ladybugs",
+		        "room.online.refused.start", "room.online.refused");
+	}
+
+	@Test
+	void whileInAnOnlineRoomTheGameScreensShowTheOnlineRoomWhateverTheStatus() {
+		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode);
+		var local = screens.screenFor(GameStatus.PROGRAM_PRESENTATION);
+		mode.enterOnlineRoom(session);
+
+		var online = screens.screenFor(GameStatus.PROGRAM_PRESENTATION);
+
+		assertThat(local).isNotInstanceOf(OnlineRoomScreen.class);
+		assertThat(online).isInstanceOf(OnlineRoomScreen.class);
+		assertThat(screens.screenFor(GameStatus.IN_GAME)).isSameAs(online);
+	}
+}

@@ -51,16 +51,16 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	private final PlayerInputs playerInputs;
 	/** Le menu d'accueil, montré sur l'écran de présentation. */
 	private final DesktopMenu menu;
-	/** La salle du poste, montrée avant une partie à plusieurs. */
-	private final LocalRoom localRoom;
+	/** La salle (du poste ou du serveur), montrée avant une partie à plusieurs. */
+	private final RoomControls room;
 	/** La dernière photo de la partie ; {@code null} avant le premier battement. */
 	private GameSnapshot lastSnapshot;
 
 	public KeyboardController(ControlTarget target, GameProperties gameProperties,
 	        LocalPreferences localPreferences, GameMessaging gameMessaging, PlayerInputs playerInputs,
-	        DesktopMenu menu, LocalRoom localRoom) {
+	        DesktopMenu menu, RoomControls room) {
 		this.menu = menu;
-		this.localRoom = localRoom;
+		this.room = room;
 		this.playerInputs = playerInputs;
 		this.target = target;
 		this.gameProperties = gameProperties;
@@ -232,8 +232,8 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	 */
 	private void manageRosterKeys(char key) {
 		switch (key) {
-			case '+', '=' -> localRoom.addKeyboardPlayer();
-			case '-' -> localRoom.removeLastPlayer();
+			case '+', '=' -> room.addKeyboardPlayer();
+			case '-' -> room.removeLastPlayer();
 			default -> {
 			}
 		}
@@ -246,11 +246,11 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	 * Entrée lance la partie et Échap revient au menu.
 	 */
 	private void manageKeysInRoom(int keyCode) {
-		DirectionKeys.of(keyCode).ifPresent(key -> localRoom.apply(key.group(), key.direction()));
+		DirectionKeys.of(keyCode).ifPresent(key -> room.apply(key.group(), key.direction()));
 		switch (keyCode) {
-			case KeyEvent.VK_ENTER -> localRoom.launchFromKeyboard();
+			case KeyEvent.VK_ENTER -> room.launchFromKeyboard();
 			case KeyEvent.VK_ESCAPE -> target.leaveRoom();
-			case KeyEvent.VK_SPACE -> localRoom.join(InputSource.KEYBOARD_ARROWS);
+			case KeyEvent.VK_SPACE -> room.join(InputSource.KEYBOARD_ARROWS);
 		}
 	}
 }

@@ -17,6 +17,7 @@
 package com.kycox.game.engine.view;
 
 import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.menu.DesktopMenu;
@@ -100,7 +101,7 @@ class CentralViewScreensTest {
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, keyboardController, ladybugDyingView, ladybugView,
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), lampVeil,
-		        menu, localRoom);
+		        menu, localRoom, mock(ClientMode.class));
 		view.setSize(200, 200);
 	}
 

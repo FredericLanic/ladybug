@@ -82,7 +82,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 	/** Le menu d'accueil, montré sur l'écran de présentation. */
 	private final DesktopMenu menu;
 	/** La salle du poste, montrée avant une partie à plusieurs. */
-	private final LocalRoom localRoom;
+	private final RoomControls room;
 
 	public XboxOneController(ControlTarget target,
 							 XBoxOneControllerManager padManager,
@@ -93,10 +93,10 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 							 XboxRequest xboxOneLadybug,
 							 XboxRequest xboxOneUnComputedGhost,
 							 DesktopMenu menu,
-							 LocalRoom localRoom) {
+							 RoomControls room) {
 		this.target = target;
 		this.menu = menu;
-		this.localRoom = localRoom;
+		this.room = room;
 		this.playerInputs = playerInputs;
 		this.padManager = padManager;
 		this.gameMessaging = gameMessaging;
@@ -307,19 +307,19 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 	 */
 	private void managePadInRoom(XboxRequest pad, InputSource device) {
 		if (!pad.isConnected()) {
-			localRoom.leave(device);
+			room.leave(device);
 			return;
 		}
 		if (pad.isBackPressed()) {
 			target.leaveRoom();
 			return;
 		}
-		var wasThere = localRoom.contains(device);
-		commandsOf(pad).forEach(command -> localRoom.apply(device, command));
+		var wasThere = room.contains(device);
+		commandsOf(pad).forEach(command -> room.apply(device, command));
 		if (pad.isAButton()) {
-			localRoom.join(device);
+			room.join(device);
 		}
-		if (!wasThere && localRoom.contains(device)) {
+		if (!wasThere && room.contains(device)) {
 			vibrate(device); // « c'est bien cette manette »
 		}
 	}

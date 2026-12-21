@@ -20,10 +20,12 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.Test;
 
+import com.kycox.game.engine.controller.OnlinePolling;
 import com.kycox.game.engine.controller.PadPolling;
 import com.kycox.game.engine.model.GameModel;
 
@@ -34,7 +36,8 @@ import com.kycox.game.engine.model.GameModel;
 class SwingGameLoopTest {
 	private final GameModel gameModel = mock(GameModel.class);
 	private final PadPolling pads = mock(PadPolling.class);
-	private final SwingGameLoop loop = new SwingGameLoop(gameModel, pads);
+	private final OnlinePolling online = mock(OnlinePolling.class);
+	private final SwingGameLoop loop = new SwingGameLoop(gameModel, pads, online);
 
 	@Test
 	void creatingTheLoopDoesNotBeat() {
@@ -44,6 +47,14 @@ class SwingGameLoopTest {
 	@Test
 	void creatingTheLoopDoesNotReadThePads() {
 		verify(pads, never()).poll();
+	}
+
+	@Test
+	void theServerIsReadAtEveryWakeUp() {
+		loop.wakeUp();
+		loop.wakeUp();
+
+		verify(online, times(2)).poll();
 	}
 
 	@Test

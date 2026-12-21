@@ -222,6 +222,11 @@ public class OnlineSession implements GameTransport.Listener {
 		        .map(ServerMessage.Player::character).findFirst();
 	}
 
+	/** Oublie le dernier refus : l'écran ne doit plus le montrer. */
+	public void clearRejection() {
+		rejection = null;
+	}
+
 	/** Le dernier refus reçu depuis la dernière demande de session. */
 	public Optional<RejectionReason> rejection() {
 		return Optional.ofNullable(rejection);

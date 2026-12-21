@@ -23,6 +23,7 @@ import javax.swing.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.kycox.game.engine.controller.OnlinePolling;
 import com.kycox.game.engine.controller.PadPolling;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
@@ -43,14 +44,17 @@ public class SwingGameLoop {
 	private static final Logger logger = LoggerFactory.getLogger(SwingGameLoop.class);
 
 	private final GameLoop gameLoop;
+	private final OnlinePolling online;
 	private final Timer timer = new Timer(PACE / 2, event -> wakeUp());
 
 	/**
 	 * @param gameModel le modèle à faire battre
 	 * @param pads      lus avant chaque battement, comme à chaque battement du jeu local
+	 * @param online    le serveur, lu à chaque réveil du timer, sur ce même fil
 	 */
-	public SwingGameLoop(GameModel gameModel, PadPolling pads) {
+	public SwingGameLoop(GameModel gameModel, PadPolling pads, OnlinePolling online) {
 		this.gameLoop = new GameLoop(gameModel, pads::poll);
+		this.online = online;
 	}
 
 	/** Démarre la boucle (appelé une fois la fenêtre affichée). */
@@ -66,6 +70,7 @@ public class SwingGameLoop {
 
 	/** Un réveil du timer. */
 	void wakeUp() {
+		online.poll();
 		gameLoop.wakeUp();
 	}
 }

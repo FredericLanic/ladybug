@@ -44,7 +44,7 @@ import com.kycox.game.menu.MenuCommand;
  * choix est confirmé aussitôt.
  */
 @GuiComponent
-public class LocalRoom {
+public class LocalRoom implements RoomControls {
 
 	/** Une place, telle qu'on la montre ; {@code character} est {@code null} s'il attend. */
 	public record Seat(InputSource device, String character, boolean organizer) {
@@ -86,12 +86,14 @@ public class LocalRoom {
 	}
 
 	/** L'appareil entre et reçoit un personnage libre ; sans effet s'il est déjà là. */
+	@Override
 	public void join(InputSource device) {
 		room.join(idOf(device));
 		confirmChoices();
 	}
 
 	/** L'appareil quitte la salle et libère son personnage. */
+	@Override
 	public void leave(InputSource device) {
 		room.leave(idOf(device));
 		confirmChoices();
@@ -103,6 +105,7 @@ public class LocalRoom {
 	 * et bas le nombre de Ladybug, « valider » lance la partie et « retour » le
 	 * retire de la salle.
 	 */
+	@Override
 	public void apply(InputSource device, MenuCommand command) {
 		if (!contains(device)) {
 			enterOrGoBack(device, command);
@@ -119,12 +122,14 @@ public class LocalRoom {
 	}
 
 	/** La touche Entrée : le clavier entier sert l'organisateur, s'il joue au clavier. */
+	@Override
 	public void launchFromKeyboard() {
 		seats().stream().filter(Seat::organizer).map(Seat::device).filter(InputSource::isKeyboard).findFirst()
 		        .ifPresent(this::launch);
 	}
 
 	/** La touche « + » : le premier groupe de touches absent entre dans la salle. */
+	@Override
 	public void addKeyboardPlayer() {
 		absentKeyboard().ifPresent(device -> {
 			join(device);
@@ -133,6 +138,7 @@ public class LocalRoom {
 	}
 
 	/** La touche « − » : le dernier arrivé quitte la salle. */
+	@Override
 	public void removeLastPlayer() {
 		var seats = seats();
 		if (!seats.isEmpty()) {
@@ -164,6 +170,7 @@ public class LocalRoom {
 		litBeats = LIT_BEATS;
 	}
 
+	@Override
 	public boolean contains(InputSource device) {
 		return room.members().stream().anyMatch(member -> member.id().equals(idOf(device)));
 	}
