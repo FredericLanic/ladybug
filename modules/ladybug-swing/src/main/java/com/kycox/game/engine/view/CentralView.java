@@ -144,9 +144,15 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		}
 		// la zone de jeu est faite pour le labyrinthe le plus large (7F) : un plus étroit y est centré
 		g2d.translate(mazeLeft(), 0);
-		drawMaze(g2d);
-		screens.screenFor(snapshot.status()).draw(g2d, frame());
-		drawHiddenZones(g2d);
+		var screen = screens.screenFor(snapshot.status());
+		var withMaze = screen.showsMaze();
+		if (withMaze) {
+			drawMaze(g2d);
+		}
+		screen.draw(g2d, frame());
+		if (withMaze) {
+			drawHiddenZones(g2d);
+		}
 	}
 
 	/** En debug, les cases des zones cachées sont cerclées de rouge (chemins cachés). */

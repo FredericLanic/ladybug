@@ -30,8 +30,10 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.awt.Graphics2D;
@@ -86,6 +88,7 @@ class CentralViewScreensTest {
 	private LampVeil lampVeil;
 	private KeyboardController keyboardController;
 	private LocalPreferences preferences;
+	private final ScreenBlockView blocks = mock(ScreenBlockView.class);
 	private CentralView view;
 	private final LocalRoom localRoom = mock(LocalRoom.class);
 	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30, 4);
@@ -104,7 +107,7 @@ class CentralViewScreensTest {
 		keyboardController = mock(KeyboardController.class);
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, keyboardController, ladybugDyingView, ladybugView,
-		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), lampVeil,
+		        blocks, messages, preferences, MazeTheme.defaults(), lampVeil,
 		        menu, localRoom, mock(ClientMode.class));
 		view.setSize(200, 200);
 	}
@@ -191,6 +194,22 @@ class CentralViewScreensTest {
 			menu.apply(MenuCommand.DOWN);
 		}
 		menu.apply(MenuCommand.CONFIRM);
+	}
+
+	@Test
+	@DisplayName("le menu est sur fond noir : le labyrinthe n'est pas dessiné derrière lui")
+	void presentationDrawsNoMazeBehindTheMenu() {
+		paint(GameStatus.PROGRAM_PRESENTATION);
+
+		verifyNoInteractions(blocks);
+	}
+
+	@Test
+	@DisplayName("une partie en cours dessine le labyrinthe")
+	void aGameInProgressDrawsTheMaze() {
+		paint(GameStatus.IN_GAME);
+
+		assertThat(mockingDetails(blocks).getInvocations()).isNotEmpty();
 	}
 
 	@Test

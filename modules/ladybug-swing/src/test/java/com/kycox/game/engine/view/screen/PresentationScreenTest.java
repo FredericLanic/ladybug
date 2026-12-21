@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view.screen;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -46,6 +47,19 @@ class PresentationScreenTest {
 	PresentationScreenTest() {
 		when(frame.middleY()).thenReturn(500);
 		when(messages.all(any())).thenReturn(new String[] { "aide" });
+	}
+
+	@Test
+	void theMenuNeedsNoMazeBehindIt() {
+		assertThat(screen.showsMaze()).isFalse();
+	}
+
+	@Test
+	void anotherScreenShowsTheMazeByDefault() {
+		GameScreen other = (graphics, anyFrame) -> {
+		};
+
+		assertThat(other.showsMaze()).isTrue();
 	}
 
 	@Test

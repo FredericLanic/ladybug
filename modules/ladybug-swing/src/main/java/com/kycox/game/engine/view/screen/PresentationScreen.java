@@ -58,6 +58,12 @@ final class PresentationScreen implements GameScreen {
 		this.preferences = preferences;
 	}
 
+	/** Le menu est sur fond noir, comme la page web : pas de labyrinthe derrière lui. */
+	@Override
+	public boolean showsMaze() {
+		return false;
+	}
+
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
 		if (preferences.isShowHelpForKeys()) {
