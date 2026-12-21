@@ -35,8 +35,13 @@ public sealed interface Viewpoint {
 	/** Le nom du personnage joué à ce poste, s'il y en a un qui le distingue des autres. */
 	Optional<String> own();
 
-	/** Vrai si les écrans de ce poste peuvent suivre ce personnage de près. */
-	boolean mayFollow(String name);
+	/**
+	 * Le nom du personnage que la caméra de ce poste suit, quand une seule personne y joue :
+	 * vide pour un spectateur ou plusieurs joueurs sur le même écran.
+	 *
+	 * @param lives les vies des joueurs de la partie
+	 */
+	Optional<String> followed(List<LivesSnapshot> lives);
 
 	/** Vrai si la photo montre tous les personnages ; en réseau, la lampe en cache. */
 	boolean showsEveryone();
@@ -53,9 +58,10 @@ public sealed interface Viewpoint {
 			return Optional.empty();
 		}
 
+		/** Sur un jeu local, la caméra suit l'unique joueur, s'il est seul. */
 		@Override
-		public boolean mayFollow(String name) {
-			return true;
+		public Optional<String> followed(List<LivesSnapshot> lives) {
+			return lives.size() == 1 ? Optional.of(lives.getFirst().name()) : Optional.empty();
 		}
 
 		@Override
@@ -79,9 +85,10 @@ public sealed interface Viewpoint {
 			return Optional.ofNullable(character);
 		}
 
+		/** En ligne, un poste n'a qu'une personne : la caméra suit son personnage. */
 		@Override
-		public boolean mayFollow(String name) {
-			return name.equals(character);
+		public Optional<String> followed(List<LivesSnapshot> lives) {
+			return own();
 		}
 
 		@Override

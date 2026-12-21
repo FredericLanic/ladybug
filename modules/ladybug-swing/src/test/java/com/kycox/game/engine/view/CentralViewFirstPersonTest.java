@@ -250,6 +250,28 @@ class CentralViewFirstPersonTest {
 	}
 
 	@Test
+	@DisplayName("un joueur seul sur un fantôme a aussi la première personne : la caméra prend sa direction")
+	void aLoneGhostPlayerHasTheFirstPersonView() {
+		preferences.toggleFpsView();
+		var ladybug = ladybugAt("Ladybug", 1, false);
+		var ghost = new GhostSnapshot("Krok", GhostColor.RED, new Position(3 * BLOCK, 3 * BLOCK), new Position(3, 3),
+		        GameMainConstants.POINT_LEFT, GhostStatus.NORMAL, false, 3, false, false, false, 0, MoveStyle.MOVE_DEFAULT,
+		        0, null);
+		var photo = Snapshots.inGame(ladybug, List.of(ghost));
+		var snapshot = new GameSnapshot(photo.status(), photo.numLevel(), photo.score(), photo.nbrPlayers(),
+		        List.of(ladybug), List.of(ghost), Mazes.emptyRoom(5), false, LevelRendering.LINES_RENDERING,
+		        photo.scoreMessages(), photo.sounds());
+		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
+		var image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
+		var graphics = image.createGraphics();
+		view.paintComponent(graphics);
+		graphics.dispose();
+
+		assertThat(preferences.getFpsHeading()).isEqualTo(GameMainConstants.POINT_LEFT);
+		assertThat(new Color(image.getRGB(mapPixelX(1), mapPixelY(1)))).isNotEqualTo(FpsMinimap.LADYBUG_COLOR);
+	}
+
+	@Test
 	@DisplayName("à deux joueurs, F8 ne change rien : la vue du dessus reste")
 	void twoPlayersStayInTheTopView() {
 		preferences.toggleFpsView();

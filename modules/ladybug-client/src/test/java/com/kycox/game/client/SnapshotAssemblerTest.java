@@ -31,6 +31,7 @@ import com.kycox.game.protocol.ServerMessage.Layout;
 import com.kycox.game.protocol.ServerMessage.RevealedWall;
 import com.kycox.game.protocol.ServerMessage.TeamMember;
 import com.kycox.game.snapshot.CellSnapshot;
+import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.snapshot.LivesSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
@@ -115,7 +116,10 @@ class SnapshotAssemblerTest {
 	void aSpectatorNeverGetsTheFirstPersonViewOfTheLonePlayer() {
 		assembler.layout(layout(2));
 		var team = List.of(new TeamMember("Ladybug", LadybugColor.BLUE, LadybugStatus.NORMAL, 2, false, true));
-		var message = new Frame(2, GameStatus.IN_GAME, 1, 0, 1, List.of(), team, List.of(), List.of(), false,
+		var position = new Position(0, 0);
+		var ladybug = new LadybugSnapshot("Ladybug", LadybugColor.BLUE, position, position, position,
+		        LadybugStatus.NORMAL, 2, false, 0, false, false, 0, false, true);
+		var message = new Frame(2, GameStatus.IN_GAME, 1, 0, 1, List.of(ladybug), team, List.of(), List.of(), false,
 		        List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
 		assertThat(assembler.snapshot(message, null).orElseThrow().allowsFirstPersonView()).isFalse();
