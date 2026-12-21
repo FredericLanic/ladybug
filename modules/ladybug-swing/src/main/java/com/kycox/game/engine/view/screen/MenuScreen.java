@@ -89,10 +89,6 @@ final class MenuScreen {
 		/** Une entrée qu'on ne peut pas choisir. */
 		UNAVAILABLE_ENTRY;
 
-		boolean isEntry() {
-			return this == ENTRY || this == SELECTED_ENTRY || this == UNAVAILABLE_ENTRY;
-		}
-
 		EntryBox.State boxState() {
 			return switch (this) {
 			case SELECTED_ENTRY -> EntryBox.State.SELECTED;
