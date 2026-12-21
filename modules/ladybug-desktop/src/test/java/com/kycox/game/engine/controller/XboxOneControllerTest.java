@@ -20,6 +20,8 @@ import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuCommand;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -89,6 +91,7 @@ class XboxOneControllerTest {
 		when(humanGhost.getPlayerInput()).thenReturn(ghostInput);
 		when(humanGhost.getName()).thenReturn("Krok"); // la table du salon trouve les fantômes par leur nom (20.4)
 		when(ghostsGroup.getHumanGhosts()).thenReturn(List.of(humanGhost));
+		when(padManager.isAvailable()).thenReturn(true);
 		controller = new XboxOneController(new LocalControlTarget(model), padManager, messaging, properties, preferences,
 		        playerInputs, ladybugPad, ghostPad, menu, localRoom);
 		when(model.getLadybug()).thenReturn(ladybug);
@@ -102,7 +105,8 @@ class XboxOneControllerTest {
 	private void press(PadState ladybugState, PadState ghostState) {
 		ladybugPad.readCurrentState(ladybugState);
 		ghostPad.readCurrentState(ghostState);
-		controller.handleRequests(snapshot);
+		controller.handleRequests();
+		controller.onApplicationEvent(new EventGameModel(model, snapshot)); // les vibrations
 	}
 
 	private void press(Pad ladybugState) {
@@ -320,12 +324,11 @@ class XboxOneControllerTest {
 	/**
 	 * Les manettes 3 et 4 sont lues comme les deux premières et peuvent entrer dans
 	 * la salle. Le test passe par la lecture du matériel
-	 * ({@code onApplicationEvent}), seul chemin vers les manettes 3 et 4.
+	 * ({@code poll}), seul chemin vers les manettes 3 et 4.
 	 */
 	@Test
 	void theThirdPadEntersTheRoom() {
 		when(model.isProgramLobby()).thenReturn(true);
-		when(padManager.isAvailable()).thenReturn(true);
 		var rest = Pad.connected().build();
 
 		readPads(rest, rest); // branchement : un bouton déjà enfoncé ne compterait pas (D28)
@@ -340,7 +343,39 @@ class XboxOneControllerTest {
 		when(padManager.state(1)).thenReturn(PadState.disconnected());
 		when(padManager.state(2)).thenReturn(pad3);
 		when(padManager.state(3)).thenReturn(PadState.disconnected());
+		controller.poll();
+	}
+
+	@Test
+	void unavailablePadsAreNeitherReadNorMadeToVibrate() {
+		when(padManager.isAvailable()).thenReturn(false);
+		when(model.isInGame()).thenReturn(true);
+		snapshot = Snapshots.inGame(Snapshots.ladybug(true, true), List.of());
+
+		controller.poll();
 		controller.onApplicationEvent(new EventGameModel(model, snapshot));
+
+		verify(padManager, never()).update();
+		verify(padManager, never()).vibrate(anyInt(), anyFloat(), anyFloat(), anyInt());
+	}
+
+	@Test
+	void pollingReadsTheHardwareOnce() {
+		var rest = Pad.connected().build();
+
+		readPads(rest, rest);
+
+		verify(padManager).update();
+	}
+
+	@Test
+	void outsideTheGameTheSnapshotMakesNothingVibrate() {
+		when(model.isProgramPresentation()).thenReturn(true);
+		snapshot = Snapshots.inGame(Snapshots.ladybug(true, true), List.of());
+
+		controller.onApplicationEvent(new EventGameModel(model, snapshot));
+
+		verify(padManager, never()).vibrate(anyInt(), anyFloat(), anyFloat(), anyInt());
 	}
 
 	// --- manette perdue en partie (C57, 20.5.3a)

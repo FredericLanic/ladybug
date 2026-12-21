@@ -34,6 +34,7 @@ public class GameLoop {
 	private final LongSupplier nanoClock;
 	private final BeatPacer beatPacer = new BeatPacer(PACE, MAX_CATCH_UP);
 	private final Queue<Runnable> commands = new ConcurrentLinkedQueue<>();
+	private final Runnable beforeEachBeat;
 
 	public GameLoop(GameModel gameModel) {
 		this(gameModel, System::nanoTime);
@@ -44,8 +45,25 @@ public class GameLoop {
 	 * @param nanoClock l'heure en nanosecondes ; un test donne la sienne
 	 */
 	public GameLoop(GameModel gameModel, LongSupplier nanoClock) {
+		this(gameModel, nanoClock, () -> {
+		});
+	}
+
+	/**
+	 * @param gameModel      le modèle à faire battre
+	 * @param nanoClock      l'heure en nanosecondes ; un test donne la sienne
+	 * @param beforeEachBeat ce que l'hôte fait avant chaque battement, y compris ceux rattrapés (le bureau
+	 *                       y lit les manettes)
+	 */
+	public GameLoop(GameModel gameModel, LongSupplier nanoClock, Runnable beforeEachBeat) {
 		this.gameModel = gameModel;
 		this.nanoClock = nanoClock;
+		this.beforeEachBeat = beforeEachBeat;
+	}
+
+	/** Une boucle dont l'hôte agit avant chaque battement, à l'heure du système. */
+	public GameLoop(GameModel gameModel, Runnable beforeEachBeat) {
+		this(gameModel, System::nanoTime, beforeEachBeat);
 	}
 
 	/** Dépose une action à exécuter avant le prochain battement ; appelable depuis n'importe quel fil. */
@@ -57,6 +75,7 @@ public class GameLoop {
 	public void wakeUp() {
 		var beats = beatPacer.beatsDue(nanoClock.getAsLong());
 		for (var i = 0; i < beats; i++) {
+			beforeEachBeat.run();
 			runCommands();
 			gameModel.beat();
 		}

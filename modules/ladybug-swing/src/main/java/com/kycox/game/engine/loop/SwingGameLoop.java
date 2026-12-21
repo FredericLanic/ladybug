@@ -7,6 +7,7 @@ import javax.swing.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.kycox.game.engine.controller.PadPolling;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.launcher.GuiComponent;
@@ -28,8 +29,12 @@ public class SwingGameLoop {
 	private final GameLoop gameLoop;
 	private final Timer timer = new Timer(PACE / 2, event -> wakeUp());
 
-	public SwingGameLoop(GameModel gameModel) {
-		this.gameLoop = new GameLoop(gameModel);
+	/**
+	 * @param gameModel le modèle à faire battre
+	 * @param pads      lus avant chaque battement, comme à chaque battement du jeu local
+	 */
+	public SwingGameLoop(GameModel gameModel, PadPolling pads) {
+		this.gameLoop = new GameLoop(gameModel, pads::poll);
 	}
 
 	/** Démarre la boucle (appelé une fois la fenêtre affichée). */

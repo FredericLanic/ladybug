@@ -30,6 +30,31 @@ class GameLoopTest {
 	}
 
 	@Test
+	void theHostActsBeforeEachBeatIncludingTheCaughtUpOnes() {
+		var order = new ArrayList<String>();
+		doAnswer(call -> order.add("beat")).when(gameModel).beat();
+		var hosted = new GameLoop(gameModel, () -> now, () -> order.add("host"));
+
+		now = 0;
+		hosted.wakeUp();
+		now = 80 * MS; // battements dus à 40 et 80 ms
+		hosted.wakeUp();
+
+		assertThat(order).containsExactly("host", "beat", "host", "beat", "host", "beat");
+	}
+
+	@Test
+	void theHostActsBeforeTheCommandsOfTheBeat() {
+		var order = new ArrayList<String>();
+		var hosted = new GameLoop(gameModel, () -> now, () -> order.add("host"));
+		hosted.submit(() -> order.add("command"));
+
+		hosted.wakeUp();
+
+		assertThat(order).containsExactly("host", "command");
+	}
+
+	@Test
 	void theFirstWakeUpPlaysOneBeat() {
 		wakeUpAt(0);
 
