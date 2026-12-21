@@ -138,3 +138,8 @@ En 7c et en 7d, aucun type `java.awt` ou `javax.swing` ne doit entrer dans `lady
 - Le cœur change un peu : `GameLoop` gagne un crochet « avant chaque battement » (une commande qui se redépose ne marche pas : la file est vidée jusqu'au bout).
 - La table des touches (`DirectionKeys`) reste dans `ladybug-swing` ; la traduction commune à libGDX attend I17b.
 - `ladybug-desktop` n'a aucun type `java.awt` / `javax.swing` : déjà vérifié par `SocleSansSwingTest`.
+
+### 7d — fait le 21/12/2026, écarts au plan
+- Écrans `ONLINE`, `ONLINE_CODE`, `ONLINE_STATUS` dans `DesktopMenu` ; `CodeEntry`, `OnlineProgress`, `OnlineConnector`, `OnlineSettings` (`com.kycox.game.online`) ; `MenuScreen` dessine les trois écrans. L'entrée reste grisée jusqu'à 7f.
+- `OnlineConnector` crée la session avec 1 joueur attendu : la salle distante (7e) change ce nombre.
+- La constante du code (4 cases, alphabet) est dupliquée serveur/bureau (voir `decisions.md`).
