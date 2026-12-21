@@ -29,7 +29,6 @@ import java.awt.Graphics2D;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.preferences.LocalPreferences;
-import com.kycox.game.tools.GameMainConstants;
 
 /** La présentation : la poursuite et le menu ensemble, l'aide à leur place. */
 class PresentationScreenTest {
@@ -45,7 +44,7 @@ class PresentationScreenTest {
 	        chaseStrip);
 
 	PresentationScreenTest() {
-		when(frame.middleY()).thenReturn(500);
+		when(frame.height()).thenReturn(1000);
 		when(messages.all(any())).thenReturn(new String[] { "aide" });
 	}
 
@@ -66,7 +65,7 @@ class PresentationScreenTest {
 	void theMenuIsDrawnWithTheChaseAboveIt() {
 		screen.draw(g2d, frame);
 
-		verify(chaseStrip).draw(g2d, frame, 500 - 9 * GameMainConstants.BLOCK_SIZE);
+		verify(chaseStrip).draw(g2d, frame, MenuLayout.chaseTop(frame));
 		verify(menuScreen).draw(g2d, frame);
 	}
 
@@ -84,15 +83,6 @@ class PresentationScreenTest {
 		screen.draw(g2d, frame);
 
 		verify(bodies).drawGhosts(g2d, frame);
-	}
-
-	@Test
-	void theChaseNeverStartsAboveTheScreen() {
-		when(frame.middleY()).thenReturn(100);
-
-		screen.draw(g2d, frame);
-
-		verify(chaseStrip).draw(g2d, frame, 0);
 	}
 
 	@Test

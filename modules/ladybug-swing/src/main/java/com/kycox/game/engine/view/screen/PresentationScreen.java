@@ -20,7 +20,6 @@ import java.awt.Graphics2D;
 import java.util.List;
 
 import com.kycox.game.preferences.LocalPreferences;
-import com.kycox.game.tools.GameMainConstants;
 
 /** La présentation : l'aide demandée (clavier ou manette), sinon le menu d'accueil et la poursuite qui passe au-dessus. */
 final class PresentationScreen implements GameScreen {
@@ -37,9 +36,6 @@ final class PresentationScreen implements GameScreen {
 	        "help.xbox.pause", "help.xbox.escape", "help.xbox.in.game", "help.xbox.sound",
 	        "help.xbox.ladybug.skin", "help.xbox.ghost.headband", "help.xbox.ghost.hat", "help.xbox.ladybug.move",
 	        "help.xbox.ghost.move");
-
-	/** La bande de la poursuite, au-dessus du milieu du labyrinthe : le menu et son titre sont dessous. */
-	private static final int CHASE_TOP_OFFSET = 9 * GameMainConstants.BLOCK_SIZE;
 
 	private final BodiesDrawing bodies;
 	private final CenteredText text;
@@ -72,7 +68,7 @@ final class PresentationScreen implements GameScreen {
 			text.spreadLines(g2d, frame, messages.all(XBOX_HELP_KEYS));
 		} else {
 			drawWanderingGhostsInDebugMode(g2d, frame);
-			chaseStrip.draw(g2d, frame, Math.max(0, frame.middleY() - CHASE_TOP_OFFSET));
+			chaseStrip.draw(g2d, frame, MenuLayout.chaseTop(frame));
 			menuScreen.draw(g2d, frame);
 		}
 	}

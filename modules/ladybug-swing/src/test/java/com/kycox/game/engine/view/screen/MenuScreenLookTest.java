@@ -157,9 +157,9 @@ class MenuScreenLookTest {
 		assertThat(count(FILLED)).isGreaterThan(6 * 48 * 30);
 	}
 
-	/** Le centre du premier cadre : la première entrée est à 1,5 case au-dessus des suivantes, tout en haut du menu. */
+	/** La ligne de base de la première entrée : le menu commence sous le titre, et les entrées sont à 72 pixels. */
 	private int firstEntryY() {
-		return SIZE / 2 - 5 * 72 / 2;
+		return MenuLayout.firstBoxTop(frame) + 36;
 	}
 
 	@Test

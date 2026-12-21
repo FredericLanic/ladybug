@@ -35,8 +35,8 @@ import com.kycox.game.tools.GameMainConstants;
 final class MenuScreen {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 	private static final int LINE_SPACING = BLOCK * 3 / 2;
-	/** Le titre est toujours au même endroit, au-dessus du milieu du labyrinthe : les entrées s'ouvrent dessous. */
-	private static final int TITLE_ABOVE_MIDDLE = 6 * BLOCK + BLOCK / 2;
+	/** La ligne de base du texte du premier cadre, sous le haut de ce cadre. */
+	private static final int FIRST_BASELINE_BELOW_BOX_TOP = BLOCK * 3 / 4;
 	private static final String TITLE = "Ladybug";
 	/** Les cadres ne sont jamais plus étroits que cela, même autour d'un mot court. */
 	private static final int MIN_BOX_WIDTH = 6 * BLOCK;
@@ -65,7 +65,7 @@ final class MenuScreen {
 	}
 
 	void draw(Graphics2D g2d, ScreenFrame frame) {
-		text.title(g2d, frame, TITLE, frame.middleY() - TITLE_ABOVE_MIDDLE,
+		text.title(g2d, frame, TITLE, MenuLayout.titleBaseline(frame),
 		        ladybug.getStaticView(ChaseStrip.MENU_LADYBUG_COLOR));
 		drawLines(g2d, frame, switch (menu.screen()) {
 		case MAIN -> mainLines();
@@ -204,9 +204,9 @@ final class MenuScreen {
 		return Stream.concat(lines.stream(), Stream.of(last)).toList();
 	}
 
-	/** Les lignes, centrées autour du milieu du labyrinthe ; les entrées ont toutes le même cadre. */
+	/** Les lignes, l'une sous l'autre sous le titre ; les entrées ont toutes le même cadre. */
 	private void drawLines(Graphics2D g2d, ScreenFrame frame, List<Line> lines) {
-		var top = frame.middleY() - (lines.size() - 1) * LINE_SPACING / 2;
+		var top = MenuLayout.firstBoxTop(frame) + FIRST_BASELINE_BELOW_BOX_TOP;
 		var boxWidth = boxWidth(frame, lines);
 		for (var i = 0; i < lines.size(); i++) {
 			drawLine(g2d, frame, lines.get(i), top + i * LINE_SPACING, boxWidth);
