@@ -19,14 +19,10 @@ package com.kycox.game.engine.view.screen;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.Stroke;
 
-import com.kycox.game.body.ladybug.LadybugColor;
-import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.controller.LocalRoom.RosterButton;
-import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import com.kycox.game.tools.GameMainConstants;
 
 /**
@@ -37,16 +33,13 @@ import com.kycox.game.tools.GameMainConstants;
 final class RoomScreen implements GameScreen {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 	private static final int ROW_SPACING = BLOCK * 5 / 4;
-	/** Les lignes d'un appareil sont en plus petit, pour tenir dans 15 cases. */
-	private static final float TEXT_SIZE = 24f;
-	private static final Color ORGANIZER = Color.yellow;
 	private static final int BUTTON_SIZE = BLOCK * 3 / 4;
 	private static final int BUTTON_GAP = 8;
 	private static final int SIGN_HALF = BUTTON_SIZE / 4;
 	private static final Stroke BUTTON_LINE = new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
 
 	private final LocalRoom room;
-	private final CharacterViews characters;
+	private final SeatRowPainter seatPainter;
 	private final BodiesDrawing bodies;
 	private final CenteredText text;
 	private final ScreenMessages messages;
@@ -54,7 +47,7 @@ final class RoomScreen implements GameScreen {
 	RoomScreen(LocalRoom room, CharacterViews characters, BodiesDrawing bodies, CenteredText text,
 	        ScreenMessages messages) {
 		this.room = room;
-		this.characters = characters;
+		this.seatPainter = new SeatRowPainter(characters, text, messages, SeatRowPainter::fromPhoto);
 		this.bodies = bodies;
 		this.text = text;
 		this.messages = messages;
@@ -73,12 +66,17 @@ final class RoomScreen implements GameScreen {
 		// une lettre est posée sur sa ligne de base : son milieu est un peu plus haut
 		drawRosterButtons(g2d, frame, baseline - BLOCK / 4 + Math.max(0, seats.size() - 1) * ROW_SPACING / 2);
 		for (var seat : seats) {
-			drawSeat(g2d, frame, seat, baseline);
+			seatPainter.draw(g2d, frame, lineOf(seat), baseline);
 			baseline += ROW_SPACING;
 		}
 		text.line(g2d, frame, messages.get(room.canLaunch() ? "room.launch" : "room.needLadybug"),
 		        baseline + ROW_SPACING / 2, Color.white);
 		text.line(g2d, frame, messages.get("room.join"), baseline + ROW_SPACING * 3 / 2, Color.white);
+	}
+
+	private SeatRowPainter.Line lineOf(LocalRoom.Seat seat) {
+		return new SeatRowPainter.Line(seat.character(), messages.get("room.device." + seat.device()),
+		        seat.organizer());
 	}
 
 	/** À droite de la liste : les boutons « + » au-dessus de « − », centrés sur elle. */
@@ -108,40 +106,5 @@ final class RoomScreen implements GameScreen {
 			return Color.yellow;
 		}
 		return room.isUseful(button) ? Color.white : Color.gray;
-	}
-
-	private void drawSeat(Graphics2D g2d, ScreenFrame frame, LocalRoom.Seat seat, int baseline) {
-		g2d.setFont(text.metrics().getFont().deriveFont(TEXT_SIZE));
-		g2d.setColor(seat.organizer() ? ORGANIZER : Color.white);
-		var character = seat.character();
-		if (character != null) {
-			var image = imageOf(character, frame);
-			if (image != null) {
-				g2d.drawImage(image, BLOCK, baseline - BLOCK + 4, BLOCK - 4, BLOCK - 4, null);
-			}
-		}
-		g2d.drawString(character == null ? messages.get("room.watching") : label(character), BLOCK * 5 / 2, baseline);
-		g2d.drawString(messages.get("room.device." + seat.device()), BLOCK * 9, baseline);
-	}
-
-	/** Le nom à la façon de la police du jeu : « Zorg » devient « zORG ». */
-	private String label(String character) {
-		if ("Ladybug".equals(character)) {
-			return messages.get("room.ladybug");
-		}
-		return character.substring(0, 1).toLowerCase() + character.substring(1).toUpperCase();
-	}
-
-	/** Le fantôme ou le Ladybug, dans sa couleur. */
-	private Image imageOf(String character, ScreenFrame frame) {
-		return frame.snapshot().ghosts().stream().filter(ghost -> ghost.name().equals(character)).findFirst()
-		        .map(ghost -> GhostsBodyImages.of(ghost.color()).getImage())
-		        .orElseGet(() -> ladybugImage(character, frame));
-	}
-
-	private Image ladybugImage(String name, ScreenFrame frame) {
-		var color = frame.snapshot().ladybugs().stream().filter(ladybug -> ladybug.name().equals(name)).findFirst()
-		        .map(LadybugSnapshot::color).orElse(LadybugColor.BLUE);
-		return characters.ladybug().getImage(GameMainConstants.POINT_RIGHT, color);
 	}
 }
