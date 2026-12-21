@@ -27,6 +27,7 @@ import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.OnlineRoom;
 import com.kycox.game.engine.controller.RoomPicture;
+import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.tools.GameMainConstants;
 
 /**
@@ -37,13 +38,15 @@ import com.kycox.game.tools.GameMainConstants;
 final class OnlineRoomScreen implements GameScreen {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 	private static final int ROW_SPACING = BLOCK * 5 / 4;
-	/** La page se mesure en demi-lignes : titre, code, indication, joueurs, Ladybug, les sièges, le pied et l'aide. */
+	/** La page se mesure en demi-lignes : titre, code et lien à copier, joueurs, Ladybug, les sièges, le pied et l'aide. */
 	private static final int TITLE_ROW = 0;
-	private static final int CODE_ROW = 2;
-	private static final int CODE_HINT_ROW = 3;
-	private static final int PLAYERS_ROW = 5;
-	private static final int LADYBUGS_ROW = 7;
-	private static final int FIRST_SEAT_ROW = 10;
+	private static final int CODE_LABEL_ROW = 2;
+	private static final int CODE_VALUE_ROW = 4;
+	private static final int LINK_LABEL_ROW = 6;
+	private static final int LINK_VALUE_ROW = 8;
+	private static final int PLAYERS_ROW = 11;
+	private static final int LADYBUGS_ROW = 13;
+	private static final int FIRST_SEAT_ROW = 16;
 	/** Les demi-lignes autour des sièges : celles d'avant (jusqu'au premier siège) et le pied avec l'aide. */
 	private static final int FIXED_HALF_ROWS = FIRST_SEAT_ROW + 3;
 
@@ -59,11 +62,13 @@ final class OnlineRoomScreen implements GameScreen {
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final SeatRowPainter seatPainter;
+	private final CopyRow copyRow;
 	/** Les couleurs des Ladybug de la salle courante, lues par le dessin d'une ligne. */
 	private Map<String, LadybugColor> ladybugColors = Map.of();
 
 	OnlineRoomScreen(ClientMode mode, CharacterViews characters, BodiesDrawing bodies, CenteredText text,
-	        ScreenMessages messages) {
+	        ScreenMessages messages, CopyRow copyRow) {
+		this.copyRow = copyRow;
 		this.mode = mode;
 		this.bodies = bodies;
 		this.text = text;
@@ -83,9 +88,13 @@ final class OnlineRoomScreen implements GameScreen {
 		ladybugColors = picture.ladybugColors();
 		var top = frame.middleY() - (picture.seats().size() * 2 + FIXED_HALF_ROWS) * ROW_SPACING / 4;
 		text.line(g2d, frame, messages.get("room.online.title"), rowAt(top, TITLE_ROW), Color.white);
-		// le code porte des chiffres : la police du jeu n'en a pas
-		text.systemLine(g2d, frame, picture.code(), rowAt(top, CODE_ROW), Color.yellow);
-		text.line(g2d, frame, messages.get("room.online.code"), rowAt(top, CODE_HINT_ROW), Color.white);
+		// le code et le lien portent des chiffres : la police du jeu n'en a pas
+		copyRow.draw(g2d, frame, messages.get("room.online.code"), picture.code(), CopyFeedback.Target.CODE,
+		        rowAt(top, CODE_LABEL_ROW), rowAt(top, CODE_VALUE_ROW));
+		if (!picture.invitation().isEmpty()) {
+			copyRow.draw(g2d, frame, messages.get("room.online.invitation"), picture.invitation(),
+			        CopyFeedback.Target.LINK, rowAt(top, LINK_LABEL_ROW), rowAt(top, LINK_VALUE_ROW));
+		}
 		text.line(g2d, frame, messages.withRomanNumber("room.online.players", picture.expectedPlayers()),
 		        rowAt(top, PLAYERS_ROW), Color.white);
 		text.line(g2d, frame, messages.withRomanNumber("room.ladybugs", picture.ladybugCount()),
