@@ -37,6 +37,14 @@ class ServerAddressTest {
 	}
 
 	@ParameterizedTest
+	@CsvSource({ "jeu.exemple.fr, https://jeu.exemple.fr/?session=AB23",
+	        "' https://jeu.exemple.fr/ ', https://jeu.exemple.fr/?session=AB23",
+	        "http://192.168.1.10:8080, http://192.168.1.10:8080/?session=AB23" })
+	void theInvitationIsThePageOfTheServerWithTheSessionCode(String text, String link) {
+		assertThat(ServerAddress.of(text).invitationFor("AB23")).isEqualTo(link);
+	}
+
+	@ParameterizedTest
 	@ValueSource(strings = { "", "ftp://jeu.exemple.fr", "https://", "deux mots" })
 	void anImpossibleAddressIsRefused(String text) {
 		assertThatThrownBy(() -> ServerAddress.of(text)).isInstanceOf(IllegalArgumentException.class);

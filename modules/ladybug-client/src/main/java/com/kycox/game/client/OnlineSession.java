@@ -46,6 +46,8 @@ public class OnlineSession implements GameTransport.Listener {
 	}
 
 	private final MessageCodec codec = new MessageCodec();
+	/** Le serveur où la session est ouverte ; {@code null} quand on ne sait pas où, donc sans lien d'invitation. */
+	private final ServerAddress server;
 	private final FrameAssembler assembler = new FrameAssembler();
 	private final Queue<String> inbox = new ConcurrentLinkedQueue<>();
 	private final AtomicBoolean cut = new AtomicBoolean();
@@ -58,6 +60,16 @@ public class OnlineSession implements GameTransport.Listener {
 	private String playerName;
 	private ServerMessage.LobbyState lobby;
 	private RejectionReason rejection;
+
+	/** Une session dont on ne connaît pas le serveur : elle n'a pas de lien d'invitation. */
+	public OnlineSession() {
+		this(null);
+	}
+
+	/** @param server le serveur où la session s'ouvre ; son adresse donne le lien d'invitation */
+	public OnlineSession(ServerAddress server) {
+		this.server = server;
+	}
 
 	/** Branche la liaison ouverte et salue le serveur. */
 	public void start(GameTransport opened) {
@@ -209,6 +221,11 @@ public class OnlineSession implements GameTransport.Listener {
 
 	public Optional<String> code() {
 		return Optional.ofNullable(code);
+	}
+
+	/** @return le lien à donner aux invités ; vide tant qu'on n'a pas de session ou qu'on ignore le serveur */
+	public Optional<String> invitation() {
+		return Optional.ofNullable(server).flatMap(address -> code().map(address::invitationFor));
 	}
 
 	public Optional<ServerMessage.LobbyState> lobby() {

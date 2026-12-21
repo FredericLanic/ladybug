@@ -111,7 +111,7 @@ public class OnlineConnector {
 		if (access instanceof AccessResult.Refused refused) {
 			return progressOf(refused.reason());
 		}
-		var session = new OnlineSession();
+		var session = new OnlineSession(server.get());
 		GameTransport transport;
 		try {
 			transport = opener.open(server.get(), ((AccessResult.Granted) access).cookie(), session)

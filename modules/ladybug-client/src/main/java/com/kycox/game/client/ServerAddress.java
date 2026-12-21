@@ -41,6 +41,14 @@ public record ServerAddress(URI web) {
 		return new ServerAddress(uri);
 	}
 
+	/**
+	 * Le lien à donner à un invité : la page du serveur, qui rejoint la session de ce code (même lien que la page
+	 * web).
+	 */
+	public String invitationFor(String code) {
+		return web.getScheme() + "://" + web.getRawAuthority() + "/?session=" + code;
+	}
+
 	URI accessPage() {
 		return web.resolve("/access");
 	}
