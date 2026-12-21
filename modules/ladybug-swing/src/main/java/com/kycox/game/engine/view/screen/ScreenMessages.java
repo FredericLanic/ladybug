@@ -38,6 +38,11 @@ public final class ScreenMessages {
 		return get(key) + " " + Utils.integerToRoman(number).toLowerCase();
 	}
 
+	/** Le message suivi d'un nombre en chiffres, pour un écran écrit avec la police simple du menu. */
+	String withNumber(String key, int number) {
+		return get(key) + " " + number;
+	}
+
 	String[] all(List<String> keys) {
 		return keys.stream().map(this::get).toArray(String[]::new);
 	}

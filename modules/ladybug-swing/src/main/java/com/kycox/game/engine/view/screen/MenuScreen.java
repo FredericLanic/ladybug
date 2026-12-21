@@ -17,6 +17,7 @@
 package com.kycox.game.engine.view.screen;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,17 +30,12 @@ import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.OnlineProgress;
 import com.kycox.game.preferences.LocalPreferences;
-import com.kycox.game.tools.GameMainConstants;
 
 /** Le menu d'accueil, dessiné d'après l'état de {@link DesktopMenu} : le titre, puis les entrées encadrées. */
 final class MenuScreen {
-	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
-	private static final int LINE_SPACING = BLOCK * 3 / 2;
-	/** La ligne de base du texte du premier cadre, sous le haut de ce cadre. */
-	private static final int FIRST_BASELINE_BELOW_BOX_TOP = BLOCK * 3 / 4;
+	/** La police du menu est celle de la page web : une police simple de 16 pixels. */
+	private static final Font MENU_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
 	private static final String TITLE = "Ladybug";
-	/** Les cadres ne sont jamais plus étroits que cela, même autour d'un mot court. */
-	private static final int MIN_BOX_WIDTH = 6 * BLOCK;
 	private static final Color FAILURE = Color.red;
 	private static final Color YELLOW = Color.yellow;
 	private static final List<String> CREDIT_KEYS = List.of("credits.author", "credits.licence",
@@ -57,11 +53,11 @@ final class MenuScreen {
 	        LadybugView ladybug, ClickZones clickZones) {
 		this.clickZones = clickZones;
 		this.menu = menu;
-		this.text = text;
+		this.text = text.withFont(MENU_FONT);
 		this.messages = messages;
 		this.preferences = preferences;
 		this.ladybug = ladybug;
-		this.entryBox = new EntryBox(text);
+		this.entryBox = new EntryBox(this.text);
 	}
 
 	void draw(Graphics2D g2d, ScreenFrame frame) {
@@ -83,7 +79,7 @@ final class MenuScreen {
 		PLAIN,
 		/** Un message d'échec, en rouge. */
 		FAILURE,
-		/** Le code de session, avec la police du système : le code a des chiffres. */
+		/** Le code de session, en jaune. */
 		CODE,
 		/** Une entrée qu'on peut choisir. */
 		ENTRY,
@@ -153,8 +149,8 @@ final class MenuScreen {
 		var settings = menu.settings();
 		return switch (row) {
 		case LIT_LAMP -> messages.get("menu.lamp") + " " + messages.get(settings.litLamp() ? "menu.on" : "menu.off");
-		case START_LEVEL -> messages.withRomanNumber("menu.start.level", settings.startLevel());
-		case LADYBUG_COUNT -> messages.withRomanNumber("menu.ladybugs", settings.ladybugCount());
+		case START_LEVEL -> messages.withNumber("menu.start.level", settings.startLevel());
+		case LADYBUG_COUNT -> messages.withNumber("menu.ladybugs", settings.ladybugCount());
 		case RETURN -> messages.get("menu.return");
 		};
 	}
@@ -204,36 +200,31 @@ final class MenuScreen {
 		return Stream.concat(lines.stream(), Stream.of(last)).toList();
 	}
 
-	/** Les lignes, l'une sous l'autre sous le titre ; les entrées ont toutes le même cadre. */
+	/** Les lignes, l'une sous l'autre sous le titre, chacune dans la place d'un bouton. */
 	private void drawLines(Graphics2D g2d, ScreenFrame frame, List<Line> lines) {
-		var top = MenuLayout.firstBoxTop(frame) + FIRST_BASELINE_BELOW_BOX_TOP;
-		var boxWidth = boxWidth(frame, lines);
 		for (var i = 0; i < lines.size(); i++) {
-			drawLine(g2d, frame, lines.get(i), top + i * LINE_SPACING, boxWidth);
+			drawLine(g2d, frame, lines.get(i), MenuLayout.boxTop(frame, i));
 		}
 	}
 
-	private void drawLine(Graphics2D g2d, ScreenFrame frame, Line line, int baseline, int boxWidth) {
+	private void drawLine(Graphics2D g2d, ScreenFrame frame, Line line, int boxTop) {
 		switch (line.kind()) {
-		case PLAIN -> text.line(g2d, frame, line.text(), baseline, Color.white);
-		case FAILURE -> text.line(g2d, frame, line.text(), baseline, FAILURE);
-		case CODE -> text.systemLine(g2d, frame, line.text(), baseline, YELLOW);
-		case ENTRY, SELECTED_ENTRY, UNAVAILABLE_ENTRY -> drawEntry(g2d, frame, line, baseline, boxWidth);
+		case PLAIN -> drawText(g2d, frame, line, boxTop, Color.white);
+		case FAILURE -> drawText(g2d, frame, line, boxTop, FAILURE);
+		case CODE -> drawText(g2d, frame, line, boxTop, YELLOW);
+		case ENTRY, SELECTED_ENTRY, UNAVAILABLE_ENTRY -> drawEntry(g2d, frame, line, boxTop);
 		}
+	}
+
+	private void drawText(Graphics2D g2d, ScreenFrame frame, Line line, int boxTop, Color color) {
+		text.line(g2d, frame, line.text(), MenuLayout.baselineIn(text.metrics(), boxTop), color);
 	}
 
 	/** Le cadre de l'entrée, puis, si on peut la choisir, la zone où la souris la reconnaît. */
-	private void drawEntry(Graphics2D g2d, ScreenFrame frame, Line line, int baseline, int boxWidth) {
-		entryBox.draw(g2d, frame, line.text(), baseline, boxWidth, line.kind().boxState());
+	private void drawEntry(Graphics2D g2d, ScreenFrame frame, Line line, int boxTop) {
+		entryBox.draw(g2d, frame, line.text(), boxTop, line.kind().boxState());
 		if (line.kind() != Kind.UNAVAILABLE_ENTRY) {
-			clickZones.add(entryBox.boundsOf(frame, baseline, boxWidth), line.onHover(), line.onClick());
+			clickZones.add(EntryBox.boundsOf(frame, boxTop), line.onHover(), line.onClick());
 		}
-	}
-
-	/** La largeur du plus large des textes encadrés, sans passer sous le minimum ni dépasser le labyrinthe. */
-	private int boxWidth(ScreenFrame frame, List<Line> lines) {
-		var widest = lines.stream().filter(line -> line.kind().isEntry()).mapToInt(line -> entryBox.widthFor(line.text()))
-		        .max().orElse(0);
-		return Math.min(frame.width() - 2 * BLOCK, Math.max(MIN_BOX_WIDTH, widest));
 	}
 }

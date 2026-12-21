@@ -16,6 +16,8 @@
  */
 package com.kycox.game.engine.view.screen;
 
+import java.awt.FontMetrics;
+
 /**
  * Où le menu pose ses éléments, comme la page web : un haut fixe d'après la hauteur de la fenêtre, le titre sous la
  * poursuite, puis les boutons l'un sous l'autre. Les mesures sont celles de la feuille de style de la page.
@@ -29,6 +31,12 @@ final class MenuLayout {
 	private static final int CHASE_ABOVE_MENU = 78;
 	private static final int TITLE_BASELINE_BELOW_TOP = 53;
 	private static final int FIRST_BOX_BELOW_TOP = 89;
+	/** La largeur d'un bouton : celle de la colonne du menu de la page web. */
+	static final int BOX_WIDTH = 300;
+	/** La hauteur d'un bouton : un texte de 16 pixels, 8 pixels de marge, un cadre de 2 pixels. */
+	static final int BOX_HEIGHT = 38;
+	/** D'un bouton au suivant : sa hauteur et 8 pixels de marge de chaque côté, qui se rejoignent. */
+	private static final int BOX_PITCH = 46;
 
 	private MenuLayout() {
 	}
@@ -51,5 +59,15 @@ final class MenuLayout {
 	/** Le bord haut du premier bouton ; les autres suivent. */
 	static int firstBoxTop(ScreenFrame frame) {
 		return top(frame) + FIRST_BOX_BELOW_TOP;
+	}
+
+	/** Le bord haut du bouton de ce rang, en commençant à 0. */
+	static int boxTop(ScreenFrame frame, int index) {
+		return firstBoxTop(frame) + index * BOX_PITCH;
+	}
+
+	/** La ligne de base d'un texte centré en hauteur dans un bouton dont voici le bord haut. */
+	static int baselineIn(FontMetrics metrics, int boxTop) {
+		return boxTop + (BOX_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2;
 	}
 }

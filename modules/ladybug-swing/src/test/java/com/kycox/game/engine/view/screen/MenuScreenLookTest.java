@@ -157,9 +157,9 @@ class MenuScreenLookTest {
 		assertThat(count(FILLED)).isGreaterThan(6 * 48 * 30);
 	}
 
-	/** La ligne de base de la première entrée : le menu commence sous le titre, et les entrées sont à 72 pixels. */
-	private int firstEntryY() {
-		return MenuLayout.firstBoxTop(frame) + 36;
+	/** Un point au milieu du bouton de ce rang, en commençant à 0. */
+	private int entryY(int index) {
+		return MenuLayout.boxTop(frame, index) + MenuLayout.BOX_HEIGHT / 2;
 	}
 
 	@Test
@@ -168,10 +168,10 @@ class MenuScreenLookTest {
 		screen.draw(g2d, frame);
 
 		// la deuxième entrée : « Multijoueur local »
-		var secondY = firstEntryY() + 72 - 10;
+		var secondY = entryY(1);
 		assertThat(zones.hover(SIZE / 2, secondY)).isTrue();
 		assertThat(menu.selectedEntry()).isEqualTo(DesktopMenu.Entry.LOCAL_MULTIPLAYER);
-		assertThat(zones.click(SIZE / 2, firstEntryY() + 4 * 72 - 10)).isTrue();
+		assertThat(zones.click(SIZE / 2, entryY(4))).isTrue();
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
 	}
 
@@ -180,7 +180,7 @@ class MenuScreenLookTest {
 		when(actions.isOnlineAvailable()).thenReturn(false);
 		screen.draw(g2d, frame);
 
-		assertThat(zones.click(SIZE / 2, firstEntryY() + 2 * 72 - 10)).isFalse();
+		assertThat(zones.click(SIZE / 2, entryY(2))).isFalse();
 	}
 
 	@Test
@@ -188,7 +188,7 @@ class MenuScreenLookTest {
 		screen.draw(g2d, frame);
 
 		assertThat(zones.hover(SIZE / 2, 20)).isFalse();
-		assertThat(zones.hover(SIZE / 2, firstEntryY() + 5 * 72 - 10)).isFalse();
+		assertThat(zones.hover(SIZE / 2, entryY(5))).isFalse();
 	}
 
 	@Test

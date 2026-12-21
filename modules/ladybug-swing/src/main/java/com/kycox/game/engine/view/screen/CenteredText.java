@@ -30,10 +30,10 @@ public final class CenteredText {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 	/** Des lignes nombreuses se répartissent sur cette hauteur, en cases. */
 	private static final double SPREAD_HEIGHT_IN_BLOCKS = 13.0;
-	/** Un titre est écrit dans une police plus grande que celle des messages, de ce rapport. */
-	private static final float TITLE_SCALE = 1.8f;
+	/** Un titre est écrit en gras, dans une police plus grande que celle des messages, de ce rapport. */
+	private static final float TITLE_SCALE = 2f;
 	/** L'espace entre un titre et l'image qui le suit. */
-	private static final int TITLE_GAP = 16;
+	private static final int TITLE_GAP = 12;
 
 	private final Font font;
 	private final Function<Font, FontMetrics> metricsOf;
@@ -41,6 +41,11 @@ public final class CenteredText {
 	public CenteredText(Font font, Function<Font, FontMetrics> metricsOf) {
 		this.font = font;
 		this.metricsOf = metricsOf;
+	}
+
+	/** Les mêmes messages, écrits avec une autre police : celle du menu, qui est celle de la page web. */
+	public CenteredText withFont(Font otherFont) {
+		return new CenteredText(otherFont, metricsOf);
 	}
 
 	/** Les mesures de la police des messages. */
@@ -62,24 +67,12 @@ public final class CenteredText {
 	}
 
 	/**
-	 * Une ligne écrite avec une police du système, pour ce que la police du jeu ne sait pas dessiner (les
-	 * chiffres du code de session).
-	 */
-	public void systemLine(Graphics2D g2d, ScreenFrame frame, String line, int baseline, Color color) {
-		var systemFont = new Font(Font.MONOSPACED, Font.BOLD, font.getSize());
-		g2d.setFont(systemFont);
-		g2d.setColor(color);
-		var width = g2d.getFontMetrics(systemFont).stringWidth(line);
-		g2d.drawString(line, centeredX(frame, width), baseline);
-	}
-
-	/**
 	 * Un titre en grandes lettres, suivi d'une image, le tout centré.
 	 *
 	 * @param baseline la ligne de base du texte ; l'image est posée sur la même ligne
 	 */
 	public void title(Graphics2D g2d, ScreenFrame frame, String title, int baseline, Image icon) {
-		var titleFont = font.deriveFont(font.getSize() * TITLE_SCALE);
+		var titleFont = font.deriveFont(Font.BOLD, font.getSize() * TITLE_SCALE);
 		var titleMetrics = metricsOf.apply(titleFont);
 		var textWidth = titleMetrics.stringWidth(title);
 		var iconWidth = icon.getWidth(null);

@@ -24,35 +24,59 @@ import com.kycox.game.tools.GameMainConstants;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.awt.Font;
 import java.awt.font.FontRenderContext;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Properties;
+import java.util.stream.Stream;
 
-/** Les textes du menu s'écrivent avec la police du jeu, qui n'a pas tous les caractères. */
+/**
+ * Les textes des salles s'écrivent avec la police du jeu, qui n'a pas tous les caractères ; ceux du menu, avec la
+ * police simple de la page web, dans la largeur d'un bouton.
+ */
 class MenuTextsTest {
 	private static final int NARROWEST_MAZE_IN_BLOCKS = 15;
+	private static final int PADDING_IN_BUTTON = 20;
+
+	private static Properties load(String file) throws IOException {
+		var texts = new Properties();
+		try (var reader = new InputStreamReader(MenuTextsTest.class.getResourceAsStream(file), StandardCharsets.UTF_8)) {
+			texts.load(reader);
+		}
+		return texts;
+	}
+
+	/** Les textes des clés qui commencent par l'un de ces préfixes, sans les symboles de manette, qui sont dessinés. */
+	private static Stream<String> textsOf(Properties texts, String... prefixes) {
+		return texts.stringPropertyNames().stream()
+		        .filter(key -> Arrays.stream(prefixes).anyMatch(key::startsWith)).map(texts::getProperty)
+		        .map(text -> text.replaceAll("\\{[A-Z_]+}", ""));
+	}
 
 	@ParameterizedTest
 	@ValueSource(strings = { "/messages.properties", "/messages_fr.properties" })
-	void everyMenuTextFitsTheNarrowestMazeInTheGameFont(String file) throws IOException {
+	void everyRoomTextFitsTheNarrowestMazeInTheGameFont(String file) throws IOException {
 		var font = GameFont.PACFONT.getDefaultFont();
 		var context = new FontRenderContext(null, true, false);
-		var texts = new Properties();
-		try (var reader = new InputStreamReader(getClass().getResourceAsStream(file), StandardCharsets.UTF_8)) {
-			texts.load(reader);
-		}
 
-		texts.stringPropertyNames().stream().filter(key -> key.startsWith("menu.") || key.startsWith("credits.")
-		        || key.startsWith("room."))
-		        .map(texts::getProperty)
-		        // les symboles de manette ({MENU}…) sont dessinés, pas écrits avec la police
-		        .map(text -> text.replaceAll("\\{[A-Z_]+}", "")).forEach(text -> {
-			        assertThat(font.canDisplayUpTo(text)).as(text).isEqualTo(-1);
-			        assertThat(text).as(text).doesNotContainPattern("[0-9()]");
-			        assertThat(font.getStringBounds(text, context).getWidth()).as(text)
-			                .isLessThan(NARROWEST_MAZE_IN_BLOCKS * GameMainConstants.BLOCK_SIZE);
-		        });
+		textsOf(load(file), "room.").forEach(text -> {
+			assertThat(font.canDisplayUpTo(text)).as(text).isEqualTo(-1);
+			assertThat(text).as(text).doesNotContainPattern("[0-9()]");
+			assertThat(font.getStringBounds(text, context).getWidth()).as(text)
+			        .isLessThan(NARROWEST_MAZE_IN_BLOCKS * GameMainConstants.BLOCK_SIZE);
+		});
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "/messages.properties", "/messages_fr.properties" })
+	void everyMenuTextFitsInAButtonInTheWebFont(String file) throws IOException {
+		var font = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
+		var context = new FontRenderContext(null, true, false);
+
+		textsOf(load(file), "menu.", "credits.", "f1").forEach(text -> assertThat(font.getStringBounds(text, context).getWidth())
+		        .as(text).isLessThan(MenuLayout.BOX_WIDTH - PADDING_IN_BUTTON));
 	}
 }
