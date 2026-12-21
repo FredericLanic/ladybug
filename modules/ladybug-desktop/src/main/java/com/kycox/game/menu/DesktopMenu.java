@@ -192,7 +192,7 @@ public class DesktopMenu {
 
 	/** @return vrai quand les touches tapées vont dans le code et non dans le menu */
 	public boolean isEnteringCode() {
-		return screen == Screen.ONLINE_CODE || screen == Screen.ONLINE && selectedOnlineEntry == OnlineEntry.JOIN;
+		return screen == Screen.ONLINE_CODE || (screen == Screen.ONLINE && selectedOnlineEntry == OnlineEntry.JOIN);
 	}
 
 	/** Une lettre ou un chiffre tapé au clavier, pour le code. */

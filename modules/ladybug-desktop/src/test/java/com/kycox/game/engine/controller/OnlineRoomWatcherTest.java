@@ -43,7 +43,6 @@ class OnlineRoomWatcherTest {
 	private void menuOnTheConnectedScreen() {
 		when(actions.isOnlineAvailable()).thenReturn(true);
 		menu.apply(MenuCommand.DOWN);
-		menu.apply(MenuCommand.DOWN);
 		menu.apply(MenuCommand.CONFIRM);
 		menu.apply(MenuCommand.CONFIRM);
 		menu.showProgress(OnlineProgress.CONNECTED);
