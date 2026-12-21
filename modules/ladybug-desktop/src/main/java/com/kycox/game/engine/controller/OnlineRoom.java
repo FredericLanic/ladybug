@@ -27,6 +27,7 @@ import com.kycox.game.protocol.ServerMessage;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -42,6 +43,9 @@ import java.util.Optional;
  * <p>Tout se passe dans le fil de l'affichage : {@link #refresh()} lit les messages arrivés.
  */
 public class OnlineRoom implements RoomControls {
+	/** La case « je regarde seulement » : le serveur la comprend comme « aucun personnage ». */
+	private static final String WATCHING = null;
+
 	private final OnlineSession session;
 	/** Le personnage dont la confirmation a déjà été demandée : un refus n'est pas redemandé en boucle. */
 	private String confirmationAsked;
@@ -104,7 +108,16 @@ public class OnlineRoom implements RoomControls {
 
 	@Override
 	public void apply(InputSource device, MenuCommand command) {
+		ask(() -> carryOut(command));
+	}
+
+	/** Toute demande efface le refus précédent : l'écran ne montre que la réponse à la dernière. */
+	private void ask(Runnable request) {
 		session.clearRejection();
+		request.run();
+	}
+
+	private void carryOut(MenuCommand command) {
 		switch (command) {
 		case LEFT -> changeCharacter(-1);
 		case RIGHT -> changeCharacter(1);
@@ -119,8 +132,7 @@ public class OnlineRoom implements RoomControls {
 	@Override
 	public void join(InputSource device) {
 		if (session.character().isEmpty()) {
-			session.clearRejection();
-			freeCharacters().stream().findFirst().ifPresent(session::chooseCharacter);
+			ask(() -> freeCharacters().stream().findFirst().ifPresent(session::chooseCharacter));
 		}
 	}
 
@@ -137,20 +149,17 @@ public class OnlineRoom implements RoomControls {
 
 	@Override
 	public void launchFromKeyboard() {
-		session.clearRejection();
-		session.launch();
+		ask(session::launch);
 	}
 
 	@Override
 	public void addKeyboardPlayer() {
-		session.clearRejection();
-		session.expectPlayers(expectedPlayers() + 1);
+		ask(() -> session.expectPlayers(expectedPlayers() + 1));
 	}
 
 	@Override
 	public void removeLastPlayer() {
-		session.clearRejection();
-		session.expectPlayers(expectedPlayers() - 1);
+		ask(() -> session.expectPlayers(expectedPlayers() - 1));
 	}
 
 	/**
@@ -160,7 +169,7 @@ public class OnlineRoom implements RoomControls {
 	private void changeCharacter(int step) {
 		var mine = session.character().orElse(null);
 		var ring = new ArrayList<String>(selectableCharacters(mine));
-		ring.add(null);
+		ring.add(WATCHING);
 		var wanted = ring.get(Math.floorMod(ring.indexOf(mine) + step, ring.size()));
 		if (!Objects.equals(wanted, mine)) {
 			session.chooseCharacter(wanted);
@@ -191,16 +200,29 @@ public class OnlineRoom implements RoomControls {
 
 	/** @return ce que l'écran montre ; vide tant que le serveur n'a pas décrit la salle */
 	public Optional<RoomPicture> picture() {
-		return session.lobby().map(state -> {
-			var colors = new HashMap<String, LadybugColor>();
-			state.ladybugs().forEach(seat -> colors.put(seat.name(), seat.color()));
-			var me = session.playerName().orElse(null);
-			var seats = state.players().stream().map(player -> new RoomPicture.Seat(player.name(),
-			        player.character(), player.ready(), player.organizer(), player.name().equals(me))).toList();
-			var organizer = seats.stream().anyMatch(seat -> seat.mine() && seat.organizer());
-			return new RoomPicture(session.code().orElse(""), seats, state.ladybugs().size(),
-			        state.expectedPlayers(), state.countdown(), organizer && state.canStart(), colors, refusal());
-		});
+		return session.lobby().map(this::pictureOf);
+	}
+
+	private RoomPicture pictureOf(ServerMessage.LobbyState state) {
+		var seats = seatsOf(state);
+		return new RoomPicture(session.code().orElse(""), seats, state.ladybugs().size(), state.expectedPlayers(),
+		        state.countdown(), isOrganizer(seats) && state.canStart(), colorsOf(state), refusal());
+	}
+
+	private List<RoomPicture.Seat> seatsOf(ServerMessage.LobbyState state) {
+		var me = session.playerName().orElse(null);
+		return state.players().stream().map(player -> new RoomPicture.Seat(player.name(), player.character(),
+		        player.ready(), player.organizer(), player.name().equals(me))).toList();
+	}
+
+	private static boolean isOrganizer(List<RoomPicture.Seat> seats) {
+		return seats.stream().anyMatch(seat -> seat.mine() && seat.organizer());
+	}
+
+	private static Map<String, LadybugColor> colorsOf(ServerMessage.LobbyState state) {
+		var colors = new HashMap<String, LadybugColor>();
+		state.ladybugs().forEach(seat -> colors.put(seat.name(), seat.color()));
+		return colors;
 	}
 
 	private Optional<Refusal> refusal() {

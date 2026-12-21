@@ -75,13 +75,17 @@ final class SeatRowPainter {
 	void draw(Graphics2D g2d, ScreenFrame frame, Line line, int baseline) {
 		g2d.setFont(text.metrics().getFont().deriveFont(TEXT_SIZE));
 		g2d.setColor(line.organizer() ? ORGANIZER : Color.white);
+		drawImage(g2d, frame, line, baseline);
+		drawTexts(g2d, line, baseline);
+	}
+
+	private void drawImage(Graphics2D g2d, ScreenFrame frame, Line line, int baseline) {
+		imageOf(line.character(), frame)
+		        .ifPresent(image -> g2d.drawImage(image, BLOCK, baseline - BLOCK + 4, BLOCK - 4, BLOCK - 4, null));
+	}
+
+	private void drawTexts(Graphics2D g2d, Line line, int baseline) {
 		var character = line.character();
-		if (character != null) {
-			var image = imageOf(character, frame);
-			if (image != null) {
-				g2d.drawImage(image, BLOCK, baseline - BLOCK + 4, BLOCK - 4, BLOCK - 4, null);
-			}
-		}
 		g2d.drawString(character == null ? messages.get("room.watching") : label(character), BLOCK * 5 / 2, baseline);
 		g2d.drawString(line.holderLabel(), BLOCK * 9, baseline);
 	}
@@ -95,10 +99,14 @@ final class SeatRowPainter {
 	}
 
 	/** Le fantôme ou le Ladybug, dans sa couleur. */
-	private Image imageOf(String character, ScreenFrame frame) {
-		return frame.snapshot().ghosts().stream().filter(ghost -> ghost.name().equals(character)).findFirst()
-		        .map(ghost -> GhostsBodyImages.of(ghost.color()).getImage())
-		        .orElseGet(() -> ladybugImage(character, frame));
+	private Optional<Image> imageOf(String character, ScreenFrame frame) {
+		return Optional.ofNullable(character).map(name -> ghostImage(name, frame)
+		        .orElseGet(() -> ladybugImage(name, frame)));
+	}
+
+	private static Optional<Image> ghostImage(String name, ScreenFrame frame) {
+		return frame.snapshot().ghosts().stream().filter(ghost -> ghost.name().equals(name)).findFirst()
+		        .map(ghost -> GhostsBodyImages.of(ghost.color()).getImage());
 	}
 
 	private Image ladybugImage(String name, ScreenFrame frame) {
