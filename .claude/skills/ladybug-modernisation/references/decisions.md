@@ -112,3 +112,8 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 ## Tranche 7b : la photo reconstruite (20/12/2026)
 - « Jeu local » et « poste en ligne » se disent par un type (`Viewpoint.Local` / `Viewpoint.Remote`), pas par un nom `null` : sans lampe, un spectateur en ligne avait sinon la même valeur qu'un jeu local et recevait la vue à la première personne du joueur seul.
 - Piège de test : un `mock(GameSnapshot.class)` qui atteint `VisibilityRule` a besoin de `viewpoint()` ; avec `RETURNS_DEEP_STUBS`, passer par `doReturn` (interface scellée).
+
+## Relance automatique du job macOS (Frédéric, 21/12/2026)
+- Les machines macOS de GitHub sont parfois en pénurie : le job reste en file environ 15 minutes puis est annulé (« The job was not acquired by Runner »). Le workflow `relance-macos.yml` relance ce seul job, après 3 minutes, jusqu'à 3 essais au total (essai initial plus deux relances ; réglage `MAX_ATTEMPTS`).
+- Il ne relance que si l'annotation de GitHub dit « not acquired by Runner » : un vrai échec de test (par exemple le golden master du 19/12) n'est jamais rejoué, pour ne pas cacher un défaut.
+- Un workflow déclenché par `workflow_run` s'exécute depuis la branche par défaut : il ne se voit à l'œuvre qu'après la fusion dans `develop`.
