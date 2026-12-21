@@ -118,20 +118,9 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	}
 
 	private void manageKeysInGame(int keyCode) {
+		// déplacements : chaque groupe de touches pilote le personnage que lui donne la table (20.4)
+		DirectionKeys.of(keyCode).ifPresent(key -> move(key.group(), key.point()));
 		switch (keyCode) {
-			// déplacements : chaque groupe de touches pilote le personnage que lui donne la table (20.4)
-			case KeyEvent.VK_UP -> move(InputSource.KEYBOARD_ARROWS, GameMainConstants.POINT_UP);
-			case KeyEvent.VK_DOWN -> move(InputSource.KEYBOARD_ARROWS, GameMainConstants.POINT_DOWN);
-			case KeyEvent.VK_LEFT -> move(InputSource.KEYBOARD_ARROWS, GameMainConstants.POINT_LEFT);
-			case KeyEvent.VK_RIGHT -> move(InputSource.KEYBOARD_ARROWS, GameMainConstants.POINT_RIGHT);
-			case KeyEvent.VK_Z -> move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_UP);
-			case KeyEvent.VK_S -> move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_DOWN);
-			case KeyEvent.VK_Q -> move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_LEFT);
-			case KeyEvent.VK_D -> move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_RIGHT);
-			case KeyEvent.VK_I -> move(InputSource.KEYBOARD_IJKL, GameMainConstants.POINT_UP);
-			case KeyEvent.VK_K -> move(InputSource.KEYBOARD_IJKL, GameMainConstants.POINT_DOWN);
-			case KeyEvent.VK_J -> move(InputSource.KEYBOARD_IJKL, GameMainConstants.POINT_LEFT);
-			case KeyEvent.VK_L -> move(InputSource.KEYBOARD_IJKL, GameMainConstants.POINT_RIGHT);
 			// Partie en pause
 			// P en plus de Pause : la touche Pause n'existe pas sur un clavier Mac (C33)
 			case KeyEvent.VK_PAUSE, KeyEvent.VK_P -> target.togglePause();
@@ -200,15 +189,11 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	}
 
 	private static Optional<MenuCommand> menuCommandOf(int keyCode) {
-		return Optional.ofNullable(switch (keyCode) {
-			case KeyEvent.VK_UP, KeyEvent.VK_Z, KeyEvent.VK_I -> MenuCommand.UP;
-			case KeyEvent.VK_DOWN, KeyEvent.VK_S, KeyEvent.VK_K -> MenuCommand.DOWN;
-			case KeyEvent.VK_LEFT, KeyEvent.VK_Q, KeyEvent.VK_J -> MenuCommand.LEFT;
-			case KeyEvent.VK_RIGHT, KeyEvent.VK_D, KeyEvent.VK_L -> MenuCommand.RIGHT;
+		return DirectionKeys.of(keyCode).map(DirectionKeys.Key::direction).or(() -> Optional.ofNullable(switch (keyCode) {
 			case KeyEvent.VK_ENTER, KeyEvent.VK_SPACE -> MenuCommand.CONFIRM;
 			case KeyEvent.VK_ESCAPE, KeyEvent.VK_BACK_SPACE -> MenuCommand.BACK;
 			default -> null;
-		});
+		}));
 	}
 
 	/**
@@ -231,22 +216,11 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	}
 
 	private void manageKeysInRoom(int keyCode) {
+		DirectionKeys.of(keyCode).ifPresent(key -> localRoom.apply(key.group(), key.direction()));
 		switch (keyCode) {
 			case KeyEvent.VK_ENTER -> localRoom.launchFromKeyboard();
 			case KeyEvent.VK_ESCAPE -> target.leaveRoom();
 			case KeyEvent.VK_SPACE -> localRoom.join(InputSource.KEYBOARD_ARROWS);
-			case KeyEvent.VK_UP -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.UP);
-			case KeyEvent.VK_DOWN -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.DOWN);
-			case KeyEvent.VK_LEFT -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.LEFT);
-			case KeyEvent.VK_RIGHT -> localRoom.apply(InputSource.KEYBOARD_ARROWS, MenuCommand.RIGHT);
-			case KeyEvent.VK_Z -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.UP);
-			case KeyEvent.VK_S -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.DOWN);
-			case KeyEvent.VK_Q -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.LEFT);
-			case KeyEvent.VK_D -> localRoom.apply(InputSource.KEYBOARD_ZQSD, MenuCommand.RIGHT);
-			case KeyEvent.VK_I -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.UP);
-			case KeyEvent.VK_K -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.DOWN);
-			case KeyEvent.VK_J -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.LEFT);
-			case KeyEvent.VK_L -> localRoom.apply(InputSource.KEYBOARD_IJKL, MenuCommand.RIGHT);
 		}
 	}
 }
