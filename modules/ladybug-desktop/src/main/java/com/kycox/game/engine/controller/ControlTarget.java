@@ -16,6 +16,9 @@
  */
 package com.kycox.game.engine.controller;
 
+import com.kycox.game.input.InputSource;
+import com.kycox.game.tools.Position;
+
 /**
  * Ce que le clavier et les manettes savent demander au jeu : où en est-on, et les
  * ordres qui changent l'écran ou la partie. Les contrôleurs ne connaissent que cette
@@ -48,6 +51,9 @@ public interface ControlTarget {
 
 	/** Quitte la salle : retour au menu. */
 	void leaveRoom();
+
+	/** Demande au personnage que pilote cet appareil de prendre cette direction ; sans effet si l'appareil n'en pilote aucun. */
+	void move(InputSource device, Position direction);
 
 	/** Passe les fantômes en camouflage, ou les en sort. */
 	void toggleGhostCamouflage();

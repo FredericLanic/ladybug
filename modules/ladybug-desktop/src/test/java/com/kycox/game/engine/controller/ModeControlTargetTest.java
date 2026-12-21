@@ -23,6 +23,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.kycox.game.client.OnlineSession;
 import com.kycox.game.engine.model.GameModelForController;
+import com.kycox.game.engine.model.PlayerInputs;
 
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +32,7 @@ class ModeControlTargetTest {
 	private final ClientMode mode = new ClientMode();
 	private final GameModelForController model = mock(GameModelForController.class);
 	private final OnlineSession session = mock(OnlineSession.class);
-	private final ModeControlTarget target = new ModeControlTarget(mode, new LocalControlTarget(model));
+	private final ModeControlTarget target = new ModeControlTarget(mode, new LocalControlTarget(model, mock(PlayerInputs.class)));
 
 	@Test
 	void atTheLocalGameThePhaseIsTheLocalOne() {

@@ -16,7 +16,9 @@
  */
 package com.kycox.game.engine.controller;
 
+import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.tools.Position;
 
 import org.springframework.context.annotation.Primary;
 
@@ -76,6 +78,11 @@ public class ModeControlTarget implements ControlTarget {
 	@Override
 	public void leaveRoom() {
 		current().leaveRoom();
+	}
+
+	@Override
+	public void move(InputSource device, Position direction) {
+		current().move(device, direction);
 	}
 
 	@Override

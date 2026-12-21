@@ -92,7 +92,7 @@ class XboxOneControllerTest {
 		when(humanGhost.getName()).thenReturn("Krok"); // la table du salon trouve les fantômes par leur nom (20.4)
 		when(ghostsGroup.getHumanGhosts()).thenReturn(List.of(humanGhost));
 		when(padManager.isAvailable()).thenReturn(true);
-		controller = new XboxOneController(new LocalControlTarget(model), padManager, messaging, properties, preferences,
+		controller = new XboxOneController(new LocalControlTarget(model, playerInputs), padManager, messaging, properties, preferences,
 		        playerInputs, ladybugPad, ghostPad, menu, localRoom);
 		when(model.getLadybug()).thenReturn(ladybug);
 		when(model.getUnComputedGhost()).thenReturn(Optional.empty());

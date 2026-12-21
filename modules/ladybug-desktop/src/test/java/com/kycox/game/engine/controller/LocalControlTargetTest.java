@@ -19,16 +19,23 @@ package com.kycox.game.engine.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import com.kycox.game.engine.model.GameModelForController;
+import com.kycox.game.input.PlayerInput;
+import com.kycox.game.engine.model.PlayerInputs;
+import com.kycox.game.input.InputSource;
+import com.kycox.game.tools.GameMainConstants;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
 /** Le poste traduit l'état du jeu en phase, et renvoie chaque ordre au jeu qui tourne dessus. */
 class LocalControlTargetTest {
 	private final GameModelForController model = mock(GameModelForController.class);
-	private final LocalControlTarget target = new LocalControlTarget(model);
+	private final PlayerInputs playerInputs = mock(PlayerInputs.class);
+	private final LocalControlTarget target = new LocalControlTarget(model, playerInputs);
 
 	@Test
 	void theRoomIsReportedFirst() {
@@ -85,5 +92,25 @@ class LocalControlTargetTest {
 		verify(model).leaveLobby();
 		verify(model).manageGhostCamouflage();
 		verify(model).changeLitLampMode();
+	}
+
+	@Test
+	void aMoveGoesToTheInputOfTheCharacterThatTheDeviceDrives() {
+		var input = mock(PlayerInput.class);
+		when(playerInputs.of(InputSource.KEYBOARD_ZQSD)).thenReturn(Optional.of(input));
+
+		target.move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_UP);
+
+		verify(input).request(GameMainConstants.POINT_UP, InputSource.KEYBOARD_ZQSD);
+	}
+
+	@Test
+	void aMoveFromADeviceThatDrivesNobodyIsIgnored() {
+		when(playerInputs.of(InputSource.XBOX_PAD_3)).thenReturn(Optional.empty());
+
+		target.move(InputSource.XBOX_PAD_3, GameMainConstants.POINT_UP);
+
+		verify(playerInputs).of(InputSource.XBOX_PAD_3);
+		verifyNoMoreInteractions(playerInputs);
 	}
 }

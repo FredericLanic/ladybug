@@ -195,7 +195,7 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 		var requested = keys == InputSource.KEYBOARD_ARROWS && arrowsFollowTheGaze()
 		        ? relativeTo(localPreferences.getFpsHeading(), direction)
 		        : direction;
-		playerInputs.of(keys).ifPresent(input -> input.request(requested, keys));
+		target.move(keys, requested);
 	}
 
 	/**

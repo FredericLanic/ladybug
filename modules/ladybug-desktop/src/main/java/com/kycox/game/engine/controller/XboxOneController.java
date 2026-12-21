@@ -244,20 +244,18 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 		if (!pad.isConnected()) {
 			return;
 		}
-		playerInputs.of(device).ifPresent(input -> {
-			if (pad.isRightLeftStick() || pad.isRightRightStick()) {
-				input.request(GameMainConstants.POINT_RIGHT, device);
-			}
-			if (pad.isLeftLeftStick() || pad.isLeftRightStick()) {
-				input.request(GameMainConstants.POINT_LEFT, device);
-			}
-			if (pad.isUpLeftStick() || pad.isUpRightStick()) {
-				input.request(GameMainConstants.POINT_UP, device);
-			}
-			if (pad.isDownLeftStick() || pad.isDownRightStick()) {
-				input.request(GameMainConstants.POINT_DOWN, device);
-			}
-		});
+		if (pad.isRightLeftStick() || pad.isRightRightStick()) {
+			target.move(device, GameMainConstants.POINT_RIGHT);
+		}
+		if (pad.isLeftLeftStick() || pad.isLeftRightStick()) {
+			target.move(device, GameMainConstants.POINT_LEFT);
+		}
+		if (pad.isUpLeftStick() || pad.isUpRightStick()) {
+			target.move(device, GameMainConstants.POINT_UP);
+		}
+		if (pad.isDownLeftStick() || pad.isDownRightStick()) {
+			target.move(device, GameMainConstants.POINT_DOWN);
+		}
 	}
 
 	/**

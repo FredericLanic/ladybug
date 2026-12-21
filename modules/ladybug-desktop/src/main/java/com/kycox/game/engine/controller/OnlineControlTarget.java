@@ -16,6 +16,9 @@
  */
 package com.kycox.game.engine.controller;
 
+import com.kycox.game.input.InputSource;
+import com.kycox.game.tools.Position;
+
 /**
  * Les ordres du poste quand il est dans une session du serveur. Pour l'instant seule la salle
  * existe : en sortir quitte la session ; la partie en ligne vient ensuite (7f).
@@ -65,6 +68,11 @@ public class OnlineControlTarget implements ControlTarget {
 	@Override
 	public void resumeGame() {
 		// pas de partie en ligne pour l'instant
+	}
+
+	@Override
+	public void move(InputSource device, Position direction) {
+		// la partie en ligne vient ensuite (7f)
 	}
 
 	@Override
