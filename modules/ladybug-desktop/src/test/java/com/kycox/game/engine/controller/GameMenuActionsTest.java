@@ -17,17 +17,23 @@
 package com.kycox.game.engine.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kycox.game.client.OnlineSession;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.menu.MenuSettings;
 import com.kycox.game.online.OnlineConnector;
+import com.kycox.game.protocol.GameSettings;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import java.util.function.Consumer;
 
 /** Ce que les entrées du menu demandent au jeu. */
 class GameMenuActionsTest {
@@ -74,5 +80,45 @@ class GameMenuActionsTest {
 		        .isEqualTo(1);
 
 		verify(levelState).lastLevel();
+	}
+
+	@Test
+	void onlinePlayIsNotYetOpenedFromTheMenu() {
+		assertThat(actions.isOnlineAvailable()).isFalse();
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void creatingOnlineAsksForASessionWithTheChosenSettings() {
+		var progress = mock(Consumer.class);
+		var entered = ArgumentCaptor.forClass(Consumer.class);
+		var session = mock(OnlineSession.class);
+
+		actions.createOnline(new MenuSettings(true, 4, 1), progress);
+		verify(connector).connect(entered.capture(), eq(progress));
+		entered.getValue().accept(session);
+
+		verify(session).createSession(1, new GameSettings(true, 4));
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void joiningOnlineAsksForTheTypedSession() {
+		var progress = mock(Consumer.class);
+		var entered = ArgumentCaptor.forClass(Consumer.class);
+		var session = mock(OnlineSession.class);
+
+		actions.joinOnline("K3M9", progress);
+		verify(connector).connect(entered.capture(), eq(progress));
+		entered.getValue().accept(session);
+
+		verify(session).joinSession("K3M9");
+	}
+
+	@Test
+	void cancellingOnlineStopsTheConnection() {
+		actions.cancelOnline();
+
+		verify(connector).cancel();
 	}
 }
