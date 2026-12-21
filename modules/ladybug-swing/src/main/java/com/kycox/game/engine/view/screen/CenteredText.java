@@ -20,6 +20,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.util.function.Function;
 
 import com.kycox.game.tools.GameMainConstants;
@@ -29,6 +30,10 @@ public final class CenteredText {
 	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
 	/** Des lignes nombreuses se répartissent sur cette hauteur, en cases. */
 	private static final double SPREAD_HEIGHT_IN_BLOCKS = 13.0;
+	/** Un titre est écrit dans une police plus grande que celle des messages, de ce rapport. */
+	private static final float TITLE_SCALE = 1.8f;
+	/** L'espace entre un titre et l'image qui le suit. */
+	private static final int TITLE_GAP = 16;
 
 	private final Font font;
 	private final Function<Font, FontMetrics> metricsOf;
@@ -66,6 +71,24 @@ public final class CenteredText {
 		g2d.setColor(color);
 		var width = g2d.getFontMetrics(systemFont).stringWidth(line);
 		g2d.drawString(line, centeredX(frame, width), baseline);
+	}
+
+	/**
+	 * Un titre en grandes lettres, suivi d'une image, le tout centré.
+	 *
+	 * @param baseline la ligne de base du texte ; l'image est posée sur la même ligne
+	 */
+	public void title(Graphics2D g2d, ScreenFrame frame, String title, int baseline, Image icon) {
+		var titleFont = font.deriveFont(font.getSize() * TITLE_SCALE);
+		var titleMetrics = metricsOf.apply(titleFont);
+		var textWidth = titleMetrics.stringWidth(title);
+		var iconWidth = icon.getWidth(null);
+		var left = centeredX(frame, textWidth + TITLE_GAP + iconWidth);
+		g2d.setFont(titleFont);
+		g2d.setColor(Color.white);
+		g2d.drawString(title, left, baseline);
+		g2d.drawImage(icon, left + textWidth + TITLE_GAP, baseline - iconWidth + titleMetrics.getDescent(),
+		        frame.observer());
 	}
 
 	/** Deux lignes autour du milieu, symboles de manette compris. */

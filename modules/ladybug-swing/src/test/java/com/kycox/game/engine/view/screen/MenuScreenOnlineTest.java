@@ -17,6 +17,7 @@
 package com.kycox.game.engine.view.screen;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.when;
 
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.images.GameFont;
+import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.menu.MenuCommand;
@@ -48,9 +50,11 @@ class MenuScreenOnlineTest {
 	private final BufferedImage image = new BufferedImage(600, 600, BufferedImage.TYPE_INT_ARGB);
 	private final Graphics2D g2d = image.createGraphics();
 	private final ScreenFrame frame;
+	private final LadybugView ladybug = mock(LadybugView.class);
 	private final MenuScreen screen;
 
 	MenuScreenOnlineTest() {
+		when(ladybug.getStaticView(any())).thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
 		var bundle = mock(LadybugMessagesBundle.class);
 		when(bundle.getMessage(anyString())).thenAnswer(call -> {
 			askedKeys.add(call.getArgument(0));
@@ -61,7 +65,7 @@ class MenuScreenOnlineTest {
 		when(snapshot.maze().nbrLines()).thenReturn(BLOCKS);
 		frame = new ScreenFrame(snapshot, null);
 		var text = new CenteredText(GameFont.PACFONT.getDefaultFont(), g2d::getFontMetrics);
-		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences());
+		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug);
 		when(actions.isOnlineAvailable()).thenReturn(true);
 	}
 
