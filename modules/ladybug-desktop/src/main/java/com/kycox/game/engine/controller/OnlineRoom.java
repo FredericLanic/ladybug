@@ -1,0 +1,219 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.kycox.game.engine.controller;
+
+import com.kycox.game.client.OnlineSession;
+import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.engine.controller.RoomPicture.Refusal;
+import com.kycox.game.input.InputSource;
+import com.kycox.game.menu.MenuCommand;
+import com.kycox.game.protocol.RejectionReason;
+import com.kycox.game.protocol.ServerMessage;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * La salle d'une session du serveur, vue de ce poste : elle montre ce que le serveur annonce
+ * et lui transmet les demandes. Le serveur décide de tout (qui organise, quels personnages
+ * sont libres, combien de Ladybug) : un refus est seulement montré.
+ *
+ * <p>Sur ce poste, toutes les touches et toutes les manettes pilotent la même personne : il
+ * n'y a pas de « Prêt » à presser, la confirmation part toute seule dès qu'un personnage
+ * est donné (choisi ou attribué par le serveur).
+ *
+ * <p>Tout se passe dans le fil de l'affichage : {@link #refresh()} lit les messages arrivés.
+ */
+public class OnlineRoom implements RoomControls {
+	private final OnlineSession session;
+	/** Le personnage dont la confirmation a déjà été demandée : un refus n'est pas redemandé en boucle. */
+	private String confirmationAsked;
+	private boolean left;
+
+	public OnlineRoom(OnlineSession session) {
+		this.session = session;
+	}
+
+	/** Lit ce que le serveur a dit, puis confirme le personnage s'il n'est pas encore confirmé. */
+	public void refresh() {
+		session.drain();
+		confirmCharacter();
+	}
+
+	private void confirmCharacter() {
+		var character = session.character();
+		if (character.isEmpty() || isReady()) {
+			confirmationAsked = null;
+		} else if (!character.get().equals(confirmationAsked)) {
+			session.ready(true);
+			confirmationAsked = character.get();
+		}
+	}
+
+	private boolean isReady() {
+		return mine().map(ServerMessage.Player::ready).orElse(false);
+	}
+
+	private Optional<ServerMessage.Player> mine() {
+		return lobbyPlayers().stream().filter(player -> player.name().equals(session.playerName().orElse(null)))
+		        .findFirst();
+	}
+
+	private List<ServerMessage.Player> lobbyPlayers() {
+		return session.lobby().map(ServerMessage.LobbyState::players).orElse(List.of());
+	}
+
+	/** Vrai quand la liaison avec le serveur est coupée. */
+	public boolean isLost() {
+		return session.isLost();
+	}
+
+	/** Vrai après {@link #quit()}. */
+	public boolean hasLeft() {
+		return left;
+	}
+
+	/** Coupe la liaison, sans rien dire au serveur : elle est déjà rompue. */
+	public void disconnect() {
+		session.disconnect();
+	}
+
+	/** Quitte la session et le serveur. */
+	public void quit() {
+		left = true;
+		session.leave();
+		session.disconnect();
+	}
+
+	@Override
+	public void apply(InputSource device, MenuCommand command) {
+		session.clearRejection();
+		switch (command) {
+		case LEFT -> changeCharacter(-1);
+		case RIGHT -> changeCharacter(1);
+		case UP -> session.chooseLadybugCount(ladybugCount() + 1);
+		case DOWN -> session.chooseLadybugCount(ladybugCount() - 1);
+		case CONFIRM -> session.launch();
+		case BACK -> quit();
+		}
+	}
+
+	/** Un poste en ligne a toujours une place : celle d'un spectateur reçoit un personnage libre. */
+	@Override
+	public void join(InputSource device) {
+		if (session.character().isEmpty()) {
+			session.clearRejection();
+			freeCharacters().stream().findFirst().ifPresent(session::chooseCharacter);
+		}
+	}
+
+	/** Un appareil débranché ne retire pas la personne de la salle. */
+	@Override
+	public void leave(InputSource device) {
+		// rien : la salle est celle de la personne, pas de l'appareil
+	}
+
+	@Override
+	public boolean contains(InputSource device) {
+		return true;
+	}
+
+	@Override
+	public void launchFromKeyboard() {
+		session.clearRejection();
+		session.launch();
+	}
+
+	@Override
+	public void addKeyboardPlayer() {
+		session.clearRejection();
+		session.expectPlayers(expectedPlayers() + 1);
+	}
+
+	@Override
+	public void removeLastPlayer() {
+		session.clearRejection();
+		session.expectPlayers(expectedPlayers() - 1);
+	}
+
+	/**
+	 * Le personnage suivant ou précédent, parmi le mien et ceux que personne ne tient, dans l'ordre du
+	 * serveur. Après le dernier vient « je regarde seulement », comme dans la salle du poste.
+	 */
+	private void changeCharacter(int step) {
+		var mine = session.character().orElse(null);
+		var ring = new ArrayList<String>(selectableCharacters(mine));
+		ring.add(null);
+		var wanted = ring.get(Math.floorMod(ring.indexOf(mine) + step, ring.size()));
+		if (!Objects.equals(wanted, mine)) {
+			session.chooseCharacter(wanted);
+		}
+	}
+
+	private List<String> selectableCharacters(String mine) {
+		var held = lobbyPlayers().stream().map(ServerMessage.Player::character).filter(Objects::nonNull).toList();
+		return proposedCharacters().stream().filter(name -> name.equals(mine) || !held.contains(name)).toList();
+	}
+
+	/** Les personnages que personne d'autre ne tient. */
+	private List<String> freeCharacters() {
+		return selectableCharacters(null);
+	}
+
+	private List<String> proposedCharacters() {
+		return session.lobby().map(ServerMessage.LobbyState::characters).orElse(List.of());
+	}
+
+	private int ladybugCount() {
+		return session.lobby().map(state -> state.ladybugs().size()).orElse(1);
+	}
+
+	private int expectedPlayers() {
+		return session.lobby().map(state -> Math.max(state.expectedPlayers(), state.players().size())).orElse(1);
+	}
+
+	/** @return ce que l'écran montre ; vide tant que le serveur n'a pas décrit la salle */
+	public Optional<RoomPicture> picture() {
+		return session.lobby().map(state -> {
+			var colors = new HashMap<String, LadybugColor>();
+			state.ladybugs().forEach(seat -> colors.put(seat.name(), seat.color()));
+			var me = session.playerName().orElse(null);
+			var seats = state.players().stream().map(player -> new RoomPicture.Seat(player.name(),
+			        player.character(), player.ready(), player.organizer(), player.name().equals(me))).toList();
+			var organizer = seats.stream().anyMatch(seat -> seat.mine() && seat.organizer());
+			return new RoomPicture(session.code().orElse(""), seats, state.ladybugs().size(),
+			        state.expectedPlayers(), state.countdown(), organizer && state.canStart(), colors, refusal());
+		});
+	}
+
+	private Optional<Refusal> refusal() {
+		return session.rejection().map(OnlineRoom::refusalOf);
+	}
+
+	private static Refusal refusalOf(RejectionReason reason) {
+		return switch (reason) {
+		case CHARACTER_UNAVAILABLE -> Refusal.CHARACTER_TAKEN;
+		case PLAYER_COUNT_REFUSED -> Refusal.PLAYER_COUNT;
+		case LADYBUG_COUNT_REFUSED -> Refusal.LADYBUG_COUNT;
+		case START_IMPOSSIBLE -> Refusal.CANNOT_START;
+		default -> Refusal.OTHER;
+		};
+	}
+}
