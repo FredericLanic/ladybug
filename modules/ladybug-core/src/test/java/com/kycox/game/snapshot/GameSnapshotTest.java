@@ -176,4 +176,18 @@ class GameSnapshotTest {
 		return new GhostSnapshot("Krok", GhostColor.RED, ORIGIN, ORIGIN, ORIGIN, GhostStatus.NORMAL, computed, 3,
 		        false, false, false, 0, null, 0, null);
 	}
+
+	@Test
+	void anotherStatusChangesNothingElse() {
+		var original = photo(List.of(human("Ladybug", LadybugStatus.NORMAL)));
+
+		var asked = original.withStatus(GameStatus.ASK_FORCE_END_GAME);
+
+		assertThat(asked.status()).isEqualTo(GameStatus.ASK_FORCE_END_GAME);
+		assertThat(asked).isEqualTo(new GameSnapshot(GameStatus.ASK_FORCE_END_GAME, original.numLevel(),
+		        original.score(), original.nbrPlayers(), original.ladybugs(), original.ghosts(), original.maze(),
+		        original.litLampMode(), original.levelRendering(), original.scoreMessages(), original.sounds(),
+		        original.lives(), original.viewpoint()));
+		assertThat(original.status()).isEqualTo(GameStatus.IN_GAME);
+	}
 }

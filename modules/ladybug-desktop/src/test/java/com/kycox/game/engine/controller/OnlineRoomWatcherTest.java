@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 
 /** À chaque réveil, le serveur est lu et le menu suit la fermeture de la salle. */
 class OnlineRoomWatcherTest {
-	private final ClientMode mode = new ClientMode();
+	private final ClientMode mode = new ClientMode(session -> mock(OnlineGame.class));
 	private final OnlineSession session = mock(OnlineSession.class);
 	private final MenuActions actions = mock(MenuActions.class);
 	private final DesktopMenu menu = new DesktopMenu(actions, 30, 4);

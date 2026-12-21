@@ -55,10 +55,15 @@ public class OnlineRoom implements RoomControls {
 		this.session = session;
 	}
 
-	/** Lit ce que le serveur a dit, puis confirme le personnage s'il n'est pas encore confirmé. */
-	public void refresh() {
-		session.drain();
+	/**
+	 * Lit ce que le serveur a dit, puis confirme le personnage s'il n'est pas encore confirmé.
+	 *
+	 * @return les messages lus, pour la partie qui suit la même session
+	 */
+	public List<ServerMessage> refresh() {
+		var messages = session.drain();
 		confirmCharacter();
+		return messages;
 	}
 
 	private void confirmCharacter() {

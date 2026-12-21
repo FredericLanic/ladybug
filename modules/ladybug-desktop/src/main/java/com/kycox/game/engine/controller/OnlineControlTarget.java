@@ -20,8 +20,10 @@ import com.kycox.game.input.InputSource;
 import com.kycox.game.tools.Position;
 
 /**
- * Les ordres du poste quand il est dans une session du serveur. Pour l'instant seule la salle
- * existe : en sortir quitte la session ; la partie en ligne vient ensuite (7f).
+ * Les ordres du poste quand il est dans une session du serveur : dans la salle, en sortir quitte la
+ * session ; pendant la partie, les déplacements partent au serveur et Échap pose la question
+ * « quitter ? ». La pause, le camouflage et la lampe ne sont pas à la main de ce poste : la partie
+ * est commune.
  */
 public class OnlineControlTarget implements ControlTarget {
 	private final ClientMode mode;
@@ -32,7 +34,14 @@ public class OnlineControlTarget implements ControlTarget {
 
 	@Override
 	public ControlPhase phase() {
-		return ControlPhase.ROOM;
+		if (!mode.inOnlineGame()) {
+			return ControlPhase.ROOM;
+		}
+		return game().isQuitAsked() ? ControlPhase.QUIT_QUESTION : ControlPhase.GAME;
+	}
+
+	private OnlineGame game() {
+		return mode.onlineGame().orElseThrow();
 	}
 
 	@Override
@@ -42,37 +51,38 @@ public class OnlineControlTarget implements ControlTarget {
 
 	@Override
 	public void askToQuitGame() {
-		// pas de partie en ligne pour l'instant
+		mode.onlineGame().ifPresent(OnlineGame::askToQuit);
 	}
 
+	/** Quitter la partie en ligne quitte aussi la session : le serveur n'a pas de partie à arrêter pour un seul. */
 	@Override
 	public void quitGame() {
-		// pas de partie en ligne pour l'instant
+		mode.leaveOnlineRoom();
 	}
 
 	@Override
 	public void continueGame() {
-		// pas de partie en ligne pour l'instant
+		mode.onlineGame().ifPresent(OnlineGame::continuePlaying);
 	}
 
 	@Override
 	public void togglePause() {
-		// pas de partie en ligne pour l'instant
+		// le serveur ne connaît pas la pause : la partie est commune
 	}
 
 	@Override
 	public void pauseGame() {
-		// pas de partie en ligne pour l'instant
+		// le serveur ne connaît pas la pause : la partie est commune
 	}
 
 	@Override
 	public void resumeGame() {
-		// pas de partie en ligne pour l'instant
+		// le serveur ne connaît pas la pause : la partie est commune
 	}
 
 	@Override
 	public void move(InputSource device, Position direction) {
-		// la partie en ligne vient ensuite (7f)
+		mode.onlineGame().ifPresent(game -> game.move(device, direction));
 	}
 
 	@Override

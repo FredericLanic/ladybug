@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 
 /** Les ordres vont au jeu du poste ou à la session en ligne, selon le mode. */
 class ModeControlTargetTest {
-	private final ClientMode mode = new ClientMode();
+	private final ClientMode mode = new ClientMode(session -> mock(OnlineGame.class));
 	private final GameModelForController model = mock(GameModelForController.class);
 	private final OnlineSession session = mock(OnlineSession.class);
 	private final ModeControlTarget target = new ModeControlTarget(mode, new LocalControlTarget(model, mock(PlayerInputs.class)));
@@ -119,7 +119,6 @@ class ModeControlTargetTest {
 		mode.enterOnlineRoom(session);
 
 		target.askToQuitGame();
-		target.quitGame();
 		target.continueGame();
 		target.togglePause();
 		target.pauseGame();
@@ -129,5 +128,16 @@ class ModeControlTargetTest {
 
 		verifyNoInteractions(model);
 		assertThat(mode.onlineRoom()).isPresent();
+	}
+
+	@Test
+	void inAnOnlineRoomQuittingTheGameLeavesTheSessionAndTouchesNothingLocal() {
+		mode.enterOnlineRoom(session);
+
+		target.quitGame();
+
+		verify(session).leave();
+		assertThat(mode.onlineRoom()).isEmpty();
+		verifyNoInteractions(model);
 	}
 }

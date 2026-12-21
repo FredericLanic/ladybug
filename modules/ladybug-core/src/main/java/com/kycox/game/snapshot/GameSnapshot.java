@@ -80,6 +80,12 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 		        scoreMessages, sounds);
 	}
 
+	/** La même photo, avec un autre statut (la question « quitter la partie ? » d'un poste en ligne). */
+	public GameSnapshot withStatus(GameStatus other) {
+		return new GameSnapshot(other, numLevel, score, nbrPlayers, ladybugs, ghosts, maze, litLampMode, levelRendering,
+		        scoreMessages, sounds, lives, viewpoint);
+	}
+
 	/**
 	 * Le Ladybug que suivent les écrans d'un poste : celui du poste s'il est en jeu,
 	 * sinon le premier d'un joueur encore en jeu, sinon le premier d'un joueur, sinon

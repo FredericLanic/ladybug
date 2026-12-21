@@ -59,7 +59,7 @@ public final class GameScreens {
 	}
 
 	public GameScreen screenFor(GameStatus status) {
-		if (mode.onlineRoom().isPresent()) {
+		if (mode.onlineRoom().isPresent() && !mode.inOnlineGame()) {
 			return onlineRoom;
 		}
 		return screens.getOrDefault(status, inGame);
