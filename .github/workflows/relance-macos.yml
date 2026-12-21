@@ -1,0 +1,68 @@
+# Relance automatique du job macOS quand GitHub n'a pas de machine à lui donner.
+# Les machines macOS sont parfois en pénurie : le job reste en file environ 15 minutes,
+# puis GitHub l'annule avec « The job was not acquired by Runner ». Ce n'est pas un défaut
+# du code : ce workflow relance alors ce seul job, après un délai, jusqu'à MAX_ATTEMPTS essais
+# en tout (essai initial compris). Un vrai échec de test n'est jamais relancé.
+name: Relance macOS
+
+on:
+  workflow_run:
+    workflows: [ Build ]
+    types: [ completed ]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  retry:
+    # inutile quand tout est réussi ou quand le build n'a pas eu lieu
+    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+      # nombre d'essais au total : 3 veut dire l'essai initial plus deux relances
+      MAX_ATTEMPTS: 3
+      # attente avant chaque relance, en secondes, pour laisser une machine se libérer
+      DELAY_SECONDS: 180
+    steps:
+    - name: Relaunch the macOS job if no machine was available
+      run: |
+        if [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ]; then
+          echo "Essai $ATTEMPT sur $MAX_ATTEMPTS : plus de relance."
+          exit 0
+        fi
+
+        # un push plus récent sur la PR rend ce run inutile : on ne le relance pas
+        if [ -n "$PR" ]; then
+          current=$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')
+          if [ "$current" != "$HEAD_SHA" ]; then
+            echo "La PR a un commit plus récent : pas de relance."
+            exit 0
+          fi
+        fi
+
+        # le job macOS de cet essai, annulé faute de machine (l'annotation de GitHub le dit)
+        job_id=""
+        for id in $(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name | test("macos")) | select(.conclusion == "cancelled" or .conclusion == "failure") | .id'); do
+          if gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' | grep -q "not acquired by Runner"; then
+            job_id=$id
+          fi
+        done
+        if [ -z "$job_id" ]; then
+          echo "Pas de job macOS annulé faute de machine : rien à relancer."
+          exit 0
+        fi
+
+        echo "Pas de machine macOS à l'essai $ATTEMPT : nouvelle tentative dans $DELAY_SECONDS s."
+        sleep "$DELAY_SECONDS"
+        gh api -X POST "repos/$REPO/actions/jobs/$job_id/rerun"
