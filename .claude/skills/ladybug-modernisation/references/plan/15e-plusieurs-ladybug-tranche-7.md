@@ -129,3 +129,6 @@ I36 (plusieurs personnes par poste en réseau), reconnexion automatique, Ladybug
 
 ### 7b bis — vue à la première personne pour tout personnage de poste (21/12/2026)
 Ajoutée avant la 7c à la demande de Frédéric : la vue est permise à une personne seule à son poste, Ladybug ou fantôme, en solo, en local ou en ligne. Voir `decisions.md`. Les autres Ladybug n'y sont pas dessinés (écart, à revoir en 7e).
+
+### Contrôle ajouté (21/12/2026) : le pont Swing / libGDX
+En 7c et en 7d, aucun type `java.awt` ou `javax.swing` ne doit entrer dans `ladybug-desktop` pour les parties partagées (`ControlTarget`, saisie du code, états du menu). Voir la décision « Swing et libGDX côte à côte » dans `decisions.md`.
