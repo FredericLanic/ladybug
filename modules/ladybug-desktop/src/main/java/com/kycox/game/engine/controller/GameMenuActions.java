@@ -35,10 +35,13 @@ public class GameMenuActions implements MenuActions {
 
 	private final OnlineConnector connector;
 
-	public GameMenuActions(GameModel gameModel, LocalRoom localRoom, OnlineConnector connector) {
+	private final ClientMode mode;
+
+	public GameMenuActions(GameModel gameModel, LocalRoom localRoom, OnlineConnector connector, ClientMode mode) {
 		this.gameModel = gameModel;
 		this.localRoom = localRoom;
 		this.connector = connector;
+		this.mode = mode;
 	}
 
 	/** En solo, la lampe suit le niveau : le réglage ne concerne que le multijoueur. */
@@ -65,14 +68,24 @@ public class GameMenuActions implements MenuActions {
 
 	@Override
 	public void createOnline(MenuSettings settings, Consumer<OnlineProgress> progress) {
-		// un seul joueur attendu : la salle distante (7e) change ce nombre
+		// un seul joueur attendu au départ : « + » et « − » dans la salle changent ce nombre
 		connector.connect(session -> session.createSession(1, new GameSettings(settings.litLamp(), settings.startLevel())),
-		        progress);
+		        enteringTheRoom(progress));
 	}
 
 	@Override
 	public void joinOnline(String code, Consumer<OnlineProgress> progress) {
-		connector.connect(session -> session.joinSession(code), progress);
+		connector.connect(session -> session.joinSession(code), enteringTheRoom(progress));
+	}
+
+	/** Une fois la session entrée, le poste passe dans la salle du serveur ; le menu est prévenu ensuite. */
+	private Consumer<OnlineProgress> enteringTheRoom(Consumer<OnlineProgress> menuProgress) {
+		return progress -> {
+			if (progress == OnlineProgress.CONNECTED) {
+				connector.session().ifPresent(mode::enterOnlineRoom);
+			}
+			menuProgress.accept(progress);
+		};
 	}
 
 	@Override

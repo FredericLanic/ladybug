@@ -17,9 +17,10 @@
 package com.kycox.game.engine.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,12 +28,14 @@ import com.kycox.game.client.OnlineSession;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.menu.MenuSettings;
+import com.kycox.game.menu.OnlineProgress;
 import com.kycox.game.online.OnlineConnector;
 import com.kycox.game.protocol.GameSettings;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /** Ce que les entrées du menu demandent au jeu. */
@@ -40,7 +43,8 @@ class GameMenuActionsTest {
 	private final GameModel gameModel = mock(GameModel.class);
 	private final LocalRoom localRoom = mock(LocalRoom.class);
 	private final OnlineConnector connector = mock(OnlineConnector.class);
-	private final GameMenuActions actions = new GameMenuActions(gameModel, localRoom, connector);
+	private final ClientMode mode = mock(ClientMode.class);
+	private final GameMenuActions actions = new GameMenuActions(gameModel, localRoom, connector, mode);
 
 	@Test
 	void soloStartsAloneWithTheChosenSettings() {
@@ -95,7 +99,7 @@ class GameMenuActionsTest {
 		var session = mock(OnlineSession.class);
 
 		actions.createOnline(new MenuSettings(true, 4, 1), progress);
-		verify(connector).connect(entered.capture(), eq(progress));
+		verify(connector).connect(entered.capture(), any());
 		entered.getValue().accept(session);
 
 		verify(session).createSession(1, new GameSettings(true, 4));
@@ -109,10 +113,54 @@ class GameMenuActionsTest {
 		var session = mock(OnlineSession.class);
 
 		actions.joinOnline("K3M9", progress);
-		verify(connector).connect(entered.capture(), eq(progress));
+		verify(connector).connect(entered.capture(), any());
 		entered.getValue().accept(session);
 
 		verify(session).joinSession("K3M9");
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void onceConnectedThePostEntersTheRoomAndTheMenuIsTold() {
+		var menuProgress = mock(Consumer.class);
+		var progress = ArgumentCaptor.forClass(Consumer.class);
+		var session = mock(OnlineSession.class);
+		when(connector.session()).thenReturn(Optional.of(session));
+		actions.joinOnline("K3M9", menuProgress);
+		verify(connector).connect(any(), progress.capture());
+
+		progress.getValue().accept(OnlineProgress.CONNECTED);
+
+		var order = inOrder(mode, menuProgress);
+		order.verify(mode).enterOnlineRoom(session);
+		order.verify(menuProgress).accept(OnlineProgress.CONNECTED);
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void aFailureDoesNotEnterTheRoom() {
+		var menuProgress = mock(Consumer.class);
+		var progress = ArgumentCaptor.forClass(Consumer.class);
+		actions.createOnline(new MenuSettings(false, 1, 1), menuProgress);
+		verify(connector).connect(any(), progress.capture());
+
+		progress.getValue().accept(OnlineProgress.UNREACHABLE);
+
+		verify(mode, never()).enterOnlineRoom(any());
+		verify(menuProgress).accept(OnlineProgress.UNREACHABLE);
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void aConnectionCancelledBeforeTheAnswerEntersNothing() {
+		var progress = ArgumentCaptor.forClass(Consumer.class);
+		when(connector.session()).thenReturn(Optional.empty());
+		actions.createOnline(new MenuSettings(false, 1, 1), mock(Consumer.class));
+		verify(connector).connect(any(), progress.capture());
+
+		progress.getValue().accept(OnlineProgress.CONNECTED);
+
+		verify(mode, never()).enterOnlineRoom(any());
 	}
 
 	@Test
