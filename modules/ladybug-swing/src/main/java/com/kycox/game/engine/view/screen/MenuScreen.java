@@ -112,15 +112,12 @@ final class MenuScreen {
 	 * @param onClick ce que fait un clic sur une entrée
 	 */
 	private record Line(String text, Kind kind, Runnable onHover, Runnable onClick) {
-		private static final Runnable NOTHING = () -> {
-		};
-
 		static Line plain(String text) {
-			return new Line(text, Kind.PLAIN, NOTHING, NOTHING);
+			return new Line(text, Kind.PLAIN, ClickZones.NO_ACTION, ClickZones.NO_ACTION);
 		}
 
 		static Line of(String text, Kind kind) {
-			return new Line(text, kind, NOTHING, NOTHING);
+			return new Line(text, kind, ClickZones.NO_ACTION, ClickZones.NO_ACTION);
 		}
 	}
 
@@ -166,8 +163,7 @@ final class MenuScreen {
 
 	private List<Line> creditsLines() {
 		var lines = CREDIT_KEYS.stream().map(key -> Line.plain(messages.get(key))).toList();
-		return append(lines, new Line(messages.get("menu.return"), Kind.SELECTED_ENTRY, () -> {
-		}, menu::clickReturnOnCredits));
+		return append(lines, new Line(messages.get("menu.return"), Kind.SELECTED_ENTRY, ClickZones.NO_ACTION, menu::clickReturnOnCredits));
 	}
 
 	private List<Line> onlineLines() {

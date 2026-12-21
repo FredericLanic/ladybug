@@ -35,6 +35,10 @@ public final class ClickZones {
 		}
 	}
 
+	/** Ce que fait une zone qui n'a rien à faire à cet événement (le survol d'un bouton, par exemple). */
+	public static final Runnable NO_ACTION = () -> {
+	};
+
 	private record Zone(Bounds bounds, Runnable onHover, Runnable onClick) {
 	}
 

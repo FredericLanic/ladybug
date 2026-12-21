@@ -39,8 +39,6 @@ final class CopyRow {
 	private static final BasicStroke FRAME_STROKE = new BasicStroke(3);
 	private static final BasicStroke ICON_STROKE = new BasicStroke(2.5f, BasicStroke.CAP_ROUND,
 	        BasicStroke.JOIN_ROUND);
-	private static final Runnable NOTHING = () -> {
-	};
 
 	private final CenteredText text;
 	private final ClickZones clickZones;
@@ -71,7 +69,7 @@ final class CopyRow {
 		var button = new ClickZones.Bounds(left + valueWidth + GAP, valueBaseline - metrics.getAscent() / 2 - BUTTON_SIZE / 2,
 		        BUTTON_SIZE, BUTTON_SIZE);
 		drawButton(g2d, button, feedback.justCopied(target));
-		clickZones.add(button, NOTHING, () -> feedback.copy(target, value));
+		clickZones.add(button, ClickZones.NO_ACTION, () -> feedback.copy(target, value));
 	}
 
 	/** Une police du système assez petite pour que la valeur tienne dans {@code maxWidth}. */
@@ -116,7 +114,6 @@ final class CopyRow {
 		var x = button.x();
 		var y = button.y();
 		g2d.drawRoundRect(x + 16, y + 16, 14, 15, 4, 4);
-		g2d.drawLine(x + 12, y + 24, x + 11, y + 24);
 		g2d.drawLine(x + 11, y + 24, x + 11, y + 10);
 		g2d.drawLine(x + 11, y + 10, x + 24, y + 10);
 		g2d.drawLine(x + 24, y + 10, x + 24, y + 12);
