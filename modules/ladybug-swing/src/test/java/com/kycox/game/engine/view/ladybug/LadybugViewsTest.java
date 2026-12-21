@@ -100,6 +100,19 @@ class LadybugViewsTest {
 	}
 
 	@Test
+	@DisplayName("la poursuite du menu compte quatre images de bouche : fermée, entrouverte, ouverte, entrouverte")
+	void menuChaseMouthHasFourFrames() {
+		var view = prepared(new LadybugView(properties(false)));
+
+		var frames = List.of(LadybugImages.LADYBUG_UP_FULL, LadybugImages.LADYBUG_UP_1, LadybugImages.LADYBUG_UP_2,
+		        LadybugImages.LADYBUG_UP_1);
+		for (var index = 0; index < frames.size(); index++) {
+			assertThat(pixels(view.getChompingImage(index, UP, LadybugColor.RED)))
+			        .isEqualTo(drawn(frames.get(index), LadybugColor.RED));
+		}
+	}
+
+	@Test
 	@DisplayName("Au démarrage, Ladybug part de l'image bouche fermée et lance son minuteur")
 	void initStartsFromFullImage() {
 		var view = prepared(new LadybugView(properties(false)), "init");
