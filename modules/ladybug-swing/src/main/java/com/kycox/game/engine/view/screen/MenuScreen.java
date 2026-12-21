@@ -18,12 +18,15 @@ package com.kycox.game.engine.view.screen;
 
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.OnlineProgress;
 import com.kycox.game.tools.GameMainConstants;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 /** Le menu d'accueil, dessiné d'après l'état de {@link DesktopMenu}. */
@@ -51,10 +54,17 @@ final class MenuScreen {
 		case MAIN -> mainLines();
 		case SETTINGS -> settingsLines();
 		case CREDITS -> creditsLines();
+		case ONLINE -> onlineLines();
+		case ONLINE_CODE -> codeLines();
+		case ONLINE_STATUS -> statusLines();
 		});
 	}
 
-	private record Line(String text, Color color) {
+	/** @param system vrai pour une ligne écrite avec la police du système : le code de session a des chiffres */
+	private record Line(String text, Color color, boolean system) {
+		Line(String text, Color color) {
+			this(text, color, false);
+		}
 	}
 
 	private List<Line> mainLines() {
@@ -101,6 +111,42 @@ final class MenuScreen {
 		return append(lines, new Line(messages.get("menu.return"), SELECTED));
 	}
 
+	private List<Line> onlineLines() {
+		return Arrays.stream(DesktopMenu.OnlineEntry.values())
+		        .map(entry -> new Line(messages.get(switch (entry) {
+		        case CREATE -> "menu.online.create";
+		        case JOIN -> "menu.online.join";
+		        case RETURN -> "menu.return";
+		        }), entry == menu.selectedOnlineEntry() ? SELECTED : Color.white)).toList();
+	}
+
+	private List<Line> codeLines() {
+		return List.of(new Line(messages.get("menu.online.code"), Color.white),
+		        new Line(codeText(), SELECTED, true), new Line(messages.get("menu.online.code.hint1"), Color.white),
+		        new Line(messages.get("menu.online.code.hint2"), Color.white));
+	}
+
+	/** Les cases séparées, celle du curseur entre crochets. */
+	private String codeText() {
+		var cells = menu.code().cells();
+		var text = new StringBuilder();
+		for (var i = 0; i < cells.length(); i++) {
+			text.append(i == menu.code().cursor() ? "[" + cells.charAt(i) + "]" : " " + cells.charAt(i) + " ");
+		}
+		return text.toString();
+	}
+
+	private List<Line> statusLines() {
+		var progress = menu.progress();
+		var color = progress.isFailure() ? Color.red : Color.white;
+		var lines = new ArrayList<>(List.of(new Line(messages.get(
+		        "menu.online." + progress.name().toLowerCase(Locale.ROOT)), color)));
+		if (progress == OnlineProgress.CONNECTING) {
+			lines.add(new Line(messages.get("menu.online.waking"), Color.white));
+		}
+		return lines;
+	}
+
 	private static List<Line> append(List<Line> lines, Line last) {
 		return Stream.concat(lines.stream(), Stream.of(last)).toList();
 	}
@@ -109,7 +155,13 @@ final class MenuScreen {
 	private void drawLines(Graphics2D g2d, ScreenFrame frame, List<Line> lines) {
 		var top = frame.middleY() - (lines.size() - 1) * LINE_SPACING / 2;
 		for (var i = 0; i < lines.size(); i++) {
-			text.line(g2d, frame, lines.get(i).text(), top + i * LINE_SPACING, lines.get(i).color());
+			var line = lines.get(i);
+			var baseline = top + i * LINE_SPACING;
+			if (line.system()) {
+				text.systemLine(g2d, frame, line.text(), baseline, line.color());
+			} else {
+				text.line(g2d, frame, line.text(), baseline, line.color());
+			}
 		}
 	}
 }

@@ -20,6 +20,11 @@ import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.menu.MenuSettings;
+import com.kycox.game.menu.OnlineProgress;
+import com.kycox.game.online.OnlineConnector;
+import com.kycox.game.protocol.GameSettings;
+
+import java.util.function.Consumer;
 
 /** Les actions du menu, appliquées au jeu de ce poste. */
 @GuiComponent
@@ -28,9 +33,12 @@ public class GameMenuActions implements MenuActions {
 
 	private final LocalRoom localRoom;
 
-	public GameMenuActions(GameModel gameModel, LocalRoom localRoom) {
+	private final OnlineConnector connector;
+
+	public GameMenuActions(GameModel gameModel, LocalRoom localRoom, OnlineConnector connector) {
 		this.gameModel = gameModel;
 		this.localRoom = localRoom;
+		this.connector = connector;
 	}
 
 	/** En solo, la lampe suit le niveau : le réglage ne concerne que le multijoueur. */
@@ -47,6 +55,29 @@ public class GameMenuActions implements MenuActions {
 		gameModel.chooseSettings(settings.litLamp(), settings.startLevel(), false);
 		gameModel.openLobby();
 		localRoom.reopen();
+	}
+
+	/** Le jeu en ligne n'est pas encore ouvert depuis le menu (7f). */
+	@Override
+	public boolean isOnlineAvailable() {
+		return false;
+	}
+
+	@Override
+	public void createOnline(MenuSettings settings, Consumer<OnlineProgress> progress) {
+		// un seul joueur attendu : la salle distante (7e) change ce nombre
+		connector.connect(session -> session.createSession(1, new GameSettings(settings.litLamp(), settings.startLevel())),
+		        progress);
+	}
+
+	@Override
+	public void joinOnline(String code, Consumer<OnlineProgress> progress) {
+		connector.connect(session -> session.joinSession(code), progress);
+	}
+
+	@Override
+	public void cancelOnline() {
+		connector.cancel();
 	}
 
 	@Override

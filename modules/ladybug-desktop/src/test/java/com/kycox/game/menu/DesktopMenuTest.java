@@ -28,9 +28,12 @@ import static com.kycox.game.menu.MenuCommand.LEFT;
 import static com.kycox.game.menu.MenuCommand.RIGHT;
 import static com.kycox.game.menu.MenuCommand.UP;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 import org.junit.jupiter.api.Test;
 
@@ -142,7 +145,8 @@ class DesktopMenuTest {
 
 		apply(CONFIRM, CONFIRM);
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
-		verifyNoInteractions(actions);
+		verify(actions, never()).quit();
+		verify(actions, never()).playSolo(any());
 	}
 
 	@Test
@@ -162,5 +166,201 @@ class DesktopMenuTest {
 		apply(BACK);
 
 		verify(actions).quit();
+	}
+
+	// --- en ligne
+
+	private void openOnline() {
+		when(actions.isOnlineAvailable()).thenReturn(true);
+		select(WEB_MULTIPLAYER);
+		apply(CONFIRM);
+	}
+
+	private void openCodeScreen() {
+		openOnline();
+		apply(DOWN, CONFIRM);
+	}
+
+	@Test
+	void theWebEntryIsChosenOnlyWhenThePostCanConnect() {
+		assertThat(menu.isAvailable(WEB_MULTIPLAYER)).isFalse();
+
+		when(actions.isOnlineAvailable()).thenReturn(true);
+
+		assertThat(menu.isAvailable(WEB_MULTIPLAYER)).isTrue();
+		select(WEB_MULTIPLAYER);
+		assertThat(menu.selectedEntry()).isEqualTo(WEB_MULTIPLAYER);
+	}
+
+	@Test
+	void confirmingTheWebEntryOpensTheOnlineScreenOnCreate() {
+		openOnline();
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
+		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.CREATE);
+	}
+
+	@Test
+	void theOnlineCursorGoesAround() {
+		openOnline();
+
+		apply(UP);
+		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.RETURN);
+		apply(DOWN);
+		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.CREATE);
+		apply(LEFT, RIGHT);
+		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.CREATE);
+	}
+
+	@Test
+	void backAndTheReturnLineLeaveTheOnlineScreen() {
+		openOnline();
+		apply(BACK);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+
+		apply(CONFIRM, UP, CONFIRM);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+	}
+
+	@Test
+	void createAsksForASessionWithTheChosenSettings() {
+		openOnline();
+
+		apply(CONFIRM);
+
+		verify(actions).createOnline(eq(menu.settings()), any());
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_STATUS);
+		assertThat(menu.progress()).isEqualTo(OnlineProgress.CONNECTING);
+	}
+
+	@Test
+	void joinOpensAnEmptyCode() {
+		openCodeScreen();
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_CODE);
+		assertThat(menu.isEnteringCode()).isTrue();
+		assertThat(menu.code().cells()).isEqualTo("____");
+	}
+
+	@Test
+	void anIncompleteCodeIsNotSent() {
+		openCodeScreen();
+		menu.type('A');
+		menu.type('B');
+
+		apply(CONFIRM);
+
+		verify(actions, never()).joinOnline(any(), any());
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_CODE);
+	}
+
+	@Test
+	void aCompleteCodeIsSentAndTheScreenWaits() {
+		openCodeScreen();
+		"k3m9".chars().forEach(letter -> menu.type((char) letter));
+
+		apply(CONFIRM);
+
+		verify(actions).joinOnline(eq("K3M9"), any());
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_STATUS);
+	}
+
+	@Test
+	void theWheelCommandsReachTheCode() {
+		openCodeScreen();
+
+		apply(UP, UP, RIGHT, DOWN);
+
+		assertThat(menu.code().cells()).isEqualTo("B9__");
+	}
+
+	@Test
+	void eraseTakesTheLastLetterBack() {
+		openCodeScreen();
+		menu.type('A');
+
+		menu.erase();
+
+		assertThat(menu.code().cells()).isEqualTo("____");
+	}
+
+	@Test
+	void lettersAndEraseAreIgnoredOutsideTheCodeScreen() {
+		menu.type('A');
+		menu.erase();
+
+		assertThat(menu.isEnteringCode()).isFalse();
+		assertThat(menu.code().cells()).isEqualTo("____");
+	}
+
+	@Test
+	void backFromTheCodeGoesToTheOnlineScreen() {
+		openCodeScreen();
+
+		apply(BACK);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
+	}
+
+	@Test
+	void theProgressReportedByTheConnectionIsShown() {
+		openOnline();
+		apply(CONFIRM);
+
+		menu.showProgress(OnlineProgress.WRONG_ACCESS_CODE);
+
+		assertThat(menu.progress()).isEqualTo(OnlineProgress.WRONG_ACCESS_CODE);
+	}
+
+	@Test
+	void aFailureIsClosedWithConfirm() {
+		openOnline();
+		apply(CONFIRM);
+		menu.showProgress(OnlineProgress.UNREACHABLE);
+
+		apply(CONFIRM);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
+		verify(actions, never()).cancelOnline();
+	}
+
+	@Test
+	void confirmDoesNotCloseAConnectionStillInProgress() {
+		openOnline();
+		apply(CONFIRM);
+
+		apply(CONFIRM);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_STATUS);
+	}
+
+	@Test
+	void backAbandonsTheConnection() {
+		openOnline();
+		apply(CONFIRM);
+
+		apply(BACK);
+
+		verify(actions).cancelOnline();
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
+	}
+
+	@Test
+	void aLateAnswerAfterAbandoningChangesNothing() {
+		openOnline();
+		apply(CONFIRM, BACK);
+
+		menu.showProgress(OnlineProgress.CONNECTED);
+
+		assertThat(menu.progress()).isEqualTo(OnlineProgress.CONNECTING);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
+	}
+
+	@Test
+	void everyFailureIsAFailureButNotTheProgressStates() {
+		assertThat(OnlineProgress.CONNECTING.isFailure()).isFalse();
+		assertThat(OnlineProgress.CONNECTED.isFailure()).isFalse();
+		assertThat(OnlineProgress.OUTDATED.isFailure()).isTrue();
+		assertThat(OnlineProgress.SERVER_FULL.isFailure()).isTrue();
 	}
 }

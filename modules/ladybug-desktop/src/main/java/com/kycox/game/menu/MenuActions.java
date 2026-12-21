@@ -16,6 +16,8 @@
  */
 package com.kycox.game.menu;
 
+import java.util.function.Consumer;
+
 /** Ce que le menu demande au jeu, sans savoir qui le fait. */
 public interface MenuActions {
 
@@ -23,6 +25,21 @@ public interface MenuActions {
 
 	/** Ouvre la salle où plusieurs personnes jouent sur le même poste. */
 	void playLocalMultiplayer(MenuSettings settings);
+
+	/** @return vrai si « Multijoueur web » peut être choisi */
+	boolean isOnlineAvailable();
+
+	/**
+	 * Se connecte au serveur et y crée une session. Rend la main tout de suite ; l'avancement
+	 * arrive par {@code progress}, sur le fil de l'affichage.
+	 */
+	void createOnline(MenuSettings settings, Consumer<OnlineProgress> progress);
+
+	/** Se connecte au serveur et y rejoint la session de ce code ; même contrat que {@link #createOnline}. */
+	void joinOnline(String code, Consumer<OnlineProgress> progress);
+
+	/** Abandonne la connexion en cours, ou quitte la session. */
+	void cancelOnline();
 
 	void quit();
 }
