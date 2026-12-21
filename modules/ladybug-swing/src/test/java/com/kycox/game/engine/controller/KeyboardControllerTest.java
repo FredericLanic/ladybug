@@ -67,7 +67,7 @@ class KeyboardControllerTest {
 		        game.model().getGroupGhosts(), game.bean(GameMessaging.class));
 		keyboard = new KeyboardController(new LocalControlTarget(game.keys()), game.bean(GameProperties.class),
 		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs(),
-		        new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class)), game.model().getLevelState().lastLevel(), 4),
+		        new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class), new ClientMode()), game.model().getLevelState().lastLevel(), 4),
 		        room);
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.beat();

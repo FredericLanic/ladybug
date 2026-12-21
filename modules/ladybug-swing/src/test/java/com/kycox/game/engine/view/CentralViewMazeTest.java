@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
@@ -72,7 +73,7 @@ class CentralViewMazeTest {
 		        mock(LadybugView.class), screenBlockView, mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
 		        new LocalPreferences(),
 		        MazeTheme.defaults(), lampVeil,
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class));
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class));
 		view.setSize(200, 200);
 	}
 

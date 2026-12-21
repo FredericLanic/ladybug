@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
@@ -52,7 +53,7 @@ class ViewsBeforeFirstBeatTest {
 		        mock(LadybugDyingView.class), mock(LadybugView.class), mock(ScreenBlockView.class),
 		        mock(LadybugMessagesBundle.class), new LocalPreferences(), MazeTheme.defaults(),
 	        mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class));
+		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class));
 		view.setBackground(Color.BLACK);
 		view.setSize(100, 100);
 		var image = new BufferedImage(100, 100, BufferedImage.TYPE_INT_RGB);
