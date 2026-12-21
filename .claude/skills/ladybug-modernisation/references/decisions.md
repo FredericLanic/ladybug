@@ -122,3 +122,10 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - Les machines macOS de GitHub sont parfois en pénurie : le job reste en file environ 15 minutes puis est annulé (« The job was not acquired by Runner »). Le workflow `relance-macos.yml` relance ce seul job, après 3 minutes, jusqu'à 3 essais au total (essai initial plus deux relances ; réglage `MAX_ATTEMPTS`).
 - Il ne relance que si l'annotation de GitHub dit « not acquired by Runner » : un vrai échec de test (par exemple le golden master du 19/12) n'est jamais rejoué, pour ne pas cacher un défaut.
 - Un workflow déclenché par `workflow_run` s'exécute depuis la branche par défaut : il ne se voit à l'œuvre qu'après la fusion dans `develop`.
+
+## Swing et libGDX côte à côte : un pont à gros grain (Frédéric, 21/12/2026)
+- `ladybug-swing` reste, et `ladybug-libgdx` viendra à côté (I17). Le choix de l'un ou de l'autre suit le patron **Bridge** : la logique commune (navigation du menu, écrans, caméra à la première personne, messages d'état, commandes) vit dans `ladybug-desktop`, sans Swing ni libGDX ; chaque module fournit l'implémentation du dessin.
+- **Gros grain, pas de primitives** : le pont porte des opérations comme « dessiner le labyrinthe », « dessiner les personnages », « dessiner le bandeau » à partir de la `GameSnapshot`, pas `drawImage` ou `fillRect` (Graphics2D et SpriteBatch n'ont pas le même modèle ; une interface à ce niveau serait un plus petit dénominateur commun contourné par les deux moteurs).
+- **Contrôle** : aucun type `java.awt` ou `javax.swing` dans l'interface du pont ni dans `ladybug-desktop` pour les parties partagées (à vérifier en 7c, 7d et en I17b).
+- **Choix à l'assemblage** : un réglage (par exemple `ladybug.ui=swing|libgdx`) et deux jeux de beans dans `ladybug-spring`.
+- **Quand** : l'interface du pont se dessine avec le premier écran libGDX (I17b), d'après ce qu'il demande vraiment ; la 7c et la 7d suivent déjà cette direction côté commandes et menu.
