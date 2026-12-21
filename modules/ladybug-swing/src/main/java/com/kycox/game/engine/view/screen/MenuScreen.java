@@ -48,6 +48,7 @@ final class MenuScreen {
 	private final LadybugView ladybug;
 	private final EntryBox entryBox;
 	private final ClickZones clickZones;
+	private final OnlineForm onlineForm;
 
 	MenuScreen(DesktopMenu menu, CenteredText text, ScreenMessages messages, LocalPreferences preferences,
 	        LadybugView ladybug, ClickZones clickZones) {
@@ -58,16 +59,16 @@ final class MenuScreen {
 		this.preferences = preferences;
 		this.ladybug = ladybug;
 		this.entryBox = new EntryBox(this.text);
+		this.onlineForm = new OnlineForm(menu, this.text, messages, clickZones);
 	}
 
 	void draw(Graphics2D g2d, ScreenFrame frame) {
 		text.title(g2d, frame, TITLE, MenuLayout.titleBaseline(frame),
 		        ladybug.getStaticView(ChaseStrip.MENU_LADYBUG_COLOR));
 		drawLines(g2d, frame, switch (menu.screen()) {
-		case MAIN -> mainLines();
+		case MAIN, ONLINE -> mainLines();
 		case SETTINGS -> settingsLines();
 		case CREDITS -> creditsLines();
-		case ONLINE -> onlineLines();
 		case ONLINE_CODE -> codeLines();
 		case ONLINE_STATUS -> statusLines();
 		});
@@ -118,6 +119,9 @@ final class MenuScreen {
 	private List<Line> mainLines() {
 		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(label(entry), kindOf(entry),
 		        () -> menu.hover(entry), () -> menu.click(entry))).toList();
+		if (menu.screen() == DesktopMenu.Screen.ONLINE) {
+			return lines;
+		}
 		var hint = preferences.isAtLeastOneXboxOneConnected() ? "f1OrViewForHelp" : "f1ForHelp";
 		return append(lines, Line.plain(messages.get(hint)));
 	}
@@ -160,16 +164,6 @@ final class MenuScreen {
 		return append(lines, new Line(messages.get("menu.return"), Kind.SELECTED_ENTRY, ClickZones.NO_ACTION, menu::clickReturnOnCredits));
 	}
 
-	private List<Line> onlineLines() {
-		return Arrays.stream(DesktopMenu.OnlineEntry.values())
-		        .map(entry -> new Line(messages.get(switch (entry) {
-		        case CREATE -> "menu.online.create";
-		        case JOIN -> "menu.online.join";
-		        case RETURN -> "menu.return";
-		        }), entry == menu.selectedOnlineEntry() ? Kind.SELECTED_ENTRY : Kind.ENTRY, () -> menu.hover(entry),
-		                () -> menu.click(entry))).toList();
-	}
-
 	private List<Line> codeLines() {
 		return List.of(Line.plain(messages.get("menu.online.code")), Line.of(codeText(), Kind.CODE),
 		        Line.plain(messages.get("menu.online.code.hint1")), Line.plain(messages.get("menu.online.code.hint2")));
@@ -204,6 +198,9 @@ final class MenuScreen {
 	private void drawLines(Graphics2D g2d, ScreenFrame frame, List<Line> lines) {
 		for (var i = 0; i < lines.size(); i++) {
 			drawLine(g2d, frame, lines.get(i), MenuLayout.boxTop(frame, i));
+		}
+		if (menu.screen() == DesktopMenu.Screen.ONLINE) {
+			onlineForm.draw(g2d, frame, MenuLayout.boxTop(frame, lines.size()));
 		}
 	}
 

@@ -167,9 +167,9 @@ class MenuScreenLookTest {
 		when(actions.isOnlineAvailable()).thenReturn(true);
 		screen.draw(g2d, frame);
 
-		// la deuxième entrée : « Multijoueur local »
-		var secondY = entryY(1);
-		assertThat(zones.hover(SIZE / 2, secondY)).isTrue();
+		// la troisième entrée : le jeu sur ce poste
+		var thirdY = entryY(2);
+		assertThat(zones.hover(SIZE / 2, thirdY)).isTrue();
 		assertThat(menu.selectedEntry()).isEqualTo(DesktopMenu.Entry.LOCAL_MULTIPLAYER);
 		assertThat(zones.click(SIZE / 2, entryY(4))).isTrue();
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
@@ -180,7 +180,7 @@ class MenuScreenLookTest {
 		when(actions.isOnlineAvailable()).thenReturn(false);
 		screen.draw(g2d, frame);
 
-		assertThat(zones.click(SIZE / 2, entryY(2))).isFalse();
+		assertThat(zones.click(SIZE / 2, entryY(1))).isFalse();
 	}
 
 	@Test

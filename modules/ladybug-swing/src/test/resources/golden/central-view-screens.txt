@@ -460,26 +460,26 @@ dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
-dessin setColor #ff6464ff
+dessin setColor #ff444444
 dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
-dessin setColor #ffffffff
-dessin drawString « menu.multiplayer.local » 12 238
+dessin setColor #ff888888
+dessin drawString « menu.multiplayer.web » 20 238
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
-dessin setColor #ff444444
+dessin setColor #ff6464ff
 dessin drawRoundRect -50 259 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
-dessin setColor #ff888888
-dessin drawString « menu.multiplayer.web » 20 284
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
@@ -541,26 +541,26 @@ dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
-dessin setColor #ff6464ff
+dessin setColor #ff444444
 dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
-dessin setColor #ffffffff
-dessin drawString « menu.multiplayer.local » 12 238
+dessin setColor #ff888888
+dessin drawString « menu.multiplayer.web » 20 238
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
-dessin setColor #ff444444
+dessin setColor #ff6464ff
 dessin drawRoundRect -50 259 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
-dessin setColor #ff888888
-dessin drawString « menu.multiplayer.web » 20 284
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
@@ -622,26 +622,26 @@ dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
-dessin setColor #ff6464ff
+dessin setColor #ff444444
 dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
-dessin setColor #ffffffff
-dessin drawString « menu.multiplayer.local » 12 238
+dessin setColor #ff888888
+dessin drawString « menu.multiplayer.web » 20 238
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
-dessin setColor #ff444444
+dessin setColor #ff6464ff
 dessin drawRoundRect -50 259 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
-dessin setColor #ff888888
-dessin drawString « menu.multiplayer.web » 20 284
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
@@ -829,26 +829,26 @@ dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
-dessin setColor #ff6464ff
+dessin setColor #ff444444
 dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
-dessin setColor #ffffffff
-dessin drawString « menu.multiplayer.local » 12 238
+dessin setColor #ff888888
+dessin drawString « menu.multiplayer.web » 20 238
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
-dessin setColor #ff444444
+dessin setColor #ff6464ff
 dessin drawRoundRect -50 259 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
-dessin setColor #ff888888
-dessin drawString « menu.multiplayer.web » 20 284
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint

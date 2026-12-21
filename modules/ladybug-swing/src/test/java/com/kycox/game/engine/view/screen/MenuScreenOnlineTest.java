@@ -19,8 +19,10 @@ package com.kycox.game.engine.view.screen;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kycox.game.engine.message.LadybugMessagesBundle;
@@ -38,12 +40,14 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import org.junit.jupiter.api.Test;
 
 /** Les écrans « en ligne » du menu, dessinés hors écran : les textes demandés et le dessin du code. */
 class MenuScreenOnlineTest {
 	private static final int BLOCKS = 15;
+	private static final int YELLOW = 0xFFFFFF00;
 
 	private final MenuActions actions = mock(MenuActions.class);
 	private final DesktopMenu menu = new DesktopMenu(actions, 30, 4);
@@ -52,6 +56,7 @@ class MenuScreenOnlineTest {
 	private final Graphics2D g2d = image.createGraphics();
 	private final ScreenFrame frame;
 	private final LadybugView ladybug = mock(LadybugView.class);
+	private final ClickZones zones = new ClickZones();
 	private final MenuScreen screen;
 
 	MenuScreenOnlineTest() {
@@ -66,7 +71,7 @@ class MenuScreenOnlineTest {
 		when(snapshot.maze().nbrLines()).thenReturn(BLOCKS);
 		frame = new ScreenFrame(snapshot, null);
 		var text = new CenteredText(GameFont.PACFONT.getDefaultFont(), g2d::getFontMetrics);
-		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug, new ClickZones());
+		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug, zones);
 		when(actions.isOnlineAvailable()).thenReturn(true);
 	}
 
@@ -77,7 +82,7 @@ class MenuScreenOnlineTest {
 	}
 
 	private void openOnline() {
-		apply(MenuCommand.DOWN, MenuCommand.DOWN, MenuCommand.CONFIRM); // « Multijoueur web », la troisième entrée
+		apply(MenuCommand.DOWN, MenuCommand.CONFIRM); // « Multijoueur », la deuxième entrée
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
 	}
 
@@ -93,13 +98,88 @@ class MenuScreenOnlineTest {
 	}
 
 	@Test
-	void theOnlineScreenListsCreateJoinAndReturn() {
+	void theOnlineFramesOpenUnderTheEntriesWithoutTheHelpHint() {
 		openOnline();
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).containsExactly("menu.online.create", "menu.online.join", "menu.return");
+		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.multiplayer.local",
+		        "menu.settings", "menu.credits", "menu.online.players", "menu.online.create", "menu.online.code.label",
+		        "menu.online.join");
 		assertThat(somethingIsDrawn()).isTrue();
+	}
+
+	/** Clique de {@code fromX} vers la droite sur la ligne du milieu du cadre, jusqu'au premier effet ; rend où il a eu lieu. */
+	private int clickAlongTheFrame(int frameTop, int fromX, BooleanSupplier hasHappened) {
+		for (var x = fromX; x < image.getWidth(); x += 2) {
+			zones.click(x, frameTop + 28);
+			if (hasHappened.getAsBoolean()) {
+				return x;
+			}
+		}
+		throw new AssertionError("Aucun clic n'a eu d'effet");
+	}
+
+	private int createFrameTop() {
+		return MenuLayout.boxTop(frame, DesktopMenu.Entry.values().length);
+	}
+
+	@Test
+	void theNumberOfPlayersAndTheCreateButtonAreZones() {
+		openOnline();
+		screen.draw(g2d, frame);
+
+		var playersX = clickAlongTheFrame(createFrameTop(), 0, () -> menu.onlinePlayers() == 3);
+		// le nombre est passé de 2 à 3 ; plus loin, « Créer » part avec ce nombre
+		clickAlongTheFrame(createFrameTop(), playersX + 60, () -> menu.screen() == DesktopMenu.Screen.ONLINE_STATUS);
+
+		verify(actions).createOnline(eq(menu.settings()), eq(3), any());
+	}
+
+	@Test
+	void theCodeFieldAndTheJoinButtonAreZones() {
+		openOnline();
+		screen.draw(g2d, frame);
+
+		var codeX = clickAlongTheFrame(createFrameTop() + 64, 0, () -> menu.isEnteringCode());
+		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.JOIN);
+		// plus loin, « Rejoindre » avec un code vide ouvre la saisie lettre par lettre
+		clickAlongTheFrame(createFrameTop() + 64, codeX + 80, () -> menu.screen() == DesktopMenu.Screen.ONLINE_CODE);
+	}
+
+	@Test
+	void anEntryStaysAZoneWhileTheFramesAreOpen() {
+		openOnline();
+		screen.draw(g2d, frame);
+
+		assertThat(zones.click(frame.width() / 2, MenuLayout.boxTop(frame, 4) + 19)).isTrue();
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
+	}
+
+	@Test
+	void theCursorUnderTheCodeShowsOnlyWhenTheCodeFrameHasTheHand() {
+		openOnline();
+		screen.draw(g2d, frame);
+		assertThat(countOf(YELLOW)).isZero();
+
+		apply(MenuCommand.DOWN);
+		menu.type('K');
+		screen.draw(g2d, frame);
+
+		assertThat(countOf(YELLOW)).isPositive();
+	}
+
+	private int countOf(int argb) {
+		var count = 0;
+		for (var x = 0; x < image.getWidth(); x++) {
+			for (var y = 0; y < image.getHeight(); y++) {
+				if (image.getRGB(x, y) == argb) {
+					count++;
+				}
+			}
+		}
+		return count;
 	}
 
 	@Test

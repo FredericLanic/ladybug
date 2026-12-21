@@ -28,9 +28,9 @@ public class DesktopMenu {
 		MAIN, SETTINGS, CREDITS, ONLINE, ONLINE_CODE, ONLINE_STATUS
 	}
 
-	/** Les entrées de l'écran principal, de haut en bas. */
+	/** Les entrées de l'écran principal, de haut en bas : celles de la page web, puis le jeu sur ce poste. */
 	public enum Entry {
-		SOLO, LOCAL_MULTIPLAYER, WEB_MULTIPLAYER, SETTINGS, CREDITS
+		SOLO, WEB_MULTIPLAYER, LOCAL_MULTIPLAYER, SETTINGS, CREDITS
 	}
 
 	/** Les lignes de « Paramètres », de haut en bas. */
@@ -38,10 +38,14 @@ public class DesktopMenu {
 		LIT_LAMP, START_LEVEL, LADYBUG_COUNT, RETURN
 	}
 
-	/** Les lignes de l'écran « en ligne », de haut en bas. */
+	/** Les deux cadres qui s'ouvrent sous « Multijoueur », de haut en bas : créer une session, en rejoindre une. */
 	public enum OnlineEntry {
-		CREATE, JOIN, RETURN
+		CREATE, JOIN
 	}
+
+	/** Le nombre de joueurs attendus qu'on propose en créant une session : de 1 à ce maximum, comme sur la page web. */
+	public static final int MAX_ONLINE_PLAYERS = 4;
+	private static final int DEFAULT_ONLINE_PLAYERS = 2;
 
 	private final MenuActions actions;
 	private final int lastLevel;
@@ -51,6 +55,7 @@ public class DesktopMenu {
 	private Row selectedRow = Row.LIT_LAMP;
 	private MenuSettings settings = new MenuSettings(false, 1, 1);
 	private OnlineEntry selectedOnlineEntry = OnlineEntry.CREATE;
+	private int onlinePlayers = DEFAULT_ONLINE_PLAYERS;
 	private final CodeEntry code = new CodeEntry();
 	private OnlineProgress progress = OnlineProgress.CONNECTING;
 
@@ -78,8 +83,17 @@ public class DesktopMenu {
 		}
 	}
 
-	/** Un clic sur une entrée de l'écran principal : la choisir, puis la valider. */
+	/**
+	 * Un clic sur une entrée de l'écran principal : la choisir, puis la valider. Quand les cadres « en ligne » sont
+	 * ouverts, le clic les referme d'abord ; sur « Multijoueur », il ne fait que cela.
+	 */
 	public void click(Entry entry) {
+		if (screen == Screen.ONLINE && isAvailable(entry)) {
+			screen = Screen.MAIN;
+			if (entry == Entry.WEB_MULTIPLAYER) {
+				return;
+			}
+		}
 		hover(entry);
 		if (screen == Screen.MAIN && selectedEntry == entry) {
 			apply(MenuCommand.CONFIRM);
@@ -101,19 +115,32 @@ public class DesktopMenu {
 		}
 	}
 
-	/** La souris est sur une ligne de l'écran « en ligne » : elle devient la ligne choisie. */
+	/** La souris est sur un cadre « en ligne » : il devient le cadre choisi. */
 	public void hover(OnlineEntry entry) {
 		if (screen == Screen.ONLINE) {
 			selectedOnlineEntry = entry;
 		}
 	}
 
-	/** Un clic sur une ligne de l'écran « en ligne » : la choisir, puis la valider. */
+	/** Un clic sur le bouton d'un cadre « en ligne » : le choisir, puis le valider. */
 	public void click(OnlineEntry entry) {
 		hover(entry);
 		if (screen == Screen.ONLINE) {
 			apply(MenuCommand.CONFIRM);
 		}
+	}
+
+	/** Un clic sur le nombre de joueurs du cadre « créer » : le cadre est choisi et le nombre passe au suivant. */
+	public void clickPlayers() {
+		if (screen == Screen.ONLINE) {
+			selectedOnlineEntry = OnlineEntry.CREATE;
+			changeOnlinePlayers(1);
+		}
+	}
+
+	/** Un clic sur le champ du code du cadre « rejoindre » : le cadre est choisi, les touches vont dans le code. */
+	public void clickCode() {
+		hover(OnlineEntry.JOIN);
 	}
 
 	/** Un clic sur « Retour » des crédits : revenir à l'écran principal. */
@@ -143,6 +170,11 @@ public class DesktopMenu {
 		return selectedOnlineEntry;
 	}
 
+	/** Le nombre de joueurs attendus que demandera « Créer ». */
+	public int onlinePlayers() {
+		return onlinePlayers;
+	}
+
 	/** Le code en cours de saisie, pour l'écran. */
 	public CodeEntry code() {
 		return code;
@@ -160,7 +192,7 @@ public class DesktopMenu {
 
 	/** @return vrai quand les touches tapées vont dans le code et non dans le menu */
 	public boolean isEnteringCode() {
-		return screen == Screen.ONLINE_CODE;
+		return screen == Screen.ONLINE_CODE || screen == Screen.ONLINE && selectedOnlineEntry == OnlineEntry.JOIN;
 	}
 
 	/** Une lettre ou un chiffre tapé au clavier, pour le code. */
@@ -248,6 +280,7 @@ public class DesktopMenu {
 
 	private void openOnline() {
 		selectedOnlineEntry = OnlineEntry.CREATE;
+		code.clear();
 		screen = Screen.ONLINE;
 	}
 
@@ -255,25 +288,40 @@ public class DesktopMenu {
 		switch (command) {
 		case UP -> selectedOnlineEntry = neighbour(OnlineEntry.values(), selectedOnlineEntry.ordinal(), -1);
 		case DOWN -> selectedOnlineEntry = neighbour(OnlineEntry.values(), selectedOnlineEntry.ordinal(), 1);
+		case LEFT -> changeValueOnOnline(command, -1);
+		case RIGHT -> changeValueOnOnline(command, 1);
 		case CONFIRM -> openSelectedOnlineEntry();
 		case BACK -> screen = Screen.MAIN;
-		case LEFT, RIGHT -> {
-			// aucune valeur à changer sur cet écran
-		}
 		}
 	}
 
+	/** Gauche et droite changent le nombre de joueurs du cadre « créer », ou déplacent le curseur du code. */
+	private void changeValueOnOnline(MenuCommand command, int step) {
+		if (selectedOnlineEntry == OnlineEntry.CREATE) {
+			changeOnlinePlayers(step);
+		} else {
+			code.apply(command);
+		}
+	}
+
+	private void changeOnlinePlayers(int step) {
+		onlinePlayers = rotate(onlinePlayers, step, MAX_ONLINE_PLAYERS);
+	}
+
+	/** « Rejoindre » part avec le code tapé ; un code incomplet ouvre la saisie lettre par lettre (la manette). */
 	private void openSelectedOnlineEntry() {
 		switch (selectedOnlineEntry) {
 		case CREATE -> {
 			connecting();
-			actions.createOnline(settings, this::showProgress);
+			actions.createOnline(settings, onlinePlayers, this::showProgress);
 		}
 		case JOIN -> {
-			code.clear();
-			screen = Screen.ONLINE_CODE;
+			if (code.isComplete()) {
+				joinWithTheCode();
+			} else {
+				screen = Screen.ONLINE_CODE;
+			}
 		}
-		case RETURN -> screen = Screen.MAIN;
 		}
 	}
 
