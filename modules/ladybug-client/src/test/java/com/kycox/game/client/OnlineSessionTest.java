@@ -128,6 +128,45 @@ class OnlineSessionTest {
 	}
 
 	@Test
+	void withoutTheServerAddressThereIsNoInvitation() {
+		welcome();
+		session.createSession(2, SETTINGS);
+		welcome();
+		receive(new ServerMessage.SessionCreated("AB23"), lobby());
+
+		assertThat(session.code()).contains("AB23");
+		assertThat(session.invitation()).isEmpty();
+	}
+
+	@Test
+	void theInvitationIsThePageOfTheServerWithTheCodeOnceTheSessionIsOpen() {
+		var located = new OnlineSession(ServerAddress.of("jeu.exemple.fr"));
+		located.start(new GameTransport() {
+			@Override
+			public void send(String text) {
+				// seule la réponse du serveur compte ici
+			}
+
+			@Override
+			public void close() {
+				// rien à fermer
+			}
+		});
+		var welcome = json(new ServerMessage.Welcome(Protocol.VERSION, "joueur-3"));
+		located.received(welcome);
+		located.drain();
+		assertThat(located.invitation()).isEmpty();
+
+		located.createSession(2, SETTINGS);
+		located.received(welcome);
+		located.received(json(new ServerMessage.SessionCreated("AB23")));
+		located.received(json(lobby()));
+		located.drain();
+
+		assertThat(located.invitation()).contains("https://jeu.exemple.fr/?session=AB23");
+	}
+
+	@Test
 	void joiningKeepsTheCodeAsked() {
 		welcome();
 

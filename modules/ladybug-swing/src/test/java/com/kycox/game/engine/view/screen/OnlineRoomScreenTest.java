@@ -45,6 +45,8 @@ import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.images.GameFont;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.menu.ClickZones;
+import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.preferences.LocalPreferences;
@@ -70,6 +72,10 @@ class OnlineRoomScreenTest {
 	private final CharacterViews characters;
 	private final CenteredText text;
 	private final ScreenMessages messages;
+	private final ClickZones clickZones = new ClickZones();
+	private final List<String> copied = new ArrayList<>();
+	private long now = 10_000;
+	private final CopyFeedback copyFeedback = new CopyFeedback(copiedText -> copied.add(copiedText), () -> now);
 	private final OnlineRoomScreen screen;
 
 	OnlineRoomScreenTest() {
@@ -90,7 +96,8 @@ class OnlineRoomScreenTest {
 		when(g2d.getFontMetrics(any())).thenReturn(metricsSource.getFontMetrics());
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
-		screen = new OnlineRoomScreen(mode, characters, mock(BodiesDrawing.class), text, messages);
+		screen = new OnlineRoomScreen(mode, characters, mock(BodiesDrawing.class), text, messages,
+		        new CopyRow(text, clickZones, copyFeedback));
 		when(session.code()).thenReturn(Optional.of("K3M9"));
 		when(session.playerName()).thenReturn(Optional.of(ME));
 	}
@@ -131,6 +138,79 @@ class OnlineRoomScreenTest {
 		assertThat(askedKeys).contains("room.online.title", "room.online.code", "room.online.players",
 		        "room.ladybugs", "room.online.you", "room.online.seat.ready", "room.online.waiting",
 		        "room.online.change");
+	}
+
+	/** Clique sur tous les points de l'écran : ce que copient les boutons, dans l'ordre où on les trouve. */
+	private void clickEverywhere() {
+		for (var y = 0; y < BLOCKS * GameMainConstants.BLOCK_SIZE; y += 2) {
+			for (var x = 0; x < BLOCKS * GameMainConstants.BLOCK_SIZE; x += 4) {
+				clickZones.click(x, y);
+			}
+		}
+	}
+
+	private long drawnLines() {
+		return org.mockito.Mockito.mockingDetails(g2d).getInvocations().stream()
+		        .filter(call -> call.getMethod().getName().equals("drawLine")).count();
+	}
+
+	@Test
+	void theInvitationLinkIsShownBelowTheCode() {
+		when(session.invitation()).thenReturn(Optional.of("https://jeu.exemple.fr/?session=K3M9"));
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(drawnTexts()).contains("K3M9", "https://jeu.exemple.fr/?session=K3M9");
+		assertThat(askedKeys).contains("room.online.code", "room.online.invitation");
+	}
+
+	@Test
+	void withoutAnInvitationOnlyTheCodeIsShown() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).doesNotContain("room.online.invitation");
+	}
+
+	@Test
+	void aLongLinkShrinksToFitTheScreen() {
+		var longLink = "https://un-serveur-au-nom-vraiment-tres-long.exemple.fr/?session=K3M9";
+		when(session.invitation()).thenReturn(Optional.of(longLink));
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(drawnTexts()).contains(longLink);
+	}
+
+	@Test
+	void theTwoCopyButtonsCopyTheCodeAndTheLink() {
+		when(session.invitation()).thenReturn(Optional.of("https://jeu.exemple.fr/?session=K3M9"));
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+		screen.draw(g2d, frame);
+
+		clickEverywhere();
+
+		assertThat(copied).containsOnly("K3M9", "https://jeu.exemple.fr/?session=K3M9");
+	}
+
+	@Test
+	void aCopiedButtonShowsTheCheckInsteadOfTheSheetsForOneSecond() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+		screen.draw(g2d, frame);
+		var sheets = drawnLines();
+		clickEverywhere();
+		org.mockito.Mockito.clearInvocations(g2d);
+		screen.draw(g2d, frame);
+		var check = drawnLines();
+		now += CopyFeedback.CHECK_MILLIS;
+		org.mockito.Mockito.clearInvocations(g2d);
+		screen.draw(g2d, frame);
+
+		assertThat(check).isLessThan(sheets);
+		assertThat(drawnLines()).isEqualTo(sheets);
 	}
 
 	@Test
@@ -225,7 +305,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileInAnOnlineRoomTheGameScreensShowTheOnlineRoomWhateverTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
 		var local = screens.screenFor(GameStatus.PROGRAM_PRESENTATION);
 		mode.enterOnlineRoom(session);
 
@@ -239,7 +319,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileTheOnlineGameIsPlayedTheGameScreensFollowTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
 		mode.enterOnlineRoom(session);
 		when(game.isPlaying()).thenReturn(true);
 

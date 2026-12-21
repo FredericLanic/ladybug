@@ -64,6 +64,7 @@ import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.GoldenMaster;
 import com.kycox.game.engine.view.screen.ChaseStrip;
+import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.MenuChase;
 import java.util.Random;
 import com.kycox.game.tools.Position;
@@ -109,7 +110,8 @@ class CentralViewScreensGoldenTest {
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class),
 		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class),
 		        // horloge et hasard fixés : la poursuite du menu est la même à chaque essai
-		        new ChaseStrip(ladybugView, new MenuChase(new Random(1)), () -> 0L)) {
+		        new ChaseStrip(ladybugView, new MenuChase(new Random(1)), () -> 0L),
+		        new CopyFeedback(copied -> true, () -> 0L)) {
 			@Override
 			public FontMetrics getFontMetrics(Font font) {
 				return fixedMetrics(font);

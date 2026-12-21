@@ -33,6 +33,7 @@ import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.images.GameFont;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.menu.MenuCommand;
@@ -52,6 +53,7 @@ class MenuScreenLookTest {
 	private final Graphics2D g2d = image.createGraphics();
 	private final LadybugView ladybug = mock(LadybugView.class);
 	private final ScreenFrame frame;
+	private final ClickZones zones = new ClickZones();
 	private final MenuScreen screen;
 
 	MenuScreenLookTest() {
@@ -63,7 +65,7 @@ class MenuScreenLookTest {
 		when(ladybug.getStaticView(any())).thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
 		frame = new ScreenFrame(snapshot, null);
 		var text = new CenteredText(GameFont.PACFONT.getDefaultFont(), g2d::getFontMetrics);
-		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug);
+		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug, zones);
 	}
 
 	private int count(int argb) {
@@ -153,5 +155,61 @@ class MenuScreenLookTest {
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
 		assertThat(count(FILLED)).isGreaterThan(6 * 48 * 30);
+	}
+
+	/** Le centre du premier cadre : la première entrée est à 1,5 case au-dessus des suivantes, tout en haut du menu. */
+	private int firstEntryY() {
+		return SIZE / 2 - 5 * 72 / 2;
+	}
+
+	@Test
+	void everyAvailableEntryIsAZoneWhereTheMouseChoosesAndOpensIt() {
+		when(actions.isOnlineAvailable()).thenReturn(true);
+		screen.draw(g2d, frame);
+
+		// la deuxième entrée : « Multijoueur local »
+		var secondY = firstEntryY() + 72 - 10;
+		assertThat(zones.hover(SIZE / 2, secondY)).isTrue();
+		assertThat(menu.selectedEntry()).isEqualTo(DesktopMenu.Entry.LOCAL_MULTIPLAYER);
+		assertThat(zones.click(SIZE / 2, firstEntryY() + 4 * 72 - 10)).isTrue();
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
+	}
+
+	@Test
+	void anUnavailableEntryIsNotAZone() {
+		when(actions.isOnlineAvailable()).thenReturn(false);
+		screen.draw(g2d, frame);
+
+		assertThat(zones.click(SIZE / 2, firstEntryY() + 2 * 72 - 10)).isFalse();
+	}
+
+	@Test
+	void theTextsAndTheTitleAreNotZones() {
+		screen.draw(g2d, frame);
+
+		assertThat(zones.hover(SIZE / 2, 20)).isFalse();
+		assertThat(zones.hover(SIZE / 2, firstEntryY() + 5 * 72 - 10)).isFalse();
+	}
+
+	@Test
+	void drawingAgainDeclaresTheZonesOfTheNewScreenOnly() {
+		when(actions.isOnlineAvailable()).thenReturn(true);
+		screen.draw(g2d, frame);
+		menu.click(DesktopMenu.Entry.CREDITS);
+		zones.clear();
+		screen.draw(g2d, frame);
+
+		// les crédits n'ont qu'une zone : « Retour »
+		var hits = 0;
+		for (var y = 0; y < SIZE; y++) {
+			if (zones.hover(SIZE / 2, y)) {
+				hits++;
+			}
+		}
+		assertThat(hits).isBetween(20, 80);
+		for (var y = 0; menu.screen() == DesktopMenu.Screen.CREDITS && y < SIZE; y++) {
+			zones.click(SIZE / 2, y);
+		}
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
 	}
 }

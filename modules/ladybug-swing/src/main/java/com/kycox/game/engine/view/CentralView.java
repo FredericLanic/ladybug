@@ -17,6 +17,9 @@
 package com.kycox.game.engine.view;
 
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.io.Serial;
 
 import javax.swing.*;
@@ -53,6 +56,8 @@ import com.kycox.game.engine.view.screen.ScreenFrame;
 import com.kycox.game.engine.view.screen.ScreenMessages;
 import com.kycox.game.launcher.GuiComponent;
 
+import com.kycox.game.menu.ClickZones;
+import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuChase;
 import com.kycox.game.preferences.LocalPreferences;
@@ -88,6 +93,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient FirstPersonView firstPersonView;
 	/** Les écrans de la vue, un par état du jeu (pattern Strategy). */
 	private final transient GameScreens screens;
+	/** Les zones où la souris agit, déclarées par l'écran à chaque dessin. */
+	private final transient ClickZones clickZones = new ClickZones();
 
 	@Autowired
 	public CentralView(GhostView ghostView, KeyboardController keyboardController, LadybugDyingView ladybugDyingView,
@@ -96,14 +103,18 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	        ClientMode mode) {
 		this(ghostView, keyboardController, ladybugDyingView, ladybugView, screenBlockView, ladybugMessagesBundle,
 		        localPreferences, mazeTheme, lampVeil, menu, room, mode,
-		        new ChaseStrip(ladybugView, new MenuChase(), System::currentTimeMillis));
+		        new ChaseStrip(ladybugView, new MenuChase(), System::currentTimeMillis),
+		        new CopyFeedback(new SwingClipboard(), System::currentTimeMillis));
 	}
 
-	/** @param chaseStrip la poursuite du menu ; passée en paramètre pour que les tests fixent son horloge */
+	/**
+	 * @param chaseStrip   la poursuite du menu ; passée en paramètre pour que les tests fixent son horloge
+	 * @param copyFeedback les boutons « copier » de la salle en ligne, avec leur presse-papiers et leur horloge
+	 */
 	public CentralView(GhostView ghostView, KeyboardController keyboardController, LadybugDyingView ladybugDyingView,
 	        LadybugView ladybugView, ScreenBlockView screenBlockView, LadybugMessagesBundle ladybugMessagesBundle,
 	        LocalPreferences localPreferences, MazeTheme mazeTheme, LampVeil lampVeil, DesktopMenu menu, LocalRoom room,
-	        ClientMode mode, ChaseStrip chaseStrip) {
+	        ClientMode mode, ChaseStrip chaseStrip, CopyFeedback copyFeedback) {
 		this.lampVeil = lampVeil;
 		this.localPreferences = localPreferences;
 		this.keyboardController = keyboardController;
@@ -114,7 +125,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var popups = new GamePopups(newLifeEffect, messages, mazeTheme, this::getFontMetrics);
 		this.screens = new GameScreens(new CharacterViews(ghostView, ladybugView, ladybugDyingView),
 		        new BodiesDrawing(ghostView, lampVeil, localPreferences, protectionBlink), centeredText, messages, popups,
-		        localPreferences, menu, room, mode, chaseStrip);
+		        localPreferences, menu, room, mode, chaseStrip, clickZones, copyFeedback);
+		listenToTheMouse();
 	}
 
 	/**
@@ -124,13 +136,14 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	 */
 	private void draw(Graphics g) {
 		var g2d = (Graphics2D) g;
+		clickZones.clear();
 		// prototype FPS : en pleine partie, la vue à la première personne remplace la vue du dessus
 		if (localPreferences.isFpsView() && snapshot.is(GameStatus.IN_GAME) && snapshot.allowsFirstPersonView()) {
 			firstPersonView.draw(g2d, snapshot, getWidth(), getHeight());
 			return;
 		}
 		// la zone de jeu est faite pour le labyrinthe le plus large (7F) : un plus étroit y est centré
-		g2d.translate(Math.max(0, (getWidth() - widthInPixels()) / 2), 0);
+		g2d.translate(mazeLeft(), 0);
 		drawMaze(g2d);
 		screens.screenFor(snapshot.status()).draw(g2d, frame());
 		drawHiddenZones(g2d);
@@ -146,6 +159,41 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	/** Durée de l'effet « vie gagnée » (celle du son), en millisecondes. */
 	public void setDurationLadybugNewLife(long millis) {
 		newLifeEffect.setDuration(millis);
+	}
+
+	/** Le bord gauche du labyrinthe dans la zone de jeu : celle-ci est faite pour le plus large, un plus étroit y est centré. */
+	private int mazeLeft() {
+		return Math.max(0, (getWidth() - widthInPixels()) / 2);
+	}
+
+	/** La souris bouge : la zone qui est dessous réagit, et le curseur devient une main. */
+	void mouseMovedTo(int windowX, int windowY) {
+		var overAZone = snapshot != null && clickZones.hover(windowX - mazeLeft(), windowY);
+		setCursor(Cursor.getPredefinedCursor(overAZone ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+	}
+
+	/** Un clic : la zone qui est dessous agit. */
+	void mousePressedAt(int windowX, int windowY) {
+		if (snapshot != null) {
+			clickZones.click(windowX - mazeLeft(), windowY);
+		}
+	}
+
+	private void listenToTheMouse() {
+		addMouseMotionListener(new MouseMotionAdapter() {
+			@Override
+			public void mouseMoved(MouseEvent event) {
+				mouseMovedTo(event.getX(), event.getY());
+			}
+		});
+		addMouseListener(new MouseAdapter() {
+			@Override
+			public void mousePressed(MouseEvent event) {
+				if (SwingUtilities.isLeftMouseButton(event)) {
+					mousePressedAt(event.getX(), event.getY());
+				}
+			}
+		});
 	}
 
 	private ScreenFrame frame() {

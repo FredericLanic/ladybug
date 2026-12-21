@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.client.GameTransport;
 import com.kycox.game.client.OnlineSession;
+import com.kycox.game.client.ServerAddress;
 import com.kycox.game.engine.controller.RoomPicture.Refusal;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.menu.MenuCommand;
@@ -47,7 +48,7 @@ class OnlineRoomTest {
 	private final MessageCodec codec = new MessageCodec();
 	private final List<ClientMessage> sent = new ArrayList<>();
 	private boolean closed;
-	private final OnlineSession session = new OnlineSession();
+	private final OnlineSession session = new OnlineSession(ServerAddress.of("jeu.exemple.fr"));
 	private final OnlineRoom room = new OnlineRoom(session);
 
 	@BeforeEach
@@ -101,6 +102,7 @@ class OnlineRoomTest {
 		var picture = room.picture().orElseThrow();
 
 		assertThat(picture.code()).isEqualTo("K3M9");
+		assertThat(picture.invitation()).isEqualTo("https://jeu.exemple.fr/?session=K3M9");
 		assertThat(picture.seats()).containsExactly(new RoomPicture.Seat(ME, "Ladybug", true, true, true),
 		        new RoomPicture.Seat("joueur-2", null, false, false, false));
 		assertThat(picture.ladybugCount()).isEqualTo(2);

@@ -363,4 +363,87 @@ class DesktopMenuTest {
 		assertThat(OnlineProgress.OUTDATED.isFailure()).isTrue();
 		assertThat(OnlineProgress.SERVER_FULL.isFailure()).isTrue();
 	}
+
+	@Test
+	void hoveringAnAvailableEntryChoosesItWithoutOpeningIt() {
+		menu.hover(CREDITS);
+
+		assertThat(menu.selectedEntry()).isEqualTo(CREDITS);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+	}
+
+	@Test
+	void hoveringAnUnavailableEntryChangesNothing() {
+		when(actions.isOnlineAvailable()).thenReturn(false);
+
+		menu.hover(WEB_MULTIPLAYER);
+		menu.click(WEB_MULTIPLAYER);
+
+		assertThat(menu.selectedEntry()).isEqualTo(SOLO);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+	}
+
+	@Test
+	void clickingAnEntryChoosesAndOpensIt() {
+		menu.click(CREDITS);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
+		menu.clickReturnOnCredits();
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+	}
+
+	@Test
+	void clickingSoloStartsAGameLikeTheKeyboardDoes() {
+		menu.click(SOLO);
+
+		verify(actions).playSolo(any());
+	}
+
+	@Test
+	void clickingOnTheSettingsRowsChoosesThemAndChangesTheirValue() {
+		menu.click(SETTINGS);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.SETTINGS);
+
+		menu.click(DesktopMenu.Row.START_LEVEL);
+		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.START_LEVEL);
+		assertThat(menu.settings().startLevel()).isEqualTo(2);
+		menu.hover(DesktopMenu.Row.LADYBUG_COUNT);
+		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.LADYBUG_COUNT);
+		assertThat(menu.settings().ladybugCount()).isEqualTo(1);
+		menu.click(DesktopMenu.Row.RETURN);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+	}
+
+	@Test
+	void clickingOnTheOnlineRowsChoosesAndOpensThem() {
+		when(actions.isOnlineAvailable()).thenReturn(true);
+		menu.click(WEB_MULTIPLAYER);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
+
+		menu.hover(DesktopMenu.OnlineEntry.JOIN);
+		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.JOIN);
+		menu.click(DesktopMenu.OnlineEntry.JOIN);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_CODE);
+	}
+
+	@Test
+	void aClickMeantForAnotherScreenIsIgnored() {
+		menu.click(CREDITS);
+
+		menu.click(SOLO);
+		menu.hover(DesktopMenu.Row.RETURN);
+		menu.click(DesktopMenu.Row.RETURN);
+		menu.hover(DesktopMenu.OnlineEntry.RETURN);
+		menu.click(DesktopMenu.OnlineEntry.RETURN);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
+		verify(actions, never()).playSolo(any());
+	}
+
+	@Test
+	void clickingTheCreditsReturnOutsideTheCreditsDoesNothing() {
+		menu.clickReturnOnCredits();
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+	}
 }

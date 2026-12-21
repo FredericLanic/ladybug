@@ -23,6 +23,8 @@ import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.menu.ClickZones;
+import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.DesktopMenu;
 
 /**
@@ -37,9 +39,9 @@ public final class GameScreens {
 
 	public GameScreens(CharacterViews characters, BodiesDrawing bodies, CenteredText text, ScreenMessages messages,
 	        GamePopups popups, LocalPreferences preferences, DesktopMenu menu, LocalRoom room,
-	        ClientMode mode, ChaseStrip chaseStrip) {
+	        ClientMode mode, ChaseStrip chaseStrip, ClickZones clickZones, CopyFeedback copyFeedback) {
 		this.mode = mode;
-		onlineRoom = new OnlineRoomScreen(mode, characters, bodies, text, messages);
+		onlineRoom = new OnlineRoomScreen(mode, characters, bodies, text, messages, new CopyRow(text, clickZones, copyFeedback));
 		inGame = new InGameScreen(characters, bodies, popups);
 		var gameOver = new GameOverScreen(bodies, text, messages);
 		var victory = new VictoryScreen(text, messages);
@@ -50,7 +52,7 @@ public final class GameScreens {
 		screens.put(GameStatus.LEVEL_STARTING, new LevelStartScreen(bodies, characters.ladybug(), text, messages));
 		screens.put(GameStatus.PROGRAM_LOBBY, new RoomScreen(room, characters, bodies, text, messages));
 		screens.put(GameStatus.PROGRAM_PRESENTATION, new PresentationScreen(bodies, text, messages, preferences,
-		        new MenuScreen(menu, text, messages, preferences, characters.ladybug()),
+		        new MenuScreen(menu, text, messages, preferences, characters.ladybug(), clickZones),
 		        chaseStrip));
 		screens.put(GameStatus.GAME_ENDING, gameOver);
 		screens.put(GameStatus.GAME_END, gameOver);
