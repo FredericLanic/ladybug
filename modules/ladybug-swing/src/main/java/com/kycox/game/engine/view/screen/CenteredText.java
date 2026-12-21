@@ -56,6 +56,18 @@ public final class CenteredText {
 		drawWithPadIcons(g2d, frame, line, baseline, metrics);
 	}
 
+	/**
+	 * Une ligne écrite avec une police du système, pour ce que la police du jeu ne sait pas dessiner (les
+	 * chiffres du code de session).
+	 */
+	public void systemLine(Graphics2D g2d, ScreenFrame frame, String line, int baseline, Color color) {
+		var systemFont = new Font(Font.MONOSPACED, Font.BOLD, font.getSize());
+		g2d.setFont(systemFont);
+		g2d.setColor(color);
+		var width = g2d.getFontMetrics(systemFont).stringWidth(line);
+		g2d.drawString(line, centeredX(frame, width), baseline);
+	}
+
 	/** Deux lignes autour du milieu, symboles de manette compris. */
 	public void twoLines(Graphics2D g2d, ScreenFrame frame, String line1, String line2) {
 		var metrics = useStyle(g2d);

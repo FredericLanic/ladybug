@@ -78,11 +78,7 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 				manageKeysInRoom(keyCode);
 			}
 			// dans le menu, Entrée valide : elle n'y bascule pas le mode debug
-			case MENU -> {
-				if (!applyToMenu(keyCode)) {
-					manageCommonKeys(keyCode);
-				}
-			}
+			case MENU -> manageMenuKeys(e);
 			case GAME -> {
 				manageCommonKeys(keyCode);
 				manageKeysInGame(keyCode);
@@ -93,6 +89,36 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 			}
 			case OTHER -> manageCommonKeys(keyCode);
 		}
+	}
+
+	private void manageMenuKeys(KeyEvent e) {
+		if (menu.isEnteringCode()) {
+			manageCodeKeys(e);
+		} else if (!applyToMenu(e.getKeyCode())) {
+			manageCommonKeys(e.getKeyCode());
+		}
+	}
+
+	/**
+	 * La saisie du code de session : les lettres et les chiffres remplissent les cases, donc seules les
+	 * flèches font tourner la molette (ZQSD et IJKL sont des lettres du code).
+	 */
+	private void manageCodeKeys(KeyEvent e) {
+		var keyCode = e.getKeyCode();
+		if (keyCode == KeyEvent.VK_BACK_SPACE) {
+			menu.erase();
+			return;
+		}
+		codeCommandOf(keyCode).ifPresentOrElse(menu::apply, () -> menu.type(e.getKeyChar()));
+	}
+
+	private static Optional<MenuCommand> codeCommandOf(int keyCode) {
+		return DirectionKeys.of(keyCode).filter(key -> key.group() == InputSource.KEYBOARD_ARROWS)
+		        .map(DirectionKeys.Key::direction).or(() -> Optional.ofNullable(switch (keyCode) {
+			        case KeyEvent.VK_ENTER -> MenuCommand.CONFIRM;
+			        case KeyEvent.VK_ESCAPE -> MenuCommand.BACK;
+			        default -> null;
+		        }));
 	}
 
 	private void manageKeysInAskEndGame(int keyCode) {
