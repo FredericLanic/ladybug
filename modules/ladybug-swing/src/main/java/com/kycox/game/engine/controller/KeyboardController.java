@@ -33,7 +33,12 @@ import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 
+/**
+ * Le clavier pilote le jeu : chaque touche est traduite selon l'écran montré ({@link ControlTarget#phase()}),
+ * puis l'ordre part vers la cible des ordres, la salle ou le menu.
+ */
 @GuiComponent
 public class KeyboardController extends KeyAdapter implements ApplicationListener<EventGameModel> {
 	/** Où vont les ordres de jeu : pause, quitter, retour au menu. */
@@ -142,8 +147,7 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	 * @param arrow   direction « à l'écran » de la flèche pressée (haut, bas, gauche ou droite)
 	 * @return la direction réelle à demander au personnage
 	 */
-	static com.kycox.game.tools.Position relativeTo(com.kycox.game.tools.Position heading,
-	        com.kycox.game.tools.Position arrow) {
+	static Position relativeTo(Position heading, Position arrow) {
 		if (GameMainConstants.POINT_LEFT.equals(arrow)) {
 			return heading.turnedLeft();
 		}
@@ -157,7 +161,7 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	}
 
 	/** Un déplacement, envoyé au personnage que pilote ce groupe de touches (s'il en pilote un). */
-	private void move(InputSource keys, com.kycox.game.tools.Position direction) {
+	private void move(InputSource keys, Position direction) {
 		if (playerInputs.resume(keys)) {
 			target.resumeGame(); // C57 : un appareil libre prend le personnage qui attend
 		}
@@ -197,12 +201,6 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	}
 
 	/**
-	 * La salle : chaque groupe de touches (flèches, ZQSD, IJKL) entre par sa
-	 * première touche, puis choisit son personnage (gauche, droite) et, s'il
-	 * organise, le nombre de Ladybug (haut, bas). Espace fait entrer les flèches,
-	 * Entrée lance la partie et Échap revient au menu.
-	 */
-	/**
 	 * « + » et « − » ajoutent et retirent un joueur. Lus par leur caractère : leur
 	 * code de touche change d'un clavier à l'autre (« = » est le « + » sans Maj).
 	 */
@@ -215,6 +213,12 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 		}
 	}
 
+	/**
+	 * La salle : chaque groupe de touches (flèches, ZQSD, IJKL) entre par sa
+	 * première touche, puis choisit son personnage (gauche, droite) et, s'il
+	 * organise, le nombre de Ladybug (haut, bas). Espace fait entrer les flèches,
+	 * Entrée lance la partie et Échap revient au menu.
+	 */
 	private void manageKeysInRoom(int keyCode) {
 		DirectionKeys.of(keyCode).ifPresent(key -> localRoom.apply(key.group(), key.direction()));
 		switch (keyCode) {
