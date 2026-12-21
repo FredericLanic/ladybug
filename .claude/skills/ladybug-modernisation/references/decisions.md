@@ -112,3 +112,8 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 ## Tranche 7b : la photo reconstruite (20/12/2026)
 - « Jeu local » et « poste en ligne » se disent par un type (`Viewpoint.Local` / `Viewpoint.Remote`), pas par un nom `null` : sans lampe, un spectateur en ligne avait sinon la même valeur qu'un jeu local et recevait la vue à la première personne du joueur seul.
 - Piège de test : un `mock(GameSnapshot.class)` qui atteint `VisibilityRule` a besoin de `viewpoint()` ; avec `RETURNS_DEEP_STUBS`, passer par `doReturn` (interface scellée).
+
+## Vue à la première personne pour tout personnage de poste (Frédéric, 21/12/2026, 7b bis)
+- **Remplace la règle de la 6f** (« un joueur seul qui dirige un Ladybug ») : la vue est permise quand **une seule personne** joue à ce poste, avec un Ladybug **ou un fantôme** : solo, multijoueur local à un seul joueur, ou en ligne (un joueur par poste, même si d'autres postes jouent). Refusée pour plusieurs joueurs sur le même écran et pour un spectateur.
+- La règle vit dans le cœur : `Viewpoint.followed(lives)` donne le nom, `GameSnapshot.followedCharacter()` le personnage (`FollowedCharacter`). La caméra d'un fantôme ne dessine pas son propre sprite.
+- Écart noté : la vue à la première personne ne dessine aucun Ladybug (seulement gommes et fantômes) ; en ligne, les autres Ladybug y restent invisibles. À revoir à l'essai à deux postes de la 7e.
