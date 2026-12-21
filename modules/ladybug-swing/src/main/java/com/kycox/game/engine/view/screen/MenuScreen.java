@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
@@ -39,7 +38,6 @@ final class MenuScreen {
 	/** Le titre est toujours au même endroit, au-dessus du milieu du labyrinthe : les entrées s'ouvrent dessous. */
 	private static final int TITLE_ABOVE_MIDDLE = 6 * BLOCK + BLOCK / 2;
 	private static final String TITLE = "Ladybug";
-	private static final LadybugColor TITLE_LADYBUG_COLOR = LadybugColor.RED;
 	/** Les cadres ne sont jamais plus étroits que cela, même autour d'un mot court. */
 	private static final int MIN_BOX_WIDTH = 6 * BLOCK;
 	private static final Color FAILURE = Color.red;
@@ -68,7 +66,7 @@ final class MenuScreen {
 
 	void draw(Graphics2D g2d, ScreenFrame frame) {
 		text.title(g2d, frame, TITLE, frame.middleY() - TITLE_ABOVE_MIDDLE,
-		        ladybug.getStaticView(TITLE_LADYBUG_COLOR));
+		        ladybug.getStaticView(ChaseStrip.MENU_LADYBUG_COLOR));
 		drawLines(g2d, frame, switch (menu.screen()) {
 		case MAIN -> mainLines();
 		case SETTINGS -> settingsLines();

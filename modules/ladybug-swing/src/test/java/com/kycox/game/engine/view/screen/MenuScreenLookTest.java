@@ -99,7 +99,7 @@ class MenuScreenLookTest {
 	void theTitleCarriesTheLadybugOfTheGame() {
 		screen.draw(g2d, frame);
 
-		verify(ladybug).getStaticView(LadybugColor.RED);
+		verify(ladybug).getStaticView(LadybugColor.BLUE);
 	}
 
 	@Test
