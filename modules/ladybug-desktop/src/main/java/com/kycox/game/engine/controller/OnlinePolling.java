@@ -20,8 +20,10 @@ package com.kycox.game.engine.controller;
  * La lecture du serveur, appelée par la boucle à chaque réveil, sur le fil de l'affichage :
  * les messages arrivés sont lus là, jamais par le fil du réseau.
  */
-@FunctionalInterface
 public interface OnlinePolling {
 	/** Lit les messages du serveur et en tire les conséquences pour l'écran. */
 	void poll();
+
+	/** @return vrai tant qu'une partie du serveur se joue sur ce poste : le jeu local ne bat pas */
+	boolean isPlaying();
 }

@@ -42,6 +42,11 @@ public record RoomPicture(String code, List<Seat> seats, int ladybugCount, int e
 	public record Seat(String playerName, String character, boolean ready, boolean organizer, boolean mine) {
 	}
 
+	/** @return ma place dans la salle ; vide tant que le serveur ne m'y a pas inscrit */
+	public Optional<Seat> mySeat() {
+		return seats.stream().filter(Seat::mine).findFirst();
+	}
+
 	/** Pourquoi le serveur a dit non. */
 	public enum Refusal {
 		CHARACTER_TAKEN, PLAYER_COUNT, LADYBUG_COUNT, CANNOT_START, OTHER

@@ -87,8 +87,8 @@ class GameMenuActionsTest {
 	}
 
 	@Test
-	void onlinePlayIsNotYetOpenedFromTheMenu() {
-		assertThat(actions.isOnlineAvailable()).isFalse();
+	void onlinePlayIsOpenedFromTheMenu() {
+		assertThat(actions.isOnlineAvailable()).isTrue();
 	}
 
 	@Test

@@ -40,6 +40,7 @@ import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.client.OnlineSession;
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.controller.ClientMode;
+import com.kycox.game.engine.controller.OnlineGame;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.images.GameFont;
@@ -59,7 +60,8 @@ class OnlineRoomScreenTest {
 	private static final int BLOCKS = 15;
 	private static final String ME = "joueur-1";
 
-	private final ClientMode mode = new ClientMode();
+	private final OnlineGame game = mock(OnlineGame.class);
+	private final ClientMode mode = new ClientMode(opened -> game);
 	private final OnlineSession session = mock(OnlineSession.class);
 	private final LadybugView ladybugView = mock(LadybugView.class);
 	private final Graphics2D g2d = mock(Graphics2D.class);
@@ -127,7 +129,36 @@ class OnlineRoomScreenTest {
 
 		assertThat(drawnTexts()).contains("K3M9");
 		assertThat(askedKeys).contains("room.online.title", "room.online.code", "room.online.players",
-		        "room.ladybugs", "room.online.you", "room.online.waiting", "room.online.help");
+		        "room.ladybugs", "room.online.you", "room.online.seat.ready", "room.online.waiting",
+		        "room.online.change");
+	}
+
+	@Test
+	void aPlayerWithACharacterThatIsNotReadyIsAskedToBeReady() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", false, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.ready", "room.online.help")
+		        .doesNotContain("room.online.seat.ready", "room.online.change");
+	}
+
+	@Test
+	void aSpectatorIsAskedToChooseACharacter() {
+		inTheRoom(false, 0, new Player(ME, null, false, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.choose").doesNotContain("room.online.ready");
+	}
+
+	@Test
+	void aPlayerNotYetInTheRoomIsAskedToChooseACharacter() {
+		inTheRoom(false, 0, new Player("joueur-2", "Krok", false, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.choose");
 	}
 
 	@Test
@@ -203,5 +234,16 @@ class OnlineRoomScreenTest {
 		assertThat(local).isNotInstanceOf(OnlineRoomScreen.class);
 		assertThat(online).isInstanceOf(OnlineRoomScreen.class);
 		assertThat(screens.screenFor(GameStatus.IN_GAME)).isSameAs(online);
+	}
+
+	@Test
+	void whileTheOnlineGameIsPlayedTheGameScreensFollowTheStatus() {
+		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode);
+		mode.enterOnlineRoom(session);
+		when(game.isPlaying()).thenReturn(true);
+
+		assertThat(screens.screenFor(GameStatus.IN_GAME)).isNotInstanceOf(OnlineRoomScreen.class);
+		assertThat(screens.screenFor(GameStatus.ASK_FORCE_END_GAME)).isNotInstanceOf(OnlineRoomScreen.class);
 	}
 }

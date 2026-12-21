@@ -147,3 +147,9 @@ En 7c et en 7d, aucun type `java.awt` ou `javax.swing` ne doit entrer dans `lady
 ### 7e — fait le 21/12/2026, écarts au plan
 - Nouveaux types non prévus : `RoomControls`, `ClientMode`, `ModeControlTarget`, `ModeRoomControls`, `OnlinePolling`, `OnlineRoomWatcher`, `RoomPicture`. `OnlineRoom` rapproche l'état (confirmation automatique) au lieu d'envoyer `Ready` après chaque choix. Voir `decisions.md`.
 - `OnlineSession.clearRejection()` ajouté au client.
+
+### 7f — fait le 21/12/2026, écarts au plan
+- Commits : 7f-1 `ControlTarget.move` (refactoring), 7f-2 `FrameBuffer` (client), 7f-3 `OnlineGame` + `RemoteGames` + `ClientMode` (salle et partie d'une même session), 7f-4 boucle (le jeu local ne bat plus en partie distante), 7f-5 entrée allumée.
+- Nouveaux types non prévus : `OnlineGames` (fabrique de partie, pour tester `ClientMode`), `RemoteGames`, `GameSnapshot.withStatus`.
+- Écarts : pas de découpage de `ControlTarget` (salle / partie), pas de mode debug du tampon. Retour à la salle : le statut `PROGRAM_PRESENTATION` suffit, aucun nouveau message du serveur n'est lu.
+- À l'essai réel (7g) : fluidité sur Render, fin de partie et retour à la salle, question « quitter ? ».

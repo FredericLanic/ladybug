@@ -38,26 +38,47 @@ public class ClientMode {
 		LOST
 	}
 
+	private final OnlineGames games;
 	private OnlineRoom room;
+	private OnlineGame game;
 	private Closure closure;
+
+	public ClientMode(OnlineGames games) {
+		this.games = games;
+	}
 
 	/** @return la salle du serveur où se trouve ce poste ; vide au jeu local */
 	public Optional<OnlineRoom> onlineRoom() {
 		return Optional.ofNullable(room);
 	}
 
+	/** @return vrai tant qu'une partie du serveur se joue sur ce poste (et non plus seulement sa salle) */
+	public boolean inOnlineGame() {
+		return game != null && game.isPlaying();
+	}
+
+	/** @return la partie de la session du serveur ; vide au jeu local */
+	public Optional<OnlineGame> onlineGame() {
+		return Optional.ofNullable(game);
+	}
+
 	/** Le poste entre dans la salle de cette session. */
 	public void enterOnlineRoom(OnlineSession session) {
 		room = new OnlineRoom(session);
+		game = games.open(session);
 		closure = null;
 	}
 
-	/** Lit les messages du serveur ; ferme la salle si le joueur est parti ou si la liaison est coupée. */
+	/**
+	 * Lit les messages du serveur et rend les images dont l'heure est venue ; ferme la salle si le
+	 * joueur est parti ou si la liaison est coupée.
+	 */
 	public void refresh() {
 		if (room == null) {
 			return;
 		}
-		room.refresh();
+		game.receive(room.refresh());
+		game.beat();
 		if (room.hasLeft()) {
 			close(Closure.LEFT);
 		} else if (room.isLost()) {
@@ -91,6 +112,7 @@ public class ClientMode {
 
 	private void close(Closure how) {
 		room = null;
+		game = null;
 		closure = how;
 	}
 }

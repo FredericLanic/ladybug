@@ -20,6 +20,8 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.ClientMode;
@@ -102,8 +104,9 @@ final class OnlineRoomScreen implements GameScreen {
 	}
 
 	private SeatRowPainter.Line lineOf(RoomPicture.Seat seat) {
-		return new SeatRowPainter.Line(seat.character(), seat.mine() ? messages.get("room.online.you") : "",
-		        seat.organizer());
+		var tags = Stream.of(seat.mine() ? messages.get("room.online.you") : "",
+		        seat.ready() ? messages.get("room.online.seat.ready") : "").filter(tag -> !tag.isEmpty());
+		return new SeatRowPainter.Line(seat.character(), tags.collect(Collectors.joining(" ")), seat.organizer());
 	}
 
 	/** Le décompte s'il court, sinon ce qu'il reste à faire ; un refus du serveur passe avant l'aide. */
@@ -114,9 +117,25 @@ final class OnlineRoomScreen implements GameScreen {
 		} else if (picture.refusal().isPresent()) {
 			text.line(g2d, frame, messages.get(REFUSAL_KEYS.get(picture.refusal().get())), baseline, Color.red);
 		} else {
-			text.line(g2d, frame, messages.get(picture.canLaunch() ? "room.launch" : "room.online.waiting"), baseline,
-			        Color.white);
+			text.line(g2d, frame, messages.get(nextStepKey(picture)), baseline, Color.white);
 		}
-		text.line(g2d, frame, messages.get("room.online.help"), baseline + ROW_SPACING, Color.white);
+		text.line(g2d, frame, messages.get(isReady(picture) ? "room.online.change" : "room.online.help"),
+		        baseline + ROW_SPACING, Color.white);
+	}
+
+	/** Ce que ce poste a à faire : lancer, choisir un personnage, se déclarer prêt, ou attendre le départ. */
+	private static String nextStepKey(RoomPicture picture) {
+		if (picture.canLaunch()) {
+			return "room.launch";
+		}
+		var mine = picture.mySeat();
+		if (mine.isEmpty() || mine.get().character() == null) {
+			return "room.online.choose";
+		}
+		return mine.get().ready() ? "room.online.waiting" : "room.online.ready";
+	}
+
+	private static boolean isReady(RoomPicture picture) {
+		return picture.mySeat().map(RoomPicture.Seat::ready).orElse(false);
 	}
 }

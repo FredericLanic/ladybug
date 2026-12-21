@@ -17,15 +17,21 @@
 package com.kycox.game.engine.controller;
 
 import com.kycox.game.engine.model.GameModelForController;
+import com.kycox.game.engine.model.PlayerInputs;
+import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.tools.Position;
 
 /** Les ordres du poste vont au jeu qui tourne sur ce même poste. */
 @GuiComponent
 public class LocalControlTarget implements ControlTarget {
 	private final GameModelForController model;
+	/** Les ordres de déplacement vont directement au joueur concerné (5.1). */
+	private final PlayerInputs playerInputs;
 
-	public LocalControlTarget(GameModelForController model) {
+	public LocalControlTarget(GameModelForController model, PlayerInputs playerInputs) {
 		this.model = model;
+		this.playerInputs = playerInputs;
 	}
 
 	@Override
@@ -78,6 +84,11 @@ public class LocalControlTarget implements ControlTarget {
 	@Override
 	public void leaveRoom() {
 		model.leaveLobby();
+	}
+
+	@Override
+	public void move(InputSource device, Position direction) {
+		playerInputs.of(device).ifPresent(input -> input.request(direction, device));
 	}
 
 	@Override

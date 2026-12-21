@@ -36,9 +36,9 @@ import java.util.Optional;
  * et lui transmet les demandes. Le serveur décide de tout (qui organise, quels personnages
  * sont libres, combien de Ladybug) : un refus est seulement montré.
  *
- * <p>Sur ce poste, toutes les touches et toutes les manettes pilotent la même personne : il
- * n'y a pas de « Prêt » à presser, la confirmation part toute seule dès qu'un personnage
- * est donné (choisi ou attribué par le serveur).
+ * <p>Sur ce poste, toutes les touches et toutes les manettes pilotent la même personne. Comme sur
+ * la page web, on arrive sans choix de personnage de ce poste (spectateur tant que le serveur n'en
+ * donne pas), et la confirmation est une demande explicite : « prêt », puis « changer ».
  *
  * <p>Tout se passe dans le fil de l'affichage : {@link #refresh()} lit les messages arrivés.
  */
@@ -47,28 +47,19 @@ public class OnlineRoom implements RoomControls {
 	private static final String WATCHING = null;
 
 	private final OnlineSession session;
-	/** Le personnage dont la confirmation a déjà été demandée : un refus n'est pas redemandé en boucle. */
-	private String confirmationAsked;
 	private boolean left;
 
 	public OnlineRoom(OnlineSession session) {
 		this.session = session;
 	}
 
-	/** Lit ce que le serveur a dit, puis confirme le personnage s'il n'est pas encore confirmé. */
-	public void refresh() {
-		session.drain();
-		confirmCharacter();
-	}
-
-	private void confirmCharacter() {
-		var character = session.character();
-		if (character.isEmpty() || isReady()) {
-			confirmationAsked = null;
-		} else if (!character.get().equals(confirmationAsked)) {
-			session.ready(true);
-			confirmationAsked = character.get();
-		}
+	/**
+	 * Lit ce que le serveur a dit.
+	 *
+	 * @return les messages lus, pour la partie qui suit la même session
+	 */
+	public List<ServerMessage> refresh() {
+		return session.drain();
 	}
 
 	private boolean isReady() {
@@ -128,11 +119,16 @@ public class OnlineRoom implements RoomControls {
 		}
 	}
 
-	/** Un poste en ligne a toujours une place : celle d'un spectateur reçoit un personnage libre. */
+	/**
+	 * Comme sur la page web : un spectateur prend un personnage libre, puis la même touche déclare
+	 * « prêt », et de nouveau « changer » pour reprendre la main sur son choix.
+	 */
 	@Override
 	public void join(InputSource device) {
 		if (session.character().isEmpty()) {
 			ask(() -> freeCharacters().stream().findFirst().ifPresent(session::chooseCharacter));
+		} else {
+			ask(() -> session.ready(!isReady()));
 		}
 	}
 

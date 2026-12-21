@@ -60,10 +60,9 @@ public class GameMenuActions implements MenuActions {
 		localRoom.reopen();
 	}
 
-	/** Le jeu en ligne n'est pas encore ouvert depuis le menu (7f). */
 	@Override
 	public boolean isOnlineAvailable() {
-		return false;
+		return true;
 	}
 
 	@Override

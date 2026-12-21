@@ -124,43 +124,35 @@ class OnlineRoomTest {
 	}
 
 	@Test
-	void aCharacterGivenByTheServerIsConfirmedByItself() {
+	void aCharacterGivenByTheServerIsNotConfirmedByItself() {
 		receive(lobby(false, 1, 0, player(ME, "Ladybug", false, true)));
-
-		assertThat(sent).containsExactly(new ClientMessage.Ready(true));
-	}
-
-	@Test
-	void theConfirmationIsNotAskedAgainWhileItIsPending() {
-		receive(lobby(false, 1, 0, player(ME, "Ladybug", false, true)));
-		receive(lobby(false, 1, 0, player(ME, "Ladybug", false, true)));
-
-		assertThat(sent).containsExactly(new ClientMessage.Ready(true));
-	}
-
-	@Test
-	void aRefusedConfirmationIsNotAskedAgainInALoop() {
-		receive(lobby(false, 1, 0, player(ME, "Ladybug", false, true)));
-		receive(new ServerMessage.Rejected(RejectionReason.CONFIRMATION_REFUSED));
-		receive(lobby(false, 1, 1, player(ME, "Ladybug", false, true)));
-
-		assertThat(sent).containsExactly(new ClientMessage.Ready(true));
-	}
-
-	@Test
-	void aConfirmationResetByTheServerIsAskedAgain() {
-		receive(lobby(false, 1, 0, player(ME, "Ladybug", false, true)));
-		receive(lobby(false, 1, 0, player(ME, "Ladybug", true, true)));
-		receive(lobby(false, 1, 0, player(ME, "Ladybug", false, true)));
-
-		assertThat(sent).containsExactly(new ClientMessage.Ready(true), new ClientMessage.Ready(true));
-	}
-
-	@Test
-	void aSpectatorConfirmsNothing() {
-		receive(lobby(false, 1, 0, player(ME, null, false, true)));
 
 		assertThat(sent).isEmpty();
+	}
+
+	@Test
+	void joiningWithACharacterThatIsNotReadyAsksToBeReady() {
+		receive(lobby(false, 1, 0, player(ME, "Ladybug", false, true)));
+
+		room.join(InputSource.KEYBOARD_ZQSD);
+
+		assertThat(sent).containsExactly(new ClientMessage.Ready(true));
+	}
+
+	@Test
+	void joiningWhenReadyAsksToChange() {
+		receive(lobby(false, 1, 0, player(ME, "Ladybug", true, true)));
+
+		room.join(InputSource.KEYBOARD_ZQSD);
+
+		assertThat(sent).containsExactly(new ClientMessage.Ready(false));
+	}
+
+	@Test
+	void mySeatIsTheOneThatIsMine() {
+		receive(lobby(false, 2, 0, player("joueur-2", "Krok", false, false), player(ME, null, false, true)));
+
+		assertThat(room.picture().orElseThrow().mySeat()).hasValueSatisfying(seat -> assertThat(seat.playerName()).isEqualTo(ME));
 	}
 
 	@Test
@@ -255,18 +247,6 @@ class OnlineRoomTest {
 		room.addKeyboardPlayer();
 
 		assertThat(sent).containsExactly(new ClientMessage.ExpectPlayers(3));
-	}
-
-	@Test
-	void joiningGivesAFreeCharacterToASpectatorOnly() {
-		receive(lobby(false, 1, 0, player(ME, null, false, true)));
-
-		room.join(InputSource.KEYBOARD_ZQSD);
-		receive(lobby(false, 1, 0, player(ME, "Ladybug", true, true)));
-		sent.clear();
-		room.join(InputSource.KEYBOARD_ZQSD);
-
-		assertThat(sent).isEmpty();
 	}
 
 	@Test

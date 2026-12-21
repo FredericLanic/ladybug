@@ -65,9 +65,9 @@ class KeyboardControllerTest {
 		game = GameDriver.start(42, saveDirectory);
 		var room = new LocalRoom(game.bean(ConnectedPlayers.class), game.model(), game.bean(LadybugsGroup.class),
 		        game.model().getGroupGhosts(), game.bean(GameMessaging.class));
-		keyboard = new KeyboardController(new LocalControlTarget(game.keys()), game.bean(GameProperties.class),
+		keyboard = new KeyboardController(new LocalControlTarget(game.keys(), game.inputs()), game.bean(GameProperties.class),
 		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs(),
-		        new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class), new ClientMode()), game.model().getLevelState().lastLevel(), 4),
+		        new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class), new ClientMode(session -> mock(OnlineGame.class))), game.model().getLevelState().lastLevel(), 4),
 		        room);
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.beat();
@@ -190,8 +190,10 @@ class KeyboardControllerTest {
 
 	@Test
 	void theStartLevelChosenInTheSettingsIsPlayed() {
-		int[] toSettingsLevelThreeAndBack = { KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_SPACE, KeyEvent.VK_DOWN,
-		        KeyEvent.VK_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_ESCAPE, KeyEvent.VK_UP, KeyEvent.VK_UP };
+		// solo, local, web, puis les paramètres (l'entrée web est allumée depuis 7f)
+		int[] toSettingsLevelThreeAndBack = { KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_DOWN, KeyEvent.VK_SPACE,
+		        KeyEvent.VK_DOWN, KeyEvent.VK_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_ESCAPE, KeyEvent.VK_UP,
+		        KeyEvent.VK_UP, KeyEvent.VK_UP };
 		for (var key : toSettingsLevelThreeAndBack) {
 			press(key);
 		}

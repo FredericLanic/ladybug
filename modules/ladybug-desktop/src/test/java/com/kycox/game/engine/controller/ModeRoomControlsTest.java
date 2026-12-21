@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 
 /** Les ordres de salle vont à la salle du poste ou à celle du serveur, selon le mode. */
 class ModeRoomControlsTest {
-	private final ClientMode mode = new ClientMode();
+	private final ClientMode mode = new ClientMode(session -> mock(OnlineGame.class));
 	private final LocalRoom localRoom = mock(LocalRoom.class);
 	private final OnlineSession session = mock(OnlineSession.class);
 	private final ModeRoomControls room = new ModeRoomControls(mode, localRoom);

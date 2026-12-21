@@ -28,6 +28,7 @@ import com.kycox.game.engine.controller.PadPolling;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.tools.timer.BeatPacer;
 
 /**
  * La boucle du jeu avec l'interface Swing (étapes 4.1 et W2a).
@@ -35,6 +36,9 @@ import com.kycox.game.launcher.GuiComponent;
  * <p>Un timer Swing réveille la {@link GameLoop} deux fois par battement ; c'est
  * elle qui décide combien de battements jouer. Ils sont joués sur le fil Swing,
  * celui qui dessine : le modèle n'est jamais modifié pendant un dessin.
+ *
+ * <p>Pendant une partie du serveur, le jeu local ne bat plus : le serveur donne les images. Les
+ * manettes restent lues une fois par battement, au même rythme.
  *
  * <p>Composant de l'interface ({@link GuiComponent}) : il n'existe pas dans les
  * tests, qui restent maîtres du temps.
@@ -44,7 +48,10 @@ public class SwingGameLoop {
 	private static final Logger logger = LoggerFactory.getLogger(SwingGameLoop.class);
 
 	private final GameLoop gameLoop;
+	private final PadPolling pads;
 	private final OnlinePolling online;
+	/** Le rythme des manettes pendant une partie du serveur, où le jeu local ne bat pas. */
+	private final BeatPacer onlineBeats = new BeatPacer(PACE, GameLoop.MAX_CATCH_UP);
 	private final Timer timer = new Timer(PACE / 2, event -> wakeUp());
 
 	/**
@@ -54,6 +61,7 @@ public class SwingGameLoop {
 	 */
 	public SwingGameLoop(GameModel gameModel, PadPolling pads, OnlinePolling online) {
 		this.gameLoop = new GameLoop(gameModel, pads::poll);
+		this.pads = pads;
 		this.online = online;
 	}
 
@@ -71,6 +79,17 @@ public class SwingGameLoop {
 	/** Un réveil du timer. */
 	void wakeUp() {
 		online.poll();
-		gameLoop.wakeUp();
+		if (online.isPlaying()) {
+			readPadsAtEachBeat();
+		} else {
+			gameLoop.wakeUp();
+		}
+	}
+
+	private void readPadsAtEachBeat() {
+		var beatsDue = onlineBeats.beatsDue(System.nanoTime());
+		for (var beat = 0; beat < beatsDue; beat++) {
+			pads.poll();
+		}
 	}
 }

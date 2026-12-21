@@ -22,6 +22,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 
@@ -73,5 +74,34 @@ class SwingGameLoopTest {
 
 		verify(gameModel, timeout(2000).atLeastOnce()).beat();
 		loop.stop();
+	}
+
+	@Test
+	void duringAnOnlineGameTheLocalGameDoesNotBeat() {
+		when(online.isPlaying()).thenReturn(true);
+
+		loop.wakeUp();
+
+		verify(gameModel, never()).beat();
+	}
+
+	@Test
+	void duringAnOnlineGameThePadsAreReadOncePerBeatNotOncePerWakeUp() {
+		when(online.isPlaying()).thenReturn(true);
+
+		loop.wakeUp();
+		loop.wakeUp();
+
+		verify(pads, times(1)).poll();
+	}
+
+	@Test
+	void whenTheOnlineGameEndsTheLocalGameBeatsAgain() {
+		when(online.isPlaying()).thenReturn(true, false);
+
+		loop.wakeUp();
+		loop.wakeUp();
+
+		verify(gameModel).beat();
 	}
 }
