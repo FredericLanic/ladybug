@@ -25,7 +25,7 @@ package com.kycox.game.menu;
 public class DesktopMenu {
 
 	public enum Screen {
-		MAIN, SETTINGS, CREDITS
+		MAIN, SETTINGS, CREDITS, ONLINE, ONLINE_CODE, ONLINE_STATUS
 	}
 
 	/** Les entrées de l'écran principal, de haut en bas. */
@@ -38,6 +38,11 @@ public class DesktopMenu {
 		LIT_LAMP, START_LEVEL, LADYBUG_COUNT, RETURN
 	}
 
+	/** Les lignes de l'écran « en ligne », de haut en bas. */
+	public enum OnlineEntry {
+		CREATE, JOIN, RETURN
+	}
+
 	private final MenuActions actions;
 	private final int lastLevel;
 	private final int maxLadybugs;
@@ -45,6 +50,9 @@ public class DesktopMenu {
 	private Entry selectedEntry = Entry.SOLO;
 	private Row selectedRow = Row.LIT_LAMP;
 	private MenuSettings settings = new MenuSettings(false, 1, 1);
+	private OnlineEntry selectedOnlineEntry = OnlineEntry.CREATE;
+	private final CodeEntry code = new CodeEntry();
+	private OnlineProgress progress = OnlineProgress.CONNECTING;
 
 	public DesktopMenu(MenuActions actions, int lastLevel, int maxLadybugs) {
 		this.actions = actions;
@@ -57,6 +65,9 @@ public class DesktopMenu {
 		case MAIN -> applyOnMain(command);
 		case SETTINGS -> applyOnSettings(command);
 		case CREDITS -> applyOnCredits(command);
+		case ONLINE -> applyOnOnline(command);
+		case ONLINE_CODE -> applyOnOnlineCode(command);
+		case ONLINE_STATUS -> applyOnOnlineStatus(command);
 		}
 	}
 
@@ -76,9 +87,52 @@ public class DesktopMenu {
 		return settings;
 	}
 
-	/** « Multijoueur web » est annoncé, pas encore branché. */
+	public OnlineEntry selectedOnlineEntry() {
+		return selectedOnlineEntry;
+	}
+
+	/** Le code en cours de saisie, pour l'écran. */
+	public CodeEntry code() {
+		return code;
+	}
+
+	/** Où en est la connexion ; sens seulement sur l'écran d'état. */
+	public OnlineProgress progress() {
+		return progress;
+	}
+
+	/** « Multijoueur web » se choisit quand le poste sait se connecter. */
 	public boolean isAvailable(Entry entry) {
-		return entry != Entry.WEB_MULTIPLAYER;
+		return entry != Entry.WEB_MULTIPLAYER || actions.isOnlineAvailable();
+	}
+
+	/** @return vrai quand les touches tapées vont dans le code et non dans le menu */
+	public boolean isEnteringCode() {
+		return screen == Screen.ONLINE_CODE;
+	}
+
+	/** Une lettre ou un chiffre tapé au clavier, pour le code. */
+	public void type(char typed) {
+		if (isEnteringCode()) {
+			code.type(typed);
+		}
+	}
+
+	/** Retour arrière dans le code. */
+	public void erase() {
+		if (isEnteringCode()) {
+			code.erase();
+		}
+	}
+
+	/**
+	 * L'avancement de la connexion, annoncé par ceux qui se connectent. Sans effet une fois la
+	 * connexion abandonnée : une réponse tardive ne change pas l'écran.
+	 */
+	public void showProgress(OnlineProgress newProgress) {
+		if (screen == Screen.ONLINE_STATUS) {
+			progress = newProgress;
+		}
 	}
 
 	private void applyOnMain(MenuCommand command) {
@@ -131,9 +185,69 @@ public class DesktopMenu {
 		case LOCAL_MULTIPLAYER -> actions.playLocalMultiplayer(settings);
 		case SETTINGS -> openSettings();
 		case CREDITS -> screen = Screen.CREDITS;
-		case WEB_MULTIPLAYER -> {
-			// le curseur ne s'y arrête pas
+		case WEB_MULTIPLAYER -> openOnline();
 		}
+	}
+
+	private void openOnline() {
+		selectedOnlineEntry = OnlineEntry.CREATE;
+		screen = Screen.ONLINE;
+	}
+
+	private void applyOnOnline(MenuCommand command) {
+		switch (command) {
+		case UP -> selectedOnlineEntry = neighbour(OnlineEntry.values(), selectedOnlineEntry.ordinal(), -1);
+		case DOWN -> selectedOnlineEntry = neighbour(OnlineEntry.values(), selectedOnlineEntry.ordinal(), 1);
+		case CONFIRM -> openSelectedOnlineEntry();
+		case BACK -> screen = Screen.MAIN;
+		case LEFT, RIGHT -> {
+			// aucune valeur à changer sur cet écran
+		}
+		}
+	}
+
+	private void openSelectedOnlineEntry() {
+		switch (selectedOnlineEntry) {
+		case CREATE -> {
+			connecting();
+			actions.createOnline(settings, this::showProgress);
+		}
+		case JOIN -> {
+			code.clear();
+			screen = Screen.ONLINE_CODE;
+		}
+		case RETURN -> screen = Screen.MAIN;
+		}
+	}
+
+	private void applyOnOnlineCode(MenuCommand command) {
+		switch (command) {
+		case CONFIRM -> joinWithTheCode();
+		case BACK -> screen = Screen.ONLINE;
+		case UP, DOWN, LEFT, RIGHT -> code.apply(command);
+		}
+	}
+
+	/** Un code incomplet ne part pas : le curseur reste dans le code. */
+	private void joinWithTheCode() {
+		if (code.isComplete()) {
+			connecting();
+			actions.joinOnline(code.text(), this::showProgress);
+		}
+	}
+
+	private void connecting() {
+		progress = OnlineProgress.CONNECTING;
+		screen = Screen.ONLINE_STATUS;
+	}
+
+	/** Échap abandonne la connexion ; valider ne fait que fermer un échec. */
+	private void applyOnOnlineStatus(MenuCommand command) {
+		if (command == MenuCommand.BACK) {
+			actions.cancelOnline();
+			screen = Screen.ONLINE;
+		} else if (command == MenuCommand.CONFIRM && progress.isFailure()) {
+			screen = Screen.ONLINE;
 		}
 	}
 

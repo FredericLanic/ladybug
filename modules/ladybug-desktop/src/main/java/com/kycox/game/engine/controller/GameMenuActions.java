@@ -20,6 +20,9 @@ import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.menu.MenuSettings;
+import com.kycox.game.menu.OnlineProgress;
+
+import java.util.function.Consumer;
 
 /** Les actions du menu, appliquées au jeu de ce poste. */
 @GuiComponent
@@ -47,6 +50,27 @@ public class GameMenuActions implements MenuActions {
 		gameModel.chooseSettings(settings.litLamp(), settings.startLevel(), false);
 		gameModel.openLobby();
 		localRoom.reopen();
+	}
+
+	/** Le jeu en ligne n'est pas encore ouvert depuis le menu (7f). */
+	@Override
+	public boolean isOnlineAvailable() {
+		return false;
+	}
+
+	@Override
+	public void createOnline(MenuSettings settings, Consumer<OnlineProgress> progress) {
+		// branché à la connexion en 7d-3
+	}
+
+	@Override
+	public void joinOnline(String code, Consumer<OnlineProgress> progress) {
+		// branché à la connexion en 7d-3
+	}
+
+	@Override
+	public void cancelOnline() {
+		// branché à la connexion en 7d-3
 	}
 
 	@Override
