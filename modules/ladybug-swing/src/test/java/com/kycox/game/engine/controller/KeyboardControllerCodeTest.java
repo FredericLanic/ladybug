@@ -102,7 +102,8 @@ class KeyboardControllerCodeTest {
 	void escapeLeavesTheCodeScreen() {
 		press(KeyEvent.VK_ESCAPE, KeyEvent.CHAR_UNDEFINED);
 
-		assertThat(menu.isEnteringCode()).isFalse();
+		// retour aux cadres : « Code » reste choisi, les lettres y vont directement
+		assertThat(menu.isEnteringCode()).isTrue();
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
 	}
 }
