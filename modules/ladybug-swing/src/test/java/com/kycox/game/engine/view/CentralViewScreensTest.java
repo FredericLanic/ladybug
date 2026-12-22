@@ -36,8 +36,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
@@ -146,7 +144,7 @@ class CentralViewScreensTest {
 	}
 
 	@ParameterizedTest(name = "{0} affiche « {1} »")
-	@CsvSource({ "PROGRAM_STARTING, welcome", "ASK_FORCE_END_GAME, exitGame",
+	@CsvSource({ "PROGRAM_STARTING, menu.solo", "ASK_FORCE_END_GAME, exitGame",
 	        "GAME_STARTING, getReady", "LEVEL_STARTING, level",
 	        "GAME_ENDING, gameOver", "GAME_END, gameOver", "LEVEL_ENDING, nextLevel",
 	        "GAME_WON, victory", "GAME_WINNING, finalScore",
@@ -276,30 +274,6 @@ class CentralViewScreensTest {
 		paint(GameStatus.IN_GAME, ladybug(LadybugStatus.DEAD), false);
 
 		verify(ladybugDyingView).forget("Ladybug");
-	}
-
-	@Test
-	@DisplayName("l'écran d'accueil aligne les fantômes au milieu, à deux cases d'écart")
-	void presentationLinesUpTheGhosts() {
-		var ghosts = List.of(ghost("Zorg"), ghost("Krok"), ghost("Blub"), ghost("Fizz"));
-		var images = ghosts.stream().map(ghost -> {
-			Image image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-			when(ghostView.getImage(ghost)).thenReturn(image);
-			return image;
-		}).toList();
-		var graphics = mock(Graphics2D.class);
-		when(graphics.create()).thenReturn(mock(Graphics2D.class));
-		var snapshot = new GameSnapshot(GameStatus.PROGRAM_STARTING, 1, 0, 1, ladybug(LadybugStatus.NORMAL), ghosts,
-		        maze(), false, LevelRendering.LINES_RENDERING, List.of(), List.of());
-		view.onApplicationEvent(new EventGameModel(new Object(), snapshot));
-
-		view.paintComponent(graphics);
-
-		var block = GameMainConstants.BLOCK_SIZE;
-		var firstX = block - 7 * block / 2; // labyrinthe de 2 cases : milieu à une case
-		for (var rank = 0; rank < images.size(); rank++) {
-			verify(graphics).drawImage(images.get(rank), firstX + rank * 2 * block, block, view);
-		}
 	}
 
 	@Test

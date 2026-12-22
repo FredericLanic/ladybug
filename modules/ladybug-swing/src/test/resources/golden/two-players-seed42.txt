@@ -7,184 +7,213 @@ b0001 GHOST Zorg NORMAL
 b0001 GHOST Krok NORMAL
 b0001 GHOST Blub NORMAL
 b0001 GHOST Fizz NORMAL
-b0025 STATE ladybug=(0,0) DEAD | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
-b0050 STATE ladybug=(0,0) DEAD | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
-b0064 STATUS PROGRAM_PRESENTATION
-b0069 GHOST Fizz NORMAL (human)
+b0002 STATUS PROGRAM_PRESENTATION
+b0025 STATE ladybug=(0,0) DEAD | Zorg=(6,1) NORMAL | Krok=(6,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
+b0037 SOUND MENU_MUSIC
+b0050 STATE ladybug=(0,0) DEAD | Zorg=(5,1) NORMAL | Krok=(6,1) NORMAL | Blub=(8,3) NORMAL | Fizz=(8,3) NORMAL
+b0069 GHOST Krok NORMAL (human)
 b0071 STATUS GAME_STARTING
 b0071 LEVEL 0
 b0071 SOUND GAME_BEGIN_LEVEL
-b0075 STATE ladybug=(0,0) DEAD | Zorg=(6,2) NORMAL | Krok=(6,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b0100 STATE ladybug=(0,0) DEAD | Zorg=(6,2) NORMAL | Krok=(6,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b0125 STATE ladybug=(0,0) DEAD | Zorg=(6,2) NORMAL | Krok=(6,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL (human)
+b0075 STATE ladybug=(0,0) DEAD | Zorg=(3,1) NORMAL | Krok=(5,1) NORMAL (human) | Blub=(8,3) NORMAL | Fizz=(8,3) NORMAL
+b0100 STATE ladybug=(0,0) DEAD | Zorg=(3,1) NORMAL | Krok=(5,1) NORMAL (human) | Blub=(8,3) NORMAL | Fizz=(8,3) NORMAL
+b0125 STATE ladybug=(0,0) DEAD | Zorg=(3,1) NORMAL | Krok=(5,1) NORMAL (human) | Blub=(8,3) NORMAL | Fizz=(8,3) NORMAL
 b0134 STATUS LEVEL_STARTING
 b0134 LEVEL 1
 b0134 LADYBUG NORMAL
 b0134 SOUND GAME_BEGIN_LEVEL
-b0150 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b0175 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b0200 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b0225 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL (human)
+b0150 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
+b0175 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
+b0200 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
+b0225 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
 b0240 STATUS IN_GAME
 b0240 SCORE 1 (+1)
 b0240 SOUND GAME_SIREN_0
 b0240 SOUND LADYBUG_CHOMP
 b0248 SCORE 2 (+1)
 b0248 SOUND LADYBUG_CHOMP
-b0250 STATE ladybug=(5,11) NORMAL | Zorg=(6,2) NORMAL | Krok=(6,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(8,2) NORMAL (human)
+b0250 STATE ladybug=(5,11) NORMAL | Zorg=(6,2) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
 b0256 SCORE 3 (+1)
 b0256 SOUND LADYBUG_CHOMP
-b0275 STATE ladybug=(5,11) NORMAL | Zorg=(5,1) NORMAL | Krok=(6,1) NORMAL | Blub=(8,1) NORMAL | Fizz=(8,5) NORMAL (human)
-b0300 STATE ladybug=(5,11) NORMAL | Zorg=(4,1) NORMAL | Krok=(5,1) NORMAL | Blub=(8,0) NORMAL | Fizz=(8,5) NORMAL (human)
-b0325 STATE ladybug=(5,11) NORMAL | Zorg=(3,1) NORMAL | Krok=(4,1) NORMAL | Blub=(7,0) NORMAL | Fizz=(8,5) NORMAL (human)
+b0275 STATE ladybug=(5,11) NORMAL | Zorg=(6,3) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(8,1) NORMAL | Fizz=(7,2) NORMAL
+b0300 STATE ladybug=(5,11) NORMAL | Zorg=(6,4) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(8,1) NORMAL | Fizz=(6,2) NORMAL
+b0325 STATE ladybug=(5,11) NORMAL | Zorg=(7,5) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(9,1) NORMAL | Fizz=(6,1) NORMAL
 b0338 SCORE 4 (+1)
 b0338 SOUND LADYBUG_CHOMP
 b0346 SCORE 5 (+1)
 b0346 SOUND LADYBUG_CHOMP
-b0350 STATE ladybug=(5,8) NORMAL | Zorg=(3,2) NORMAL | Krok=(3,1) NORMAL | Blub=(6,0) NORMAL | Fizz=(8,5) NORMAL (human)
+b0350 STATE ladybug=(5,8) NORMAL | Zorg=(8,5) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(10,1) NORMAL | Fizz=(6,0) NORMAL
 b0354 SCORE 6 (+1)
 b0354 SOUND LADYBUG_CHOMP
 b0362 SCORE 7 (+1)
 b0362 SOUND LADYBUG_CHOMP
 b0370 SCORE 8 (+1)
 b0370 SOUND LADYBUG_CHOMP
-b0375 STATE ladybug=(5,5) NORMAL | Zorg=(4,3) NORMAL | Krok=(3,1) NORMAL | Blub=(6,0) NORMAL | Fizz=(8,5) NORMAL (human)
+b0375 STATE ladybug=(5,5) NORMAL | Zorg=(10,5) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(11,1) NORMAL | Fizz=(6,0) NORMAL
 b0378 SCORE 9 (+1)
 b0378 SOUND LADYBUG_CHOMP
-b0400 STATE ladybug=(5,5) NORMAL | Zorg=(4,5) NORMAL | Krok=(2,2) NORMAL | Blub=(6,1) NORMAL | Fizz=(7,5) NORMAL (human)
-b0409 LADYBUG DYING
-b0409 SOUND LADYBUG_IS_DYING
-b0425 STATE ladybug=(5,5) DYING | Zorg=(4,5) NORMAL | Krok=(2,2) NORMAL | Blub=(6,2) NORMAL | Fizz=(6,5) NORMAL (human)
-b0448 LADYBUG DEAD
-b0449 LIVES 2
-b0449 LADYBUG NORMAL
-b0450 SOUND GAME_SIREN_0
-b0450 STATE ladybug=(7,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(6,2) NORMAL | Blub=(7,2) NORMAL | Fizz=(6,2) NORMAL (human)
-b0475 STATE ladybug=(7,11) NORMAL | Zorg=(8,2) NORMAL | Krok=(6,2) NORMAL | Blub=(8,1) NORMAL | Fizz=(6,2) NORMAL (human)
-b0500 STATE ladybug=(7,11) NORMAL | Zorg=(8,4) NORMAL | Krok=(6,3) NORMAL | Blub=(8,0) NORMAL | Fizz=(6,2) NORMAL (human)
-b0525 STATE ladybug=(7,11) NORMAL | Zorg=(8,5) NORMAL | Krok=(6,4) NORMAL | Blub=(7,0) NORMAL | Fizz=(6,2) NORMAL (human)
-b0550 STATE ladybug=(7,11) NORMAL | Zorg=(10,5) NORMAL | Krok=(5,5) NORMAL | Blub=(6,0) NORMAL | Fizz=(6,2) NORMAL (human)
-b0575 STATE ladybug=(7,11) NORMAL | Zorg=(11,5) NORMAL | Krok=(5,5) NORMAL | Blub=(6,0) NORMAL | Fizz=(6,4) NORMAL (human)
-b0600 STATE ladybug=(6,11) NORMAL | Zorg=(11,7) NORMAL | Krok=(5,6) NORMAL | Blub=(6,1) NORMAL | Fizz=(6,5) NORMAL (human)
-b0625 STATE ladybug=(5,11) NORMAL | Zorg=(11,9) NORMAL | Krok=(5,7) NORMAL | Blub=(6,2) NORMAL | Fizz=(6,5) NORMAL (human)
-b0650 STATE ladybug=(5,11) NORMAL | Zorg=(12,9) NORMAL | Krok=(5,8) NORMAL | Blub=(6,3) NORMAL | Fizz=(6,5) NORMAL (human)
-b0675 STATE ladybug=(5,11) NORMAL | Zorg=(13,7) NORMAL | Krok=(5,9) NORMAL | Blub=(6,4) NORMAL | Fizz=(6,5) NORMAL (human)
-b0700 STATE ladybug=(5,10) NORMAL | Zorg=(13,6) NORMAL | Krok=(5,9) NORMAL | Blub=(5,5) NORMAL | Fizz=(6,5) NORMAL (human)
-b0713 LADYBUG DYING
-b0713 SOUND LADYBUG_IS_DYING
-b0725 STATE ladybug=(5,9) DYING | Zorg=(13,5) NORMAL | Krok=(5,9) NORMAL | Blub=(5,5) NORMAL | Fizz=(6,5) NORMAL (human)
-b0750 STATE ladybug=(5,9) DYING | Zorg=(13,5) NORMAL | Krok=(5,9) NORMAL | Blub=(5,5) NORMAL | Fizz=(6,5) NORMAL (human)
-b0752 LADYBUG DEAD
-b0753 LIVES 1
-b0753 LADYBUG NORMAL
-b0754 SOUND GAME_SIREN_0
-b0775 STATE ladybug=(7,11) NORMAL | Zorg=(6,2) NORMAL | Krok=(6,2) NORMAL | Blub=(6,2) NORMAL | Fizz=(8,2) NORMAL (human)
-b0800 STATE ladybug=(7,11) NORMAL | Zorg=(6,3) NORMAL | Krok=(6,1) NORMAL | Blub=(6,1) NORMAL | Fizz=(8,2) NORMAL (human)
-b0825 STATE ladybug=(7,11) NORMAL | Zorg=(6,5) NORMAL | Krok=(6,2) NORMAL | Blub=(5,1) NORMAL | Fizz=(8,2) NORMAL (human)
+b0400 STATE ladybug=(5,5) NORMAL | Zorg=(11,6) NORMAL | Krok=(5,5) NORMAL (human) | Blub=(11,2) NORMAL | Fizz=(7,0) NORMAL
+b0405 LADYBUG DYING
+b0405 SOUND LADYBUG_IS_DYING
+b0425 STATE ladybug=(5,5) DYING | Zorg=(11,6) NORMAL | Krok=(5,5) NORMAL (human) | Blub=(11,2) NORMAL | Fizz=(7,0) NORMAL
+b0444 LADYBUG DEAD
+b0445 LIVES 2
+b0445 LADYBUG NORMAL
+b0446 SOUND GAME_SIREN_0
+b0450 STATE ladybug=(7,11) NORMAL | Zorg=(6,2) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
+b0475 STATE ladybug=(7,11) NORMAL | Zorg=(6,2) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(8,1) NORMAL | Fizz=(8,2) NORMAL
+b0500 STATE ladybug=(7,11) NORMAL | Zorg=(6,4) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(8,0) NORMAL | Fizz=(8,3) NORMAL
+b0525 STATE ladybug=(7,11) NORMAL | Zorg=(7,5) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(7,0) NORMAL | Fizz=(8,4) NORMAL
+b0550 STATE ladybug=(7,11) NORMAL | Zorg=(8,4) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(6,0) NORMAL | Fizz=(7,5) NORMAL
+b0575 STATE ladybug=(7,11) NORMAL | Zorg=(8,2) NORMAL | Krok=(6,4) NORMAL (human) | Blub=(6,0) NORMAL | Fizz=(6,5) NORMAL
+b0600 STATE ladybug=(6,11) NORMAL | Zorg=(7,2) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(6,1) NORMAL | Fizz=(6,4) NORMAL
+b0625 STATE ladybug=(5,11) NORMAL | Zorg=(6,1) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(6,2) NORMAL | Fizz=(6,3) NORMAL
+b0650 STATE ladybug=(5,11) NORMAL | Zorg=(6,0) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(6,3) NORMAL | Fizz=(6,3) NORMAL
+b0675 STATE ladybug=(5,11) NORMAL | Zorg=(7,0) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(6,4) NORMAL | Fizz=(6,4) NORMAL
+b0700 STATE ladybug=(5,10) NORMAL | Zorg=(8,0) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(6,5) NORMAL | Fizz=(6,5) NORMAL
+b0725 STATE ladybug=(5,7) NORMAL | Zorg=(9,1) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(7,5) NORMAL | Fizz=(7,5) NORMAL
+b0750 STATE ladybug=(5,5) NORMAL | Zorg=(11,0) NORMAL | Krok=(9,5) NORMAL (human) | Blub=(8,5) NORMAL | Fizz=(8,4) NORMAL
+b0775 STATE ladybug=(5,5) NORMAL | Zorg=(11,0) NORMAL | Krok=(13,5) NORMAL (human) | Blub=(9,5) NORMAL | Fizz=(8,3) NORMAL
+b0800 STATE ladybug=(5,5) NORMAL | Zorg=(13,0) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(10,5) NORMAL | Fizz=(8,2) NORMAL
+b0825 STATE ladybug=(5,5) NORMAL | Zorg=(14,0) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(11,5) NORMAL | Fizz=(7,2) NORMAL
 b0828 SCORE 10 (+1)
 b0828 SOUND LADYBUG_CHOMP
 b0836 SCORE 11 (+1)
 b0836 SOUND LADYBUG_CHOMP
-b0850 STATE ladybug=(9,11) NORMAL | Zorg=(8,5) NORMAL | Krok=(7,2) NORMAL | Blub=(3,1) NORMAL | Fizz=(8,2) NORMAL (human)
-b0875 STATE ladybug=(9,11) NORMAL | Zorg=(9,5) NORMAL | Krok=(8,2) NORMAL | Blub=(3,1) NORMAL | Fizz=(8,2) NORMAL (human)
-b0900 STATE ladybug=(9,10) NORMAL | Zorg=(9,7) NORMAL | Krok=(8,3) NORMAL | Blub=(2,2) NORMAL | Fizz=(8,0) NORMAL (human)
-b0908 SCORE 12 (+1)
-b0908 SOUND LADYBUG_CHOMP
-b0916 SCORE 13 (+1)
-b0916 SOUND LADYBUG_CHOMP
-b0919 LADYBUG DYING
-b0919 SOUND LADYBUG_IS_DYING
-b0925 STATE ladybug=(9,8) DYING | Zorg=(9,8) NORMAL | Krok=(8,3) NORMAL | Blub=(2,2) NORMAL | Fizz=(8,0) NORMAL (human)
-b0950 STATE ladybug=(9,8) DYING | Zorg=(9,8) NORMAL | Krok=(8,3) NORMAL | Blub=(2,2) NORMAL | Fizz=(8,0) NORMAL (human)
-b0958 LADYBUG DEAD
-b0959 STATUS GAME_END
-b0959 LIVES 0
-b0960 STATUS GAME_ENDING
-b0975 STATE ladybug=(9,8) DEAD | Zorg=(9,8) NORMAL | Krok=(8,3) NORMAL | Blub=(2,2) NORMAL | Fizz=(8,0) NORMAL (human)
-b0998 STATUS PROGRAM_PRESENTATION
-b0998 SCORE 0 (-13)
-b0998 LIVES 3
-b1000 STATE ladybug=(9,8) DEAD | Zorg=(7,2) NORMAL | Krok=(6,2) NORMAL | Blub=(6,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b1025 STATE ladybug=(9,5) DEAD | Zorg=(8,2) NORMAL | Krok=(6,1) NORMAL | Blub=(6,1) NORMAL | Fizz=(7,2) NORMAL (human)
-b1050 STATE ladybug=(6,5) DEAD | Zorg=(8,4) NORMAL | Krok=(6,0) NORMAL | Blub=(6,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b1068 SOUND MENU_MUSIC
-b1075 STATE ladybug=(2,5) DEAD | Zorg=(7,5) NORMAL | Krok=(6,0) NORMAL | Blub=(6,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b1100 STATE ladybug=(0,5) DEAD | Zorg=(5,5) NORMAL | Krok=(7,0) NORMAL | Blub=(7,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b1125 STATE ladybug=(0,5) DEAD | Zorg=(5,5) NORMAL | Krok=(8,0) NORMAL | Blub=(8,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b1150 STATE ladybug=(0,5) DEAD | Zorg=(5,7) NORMAL | Krok=(8,1) NORMAL | Blub=(8,1) NORMAL | Fizz=(7,2) NORMAL (human)
-b1175 STATE ladybug=(0,5) DEAD | Zorg=(4,9) NORMAL | Krok=(9,1) NORMAL | Blub=(9,1) NORMAL | Fizz=(7,2) NORMAL (human)
-b1200 STATE ladybug=(0,5) DEAD | Zorg=(3,9) NORMAL | Krok=(10,1) NORMAL | Blub=(10,1) NORMAL | Fizz=(7,2) NORMAL (human)
-b1225 STATE ladybug=(0,5) DEAD | Zorg=(3,7) NORMAL | Krok=(11,0) NORMAL | Blub=(11,1) NORMAL | Fizz=(7,2) NORMAL (human)
-b1250 STATE ladybug=(0,5) DEAD | Zorg=(3,6) NORMAL | Krok=(11,0) NORMAL | Blub=(11,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b1275 STATE ladybug=(0,5) DEAD | Zorg=(3,5) NORMAL | Krok=(12,0) NORMAL | Blub=(10,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b1300 STATE ladybug=(0,5) DEAD | Zorg=(4,4) NORMAL | Krok=(13,0) NORMAL | Blub=(10,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b1325 STATE ladybug=(3,5) DEAD | Zorg=(3,3) NORMAL | Krok=(14,0) NORMAL | Blub=(10,4) NORMAL | Fizz=(7,2) NORMAL (human)
-b1350 STATE ladybug=(6,5) DEAD | Zorg=(2,3) NORMAL | Krok=(14,1) NORMAL | Blub=(9,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b1375 STATE ladybug=(9,5) DEAD | Zorg=(2,2) NORMAL | Krok=(13,2) NORMAL | Blub=(9,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b1400 STATE ladybug=(12,5) DEAD | Zorg=(3,3) NORMAL | Krok=(12,2) NORMAL | Blub=(9,6) NORMAL | Fizz=(7,2) NORMAL (human)
-b1425 STATE ladybug=(14,5) DEAD | Zorg=(4,3) NORMAL | Krok=(11,2) NORMAL | Blub=(9,7) NORMAL | Fizz=(7,2) NORMAL (human)
-b1450 STATE ladybug=(14,4) DEAD | Zorg=(3,5) NORMAL | Krok=(11,2) NORMAL | Blub=(9,8) NORMAL | Fizz=(7,2) NORMAL (human)
-b1475 STATE ladybug=(14,1) DEAD | Zorg=(3,5) NORMAL | Krok=(10,3) NORMAL | Blub=(8,9) NORMAL | Fizz=(7,2) NORMAL (human)
-b1500 STATE ladybug=(14,0) DEAD | Zorg=(3,7) NORMAL | Krok=(10,3) NORMAL | Blub=(7,9) NORMAL | Fizz=(7,2) NORMAL (human)
-b1525 STATE ladybug=(14,0) DEAD | Zorg=(3,8) NORMAL | Krok=(10,4) NORMAL | Blub=(6,9) NORMAL | Fizz=(7,2) NORMAL (human)
-b1535 SOUND MENU_MUSIC
-b1550 STATE ladybug=(14,0) DEAD | Zorg=(1,9) NORMAL | Krok=(11,5) NORMAL | Blub=(5,9) NORMAL | Fizz=(7,2) NORMAL (human)
-b1575 STATE ladybug=(14,0) DEAD | Zorg=(1,7) NORMAL | Krok=(11,6) NORMAL | Blub=(5,7) NORMAL | Fizz=(7,2) NORMAL (human)
-b1600 STATE ladybug=(13,0) DEAD | Zorg=(1,6) NORMAL | Krok=(11,7) NORMAL | Blub=(5,6) NORMAL | Fizz=(7,2) NORMAL (human)
-b1625 STATE ladybug=(11,0) DEAD | Zorg=(0,5) NORMAL | Krok=(11,8) NORMAL | Blub=(5,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b1650 STATE ladybug=(11,0) DEAD | Zorg=(0,4) NORMAL | Krok=(10,9) NORMAL | Blub=(4,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b1675 STATE ladybug=(11,0) DEAD | Zorg=(0,2) NORMAL | Krok=(9,9) NORMAL | Blub=(3,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b1700 STATE ladybug=(11,0) DEAD | Zorg=(0,1) NORMAL | Krok=(8,9) NORMAL | Blub=(3,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b1725 STATE ladybug=(11,0) DEAD | Zorg=(0,0) NORMAL | Krok=(7,9) NORMAL | Blub=(3,6) NORMAL | Fizz=(7,2) NORMAL (human)
-b1750 STATE ladybug=(11,0) DEAD | Zorg=(2,0) NORMAL | Krok=(7,9) NORMAL | Blub=(3,7) NORMAL | Fizz=(7,2) NORMAL (human)
-b1775 STATE ladybug=(11,3) DEAD | Zorg=(3,0) NORMAL | Krok=(7,10) NORMAL | Blub=(3,8) NORMAL | Fizz=(7,2) NORMAL (human)
-b1800 STATE ladybug=(11,3) DEAD | Zorg=(4,1) NORMAL | Krok=(7,11) NORMAL | Blub=(2,9) NORMAL | Fizz=(7,2) NORMAL (human)
-b1825 STATE ladybug=(11,3) DEAD | Zorg=(5,1) NORMAL | Krok=(8,11) NORMAL | Blub=(1,9) NORMAL | Fizz=(7,2) NORMAL (human)
-b1850 STATE ladybug=(11,3) DEAD | Zorg=(6,0) NORMAL | Krok=(9,11) NORMAL | Blub=(1,8) NORMAL | Fizz=(7,2) NORMAL (human)
-b1875 STATE ladybug=(11,3) DEAD | Zorg=(7,0) NORMAL | Krok=(9,12) NORMAL | Blub=(1,7) NORMAL | Fizz=(7,2) NORMAL (human)
-b1900 STATE ladybug=(11,3) DEAD | Zorg=(8,1) NORMAL | Krok=(9,13) NORMAL | Blub=(1,6) NORMAL | Fizz=(7,2) NORMAL (human)
-b1925 STATE ladybug=(11,3) DEAD | Zorg=(8,2) NORMAL | Krok=(10,13) NORMAL | Blub=(1,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b1950 STATE ladybug=(11,3) DEAD | Zorg=(8,4) NORMAL | Krok=(11,13) NORMAL | Blub=(0,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b1975 STATE ladybug=(11,3) DEAD | Zorg=(6,5) NORMAL | Krok=(11,14) NORMAL | Blub=(0,4) NORMAL | Fizz=(7,2) NORMAL (human)
-b2000 STATE ladybug=(11,3) DEAD | Zorg=(6,4) NORMAL | Krok=(12,14) NORMAL | Blub=(0,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2025 STATE ladybug=(11,3) DEAD | Zorg=(6,2) NORMAL | Krok=(13,14) NORMAL | Blub=(0,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2050 STATE ladybug=(11,2) DEAD | Zorg=(6,2) NORMAL | Krok=(14,13) NORMAL | Blub=(0,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2075 STATE ladybug=(11,0) DEAD | Zorg=(8,2) NORMAL | Krok=(14,12) NORMAL | Blub=(1,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2100 STATE ladybug=(11,0) DEAD | Zorg=(8,3) NORMAL | Krok=(14,11) NORMAL | Blub=(2,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2125 STATE ladybug=(11,0) DEAD | Zorg=(7,5) NORMAL | Krok=(14,10) NORMAL | Blub=(2,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2150 STATE ladybug=(11,0) DEAD | Zorg=(6,5) NORMAL | Krok=(14,9) NORMAL | Blub=(4,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2175 STATE ladybug=(11,0) DEAD | Zorg=(6,3) NORMAL | Krok=(13,8) NORMAL | Blub=(4,4) NORMAL | Fizz=(7,2) NORMAL (human)
-b2200 STATE ladybug=(11,0) DEAD | Zorg=(6,1) NORMAL | Krok=(13,7) NORMAL | Blub=(4,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b2225 STATE ladybug=(11,0) DEAD | Zorg=(6,0) NORMAL | Krok=(13,7) NORMAL | Blub=(5,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b2250 STATE ladybug=(11,0) DEAD | Zorg=(7,0) NORMAL | Krok=(13,7) NORMAL | Blub=(6,4) NORMAL | Fizz=(7,2) NORMAL (human)
-b2275 STATE ladybug=(11,0) DEAD | Zorg=(8,0) NORMAL | Krok=(13,7) NORMAL | Blub=(6,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2300 STATE ladybug=(11,0) DEAD | Zorg=(9,1) NORMAL | Krok=(13,8) NORMAL | Blub=(6,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2325 STATE ladybug=(11,0) DEAD | Zorg=(10,1) NORMAL | Krok=(13,9) NORMAL | Blub=(6,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2350 STATE ladybug=(11,0) DEAD | Zorg=(11,0) NORMAL | Krok=(14,9) NORMAL | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2375 STATE ladybug=(11,0) DEAD | Zorg=(13,0) NORMAL | Krok=(14,10) NORMAL | Blub=(8,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2400 STATE ladybug=(11,0) DEAD | Zorg=(14,0) NORMAL | Krok=(14,11) NORMAL | Blub=(8,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2425 STATE ladybug=(11,3) DEAD | Zorg=(13,2) NORMAL | Krok=(13,12) NORMAL | Blub=(8,4) NORMAL | Fizz=(7,2) NORMAL (human)
-b2450 STATE ladybug=(11,3) DEAD | Zorg=(12,2) NORMAL | Krok=(12,12) NORMAL | Blub=(8,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b2475 STATE ladybug=(11,3) DEAD | Zorg=(11,1) NORMAL | Krok=(11,12) NORMAL | Blub=(9,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b2500 STATE ladybug=(11,3) DEAD | Zorg=(10,1) NORMAL | Krok=(11,12) NORMAL | Blub=(10,4) NORMAL | Fizz=(7,2) NORMAL (human)
-b2525 STATE ladybug=(11,3) DEAD | Zorg=(8,1) NORMAL | Krok=(11,13) NORMAL | Blub=(10,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2550 STATE ladybug=(11,3) DEAD | Zorg=(8,2) NORMAL | Krok=(11,14) NORMAL | Blub=(10,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2575 STATE ladybug=(11,3) DEAD | Zorg=(8,3) NORMAL | Krok=(12,14) NORMAL | Blub=(11,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2600 STATE ladybug=(11,3) DEAD | Zorg=(7,5) NORMAL | Krok=(13,14) NORMAL | Blub=(11,1) NORMAL | Fizz=(7,2) NORMAL (human)
-b2625 STATE ladybug=(11,3) DEAD | Zorg=(6,5) NORMAL | Krok=(14,13) NORMAL | Blub=(11,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b2650 STATE ladybug=(11,3) DEAD | Zorg=(6,3) NORMAL | Krok=(14,12) NORMAL | Blub=(11,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b2675 STATE ladybug=(11,3) DEAD | Zorg=(6,2) NORMAL | Krok=(13,12) NORMAL | Blub=(12,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b2700 STATE ladybug=(11,3) DEAD | Zorg=(7,2) NORMAL | Krok=(12,12) NORMAL | Blub=(13,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b2725 STATE ladybug=(11,3) DEAD | Zorg=(8,1) NORMAL | Krok=(11,12) NORMAL | Blub=(14,0) NORMAL | Fizz=(7,2) NORMAL (human)
-b2750 STATE ladybug=(11,3) DEAD | Zorg=(7,0) NORMAL | Krok=(11,13) NORMAL | Blub=(14,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2775 STATE ladybug=(11,3) DEAD | Zorg=(6,0) NORMAL | Krok=(11,14) NORMAL | Blub=(12,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2800 STATE ladybug=(11,2) DEAD | Zorg=(5,1) NORMAL | Krok=(12,14) NORMAL | Blub=(11,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2825 STATE ladybug=(11,0) DEAD | Zorg=(3,1) NORMAL | Krok=(13,14) NORMAL | Blub=(11,2) NORMAL | Fizz=(7,2) NORMAL (human)
-b2850 STATE ladybug=(11,0) DEAD | Zorg=(3,1) NORMAL | Krok=(14,13) NORMAL | Blub=(10,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2875 STATE ladybug=(11,0) DEAD | Zorg=(2,2) NORMAL | Krok=(14,12) NORMAL | Blub=(10,3) NORMAL | Fizz=(7,2) NORMAL (human)
-b2900 STATE ladybug=(11,0) DEAD | Zorg=(2,3) NORMAL | Krok=(13,12) NORMAL | Blub=(10,4) NORMAL | Fizz=(7,2) NORMAL (human)
-b2925 STATE ladybug=(11,0) DEAD | Zorg=(2,2) NORMAL | Krok=(12,12) NORMAL | Blub=(9,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b2950 STATE ladybug=(11,0) DEAD | Zorg=(2,3) NORMAL | Krok=(11,12) NORMAL | Blub=(9,5) NORMAL | Fizz=(7,2) NORMAL (human)
-b2969 SOUND MENU_MUSIC
-b2975 STATE ladybug=(11,0) DEAD | Zorg=(3,3) NORMAL | Krok=(11,12) NORMAL | Blub=(9,6) NORMAL | Fizz=(7,2) NORMAL (human)
-b3000 STATE ladybug=(11,0) DEAD | Zorg=(4,4) NORMAL | Krok=(10,13) NORMAL | Blub=(9,7) NORMAL | Fizz=(7,2) NORMAL (human)
+b0844 SCORE 12 (+1)
+b0844 SOUND LADYBUG_CHOMP
+b0850 STATE ladybug=(8,5) NORMAL | Zorg=(13,2) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(12,5) NORMAL | Fizz=(6,2) NORMAL
+b0852 SCORE 13 (+1)
+b0852 SOUND LADYBUG_CHOMP
+b0860 SCORE 14 (+1)
+b0860 SOUND LADYBUG_CHOMP
+b0868 SCORE 15 (+1)
+b0868 SOUND LADYBUG_CHOMP
+b0875 STATE ladybug=(12,5) NORMAL | Zorg=(12,2) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(13,5) NORMAL | Fizz=(6,2) NORMAL
+b0876 SCORE 16 (+1)
+b0876 SOUND LADYBUG_CHOMP
+b0884 SCORE 17 (+1)
+b0884 SOUND LADYBUG_CHOMP
+b0886 LADYBUG DYING
+b0886 SOUND LADYBUG_IS_DYING
+b0900 STATE ladybug=(13,5) DYING | Zorg=(11,2) NORMAL | Krok=(14,4) NORMAL (human) | Blub=(13,5) NORMAL | Fizz=(6,3) NORMAL
+b0925 LADYBUG DEAD
+b0925 STATE ladybug=(13,5) DEAD | Zorg=(11,2) NORMAL | Krok=(14,4) NORMAL (human) | Blub=(13,5) NORMAL | Fizz=(6,3) NORMAL
+b0926 LIVES 1
+b0926 LADYBUG NORMAL
+b0927 SOUND GAME_SIREN_0
+b0950 STATE ladybug=(7,11) NORMAL | Zorg=(6,1) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(6,2) NORMAL | Fizz=(8,2) NORMAL
+b0975 STATE ladybug=(7,11) NORMAL | Zorg=(4,1) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(6,3) NORMAL | Fizz=(8,1) NORMAL
+b1000 STATE ladybug=(6,11) NORMAL | Zorg=(3,1) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(6,4) NORMAL | Fizz=(9,1) NORMAL
+b1025 STATE ladybug=(5,11) NORMAL | Zorg=(3,2) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(5,5) NORMAL | Fizz=(10,1) NORMAL
+b1050 STATE ladybug=(5,11) NORMAL | Zorg=(2,3) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(4,5) NORMAL | Fizz=(11,0) NORMAL
+b1075 STATE ladybug=(5,11) NORMAL | Zorg=(1,2) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(3,5) NORMAL | Fizz=(11,0) NORMAL
+b1100 STATE ladybug=(5,11) NORMAL | Zorg=(0,2) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(2,5) NORMAL | Fizz=(12,0) NORMAL
+b1125 STATE ladybug=(5,11) NORMAL | Zorg=(0,0) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(1,5) NORMAL | Fizz=(13,0) NORMAL
+b1150 STATE ladybug=(5,11) NORMAL | Zorg=(1,0) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(1,5) NORMAL | Fizz=(13,0) NORMAL
+b1158 SCORE 18 (+1)
+b1158 SOUND LADYBUG_CHOMP
+b1166 SCORE 19 (+1)
+b1166 SOUND LADYBUG_CHOMP
+b1175 STATE ladybug=(5,13) NORMAL | Zorg=(2,0) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(1,6) NORMAL | Fizz=(12,0) NORMAL
+b1200 STATE ladybug=(5,13) NORMAL | Zorg=(3,1) NORMAL | Krok=(6,2) NORMAL (human) | Blub=(0,7) NORMAL | Fizz=(11,0) NORMAL
+b1215 SOUND COMMON_TELEPORT
+b1225 STATE ladybug=(5,13) NORMAL | Zorg=(4,1) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(13,7) NORMAL | Fizz=(11,0) NORMAL
+b1250 STATE ladybug=(5,13) NORMAL | Zorg=(6,1) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(13,6) NORMAL | Fizz=(11,1) NORMAL
+b1275 STATE ladybug=(5,13) NORMAL | Zorg=(6,2) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(13,5) NORMAL | Fizz=(11,2) NORMAL
+b1300 STATE ladybug=(5,13) NORMAL | Zorg=(6,4) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(13,5) NORMAL | Fizz=(11,2) NORMAL
+b1308 SCORE 20 (+1)
+b1308 SOUND LADYBUG_CHOMP
+b1325 STATE ladybug=(6,13) NORMAL | Zorg=(6,5) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(14,4) NORMAL | Fizz=(11,1) NORMAL
+b1350 STATE ladybug=(6,13) NORMAL | Zorg=(8,5) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(14,3) NORMAL | Fizz=(10,1) NORMAL
+b1375 STATE ladybug=(6,13) NORMAL | Zorg=(10,4) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(14,2) NORMAL | Fizz=(9,1) NORMAL
+b1400 STATE ladybug=(6,13) NORMAL | Zorg=(10,3) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(14,1) NORMAL | Fizz=(8,1) NORMAL
+b1425 STATE ladybug=(6,13) NORMAL | Zorg=(11,2) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(14,0) NORMAL | Fizz=(8,0) NORMAL
+b1450 STATE ladybug=(6,13) NORMAL | Zorg=(11,2) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(13,0) NORMAL | Fizz=(7,0) NORMAL
+b1475 STATE ladybug=(6,13) NORMAL | Zorg=(13,2) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(12,0) NORMAL | Fizz=(6,0) NORMAL
+b1500 STATE ladybug=(6,13) NORMAL | Zorg=(14,1) NORMAL | Krok=(6,5) NORMAL (human) | Blub=(11,0) NORMAL | Fizz=(6,0) NORMAL
+b1525 STATE ladybug=(6,13) NORMAL | Zorg=(13,0) NORMAL | Krok=(9,5) NORMAL (human) | Blub=(11,1) NORMAL | Fizz=(6,1) NORMAL
+b1550 STATE ladybug=(6,13) NORMAL | Zorg=(12,0) NORMAL | Krok=(12,5) NORMAL (human) | Blub=(9,1) NORMAL | Fizz=(7,2) NORMAL
+b1575 STATE ladybug=(6,13) NORMAL | Zorg=(11,0) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(8,1) NORMAL | Fizz=(8,2) NORMAL
+b1600 STATE ladybug=(5,13) NORMAL | Zorg=(9,1) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(8,0) NORMAL | Fizz=(8,3) NORMAL
+b1616 SCORE 21 (+1)
+b1616 SOUND LADYBUG_CHOMP
+b1624 SCORE 22 (+1)
+b1624 SOUND LADYBUG_CHOMP
+b1625 STATE ladybug=(3,13) NORMAL | Zorg=(8,1) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(7,0) NORMAL | Fizz=(8,4) NORMAL
+b1650 STATE ladybug=(3,13) NORMAL | Zorg=(7,0) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(6,0) NORMAL | Fizz=(7,5) NORMAL
+b1675 STATE ladybug=(3,13) NORMAL | Zorg=(6,0) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(6,0) NORMAL | Fizz=(6,5) NORMAL
+b1700 STATE ladybug=(3,13) NORMAL | Zorg=(6,1) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(5,1) NORMAL | Fizz=(5,5) NORMAL
+b1725 STATE ladybug=(3,13) NORMAL | Zorg=(6,2) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(4,1) NORMAL | Fizz=(5,5) NORMAL
+b1750 STATE ladybug=(3,13) NORMAL | Zorg=(8,1) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(3,1) NORMAL | Fizz=(5,6) NORMAL
+b1758 SCORE 23 (+1)
+b1758 SOUND LADYBUG_CHOMP
+b1775 STATE ladybug=(3,14) NORMAL | Zorg=(9,1) NORMAL | Krok=(14,5) NORMAL (human) | Blub=(3,1) NORMAL | Fizz=(5,7) NORMAL
+b1800 STATE ladybug=(3,14) NORMAL | Zorg=(10,1) NORMAL | Krok=(14,4) NORMAL (human) | Blub=(2,2) NORMAL | Fizz=(5,8) NORMAL
+b1825 STATE ladybug=(3,14) NORMAL | Zorg=(11,2) NORMAL | Krok=(14,1) NORMAL (human) | Blub=(1,2) NORMAL | Fizz=(5,9) NORMAL
+b1850 STATE ladybug=(3,14) NORMAL | Zorg=(10,3) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(0,2) NORMAL | Fizz=(6,9) NORMAL
+b1875 STATE ladybug=(3,14) NORMAL | Zorg=(10,4) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(0,2) NORMAL | Fizz=(7,9) NORMAL
+b1900 STATE ladybug=(3,14) NORMAL | Zorg=(9,5) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(0,3) NORMAL | Fizz=(7,10) NORMAL
+b1925 STATE ladybug=(3,14) NORMAL | Zorg=(7,5) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(0,4) NORMAL | Fizz=(7,11) NORMAL
+b1950 STATE ladybug=(3,14) NORMAL | Zorg=(6,5) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(0,5) NORMAL | Fizz=(7,11) NORMAL
+b1975 STATE ladybug=(3,14) NORMAL | Zorg=(6,3) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(1,5) NORMAL | Fizz=(7,10) NORMAL
+b2000 STATE ladybug=(3,14) NORMAL | Zorg=(6,1) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(1,6) NORMAL | Fizz=(7,9) NORMAL
+b2025 STATE ladybug=(3,14) NORMAL | Zorg=(5,1) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(1,7) NORMAL | Fizz=(7,9) NORMAL
+b2050 STATE ladybug=(3,13) NORMAL | Zorg=(3,1) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(1,8) NORMAL | Fizz=(8,9) NORMAL
+b2066 SCORE 24 (+1)
+b2066 SOUND LADYBUG_CHOMP
+b2075 STATE ladybug=(3,12) NORMAL | Zorg=(3,1) NORMAL | Krok=(14,0) NORMAL (human) | Blub=(0,9) NORMAL | Fizz=(8,9) NORMAL
+b2100 STATE ladybug=(3,12) NORMAL | Zorg=(2,3) NORMAL | Krok=(13,0) NORMAL (human) | Blub=(0,9) NORMAL | Fizz=(7,9) NORMAL
+b2125 STATE ladybug=(3,12) NORMAL | Zorg=(2,2) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,11) NORMAL | Fizz=(6,9) NORMAL
+b2150 STATE ladybug=(3,12) NORMAL | Zorg=(0,2) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,12) NORMAL | Fizz=(5,9) NORMAL
+b2175 STATE ladybug=(3,12) NORMAL | Zorg=(0,3) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,13) NORMAL | Fizz=(3,9) NORMAL
+b2200 STATE ladybug=(2,12) NORMAL | Zorg=(0,4) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,14) NORMAL | Fizz=(3,8) NORMAL
+b2208 SCORE 25 (+1)
+b2208 SOUND LADYBUG_CHOMP
+b2216 SCORE 26 (+1)
+b2216 SOUND LADYBUG_CHOMP
+b2224 SCORE 27 (+1)
+b2224 SOUND LADYBUG_CHOMP
+b2225 STATE ladybug=(0,12) NORMAL | Zorg=(1,5) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,14) NORMAL | Fizz=(3,8) NORMAL
+b2250 STATE ladybug=(0,12) NORMAL | Zorg=(1,6) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,13) NORMAL | Fizz=(3,9) NORMAL
+b2275 STATE ladybug=(0,12) NORMAL | Zorg=(1,8) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,12) NORMAL | Fizz=(4,9) NORMAL
+b2283 LADYBUG DYING
+b2283 SOUND LADYBUG_IS_DYING
+b2300 STATE ladybug=(0,12) DYING | Zorg=(1,8) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,12) NORMAL | Fizz=(4,9) NORMAL
+b2322 LADYBUG DEAD
+b2323 STATUS GAME_END
+b2323 LIVES 0
+b2324 STATUS GAME_ENDING
+b2325 STATE ladybug=(0,12) DEAD | Zorg=(1,8) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,12) NORMAL | Fizz=(4,9) NORMAL
+b2350 STATE ladybug=(0,12) DEAD | Zorg=(1,8) NORMAL | Krok=(11,0) NORMAL (human) | Blub=(0,12) NORMAL | Fizz=(4,9) NORMAL
+b2362 STATUS PROGRAM_PRESENTATION
+b2362 SCORE 0 (-27)
+b2362 LIVES 3
+b2375 STATE ladybug=(0,12) DEAD | Zorg=(7,2) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(7,2) NORMAL | Fizz=(7,2) NORMAL
+b2400 STATE ladybug=(0,12) DEAD | Zorg=(8,0) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(8,1) NORMAL | Fizz=(8,1) NORMAL
+b2425 STATE ladybug=(0,14) DEAD | Zorg=(7,0) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(8,1) NORMAL | Fizz=(8,0) NORMAL
+b2450 STATE ladybug=(0,14) DEAD | Zorg=(6,0) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(9,1) NORMAL | Fizz=(7,0) NORMAL
+b2475 STATE ladybug=(0,14) DEAD | Zorg=(4,1) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(10,1) NORMAL | Fizz=(6,0) NORMAL
+b2500 STATE ladybug=(0,14) DEAD | Zorg=(3,1) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(11,0) NORMAL | Fizz=(6,0) NORMAL
+b2525 STATE ladybug=(0,14) DEAD | Zorg=(2,0) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(11,0) NORMAL | Fizz=(5,1) NORMAL
+b2550 STATE ladybug=(0,14) DEAD | Zorg=(1,0) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(12,0) NORMAL | Fizz=(4,1) NORMAL
+b2575 STATE ladybug=(0,14) DEAD | Zorg=(0,0) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(13,0) NORMAL | Fizz=(3,1) NORMAL
+b2600 STATE ladybug=(0,14) DEAD | Zorg=(0,1) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(14,0) NORMAL | Fizz=(3,1) NORMAL
+b2625 STATE ladybug=(3,14) DEAD | Zorg=(0,3) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(14,1) NORMAL | Fizz=(2,2) NORMAL
+b2650 STATE ladybug=(3,14) DEAD | Zorg=(0,5) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(13,2) NORMAL | Fizz=(1,2) NORMAL
+b2675 STATE ladybug=(3,14) DEAD | Zorg=(1,5) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(11,2) NORMAL | Fizz=(0,1) NORMAL
+b2700 STATE ladybug=(3,14) DEAD | Zorg=(0,7) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(11,2) NORMAL | Fizz=(0,0) NORMAL
+b2725 STATE ladybug=(3,14) DEAD | Zorg=(0,7) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(10,3) NORMAL | Fizz=(0,0) NORMAL
+b2750 STATE ladybug=(3,14) DEAD | Zorg=(1,8) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(10,3) NORMAL | Fizz=(1,0) NORMAL
+b2775 STATE ladybug=(3,14) DEAD | Zorg=(0,9) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(10,4) NORMAL | Fizz=(2,0) NORMAL
+b2797 SOUND MENU_MUSIC
+b2800 STATE ladybug=(3,13) DEAD | Zorg=(0,10) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(10,5) NORMAL | Fizz=(3,0) NORMAL
+b2825 STATE ladybug=(3,12) DEAD | Zorg=(0,11) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(11,5) NORMAL | Fizz=(3,1) NORMAL
+b2850 STATE ladybug=(3,12) DEAD | Zorg=(1,12) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(12,5) NORMAL | Fizz=(3,2) NORMAL
+b2875 STATE ladybug=(3,12) DEAD | Zorg=(3,12) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(13,5) NORMAL | Fizz=(2,3) NORMAL
+b2900 STATE ladybug=(3,12) DEAD | Zorg=(3,13) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(13,6) NORMAL | Fizz=(2,2) NORMAL
+b2925 STATE ladybug=(3,12) DEAD | Zorg=(1,14) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(13,7) NORMAL | Fizz=(2,2) NORMAL
+b2950 STATE ladybug=(3,12) DEAD | Zorg=(0,14) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(13,7) NORMAL | Fizz=(3,2) NORMAL
+b2975 STATE ladybug=(3,12) DEAD | Zorg=(0,12) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(13,6) NORMAL | Fizz=(2,3) NORMAL
+b2992 SOUND MENU_MUSIC
+b3000 STATE ladybug=(3,12) DEAD | Zorg=(0,11) NORMAL | Krok=(7,2) NORMAL (human) | Blub=(13,5) NORMAL | Fizz=(2,2) NORMAL

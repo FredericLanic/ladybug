@@ -47,15 +47,17 @@ public final class GameScreens {
 		inGame = new InGameScreen(characters, bodies, popups);
 		var gameOver = new GameOverScreen(bodies, text, messages);
 		var victory = new VictoryScreen(text, messages);
-		screens.put(GameStatus.PROGRAM_STARTING, new WelcomeScreen(characters, text, messages));
+		var presentation = new PresentationScreen(bodies, text, messages, preferences,
+		        new MenuScreen(menu, text, messages, preferences, characters.ladybug(), clickZones), chaseStrip);
+		// le démarrage montre déjà le menu : pas d'écran d'accueil, ni de labyrinthe entre les deux
+		screens.put(GameStatus.PROGRAM_STARTING, presentation);
+		screens.put(GameStatus.PROGRAM_PRESENTATION_START, presentation);
+		screens.put(GameStatus.PROGRAM_PRESENTATION, presentation);
 		screens.put(GameStatus.ASK_FORCE_END_GAME,
 		        new AskForceEndScreen(bodies, characters.ladybug(), text, messages));
 		screens.put(GameStatus.GAME_STARTING, new GetReadyScreen(text, messages));
 		screens.put(GameStatus.LEVEL_STARTING, new LevelStartScreen(bodies, characters.ladybug(), text, messages));
 		screens.put(GameStatus.PROGRAM_LOBBY, new RoomScreen(room, characters, menuText, messages));
-		screens.put(GameStatus.PROGRAM_PRESENTATION, new PresentationScreen(bodies, text, messages, preferences,
-		        new MenuScreen(menu, text, messages, preferences, characters.ladybug(), clickZones),
-		        chaseStrip));
 		screens.put(GameStatus.GAME_ENDING, gameOver);
 		screens.put(GameStatus.GAME_END, gameOver);
 		screens.put(GameStatus.GAME_WON, victory);

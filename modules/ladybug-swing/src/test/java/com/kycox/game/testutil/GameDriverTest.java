@@ -40,8 +40,8 @@ class GameDriverTest {
 	void theGameGoesFromPresentationToInGameLikeWithTheKeyboard() {
 		try (var game = GameDriver.start(42, saveDirectory)) {
 			var presentation = game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
-			// 2,5 s d'écran d'accueil = 63 battements
-			assertThat(presentation).isBetween(63, 66);
+			// plus d'écran d'accueil : le menu vient au battement suivant
+			assertThat(presentation).isBetween(1, 3);
 
 			game.beat();
 			game.keys().startGame(); // entrée Solo
