@@ -249,13 +249,15 @@ class OnlineSessionTest {
 		session.ready(true);
 		session.expectPlayers(3);
 		session.chooseLadybugCount(2);
+		session.changeSettings(new GameSettings(true, 3));
 		session.launch();
 		session.move(MoveDirection.LEFT);
 
 		assertThat(sent).containsExactly(new ClientMessage.Hello(Protocol.VERSION),
 		        new ClientMessage.CreateSession(2, SETTINGS), new ClientMessage.Leave(),
 		        new ClientMessage.JoinSession("XY45"), new ClientMessage.Leave(), new ClientMessage.ChooseCharacter("Ladybug"), new ClientMessage.Ready(true),
-		        new ClientMessage.ExpectPlayers(3), new ClientMessage.SetLadybugCount(2), new ClientMessage.Start(),
+		        new ClientMessage.ExpectPlayers(3), new ClientMessage.SetLadybugCount(2),
+		        new ClientMessage.ChangeSettings(new GameSettings(true, 3)), new ClientMessage.Start(),
 		        new ClientMessage.Move(MoveDirection.LEFT));
 	}
 
