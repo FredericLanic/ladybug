@@ -23,6 +23,7 @@ import java.util.Optional;
 
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.view.ghost.GhostsBodyImages;
+import com.kycox.game.menu.ClickZones.Bounds;
 import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 
@@ -32,9 +33,9 @@ import com.kycox.game.tools.GameMainConstants;
  * de la même façon.
  */
 final class SeatRowPainter {
-	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
-	/** Les lignes d'un joueur sont en plus petit, pour tenir dans 15 cases. */
-	private static final float TEXT_SIZE = 24f;
+	/** L'image du personnage, carrée. */
+	private static final int ICON_SIZE = 20;
+	private static final int GAP = 8;
 	private static final Color ORGANIZER = Color.yellow;
 
 	/**
@@ -72,30 +73,25 @@ final class SeatRowPainter {
 		this.ladybugColors = ladybugColors;
 	}
 
-	void draw(Graphics2D g2d, ScreenFrame frame, Line line, int baseline) {
-		g2d.setFont(text.metrics().getFont().deriveFont(TEXT_SIZE));
+	/** @param row la ligne, de la marge gauche à la marge droite du cadre */
+	void draw(Graphics2D g2d, ScreenFrame frame, Line line, Bounds row) {
+		var metrics = text.metrics();
+		var baseline = MenuLayout.baselineIn(metrics, row.y(), row.height());
+		g2d.setFont(metrics.getFont());
 		g2d.setColor(line.organizer() ? ORGANIZER : Color.white);
-		drawImage(g2d, frame, line, baseline);
-		drawTexts(g2d, line, baseline);
-	}
-
-	private void drawImage(Graphics2D g2d, ScreenFrame frame, Line line, int baseline) {
 		imageOf(line.character(), frame)
-		        .ifPresent(image -> g2d.drawImage(image, BLOCK, baseline - BLOCK + 4, BLOCK - 4, BLOCK - 4, null));
+		        .ifPresent(image -> g2d.drawImage(image, row.x(), row.y() + (row.height() - ICON_SIZE) / 2, ICON_SIZE,
+		                ICON_SIZE, null));
+		g2d.drawString(nameOf(line.character()), row.x() + ICON_SIZE + GAP, baseline);
+		g2d.drawString(line.holderLabel(),
+		        row.x() + row.width() - metrics.stringWidth(line.holderLabel()), baseline);
 	}
 
-	private void drawTexts(Graphics2D g2d, Line line, int baseline) {
-		var character = line.character();
-		g2d.drawString(character == null ? messages.get("room.watching") : label(character), BLOCK * 5 / 2, baseline);
-		g2d.drawString(line.holderLabel(), BLOCK * 9, baseline);
-	}
-
-	/** Le nom à la façon de la police du jeu : « Zorg » devient « zORG ». */
-	private String label(String character) {
-		if ("Ladybug".equals(character)) {
-			return messages.get("room.ladybug");
+	private String nameOf(String character) {
+		if (character == null) {
+			return messages.get("room.watching");
 		}
-		return character.substring(0, 1).toLowerCase() + character.substring(1).toUpperCase();
+		return "Ladybug".equals(character) ? messages.get("room.ladybug") : character;
 	}
 
 	/** Le fantôme ou le Ladybug, dans sa couleur. */

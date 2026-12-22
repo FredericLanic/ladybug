@@ -18,9 +18,7 @@ package com.kycox.game.engine.view.screen;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 
 import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.ClickZones.Bounds;
@@ -32,13 +30,12 @@ import com.kycox.game.menu.DesktopMenu.OnlineEntry;
  * « Code [____] [Rejoindre] ». Le bouton du cadre choisi est rempli de bleu, comme l'entrée choisie du menu.
  */
 final class OnlineForm {
-	private static final Font CONTROL_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
 	private static final BasicStroke STROKE = new BasicStroke(2);
 	private static final int ARC = 16;
 	private static final int FRAME_HEIGHT = 56;
 	/** D'un cadre au suivant : sa hauteur et 8 pixels de marge. */
 	private static final int FRAME_PITCH = 64;
-	private static final int CONTROL_HEIGHT = 28;
+	private static final int CONTROL_HEIGHT = ControlBox.HEIGHT;
 	private static final int GAP = 8;
 	private static final int PLAYERS_WIDTH = 56;
 	private static final int CODE_WIDTH = 72;
@@ -48,13 +45,15 @@ final class OnlineForm {
 	private final DesktopMenu menu;
 	private final CenteredText labels;
 	private final CenteredText controls;
+	private final ControlBox controlBox;
 	private final ScreenMessages messages;
 	private final ClickZones clickZones;
 
 	OnlineForm(DesktopMenu menu, CenteredText labels, ScreenMessages messages, ClickZones clickZones) {
 		this.menu = menu;
 		this.labels = labels;
-		this.controls = labels.withFont(CONTROL_FONT);
+		this.controls = labels.withFont(MenuLayout.CONTROL_FONT);
+		this.controlBox = new ControlBox(controls);
 		this.messages = messages;
 		this.clickZones = clickZones;
 	}
@@ -70,9 +69,9 @@ final class OnlineForm {
 		var button = messages.get("menu.online.create");
 		var row = new Row(frame, top, label, PLAYERS_WIDTH, button);
 		row.drawFrameAndLabel(g2d);
-		drawControl(g2d, row.control(), Integer.toString(menu.onlinePlayers()), false);
+		controlBox.draw(g2d, row.control(), Integer.toString(menu.onlinePlayers()), ControlBox.State.NORMAL);
 		drawArrow(g2d, row.control());
-		drawControl(g2d, row.button(), button, menu.selectedOnlineEntry() == OnlineEntry.CREATE);
+		controlBox.draw(g2d, row.button(), button, stateOf(menu.selectedOnlineEntry() == OnlineEntry.CREATE));
 		clickZones.add(row.control(), () -> menu.hover(OnlineEntry.CREATE), menu::clickPlayers);
 		clickZones.add(row.button(), () -> menu.hover(OnlineEntry.CREATE), () -> menu.click(OnlineEntry.CREATE));
 	}
@@ -83,11 +82,11 @@ final class OnlineForm {
 		var row = new Row(frame, top, label, CODE_WIDTH, button);
 		var focused = menu.selectedOnlineEntry() == OnlineEntry.JOIN;
 		row.drawFrameAndLabel(g2d);
-		drawControl(g2d, row.control(), menu.code().cells(), false);
+		controlBox.draw(g2d, row.control(), menu.code().cells(), ControlBox.State.NORMAL);
 		if (focused) {
 			drawCursor(g2d, row.control());
 		}
-		drawControl(g2d, row.button(), button, focused);
+		controlBox.draw(g2d, row.button(), button, stateOf(focused));
 		clickZones.add(row.control(), () -> menu.hover(OnlineEntry.JOIN), menu::clickCode);
 		clickZones.add(row.button(), () -> menu.hover(OnlineEntry.JOIN), () -> menu.click(OnlineEntry.JOIN));
 	}
@@ -124,7 +123,7 @@ final class OnlineForm {
 		}
 
 		void drawFrameAndLabel(Graphics2D g2d) {
-			withSmoothEdges(g2d, () -> {
+			SmoothEdges.draw(g2d, () -> {
 				g2d.setStroke(STROKE);
 				g2d.setColor(EntryBox.FRAME);
 				g2d.drawRoundRect(frame.x(), frame.y(), frame.width(), frame.height(), ARC, ARC);
@@ -135,29 +134,15 @@ final class OnlineForm {
 		}
 	}
 
-	/** Un cadre bleu autour d'un texte, rempli de bleu quand le contrôle est celui qui a la main. */
-	private void drawControl(Graphics2D g2d, Bounds bounds, String text, boolean filled) {
-		withSmoothEdges(g2d, () -> {
-			if (filled) {
-				g2d.setColor(EntryBox.FRAME);
-				g2d.fillRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
-			}
-			g2d.setStroke(STROKE);
-			g2d.setColor(EntryBox.FRAME);
-			g2d.drawRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
-		});
-		var metrics = controls.metrics();
-		g2d.setFont(metrics.getFont());
-		g2d.setColor(Color.white);
-		g2d.drawString(text, bounds.x() + (bounds.width() - metrics.stringWidth(text)) / 2,
-		        MenuLayout.baselineIn(metrics, bounds.y() - (MenuLayout.BOX_HEIGHT - CONTROL_HEIGHT) / 2));
+	private static ControlBox.State stateOf(boolean focused) {
+		return focused ? ControlBox.State.FOCUSED : ControlBox.State.NORMAL;
 	}
 
 	/** Le triangle des listes, à droite du nombre. */
 	private void drawArrow(Graphics2D g2d, Bounds list) {
 		var x = list.x() + list.width() - 2 * ARROW_SIZE - 4;
 		var y = list.y() + (CONTROL_HEIGHT - ARROW_SIZE) / 2;
-		withSmoothEdges(g2d, () -> {
+		SmoothEdges.draw(g2d, () -> {
 			g2d.setColor(Color.white);
 			g2d.fillPolygon(new int[] { x, x + 2 * ARROW_SIZE, x + ARROW_SIZE }, new int[] { y, y, y + ARROW_SIZE }, 3);
 		});
@@ -174,14 +159,5 @@ final class OnlineForm {
 		var y = field.y() + field.height() - 6;
 		g2d.setColor(Color.yellow);
 		g2d.drawLine(from, y, to, y);
-	}
-
-	private static void withSmoothEdges(Graphics2D g2d, Runnable drawing) {
-		var previousStroke = g2d.getStroke();
-		var previousAntialiasing = g2d.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
-		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-		drawing.run();
-		g2d.setStroke(previousStroke);
-		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, previousAntialiasing);
 	}
 }

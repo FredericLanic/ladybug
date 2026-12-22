@@ -43,7 +43,6 @@ import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.OnlineGame;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
-import com.kycox.game.engine.view.images.GameFont;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.CopyFeedback;
@@ -89,15 +88,14 @@ class OnlineRoomScreenTest {
 		when(snapshot.maze().nbrBlocksByLine()).thenReturn(BLOCKS);
 		when(snapshot.maze().nbrLines()).thenReturn(BLOCKS);
 		when(snapshot.ghosts()).thenReturn(List.of());
-		frame = new ScreenFrame(snapshot, null);
+		frame = ScreenFrame.inWindow(snapshot, null, BLOCKS * GameMainConstants.BLOCK_SIZE, 720);
 		var metricsSource = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
-		text = new CenteredText(GameFont.PACFONT.getDefaultFont(), metricsSource::getFontMetrics);
-		when(g2d.getFont()).thenReturn(GameFont.PACFONT.getDefaultFont());
+		text = new CenteredText(MenuLayout.TEXT_FONT, metricsSource::getFontMetrics);
+		when(g2d.getFont()).thenReturn(MenuLayout.TEXT_FONT);
 		when(g2d.getFontMetrics(any())).thenReturn(metricsSource.getFontMetrics());
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
-		screen = new OnlineRoomScreen(mode, characters, mock(BodiesDrawing.class), text, messages,
-		        new CopyRow(text, clickZones, copyFeedback));
+		screen = new OnlineRoomScreen(mode, characters, text, messages, new CopyRow(text, clickZones, copyFeedback));
 		when(session.code()).thenReturn(Optional.of("K3M9"));
 		when(session.playerName()).thenReturn(Optional.of(ME));
 	}
@@ -129,13 +127,13 @@ class OnlineRoomScreenTest {
 	}
 
 	@Test
-	void theRoomShowsTheCodeInTheSystemFontAndTheCounts() {
+	void theRoomShowsTheCodeAndTheCounts() {
 		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
 
 		screen.draw(g2d, frame);
 
 		assertThat(drawnTexts()).contains("K3M9");
-		assertThat(askedKeys).contains("room.online.title", "room.online.code", "room.online.players",
+		assertThat(askedKeys).contains("room.online.code", "room.online.players",
 		        "room.ladybugs", "room.online.you", "room.online.seat.ready", "room.online.waiting",
 		        "room.online.change");
 	}
@@ -161,7 +159,7 @@ class OnlineRoomScreenTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(drawnTexts()).contains("K3M9", "https://jeu.exemple.fr/?session=K3M9");
+		assertThat(drawnTexts()).contains("K3M9").anyMatch(shown -> shown.startsWith("https://"));
 		assertThat(askedKeys).contains("room.online.code", "room.online.invitation");
 	}
 
@@ -175,14 +173,15 @@ class OnlineRoomScreenTest {
 	}
 
 	@Test
-	void aLongLinkShrinksToFitTheScreen() {
+	void aLongLinkIsCutWithAnEllipsisToFitTheRow() {
 		var longLink = "https://un-serveur-au-nom-vraiment-tres-long.exemple.fr/?session=K3M9";
 		when(session.invitation()).thenReturn(Optional.of(longLink));
 		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
 
 		screen.draw(g2d, frame);
 
-		assertThat(drawnTexts()).contains(longLink);
+		assertThat(drawnTexts()).anyMatch(shown -> shown.endsWith("…") && longLink.startsWith(shown.substring(0, shown.length() - 1)))
+		        .doesNotContain(longLink);
 	}
 
 	@Test

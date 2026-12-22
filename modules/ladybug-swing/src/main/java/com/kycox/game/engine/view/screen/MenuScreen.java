@@ -17,7 +17,6 @@
 package com.kycox.game.engine.view.screen;
 
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,8 +32,6 @@ import com.kycox.game.preferences.LocalPreferences;
 
 /** Le menu d'accueil, dessiné d'après l'état de {@link DesktopMenu} : le titre, puis les entrées encadrées. */
 final class MenuScreen {
-	/** La police du menu est celle de la page web : une police simple de 16 pixels. */
-	private static final Font MENU_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
 	private static final String TITLE = "Ladybug";
 	private static final Color FAILURE = Color.red;
 	private static final Color YELLOW = Color.yellow;
@@ -54,7 +51,7 @@ final class MenuScreen {
 	        LadybugView ladybug, ClickZones clickZones) {
 		this.clickZones = clickZones;
 		this.menu = menu;
-		this.text = text.withFont(MENU_FONT);
+		this.text = text.withFont(MenuLayout.TEXT_FONT);
 		this.messages = messages;
 		this.preferences = preferences;
 		this.ladybug = ladybug;

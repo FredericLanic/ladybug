@@ -324,109 +324,169 @@ dessin setComposite
 agonie forget « Ladybug »
 == PROGRAM_LOBBY / DEAD
 dessin create
-dessin translate 52 0
-dessin getComposite
-dessin drawImage [fantôme] 1 1
-dessin setComposite
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.title » 8 -102
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.ladybugs  » -8 -42
+dessin translate 0 0
 dessin getStroke
-dessin setColor #ff808080
+dessin getRenderingHint
+dessin setRenderingHint
 dessin setStroke
-dessin drawOval 0 26 36 36
-dessin drawLine 9 44 27 44
-dessin drawLine 18 35 18 53
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 78 300 52 16 16
 dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.ladybugs » -40 110
 dessin getStroke
-dessin setColor #ff808080
+dessin getRenderingHint
+dessin setRenderingHint
 dessin setStroke
-dessin drawOval 0 70 36 36
-dessin drawLine 9 88 27 88
+dessin setColor #ff444444
+dessin drawRoundRect 128 90 28 28 16 16
 dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « − » 138 110
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 164 90 40 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 180 110
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 90 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 110
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.needLadybug » -16 108
+dessin drawString « room.needLadybug » 36 158
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.join » 12 168
+dessin drawString « room.join » 64 186
 == PROGRAM_LOBBY / DYING
 dessin create
-dessin translate 52 0
-dessin getComposite
-dessin drawImage [fantôme] 1 1
-dessin setComposite
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.title » 8 -102
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.ladybugs  » -8 -42
+dessin translate 0 0
 dessin getStroke
-dessin setColor #ff808080
+dessin getRenderingHint
+dessin setRenderingHint
 dessin setStroke
-dessin drawOval 0 26 36 36
-dessin drawLine 9 44 27 44
-dessin drawLine 18 35 18 53
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 78 300 52 16 16
 dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.ladybugs » -40 110
 dessin getStroke
-dessin setColor #ff808080
+dessin getRenderingHint
+dessin setRenderingHint
 dessin setStroke
-dessin drawOval 0 70 36 36
-dessin drawLine 9 88 27 88
+dessin setColor #ff444444
+dessin drawRoundRect 128 90 28 28 16 16
 dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « − » 138 110
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 164 90 40 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 180 110
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 90 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 110
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.needLadybug » -16 108
+dessin drawString « room.needLadybug » 36 158
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.join » 12 168
+dessin drawString « room.join » 64 186
 == PROGRAM_LOBBY / NORMAL
 dessin create
-dessin translate 52 0
-dessin getComposite
-dessin drawImage [fantôme] 1 1
-dessin setComposite
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.title » 8 -102
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.ladybugs  » -8 -42
+dessin translate 0 0
 dessin getStroke
-dessin setColor #ff808080
+dessin getRenderingHint
+dessin setRenderingHint
 dessin setStroke
-dessin drawOval 0 26 36 36
-dessin drawLine 9 44 27 44
-dessin drawLine 18 35 18 53
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 78 300 52 16 16
 dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.ladybugs » -40 110
 dessin getStroke
-dessin setColor #ff808080
+dessin getRenderingHint
+dessin setRenderingHint
 dessin setStroke
-dessin drawOval 0 70 36 36
-dessin drawLine 9 88 27 88
+dessin setColor #ff444444
+dessin drawRoundRect 128 90 28 28 16 16
 dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « − » 138 110
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 164 90 40 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 180 110
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 90 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 110
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.needLadybug » -16 108
+dessin drawString « room.needLadybug » 36 158
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.join » 12 168
+dessin drawString « room.join » 64 186
 == PROGRAM_PRESENTATION / DEAD
 dessin create
 dessin translate 0 0

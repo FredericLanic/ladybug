@@ -19,7 +19,6 @@ package com.kycox.game.engine.view.screen;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 
 import com.kycox.game.menu.ClickZones;
 
@@ -60,18 +59,15 @@ final class EntryBox {
 	/** Le cadre, centré dans la zone de dessin, puis le texte au centre du cadre. */
 	void draw(Graphics2D g2d, ScreenFrame frame, String label, int boxTop, State state) {
 		var bounds = boundsOf(frame, boxTop);
-		var previousStroke = g2d.getStroke();
-		var previousAntialiasing = g2d.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
-		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-		if (state == State.SELECTED) {
-			g2d.setColor(FRAME);
-			g2d.fillRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
-		}
-		g2d.setStroke(FRAME_STROKE);
-		g2d.setColor(state == State.UNAVAILABLE ? UNAVAILABLE_FRAME : FRAME);
-		g2d.drawRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
-		g2d.setStroke(previousStroke);
-		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, previousAntialiasing);
+		SmoothEdges.draw(g2d, () -> {
+			if (state == State.SELECTED) {
+				g2d.setColor(FRAME);
+				g2d.fillRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
+			}
+			g2d.setStroke(FRAME_STROKE);
+			g2d.setColor(state == State.UNAVAILABLE ? UNAVAILABLE_FRAME : FRAME);
+			g2d.drawRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
+		});
 		text.line(g2d, frame, label, MenuLayout.baselineIn(text.metrics(), boxTop),
 		        state == State.UNAVAILABLE ? UNAVAILABLE_TEXT : Color.white);
 	}
