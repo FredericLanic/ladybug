@@ -164,3 +164,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 17/12/2026 — PC : mise en ligne sur Render (W8, #281 à #287), débit mesuré, piste B (images en différence) cadrée
 - 19/12/2026 — PC : images en différence (#288), tampon de lecture (#291), scan du projet terminé (#292 à #303), clôture complète, plus de Pac-Man ni des anciens noms de fantômes
 - 20/12/2026 — PC : tranche 6, règles de la salle dans le cœur (6b)
+- 22/12/2026 — PC : menu du bureau et salles comme la page web (#328, #329), clôture légère
