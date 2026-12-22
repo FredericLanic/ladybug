@@ -196,3 +196,8 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Sans équivalent** : le titre des salles est supprimé (la page web n'en a pas) ; les clés `room.title` et `room.online.title` disparaissent.
 - **Écarts avec le plan** : la salle du poste n'a pas de zones cliquables (comme avant) ; aucune image de personnage dans les tests, vérifiée sur une image hors écran sans les images du jeu.
 - **Leçon (22/12/2026)** : `mvn verify -rf :module` résout les modules en amont depuis `~/.m2`, donc des classes périmées : après un changement qui traverse des modules, relancer un `verify` complet (jamais `install` dans un worktree).
+
+## Piège : LADYBUG_ACCESS_CODE défini pendant le build (Frédéric, 22/12/2026)
+- **Symptôme** : si la variable d'environnement `LADYBUG_ACCESS_CODE` est définie dans la session PowerShell, 6 tests de `ladybug-server` échouent (`WRONG_CODE`, 401, 302) et les modules desktop et swing sont sautés.
+- **Cause** : le serveur lit le code d'accès dans cette variable ; les tests, qui attendent un serveur sans code, se heurtent à un refus.
+- **Remède** : `Remove-Item Env:LADYBUG_ACCESS_CODE` avant `mvn clean package` (ou `verify`), puis la remettre pour jouer en ligne. Ne jamais écrire sa valeur dans le dépôt, ni dans une leçon.
