@@ -611,4 +611,22 @@ class DesktopMenuTest {
 
 		assertThat(menu.isRoomSettingsOpen()).isFalse();
 	}
+
+	@Test
+	void clickingSettingsAgainClosesTheSettings() {
+		openSettings();
+
+		menu.click(SETTINGS);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+	}
+
+	@Test
+	void clickingAnotherEntryWhileTheSettingsAreOpenClosesThemThenOpensIt() {
+		openSettings();
+
+		menu.click(CREDITS);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
+	}
 }
