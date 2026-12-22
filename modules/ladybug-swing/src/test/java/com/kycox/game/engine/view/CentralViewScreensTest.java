@@ -167,6 +167,18 @@ class CentralViewScreensTest {
 	}
 
 	@Test
+	@DisplayName("les paramètres s'ouvrent sous le menu entier, comme sur la page web")
+	void settingsOpenUnderTheWholeMenu() {
+		openMenuEntry(DesktopMenu.Entry.SETTINGS);
+
+		paint(GameStatus.PROGRAM_PRESENTATION);
+
+		verify(messages).getMessage("menu.solo");
+		verify(messages).getMessage("menu.credits");
+		verify(messages).getMessage("menu.lamp");
+	}
+
+	@Test
 	@DisplayName("la lampe allumée s'affiche dans les paramètres")
 	void settingsShowTheLitLamp() {
 		openMenuEntry(DesktopMenu.Entry.SETTINGS);

@@ -85,13 +85,14 @@ public class DesktopMenu {
 	}
 
 	/**
-	 * Un clic sur une entrée de l'écran principal : la choisir, puis la valider. Quand les cadres « en ligne » sont
-	 * ouverts, le clic les referme d'abord ; sur « Multijoueur », il ne fait que cela.
+	 * Un clic sur une entrée de l'écran principal : la choisir, puis la valider. Quand un cadre est ouvert sous le menu
+	 * (« en ligne » ou « Paramètres »), le clic le referme d'abord ; sur l'entrée qui l'a ouvert, il ne fait que cela.
 	 */
 	public void click(Entry entry) {
-		if (screen == Screen.ONLINE && isAvailable(entry)) {
+		if (hasFormOpenUnderTheMenu() && isAvailable(entry)) {
+			var closesOnly = entry == openedBy(screen);
 			screen = Screen.MAIN;
-			if (entry == Entry.WEB_MULTIPLAYER) {
+			if (closesOnly) {
 				return;
 			}
 		}
@@ -99,6 +100,15 @@ public class DesktopMenu {
 		if (screen == Screen.MAIN && selectedEntry == entry) {
 			apply(MenuCommand.CONFIRM);
 		}
+	}
+
+	private boolean hasFormOpenUnderTheMenu() {
+		return screen == Screen.ONLINE || screen == Screen.SETTINGS;
+	}
+
+	/** L'entrée du menu qui ouvre cet écran. */
+	private static Entry openedBy(Screen formScreen) {
+		return formScreen == Screen.ONLINE ? Entry.WEB_MULTIPLAYER : Entry.SETTINGS;
 	}
 
 	/** La souris est sur une ligne de « Paramètres » : elle devient la ligne choisie. */

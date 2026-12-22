@@ -64,7 +64,7 @@ final class MenuScreen {
 		        ladybug.getStaticView(ChaseStrip.MENU_LADYBUG_COLOR));
 		drawLines(g2d, frame, switch (menu.screen()) {
 		case MAIN, ONLINE, ONLINE_STATUS -> mainLines();
-		case SETTINGS -> settingsLines();
+		case SETTINGS -> append(mainLines(), settingsLines());
 		case CREDITS -> creditsLines();
 		case ONLINE_CODE -> codeLines();
 		});
@@ -116,7 +116,7 @@ final class MenuScreen {
 	private List<Line> mainLines() {
 		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(label(entry), kindOf(entry),
 		        () -> menu.hover(entry), () -> menu.click(entry))).toList();
-		if (showsOnlineForm()) {
+		if (showsOnlineForm() || menu.screen() == DesktopMenu.Screen.SETTINGS) {
 			return lines;
 		}
 		var hint = preferences.isAtLeastOneXboxOneConnected() ? "f1OrViewForHelp" : "f1ForHelp";
@@ -178,7 +178,11 @@ final class MenuScreen {
 	}
 
 	private static List<Line> append(List<Line> lines, Line last) {
-		return Stream.concat(lines.stream(), Stream.of(last)).toList();
+		return append(lines, List.of(last));
+	}
+
+	private static List<Line> append(List<Line> lines, List<Line> more) {
+		return Stream.concat(lines.stream(), more.stream()).toList();
 	}
 
 	/** Les lignes, l'une sous l'autre sous le titre, chacune dans la place d'un bouton. */
