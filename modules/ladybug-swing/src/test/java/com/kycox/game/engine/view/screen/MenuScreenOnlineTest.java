@@ -203,7 +203,20 @@ class MenuScreenOnlineTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).containsExactly("menu.online.connecting", "menu.online.waking");
+		assertThat(askedKeys).contains("menu.online.connecting", "menu.online.waking");
+	}
+
+	@Test
+	void whileConnectingTheWholeMenuStaysUnderTheState() {
+		openOnline();
+		apply(MenuCommand.CONFIRM);
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("menu.solo", "menu.multiplayer.local", "menu.multiplayer.web", "menu.settings",
+		        "menu.credits", "menu.online.players", "menu.online.create", "menu.online.code.label",
+		        "menu.online.join");
+		assertThat(askedKeys).doesNotContain("f1ForHelp");
 	}
 
 	@Test
@@ -214,7 +227,7 @@ class MenuScreenOnlineTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).containsExactly("menu.online.wrong_access_code");
+		assertThat(askedKeys).contains("menu.online.wrong_access_code").doesNotContain("menu.online.waking");
 	}
 
 	@Test

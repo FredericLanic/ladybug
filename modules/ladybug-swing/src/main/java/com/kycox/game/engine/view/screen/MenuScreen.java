@@ -63,12 +63,16 @@ final class MenuScreen {
 		text.title(g2d, frame, TITLE, MenuLayout.titleBaseline(frame),
 		        ladybug.getStaticView(ChaseStrip.MENU_LADYBUG_COLOR));
 		drawLines(g2d, frame, switch (menu.screen()) {
-		case MAIN, ONLINE -> mainLines();
+		case MAIN, ONLINE, ONLINE_STATUS -> mainLines();
 		case SETTINGS -> settingsLines();
 		case CREDITS -> creditsLines();
 		case ONLINE_CODE -> codeLines();
-		case ONLINE_STATUS -> statusLines();
 		});
+	}
+
+	/** Les cadres « en ligne » restent sous le menu, y compris pendant la connexion. */
+	private boolean showsOnlineForm() {
+		return menu.screen() == DesktopMenu.Screen.ONLINE || menu.screen() == DesktopMenu.Screen.ONLINE_STATUS;
 	}
 
 	/** Ce qu'une ligne est : une entrée dans son cadre, ou un texte seul. */
@@ -112,7 +116,7 @@ final class MenuScreen {
 	private List<Line> mainLines() {
 		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(label(entry), kindOf(entry),
 		        () -> menu.hover(entry), () -> menu.click(entry))).toList();
-		if (menu.screen() == DesktopMenu.Screen.ONLINE) {
+		if (showsOnlineForm()) {
 			return lines;
 		}
 		var hint = preferences.isAtLeastOneXboxOneConnected() ? "f1OrViewForHelp" : "f1ForHelp";
@@ -192,8 +196,20 @@ final class MenuScreen {
 		for (var i = 0; i < lines.size(); i++) {
 			drawLine(g2d, frame, lines.get(i), MenuLayout.boxTop(frame, i));
 		}
-		if (menu.screen() == DesktopMenu.Screen.ONLINE) {
-			onlineForm.draw(g2d, frame, MenuLayout.boxTop(frame, lines.size()));
+		if (showsOnlineForm()) {
+			var formTop = MenuLayout.boxTop(frame, lines.size());
+			onlineForm.draw(g2d, frame, formTop);
+			if (menu.screen() == DesktopMenu.Screen.ONLINE_STATUS) {
+				drawStatus(g2d, frame, formTop + OnlineForm.HEIGHT);
+			}
+		}
+	}
+
+	/** L'état de la connexion, sous les cadres « en ligne ». */
+	private void drawStatus(Graphics2D g2d, ScreenFrame frame, int firstTop) {
+		var lines = statusLines();
+		for (var i = 0; i < lines.size(); i++) {
+			drawLine(g2d, frame, lines.get(i), MenuLayout.boxTopFrom(firstTop, i));
 		}
 	}
 

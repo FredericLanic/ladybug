@@ -35,6 +35,8 @@ final class OnlineForm {
 	private static final int FRAME_HEIGHT = 56;
 	/** D'un cadre au suivant : sa hauteur et 8 pixels de marge. */
 	private static final int FRAME_PITCH = 64;
+	/** La hauteur des deux cadres, « créer » et « rejoindre » : ce qui les suit se pose dessous. */
+	static final int HEIGHT = 2 * FRAME_PITCH;
 	private static final int CONTROL_HEIGHT = ControlBox.HEIGHT;
 	private static final int GAP = 8;
 	private static final int PLAYERS_WIDTH = 56;

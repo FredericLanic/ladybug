@@ -21,13 +21,16 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Image;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
 import org.springframework.context.ApplicationListener;
 
+import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.view.ghost.GhostView;
@@ -45,6 +48,9 @@ import jakarta.annotation.PostConstruct;
 @GuiComponent
 public class PageEndView extends JPanel implements ApplicationListener<EventGameModel>, MainGraphicStructure {
 	private static final long DURATION_MESSAGE_SHOWING = 800;
+	/** Les statuts du menu et de la salle, avant toute partie. */
+	private static final Set<GameStatus> BEFORE_THE_GAME = EnumSet.of(GameStatus.PROGRAM_PRESENTATION_START,
+	        GameStatus.PROGRAM_PRESENTATION, GameStatus.PROGRAM_LOBBY);
 	private final transient GameMessaging gameMessaging;
 	private final transient GhostView ghostView;
 	private final transient LadybugView ladybugView;
@@ -108,8 +114,14 @@ public class PageEndView extends JPanel implements ApplicationListener<EventGame
 		}
 	}
 
-	/** Les personnages dont les vies comptent : les Ladybug, puis les fantômes. */
+	/**
+	 * Les personnages dont les vies comptent : les Ladybug, puis les fantômes. Au menu et dans la salle, les vies ne
+	 * sont pas encore définies : le bandeau n'en montre aucune.
+	 */
 	private List<StatusGameView.PlayerLives> players() {
+		if (BEFORE_THE_GAME.contains(snapshot.status())) {
+			return List.of();
+		}
 		return snapshot.lives().stream().map(this::playerLives).toList();
 	}
 
