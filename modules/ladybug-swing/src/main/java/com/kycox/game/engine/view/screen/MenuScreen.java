@@ -114,23 +114,13 @@ final class MenuScreen {
 	}
 
 	private List<Line> mainLines() {
-		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(label(entry), kindOf(entry),
-		        () -> menu.hover(entry), () -> menu.click(entry))).toList();
+		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(EntryLabels.of(messages, entry),
+		        kindOf(entry), () -> menu.hover(entry), () -> menu.click(entry))).toList();
 		if (showsOnlineForm() || menu.screen() == DesktopMenu.Screen.SETTINGS) {
 			return lines;
 		}
 		var hint = preferences.isAtLeastOneXboxOneConnected() ? "f1OrViewForHelp" : "f1ForHelp";
 		return append(lines, Line.plain(messages.get(hint)));
-	}
-
-	private String label(DesktopMenu.Entry entry) {
-		return messages.get(switch (entry) {
-		case SOLO -> "menu.solo";
-		case LOCAL_MULTIPLAYER -> "menu.multiplayer.local";
-		case WEB_MULTIPLAYER -> "menu.multiplayer.web";
-		case SETTINGS -> "menu.settings";
-		case CREDITS -> "menu.credits";
-		});
 	}
 
 	private Kind kindOf(DesktopMenu.Entry entry) {

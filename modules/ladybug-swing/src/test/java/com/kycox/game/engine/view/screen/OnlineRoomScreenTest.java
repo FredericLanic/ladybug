@@ -48,6 +48,7 @@ import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
+import com.kycox.game.menu.MenuSettings;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.ServerMessage.LadybugSeat;
@@ -97,7 +98,7 @@ class OnlineRoomScreenTest {
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
 		screen = new OnlineRoomScreen(mode, characters, text, messages, new CopyRow(text, clickZones, copyFeedback),
-		        new RoomSettingsMenu(menu, text, messages, clickZones));
+		        new RoomMenu(menu, text, messages, clickZones));
 		when(session.code()).thenReturn(Optional.of("K3M9"));
 		when(session.playerName()).thenReturn(Optional.of(ME));
 	}
@@ -128,44 +129,54 @@ class OnlineRoomScreenTest {
 		assertThat(askedKeys).containsExactly("room.online.opening");
 	}
 
-	private void clickOnTheSettingsEntry() {
+	/** Un clic au milieu de la ligne des réglages de ce rang (0 : la lampe, 1 : le niveau de départ). */
+	private void clickOnTheSettingsRow(int index) {
 		var x = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
-		clickZones.click(x, MenuLayout.top(frame) + MenuLayout.BOX_HEIGHT / 2);
+		var firstRowTop = MenuLayout.boxTopFrom(MenuLayout.top(frame), DesktopMenu.Entry.values().length);
+		clickZones.click(x, MenuLayout.boxTopFrom(firstRowTop, index) + MenuLayout.BOX_HEIGHT / 2);
 	}
 
 	@Test
-	void theOrganizerOpensTheSettingsUnderTheEntryWithTheMouse() {
+	void theRoomShowsTheWholeMenuAndTheSettingsOfTheSession() {
 		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
-		screen.draw(g2d, frame);
-		clickOnTheSettingsEntry();
-		askedKeys.clear();
 
 		screen.draw(g2d, frame);
 
-		assertThat(menu.isRoomSettingsOpen()).isTrue();
-		assertThat(askedKeys).contains("menu.settings", "menu.lamp", "menu.off", "menu.start.level");
+		assertThat(askedKeys).contains("menu.solo", "menu.multiplayer.local", "menu.multiplayer.web", "menu.settings",
+		        "menu.credits", "menu.lamp", "menu.off", "menu.start.level");
 		assertThat(askedKeys).doesNotContain("menu.ladybugs");
 	}
 
 	@Test
-	void aGuestSeesTheSettingsEntryButCannotOpenIt() {
-		inTheRoom(false, 0, new Player("joueur-0", "Krok", true, true), new Player(ME, "Ladybug", true, false));
+	void theOrganizerChangesTheLampAndTheStartLevelWithTheMouse() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
 		screen.draw(g2d, frame);
 
-		clickOnTheSettingsEntry();
+		clickOnTheSettingsRow(0);
+		clickOnTheSettingsRow(1);
 
-		assertThat(askedKeys).contains("menu.settings");
-		assertThat(menu.isRoomSettingsOpen()).isFalse();
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2, 1));
 	}
 
 	@Test
-	void theSettingsStayClosedDuringTheCountdownEvenIfTheyWereOpen() {
-		menu.toggleRoomSettings();
-		inTheRoom(true, 3, new Player(ME, "Ladybug", true, true));
-
+	void aGuestSeesTheSettingsButCannotChangeThem() {
+		inTheRoom(false, 0, new Player("joueur-0", "Krok", true, true), new Player(ME, "Ladybug", true, false));
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).doesNotContain("menu.lamp");
+		clickOnTheSettingsRow(0);
+
+		assertThat(askedKeys).contains("menu.lamp", "menu.start.level");
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
+	}
+
+	@Test
+	void theSettingsCannotBeChangedDuringTheCountdown() {
+		inTheRoom(true, 3, new Player(ME, "Ladybug", true, true));
+		screen.draw(g2d, frame);
+
+		clickOnTheSettingsRow(1);
+
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
 	}
 
 	@Test
