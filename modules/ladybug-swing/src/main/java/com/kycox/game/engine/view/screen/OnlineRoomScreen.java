@@ -53,14 +53,16 @@ final class OnlineRoomScreen implements GameScreen {
 	private final ScreenMessages messages;
 	private final SeatRowPainter seatPainter;
 	private final CopyRow copyRow;
+	private final RoomSettingsMenu settingsMenu;
 	private final ControlBox countBox;
 	/** Les couleurs des Ladybug de la salle courante, lues par le dessin d'une ligne. */
 	private Map<String, LadybugColor> ladybugColors = Map.of();
 
 	/** @param text écrit avec la police du menu */
 	OnlineRoomScreen(ClientMode mode, CharacterViews characters, CenteredText text, ScreenMessages messages,
-	        CopyRow copyRow) {
+	        CopyRow copyRow, RoomSettingsMenu settingsMenu) {
 		this.copyRow = copyRow;
+		this.settingsMenu = settingsMenu;
 		this.mode = mode;
 		this.text = text;
 		this.messages = messages;
@@ -83,7 +85,8 @@ final class OnlineRoomScreen implements GameScreen {
 
 	private void draw(Graphics2D g2d, ScreenFrame frame, RoomPicture picture) {
 		ladybugColors = picture.ladybugColors();
-		var invite = drawInvitation(g2d, frame, picture);
+		var belowMenu = settingsMenu.draw(g2d, frame, MenuLayout.top(frame), canChangeSettings());
+		var invite = drawInvitation(g2d, frame, picture, belowMenu);
 		var room = new RoomFrame(frame, invite.nextTop(), 2 + picture.seats().size());
 		room.draw(g2d);
 		drawCount(g2d, room.row(0), messages.get("room.online.players"), picture.expectedPlayers());
@@ -95,10 +98,14 @@ final class OnlineRoomScreen implements GameScreen {
 		drawFooter(g2d, frame, picture, room.nextTop());
 	}
 
+	private boolean canChangeSettings() {
+		return mode.onlineRoom().map(OnlineRoom::canChangeSettings).orElse(false);
+	}
+
 	/** Le cadre du code et, si le serveur est connu, du lien d'invitation. */
-	private RoomFrame drawInvitation(Graphics2D g2d, ScreenFrame frame, RoomPicture picture) {
+	private RoomFrame drawInvitation(Graphics2D g2d, ScreenFrame frame, RoomPicture picture, int top) {
 		var hasLink = !picture.invitation().isEmpty();
-		var invite = new RoomFrame(frame, MenuLayout.top(frame), hasLink ? 2 : 1);
+		var invite = new RoomFrame(frame, top, hasLink ? 2 : 1);
 		invite.draw(g2d);
 		copyRow.draw(g2d, invite.row(0), messages.get("room.online.code"), picture.code(), CopyFeedback.Target.CODE,
 		        CODE_SIZE);

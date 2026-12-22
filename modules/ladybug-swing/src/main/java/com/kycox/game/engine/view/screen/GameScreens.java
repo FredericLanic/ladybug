@@ -43,7 +43,8 @@ public final class GameScreens {
 		this.mode = mode;
 		var menuText = text.withFont(MenuLayout.TEXT_FONT);
 		onlineRoom = new OnlineRoomScreen(mode, characters, menuText, messages,
-		        new CopyRow(menuText, clickZones, copyFeedback));
+		        new CopyRow(menuText, clickZones, copyFeedback),
+		        new RoomSettingsMenu(menu, menuText, messages, clickZones));
 		inGame = new InGameScreen(characters, bodies, popups);
 		var gameOver = new GameOverScreen(bodies, text, messages);
 		var victory = new VictoryScreen(text, messages);

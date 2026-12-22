@@ -72,6 +72,7 @@ class OnlineRoomScreenTest {
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final ClickZones clickZones = new ClickZones();
+	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30, 4);
 	private final List<String> copied = new ArrayList<>();
 	private long now = 10_000;
 	private final CopyFeedback copyFeedback = new CopyFeedback(copiedText -> copied.add(copiedText), () -> now);
@@ -95,7 +96,8 @@ class OnlineRoomScreenTest {
 		when(g2d.getFontMetrics(any())).thenReturn(metricsSource.getFontMetrics());
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
-		screen = new OnlineRoomScreen(mode, characters, text, messages, new CopyRow(text, clickZones, copyFeedback));
+		screen = new OnlineRoomScreen(mode, characters, text, messages, new CopyRow(text, clickZones, copyFeedback),
+		        new RoomSettingsMenu(menu, text, messages, clickZones));
 		when(session.code()).thenReturn(Optional.of("K3M9"));
 		when(session.playerName()).thenReturn(Optional.of(ME));
 	}
@@ -124,6 +126,46 @@ class OnlineRoomScreenTest {
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).containsExactly("room.online.opening");
+	}
+
+	private void clickOnTheSettingsEntry() {
+		var x = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
+		clickZones.click(x, MenuLayout.top(frame) + MenuLayout.BOX_HEIGHT / 2);
+	}
+
+	@Test
+	void theOrganizerOpensTheSettingsUnderTheEntryWithTheMouse() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+		screen.draw(g2d, frame);
+		clickOnTheSettingsEntry();
+		askedKeys.clear();
+
+		screen.draw(g2d, frame);
+
+		assertThat(menu.isRoomSettingsOpen()).isTrue();
+		assertThat(askedKeys).contains("menu.settings", "menu.lamp", "menu.off", "menu.start.level");
+		assertThat(askedKeys).doesNotContain("menu.ladybugs");
+	}
+
+	@Test
+	void aGuestSeesTheSettingsEntryButCannotOpenIt() {
+		inTheRoom(false, 0, new Player("joueur-0", "Krok", true, true), new Player(ME, "Ladybug", true, false));
+		screen.draw(g2d, frame);
+
+		clickOnTheSettingsEntry();
+
+		assertThat(askedKeys).contains("menu.settings");
+		assertThat(menu.isRoomSettingsOpen()).isFalse();
+	}
+
+	@Test
+	void theSettingsStayClosedDuringTheCountdownEvenIfTheyWereOpen() {
+		menu.toggleRoomSettings();
+		inTheRoom(true, 3, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).doesNotContain("menu.lamp");
 	}
 
 	@Test

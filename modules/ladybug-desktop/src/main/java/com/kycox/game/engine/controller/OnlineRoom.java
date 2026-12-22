@@ -199,6 +199,12 @@ public class OnlineRoom implements RoomControls {
 		return session.lobby().map(this::pictureOf);
 	}
 
+	/** Seul l'organisateur change les réglages, et plus une fois le décompte lancé, comme sur la page web. */
+	public boolean canChangeSettings() {
+		return picture().filter(picture -> picture.countdown() == 0).flatMap(RoomPicture::mySeat)
+		        .map(RoomPicture.Seat::organizer).orElse(false);
+	}
+
 	private RoomPicture pictureOf(ServerMessage.LobbyState state) {
 		var seats = seatsOf(state);
 		return new RoomPicture(session.code().orElse(""), session.invitation().orElse(""), seats, state.ladybugs().size(), state.expectedPlayers(),
