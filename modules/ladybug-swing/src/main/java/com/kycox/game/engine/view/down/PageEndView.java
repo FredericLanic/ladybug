@@ -49,8 +49,8 @@ import jakarta.annotation.PostConstruct;
 public class PageEndView extends JPanel implements ApplicationListener<EventGameModel>, MainGraphicStructure {
 	private static final long DURATION_MESSAGE_SHOWING = 800;
 	/** Les statuts du menu et de la salle, avant toute partie. */
-	private static final Set<GameStatus> BEFORE_THE_GAME = EnumSet.of(GameStatus.PROGRAM_PRESENTATION_START,
-	        GameStatus.PROGRAM_PRESENTATION, GameStatus.PROGRAM_LOBBY);
+	private static final Set<GameStatus> BEFORE_THE_GAME = EnumSet.of(GameStatus.PROGRAM_STARTING,
+	        GameStatus.PROGRAM_PRESENTATION_START, GameStatus.PROGRAM_PRESENTATION, GameStatus.PROGRAM_LOBBY);
 	private final transient GameMessaging gameMessaging;
 	private final transient GhostView ghostView;
 	private final transient LadybugView ladybugView;

@@ -107,7 +107,8 @@ class PageEndViewTest {
 	}
 
 	@ParameterizedTest
-	@EnumSource(value = GameStatus.class, names = { "PROGRAM_PRESENTATION", "PROGRAM_PRESENTATION_START", "PROGRAM_LOBBY" })
+	@EnumSource(value = GameStatus.class, names = { "PROGRAM_STARTING", "PROGRAM_PRESENTATION",
+	        "PROGRAM_PRESENTATION_START", "PROGRAM_LOBBY" })
 	@DisplayName("au menu et dans la salle, aucune vie n'est encore définie : le bandeau n'en montre pas")
 	void noLivesAreShownBeforeTheGame(GameStatus menuStatus) {
 		var statusGameView = mock(StatusGameView.class);

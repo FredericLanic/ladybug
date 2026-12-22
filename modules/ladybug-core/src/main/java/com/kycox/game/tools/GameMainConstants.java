@@ -54,8 +54,6 @@ public final class GameMainConstants {
 	public static final Position POINT_ZERO = new Position(0, 0);
 	// niveau pour la fenêtre de présentation
 	public static final int PRESENTATION_LEVEL = 3;
-	// durée d'affichage du message de bienvenue
-	public static final int PROGRAM_STARTING_MILLISECONDS = 2500;
 	// Score quand un fantôme est mangé
 	public static final int SCORE_EATEN_GHOST = 15;
 	// Score quand le niveau est terminé
