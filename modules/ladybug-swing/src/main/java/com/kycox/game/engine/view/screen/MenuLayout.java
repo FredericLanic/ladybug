@@ -38,6 +38,8 @@ final class MenuLayout {
 	static final int BOX_HEIGHT = 38;
 	/** D'un bouton au suivant : sa hauteur et 8 pixels de marge de chaque côté, qui se rejoignent. */
 	private static final int BOX_PITCH = 46;
+	/** L'espace ajouté avant et après la partie qui s'ouvre sous une entrée du menu. */
+	static final int SECTION_GAP = 12;
 
 	/** La police des textes du menu et des salles : celle de la page web, simple, de 16 pixels. */
 	static final Font TEXT_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 16);

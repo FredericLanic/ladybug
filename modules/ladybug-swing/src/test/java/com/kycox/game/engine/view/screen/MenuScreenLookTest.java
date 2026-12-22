@@ -145,7 +145,7 @@ class MenuScreenLookTest {
 	}
 
 	@Test
-	void theCreditsKeepTheirTextPlainAndTheReturnEntryFramed() {
+	void theCreditsOpenUnderTheirEntryAndKeepTheirTextPlain() {
 		when(actions.isOnlineAvailable()).thenReturn(true);
 		while (menu.selectedEntry() != DesktopMenu.Entry.CREDITS) {
 			menu.apply(MenuCommand.DOWN);
@@ -199,17 +199,8 @@ class MenuScreenLookTest {
 		zones.clear();
 		screen.draw(g2d, frame);
 
-		// les crédits n'ont qu'une zone : « Retour »
-		var hits = 0;
-		for (var y = 0; y < SIZE; y++) {
-			if (zones.hover(SIZE / 2, y)) {
-				hits++;
-			}
-		}
-		assertThat(hits).isBetween(20, 80);
-		for (var y = 0; menu.screen() == DesktopMenu.Screen.CREDITS && y < SIZE; y++) {
-			zones.click(SIZE / 2, y);
-		}
+		// les crédits sont du texte : seules les entrées du menu sont des zones, et celle des crédits les referme
+		zones.click(SIZE / 2, entryY(DesktopMenu.Entry.CREDITS.ordinal()));
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
 	}
 }

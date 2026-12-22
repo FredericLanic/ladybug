@@ -98,14 +98,37 @@ class MenuScreenOnlineTest {
 	}
 
 	@Test
+	void theSettingsOpenUnderTheirEntryAndPushTheCreditsDown() {
+		apply(MenuCommand.DOWN, MenuCommand.DOWN, MenuCommand.DOWN, MenuCommand.CONFIRM); // « Paramètres »
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.SETTINGS);
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.multiplayer.local",
+		        "menu.settings", "menu.lamp", "menu.off", "menu.start.level", "menu.ladybugs", "menu.return", "menu.credits");
+	}
+
+	@Test
+	void theCreditsOpenUnderTheirEntryWithoutAReturnEntry() {
+		apply(MenuCommand.DOWN, MenuCommand.DOWN, MenuCommand.DOWN, MenuCommand.DOWN, MenuCommand.CONFIRM);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.multiplayer.local",
+		        "menu.settings", "menu.credits", "credits.author", "credits.licence", "credits.source.code",
+		        "credits.sounds");
+	}
+
+	@Test
 	void theOnlineFramesOpenUnderTheEntriesWithoutTheHelpHint() {
 		openOnline();
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.multiplayer.local",
-		        "menu.settings", "menu.credits", "menu.online.players", "menu.online.create", "menu.online.code.label",
-		        "menu.online.join");
+		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.online.players",
+		        "menu.online.create", "menu.online.code.label", "menu.online.join", "menu.multiplayer.local",
+		        "menu.settings", "menu.credits");
 		assertThat(somethingIsDrawn()).isTrue();
 	}
 
@@ -121,7 +144,7 @@ class MenuScreenOnlineTest {
 	}
 
 	private int createFrameTop() {
-		return MenuLayout.boxTop(frame, DesktopMenu.Entry.values().length);
+		return MenuLayout.boxTop(frame, 2) + MenuLayout.SECTION_GAP;
 	}
 
 	@Test
@@ -152,7 +175,10 @@ class MenuScreenOnlineTest {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		assertThat(zones.click(frame.width() / 2, MenuLayout.boxTop(frame, 4) + 19)).isTrue();
+		var belowTheFrames = createFrameTop() + OnlineForm.HEIGHT + MenuLayout.SECTION_GAP;
+		var creditsTop = MenuLayout.boxTopFrom(belowTheFrames, 2);
+
+		assertThat(zones.click(frame.width() / 2, creditsTop + 19)).isTrue();
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
 	}

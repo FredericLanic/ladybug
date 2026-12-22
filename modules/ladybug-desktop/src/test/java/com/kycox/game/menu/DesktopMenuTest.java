@@ -514,7 +514,7 @@ class DesktopMenuTest {
 		menu.click(CREDITS);
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
-		menu.clickReturnOnCredits();
+		menu.click(CREDITS);
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
 	}
 
@@ -556,7 +556,6 @@ class DesktopMenuTest {
 	void aClickMeantForAnotherScreenIsIgnored() {
 		menu.click(CREDITS);
 
-		menu.click(SOLO);
 		menu.hover(DesktopMenu.Row.RETURN);
 		menu.click(DesktopMenu.Row.RETURN);
 		menu.hover(DesktopMenu.OnlineEntry.JOIN);
@@ -567,10 +566,12 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void clickingTheCreditsReturnOutsideTheCreditsDoesNothing() {
-		menu.clickReturnOnCredits();
+	void clickingAnotherEntryWhileTheCreditsAreOpenClosesThemAndOpensIt() {
+		menu.click(CREDITS);
 
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+		menu.click(SETTINGS);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.SETTINGS);
 	}
 
 	@Test
