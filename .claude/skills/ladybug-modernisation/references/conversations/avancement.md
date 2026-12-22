@@ -67,3 +67,4 @@
 - 16/12/2026 : sons libres CC0, vies réservées aux joueurs (protocole 10) et tags sur les tests (PR #276 à #279) ; 1682 tests Java ; suite : tranche 6, le bureau Swing.
 - 17/12/2026 : W8 (mise en ligne) terminée : Render gratuit, code d'accès, limites, Dockerfile, en-têtes de sécurité (PR #281 à #287) ; suite W10, images en différence (`etape-w10-delta`, B1 faite).
 - 19/12 : chantier du scan du projet terminé (PR #291 à #303) : tampon de lecture, Sonar, refactorings C à F sous golden master, D38, règles dans CLAUDE.md.
+- 22/12/2026 : menu du bureau (#328) et salles (#329) au rendu de la page web : fenêtre sans labyrinthe, police simple, cadres de 300 px, formulaire en ligne avec le nombre de joueurs ; suite possible : survol et saisie du code, `ScreenFrame`.
