@@ -58,6 +58,7 @@ public class DesktopMenu {
 	private int onlinePlayers = DEFAULT_ONLINE_PLAYERS;
 	private final CodeEntry code = new CodeEntry();
 	private OnlineProgress progress = OnlineProgress.CONNECTING;
+	private boolean roomSettingsOpen;
 
 	public DesktopMenu(MenuActions actions, int lastLevel, int maxLadybugs) {
 		this.actions = actions;
@@ -222,6 +223,29 @@ public class DesktopMenu {
 	/** La salle du serveur est quittée : le menu reprend sur l'écran « en ligne ». */
 	public void backToOnlineScreen() {
 		screen = Screen.ONLINE;
+		roomSettingsOpen = false;
+	}
+
+	/** @return vrai quand les réglages sont ouverts sous le menu de la salle du serveur */
+	public boolean isRoomSettingsOpen() {
+		return roomSettingsOpen;
+	}
+
+	/** Un clic sur « Paramètres » dans la salle du serveur : ouvrir ou refermer les réglages (la souris seule). */
+	public void toggleRoomSettings() {
+		roomSettingsOpen = !roomSettingsOpen;
+	}
+
+	/**
+	 * Un clic sur une ligne des réglages de la salle : la lampe et le niveau passent à la valeur suivante, et la salle
+	 * en est prévenue. Les autres lignes n'ont rien à régler ici (le nombre de Ladybug a sa place dans la salle).
+	 */
+	public void clickRoomRow(Row row) {
+		if (row == Row.LIT_LAMP || row == Row.START_LEVEL) {
+			selectedRow = row;
+			changeValue(1);
+			actions.changeRoomSettings(settings);
+		}
 	}
 
 	private void applyOnMain(MenuCommand command) {
@@ -344,6 +368,7 @@ public class DesktopMenu {
 	private void connecting() {
 		progress = OnlineProgress.CONNECTING;
 		screen = Screen.ONLINE_STATUS;
+		roomSettingsOpen = false;
 	}
 
 	/** Échap abandonne la connexion ; valider ne fait que fermer un échec. */

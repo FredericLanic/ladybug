@@ -88,6 +88,12 @@ public class GameMenuActions implements MenuActions {
 	}
 
 	@Override
+	public void changeRoomSettings(MenuSettings settings) {
+		connector.session().ifPresent(
+		        session -> session.changeSettings(new GameSettings(settings.litLamp(), settings.startLevel())));
+	}
+
+	@Override
 	public void cancelOnline() {
 		connector.cancel();
 	}

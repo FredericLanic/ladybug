@@ -169,4 +169,23 @@ class GameMenuActionsTest {
 
 		verify(connector).cancel();
 	}
+
+	@Test
+	void changingTheRoomSettingsTellsTheSession() {
+		var session = mock(OnlineSession.class);
+		when(connector.session()).thenReturn(Optional.of(session));
+
+		actions.changeRoomSettings(new MenuSettings(true, 5, 1));
+
+		verify(session).changeSettings(new GameSettings(true, 5));
+	}
+
+	@Test
+	void changingTheRoomSettingsWithoutSessionDoesNothing() {
+		when(connector.session()).thenReturn(Optional.empty());
+
+		actions.changeRoomSettings(new MenuSettings(true, 5, 1));
+
+		verify(connector).session();
+	}
 }

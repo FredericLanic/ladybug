@@ -119,6 +119,32 @@ class OnlineRoomTest {
 	}
 
 	@Test
+	void theOrganizerCanChangeTheSettingsBeforeTheCountdown() {
+		receive(lobby(false, 2, 0, player(ME, "Ladybug", false, true)));
+
+		assertThat(room.canChangeSettings()).isTrue();
+	}
+
+	@Test
+	void aGuestCannotChangeTheSettings() {
+		receive(lobby(false, 2, 0, player("joueur-0", "Krok", false, true), player(ME, "Ladybug", false, false)));
+
+		assertThat(room.canChangeSettings()).isFalse();
+	}
+
+	@Test
+	void nobodyChangesTheSettingsDuringTheCountdown() {
+		receive(lobby(true, 2, 3, player(ME, "Ladybug", true, true)));
+
+		assertThat(room.canChangeSettings()).isFalse();
+	}
+
+	@Test
+	void theSettingsCannotBeChangedBeforeTheServerDescribesTheRoom() {
+		assertThat(room.canChangeSettings()).isFalse();
+	}
+
+	@Test
 	void theCountdownIsShown() {
 		receive(lobby(true, 2, 3, player(ME, "Ladybug", true, true)));
 

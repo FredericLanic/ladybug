@@ -188,6 +188,11 @@ public class OnlineSession implements GameTransport.Listener {
 		send(new ClientMessage.SetLadybugCount(count));
 	}
 
+	/** Change la lampe et le niveau de départ de la salle ; le serveur n'écoute que l'organisateur. */
+	public void changeSettings(GameSettings settings) {
+		send(new ClientMessage.ChangeSettings(settings));
+	}
+
 	public void launch() {
 		send(new ClientMessage.Start());
 	}

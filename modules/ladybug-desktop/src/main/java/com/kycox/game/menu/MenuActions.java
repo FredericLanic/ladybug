@@ -38,6 +38,9 @@ public interface MenuActions {
 	/** Se connecte au serveur et y rejoint la session de ce code ; même contrat que {@link #createOnline}. */
 	void joinOnline(String code, Consumer<OnlineProgress> progress);
 
+	/** Dans la salle du serveur, change la lampe et le niveau de départ ; le serveur n'écoute que l'organisateur. */
+	void changeRoomSettings(MenuSettings settings);
+
 	/** Abandonne la connexion en cours, ou quitte la session. */
 	void cancelOnline();
 

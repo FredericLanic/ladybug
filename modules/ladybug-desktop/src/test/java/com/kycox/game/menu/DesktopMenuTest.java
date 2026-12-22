@@ -572,4 +572,43 @@ class DesktopMenuTest {
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
 	}
+
+	@Test
+	void theRoomSettingsOpenAndCloseWithTheMouse() {
+		assertThat(menu.isRoomSettingsOpen()).isFalse();
+
+		menu.toggleRoomSettings();
+		assertThat(menu.isRoomSettingsOpen()).isTrue();
+
+		menu.toggleRoomSettings();
+		assertThat(menu.isRoomSettingsOpen()).isFalse();
+	}
+
+	@Test
+	void clickingARoomRowChangesItsValueAndTellsTheRoom() {
+		menu.clickRoomRow(DesktopMenu.Row.LIT_LAMP);
+		menu.clickRoomRow(DesktopMenu.Row.START_LEVEL);
+
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2, 1));
+		verify(actions).changeRoomSettings(new MenuSettings(true, 1, 1));
+		verify(actions).changeRoomSettings(new MenuSettings(true, 2, 1));
+	}
+
+	@Test
+	void theLadybugCountAndReturnRowsAreNotRoomSettings() {
+		menu.clickRoomRow(DesktopMenu.Row.LADYBUG_COUNT);
+		menu.clickRoomRow(DesktopMenu.Row.RETURN);
+
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
+		verify(actions, never()).changeRoomSettings(any());
+	}
+
+	@Test
+	void leavingTheRoomClosesItsSettings() {
+		menu.toggleRoomSettings();
+
+		menu.backToOnlineScreen();
+
+		assertThat(menu.isRoomSettingsOpen()).isFalse();
+	}
 }
