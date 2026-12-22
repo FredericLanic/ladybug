@@ -35,7 +35,10 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.view.ghost.GhostView;
@@ -101,6 +104,33 @@ class PageEndViewTest {
 		verify(statusGameView).setPlayers(
 		        List.of(new StatusGameView.PlayerLives(GhostsBodyImages.of(GhostColor.RED).getImage(), 2)));
 		verify(ghostView, never()).getImage(any());
+	}
+
+	@ParameterizedTest
+	@EnumSource(value = GameStatus.class, names = { "PROGRAM_PRESENTATION", "PROGRAM_PRESENTATION_START", "PROGRAM_LOBBY" })
+	@DisplayName("au menu et dans la salle, aucune vie n'est encore définie : le bandeau n'en montre pas")
+	void noLivesAreShownBeforeTheGame(GameStatus menuStatus) {
+		var statusGameView = mock(StatusGameView.class);
+		var view = new PageEndView(gameMessaging, ghostView, ladybugView, screen, statusGameView);
+
+		view.onApplicationEvent(new EventGameModel(new Object(), eventWithOneHumanGhost().getSnapshot().withStatus(menuStatus)));
+
+		verify(statusGameView).setPlayers(List.of());
+	}
+
+	@ParameterizedTest
+	@EnumSource(value = GameStatus.class, names = { "LEVEL_STARTING", "LEVEL_ENDING", "GAME_ENDING", "GAME_WON" })
+	@DisplayName("entre deux niveaux et en fin de partie, les vies restent au bandeau")
+	void theLivesStayDuringAndAfterTheGame(GameStatus gameStatus) {
+		var statusGameView = mock(StatusGameView.class);
+		var image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
+		when(ghostView.getImage(any())).thenReturn(image);
+		when(ladybugView.getStaticView(any())).thenReturn(image);
+		var view = new PageEndView(gameMessaging, ghostView, ladybugView, screen, statusGameView);
+
+		view.onApplicationEvent(new EventGameModel(new Object(), eventWithOneHumanGhost().getSnapshot().withStatus(gameStatus)));
+
+		verify(statusGameView).setPlayers(List.of(new StatusGameView.PlayerLives(image, 3), new StatusGameView.PlayerLives(image, 3)));
 	}
 
 	@Test
