@@ -574,17 +574,6 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void theRoomSettingsOpenAndCloseWithTheMouse() {
-		assertThat(menu.isRoomSettingsOpen()).isFalse();
-
-		menu.toggleRoomSettings();
-		assertThat(menu.isRoomSettingsOpen()).isTrue();
-
-		menu.toggleRoomSettings();
-		assertThat(menu.isRoomSettingsOpen()).isFalse();
-	}
-
-	@Test
 	void clickingARoomRowChangesItsValueAndTellsTheRoom() {
 		menu.clickRoomRow(DesktopMenu.Row.LIT_LAMP);
 		menu.clickRoomRow(DesktopMenu.Row.START_LEVEL);
@@ -601,15 +590,6 @@ class DesktopMenuTest {
 
 		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
 		verify(actions, never()).changeRoomSettings(any());
-	}
-
-	@Test
-	void leavingTheRoomClosesItsSettings() {
-		menu.toggleRoomSettings();
-
-		menu.backToOnlineScreen();
-
-		assertThat(menu.isRoomSettingsOpen()).isFalse();
 	}
 
 	@Test

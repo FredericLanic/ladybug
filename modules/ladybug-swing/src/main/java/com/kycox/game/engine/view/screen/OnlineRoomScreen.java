@@ -53,16 +53,16 @@ final class OnlineRoomScreen implements GameScreen {
 	private final ScreenMessages messages;
 	private final SeatRowPainter seatPainter;
 	private final CopyRow copyRow;
-	private final RoomSettingsMenu settingsMenu;
+	private final RoomMenu roomMenu;
 	private final ControlBox countBox;
 	/** Les couleurs des Ladybug de la salle courante, lues par le dessin d'une ligne. */
 	private Map<String, LadybugColor> ladybugColors = Map.of();
 
 	/** @param text écrit avec la police du menu */
 	OnlineRoomScreen(ClientMode mode, CharacterViews characters, CenteredText text, ScreenMessages messages,
-	        CopyRow copyRow, RoomSettingsMenu settingsMenu) {
+	        CopyRow copyRow, RoomMenu roomMenu) {
 		this.copyRow = copyRow;
-		this.settingsMenu = settingsMenu;
+		this.roomMenu = roomMenu;
 		this.mode = mode;
 		this.text = text;
 		this.messages = messages;
@@ -85,7 +85,7 @@ final class OnlineRoomScreen implements GameScreen {
 
 	private void draw(Graphics2D g2d, ScreenFrame frame, RoomPicture picture) {
 		ladybugColors = picture.ladybugColors();
-		var belowMenu = settingsMenu.draw(g2d, frame, MenuLayout.top(frame), canChangeSettings());
+		var belowMenu = roomMenu.draw(g2d, frame, MenuLayout.top(frame), canChangeSettings());
 		var invite = drawInvitation(g2d, frame, picture, belowMenu);
 		var room = new RoomFrame(frame, invite.nextTop(), 2 + picture.seats().size());
 		room.draw(g2d);
