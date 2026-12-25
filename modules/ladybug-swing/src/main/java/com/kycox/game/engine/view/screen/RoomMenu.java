@@ -19,11 +19,12 @@ package com.kycox.game.engine.view.screen;
 import java.awt.Graphics2D;
 import java.util.Optional;
 
+import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 
 /**
  * Le menu autour d'une salle, comme pour les autres parties ouvertes : la poursuite, le titre, les entrées, et la salle
- * sous la sienne. Les entrées ne sont que dessinées : on quitte une salle au clavier ou à la manette.
+ * sous la sienne. Cliquer une entrée quitte la salle.
  */
 final class RoomMenu {
 	private final DesktopMenu menu;
@@ -31,9 +32,12 @@ final class RoomMenu {
 	private final ChaseStrip chaseStrip;
 	private final EntryBox entryBox;
 	private final ScreenMessages messages;
+	private final ClickZones clickZones;
 
 	/** @param text écrit avec la police du menu */
-	RoomMenu(DesktopMenu menu, MenuColumn column, ChaseStrip chaseStrip, CenteredText text, ScreenMessages messages) {
+	RoomMenu(DesktopMenu menu, MenuColumn column, ChaseStrip chaseStrip, CenteredText text, ScreenMessages messages,
+	        ClickZones clickZones) {
+		this.clickZones = clickZones;
 		this.menu = menu;
 		this.column = column;
 		this.chaseStrip = chaseStrip;
@@ -44,8 +48,17 @@ final class RoomMenu {
 	void draw(Graphics2D g2d, ScreenFrame frame, MenuColumn.OpenSection room) {
 		chaseStrip.draw(g2d, frame, MenuLayout.chaseTop(frame));
 		column.drawTitle(g2d, frame);
-		column.drawEntries(g2d, frame, Optional.of(room), (entry, boxTop) -> entryBox.draw(g2d, frame,
-		        EntryLabels.of(messages, entry), boxTop, stateOf(entry, room.under())));
+		column.drawEntries(g2d, frame, Optional.of(room),
+		        (entry, boxTop) -> drawEntry(g2d, frame, entry, boxTop, room.under()));
+	}
+
+	private void drawEntry(Graphics2D g2d, ScreenFrame frame, DesktopMenu.Entry entry, int boxTop,
+	        DesktopMenu.Entry open) {
+		entryBox.draw(g2d, frame, EntryLabels.of(messages, entry), boxTop, stateOf(entry, open));
+		if (menu.isAvailable(entry)) {
+			clickZones.add(EntryBox.boundsOf(frame, boxTop), ClickZones.NO_ACTION,
+			        () -> menu.clickFromRoom(open, entry));
+		}
 	}
 
 	private EntryBox.State stateOf(DesktopMenu.Entry entry, DesktopMenu.Entry open) {

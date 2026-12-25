@@ -87,7 +87,7 @@ final class SeatRowPainter {
 		        row.x() + row.width() - metrics.stringWidth(line.holderLabel()), baseline);
 	}
 
-	private String nameOf(String character) {
+	String nameOf(String character) {
 		if (character == null) {
 			return messages.get("room.watching");
 		}
@@ -95,7 +95,7 @@ final class SeatRowPainter {
 	}
 
 	/** Le fantôme ou le Ladybug, dans sa couleur. */
-	private Optional<Image> imageOf(String character, ScreenFrame frame) {
+	Optional<Image> imageOf(String character, ScreenFrame frame) {
 		return Optional.ofNullable(character).map(name -> ghostImage(name, frame)
 		        .orElseGet(() -> ladybugImage(name, frame)));
 	}

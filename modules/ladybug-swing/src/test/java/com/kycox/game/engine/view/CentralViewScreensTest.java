@@ -268,7 +268,7 @@ class CentralViewScreensTest {
 		verify(messages).getMessage("room.watching");
 		verify(localRoom).seats();
 		verify(messages).getMessage("room.players");
-		verify(messages).getMessage("room.needLadybug");
+		verify(messages).getMessage("room.play");
 	}
 
 	@Test

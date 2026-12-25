@@ -97,7 +97,8 @@ class OnlineRoomScreenTest {
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
 		screen = new OnlineRoomScreen(mode, characters, text, messages, new CopyRow(text, clickZones, copyFeedback),
-		        new RoomMenu(menu, new MenuColumn(text, ladybugView), mock(ChaseStrip.class), text, messages),
+		        new RoomMenu(menu, new MenuColumn(text, ladybugView), mock(ChaseStrip.class), text, messages,
+		                clickZones),
 		        new CountRow(text, clickZones));
 		when(ladybugView.getStaticView(org.mockito.ArgumentMatchers.any()))
 		        .thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));

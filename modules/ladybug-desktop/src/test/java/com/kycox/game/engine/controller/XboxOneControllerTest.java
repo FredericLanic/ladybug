@@ -78,7 +78,7 @@ class XboxOneControllerTest {
 	private final GhostsGroup ghostsGroup = mock(GhostsGroup.class);
 	private final PlayerInputs playerInputs = new PlayerInputs(new LadybugsGroup(java.util.List.of(ladybug)), ghostsGroup);
 	private final DesktopMenu menu = mock(DesktopMenu.class);
-	private final LocalRoom localRoom = mock(LocalRoom.class);
+	private final RoomControls localRoom = mock(RoomControls.class);
 	private XboxOneController controller;
 	/** La photo de la partie que reçoit la manette (4.6) : rien de spécial par défaut. */
 	private GameSnapshot snapshot = Snapshots.inGame(Snapshots.ladybug(false, false), List.of());

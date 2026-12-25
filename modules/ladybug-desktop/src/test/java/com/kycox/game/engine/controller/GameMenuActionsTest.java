@@ -182,4 +182,26 @@ class GameMenuActionsTest {
 		verify(session).chooseLadybugCount(3);
 		verify(mode).enterOnlineRoom(session);
 	}
+
+	@Test
+	void leavingTheLocalRoomReturnsToTheMenu() {
+		when(mode.onlineRoom()).thenReturn(Optional.empty());
+
+		actions.leaveRoom();
+
+		verify(gameModel).leaveLobby();
+	}
+
+	@Test
+	void leavingTheOnlineRoomQuitsTheSession() {
+		var room = mock(OnlineRoom.class);
+		when(mode.onlineRoom()).thenReturn(Optional.of(room));
+
+		actions.leaveRoom();
+
+		var order = inOrder(mode);
+		order.verify(mode).leaveOnlineRoom();
+		order.verify(mode).takeClosure();
+		verify(gameModel, never()).leaveLobby();
+	}
 }

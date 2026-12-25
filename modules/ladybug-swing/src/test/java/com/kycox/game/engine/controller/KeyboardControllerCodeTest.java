@@ -45,7 +45,7 @@ class KeyboardControllerCodeTest {
 	private final DesktopMenu menu = new DesktopMenu(actions, 30);
 	private final ControlTarget target = mock(ControlTarget.class);
 	private final KeyboardController keyboard = new KeyboardController(target, mock(GameProperties.class),
-	        new LocalPreferences(), mock(GameMessaging.class), mock(PlayerInputs.class), menu, mock(LocalRoom.class));
+	        new LocalPreferences(), mock(GameMessaging.class), mock(PlayerInputs.class), menu, mock(RoomControls.class));
 
 	@BeforeEach
 	void openTheCodeScreen() {

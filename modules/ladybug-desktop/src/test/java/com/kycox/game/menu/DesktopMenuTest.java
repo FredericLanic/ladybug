@@ -594,4 +594,30 @@ class DesktopMenuTest {
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
 	}
+
+	@Test
+	void clickingTheEntryOfAnOpenRoomOnlyClosesIt() {
+		menu.clickFromRoom(SETTINGS, SETTINGS);
+
+		verify(actions).leaveRoom();
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+	}
+
+	@Test
+	void anEntryStillAnswersWhenTheRoomWasOpenedFromTheConnectionScreen() {
+		openOnline();
+		apply(CONFIRM); // « Créer » : le menu reste sur l'état de la connexion
+
+		menu.clickFromRoom(WEB_MULTIPLAYER, CREDITS);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
+	}
+
+	@Test
+	void clickingAnotherEntryFromARoomLeavesItAndOpensTheEntry() {
+		menu.clickFromRoom(WEB_MULTIPLAYER, CREDITS);
+
+		verify(actions).leaveRoom();
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.CREDITS);
+	}
 }

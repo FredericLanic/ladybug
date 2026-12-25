@@ -19,7 +19,6 @@ package com.kycox.game.engine.controller;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -36,16 +35,14 @@ import com.kycox.game.engine.model.GhostTakeoverWatch;
 import com.kycox.game.engine.model.Room;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
-import com.kycox.game.menu.MenuCommand;
 
 /**
- * La salle d'un poste : chaque appareil (groupe de touches ou manette) y tient une
- * place. Elle traduit leurs demandes pour la {@link Room}, qui porte les règles,
- * et lance la partie. Sur un poste, personne n'a à se déclarer « prêt » : chaque
- * choix est confirmé aussitôt.
+ * La salle d'un poste : chaque appareil (groupe de touches ou manette) y tient une place, réglée à la souris. Elle
+ * traduit les demandes pour la {@link Room}, qui porte les règles, et lance la partie. Sur un poste, personne n'a à se
+ * déclarer « prêt » : chaque choix est confirmé aussitôt.
  */
 @GuiComponent
-public class LocalRoom implements RoomControls {
+public class LocalRoom {
 
 	/** Une place, telle qu'on la montre ; {@code character} est {@code null} s'il attend. */
 	public record Seat(InputSource device, String character, boolean organizer) {
@@ -83,52 +80,15 @@ public class LocalRoom implements RoomControls {
 	}
 
 	/** L'appareil entre et reçoit un personnage libre ; sans effet s'il est déjà là. */
-	@Override
 	public void join(InputSource device) {
 		room.join(devices.open(device));
 		confirmChoices();
 	}
 
 	/** L'appareil quitte la salle et libère son personnage. */
-	@Override
 	public void leave(InputSource device) {
 		devices.close(device).ifPresent(room::leave);
 		confirmChoices();
-	}
-
-	/**
-	 * Une commande d'un appareil. La première le fait entrer, sauf « retour » qui
-	 * ramène alors au menu. Ensuite : gauche et droite changent de personnage, haut
-	 * et bas le nombre de Ladybug, « valider » lance la partie et « retour » le
-	 * retire de la salle.
-	 */
-	@Override
-	public void apply(InputSource device, MenuCommand command) {
-		if (!contains(device)) {
-			enterOrGoBack(device, command);
-			return;
-		}
-		switch (command) {
-		case LEFT -> changeCharacter(device, -1);
-		case RIGHT -> changeCharacter(device, 1);
-		case UP -> changeLadybugCount(device, 1);
-		case DOWN -> changeLadybugCount(device, -1);
-		case CONFIRM -> launch(device);
-		case BACK -> leave(device);
-		}
-	}
-
-	/** La touche Entrée : le clavier entier sert l'organisateur, s'il joue au clavier. */
-	@Override
-	public void launchFromKeyboard() {
-		seats().stream().filter(Seat::organizer).map(Seat::device).filter(InputSource::isKeyboard).findFirst()
-		        .ifPresent(this::launch);
-	}
-
-	/** La touche « + » : le premier groupe de touches absent entre dans la salle. */
-	@Override
-	public void addKeyboardPlayer() {
-		freeDevices().filter(InputSource::isKeyboard).findFirst().ifPresent(this::join);
 	}
 
 	/** Le premier appareil libre entre : un groupe de touches, sinon une manette branchée. */
@@ -138,8 +98,7 @@ public class LocalRoom implements RoomControls {
 		}
 	}
 
-	/** La touche « − » : le dernier arrivé quitte la salle, où il reste toujours quelqu'un. */
-	@Override
+	/** « − » : le dernier arrivé quitte la salle, où il reste toujours quelqu'un. */
 	public void removeLastPlayer() {
 		if (canRemovePlayer()) {
 			leave(seats().getLast().device());
@@ -177,7 +136,20 @@ public class LocalRoom implements RoomControls {
 		return Arrays.stream(InputSource.values()).filter(this::isUsable).filter(device -> !contains(device));
 	}
 
-	/** Un Ladybug de plus ou de moins, demandé à la souris ; sans effet hors des limites. */
+	/** La manette débranchée quitte la salle ; seule, elle laisse sa place à un groupe de touches. */
+	public void loseDevice(InputSource device) {
+		if (!contains(device)) {
+			return;
+		}
+		if (canRemovePlayer()) {
+			leave(device);
+		} else {
+			freeDevices().filter(InputSource::isKeyboard).findFirst()
+			        .ifPresent(keys -> devices.exchange(device, keys));
+		}
+	}
+
+	/** Un Ladybug de plus ou de moins ; sans effet hors des limites. */
 	public void changeLadybugCount(int step) {
 		if (gameModel.chooseLadybugCount(ladybugCount() + step)) {
 			room.adaptToLadybugCount();
@@ -203,7 +175,6 @@ public class LocalRoom implements RoomControls {
 		return ladybugCount() > 1 && room.members().size() < room.maxPlayers();
 	}
 
-	@Override
 	public boolean contains(InputSource device) {
 		return devices.seatOf(device).isPresent();
 	}
@@ -256,53 +227,9 @@ public class LocalRoom implements RoomControls {
 		});
 	}
 
-	private void enterOrGoBack(InputSource device, MenuCommand command) {
-		if (command == MenuCommand.BACK) {
-			gameModel.leaveLobby();
-		} else {
-			join(device);
-		}
-	}
-
-	/**
-	 * L'appareil passe au personnage libre suivant ou précédent. Entre le dernier
-	 * et le premier se trouve « je me retire » : il quitte alors la salle.
-	 */
-	private void changeCharacter(InputSource device, int step) {
-		var characters = room.characters();
-		var withdrawal = characters.size();
-		var slots = withdrawal + 1;
-		var current = players.characterOf(seatOf(device)).map(characters::indexOf).orElse(withdrawal);
-		for (var tries = 1; tries < slots; tries++) {
-			var index = Math.floorMod(current + step * tries, slots);
-			if (index == withdrawal) {
-				leave(device);
-				return;
-			}
-			if (room.choose(seatOf(device), characters.get(index)) == Room.Result.CHANGED) {
-				confirmChoices();
-				return;
-			}
-		}
-	}
-
-	/** L'organisateur, premier arrivé, ajoute ou retire un Ladybug. */
-	private void changeLadybugCount(InputSource device, int step) {
-		if (room.canSetUp(seatOf(device))) {
-			changeLadybugCount(step);
-		}
-	}
-
 	/** Le bouton « Jouer » : la partie commence avec tous les personnages de la salle. */
 	public void launch() {
 		if (canLaunch()) {
-			startGame();
-		}
-	}
-
-	/** L'organisateur lance la partie. */
-	private void launch(InputSource device) {
-		if (room.canLaunch(seatOf(device))) {
 			startGame();
 		}
 	}

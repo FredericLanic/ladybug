@@ -101,6 +101,17 @@ public class GameMenuActions implements MenuActions {
 	}
 
 	@Override
+	public void leaveRoom() {
+		mode.onlineRoom().ifPresentOrElse(room -> quitOnlineRoom(), gameModel::leaveLobby);
+	}
+
+	private void quitOnlineRoom() {
+		mode.leaveOnlineRoom();
+		// la personne a choisi où aller : le menu ne doit pas revenir de lui-même sur « Multijoueur »
+		mode.takeClosure();
+	}
+
+	@Override
 	public void cancelOnline() {
 		connector.cancel();
 	}

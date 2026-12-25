@@ -102,6 +102,21 @@ public class DesktopMenu {
 		}
 	}
 
+	/**
+	 * Un clic sur une entrée pendant qu'une salle est ouverte : la salle est quittée, puis l'entrée s'ouvre, sauf si
+	 * c'est la sienne, qu'on vient de refermer.
+	 *
+	 * @param room    l'entrée sous laquelle la salle est ouverte
+	 * @param clicked l'entrée cliquée
+	 */
+	public void clickFromRoom(Entry room, Entry clicked) {
+		actions.leaveRoom();
+		screen = Screen.MAIN;
+		if (clicked != room) {
+			click(clicked);
+		}
+	}
+
 	private boolean hasFormOpenUnderTheMenu() {
 		return screen == Screen.ONLINE || screen == Screen.SETTINGS || screen == Screen.CREDITS;
 	}

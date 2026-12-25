@@ -380,7 +380,7 @@ dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 317 300 160 16 16
+dessin drawRoundRect -50 317 300 124 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
@@ -455,38 +455,41 @@ dessin setRenderingHint
 dessin setFont
 dessin setColor #ff888888
 dessin drawString « + » 222 385
-dessin setColor #ffffffff
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect -40 401 280 28 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.needLadybug » 36 421
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.join » 64 457
+dessin setColor #ff888888
+dessin drawString « room.play » 64 421
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 489 300 38 16 16
+dessin drawRoundRect -50 453 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.settings » 48 514
+dessin drawString « menu.settings » 48 478
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 535 300 38 16 16
+dessin drawRoundRect -50 499 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.credits » 52 560
+dessin drawString « menu.credits » 52 524
 == PROGRAM_LOBBY / DYING
 dessin create
 dessin translate 0 0
@@ -545,7 +548,7 @@ dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 317 300 160 16 16
+dessin drawRoundRect -50 317 300 124 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
@@ -620,38 +623,41 @@ dessin setRenderingHint
 dessin setFont
 dessin setColor #ff888888
 dessin drawString « + » 222 385
-dessin setColor #ffffffff
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect -40 401 280 28 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.needLadybug » 36 421
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.join » 64 457
+dessin setColor #ff888888
+dessin drawString « room.play » 64 421
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 489 300 38 16 16
+dessin drawRoundRect -50 453 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.settings » 48 514
+dessin drawString « menu.settings » 48 478
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 535 300 38 16 16
+dessin drawRoundRect -50 499 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.credits » 52 560
+dessin drawString « menu.credits » 52 524
 == PROGRAM_LOBBY / NORMAL
 dessin create
 dessin translate 0 0
@@ -710,7 +716,7 @@ dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 317 300 160 16 16
+dessin drawRoundRect -50 317 300 124 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
@@ -785,38 +791,41 @@ dessin setRenderingHint
 dessin setFont
 dessin setColor #ff888888
 dessin drawString « + » 222 385
-dessin setColor #ffffffff
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect -40 401 280 28 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.needLadybug » 36 421
-dessin setColor #ffffffff
-dessin setFont
-dessin setColor #ffffffff
-dessin drawString « room.join » 64 457
+dessin setColor #ff888888
+dessin drawString « room.play » 64 421
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 489 300 38 16 16
+dessin drawRoundRect -50 453 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.settings » 48 514
+dessin drawString « menu.settings » 48 478
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 535 300 38 16 16
+dessin drawRoundRect -50 499 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « menu.credits » 52 560
+dessin drawString « menu.credits » 52 524
 == PROGRAM_PRESENTATION / DEAD
 dessin create
 dessin translate 0 0

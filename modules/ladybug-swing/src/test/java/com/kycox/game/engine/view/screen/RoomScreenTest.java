@@ -56,6 +56,8 @@ class RoomScreenTest {
 
 	private final LocalRoom room = mock(LocalRoom.class);
 	private final ClickZones clickZones = new ClickZones();
+	private final MenuActions actions = mock(MenuActions.class);
+	private final DesktopMenu menu = new DesktopMenu(actions, 30);
 	private final ChaseStrip chaseStrip = mock(ChaseStrip.class);
 	private final LadybugView ladybugView = mock(LadybugView.class);
 	private final Graphics2D g2d = mock(Graphics2D.class);
@@ -82,10 +84,10 @@ class RoomScreenTest {
 		var characters = new CharacterViews(null, ladybugView, null);
 		var messages = new ScreenMessages(bundle);
 		when(ladybugView.getStaticView(any())).thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
-		var roomMenu = new RoomMenu(new DesktopMenu(mock(MenuActions.class), 30), new MenuColumn(text, ladybugView),
-		        chaseStrip, text, messages);
+		var roomMenu = new RoomMenu(menu, new MenuColumn(text, ladybugView),
+		        chaseStrip, text, messages, clickZones);
 		screen = new RoomScreen(roomMenu,
-		        new LocalRoomPart(room, characters, text, messages, new CountRow(text, clickZones)));
+		        new LocalRoomPart(room, characters, text, messages, clickZones));
 		when(room.ladybugCount()).thenReturn(2);
 	}
 
@@ -96,23 +98,13 @@ class RoomScreenTest {
 	}
 
 	@Test
-	void anEmptyRoomShowsTheLadybugCountAndTheHelp() {
+	void anEmptyRoomShowsTheCountsAndThePlayButton() {
 		when(room.seats()).thenReturn(List.of());
 
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.multiplayer.local",
-		        "room.players", "room.ladybugs", "room.needLadybug", "room.join", "menu.settings", "menu.credits");
-	}
-
-	@Test
-	void aRoomThatCanLaunchSaysSo() {
-		when(room.seats()).thenReturn(List.of());
-		when(room.canLaunch()).thenReturn(true);
-
-		screen.draw(g2d, frame);
-
-		assertThat(askedKeys).contains("room.launch").doesNotContain("room.needLadybug");
+		        "room.players", "room.ladybugs", "room.play", "menu.settings", "menu.credits");
 	}
 
 	@Test
@@ -150,24 +142,12 @@ class RoomScreenTest {
 	}
 
 	@Test
-	void theOrganizerIsDrawnInYellowAndTheOthersInWhite() {
-		when(room.seats()).thenReturn(List.of(new Seat(InputSource.KEYBOARD_ARROWS, null, true),
-		        new Seat(InputSource.KEYBOARD_ZQSD, null, false)));
-
-		screen.draw(g2d, frame);
-
-		var colors = ArgumentCaptor.forClass(Color.class);
-		verify(g2d, atLeastOnce()).setColor(colors.capture());
-		assertThat(colors.getAllValues()).contains(Color.yellow, Color.white);
-	}
-
-	@Test
 	void theRoomOpensUnderItsEntryWithAGapBeforeAndAfter() {
 		when(room.seats()).thenReturn(List.of());
 
 		screen.draw(g2d, frame);
 
-		assertThat(boxTops()).containsSubsequence(167, 213, 259, 317, 489, 535);
+		assertThat(boxTops()).containsSubsequence(167, 213, 259, 317, 453, 499);
 	}
 
 	@Test
@@ -177,7 +157,7 @@ class RoomScreenTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(boxTops()).containsSubsequence(317, 633, 679);
+		assertThat(boxTops()).containsSubsequence(317, 597, 643);
 		assertThat(drawnTexts()).contains("4", "2");
 	}
 
@@ -221,11 +201,58 @@ class RoomScreenTest {
 	}
 
 	@Test
-	void theMenuEntriesAroundTheRoomCannotBeClicked() {
+	void clickingAMenuEntryLeavesTheRoom() {
 		when(room.seats()).thenReturn(List.of());
 		screen.draw(g2d, frame);
 
-		assertThat(clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 186)).isFalse();
+		assertThat(clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 186)).isTrue();
+
+		verify(actions).leaveRoom();
+	}
+
+	/** Clique tous les 2 pixels sur la première ligne de joueur, de gauche à droite. */
+	private void clickAlongTheFirstSeat() {
+		var left = BLOCKS * GameMainConstants.BLOCK_SIZE / 2 - 140;
+		for (var x = left; x < left + 280; x += 2) {
+			clickZones.click(x, 343 + 36 * 2);
+		}
+	}
+
+	@Test
+	void theChevronsChangeTheCharacterAndTheDevice() {
+		when(room.seats()).thenReturn(List.of(new Seat(InputSource.KEYBOARD_ZQSD, "Zorg", false)));
+		screen.draw(g2d, frame);
+
+		clickAlongTheFirstSeat();
+
+		verify(room, atLeastOnce()).selectCharacter(InputSource.KEYBOARD_ZQSD, -1);
+		verify(room, atLeastOnce()).selectCharacter(InputSource.KEYBOARD_ZQSD, 1);
+		verify(room, atLeastOnce()).selectDevice(InputSource.KEYBOARD_ZQSD, -1);
+		verify(room, atLeastOnce()).selectDevice(InputSource.KEYBOARD_ZQSD, 1);
+	}
+
+	/** Le bouton « Jouer » est sous les deux lignes de nombres, dans une salle vide. */
+	private boolean clickOnPlay() {
+		return clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 343 + 36 * 2);
+	}
+
+	@Test
+	void thePlayButtonStartsTheGame() {
+		when(room.seats()).thenReturn(List.of());
+		when(room.canLaunch()).thenReturn(true);
+		screen.draw(g2d, frame);
+
+		assertThat(clickOnPlay()).isTrue();
+
+		verify(room).launch();
+	}
+
+	@Test
+	void theGrayedPlayButtonDoesNothing() {
+		when(room.seats()).thenReturn(List.of());
+		screen.draw(g2d, frame);
+
+		assertThat(clickOnPlay()).isFalse();
 	}
 
 	@Test

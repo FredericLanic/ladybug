@@ -39,6 +39,9 @@ public interface MenuActions {
 	void joinOnline(String code, Consumer<OnlineProgress> progress);
 
 	/** Abandonne la connexion en cours, ou quitte la session. */
+	/** Quitte la salle montrée, celle du poste ou celle du serveur. */
+	void leaveRoom();
+
 	void cancelOnline();
 
 	void quit();
