@@ -227,13 +227,24 @@ class RoomTest {
 	}
 
 	@Test
-	void theGameNeedsAPlayerOnALadybug() {
+	void theGameCanStartWithMonstersOnlyAndTheComputerTakesTheLadybug() {
 		join("anna");
 		room.choose("anna", "Krok");
 		ready("anna");
 
+		assertThat(room.canLaunch("anna")).isTrue();
+		room.launch();
+
+		assertThat(computed()).containsExactly(true);
+		assertThat(room.mustStop()).isFalse();
+	}
+
+	@Test
+	void theGameNeedsAtLeastOneSeatedPlayer() {
+		join("anna");
+		room.choose("anna", null);
+
 		assertThat(room.canStart()).isFalse();
-		assertThat(room.canLaunch("anna")).isFalse();
 	}
 
 	@Test

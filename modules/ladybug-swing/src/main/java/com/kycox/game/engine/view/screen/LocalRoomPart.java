@@ -67,7 +67,7 @@ final class LocalRoomPart implements MenuColumn.OpenPart {
 
 	private Counter players(int seated) {
 		return new Counter(seated, Counter.when(room.canRemovePlayer(), room::removeLastPlayer),
-		        Counter.when(room.canAddPlayer(), room::addKeyboardPlayer));
+		        Counter.when(room.canAddPlayer(), room::addPlayer));
 	}
 
 	private Counter ladybugs() {

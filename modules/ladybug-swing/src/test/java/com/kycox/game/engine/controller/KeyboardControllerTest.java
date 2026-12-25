@@ -64,7 +64,8 @@ class KeyboardControllerTest {
 	void startGame() {
 		game = GameDriver.start(42, saveDirectory);
 		var room = new LocalRoom(game.bean(ConnectedPlayers.class), game.model(), game.bean(LadybugsGroup.class),
-		        game.model().getGroupGhosts(), game.bean(GameMessaging.class));
+		        game.model().getGroupGhosts(), game.bean(GameMessaging.class),
+		        new ConnectedPads());
 		keyboard = new KeyboardController(new LocalControlTarget(game.keys(), game.inputs()), game.bean(GameProperties.class),
 		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs(),
 		        new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class), new ClientMode(session -> mock(OnlineGame.class))), game.model().getLevelState().lastLevel()),
@@ -245,6 +246,7 @@ class KeyboardControllerTest {
 	@Test
 	void ladybugFollowsTheKeysChosenInTheRoom() {
 		chooseLocalMultiplayer();
+		press(KeyEvent.VK_LEFT); // les flèches, présentes à l'ouverture, se retirent
 		press(KeyEvent.VK_Z);
 		press(KeyEvent.VK_ENTER);
 		game.beatsUntil(GameStatus.IN_GAME, 500);
@@ -286,6 +288,7 @@ class KeyboardControllerTest {
 	@Test
 	void enterDoesNothingWithoutAnyPlayer() {
 		chooseLocalMultiplayer();
+		press(KeyEvent.VK_LEFT); // le seul joueur se retire
 		press(KeyEvent.VK_ENTER);
 		game.beat();
 		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_LOBBY);

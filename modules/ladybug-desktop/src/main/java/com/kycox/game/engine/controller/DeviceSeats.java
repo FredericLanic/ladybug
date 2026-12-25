@@ -38,6 +38,19 @@ final class DeviceSeats {
 		return Optional.ofNullable(seats.get(device));
 	}
 
+	/**
+	 * L'appareil qui tient une place la donne à un autre. Si l'autre en tenait une, ils échangent.
+	 *
+	 * @param from un appareil qui tient une place
+	 */
+	void exchange(InputSource from, InputSource to) {
+		var given = seats.remove(from);
+		var taken = seats.put(to, given);
+		if (taken != null) {
+			seats.put(from, taken);
+		}
+	}
+
 	/** @return la place libérée, s'il en avait une */
 	Optional<String> close(InputSource device) {
 		return Optional.ofNullable(seats.remove(device));

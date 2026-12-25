@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.context.event.EventListener;
 
@@ -55,12 +56,14 @@ public class LocalRoom implements RoomControls {
 	private final LadybugsGroup ladybugs;
 	private final Room room;
 	private final DeviceSeats devices = new DeviceSeats();
+	private final ConnectedPads pads;
 	private final GameMessaging gameMessaging;
 	/** Les fantômes que l'ordinateur vient de reprendre ou de rendre, à annoncer. */
 	private final GhostTakeoverWatch ghostTakeovers;
 
 	public LocalRoom(ConnectedPlayers players, GameModel gameModel, LadybugsGroup ladybugs, GhostsGroup ghostsGroup,
-	        GameMessaging gameMessaging) {
+	        GameMessaging gameMessaging, ConnectedPads pads) {
+		this.pads = pads;
 		this.players = players;
 		this.gameModel = gameModel;
 		this.ladybugs = ladybugs;
@@ -70,8 +73,11 @@ public class LocalRoom implements RoomControls {
 		this.ghostTakeovers = new GhostTakeoverWatch(players::isGhostTakenOver);
 	}
 
-	/** Ouvre la salle, avec les appareils de la fois précédente. */
+	/** Ouvre la salle, avec les appareils de la fois précédente ; la première fois, avec les flèches. */
 	public void reopen() {
+		if (room.members().isEmpty()) {
+			join(InputSource.KEYBOARD_ARROWS);
+		}
 		room.adaptToLadybugCount();
 		confirmChoices();
 	}
@@ -122,21 +128,53 @@ public class LocalRoom implements RoomControls {
 	/** La touche « + » : le premier groupe de touches absent entre dans la salle. */
 	@Override
 	public void addKeyboardPlayer() {
-		absentKeyboard().ifPresent(this::join);
+		freeDevices().filter(InputSource::isKeyboard).findFirst().ifPresent(this::join);
 	}
 
-	/** La touche « − » : le dernier arrivé quitte la salle. */
-	@Override
-	public void removeLastPlayer() {
-		var seats = seats();
-		if (!seats.isEmpty()) {
-			leave(seats.getLast().device());
+	/** Le premier appareil libre entre : un groupe de touches, sinon une manette branchée. */
+	public void addPlayer() {
+		if (canAddPlayer()) {
+			freeDevices().findFirst().ifPresent(this::join);
 		}
 	}
 
-	private Optional<InputSource> absentKeyboard() {
-		return Arrays.stream(InputSource.values()).filter(InputSource::isKeyboard).filter(device -> !contains(device))
-		        .findFirst();
+	/** La touche « − » : le dernier arrivé quitte la salle, où il reste toujours quelqu'un. */
+	@Override
+	public void removeLastPlayer() {
+		if (canRemovePlayer()) {
+			leave(seats().getLast().device());
+		}
+	}
+
+	/** Le personnage libre suivant ou précédent pour la place de cet appareil. */
+	public void selectCharacter(InputSource device, int step) {
+		var characters = room.characters();
+		// sans personnage, le premier essai tombe sur le premier de la liste
+		var current = players.characterOf(seatOf(device)).map(characters::indexOf).orElse(-step);
+		for (var tries = 1; tries < characters.size(); tries++) {
+			var index = Math.floorMod(current + step * tries, characters.size());
+			if (room.choose(seatOf(device), characters.get(index)) == Room.Result.CHANGED) {
+				confirmChoices();
+				return;
+			}
+		}
+	}
+
+	/** La place passe à la commande suivante ou précédente ; une commande déjà prise s'échange. */
+	public void selectDevice(InputSource device, int step) {
+		var choices = Arrays.stream(InputSource.values()).filter(other -> other == device || isUsable(other)).toList();
+		var next = choices.get(Math.floorMod(choices.indexOf(device) + step, choices.size()));
+		if (next != device) {
+			devices.exchange(device, next);
+		}
+	}
+
+	private boolean isUsable(InputSource device) {
+		return device.isKeyboard() || pads.devices().contains(device);
+	}
+
+	private Stream<InputSource> freeDevices() {
+		return Arrays.stream(InputSource.values()).filter(this::isUsable).filter(device -> !contains(device));
 	}
 
 	/** Un Ladybug de plus ou de moins, demandé à la souris ; sans effet hors des limites. */
@@ -147,21 +185,22 @@ public class LocalRoom implements RoomControls {
 		}
 	}
 
-	/** Vrai tant qu'un groupe de touches n'est pas dans la salle. */
+	/** Vrai tant qu'il reste une place et une commande libre. */
 	public boolean canAddPlayer() {
-		return absentKeyboard().isPresent();
+		return room.members().size() < room.maxPlayers() && freeDevices().findAny().isPresent();
 	}
 
 	public boolean canRemovePlayer() {
-		return !room.members().isEmpty();
+		return room.members().size() > 1;
 	}
 
 	public boolean canAddLadybug() {
 		return ladybugCount() < ladybugs.capacity();
 	}
 
+	/** Un Ladybug de moins, c'est une place de moins : personne ne doit rester sans personnage. */
 	public boolean canRemoveLadybug() {
-		return ladybugCount() > 1;
+		return ladybugCount() > 1 && room.members().size() < room.maxPlayers();
 	}
 
 	@Override
@@ -254,11 +293,21 @@ public class LocalRoom implements RoomControls {
 		}
 	}
 
-	/** L'organisateur lance la partie, si un appareil tient un Ladybug. */
-	private void launch(InputSource device) {
-		if (!room.canLaunch(seatOf(device))) {
-			return;
+	/** Le bouton « Jouer » : la partie commence avec tous les personnages de la salle. */
+	public void launch() {
+		if (canLaunch()) {
+			startGame();
 		}
+	}
+
+	/** L'organisateur lance la partie. */
+	private void launch(InputSource device) {
+		if (room.canLaunch(seatOf(device))) {
+			startGame();
+		}
+	}
+
+	private void startGame() {
 		room.launch();
 		gameModel.startLocalGame(charactersByDevice());
 	}

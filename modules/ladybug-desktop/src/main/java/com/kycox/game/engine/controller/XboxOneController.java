@@ -39,6 +39,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /**
  * La manette Xbox pilote le jeu (comme le clavier, mais avec les boutons).
@@ -83,6 +84,8 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 	private final DesktopMenu menu;
 	/** La salle du poste, montrée avant une partie à plusieurs. */
 	private final RoomControls room;
+	/** Les manettes branchées, notées pour la salle du poste. */
+	private final ConnectedPads connectedPads;
 
 	public XboxOneController(ControlTarget target,
 							 XBoxOneControllerManager padManager,
@@ -93,7 +96,9 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 							 XboxRequest xboxOneLadybug,
 							 XboxRequest xboxOneUnComputedGhost,
 							 DesktopMenu menu,
-							 RoomControls room) {
+							 RoomControls room,
+							 ConnectedPads connectedPads) {
+		this.connectedPads = connectedPads;
 		this.target = target;
 		this.menu = menu;
 		this.room = room;
@@ -265,6 +270,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 	 */
 	void handleRequests() {
 		localPreferences.setAtLeastOneXboxOneConnected(isOneXboxOneConnected());
+		noteConnectedPads();
 		setProgramMessagesAccordingXboxOneConnectionOrDisconnection();
 		switch (target.phase()) {
 			// dans la salle, la croix choisit un personnage : pas de son ni d'apparence
@@ -281,6 +287,11 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 			}
 			case OTHER -> manageBothXboxesOneCommon();
 		}
+	}
+
+	private void noteConnectedPads() {
+		connectedPads.note(IntStream.range(0, PAD_DEVICES.size()).filter(i -> pads.get(i).isConnected())
+		        .mapToObj(PAD_DEVICES::get).toList());
 	}
 
 	private void manageRoomWithPads() {

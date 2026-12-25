@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.controller;
 
+import static com.kycox.game.input.InputSource.XBOX_PAD_2;
 import static com.kycox.game.input.InputSource.KEYBOARD_ARROWS;
 import static com.kycox.game.input.InputSource.KEYBOARD_IJKL;
 import static com.kycox.game.input.InputSource.XBOX_PAD_1;
@@ -50,6 +51,7 @@ import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.PlayerInputs;
+import com.kycox.game.input.InputSource;
 
 /** La salle d'un poste : les appareils entrent, choisissent, règlent et lancent. */
 class LocalRoomTest {
@@ -58,6 +60,7 @@ class LocalRoomTest {
 	private final GhostsGroup ghosts = mock(GhostsGroup.class);
 	private final GameModel gameModel = mock(GameModel.class);
 	private final GameMessaging messaging = mock(GameMessaging.class);
+	private final ConnectedPads pads = new ConnectedPads();
 	private Ghost krok;
 	private LocalRoom room;
 
@@ -77,7 +80,7 @@ class LocalRoomTest {
 			return true;
 		});
 		var players = new ConnectedPlayers(ghosts, ladybugs, mock(PlayerInputs.class));
-		room = new LocalRoom(players, gameModel, ladybugs, ghosts, messaging);
+		room = new LocalRoom(players, gameModel, ladybugs, ghosts, messaging, pads);
 	}
 
 	private static Ghost ghost(String name) {
@@ -282,15 +285,107 @@ class LocalRoomTest {
 	}
 
 	@Test
-	@DisplayName("on peut retirer un joueur dès qu'il y en a un, et en ajouter tant qu'un clavier manque")
-	void thePlayerSignsFollowTheRoom() {
+	@DisplayName("à l'ouverture, les flèches tiennent déjà le premier Ladybug")
+	void theRoomOpensWithTheArrowsOnTheFirstLadybug() {
+		room.reopen();
+		room.reopen();
+
+		assertThat(devices()).containsExactly(KEYBOARD_ARROWS);
+		assertThat(characters()).containsExactly("Ladybug");
+	}
+
+	@Test
+	@DisplayName("le personnage suivant et précédent sautent ceux qui sont pris et ne font pas sortir")
+	void selectingACharacterSkipsTheTakenOnesAndNeverLeaves() {
+		room.reopen();
+
+		room.selectCharacter(KEYBOARD_ARROWS, -1);
+		assertThat(characters()).containsExactly("Blub");
+		room.selectCharacter(KEYBOARD_ARROWS, 1);
+		assertThat(characters()).containsExactly("Ladybug");
+
+		room.addPlayer();
+		room.selectCharacter(KEYBOARD_ARROWS, 1);
+		assertThat(characters()).containsExactly("Fizz", "Krok");
+	}
+
+	@Test
+	@DisplayName("une commande déjà prise s'échange sans toucher aux personnages")
+	void selectingATakenDeviceExchangesThem() {
+		room.reopen();
+		room.addPlayer();
+
+		room.selectDevice(KEYBOARD_ARROWS, 1);
+
+		assertThat(devices()).containsExactly(KEYBOARD_ZQSD, KEYBOARD_ARROWS);
+		assertThat(characters()).containsExactly("Ladybug", "Krok");
+	}
+
+	@Test
+	@DisplayName("seules les manettes branchées sont proposées")
+	void onlyConnectedPadsAreOffered() {
+		room.reopen();
+		room.selectDevice(KEYBOARD_ARROWS, -1);
+		assertThat(devices()).containsExactly(KEYBOARD_IJKL);
+
+		pads.note(List.of(XBOX_PAD_2));
+		room.selectDevice(KEYBOARD_IJKL, 1);
+
+		assertThat(devices()).containsExactly(XBOX_PAD_2);
+	}
+
+	@Test
+	@DisplayName("« + » s'arrête quand la salle est pleine, « − » quand il reste un joueur")
+	void addingAndRemovingPlayersStayWithinLimits() {
+		room.reopen();
 		assertThat(room.canRemovePlayer()).isFalse();
+		room.removeLastPlayer();
+		assertThat(room.seats()).hasSize(1);
 
-		while (room.canAddPlayer()) {
-			room.addKeyboardPlayer();
-		}
+		room.addPlayer();
+		room.addPlayer();
+		room.addPlayer();
 
-		assertThat(room.canRemovePlayer()).isTrue();
+		assertThat(room.canAddPlayer()).isFalse();
 		assertThat(room.seats()).hasSize(3);
+		assertThat(room.canRemovePlayer()).isTrue();
+	}
+
+	@Test
+	@DisplayName("on ne retire pas un Ladybug s'il faut alors priver quelqu'un de personnage")
+	void aLadybugCannotBeRemovedFromAFullRoom() {
+		room.reopen();
+		room.changeLadybugCount(1);
+		for (var i = 0; i < 3; i++) {
+			room.addPlayer();
+		}
+		pads.note(List.of(XBOX_PAD_1));
+		room.addPlayer();
+
+		assertThat(room.seats()).hasSize(4);
+		assertThat(room.canRemoveLadybug()).isFalse();
+	}
+
+	@Test
+	@DisplayName("« Jouer » lance la partie même sans joueur sur un Ladybug")
+	void theButtonStartsTheGameWithMonstersOnly() {
+		room.reopen();
+		room.selectCharacter(KEYBOARD_ARROWS, 1);
+
+		room.launch();
+
+		verify(gameModel).startLocalGame(Map.of(KEYBOARD_ARROWS, "Krok"));
+	}
+
+	@Test
+	@DisplayName("« Jouer » ne fait rien dans une salle vide")
+	void theButtonDoesNothingInAnEmptyRoom() {
+		room.launch();
+
+		verify(gameModel, never()).startLocalGame(any());
+	}
+
+	private List<InputSource> devices() {
+		return room.seats().stream().map(LocalRoom.Seat::device).toList();
 	}
 }

@@ -83,6 +83,8 @@ class XboxOneControllerTest {
 	/** La photo de la partie que reçoit la manette (4.6) : rien de spécial par défaut. */
 	private GameSnapshot snapshot = Snapshots.inGame(Snapshots.ladybug(false, false), List.of());
 
+	private final ConnectedPads connectedPads = new ConnectedPads();
+
 	@BeforeEach
 	void setUp() {
 		when(ladybug.getName()).thenReturn(PlayerInputs.LADYBUG_NAME);
@@ -93,7 +95,7 @@ class XboxOneControllerTest {
 		when(ghostsGroup.getHumanGhosts()).thenReturn(List.of(humanGhost));
 		when(padManager.isAvailable()).thenReturn(true);
 		controller = new XboxOneController(new LocalControlTarget(model, playerInputs), padManager, messaging, properties, preferences,
-		        playerInputs, ladybugPad, ghostPad, menu, localRoom);
+		        playerInputs, ladybugPad, ghostPad, menu, localRoom, connectedPads);
 		when(model.getLadybug()).thenReturn(ladybug);
 		when(model.getUnComputedGhost()).thenReturn(Optional.empty());
 		// comme au démarrage du jeu : les manettes sont lues une première fois au repos ;
@@ -439,5 +441,12 @@ class XboxOneControllerTest {
 		press(Pad.connected().build(), Pad.connected().build());
 		press(Pad.connected().build(), Pad.connected().build());
 		verify(model, never()).pauseGame();
+	}
+
+	@Test
+	void theConnectedPadsAreNotedForTheRoom() {
+		press(Pad.connected().build(), PadState.disconnected());
+
+		assertThat(connectedPads.devices()).containsExactly(InputSource.XBOX_PAD_1);
 	}
 }

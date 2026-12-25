@@ -201,7 +201,7 @@ class RoomScreenTest {
 		clickOnTheSign(1, true);
 		clickOnTheSign(1, false);
 
-		verify(room).addKeyboardPlayer();
+		verify(room).addPlayer();
 		verify(room).removeLastPlayer();
 		verify(room).changeLadybugCount(1);
 		verify(room).changeLadybugCount(-1);
