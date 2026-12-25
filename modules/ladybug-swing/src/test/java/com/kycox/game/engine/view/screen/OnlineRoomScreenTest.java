@@ -186,7 +186,7 @@ class OnlineRoomScreenTest {
 		screen.draw(g2d, frame);
 
 		assertThat(drawnTexts()).contains("K3M9");
-		assertThat(askedKeys).contains("room.online.code", "room.online.players",
+		assertThat(askedKeys).contains("room.online.code", "room.players",
 		        "room.ladybugs", "room.online.you", "room.online.seat.ready", "room.online.waiting",
 		        "room.online.change");
 	}

@@ -50,16 +50,6 @@ public class LocalRoom implements RoomControls {
 	public record Seat(InputSource device, String character, boolean organizer) {
 	}
 
-	/** Les boutons « + » et « − » de la salle. */
-	public enum RosterButton {
-		ADD, REMOVE
-	}
-
-	/** Durée pendant laquelle un bouton reste allumé, en battements. */
-	static final int LIT_BEATS = 5;
-
-	private RosterButton pressedButton;
-	private int litBeats;
 	private final ConnectedPlayers players;
 	private final GameModel gameModel;
 	private final LadybugsGroup ladybugs;
@@ -131,10 +121,7 @@ public class LocalRoom implements RoomControls {
 	/** La touche « + » : le premier groupe de touches absent entre dans la salle. */
 	@Override
 	public void addKeyboardPlayer() {
-		absentKeyboard().ifPresent(device -> {
-			join(device);
-			light(RosterButton.ADD);
-		});
+		absentKeyboard().ifPresent(this::join);
 	}
 
 	/** La touche « − » : le dernier arrivé quitte la salle. */
@@ -143,31 +130,12 @@ public class LocalRoom implements RoomControls {
 		var seats = seats();
 		if (!seats.isEmpty()) {
 			leave(seats.getLast().device());
-			light(RosterButton.REMOVE);
 		}
-	}
-
-	/** Faux quand le bouton n'aurait rien à faire. */
-	public boolean isUseful(RosterButton button) {
-		return switch (button) {
-		case ADD -> absentKeyboard().isPresent();
-		case REMOVE -> !room.members().isEmpty();
-		};
-	}
-
-	/** Vrai juste après un appui sur ce bouton. */
-	public boolean isLit(RosterButton button) {
-		return litBeats > 0 && button == pressedButton;
 	}
 
 	private Optional<InputSource> absentKeyboard() {
 		return Arrays.stream(InputSource.values()).filter(InputSource::isKeyboard).filter(device -> !contains(device))
 		        .findFirst();
-	}
-
-	private void light(RosterButton button) {
-		pressedButton = button;
-		litBeats = LIT_BEATS;
 	}
 
 	@Override
@@ -197,7 +165,6 @@ public class LocalRoom implements RoomControls {
 	 */
 	@EventListener(EventGameModel.class)
 	public void onBeat() {
-		litBeats = Math.max(0, litBeats - 1);
 		if (!room.isInGame()) {
 			return;
 		}

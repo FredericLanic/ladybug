@@ -27,7 +27,6 @@ import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.OnlineRoom;
 import com.kycox.game.engine.controller.RoomPicture;
-import com.kycox.game.menu.ClickZones.Bounds;
 import com.kycox.game.menu.CopyFeedback;
 
 /**
@@ -38,8 +37,6 @@ import com.kycox.game.menu.CopyFeedback;
 final class OnlineRoomScreen implements GameScreen {
 	private static final int CODE_SIZE = 20;
 	private static final int LINK_SIZE = 12;
-	/** Le nombre de joueurs et de Ladybug est dans une petite zone à droite de son nom. */
-	private static final int COUNT_WIDTH = 56;
 
 	private static final Map<RoomPicture.Refusal, String> REFUSAL_KEYS = Map.of(
 	        RoomPicture.Refusal.CHARACTER_TAKEN, "room.online.refused.character",
@@ -54,7 +51,7 @@ final class OnlineRoomScreen implements GameScreen {
 	private final SeatRowPainter seatPainter;
 	private final CopyRow copyRow;
 	private final RoomMenu roomMenu;
-	private final ControlBox countBox;
+	private final CountRow countRow;
 	/** Les couleurs des Ladybug de la salle courante, lues par le dessin d'une ligne. */
 	private Map<String, LadybugColor> ladybugColors = Map.of();
 
@@ -66,7 +63,7 @@ final class OnlineRoomScreen implements GameScreen {
 		this.mode = mode;
 		this.text = text;
 		this.messages = messages;
-		this.countBox = new ControlBox(text.withFont(MenuLayout.CONTROL_FONT));
+		this.countRow = new CountRow(text);
 		this.seatPainter = new SeatRowPainter(characters, text, messages,
 		        (name, frame) -> Optional.ofNullable(ladybugColors.get(name)));
 	}
@@ -89,8 +86,8 @@ final class OnlineRoomScreen implements GameScreen {
 		var invite = drawInvitation(g2d, frame, picture, belowMenu);
 		var room = new RoomFrame(frame, invite.nextTop(), 2 + picture.seats().size());
 		room.draw(g2d);
-		drawCount(g2d, room.row(0), messages.get("room.online.players"), picture.expectedPlayers());
-		drawCount(g2d, room.row(1), messages.get("room.ladybugs"), picture.ladybugCount());
+		countRow.draw(g2d, room.row(0), messages.get("room.players"), picture.expectedPlayers());
+		countRow.draw(g2d, room.row(1), messages.get("room.ladybugs"), picture.ladybugCount());
 		var seats = picture.seats();
 		for (var i = 0; i < seats.size(); i++) {
 			seatPainter.draw(g2d, frame, lineOf(seats.get(i)), room.row(2 + i));
@@ -114,16 +111,6 @@ final class OnlineRoomScreen implements GameScreen {
 			        CopyFeedback.Target.LINK, LINK_SIZE);
 		}
 		return invite;
-	}
-
-	/** Un nom à gauche, son nombre dans une petite zone à droite. */
-	private void drawCount(Graphics2D g2d, Bounds row, String label, int count) {
-		var metrics = text.metrics();
-		g2d.setFont(metrics.getFont());
-		g2d.setColor(Color.white);
-		g2d.drawString(label, row.x(), MenuLayout.baselineIn(metrics, row.y(), row.height()));
-		countBox.draw(g2d, new Bounds(row.x() + row.width() - COUNT_WIDTH, row.y(), COUNT_WIDTH, row.height()),
-		        Integer.toString(count), ControlBox.State.NORMAL);
 	}
 
 	private SeatRowPainter.Line lineOf(RoomPicture.Seat seat) {
