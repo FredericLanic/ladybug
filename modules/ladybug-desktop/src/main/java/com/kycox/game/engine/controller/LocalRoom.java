@@ -38,8 +38,8 @@ import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.menu.MenuCommand;
 
 /**
- * La salle d'un poste : chaque appareil (groupe de touches ou manette) en est un
- * membre. Elle traduit leurs demandes pour la {@link Room}, qui porte les règles,
+ * La salle d'un poste : chaque appareil (groupe de touches ou manette) y tient une
+ * place. Elle traduit leurs demandes pour la {@link Room}, qui porte les règles,
  * et lance la partie. Sur un poste, personne n'a à se déclarer « prêt » : chaque
  * choix est confirmé aussitôt.
  */
@@ -54,6 +54,7 @@ public class LocalRoom implements RoomControls {
 	private final GameModel gameModel;
 	private final LadybugsGroup ladybugs;
 	private final Room room;
+	private final DeviceSeats devices = new DeviceSeats();
 	private final GameMessaging gameMessaging;
 	/** Les fantômes que l'ordinateur vient de reprendre ou de rendre, à annoncer. */
 	private final GhostTakeoverWatch ghostTakeovers;
@@ -78,14 +79,14 @@ public class LocalRoom implements RoomControls {
 	/** L'appareil entre et reçoit un personnage libre ; sans effet s'il est déjà là. */
 	@Override
 	public void join(InputSource device) {
-		room.join(idOf(device));
+		room.join(devices.open(device));
 		confirmChoices();
 	}
 
 	/** L'appareil quitte la salle et libère son personnage. */
 	@Override
 	public void leave(InputSource device) {
-		room.leave(idOf(device));
+		devices.close(device).ifPresent(room::leave);
 		confirmChoices();
 	}
 
@@ -165,13 +166,13 @@ public class LocalRoom implements RoomControls {
 
 	@Override
 	public boolean contains(InputSource device) {
-		return room.members().stream().anyMatch(member -> member.id().equals(idOf(device)));
+		return devices.seatOf(device).isPresent();
 	}
 
 	/** Les places, dans l'ordre d'arrivée. */
 	public List<Seat> seats() {
 		return room.members().stream().map(
-		        member -> new Seat(InputSource.valueOf(member.id()), member.character(), member.organizer()))
+		        member -> new Seat(devices.deviceOf(member.id()), member.character(), member.organizer()))
 		        .toList();
 	}
 
@@ -232,14 +233,14 @@ public class LocalRoom implements RoomControls {
 		var characters = room.characters();
 		var withdrawal = characters.size();
 		var slots = withdrawal + 1;
-		var current = players.characterOf(idOf(device)).map(characters::indexOf).orElse(withdrawal);
+		var current = players.characterOf(seatOf(device)).map(characters::indexOf).orElse(withdrawal);
 		for (var tries = 1; tries < slots; tries++) {
 			var index = Math.floorMod(current + step * tries, slots);
 			if (index == withdrawal) {
 				leave(device);
 				return;
 			}
-			if (room.choose(idOf(device), characters.get(index)) == Room.Result.CHANGED) {
+			if (room.choose(seatOf(device), characters.get(index)) == Room.Result.CHANGED) {
 				confirmChoices();
 				return;
 			}
@@ -248,14 +249,14 @@ public class LocalRoom implements RoomControls {
 
 	/** L'organisateur, premier arrivé, ajoute ou retire un Ladybug. */
 	private void changeLadybugCount(InputSource device, int step) {
-		if (room.canSetUp(idOf(device))) {
+		if (room.canSetUp(seatOf(device))) {
 			changeLadybugCount(step);
 		}
 	}
 
 	/** L'organisateur lance la partie, si un appareil tient un Ladybug. */
 	private void launch(InputSource device) {
-		if (!room.canLaunch(idOf(device))) {
+		if (!room.canLaunch(seatOf(device))) {
 			return;
 		}
 		room.launch();
@@ -270,10 +271,11 @@ public class LocalRoom implements RoomControls {
 
 	private Map<InputSource, String> charactersByDevice() {
 		return room.members().stream().filter(member -> member.character() != null)
-		        .collect(Collectors.toMap(member -> InputSource.valueOf(member.id()), Room.Member::character));
+		        .collect(Collectors.toMap(member -> devices.deviceOf(member.id()), Room.Member::character));
 	}
 
-	private static String idOf(InputSource device) {
-		return device.name();
+	/** @param device un appareil présent dans la salle */
+	private String seatOf(InputSource device) {
+		return devices.seatOf(device).orElseThrow();
 	}
 }
