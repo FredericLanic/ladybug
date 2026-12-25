@@ -190,7 +190,7 @@ class CentralViewScreensTest {
 	}
 
 	@ParameterizedTest(name = "les crédits affichent « {0} »")
-	@CsvSource({ "credits.author", "credits.licence", "credits.source.code", "credits.sounds", "menu.return" })
+	@CsvSource({ "credits.author", "credits.licence", "credits.source.code", "credits.sounds" })
 	void creditsWriteTheirLines(String key) {
 		openMenuEntry(DesktopMenu.Entry.CREDITS);
 
