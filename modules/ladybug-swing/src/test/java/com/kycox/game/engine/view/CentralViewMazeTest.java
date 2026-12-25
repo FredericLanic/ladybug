@@ -73,7 +73,7 @@ class CentralViewMazeTest {
 		        mock(LadybugView.class), screenBlockView, mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
 		        new LocalPreferences(),
 		        MazeTheme.defaults(), lampVeil,
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class));
+		        new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mock(ClientMode.class));
 		view.setSize(200, 200);
 	}
 

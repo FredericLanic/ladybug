@@ -50,7 +50,7 @@ class MenuScreenOnlineTest {
 	private static final int YELLOW = 0xFFFFFF00;
 
 	private final MenuActions actions = mock(MenuActions.class);
-	private final DesktopMenu menu = new DesktopMenu(actions, 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(actions, 30);
 	private final List<String> askedKeys = new ArrayList<>();
 	private final BufferedImage image = new BufferedImage(600, 600, BufferedImage.TYPE_INT_ARGB);
 	private final Graphics2D g2d = image.createGraphics();
@@ -105,7 +105,8 @@ class MenuScreenOnlineTest {
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.multiplayer.local",
-		        "menu.settings", "menu.lamp", "menu.off", "menu.start.level", "menu.ladybugs", "menu.return", "menu.credits");
+		        "menu.settings", "menu.lamp", "menu.off", "menu.start.level",
+		        "menu.credits");
 	}
 
 	@Test

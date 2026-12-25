@@ -35,7 +35,7 @@ public class DesktopMenu {
 
 	/** Les lignes de « Paramètres », de haut en bas. */
 	public enum Row {
-		LIT_LAMP, START_LEVEL, LADYBUG_COUNT, RETURN
+		LIT_LAMP, START_LEVEL
 	}
 
 	/** Les deux cadres qui s'ouvrent sous « Multijoueur », de haut en bas : créer une session, en rejoindre une. */
@@ -49,20 +49,18 @@ public class DesktopMenu {
 
 	private final MenuActions actions;
 	private final int lastLevel;
-	private final int maxLadybugs;
 	private Screen screen = Screen.MAIN;
 	private Entry selectedEntry = Entry.SOLO;
 	private Row selectedRow = Row.LIT_LAMP;
-	private MenuSettings settings = new MenuSettings(false, 1, 1);
+	private MenuSettings settings = new MenuSettings(false, 1);
 	private OnlineEntry selectedOnlineEntry = OnlineEntry.CREATE;
 	private int onlinePlayers = DEFAULT_ONLINE_PLAYERS;
 	private final CodeEntry code = new CodeEntry();
 	private OnlineProgress progress = OnlineProgress.CONNECTING;
 
-	public DesktopMenu(MenuActions actions, int lastLevel, int maxLadybugs) {
+	public DesktopMenu(MenuActions actions, int lastLevel) {
 		this.actions = actions;
 		this.lastLevel = lastLevel;
-		this.maxLadybugs = maxLadybugs;
 	}
 
 	public void apply(MenuCommand command) {
@@ -121,7 +119,7 @@ public class DesktopMenu {
 		}
 	}
 
-	/** Un clic sur une ligne de « Paramètres » : la choisir, puis la valider (la valeur suivante, ou le retour). */
+	/** Un clic sur une ligne de « Paramètres » : la choisir, puis la valider (la valeur suivante). */
 	public void click(Row row) {
 		hover(row);
 		if (screen == Screen.SETTINGS) {
@@ -232,15 +230,13 @@ public class DesktopMenu {
 	}
 
 	/**
-	 * Un clic sur une ligne des réglages de la salle : la lampe et le niveau passent à la valeur suivante, et la salle
-	 * en est prévenue. Les autres lignes n'ont rien à régler ici (le nombre de Ladybug a sa place dans la salle).
+	 * Un clic sur une ligne des réglages de la salle : la lampe ou le niveau passe à la valeur suivante, et la salle
+	 * en est prévenue.
 	 */
 	public void clickRoomRow(Row row) {
-		if (row == Row.LIT_LAMP || row == Row.START_LEVEL) {
-			selectedRow = row;
-			changeValue(1);
-			actions.changeRoomSettings(settings);
-		}
+		selectedRow = row;
+		changeValue(1);
+		actions.changeRoomSettings(settings);
 	}
 
 	private void applyOnMain(MenuCommand command) {
@@ -261,7 +257,7 @@ public class DesktopMenu {
 		case DOWN -> selectedRow = neighbour(Row.values(), selectedRow.ordinal(), 1);
 		case LEFT -> changeValue(-1);
 		case RIGHT -> changeValue(1);
-		case CONFIRM -> confirmRow();
+		case CONFIRM -> changeValue(1);
 		case BACK -> screen = Screen.MAIN;
 		}
 	}
@@ -380,25 +376,11 @@ public class DesktopMenu {
 		screen = Screen.SETTINGS;
 	}
 
-	private void confirmRow() {
-		if (selectedRow == Row.RETURN) {
-			screen = Screen.MAIN;
-		} else {
-			changeValue(1);
-		}
-	}
-
 	private void changeValue(int step) {
 		switch (selectedRow) {
-		case LIT_LAMP -> settings = new MenuSettings(!settings.litLamp(), settings.startLevel(),
-		        settings.ladybugCount());
+		case LIT_LAMP -> settings = new MenuSettings(!settings.litLamp(), settings.startLevel());
 		case START_LEVEL -> settings = new MenuSettings(settings.litLamp(),
-		        rotate(settings.startLevel(), step, lastLevel), settings.ladybugCount());
-		case LADYBUG_COUNT -> settings = new MenuSettings(settings.litLamp(), settings.startLevel(),
-		        rotate(settings.ladybugCount(), step, maxLadybugs));
-		case RETURN -> {
-			// pas de valeur sur cette ligne
-		}
+		        rotate(settings.startLevel(), step, lastLevel));
 		}
 	}
 }

@@ -47,19 +47,19 @@ class GameMenuActionsTest {
 	private final GameMenuActions actions = new GameMenuActions(gameModel, localRoom, connector, mode);
 
 	@Test
-	void soloStartsAloneWithTheChosenSettings() {
-		actions.playSolo(new MenuSettings(true, 4, 2));
+	void soloStartsWithASingleLadybugAndTheChosenSettings() {
+		actions.playSolo(new MenuSettings(true, 4));
 
 		var order = inOrder(gameModel);
 		order.verify(gameModel).chooseSettings(true, 4, true);
-		order.verify(gameModel).chooseLadybugCount(2);
+		order.verify(gameModel).chooseLadybugCount(1);
 		order.verify(gameModel).setMultiPlayers(false);
 		order.verify(gameModel).startGame();
 	}
 
 	@Test
 	void theLocalMultiplayerOpensTheLobbyWithTheChosenSettings() {
-		actions.playLocalMultiplayer(new MenuSettings(false, 2, 1));
+		actions.playLocalMultiplayer(new MenuSettings(false, 2));
 
 		var order = inOrder(gameModel, localRoom);
 		order.verify(gameModel).chooseSettings(false, 2, false);
@@ -79,9 +79,7 @@ class GameMenuActionsTest {
 		var levelState = mock(LevelState.class);
 		when(levelState.lastLevel()).thenReturn(30);
 
-		assertThat(new MenuConfiguration()
-		        .desktopMenu(actions, levelState, mock(com.kycox.game.body.LadybugsGroup.class)).settings().startLevel())
-		        .isEqualTo(1);
+		assertThat(new MenuConfiguration().desktopMenu(actions, levelState).settings().startLevel()).isEqualTo(1);
 
 		verify(levelState).lastLevel();
 	}
@@ -98,7 +96,7 @@ class GameMenuActionsTest {
 		var entered = ArgumentCaptor.forClass(Consumer.class);
 		var session = mock(OnlineSession.class);
 
-		actions.createOnline(new MenuSettings(true, 4, 1), 3, progress);
+		actions.createOnline(new MenuSettings(true, 4), 3, progress);
 		verify(connector).connect(entered.capture(), any());
 		entered.getValue().accept(session);
 
@@ -141,7 +139,7 @@ class GameMenuActionsTest {
 	void aFailureDoesNotEnterTheRoom() {
 		var menuProgress = mock(Consumer.class);
 		var progress = ArgumentCaptor.forClass(Consumer.class);
-		actions.createOnline(new MenuSettings(false, 1, 1), 2, menuProgress);
+		actions.createOnline(new MenuSettings(false, 1), 2, menuProgress);
 		verify(connector).connect(any(), progress.capture());
 
 		progress.getValue().accept(OnlineProgress.UNREACHABLE);
@@ -155,7 +153,7 @@ class GameMenuActionsTest {
 	void aConnectionCancelledBeforeTheAnswerEntersNothing() {
 		var progress = ArgumentCaptor.forClass(Consumer.class);
 		when(connector.session()).thenReturn(Optional.empty());
-		actions.createOnline(new MenuSettings(false, 1, 1), 2, mock(Consumer.class));
+		actions.createOnline(new MenuSettings(false, 1), 2, mock(Consumer.class));
 		verify(connector).connect(any(), progress.capture());
 
 		progress.getValue().accept(OnlineProgress.CONNECTED);
@@ -175,7 +173,7 @@ class GameMenuActionsTest {
 		var session = mock(OnlineSession.class);
 		when(connector.session()).thenReturn(Optional.of(session));
 
-		actions.changeRoomSettings(new MenuSettings(true, 5, 1));
+		actions.changeRoomSettings(new MenuSettings(true, 5));
 
 		verify(session).changeSettings(new GameSettings(true, 5));
 	}
@@ -184,7 +182,7 @@ class GameMenuActionsTest {
 	void changingTheRoomSettingsWithoutSessionDoesNothing() {
 		when(connector.session()).thenReturn(Optional.empty());
 
-		actions.changeRoomSettings(new MenuSettings(true, 5, 1));
+		actions.changeRoomSettings(new MenuSettings(true, 5));
 
 		verify(connector).session();
 	}

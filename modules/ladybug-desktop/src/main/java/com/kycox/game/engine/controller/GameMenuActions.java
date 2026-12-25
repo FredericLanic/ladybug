@@ -29,6 +29,8 @@ import java.util.function.Consumer;
 /** Les actions du menu, appliquées au jeu de ce poste. */
 @GuiComponent
 public class GameMenuActions implements MenuActions {
+	private static final int SOLO_LADYBUGS = 1;
+
 	private final GameModel gameModel;
 
 	private final LocalRoom localRoom;
@@ -44,11 +46,11 @@ public class GameMenuActions implements MenuActions {
 		this.mode = mode;
 	}
 
-	/** En solo, la lampe suit le niveau : le réglage ne concerne que le multijoueur. */
+	/** En solo, un seul Ladybug, et la lampe suit le niveau : le réglage ne concerne que le multijoueur. */
 	@Override
 	public void playSolo(MenuSettings settings) {
 		gameModel.chooseSettings(settings.litLamp(), settings.startLevel(), true);
-		gameModel.chooseLadybugCount(settings.ladybugCount());
+		gameModel.chooseLadybugCount(SOLO_LADYBUGS);
 		gameModel.setMultiPlayers(false);
 		gameModel.startGame();
 	}

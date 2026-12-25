@@ -36,7 +36,7 @@ class OnlineRoomWatcherTest {
 	private final ClientMode mode = new ClientMode(opened -> game);
 	private final OnlineSession session = mock(OnlineSession.class);
 	private final MenuActions actions = mock(MenuActions.class);
-	private final DesktopMenu menu = new DesktopMenu(actions, 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(actions, 30);
 	private final OnlineRoomWatcher watcher = new OnlineRoomWatcher(mode, menu);
 
 	/** Le menu comme quand la salle vient de s'ouvrir : sur l'écran d'avancement, « connecté ». */

@@ -16,7 +16,6 @@
  */
 package com.kycox.game.engine.controller;
 
-import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.menu.DesktopMenu;
@@ -32,7 +31,7 @@ import org.springframework.context.annotation.Profile;
 public class MenuConfiguration {
 
 	@Bean
-	public DesktopMenu desktopMenu(MenuActions actions, LevelState levelState, LadybugsGroup ladybugs) {
-		return new DesktopMenu(actions, levelState.lastLevel(), ladybugs.capacity());
+	public DesktopMenu desktopMenu(MenuActions actions, LevelState levelState) {
+		return new DesktopMenu(actions, levelState.lastLevel());
 	}
 }

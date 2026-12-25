@@ -48,7 +48,7 @@ class MenuScreenLookTest {
 	private static final int GREYED_FRAME = 0xFF444444;
 
 	private final MenuActions actions = mock(MenuActions.class);
-	private final DesktopMenu menu = new DesktopMenu(actions, 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(actions, 30);
 	private final BufferedImage image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
 	private final Graphics2D g2d = image.createGraphics();
 	private final LadybugView ladybug = mock(LadybugView.class);

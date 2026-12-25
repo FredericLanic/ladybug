@@ -81,7 +81,7 @@ class CentralViewFirstPersonTest {
 		        mock(LadybugView.class), screenBlockView,
 		        mock(LadybugMessagesBundle.class, call -> call.getMethod().getReturnType() == String.class ? "x" : null),
 		        preferences, MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class));
+		        new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mock(ClientMode.class));
 		view.setSize(SIZE, SIZE);
 	}
 

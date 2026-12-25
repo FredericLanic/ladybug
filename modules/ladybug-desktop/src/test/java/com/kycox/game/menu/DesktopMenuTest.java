@@ -43,7 +43,7 @@ class DesktopMenuTest {
 	private static final int LAST_LEVEL = 30;
 
 	private final MenuActions actions = mock(MenuActions.class);
-	private final DesktopMenu menu = new DesktopMenu(actions, LAST_LEVEL, 4);
+	private final DesktopMenu menu = new DesktopMenu(actions, LAST_LEVEL);
 
 	private void apply(MenuCommand... commands) {
 		for (var command : commands) {
@@ -88,7 +88,7 @@ class DesktopMenuTest {
 
 		apply(CONFIRM);
 
-		verify(actions).playSolo(new MenuSettings(true, 3, 1));
+		verify(actions).playSolo(new MenuSettings(true, 3));
 	}
 
 	@Test
@@ -97,7 +97,7 @@ class DesktopMenuTest {
 
 		apply(CONFIRM);
 
-		verify(actions).playLocalMultiplayer(new MenuSettings(false, 1, 1));
+		verify(actions).playLocalMultiplayer(new MenuSettings(false, 1));
 	}
 
 	@Test
@@ -121,7 +121,7 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void theSettingsAreClosedByBackOrByTheirLastRow() {
+	void theSettingsAreClosedByBackAndConfirmOnlyChangesAValue() {
 		openSettings();
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.SETTINGS);
 		apply(BACK);
@@ -129,8 +129,11 @@ class DesktopMenuTest {
 
 		openSettings();
 		apply(UP);
-		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.RETURN);
-		apply(LEFT, CONFIRM);
+		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.START_LEVEL);
+		apply(CONFIRM);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.SETTINGS);
+		assertThat(menu.settings().startLevel()).isEqualTo(2);
+		apply(BACK);
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
 		assertThat(menu.selectedEntry()).isEqualTo(SETTINGS);
@@ -148,18 +151,6 @@ class DesktopMenuTest {
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
 		verify(actions, never()).quit();
 		verify(actions, never()).playSolo(any());
-	}
-
-	@Test
-	void theLadybugCountGoesRoundFromOneToTheMaximum() {
-		openSettings();
-		apply(DOWN, DOWN);
-		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.LADYBUG_COUNT);
-
-		apply(LEFT);
-		assertThat(menu.settings().ladybugCount()).isEqualTo(4);
-		apply(RIGHT, RIGHT);
-		assertThat(menu.settings().ladybugCount()).isEqualTo(2);
 	}
 
 	@Test
@@ -533,11 +524,9 @@ class DesktopMenuTest {
 		menu.click(DesktopMenu.Row.START_LEVEL);
 		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.START_LEVEL);
 		assertThat(menu.settings().startLevel()).isEqualTo(2);
-		menu.hover(DesktopMenu.Row.LADYBUG_COUNT);
-		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.LADYBUG_COUNT);
-		assertThat(menu.settings().ladybugCount()).isEqualTo(1);
-		menu.click(DesktopMenu.Row.RETURN);
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
+		menu.hover(DesktopMenu.Row.LIT_LAMP);
+		assertThat(menu.selectedRow()).isEqualTo(DesktopMenu.Row.LIT_LAMP);
+		assertThat(menu.settings().litLamp()).isFalse();
 	}
 
 	@Test
@@ -556,8 +545,8 @@ class DesktopMenuTest {
 	void aClickMeantForAnotherScreenIsIgnored() {
 		menu.click(CREDITS);
 
-		menu.hover(DesktopMenu.Row.RETURN);
-		menu.click(DesktopMenu.Row.RETURN);
+		menu.hover(DesktopMenu.Row.START_LEVEL);
+		menu.click(DesktopMenu.Row.START_LEVEL);
 		menu.hover(DesktopMenu.OnlineEntry.JOIN);
 		menu.click(DesktopMenu.OnlineEntry.JOIN);
 
@@ -579,18 +568,9 @@ class DesktopMenuTest {
 		menu.clickRoomRow(DesktopMenu.Row.LIT_LAMP);
 		menu.clickRoomRow(DesktopMenu.Row.START_LEVEL);
 
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2, 1));
-		verify(actions).changeRoomSettings(new MenuSettings(true, 1, 1));
-		verify(actions).changeRoomSettings(new MenuSettings(true, 2, 1));
-	}
-
-	@Test
-	void theLadybugCountAndReturnRowsAreNotRoomSettings() {
-		menu.clickRoomRow(DesktopMenu.Row.LADYBUG_COUNT);
-		menu.clickRoomRow(DesktopMenu.Row.RETURN);
-
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
-		verify(actions, never()).changeRoomSettings(any());
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2));
+		verify(actions).changeRoomSettings(new MenuSettings(true, 1));
+		verify(actions).changeRoomSettings(new MenuSettings(true, 2));
 	}
 
 	@Test

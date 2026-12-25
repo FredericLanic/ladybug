@@ -17,7 +17,6 @@
 package com.kycox.game.engine.view.screen;
 
 import java.awt.Graphics2D;
-import java.util.List;
 
 import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
@@ -28,9 +27,6 @@ import com.kycox.game.menu.DesktopMenu;
  * peut changer les réglages, et plus une fois le décompte lancé : sinon ils sont grisés.
  */
 final class RoomMenu {
-	/** Les lignes réglables dans la salle ; le nombre de Ladybug a déjà sa place dans le cadre de la salle. */
-	private static final List<DesktopMenu.Row> ROWS = List.of(DesktopMenu.Row.LIT_LAMP, DesktopMenu.Row.START_LEVEL);
-
 	private final DesktopMenu menu;
 	private final EntryBox entryBox;
 	private final ScreenMessages messages;
@@ -52,14 +48,15 @@ final class RoomMenu {
 	 */
 	int draw(Graphics2D g2d, ScreenFrame frame, int top, boolean canChange) {
 		var entries = DesktopMenu.Entry.values();
+		var rows = DesktopMenu.Row.values();
 		for (var i = 0; i < entries.length; i++) {
 			drawEntry(g2d, frame, entries[i], MenuLayout.boxTopFrom(top, i));
 		}
 		var firstRowTop = MenuLayout.boxTopFrom(top, entries.length);
-		for (var i = 0; i < ROWS.size(); i++) {
-			drawRow(g2d, frame, ROWS.get(i), MenuLayout.boxTopFrom(firstRowTop, i), canChange);
+		for (var i = 0; i < rows.length; i++) {
+			drawRow(g2d, frame, rows[i], MenuLayout.boxTopFrom(firstRowTop, i), canChange);
 		}
-		return MenuLayout.boxTopFrom(firstRowTop, ROWS.size());
+		return MenuLayout.boxTopFrom(firstRowTop, rows.length);
 	}
 
 	private void drawEntry(Graphics2D g2d, ScreenFrame frame, DesktopMenu.Entry entry, int boxTop) {

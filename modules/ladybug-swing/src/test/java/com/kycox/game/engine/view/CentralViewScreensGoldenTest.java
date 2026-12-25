@@ -108,7 +108,7 @@ class CentralViewScreensGoldenTest {
 		preferences = new LocalPreferences();
 		view = new CentralView(ghostView, mock(KeyboardController.class), ladybugDyingView, ladybugView,
 		        mock(ScreenBlockView.class), messages, preferences, MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class),
+		        new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mock(ClientMode.class),
 		        // horloge et hasard fixés : la poursuite du menu est la même à chaque essai
 		        new ChaseStrip(ladybugView, new MenuChase(new Random(1)), () -> 0L),
 		        new CopyFeedback(copied -> true, () -> 0L)) {

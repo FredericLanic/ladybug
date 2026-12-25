@@ -42,7 +42,7 @@ class KeyboardControllerCodeTest {
 	private static final JPanel SOURCE = new JPanel();
 
 	private final MenuActions actions = mock(MenuActions.class);
-	private final DesktopMenu menu = new DesktopMenu(actions, 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(actions, 30);
 	private final ControlTarget target = mock(ControlTarget.class);
 	private final KeyboardController keyboard = new KeyboardController(target, mock(GameProperties.class),
 	        new LocalPreferences(), mock(GameMessaging.class), mock(PlayerInputs.class), menu, mock(LocalRoom.class));

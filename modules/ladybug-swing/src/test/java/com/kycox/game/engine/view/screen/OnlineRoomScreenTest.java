@@ -73,7 +73,7 @@ class OnlineRoomScreenTest {
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final ClickZones clickZones = new ClickZones();
-	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30);
 	private final List<String> copied = new ArrayList<>();
 	private long now = 10_000;
 	private final CopyFeedback copyFeedback = new CopyFeedback(copiedText -> copied.add(copiedText), () -> now);
@@ -155,7 +155,7 @@ class OnlineRoomScreenTest {
 		clickOnTheSettingsRow(0);
 		clickOnTheSettingsRow(1);
 
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2, 1));
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2));
 	}
 
 	@Test
@@ -166,7 +166,7 @@ class OnlineRoomScreenTest {
 		clickOnTheSettingsRow(0);
 
 		assertThat(askedKeys).contains("menu.lamp", "menu.start.level");
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1));
 	}
 
 	@Test
@@ -176,7 +176,7 @@ class OnlineRoomScreenTest {
 
 		clickOnTheSettingsRow(1);
 
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
+		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1));
 	}
 
 	@Test
@@ -357,7 +357,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileInAnOnlineRoomTheGameScreensShowTheOnlineRoomWhateverTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
 		var local = screens.screenFor(GameStatus.PROGRAM_PRESENTATION);
 		mode.enterOnlineRoom(session);
 
@@ -371,7 +371,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileTheOnlineGameIsPlayedTheGameScreensFollowTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
 		mode.enterOnlineRoom(session);
 		when(game.isPlaying()).thenReturn(true);
 

@@ -77,7 +77,7 @@ class CentralViewMouseTest {
 	private static final int BLOCKS = 15;
 	private static final int MAZE_WIDTH = BLOCKS * 48;
 
-	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30);
 	private CentralView view;
 
 	@BeforeEach
