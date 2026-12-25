@@ -33,13 +33,10 @@ public interface MenuActions {
 	 * Se connecte au serveur et y crée une session attendant ce nombre de joueurs. Rend la main tout de suite ;
 	 * l'avancement arrive par {@code progress}, sur le fil de l'affichage.
 	 */
-	void createOnline(MenuSettings settings, int expectedPlayers, Consumer<OnlineProgress> progress);
+	void createOnline(MenuSettings settings, int expectedPlayers, int ladybugs, Consumer<OnlineProgress> progress);
 
 	/** Se connecte au serveur et y rejoint la session de ce code ; même contrat que {@link #createOnline}. */
 	void joinOnline(String code, Consumer<OnlineProgress> progress);
-
-	/** Dans la salle du serveur, change la lampe et le niveau de départ ; le serveur n'écoute que l'organisateur. */
-	void changeRoomSettings(MenuSettings settings);
 
 	/** Abandonne la connexion en cours, ou quitte la session. */
 	void cancelOnline();

@@ -24,17 +24,19 @@ import com.kycox.game.menu.ClickZones.Bounds;
 
 /**
  * Un bouton, une liste ou un champ des cadres : un cadre bleu arrondi autour d'un texte, comme sur la page web.
- * Rempli de bleu quand il a la main.
+ * Rempli de bleu quand il a la main, grisé quand on ne peut pas s'en servir.
  */
 final class ControlBox {
 	/** L'état d'un contrôle. */
 	enum State {
-		NORMAL, FOCUSED
+		NORMAL, FOCUSED, DISABLED
 	}
 
 	/** La hauteur d'un contrôle, comme celle des boutons de la page web. */
 	static final int HEIGHT = 28;
 	private static final BasicStroke STROKE = new BasicStroke(2);
+	private static final Color DISABLED_FRAME = new Color(0x444444);
+	private static final Color DISABLED_TEXT = new Color(0x888888);
 	private static final int ARC = 16;
 
 	private final CenteredText text;
@@ -56,12 +58,12 @@ final class ControlBox {
 				g2d.fillRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
 			}
 			g2d.setStroke(STROKE);
-			g2d.setColor(EntryBox.FRAME);
+			g2d.setColor(state == State.DISABLED ? DISABLED_FRAME : EntryBox.FRAME);
 			g2d.drawRoundRect(bounds.x(), bounds.y(), bounds.width(), bounds.height(), ARC, ARC);
 		});
 		var metrics = text.metrics();
 		g2d.setFont(metrics.getFont());
-		g2d.setColor(Color.white);
+		g2d.setColor(state == State.DISABLED ? DISABLED_TEXT : Color.white);
 		g2d.drawString(label, bounds.x() + (bounds.width() - metrics.stringWidth(label)) / 2,
 		        MenuLayout.baselineIn(metrics, bounds.y(), bounds.height()));
 	}

@@ -38,7 +38,7 @@ public class DesktopMenu {
 		LIT_LAMP, START_LEVEL
 	}
 
-	/** Les deux cadres qui s'ouvrent sous « Multijoueur », de haut en bas : créer une session, en rejoindre une. */
+	/** Les deux boutons du cadre ouvert sous « Multijoueur » : créer une session, en rejoindre une. */
 	public enum OnlineEntry {
 		CREATE, JOIN
 	}
@@ -46,6 +46,8 @@ public class DesktopMenu {
 	/** Le nombre de joueurs attendus qu'on propose en créant une session : de 1 à ce maximum, comme sur la page web. */
 	public static final int MAX_ONLINE_PLAYERS = 4;
 	private static final int DEFAULT_ONLINE_PLAYERS = 2;
+	/** Le nombre de Ladybug qu'on peut demander pour une session : de 1 à ce maximum. */
+	public static final int MAX_ONLINE_LADYBUGS = 4;
 
 	private final MenuActions actions;
 	private final int lastLevel;
@@ -55,6 +57,7 @@ public class DesktopMenu {
 	private MenuSettings settings = new MenuSettings(false, 1);
 	private OnlineEntry selectedOnlineEntry = OnlineEntry.CREATE;
 	private int onlinePlayers = DEFAULT_ONLINE_PLAYERS;
+	private int onlineLadybugs = 1;
 	private final CodeEntry code = new CodeEntry();
 	private OnlineProgress progress = OnlineProgress.CONNECTING;
 
@@ -142,11 +145,19 @@ public class DesktopMenu {
 		}
 	}
 
-	/** Un clic sur le nombre de joueurs du cadre « créer » : le cadre est choisi et le nombre passe au suivant. */
-	public void clickPlayers() {
+	/** Un clic sur « − » ou « + » à côté des joueurs : « Créer » est choisi et le nombre change. */
+	public void clickPlayers(int step) {
 		if (screen == Screen.ONLINE) {
 			selectedOnlineEntry = OnlineEntry.CREATE;
-			changeOnlinePlayers(1);
+			changeOnlinePlayers(step);
+		}
+	}
+
+	/** Un clic sur « − » ou « + » à côté des Ladybug : « Créer » est choisi et le nombre change. */
+	public void clickLadybugs(int step) {
+		if (screen == Screen.ONLINE) {
+			selectedOnlineEntry = OnlineEntry.CREATE;
+			onlineLadybugs = Math.clamp(onlineLadybugs + step, 1, MAX_ONLINE_LADYBUGS);
 		}
 	}
 
@@ -178,6 +189,11 @@ public class DesktopMenu {
 	/** Le nombre de joueurs attendus que demandera « Créer ». */
 	public int onlinePlayers() {
 		return onlinePlayers;
+	}
+
+	/** Le nombre de Ladybug que demandera « Créer ». */
+	public int onlineLadybugs() {
+		return onlineLadybugs;
 	}
 
 	/** Le code en cours de saisie, pour l'écran. */
@@ -227,16 +243,6 @@ public class DesktopMenu {
 	/** La salle du serveur est quittée : le menu reprend sur l'écran « en ligne ». */
 	public void backToOnlineScreen() {
 		screen = Screen.ONLINE;
-	}
-
-	/**
-	 * Un clic sur une ligne des réglages de la salle : la lampe ou le niveau passe à la valeur suivante, et la salle
-	 * en est prévenue.
-	 */
-	public void clickRoomRow(Row row) {
-		selectedRow = row;
-		changeValue(1);
-		actions.changeRoomSettings(settings);
 	}
 
 	private void applyOnMain(MenuCommand command) {
@@ -320,7 +326,7 @@ public class DesktopMenu {
 	}
 
 	private void changeOnlinePlayers(int step) {
-		onlinePlayers = rotate(onlinePlayers, step, MAX_ONLINE_PLAYERS);
+		onlinePlayers = Math.clamp(onlinePlayers + step, 1, MAX_ONLINE_PLAYERS);
 	}
 
 	/** « Rejoindre » part avec le code tapé ; un code incomplet ouvre la saisie lettre par lettre (la manette). */
@@ -328,7 +334,7 @@ public class DesktopMenu {
 		switch (selectedOnlineEntry) {
 		case CREATE -> {
 			connecting();
-			actions.createOnline(settings, onlinePlayers, this::showProgress);
+			actions.createOnline(settings, onlinePlayers, onlineLadybugs, this::showProgress);
 		}
 		case JOIN -> {
 			if (code.isComplete()) {

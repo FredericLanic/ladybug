@@ -96,7 +96,7 @@ class GameMenuActionsTest {
 		var entered = ArgumentCaptor.forClass(Consumer.class);
 		var session = mock(OnlineSession.class);
 
-		actions.createOnline(new MenuSettings(true, 4), 3, progress);
+		actions.createOnline(new MenuSettings(true, 4), 3, 2, progress);
 		verify(connector).connect(entered.capture(), any());
 		entered.getValue().accept(session);
 
@@ -139,7 +139,7 @@ class GameMenuActionsTest {
 	void aFailureDoesNotEnterTheRoom() {
 		var menuProgress = mock(Consumer.class);
 		var progress = ArgumentCaptor.forClass(Consumer.class);
-		actions.createOnline(new MenuSettings(false, 1), 2, menuProgress);
+		actions.createOnline(new MenuSettings(false, 1), 2, 1, menuProgress);
 		verify(connector).connect(any(), progress.capture());
 
 		progress.getValue().accept(OnlineProgress.UNREACHABLE);
@@ -153,7 +153,7 @@ class GameMenuActionsTest {
 	void aConnectionCancelledBeforeTheAnswerEntersNothing() {
 		var progress = ArgumentCaptor.forClass(Consumer.class);
 		when(connector.session()).thenReturn(Optional.empty());
-		actions.createOnline(new MenuSettings(false, 1), 2, mock(Consumer.class));
+		actions.createOnline(new MenuSettings(false, 1), 2, 1, mock(Consumer.class));
 		verify(connector).connect(any(), progress.capture());
 
 		progress.getValue().accept(OnlineProgress.CONNECTED);
@@ -169,21 +169,17 @@ class GameMenuActionsTest {
 	}
 
 	@Test
-	void changingTheRoomSettingsTellsTheSession() {
+	@SuppressWarnings("unchecked")
+	void onceTheSessionIsCreatedTheLadybugsAreAskedFor() {
+		var progress = ArgumentCaptor.forClass(Consumer.class);
 		var session = mock(OnlineSession.class);
 		when(connector.session()).thenReturn(Optional.of(session));
+		actions.createOnline(new MenuSettings(false, 1), 2, 3, mock(Consumer.class));
+		verify(connector).connect(any(), progress.capture());
 
-		actions.changeRoomSettings(new MenuSettings(true, 5));
+		progress.getValue().accept(OnlineProgress.CONNECTED);
 
-		verify(session).changeSettings(new GameSettings(true, 5));
-	}
-
-	@Test
-	void changingTheRoomSettingsWithoutSessionDoesNothing() {
-		when(connector.session()).thenReturn(Optional.empty());
-
-		actions.changeRoomSettings(new MenuSettings(true, 5));
-
-		verify(connector).session();
+		verify(session).chooseLadybugCount(3);
+		verify(mode).enterOnlineRoom(session);
 	}
 }

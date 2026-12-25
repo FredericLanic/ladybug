@@ -211,16 +211,15 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void leftAndRightChangeThePlayersOfTheNewSessionAround() {
+	void leftAndRightChangeThePlayersOfTheNewSessionWithinItsLimits() {
 		openOnline();
 		assertThat(menu.onlinePlayers()).isEqualTo(2);
 
-		apply(RIGHT, RIGHT);
-		assertThat(menu.onlinePlayers()).isEqualTo(4);
-		apply(RIGHT);
-		assertThat(menu.onlinePlayers()).isEqualTo(1);
-		apply(LEFT);
+		apply(RIGHT, RIGHT, RIGHT);
 		assertThat(menu.onlinePlayers()).isEqualTo(DesktopMenu.MAX_ONLINE_PLAYERS);
+
+		apply(LEFT, LEFT, LEFT, LEFT);
+		assertThat(menu.onlinePlayers()).isEqualTo(1);
 	}
 
 	@Test
@@ -228,10 +227,23 @@ class DesktopMenuTest {
 		openOnline();
 		apply(DOWN);
 
-		menu.clickPlayers();
+		menu.clickPlayers(1);
 
 		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.CREATE);
 		assertThat(menu.onlinePlayers()).isEqualTo(3);
+	}
+
+	@Test
+	void theLadybugsOfASessionStayBetweenOneAndTheMaximum() {
+		openOnline();
+
+		menu.clickLadybugs(-1);
+		assertThat(menu.onlineLadybugs()).isEqualTo(1);
+
+		for (var i = 0; i < 5; i++) {
+			menu.clickLadybugs(1);
+		}
+		assertThat(menu.onlineLadybugs()).isEqualTo(DesktopMenu.MAX_ONLINE_LADYBUGS);
 	}
 
 	@Test
@@ -247,10 +259,12 @@ class DesktopMenuTest {
 
 	@Test
 	void thePlayersAndCodeClicksAreIgnoredWhileTheFramesAreClosed() {
-		menu.clickPlayers();
+		menu.clickPlayers(1);
+		menu.clickLadybugs(1);
 		menu.clickCode();
 
 		assertThat(menu.onlinePlayers()).isEqualTo(2);
+		assertThat(menu.onlineLadybugs()).isEqualTo(1);
 		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.CREATE);
 	}
 
@@ -317,7 +331,7 @@ class DesktopMenuTest {
 		menu.click(WEB_MULTIPLAYER);
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
-		verify(actions, never()).createOnline(any(), anyInt(), any());
+		verify(actions, never()).createOnline(any(), anyInt(), anyInt(), any());
 	}
 
 	@Test
@@ -345,7 +359,7 @@ class DesktopMenuTest {
 
 		apply(CONFIRM);
 
-		verify(actions).createOnline(eq(menu.settings()), eq(2), any());
+		verify(actions).createOnline(eq(menu.settings()), eq(2), eq(1), any());
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_STATUS);
 		assertThat(menu.progress()).isEqualTo(OnlineProgress.CONNECTING);
 	}
@@ -561,16 +575,6 @@ class DesktopMenuTest {
 		menu.click(SETTINGS);
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.SETTINGS);
-	}
-
-	@Test
-	void clickingARoomRowChangesItsValueAndTellsTheRoom() {
-		menu.clickRoomRow(DesktopMenu.Row.LIT_LAMP);
-		menu.clickRoomRow(DesktopMenu.Row.START_LEVEL);
-
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2));
-		verify(actions).changeRoomSettings(new MenuSettings(true, 1));
-		verify(actions).changeRoomSettings(new MenuSettings(true, 2));
 	}
 
 	@Test

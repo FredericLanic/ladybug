@@ -138,6 +138,31 @@ public class LocalRoom implements RoomControls {
 		        .findFirst();
 	}
 
+	/** Un Ladybug de plus ou de moins, demandé à la souris ; sans effet hors des limites. */
+	public void changeLadybugCount(int step) {
+		if (gameModel.chooseLadybugCount(ladybugCount() + step)) {
+			room.adaptToLadybugCount();
+			confirmChoices();
+		}
+	}
+
+	/** Vrai tant qu'un groupe de touches n'est pas dans la salle. */
+	public boolean canAddPlayer() {
+		return absentKeyboard().isPresent();
+	}
+
+	public boolean canRemovePlayer() {
+		return !room.members().isEmpty();
+	}
+
+	public boolean canAddLadybug() {
+		return ladybugCount() < ladybugs.capacity();
+	}
+
+	public boolean canRemoveLadybug() {
+		return ladybugCount() > 1;
+	}
+
 	@Override
 	public boolean contains(InputSource device) {
 		return room.members().stream().anyMatch(member -> member.id().equals(idOf(device)));
@@ -223,9 +248,8 @@ public class LocalRoom implements RoomControls {
 
 	/** L'organisateur, premier arrivé, ajoute ou retire un Ladybug. */
 	private void changeLadybugCount(InputSource device, int step) {
-		if (room.canSetUp(idOf(device)) && gameModel.chooseLadybugCount(ladybugCount() + step)) {
-			room.adaptToLadybugCount();
-			confirmChoices();
+		if (room.canSetUp(idOf(device))) {
+			changeLadybugCount(step);
 		}
 	}
 

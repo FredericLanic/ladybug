@@ -42,9 +42,11 @@ public final class GameScreens {
 	        ClientMode mode, ChaseStrip chaseStrip, ClickZones clickZones, CopyFeedback copyFeedback) {
 		this.mode = mode;
 		var menuText = text.withFont(MenuLayout.TEXT_FONT);
+		var roomMenu = new RoomMenu(menu, new MenuColumn(menuText, characters.ladybug()), chaseStrip, menuText,
+		        messages);
+		var countRow = new CountRow(menuText, clickZones);
 		onlineRoom = new OnlineRoomScreen(mode, characters, menuText, messages,
-		        new CopyRow(menuText, clickZones, copyFeedback),
-		        new RoomMenu(menu, menuText, messages, clickZones));
+		        new CopyRow(menuText, clickZones, copyFeedback), roomMenu, countRow);
 		inGame = new InGameScreen(characters, bodies, popups);
 		var gameOver = new GameOverScreen(bodies, text, messages);
 		var victory = new VictoryScreen(text, messages);
@@ -59,8 +61,7 @@ public final class GameScreens {
 		screens.put(GameStatus.GAME_STARTING, new GetReadyScreen(text, messages));
 		screens.put(GameStatus.LEVEL_STARTING, new LevelStartScreen(bodies, characters.ladybug(), text, messages));
 		screens.put(GameStatus.PROGRAM_LOBBY,
-		        new RoomScreen(menu, new LocalRoomPart(room, characters, menuText, messages),
-		                new MenuColumn(menuText, characters.ladybug()), chaseStrip, menuText, messages));
+		        new RoomScreen(roomMenu, new LocalRoomPart(room, characters, menuText, messages, countRow)));
 		screens.put(GameStatus.GAME_ENDING, gameOver);
 		screens.put(GameStatus.GAME_END, gameOver);
 		screens.put(GameStatus.GAME_WON, victory);

@@ -68,10 +68,21 @@ public class GameMenuActions implements MenuActions {
 	}
 
 	@Override
-	public void createOnline(MenuSettings settings, int expectedPlayers, Consumer<OnlineProgress> progress) {
-		// « + » et « − » dans la salle changent encore ce nombre
+	public void createOnline(MenuSettings settings, int expectedPlayers, int ladybugs,
+	        Consumer<OnlineProgress> progress) {
 		connector.connect(session -> session.createSession(expectedPlayers,
-		        new GameSettings(settings.litLamp(), settings.startLevel())), enteringTheRoom(progress));
+		        new GameSettings(settings.litLamp(), settings.startLevel())), askingForLadybugs(ladybugs, progress));
+	}
+
+	/** La création ne dit pas le nombre de Ladybug : il est demandé une fois dans la session. */
+	private Consumer<OnlineProgress> askingForLadybugs(int ladybugs, Consumer<OnlineProgress> menuProgress) {
+		var entering = enteringTheRoom(menuProgress);
+		return progress -> {
+			if (progress == OnlineProgress.CONNECTED) {
+				connector.session().ifPresent(session -> session.chooseLadybugCount(ladybugs));
+			}
+			entering.accept(progress);
+		};
 	}
 
 	@Override
@@ -87,12 +98,6 @@ public class GameMenuActions implements MenuActions {
 			}
 			menuProgress.accept(progress);
 		};
-	}
-
-	@Override
-	public void changeRoomSettings(MenuSettings settings) {
-		connector.session().ifPresent(
-		        session -> session.changeSettings(new GameSettings(settings.litLamp(), settings.startLevel())));
 	}
 
 	@Override

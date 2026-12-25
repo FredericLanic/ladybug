@@ -261,4 +261,36 @@ class LocalRoomTest {
 		assertThat(room.contains(KEYBOARD_IJKL)).isFalse();
 		assertThat(room.seats()).hasSize(3);
 	}
+
+	@Test
+	@DisplayName("la souris ajoute et retire un Ladybug sans dépasser les limites")
+	void theMouseChangesTheLadybugCountWithinItsLimits() {
+		assertThat(room.canRemoveLadybug()).isFalse();
+		assertThat(room.canAddLadybug()).isTrue();
+
+		room.changeLadybugCount(1);
+
+		assertThat(room.ladybugCount()).isEqualTo(2);
+		assertThat(room.canAddLadybug()).isFalse();
+		assertThat(room.canRemoveLadybug()).isTrue();
+
+		room.changeLadybugCount(1);
+		assertThat(room.ladybugCount()).isEqualTo(2);
+
+		room.changeLadybugCount(-1);
+		assertThat(room.ladybugCount()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("on peut retirer un joueur dès qu'il y en a un, et en ajouter tant qu'un clavier manque")
+	void thePlayerSignsFollowTheRoom() {
+		assertThat(room.canRemovePlayer()).isFalse();
+
+		while (room.canAddPlayer()) {
+			room.addKeyboardPlayer();
+		}
+
+		assertThat(room.canRemovePlayer()).isTrue();
+		assertThat(room.seats()).hasSize(3);
+	}
 }

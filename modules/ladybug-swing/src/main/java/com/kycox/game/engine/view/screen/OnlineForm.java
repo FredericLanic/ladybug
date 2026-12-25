@@ -16,9 +16,9 @@
  */
 package com.kycox.game.engine.view.screen;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.Optional;
 
 import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.ClickZones.Bounds;
@@ -26,133 +26,114 @@ import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.DesktopMenu.OnlineEntry;
 
 /**
- * Les deux cadres qui s'ouvrent sous « Multijoueur », comme sur la page web : « Joueurs [2] [Créer] » et
- * « Code [____] [Rejoindre] ». Le bouton du cadre choisi est rempli de bleu, comme l'entrée choisie du menu.
+ * Le cadre qui s'ouvre sous « Multijoueur » : les nombres de joueurs et de Ladybug, « Code [____] [Rejoindre] », puis
+ * « Créer » et, pendant la connexion, où elle en est. Le bouton choisi est rempli de bleu.
  */
 final class OnlineForm {
-	private static final BasicStroke STROKE = new BasicStroke(2);
-	private static final int ARC = 16;
-	private static final int FRAME_HEIGHT = 56;
-	/** D'un cadre au suivant : sa hauteur et 8 pixels de marge. */
-	private static final int FRAME_PITCH = 64;
-	/** La hauteur des deux cadres, « créer » et « rejoindre » : ce qui les suit se pose dessous. */
-	static final int HEIGHT = 2 * FRAME_PITCH;
-	private static final int CONTROL_HEIGHT = ControlBox.HEIGHT;
+	/** Les lignes du cadre, sans l'état de la connexion. */
+	private static final int FORM_ROWS = 4;
+	private static final int PLAYERS_ROW = 0;
+	private static final int LADYBUGS_ROW = 1;
+	private static final int JOIN_ROW = 2;
+	private static final int CREATE_ROW = 3;
 	private static final int GAP = 8;
-	private static final int PLAYERS_WIDTH = 56;
 	private static final int CODE_WIDTH = 72;
-	private static final int BUTTON_PADDING = 20;
-	private static final int ARROW_SIZE = 5;
+	private static final int BUTTON_WIDTH = 100;
+
+	/** La ligne qui dit où en est la connexion. */
+	record Status(String message, Color color) {
+	}
 
 	private final DesktopMenu menu;
 	private final CenteredText labels;
-	private final CenteredText controls;
 	private final ControlBox controlBox;
+	private final CountRow countRow;
 	private final ScreenMessages messages;
 	private final ClickZones clickZones;
 
 	OnlineForm(DesktopMenu menu, CenteredText labels, ScreenMessages messages, ClickZones clickZones) {
 		this.menu = menu;
 		this.labels = labels;
-		this.controls = labels.withFont(MenuLayout.CONTROL_FONT);
-		this.controlBox = new ControlBox(controls);
+		this.controlBox = new ControlBox(labels.withFont(MenuLayout.CONTROL_FONT));
+		this.countRow = new CountRow(labels, clickZones);
 		this.messages = messages;
 		this.clickZones = clickZones;
 	}
 
-	/** @param top le bord haut du premier cadre */
-	void draw(Graphics2D g2d, ScreenFrame frame, int top) {
-		drawCreateFrame(g2d, frame, top);
-		drawJoinFrame(g2d, frame, top + FRAME_PITCH);
+	/**
+	 * @param top le bord haut du cadre
+	 * @return son bord bas
+	 */
+	int draw(Graphics2D g2d, ScreenFrame frame, int top, Optional<Status> status) {
+		var box = new RoomFrame(frame, top, FORM_ROWS + (status.isPresent() ? 1 : 0));
+		box.draw(g2d);
+		countRow.draw(g2d, box.row(PLAYERS_ROW), messages.get("room.players"), players());
+		countRow.draw(g2d, box.row(LADYBUGS_ROW), messages.get("room.ladybugs"), ladybugs());
+		drawJoin(g2d, box.row(JOIN_ROW));
+		drawCreate(g2d, box.row(CREATE_ROW));
+		status.ifPresent(line -> drawStatus(g2d, frame, box.row(FORM_ROWS), line));
+		return box.bottom();
 	}
 
-	private void drawCreateFrame(Graphics2D g2d, ScreenFrame frame, int top) {
-		var label = messages.get("menu.online.players");
-		var button = messages.get("menu.online.create");
-		var row = new Row(frame, top, label, PLAYERS_WIDTH, button);
-		row.drawFrameAndLabel(g2d);
-		controlBox.draw(g2d, row.control(), Integer.toString(menu.onlinePlayers()), ControlBox.State.NORMAL);
-		drawArrow(g2d, row.control());
-		controlBox.draw(g2d, row.button(), button, stateOf(menu.selectedOnlineEntry() == OnlineEntry.CREATE));
-		clickZones.add(row.control(), () -> menu.hover(OnlineEntry.CREATE), menu::clickPlayers);
-		clickZones.add(row.button(), () -> menu.hover(OnlineEntry.CREATE), () -> menu.click(OnlineEntry.CREATE));
+	private Counter players() {
+		var count = menu.onlinePlayers();
+		return new Counter(count, sign(count > 1, () -> menu.clickPlayers(-1)),
+		        sign(count < DesktopMenu.MAX_ONLINE_PLAYERS, () -> menu.clickPlayers(1)));
 	}
 
-	private void drawJoinFrame(Graphics2D g2d, ScreenFrame frame, int top) {
-		var label = messages.get("menu.online.code.label");
-		var button = messages.get("menu.online.join");
-		var row = new Row(frame, top, label, CODE_WIDTH, button);
+	private Counter ladybugs() {
+		var count = menu.onlineLadybugs();
+		return new Counter(count, sign(count > 1, () -> menu.clickLadybugs(-1)),
+		        sign(count < DesktopMenu.MAX_ONLINE_LADYBUGS, () -> menu.clickLadybugs(1)));
+	}
+
+	/** Pendant la connexion, les nombres sont déjà partis : plus aucun signe ne sert. */
+	private Optional<Runnable> sign(boolean useful, Runnable action) {
+		return Counter.when(useful && menu.screen() == DesktopMenu.Screen.ONLINE, action);
+	}
+
+	private void drawJoin(Graphics2D g2d, Bounds row) {
+		var metrics = labels.metrics();
+		g2d.setFont(metrics.getFont());
+		g2d.setColor(Color.white);
+		g2d.drawString(messages.get("menu.online.code.label"), row.x(),
+		        MenuLayout.baselineIn(metrics, row.y(), row.height()));
+		var button = buttonIn(row);
+		var code = new Bounds(button.x() - GAP - CODE_WIDTH, row.y(), CODE_WIDTH, row.height());
 		var focused = menu.selectedOnlineEntry() == OnlineEntry.JOIN;
-		row.drawFrameAndLabel(g2d);
-		controlBox.draw(g2d, row.control(), menu.code().cells(), ControlBox.State.NORMAL);
+		controlBox.draw(g2d, code, menu.code().cells(), ControlBox.State.NORMAL);
 		if (focused) {
-			drawCursor(g2d, row.control());
+			drawCursor(g2d, code);
 		}
-		controlBox.draw(g2d, row.button(), button, stateOf(focused));
-		clickZones.add(row.control(), () -> menu.hover(OnlineEntry.JOIN), menu::clickCode);
-		clickZones.add(row.button(), () -> menu.hover(OnlineEntry.JOIN), () -> menu.click(OnlineEntry.JOIN));
+		controlBox.draw(g2d, button, messages.get("menu.online.join"), stateOf(focused));
+		clickZones.add(code, () -> menu.hover(OnlineEntry.JOIN), menu::clickCode);
+		clickZones.add(button, () -> menu.hover(OnlineEntry.JOIN), () -> menu.click(OnlineEntry.JOIN));
 	}
 
-	/** Où sont, dans un cadre, son nom, sa liste ou son champ, et son bouton : ils sont centrés ensemble. */
-	private final class Row {
-		private final Bounds frame;
-		private final String label;
-		private final int labelWidth;
-		private final Bounds control;
-		private final Bounds button;
-		private final int baseline;
+	private void drawCreate(Graphics2D g2d, Bounds row) {
+		var button = buttonIn(row);
+		controlBox.draw(g2d, button, messages.get("menu.online.create"),
+		        stateOf(menu.selectedOnlineEntry() == OnlineEntry.CREATE));
+		clickZones.add(button, () -> menu.hover(OnlineEntry.CREATE), () -> menu.click(OnlineEntry.CREATE));
+	}
 
-		Row(ScreenFrame screen, int top, String label, int controlWidth, String buttonLabel) {
-			var buttonWidth = controls.metrics().stringWidth(buttonLabel) + BUTTON_PADDING;
-			this.label = label;
-			this.labelWidth = labels.metrics().stringWidth(label);
-			var total = labelWidth + GAP + controlWidth + GAP + buttonWidth;
-			var left = (screen.width() - MenuLayout.BOX_WIDTH) / 2;
-			var controlTop = top + (FRAME_HEIGHT - CONTROL_HEIGHT) / 2;
-			var start = left + (MenuLayout.BOX_WIDTH - total) / 2;
-			this.frame = new Bounds(left, top, MenuLayout.BOX_WIDTH, FRAME_HEIGHT);
-			this.control = new Bounds(start + labelWidth + GAP, controlTop, controlWidth, CONTROL_HEIGHT);
-			this.button = new Bounds(control.x() + controlWidth + GAP, controlTop, buttonWidth, CONTROL_HEIGHT);
-			this.baseline = MenuLayout.baselineIn(labels.metrics(), top + (FRAME_HEIGHT - MenuLayout.BOX_HEIGHT) / 2);
-		}
+	/** Les boutons sont l'un sous l'autre, à droite. */
+	private static Bounds buttonIn(Bounds row) {
+		return new Bounds(row.x() + row.width() - BUTTON_WIDTH, row.y(), BUTTON_WIDTH, row.height());
+	}
 
-		Bounds control() {
-			return control;
-		}
-
-		Bounds button() {
-			return button;
-		}
-
-		void drawFrameAndLabel(Graphics2D g2d) {
-			SmoothEdges.draw(g2d, () -> {
-				g2d.setStroke(STROKE);
-				g2d.setColor(EntryBox.FRAME);
-				g2d.drawRoundRect(frame.x(), frame.y(), frame.width(), frame.height(), ARC, ARC);
-			});
-			g2d.setFont(labels.metrics().getFont());
-			g2d.setColor(Color.white);
-			g2d.drawString(label, control.x() - GAP - labelWidth, baseline);
-		}
+	private void drawStatus(Graphics2D g2d, ScreenFrame frame, Bounds row, Status status) {
+		labels.line(g2d, frame, status.message(), MenuLayout.baselineIn(labels.metrics(), row.y(), row.height()),
+		        status.color());
 	}
 
 	private static ControlBox.State stateOf(boolean focused) {
 		return focused ? ControlBox.State.FOCUSED : ControlBox.State.NORMAL;
 	}
 
-	/** Le triangle des listes, à droite du nombre. */
-	private void drawArrow(Graphics2D g2d, Bounds list) {
-		var x = list.x() + list.width() - 2 * ARROW_SIZE - 4;
-		var y = list.y() + (CONTROL_HEIGHT - ARROW_SIZE) / 2;
-		SmoothEdges.draw(g2d, () -> {
-			g2d.setColor(Color.white);
-			g2d.fillPolygon(new int[] { x, x + 2 * ARROW_SIZE, x + ARROW_SIZE }, new int[] { y, y, y + ARROW_SIZE }, 3);
-		});
-	}
-
-	/** Un trait sous la case du code où va la prochaine lettre. */
+	/** Un trait jaune sous la case du code où l’on écrit. */
 	private void drawCursor(Graphics2D g2d, Bounds field) {
-		var metrics = controls.metrics();
+		var metrics = controlBox.metrics();
 		var cells = menu.code().cells();
 		var cursor = menu.code().cursor();
 		var textLeft = field.x() + (field.width() - metrics.stringWidth(cells)) / 2;

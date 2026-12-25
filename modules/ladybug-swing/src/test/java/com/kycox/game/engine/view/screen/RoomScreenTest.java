@@ -43,6 +43,7 @@ import com.kycox.game.engine.controller.LocalRoom.Seat;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.input.InputSource;
+import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -54,6 +55,7 @@ class RoomScreenTest {
 	private static final int BLOCKS = 15;
 
 	private final LocalRoom room = mock(LocalRoom.class);
+	private final ClickZones clickZones = new ClickZones();
 	private final ChaseStrip chaseStrip = mock(ChaseStrip.class);
 	private final LadybugView ladybugView = mock(LadybugView.class);
 	private final Graphics2D g2d = mock(Graphics2D.class);
@@ -80,9 +82,10 @@ class RoomScreenTest {
 		var characters = new CharacterViews(null, ladybugView, null);
 		var messages = new ScreenMessages(bundle);
 		when(ladybugView.getStaticView(any())).thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
-		screen = new RoomScreen(new DesktopMenu(mock(MenuActions.class), 30),
-		        new LocalRoomPart(room, characters, text, messages), new MenuColumn(text, ladybugView), chaseStrip, text,
-		        messages);
+		var roomMenu = new RoomMenu(new DesktopMenu(mock(MenuActions.class), 30), new MenuColumn(text, ladybugView),
+		        chaseStrip, text, messages);
+		screen = new RoomScreen(roomMenu,
+		        new LocalRoomPart(room, characters, text, messages, new CountRow(text, clickZones)));
 		when(room.ladybugCount()).thenReturn(2);
 	}
 
@@ -164,7 +167,7 @@ class RoomScreenTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(boxTops()).containsSubsequence(167, 213, 259, 317, 481, 527);
+		assertThat(boxTops()).containsSubsequence(167, 213, 259, 317, 489, 535);
 	}
 
 	@Test
@@ -174,8 +177,55 @@ class RoomScreenTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(boxTops()).containsSubsequence(317, 625, 671);
+		assertThat(boxTops()).containsSubsequence(317, 633, 679);
 		assertThat(drawnTexts()).contains("4", "2");
+	}
+
+	/** Clique sur « − » ou « + » de la ligne des joueurs (0) ou des Ladybug (1). */
+	private boolean clickOnTheSign(int row, boolean plus) {
+		var center = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
+		return clickZones.click(center + (plus ? 126 : 26), 343 + 36 * row);
+	}
+
+	@Test
+	void theSignsChangeThePlayersAndTheLadybugsWithTheMouse() {
+		when(room.seats()).thenReturn(List.of());
+		when(room.canAddPlayer()).thenReturn(true);
+		when(room.canRemovePlayer()).thenReturn(true);
+		when(room.canAddLadybug()).thenReturn(true);
+		when(room.canRemoveLadybug()).thenReturn(true);
+		screen.draw(g2d, frame);
+
+		clickOnTheSign(0, true);
+		clickOnTheSign(0, false);
+		clickOnTheSign(1, true);
+		clickOnTheSign(1, false);
+
+		verify(room).addKeyboardPlayer();
+		verify(room).removeLastPlayer();
+		verify(room).changeLadybugCount(1);
+		verify(room).changeLadybugCount(-1);
+	}
+
+	@Test
+	void aUselessSignIsGrayedAndDoesNothing() {
+		when(room.seats()).thenReturn(List.of());
+		screen.draw(g2d, frame);
+
+		assertThat(clickOnTheSign(0, true)).isFalse();
+		assertThat(clickOnTheSign(1, false)).isFalse();
+
+		var colors = ArgumentCaptor.forClass(Color.class);
+		verify(g2d, atLeastOnce()).setColor(colors.capture());
+		assertThat(colors.getAllValues()).contains(new Color(0x888888));
+	}
+
+	@Test
+	void theMenuEntriesAroundTheRoomCannotBeClicked() {
+		when(room.seats()).thenReturn(List.of());
+		screen.draw(g2d, frame);
+
+		assertThat(clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 186)).isFalse();
 	}
 
 	@Test

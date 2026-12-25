@@ -48,7 +48,6 @@ import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
-import com.kycox.game.menu.MenuSettings;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.ServerMessage.LadybugSeat;
@@ -98,7 +97,10 @@ class OnlineRoomScreenTest {
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
 		screen = new OnlineRoomScreen(mode, characters, text, messages, new CopyRow(text, clickZones, copyFeedback),
-		        new RoomMenu(menu, text, messages, clickZones));
+		        new RoomMenu(menu, new MenuColumn(text, ladybugView), mock(ChaseStrip.class), text, messages),
+		        new CountRow(text, clickZones));
+		when(ladybugView.getStaticView(org.mockito.ArgumentMatchers.any()))
+		        .thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
 		when(session.code()).thenReturn(Optional.of("K3M9"));
 		when(session.playerName()).thenReturn(Optional.of(ME));
 	}
@@ -129,54 +131,53 @@ class OnlineRoomScreenTest {
 		assertThat(askedKeys).containsExactly("room.online.opening");
 	}
 
-	/** Un clic au milieu de la ligne des réglages de ce rang (0 : la lampe, 1 : le niveau de départ). */
-	private void clickOnTheSettingsRow(int index) {
-		var x = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
-		var firstRowTop = MenuLayout.boxTopFrom(MenuLayout.top(frame), DesktopMenu.Entry.values().length);
-		clickZones.click(x, MenuLayout.boxTopFrom(firstRowTop, index) + MenuLayout.BOX_HEIGHT / 2);
+	/** Clique sur « − » ou « + » de la ligne des joueurs (0) ou des Ladybug (1), sans lien d'invitation. */
+	private boolean clickOnTheSign(int row, boolean plus) {
+		var center = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
+		return clickZones.click(center + (plus ? 126 : 26), 333 + 36 * row);
 	}
 
 	@Test
-	void theRoomShowsTheWholeMenuAndTheSettingsOfTheSession() {
+	void theRoomOpensInTheWholeMenuWithoutTheSettings() {
 		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
 
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).contains("menu.solo", "menu.multiplayer.local", "menu.multiplayer.web", "menu.settings",
-		        "menu.credits", "menu.lamp", "menu.off", "menu.start.level");
-		assertThat(askedKeys).doesNotContain("menu.ladybugs");
+		        "menu.credits");
+		assertThat(askedKeys).doesNotContain("menu.lamp", "menu.start.level");
 	}
 
 	@Test
-	void theOrganizerChangesTheLampAndTheStartLevelWithTheMouse() {
+	void theOrganizerChangesThePlayersAndTheLadybugsWithTheMouse() {
 		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
 		screen.draw(g2d, frame);
 
-		clickOnTheSettingsRow(0);
-		clickOnTheSettingsRow(1);
+		assertThat(clickOnTheSign(0, true)).isTrue();
+		assertThat(clickOnTheSign(0, false)).isTrue();
+		assertThat(clickOnTheSign(1, true)).isTrue();
+		assertThat(clickOnTheSign(1, false)).isFalse(); // un seul Ladybug : rien à retirer
 
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2));
+		verify(session, atLeastOnce()).expectPlayers(anyInt());
+		verify(session).chooseLadybugCount(2);
 	}
 
 	@Test
-	void aGuestSeesTheSettingsButCannotChangeThem() {
+	void aGuestCannotChangeTheNumbers() {
 		inTheRoom(false, 0, new Player("joueur-0", "Krok", true, true), new Player(ME, "Ladybug", true, false));
 		screen.draw(g2d, frame);
 
-		clickOnTheSettingsRow(0);
-
-		assertThat(askedKeys).contains("menu.lamp", "menu.start.level");
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1));
+		assertThat(clickOnTheSign(0, true)).isFalse();
+		assertThat(clickOnTheSign(1, true)).isFalse();
 	}
 
 	@Test
-	void theSettingsCannotBeChangedDuringTheCountdown() {
+	void theNumbersCannotBeChangedDuringTheCountdown() {
 		inTheRoom(true, 3, new Player(ME, "Ladybug", true, true));
 		screen.draw(g2d, frame);
 
-		clickOnTheSettingsRow(1);
-
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1));
+		assertThat(clickOnTheSign(0, true)).isFalse();
+		assertThat(clickOnTheSign(1, true)).isFalse();
 	}
 
 	@Test

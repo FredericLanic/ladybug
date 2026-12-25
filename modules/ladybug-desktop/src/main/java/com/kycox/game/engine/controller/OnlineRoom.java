@@ -158,6 +158,11 @@ public class OnlineRoom implements RoomControls {
 		ask(() -> session.expectPlayers(expectedPlayers() - 1));
 	}
 
+	/** Demande au serveur un Ladybug de plus ou de moins. */
+	public void changeLadybugCount(int step) {
+		ask(() -> session.chooseLadybugCount(ladybugCount() + step));
+	}
+
 	/**
 	 * Le personnage suivant ou précédent, parmi le mien et ceux que personne ne tient, dans l'ordre du
 	 * serveur. Après le dernier vient « je regarde seulement », comme dans la salle du poste.

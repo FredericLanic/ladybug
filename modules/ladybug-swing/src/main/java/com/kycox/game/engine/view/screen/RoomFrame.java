@@ -32,8 +32,6 @@ final class RoomFrame {
 	private static final int PADDING_Y = 12;
 	private static final int ROW_GAP = 12;
 	private static final int TIGHT_ROW_GAP = 8;
-	/** L'espace entre deux cadres. */
-	static final int FRAME_GAP = 8;
 	private static final BasicStroke STROKE = new BasicStroke(2);
 	private static final int ARC = 16;
 
@@ -59,9 +57,9 @@ final class RoomFrame {
 		        2 * PADDING_Y + rows * ROW_HEIGHT + (rows - 1) * rowGap);
 	}
 
-	/** Le bord bas du cadre, plus l'espace qui le sépare du suivant. */
-	int nextTop() {
-		return bounds.y() + bounds.height() + FRAME_GAP;
+	/** Le bord bas du cadre. */
+	int bottom() {
+		return bounds.y() + bounds.height();
 	}
 
 	/** Où est la ligne de ce rang, en commençant à 0 : tout entre les marges du cadre. */
