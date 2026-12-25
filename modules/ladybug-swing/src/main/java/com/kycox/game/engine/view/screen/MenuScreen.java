@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Stream;
 
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.menu.ClickZones;
@@ -62,17 +61,56 @@ final class MenuScreen {
 	void draw(Graphics2D g2d, ScreenFrame frame) {
 		text.title(g2d, frame, TITLE, MenuLayout.titleBaseline(frame),
 		        ladybug.getStaticView(ChaseStrip.MENU_LADYBUG_COLOR));
-		drawLines(g2d, frame, switch (menu.screen()) {
-		case MAIN, ONLINE, ONLINE_STATUS -> mainLines();
-		case SETTINGS -> append(mainLines(), settingsLines());
-		case CREDITS -> creditsLines();
-		case ONLINE_CODE -> codeLines();
-		});
+		if (menu.screen() == DesktopMenu.Screen.ONLINE_CODE) {
+			drawLines(g2d, frame, codeLines());
+			return;
+		}
+		drawMenu(g2d, frame);
 	}
 
-	/** Les cadres « en ligne » restent sous le menu, y compris pendant la connexion. */
-	private boolean showsOnlineForm() {
-		return menu.screen() == DesktopMenu.Screen.ONLINE || menu.screen() == DesktopMenu.Screen.ONLINE_STATUS;
+	/** Les entrées l'une sous l'autre ; la partie ouverte s'insère juste sous l'entrée qui l'ouvre. */
+	private void drawMenu(Graphics2D g2d, ScreenFrame frame) {
+		var top = MenuLayout.firstBoxTop(frame);
+		for (var entry : DesktopMenu.Entry.values()) {
+			drawLine(g2d, frame, entryLine(entry), top);
+			top = MenuLayout.boxTopFrom(top, 1);
+			if (opens(entry)) {
+				top = drawOpenPart(g2d, frame, entry, top + MenuLayout.SECTION_GAP) + MenuLayout.SECTION_GAP;
+			}
+		}
+		if (menu.screen() == DesktopMenu.Screen.MAIN) {
+			drawLine(g2d, frame, Line.plain(messages.get(helpKey())), top);
+		}
+	}
+
+	/** Vrai quand l'écran du menu est ouvert sous cette entrée. */
+	private boolean opens(DesktopMenu.Entry entry) {
+		return switch (menu.screen()) {
+		case ONLINE, ONLINE_STATUS -> entry == DesktopMenu.Entry.WEB_MULTIPLAYER;
+		case SETTINGS -> entry == DesktopMenu.Entry.SETTINGS;
+		case CREDITS -> entry == DesktopMenu.Entry.CREDITS;
+		default -> false;
+		};
+	}
+
+	/** Dessine la partie ouverte sous l'entrée, dont le bord haut est ici ; rend le bord bas de la partie. */
+	private int drawOpenPart(Graphics2D g2d, ScreenFrame frame, DesktopMenu.Entry entry, int top) {
+		return switch (entry) {
+		case WEB_MULTIPLAYER -> drawOnlineForm(g2d, frame, top);
+		case SETTINGS -> drawLinesFrom(g2d, frame, settingsLines(), top);
+		default -> drawLinesFrom(g2d, frame, creditsLines(), top);
+		};
+	}
+
+	private int drawOnlineForm(Graphics2D g2d, ScreenFrame frame, int top) {
+		onlineForm.draw(g2d, frame, top);
+		var bottom = top + OnlineForm.HEIGHT;
+		return menu.screen() == DesktopMenu.Screen.ONLINE_STATUS ? drawLinesFrom(g2d, frame, statusLines(), bottom)
+		        : bottom;
+	}
+
+	private String helpKey() {
+		return preferences.isAtLeastOneXboxOneConnected() ? "f1OrViewForHelp" : "f1ForHelp";
 	}
 
 	/** Ce qu'une ligne est : une entrée dans son cadre, ou un texte seul. */
@@ -113,14 +151,8 @@ final class MenuScreen {
 		}
 	}
 
-	private List<Line> mainLines() {
-		var lines = Arrays.stream(DesktopMenu.Entry.values()).map(entry -> new Line(EntryLabels.of(messages, entry),
-		        kindOf(entry), () -> menu.hover(entry), () -> menu.click(entry))).toList();
-		if (showsOnlineForm() || menu.screen() == DesktopMenu.Screen.SETTINGS) {
-			return lines;
-		}
-		var hint = preferences.isAtLeastOneXboxOneConnected() ? "f1OrViewForHelp" : "f1ForHelp";
-		return append(lines, Line.plain(messages.get(hint)));
+	private Line entryLine(DesktopMenu.Entry entry) {
+		return new Line(EntryLabels.of(messages, entry), kindOf(entry), () -> menu.hover(entry), () -> menu.click(entry));
 	}
 
 	private Kind kindOf(DesktopMenu.Entry entry) {
@@ -137,8 +169,7 @@ final class MenuScreen {
 	}
 
 	private List<Line> creditsLines() {
-		var lines = CREDIT_KEYS.stream().map(key -> Line.plain(messages.get(key))).toList();
-		return append(lines, new Line(messages.get("menu.return"), Kind.SELECTED_ENTRY, ClickZones.NO_ACTION, menu::clickReturnOnCredits));
+		return CREDIT_KEYS.stream().map(key -> Line.plain(messages.get(key))).toList();
 	}
 
 	private List<Line> codeLines() {
@@ -167,34 +198,17 @@ final class MenuScreen {
 		return lines;
 	}
 
-	private static List<Line> append(List<Line> lines, Line last) {
-		return append(lines, List.of(last));
-	}
-
-	private static List<Line> append(List<Line> lines, List<Line> more) {
-		return Stream.concat(lines.stream(), more.stream()).toList();
-	}
-
 	/** Les lignes, l'une sous l'autre sous le titre, chacune dans la place d'un bouton. */
 	private void drawLines(Graphics2D g2d, ScreenFrame frame, List<Line> lines) {
-		for (var i = 0; i < lines.size(); i++) {
-			drawLine(g2d, frame, lines.get(i), MenuLayout.boxTop(frame, i));
-		}
-		if (showsOnlineForm()) {
-			var formTop = MenuLayout.boxTop(frame, lines.size());
-			onlineForm.draw(g2d, frame, formTop);
-			if (menu.screen() == DesktopMenu.Screen.ONLINE_STATUS) {
-				drawStatus(g2d, frame, formTop + OnlineForm.HEIGHT);
-			}
-		}
+		drawLinesFrom(g2d, frame, lines, MenuLayout.firstBoxTop(frame));
 	}
 
-	/** L'état de la connexion, sous les cadres « en ligne ». */
-	private void drawStatus(Graphics2D g2d, ScreenFrame frame, int firstTop) {
-		var lines = statusLines();
+	/** Les lignes à partir de ce bord haut ; rend le bord bas de la dernière. */
+	private int drawLinesFrom(Graphics2D g2d, ScreenFrame frame, List<Line> lines, int firstTop) {
 		for (var i = 0; i < lines.size(); i++) {
 			drawLine(g2d, frame, lines.get(i), MenuLayout.boxTopFrom(firstTop, i));
 		}
+		return MenuLayout.boxTopFrom(firstTop, lines.size());
 	}
 
 	private void drawLine(Graphics2D g2d, ScreenFrame frame, Line line, int boxTop) {

@@ -85,7 +85,7 @@ public class DesktopMenu {
 
 	/**
 	 * Un clic sur une entrée de l'écran principal : la choisir, puis la valider. Quand un cadre est ouvert sous le menu
-	 * (« en ligne » ou « Paramètres »), le clic le referme d'abord ; sur l'entrée qui l'a ouvert, il ne fait que cela.
+	 * (« en ligne », « Paramètres » ou les crédits), le clic le referme d'abord ; sur l'entrée qui l'a ouvert, il ne fait que cela.
 	 */
 	public void click(Entry entry) {
 		if (hasFormOpenUnderTheMenu() && isAvailable(entry)) {
@@ -102,12 +102,16 @@ public class DesktopMenu {
 	}
 
 	private boolean hasFormOpenUnderTheMenu() {
-		return screen == Screen.ONLINE || screen == Screen.SETTINGS;
+		return screen == Screen.ONLINE || screen == Screen.SETTINGS || screen == Screen.CREDITS;
 	}
 
 	/** L'entrée du menu qui ouvre cet écran. */
 	private static Entry openedBy(Screen formScreen) {
-		return formScreen == Screen.ONLINE ? Entry.WEB_MULTIPLAYER : Entry.SETTINGS;
+		return switch (formScreen) {
+		case ONLINE -> Entry.WEB_MULTIPLAYER;
+		case CREDITS -> Entry.CREDITS;
+		default -> Entry.SETTINGS;
+		};
 	}
 
 	/** La souris est sur une ligne de « Paramètres » : elle devient la ligne choisie. */
@@ -151,13 +155,6 @@ public class DesktopMenu {
 	/** Un clic sur le champ du code du cadre « rejoindre » : le cadre est choisi, les touches vont dans le code. */
 	public void clickCode() {
 		hover(OnlineEntry.JOIN);
-	}
-
-	/** Un clic sur « Retour » des crédits : revenir à l'écran principal. */
-	public void clickReturnOnCredits() {
-		if (screen == Screen.CREDITS) {
-			apply(MenuCommand.CONFIRM);
-		}
 	}
 
 	public Screen screen() {
