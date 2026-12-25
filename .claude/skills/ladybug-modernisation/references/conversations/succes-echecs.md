@@ -85,3 +85,5 @@
 - **Le navigateur intégré ignore la politique de sécurité (17/12)** : l'écran noir du jeu venait de la CSP (PixiJS : `eval` et worker `blob:`), visible seulement dans Chrome avec un écouteur `securitypolicyviolation`.
 - **Compression WebSocket (17/12)** : active en local, absente derrière le proxy de Render ; vérifié par `ws.extensions` dans le vrai Chrome, pas supposé.
 - **Golden master FPS, deux échecs de suite en CI (19/12)** : `Math.cos/sin` oubliés dans `RayCaster` (Mac, ARM), puis `dispose()` appelé par le ramasse-miettes sur les faux `Graphics2D` (Windows). Le build local ne voyait ni l'un ni l'autre.
+
+- 22/12/2026 : piège LADYBUG_ACCESS_CODE défini pendant le build (6 tests serveur en échec) : retirer la variable avant mvn, la remettre pour jouer.
