@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.menu.ClickZones;
@@ -29,9 +30,8 @@ import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.OnlineProgress;
 import com.kycox.game.preferences.LocalPreferences;
 
-/** Le menu d'accueil, dessiné d'après l'état de {@link DesktopMenu} : le titre, puis les entrées encadrées. */
+/** Le menu d'accueil, dessiné d'après l'état de {@link DesktopMenu} dans la {@link MenuColumn}. */
 final class MenuScreen {
-	private static final String TITLE = "Ladybug";
 	private static final Color FAILURE = Color.red;
 	private static final Color YELLOW = Color.yellow;
 	private static final List<String> CREDIT_KEYS = List.of("credits.author", "credits.licence",
@@ -41,7 +41,7 @@ final class MenuScreen {
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final LocalPreferences preferences;
-	private final LadybugView ladybug;
+	private final MenuColumn column;
 	private final EntryBox entryBox;
 	private final ClickZones clickZones;
 	private final OnlineForm onlineForm;
@@ -53,14 +53,13 @@ final class MenuScreen {
 		this.text = text.withFont(MenuLayout.TEXT_FONT);
 		this.messages = messages;
 		this.preferences = preferences;
-		this.ladybug = ladybug;
+		this.column = new MenuColumn(this.text, ladybug);
 		this.entryBox = new EntryBox(this.text);
 		this.onlineForm = new OnlineForm(menu, this.text, messages, clickZones);
 	}
 
 	void draw(Graphics2D g2d, ScreenFrame frame) {
-		text.title(g2d, frame, TITLE, MenuLayout.titleBaseline(frame),
-		        ladybug.getStaticView(ChaseStrip.MENU_LADYBUG_COLOR));
+		column.drawTitle(g2d, frame);
 		if (menu.screen() == DesktopMenu.Screen.ONLINE_CODE) {
 			drawLines(g2d, frame, codeLines());
 			return;
@@ -68,38 +67,29 @@ final class MenuScreen {
 		drawMenu(g2d, frame);
 	}
 
-	/** Les entrées l'une sous l'autre ; la partie ouverte s'insère juste sous l'entrée qui l'ouvre. */
+	/** Les entrées, avec la partie ouverte sous la sienne, puis l'aide sur l'écran principal. */
 	private void drawMenu(Graphics2D g2d, ScreenFrame frame) {
-		var top = MenuLayout.firstBoxTop(frame);
-		for (var entry : DesktopMenu.Entry.values()) {
-			drawLine(g2d, frame, entryLine(entry), top);
-			top = MenuLayout.boxTopFrom(top, 1);
-			if (opens(entry)) {
-				top = drawOpenPart(g2d, frame, entry, top + MenuLayout.SECTION_GAP) + MenuLayout.SECTION_GAP;
-			}
-		}
+		var below = column.drawEntries(g2d, frame, openSection(),
+		        (entry, boxTop) -> drawLine(g2d, frame, entryLine(entry), boxTop));
 		if (menu.screen() == DesktopMenu.Screen.MAIN) {
-			drawLine(g2d, frame, Line.plain(messages.get(helpKey())), top);
+			drawLine(g2d, frame, Line.plain(messages.get(helpKey())), below);
 		}
 	}
 
-	/** Vrai quand l'écran du menu est ouvert sous cette entrée. */
-	private boolean opens(DesktopMenu.Entry entry) {
+	/** La partie que l'écran du menu ouvre, s'il en ouvre une. */
+	private Optional<MenuColumn.OpenSection> openSection() {
 		return switch (menu.screen()) {
-		case ONLINE, ONLINE_STATUS -> entry == DesktopMenu.Entry.WEB_MULTIPLAYER;
-		case SETTINGS -> entry == DesktopMenu.Entry.SETTINGS;
-		case CREDITS -> entry == DesktopMenu.Entry.CREDITS;
-		default -> false;
+		case ONLINE, ONLINE_STATUS -> section(DesktopMenu.Entry.WEB_MULTIPLAYER, this::drawOnlineForm);
+		case SETTINGS -> section(DesktopMenu.Entry.SETTINGS,
+		        (g2d, frame, top) -> drawLinesFrom(g2d, frame, settingsLines(), top));
+		case CREDITS -> section(DesktopMenu.Entry.CREDITS,
+		        (g2d, frame, top) -> drawLinesFrom(g2d, frame, creditsLines(), top));
+		default -> Optional.empty();
 		};
 	}
 
-	/** Dessine la partie ouverte sous l'entrée, dont le bord haut est ici ; rend le bord bas de la partie. */
-	private int drawOpenPart(Graphics2D g2d, ScreenFrame frame, DesktopMenu.Entry entry, int top) {
-		return switch (entry) {
-		case WEB_MULTIPLAYER -> drawOnlineForm(g2d, frame, top);
-		case SETTINGS -> drawLinesFrom(g2d, frame, settingsLines(), top);
-		default -> drawLinesFrom(g2d, frame, creditsLines(), top);
-		};
+	private static Optional<MenuColumn.OpenSection> section(DesktopMenu.Entry under, MenuColumn.OpenPart part) {
+		return Optional.of(new MenuColumn.OpenSection(under, part));
 	}
 
 	private int drawOnlineForm(Graphics2D g2d, ScreenFrame frame, int top) {
