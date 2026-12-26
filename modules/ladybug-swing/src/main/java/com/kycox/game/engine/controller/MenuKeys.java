@@ -21,6 +21,7 @@ import java.util.Optional;
 
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.menu.ClipboardReader;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuCommand;
 
@@ -28,9 +29,11 @@ import com.kycox.game.menu.MenuCommand;
 @GuiComponent
 public class MenuKeys {
 	private final DesktopMenu menu;
+	private final ClipboardReader clipboard;
 
-	public MenuKeys(DesktopMenu menu) {
+	public MenuKeys(DesktopMenu menu, ClipboardReader clipboard) {
 		this.menu = menu;
+		this.clipboard = clipboard;
 	}
 
 	/** @return faux si la touche ne concerne pas le menu */
@@ -44,7 +47,7 @@ public class MenuKeys {
 
 	/**
 	 * La saisie du code de session : les lettres et les chiffres remplissent les cases, donc seules les
-	 * flèches font tourner la molette (ZQSD et IJKL sont des lettres du code).
+	 * flèches font tourner la molette (ZQSD et IJKL sont des lettres du code). Ctrl+V (Cmd+V sur Mac) colle un code.
 	 */
 	private void manageCodeKeys(KeyEvent e) {
 		var keyCode = e.getKeyCode();
@@ -52,7 +55,16 @@ public class MenuKeys {
 			menu.erase();
 			return;
 		}
+		if (isPasteShortcut(e)) {
+			clipboard.read().ifPresent(menu::paste);
+			return;
+		}
 		codeCommandOf(keyCode).ifPresentOrElse(menu::apply, () -> menu.type(e.getKeyChar()));
+	}
+
+	/** Ctrl sous Windows et Linux, Cmd (« meta ») sur Mac. */
+	private static boolean isPasteShortcut(KeyEvent e) {
+		return e.getKeyCode() == KeyEvent.VK_V && (e.isControlDown() || e.isMetaDown());
 	}
 
 	private static Optional<MenuCommand> codeCommandOf(int keyCode) {

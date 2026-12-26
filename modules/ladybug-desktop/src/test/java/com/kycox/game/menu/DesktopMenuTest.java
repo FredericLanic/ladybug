@@ -258,6 +258,18 @@ class DesktopMenuTest {
 	}
 
 	@Test
+	void aPastedTextGoesToTheCodeOnlyWhileItIsBeingEntered() {
+		openOnline();
+		menu.paste("K3M9");
+		assertThat(menu.code().cells()).isEqualTo("____");
+
+		menu.clickCode();
+		menu.paste("K3M9");
+
+		assertThat(menu.code().cells()).isEqualTo("K3M9");
+	}
+
+	@Test
 	void thePlayersAndCodeClicksAreIgnoredWhileTheFramesAreClosed() {
 		menu.clickPlayers(1);
 		menu.clickLadybugs(1);

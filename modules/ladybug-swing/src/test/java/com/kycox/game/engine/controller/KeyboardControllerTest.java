@@ -43,6 +43,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
+import java.util.Optional;
 import javax.swing.JPanel;
 
 /**
@@ -69,7 +70,7 @@ class KeyboardControllerTest {
 		        new ConnectedPads());
 		keyboard = new KeyboardController(new LocalControlTarget(game.keys(), game.inputs()), game.bean(GameProperties.class),
 		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs(),
-		        new MenuKeys(new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class), new ClientMode(session -> mock(OnlineGame.class))), game.model().getLevelState().lastLevel())),
+		        new MenuKeys(new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class), new ClientMode(session -> mock(OnlineGame.class))), game.model().getLevelState().lastLevel()), Optional::empty),
 		        new LocalRoomKeys(room, game.model()));
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.beat();

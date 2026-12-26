@@ -238,6 +238,13 @@ public class DesktopMenu {
 		}
 	}
 
+	/** Un texte collé, pour le code. */
+	public void paste(String text) {
+		if (isEnteringCode()) {
+			code.paste(text);
+		}
+	}
+
 	/** Retour arrière dans le code. */
 	public void erase() {
 		if (isEnteringCode()) {

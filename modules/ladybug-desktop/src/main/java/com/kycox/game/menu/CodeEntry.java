@@ -18,6 +18,7 @@ package com.kycox.game.menu;
 
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * La saisie du code d'une session : quatre cases. Au clavier, une lettre remplit la case
@@ -33,6 +34,9 @@ public class CodeEntry {
 	public static final int LENGTH = 4;
 	/** Le contenu d'une case où rien n'a été mis. */
 	public static final char EMPTY = '_';
+
+	/** Le code dans un lien d'invitation (« …/?session=AB23 »). */
+	private static final Pattern INVITATION = Pattern.compile("[?&]session=([^&#]*)");
 
 	private final char[] cells = new char[LENGTH];
 	private int cursor;
@@ -68,6 +72,23 @@ public class CodeEntry {
 		}
 		cells[cursor] = letter;
 		moveCursor(1);
+	}
+
+	/**
+	 * Remplace le code par celui d'un texte collé : le code seul ou le lien d'invitation entier. Un texte qui ne
+	 * donne pas un code complet ne change rien.
+	 */
+	public void paste(String text) {
+		var invitation = INVITATION.matcher(text);
+		var pasted = (invitation.find() ? invitation.group(1) : text).strip().toUpperCase(Locale.ROOT);
+		if (isCode(pasted)) {
+			clear();
+			pasted.chars().forEach(letter -> type((char) letter));
+		}
+	}
+
+	private static boolean isCode(String text) {
+		return text.length() == LENGTH && text.chars().allMatch(letter -> LETTERS.indexOf(letter) >= 0);
 	}
 
 	/** Efface la case du curseur, ou recule d'une case et l'efface si elle est déjà vide. */
