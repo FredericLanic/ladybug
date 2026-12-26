@@ -25,7 +25,7 @@ package com.kycox.game.menu;
 public class DesktopMenu {
 
 	public enum Screen {
-		MAIN, SETTINGS, CREDITS, ONLINE, ONLINE_CODE, ONLINE_STATUS
+		MAIN, SETTINGS, CREDITS, ONLINE, ONLINE_STATUS
 	}
 
 	/** Les entrées de l'écran principal, de haut en bas : celles de la page web, puis le jeu sur ce poste. */
@@ -72,7 +72,6 @@ public class DesktopMenu {
 		case SETTINGS -> applyOnSettings(command);
 		case CREDITS -> applyOnCredits(command);
 		case ONLINE -> applyOnOnline(command);
-		case ONLINE_CODE -> applyOnOnlineCode(command);
 		case ONLINE_STATUS -> applyOnOnlineStatus(command);
 		}
 	}
@@ -228,7 +227,7 @@ public class DesktopMenu {
 
 	/** @return vrai quand les touches tapées vont dans le code et non dans le menu */
 	public boolean isEnteringCode() {
-		return screen == Screen.ONLINE_CODE || (screen == Screen.ONLINE && selectedOnlineEntry == OnlineEntry.JOIN);
+		return screen == Screen.ONLINE && selectedOnlineEntry == OnlineEntry.JOIN;
 	}
 
 	/** Une lettre ou un chiffre tapé au clavier, pour le code. */
@@ -331,19 +330,19 @@ public class DesktopMenu {
 		switch (command) {
 		case UP -> selectedOnlineEntry = neighbour(OnlineEntry.values(), selectedOnlineEntry.ordinal(), -1);
 		case DOWN -> selectedOnlineEntry = neighbour(OnlineEntry.values(), selectedOnlineEntry.ordinal(), 1);
-		case LEFT -> changeValueOnOnline(command, -1);
-		case RIGHT -> changeValueOnOnline(command, 1);
+		case LEFT -> changeValueOnOnline(-1);
+		case RIGHT -> changeValueOnOnline(1);
 		case CONFIRM -> openSelectedOnlineEntry();
 		case BACK -> screen = Screen.MAIN;
 		}
 	}
 
 	/** Gauche et droite changent le nombre de joueurs du cadre « créer », ou déplacent le curseur du code. */
-	private void changeValueOnOnline(MenuCommand command, int step) {
+	private void changeValueOnOnline(int step) {
 		if (selectedOnlineEntry == OnlineEntry.CREATE) {
 			changeOnlinePlayers(step);
 		} else {
-			code.apply(command);
+			code.moveCursor(step);
 		}
 	}
 
@@ -351,28 +350,13 @@ public class DesktopMenu {
 		onlinePlayers = Math.clamp(onlinePlayers + step, 1, MAX_ONLINE_PLAYERS);
 	}
 
-	/** « Rejoindre » part avec le code tapé ; un code incomplet ouvre la saisie lettre par lettre (la manette). */
 	private void openSelectedOnlineEntry() {
 		switch (selectedOnlineEntry) {
 		case CREATE -> {
 			connecting();
 			actions.createOnline(settings, onlinePlayers, onlineLadybugs, this::showProgress);
 		}
-		case JOIN -> {
-			if (code.isComplete()) {
-				joinWithTheCode();
-			} else {
-				screen = Screen.ONLINE_CODE;
-			}
-		}
-		}
-	}
-
-	private void applyOnOnlineCode(MenuCommand command) {
-		switch (command) {
-		case CONFIRM -> joinWithTheCode();
-		case BACK -> screen = Screen.ONLINE;
-		case UP, DOWN, LEFT, RIGHT -> code.apply(command);
+		case JOIN -> joinWithTheCode();
 		}
 	}
 

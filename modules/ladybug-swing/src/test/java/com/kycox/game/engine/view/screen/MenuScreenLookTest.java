@@ -159,7 +159,7 @@ class MenuScreenLookTest {
 
 	/** Un point au milieu du bouton de ce rang, en commençant à 0. */
 	private int entryY(int index) {
-		return MenuLayout.boxTop(frame, index) + MenuLayout.BOX_HEIGHT / 2;
+		return MenuLayout.boxTopFrom(MenuLayout.firstBoxTop(frame), index) + MenuLayout.BOX_HEIGHT / 2;
 	}
 
 	@Test

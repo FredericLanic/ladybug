@@ -39,7 +39,7 @@ import javax.swing.JPanel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** La saisie du code de session au clavier : les lettres vont dans les cases, les flèches font tourner la molette. */
+/** La saisie du code de session au clavier : les lettres vont dans les cases, les flèches gauche et droite changent de case. */
 class KeyboardControllerCodeTest {
 	private static final JPanel SOURCE = new JPanel();
 
@@ -52,13 +52,12 @@ class KeyboardControllerCodeTest {
 	        new MenuKeys(menu, () -> clipboard), mock(RoomControls.class));
 
 	@BeforeEach
-	void openTheCodeScreen() {
+	void giveTheHandToTheCode() {
 		when(target.phase()).thenReturn(ControlPhase.MENU);
 		when(actions.isOnlineAvailable()).thenReturn(true);
 		menu.apply(MenuCommand.DOWN);
 		menu.apply(MenuCommand.CONFIRM); // multijoueur web
 		menu.apply(MenuCommand.DOWN);
-		menu.apply(MenuCommand.CONFIRM); // rejoindre
 		assertThat(menu.isEnteringCode()).isTrue();
 	}
 
@@ -76,12 +75,20 @@ class KeyboardControllerCodeTest {
 	}
 
 	@Test
-	void theArrowsTurnTheWheelAndMoveBetweenCells() {
-		press(KeyEvent.VK_UP, KeyEvent.CHAR_UNDEFINED);
-		press(KeyEvent.VK_RIGHT, KeyEvent.CHAR_UNDEFINED);
-		press(KeyEvent.VK_DOWN, KeyEvent.CHAR_UNDEFINED);
+	void leftAndRightArrowsMoveBetweenCells() {
+		press(KeyEvent.VK_K, 'k');
+		press(KeyEvent.VK_LEFT, KeyEvent.CHAR_UNDEFINED);
+		press(KeyEvent.VK_A, 'a');
 
-		assertThat(menu.code().cells()).isEqualTo("A9__");
+		assertThat(menu.code().cells()).isEqualTo("A___");
+	}
+
+	@Test
+	void upAndDownArrowsLeaveTheCodeForTheOtherButton() {
+		press(KeyEvent.VK_UP, KeyEvent.CHAR_UNDEFINED);
+
+		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.CREATE);
+		assertThat(menu.code().cells()).isEqualTo("____");
 	}
 
 	private void pressControlV() {
@@ -146,11 +153,9 @@ class KeyboardControllerCodeTest {
 	}
 
 	@Test
-	void escapeLeavesTheCodeScreen() {
+	void escapeClosesTheFrames() {
 		press(KeyEvent.VK_ESCAPE, KeyEvent.CHAR_UNDEFINED);
 
-		// retour aux cadres : « Code » reste choisi, les lettres y vont directement
-		assertThat(menu.isEnteringCode()).isTrue();
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
 	}
 }

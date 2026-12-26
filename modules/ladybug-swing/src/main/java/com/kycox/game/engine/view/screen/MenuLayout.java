@@ -69,11 +69,6 @@ final class MenuLayout {
 		return top(frame) + FIRST_BOX_BELOW_TOP;
 	}
 
-	/** Le bord haut du bouton de ce rang, en commençant à 0. */
-	static int boxTop(ScreenFrame frame, int index) {
-		return boxTopFrom(firstBoxTop(frame), index);
-	}
-
 	/** Le bord haut du bouton de ce rang, en commençant à 0, quand le premier a son bord haut ici. */
 	static int boxTopFrom(int firstTop, int index) {
 		return firstTop + index * BOX_PITCH;

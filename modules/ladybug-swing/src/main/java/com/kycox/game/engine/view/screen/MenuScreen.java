@@ -32,7 +32,6 @@ import com.kycox.game.preferences.LocalPreferences;
 /** Le menu d'accueil, dessiné d'après l'état de {@link DesktopMenu} dans la {@link MenuColumn}. */
 final class MenuScreen {
 	private static final Color FAILURE = Color.red;
-	private static final Color YELLOW = Color.yellow;
 	private static final List<String> CREDIT_KEYS = List.of("credits.author", "credits.licence",
 	        "credits.source.code", "credits.sounds");
 
@@ -59,17 +58,9 @@ final class MenuScreen {
 		this.onlineForm = new OnlineForm(menu, this.text, messages, clickZones);
 	}
 
+	/** Le titre, les entrées avec la partie ouverte sous la sienne, puis l’aide sur l’écran principal. */
 	void draw(Graphics2D g2d, ScreenFrame frame) {
 		column.drawTitle(g2d, frame);
-		if (menu.screen() == DesktopMenu.Screen.ONLINE_CODE) {
-			drawLines(g2d, frame, codeLines());
-			return;
-		}
-		drawMenu(g2d, frame);
-	}
-
-	/** Les entrées, avec la partie ouverte sous la sienne, puis l'aide sur l'écran principal. */
-	private void drawMenu(Graphics2D g2d, ScreenFrame frame) {
 		var below = column.drawEntries(g2d, frame, openSection(),
 		        (entry, boxTop) -> drawLine(g2d, frame, entryLine(entry), boxTop));
 		if (menu.screen() == DesktopMenu.Screen.MAIN) {
@@ -136,8 +127,6 @@ final class MenuScreen {
 	private enum Kind {
 		/** Un texte seul, blanc. */
 		PLAIN,
-		/** Le code de session, en jaune. */
-		CODE,
 		/** Une entrée qu'on peut choisir. */
 		ENTRY,
 		/** L'entrée choisie. */
@@ -162,10 +151,6 @@ final class MenuScreen {
 		static Line plain(String text) {
 			return new Line(text, Kind.PLAIN, ClickZones.NO_ACTION, ClickZones.NO_ACTION);
 		}
-
-		static Line of(String text, Kind kind) {
-			return new Line(text, kind, ClickZones.NO_ACTION, ClickZones.NO_ACTION);
-		}
 	}
 
 	private Line entryLine(DesktopMenu.Entry entry) {
@@ -189,32 +174,9 @@ final class MenuScreen {
 		return CREDIT_KEYS.stream().map(key -> Line.plain(messages.get(key))).toList();
 	}
 
-	private List<Line> codeLines() {
-		return List.of(Line.plain(messages.get("menu.online.code")), Line.of(codeText(), Kind.CODE),
-		        Line.plain(messages.get("menu.online.code.hint1")), Line.plain(messages.get("menu.online.code.hint2")));
-	}
-
-	/** Les cases séparées, celle du curseur entre crochets. */
-	private String codeText() {
-		var cells = menu.code().cells();
-		var display = new StringBuilder();
-		for (var i = 0; i < cells.length(); i++) {
-			display.append(i == menu.code().cursor() ? "[" + cells.charAt(i) + "]" : " " + cells.charAt(i) + " ");
-		}
-		return display.toString();
-	}
-
-	/** Les lignes, l'une sous l'autre sous le titre, chacune dans la place d'un bouton. */
-	private void drawLines(Graphics2D g2d, ScreenFrame frame, List<Line> lines) {
-		for (var i = 0; i < lines.size(); i++) {
-			drawLine(g2d, frame, lines.get(i), MenuLayout.boxTop(frame, i));
-		}
-	}
-
 	private void drawLine(Graphics2D g2d, ScreenFrame frame, Line line, int boxTop) {
 		switch (line.kind()) {
 		case PLAIN -> drawText(g2d, frame, line, boxTop, Color.white);
-		case CODE -> drawText(g2d, frame, line, boxTop, YELLOW);
 		case ENTRY, SELECTED_ENTRY, UNAVAILABLE_ENTRY -> drawEntry(g2d, frame, line, boxTop);
 		}
 	}

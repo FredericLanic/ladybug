@@ -24,7 +24,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import com.kycox.game.client.ServerAddress;
 
-/** La saisie du code, au clavier et à la molette. */
+/** La saisie du code au clavier, et son collage. */
 class CodeEntryTest {
 	private final CodeEntry code = new CodeEntry();
 
@@ -102,42 +102,14 @@ class CodeEntryTest {
 	}
 
 	@Test
-	void upTurnsTheWheelForwardStartingAtTheFirstLetter() {
-		code.apply(MenuCommand.UP);
-		code.apply(MenuCommand.UP);
-
-		assertThat(code.cells()).isEqualTo("B___");
-	}
-
-	@Test
-	void downStartsAtTheLastLetterAndTheWheelLoops() {
-		code.apply(MenuCommand.DOWN);
-		assertThat(code.cells()).isEqualTo("9___");
-
-		code.apply(MenuCommand.UP); // 9 est la dernière : la molette boucle sur A
-		assertThat(code.cells()).isEqualTo("A___");
-	}
-
-	@Test
-	void leftAndRightMoveBetweenCellsWithoutLeavingTheCode() {
-		code.apply(MenuCommand.LEFT);
+	void theCursorMovesBetweenCellsWithoutLeavingTheCode() {
+		code.moveCursor(-1);
 		assertThat(code.cursor()).isZero();
 
 		for (var i = 0; i < CodeEntry.LENGTH + 2; i++) {
-			code.apply(MenuCommand.RIGHT);
+			code.moveCursor(1);
 		}
 		assertThat(code.cursor()).isEqualTo(CodeEntry.LENGTH - 1);
-	}
-
-	@Test
-	void confirmAndBackDoNothingToTheCells() {
-		typeAll("AB");
-
-		code.apply(MenuCommand.CONFIRM);
-		code.apply(MenuCommand.BACK);
-
-		assertThat(code.cells()).isEqualTo("AB__");
-		assertThat(code.cursor()).isEqualTo(2);
 	}
 
 	@Test

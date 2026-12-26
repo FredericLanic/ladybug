@@ -21,11 +21,9 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * La saisie du code d'une session : quatre cases. Au clavier, une lettre remplit la case
- * et avance ; à la manette, une molette : haut et bas changent la lettre, gauche et droite
- * changent de case.
+ * La saisie du code d'une session : quatre cases. Une lettre tapée ou collée remplit la case et avance.
  *
- * <p>Ne connaît ni touche ni écran : le menu lui transmet des commandes et des caractères.
+ * <p>Ne connaît ni touche ni écran : le menu lui transmet des caractères et des déplacements.
  */
 public class CodeEntry {
 	/** Les lettres et chiffres que le serveur met dans un code (sans O, 0, I ni 1, qui se confondent). */
@@ -49,19 +47,6 @@ public class CodeEntry {
 	public final void clear() {
 		Arrays.fill(cells, EMPTY);
 		cursor = 0;
-	}
-
-	/** La molette : haut et bas changent la lettre, gauche et droite la case ; le reste est sans effet. */
-	public void apply(MenuCommand command) {
-		switch (command) {
-		case UP -> turnWheel(1);
-		case DOWN -> turnWheel(-1);
-		case LEFT -> moveCursor(-1);
-		case RIGHT -> moveCursor(1);
-		case CONFIRM, BACK -> {
-			// valider et revenir se décident dans le menu
-		}
-		}
 	}
 
 	/** Met le caractère dans la case et avance ; un caractère qui ne peut pas être dans un code est ignoré. */
@@ -118,13 +103,8 @@ public class CodeEntry {
 		return cursor;
 	}
 
-	private void turnWheel(int step) {
-		var current = LETTERS.indexOf(cells[cursor]);
-		var next = current < 0 ? (step > 0 ? 0 : LETTERS.length() - 1) : Math.floorMod(current + step, LETTERS.length());
-		cells[cursor] = LETTERS.charAt(next);
-	}
-
-	private void moveCursor(int step) {
+	/** Déplace le curseur d’autant de cases, sans sortir du code. */
+	public void moveCursor(int step) {
 		cursor = Math.clamp(cursor + step, 0, LENGTH - 1);
 	}
 }

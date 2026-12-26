@@ -27,7 +27,8 @@ import com.kycox.game.menu.DesktopMenu.OnlineEntry;
 
 /**
  * Le cadre qui s'ouvre sous « Multijoueur » : les nombres de joueurs et de Ladybug, « Code [____] [Rejoindre] », puis
- * « Créer » et, pendant la connexion, où elle en est. Le bouton choisi est rempli de bleu.
+ * « Créer » et, pendant la connexion, où elle en est. Le bouton choisi est rempli de bleu ;
+ * « Rejoindre » reste grisé tant que le code est incomplet.
  */
 final class OnlineForm {
 	/** Les lignes du cadre, sans l'état de la connexion. */
@@ -105,9 +106,13 @@ final class OnlineForm {
 		if (focused) {
 			drawCursor(g2d, code);
 		}
-		controlBox.draw(g2d, button, messages.get("menu.online.join"), stateOf(focused));
+		var complete = menu.code().isComplete();
+		controlBox.draw(g2d, button, messages.get("menu.online.join"),
+		        complete ? stateOf(focused) : ControlBox.State.DISABLED);
 		clickZones.add(code, () -> menu.hover(OnlineEntry.JOIN), menu::clickCode);
-		clickZones.add(button, () -> menu.hover(OnlineEntry.JOIN), () -> menu.click(OnlineEntry.JOIN));
+		if (complete) {
+			clickZones.add(button, () -> menu.hover(OnlineEntry.JOIN), () -> menu.click(OnlineEntry.JOIN));
+		}
 	}
 
 	private void drawCreate(Graphics2D g2d, Bounds row) {
