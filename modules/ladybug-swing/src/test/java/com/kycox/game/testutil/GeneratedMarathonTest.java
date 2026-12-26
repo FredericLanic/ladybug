@@ -85,6 +85,7 @@ class GeneratedMarathonTest {
 			var level = 0;
 			var beatsOnLevel = 0;
 			var wasInGame = false;
+			var levelToResume = new LevelToResume(FIRST_GENERATED_LEVEL);
 			try {
 				while (true) {
 					var current = game.model().getCurrentProgramStatus().getNumLevel();
@@ -100,6 +101,7 @@ class GeneratedMarathonTest {
 						        "robot bloqué au niveau " + level);
 					}
 					var status = game.status();
+					levelToResume.observe(status, current);
 					if (status == GameStatus.IN_GAME) {
 						wasInGame = true;
 						var direction = bot.decide(game.model());
@@ -107,10 +109,10 @@ class GeneratedMarathonTest {
 							game.inputs().ladybug().request(direction);
 						}
 					} else if (status == GameStatus.PROGRAM_PRESENTATION && wasInGame) {
-						// fin de partie : on reprend au niveau en cours, comme « garder le niveau »
+						// fin de partie : on relance au niveau où le robot a perdu
 						deaths++;
 						wasInGame = false;
-						startAt(game, level);
+						startAt(game, levelToResume.level());
 					}
 					game.beat();
 					rules.check(game);
