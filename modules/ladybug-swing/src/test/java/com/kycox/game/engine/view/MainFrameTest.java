@@ -70,7 +70,7 @@ class MainFrameTest {
 		when(screen.getBorderWidth()).thenReturn(231.0);
 		// vrais panneaux, jamais dessinés : leurs dépendances ne servent pas ici
 		gameView = new CentralView(null, null, null, null, null, null, null, null, null,
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class));
+		        new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mock(ClientMode.class));
 		pageEndView = new PageEndView(null, null, null, screen, new StatusGameView());
 		pageLeftView = new PageLeftView(null);
 		frame = new MainFrame(gameView, pageEndView, pageLeftView, screen);

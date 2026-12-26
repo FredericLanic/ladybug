@@ -48,9 +48,9 @@ class RoomFrameTest {
 	}
 
 	@Test
-	void theNextFrameStartsEightPixelsBelowTheLastRowsMargin() {
+	void theFrameEndsOneMarginBelowItsLastRow() {
 		var frame = new RoomFrame(window, TOP, 1);
 
-		assertThat(frame.nextTop()).isEqualTo(TOP + 12 + RoomFrame.ROW_HEIGHT + 12 + RoomFrame.FRAME_GAP);
+		assertThat(frame.bottom()).isEqualTo(TOP + 12 + RoomFrame.ROW_HEIGHT + 12);
 	}
 }

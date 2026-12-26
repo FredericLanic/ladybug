@@ -43,6 +43,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
+import java.util.Optional;
 import javax.swing.JPanel;
 
 /**
@@ -59,16 +60,18 @@ class KeyboardControllerTest {
 
 	private GameDriver game;
 	private KeyboardController keyboard;
+	private LocalRoom room;
 
 	@BeforeEach
 	void startGame() {
 		game = GameDriver.start(42, saveDirectory);
-		var room = new LocalRoom(game.bean(ConnectedPlayers.class), game.model(), game.bean(LadybugsGroup.class),
-		        game.model().getGroupGhosts(), game.bean(GameMessaging.class));
+		room = new LocalRoom(game.bean(ConnectedPlayers.class), game.model(), game.bean(LadybugsGroup.class),
+		        game.model().getGroupGhosts(), game.bean(GameMessaging.class),
+		        new ConnectedPads());
 		keyboard = new KeyboardController(new LocalControlTarget(game.keys(), game.inputs()), game.bean(GameProperties.class),
 		        game.bean(LocalPreferences.class), game.bean(GameMessaging.class), game.inputs(),
-		        new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class), new ClientMode(session -> mock(OnlineGame.class))), game.model().getLevelState().lastLevel(), 4),
-		        room);
+		        new MenuKeys(new DesktopMenu(new GameMenuActions(game.model(), room, mock(OnlineConnector.class), new ClientMode(session -> mock(OnlineGame.class))), game.model().getLevelState().lastLevel()), Optional::empty),
+		        new LocalRoomKeys(room, game.model()));
 		game.beatsUntil(GameStatus.PROGRAM_PRESENTATION, 200);
 		game.beat();
 	}
@@ -217,36 +220,28 @@ class KeyboardControllerTest {
 		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_LOBBY);
 	}
 
-	/**
-	 * La salle au clavier : chaque groupe de touches entre puis choisit ; Entrée
-	 * lance, avec les fantômes choisis joués par des humains, sans basculer le debug.
-	 */
+	/** La salle se règle à la souris : aucune touche n'y ajoute un joueur ni ne lance la partie. */
 	@Test
-	void theRoomWithTheKeyboard() {
+	void theKeysDoNotSetUpTheRoom() {
 		chooseLocalMultiplayer();
-		press(KeyEvent.VK_SPACE); // les flèches entrent : Ladybug
-		press(KeyEvent.VK_L); // IJKL entre : un fantôme
-		press(KeyEvent.VK_Z); // ZQSD entre
-		press(KeyEvent.VK_Q); // ZQSD se retire : avant son fantôme, plus rien de libre
-
-		press(KeyEvent.VK_ENTER);
-		assertThat(preferences().isDebugMode()).as("Entrée ne bascule pas le debug dans la salle").isFalse();
+		for (var key : new int[] { KeyEvent.VK_Z, KeyEvent.VK_LEFT, KeyEvent.VK_UP, KeyEvent.VK_SPACE,
+		        KeyEvent.VK_ENTER }) {
+			press(key);
+		}
+		keyboard.keyPressed(new KeyEvent(SOURCE, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_UNDEFINED, '+'));
 		game.beat();
 
-		assertThat(game.status()).isNotEqualTo(GameStatus.PROGRAM_LOBBY);
-		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ARROWS)).contains("Ladybug");
-		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_IJKL)).contains("Zorg");
-		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ZQSD)).isEmpty();
-		assertThat(game.model().getGroupGhosts().getHumanGhosts()).extracting(ghost -> ghost.getName())
-		        .containsExactly("Zorg");
+		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_LOBBY);
+		assertThat(room.seats()).extracting(LocalRoom.Seat::device).containsExactly(InputSource.KEYBOARD_ARROWS);
+		assertThat(room.ladybugCount()).isEqualTo(1);
 	}
 
 	/** Cox en ZQSD : en jeu, les flèches ne font plus rien, Q la fait aller à gauche. */
 	@Test
 	void ladybugFollowsTheKeysChosenInTheRoom() {
 		chooseLocalMultiplayer();
-		press(KeyEvent.VK_Z);
-		press(KeyEvent.VK_ENTER);
+		room.selectDevice(InputSource.KEYBOARD_ARROWS, 1);
+		room.launch();
 		game.beatsUntil(GameStatus.IN_GAME, 500);
 
 		press(KeyEvent.VK_LEFT);
@@ -256,39 +251,6 @@ class KeyboardControllerTest {
 		game.beats(30);
 		assertThat(game.model().getLadybug().getPositionBlock().x()).isLessThan(start.x());
 		assertThat(game.inputs().ladybug().lastSource()).contains(InputSource.KEYBOARD_ZQSD);
-	}
-
-	/** Chaque touche de la salle a sa commande : aucune ne la quitte, sauf Échap. */
-	@Test
-	void everyRoomKeyKeepsTheRoomOpen() {
-		chooseLocalMultiplayer();
-		for (var key : new int[] { KeyEvent.VK_UP, KeyEvent.VK_DOWN, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT,
-		        KeyEvent.VK_S, KeyEvent.VK_D, KeyEvent.VK_I, KeyEvent.VK_K, KeyEvent.VK_J, KeyEvent.VK_A }) {
-			press(key);
-		}
-		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_LOBBY);
-	}
-
-	@Test
-	void plusAndMinusAddAndRemovePlayersInTheRoom() {
-		chooseLocalMultiplayer();
-		for (var key : new char[] { '+', '=', 'x', '+', '-' }) {
-			keyboard.keyPressed(new KeyEvent(SOURCE, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_UNDEFINED, key));
-		}
-		press(KeyEvent.VK_ENTER);
-		game.beat();
-
-		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ARROWS)).contains("Ladybug");
-		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_ZQSD)).isPresent();
-		assertThat(game.inputs().characterOf(InputSource.KEYBOARD_IJKL)).isEmpty();
-	}
-
-	@Test
-	void enterDoesNothingWithoutAnyPlayer() {
-		chooseLocalMultiplayer();
-		press(KeyEvent.VK_ENTER);
-		game.beat();
-		assertThat(game.status()).isEqualTo(GameStatus.PROGRAM_LOBBY);
 	}
 
 	@Test

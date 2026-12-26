@@ -78,7 +78,7 @@ class CentralViewFirstPersonGoldenTest {
 		var view = new CentralView(mock(GhostView.class), mock(KeyboardController.class), mock(LadybugDyingView.class),
 		        mock(LadybugView.class), mock(ScreenBlockView.class), mock(LadybugMessagesBundle.class), preferences,
 		        MazeTheme.defaults(), mock(LampVeil.class),
-		        new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mock(ClientMode.class));
+		        new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mock(ClientMode.class));
 		view.setSize(SIZE, SIZE);
 		view.onApplicationEvent(new EventGameModel(new Object(), snapshot(viewDirection)));
 		journal.append("== ").append(title).append('\n');

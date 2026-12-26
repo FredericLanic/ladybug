@@ -28,8 +28,6 @@ final class RowLabels {
 		return switch (row) {
 		case LIT_LAMP -> messages.get("menu.lamp") + " " + messages.get(settings.litLamp() ? "menu.on" : "menu.off");
 		case START_LEVEL -> messages.withNumber("menu.start.level", settings.startLevel());
-		case LADYBUG_COUNT -> messages.withNumber("menu.ladybugs", settings.ladybugCount());
-		case RETURN -> messages.get("menu.return");
 		};
 	}
 }

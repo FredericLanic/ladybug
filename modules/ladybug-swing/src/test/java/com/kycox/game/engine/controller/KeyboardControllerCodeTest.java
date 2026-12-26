@@ -31,7 +31,9 @@ import com.kycox.game.menu.MenuCommand;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.util.Optional;
 import javax.swing.JPanel;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -42,10 +44,12 @@ class KeyboardControllerCodeTest {
 	private static final JPanel SOURCE = new JPanel();
 
 	private final MenuActions actions = mock(MenuActions.class);
-	private final DesktopMenu menu = new DesktopMenu(actions, 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(actions, 30);
+	private Optional<String> clipboard = Optional.empty();
 	private final ControlTarget target = mock(ControlTarget.class);
 	private final KeyboardController keyboard = new KeyboardController(target, mock(GameProperties.class),
-	        new LocalPreferences(), mock(GameMessaging.class), mock(PlayerInputs.class), menu, mock(LocalRoom.class));
+	        new LocalPreferences(), mock(GameMessaging.class), mock(PlayerInputs.class),
+	        new MenuKeys(menu, () -> clipboard), mock(RoomControls.class));
 
 	@BeforeEach
 	void openTheCodeScreen() {
@@ -78,6 +82,49 @@ class KeyboardControllerCodeTest {
 		press(KeyEvent.VK_DOWN, KeyEvent.CHAR_UNDEFINED);
 
 		assertThat(menu.code().cells()).isEqualTo("A9__");
+	}
+
+	private void pressControlV() {
+		keyboard.keyPressed(new KeyEvent(SOURCE, KeyEvent.KEY_PRESSED, 0, InputEvent.CTRL_DOWN_MASK, KeyEvent.VK_V,
+		        '\u0016'));
+	}
+
+	@Test
+	void controlVPastesTheCodeThatEnterThenSends() {
+		clipboard = Optional.of("k3m9");
+
+		pressControlV();
+		press(KeyEvent.VK_ENTER, '\n');
+
+		verify(actions).joinOnline(eq("K3M9"), any());
+	}
+
+	@Test
+	void commandVPastesTheCodeOnAMac() {
+		clipboard = Optional.of("K3M9");
+
+		keyboard.keyPressed(
+		        new KeyEvent(SOURCE, KeyEvent.KEY_PRESSED, 0, InputEvent.META_DOWN_MASK, KeyEvent.VK_V, 'v'));
+
+		assertThat(menu.code().cells()).isEqualTo("K3M9");
+	}
+
+	@Test
+	void controlVWithNothingToPasteChangesNothing() {
+		press(KeyEvent.VK_K, 'k');
+
+		pressControlV();
+
+		assertThat(menu.code().cells()).isEqualTo("K___");
+	}
+
+	@Test
+	void vAloneIsALetterOfTheCode() {
+		clipboard = Optional.of("K3M9");
+
+		press(KeyEvent.VK_V, 'v');
+
+		assertThat(menu.code().cells()).isEqualTo("V___");
 	}
 
 	@Test

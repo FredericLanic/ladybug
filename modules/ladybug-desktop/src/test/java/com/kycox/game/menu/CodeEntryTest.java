@@ -19,6 +19,10 @@ package com.kycox.game.menu;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import com.kycox.game.client.ServerAddress;
 
 /** La saisie du code, au clavier et à la molette. */
 class CodeEntryTest {
@@ -26,6 +30,37 @@ class CodeEntryTest {
 
 	private void typeAll(String text) {
 		text.chars().forEach(letter -> code.type((char) letter));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "K3M9", "k3m9", " K3M9\r\n", "https://jeu.exemple.fr/?session=K3M9",
+	        "http://pc:8080/access?session=k3m9&autre=1", "https://jeu.exemple.fr/?session=K3M9#haut\n" })
+	void aPastedCodeOrInvitationReplacesTheCode(String pasted) {
+		typeAll("AB");
+
+		code.paste(pasted);
+
+		assertThat(code.cells()).isEqualTo("K3M9");
+		assertThat(code.cursor()).isEqualTo(CodeEntry.LENGTH - 1);
+	}
+
+	@Test
+	void theInvitationLinkOfTheRoomCanBePasted() {
+		code.paste(ServerAddress.of("jeu.exemple.fr").invitationFor("K3M9"));
+
+		assertThat(code.cells()).isEqualTo("K3M9");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "", "   ", "K3M", "K3M99", "K0M9", "K3 M9", "bonjour à tous",
+	        "https://jeu.exemple.fr/", "https://jeu.exemple.fr/?session=", "https://jeu.exemple.fr/?session=K3" })
+	void aPastedTextWithoutACompleteCodeChangesNothing(String pasted) {
+		typeAll("AB");
+
+		code.paste(pasted);
+
+		assertThat(code.cells()).isEqualTo("AB__");
+		assertThat(code.cursor()).isEqualTo(2);
 	}
 
 	@Test

@@ -35,10 +35,10 @@ public class DesktopMenu {
 
 	/** Les lignes de « Paramètres », de haut en bas. */
 	public enum Row {
-		LIT_LAMP, START_LEVEL, LADYBUG_COUNT, RETURN
+		LIT_LAMP, START_LEVEL
 	}
 
-	/** Les deux cadres qui s'ouvrent sous « Multijoueur », de haut en bas : créer une session, en rejoindre une. */
+	/** Les deux boutons du cadre ouvert sous « Multijoueur » : créer une session, en rejoindre une. */
 	public enum OnlineEntry {
 		CREATE, JOIN
 	}
@@ -46,23 +46,24 @@ public class DesktopMenu {
 	/** Le nombre de joueurs attendus qu'on propose en créant une session : de 1 à ce maximum, comme sur la page web. */
 	public static final int MAX_ONLINE_PLAYERS = 4;
 	private static final int DEFAULT_ONLINE_PLAYERS = 2;
+	/** Le nombre de Ladybug qu'on peut demander pour une session : de 1 à ce maximum. */
+	public static final int MAX_ONLINE_LADYBUGS = 4;
 
 	private final MenuActions actions;
 	private final int lastLevel;
-	private final int maxLadybugs;
 	private Screen screen = Screen.MAIN;
 	private Entry selectedEntry = Entry.SOLO;
 	private Row selectedRow = Row.LIT_LAMP;
-	private MenuSettings settings = new MenuSettings(false, 1, 1);
+	private MenuSettings settings = new MenuSettings(false, 1);
 	private OnlineEntry selectedOnlineEntry = OnlineEntry.CREATE;
 	private int onlinePlayers = DEFAULT_ONLINE_PLAYERS;
+	private int onlineLadybugs = 1;
 	private final CodeEntry code = new CodeEntry();
 	private OnlineProgress progress = OnlineProgress.CONNECTING;
 
-	public DesktopMenu(MenuActions actions, int lastLevel, int maxLadybugs) {
+	public DesktopMenu(MenuActions actions, int lastLevel) {
 		this.actions = actions;
 		this.lastLevel = lastLevel;
-		this.maxLadybugs = maxLadybugs;
 	}
 
 	public void apply(MenuCommand command) {
@@ -101,6 +102,21 @@ public class DesktopMenu {
 		}
 	}
 
+	/**
+	 * Un clic sur une entrée pendant qu'une salle est ouverte : la salle est quittée, puis l'entrée s'ouvre, sauf si
+	 * c'est la sienne, qu'on vient de refermer.
+	 *
+	 * @param room    l'entrée sous laquelle la salle est ouverte
+	 * @param clicked l'entrée cliquée
+	 */
+	public void clickFromRoom(Entry room, Entry clicked) {
+		actions.leaveRoom();
+		screen = Screen.MAIN;
+		if (clicked != room) {
+			click(clicked);
+		}
+	}
+
 	private boolean hasFormOpenUnderTheMenu() {
 		return screen == Screen.ONLINE || screen == Screen.SETTINGS || screen == Screen.CREDITS;
 	}
@@ -121,7 +137,7 @@ public class DesktopMenu {
 		}
 	}
 
-	/** Un clic sur une ligne de « Paramètres » : la choisir, puis la valider (la valeur suivante, ou le retour). */
+	/** Un clic sur une ligne de « Paramètres » : la choisir, puis la valider (la valeur suivante). */
 	public void click(Row row) {
 		hover(row);
 		if (screen == Screen.SETTINGS) {
@@ -144,11 +160,19 @@ public class DesktopMenu {
 		}
 	}
 
-	/** Un clic sur le nombre de joueurs du cadre « créer » : le cadre est choisi et le nombre passe au suivant. */
-	public void clickPlayers() {
+	/** Un clic sur « − » ou « + » à côté des joueurs : « Créer » est choisi et le nombre change. */
+	public void clickPlayers(int step) {
 		if (screen == Screen.ONLINE) {
 			selectedOnlineEntry = OnlineEntry.CREATE;
-			changeOnlinePlayers(1);
+			changeOnlinePlayers(step);
+		}
+	}
+
+	/** Un clic sur « − » ou « + » à côté des Ladybug : « Créer » est choisi et le nombre change. */
+	public void clickLadybugs(int step) {
+		if (screen == Screen.ONLINE) {
+			selectedOnlineEntry = OnlineEntry.CREATE;
+			onlineLadybugs = Math.clamp(onlineLadybugs + step, 1, MAX_ONLINE_LADYBUGS);
 		}
 	}
 
@@ -182,6 +206,11 @@ public class DesktopMenu {
 		return onlinePlayers;
 	}
 
+	/** Le nombre de Ladybug que demandera « Créer ». */
+	public int onlineLadybugs() {
+		return onlineLadybugs;
+	}
+
 	/** Le code en cours de saisie, pour l'écran. */
 	public CodeEntry code() {
 		return code;
@@ -209,6 +238,13 @@ public class DesktopMenu {
 		}
 	}
 
+	/** Un texte collé, pour le code. */
+	public void paste(String text) {
+		if (isEnteringCode()) {
+			code.paste(text);
+		}
+	}
+
 	/** Retour arrière dans le code. */
 	public void erase() {
 		if (isEnteringCode()) {
@@ -231,18 +267,6 @@ public class DesktopMenu {
 		screen = Screen.ONLINE;
 	}
 
-	/**
-	 * Un clic sur une ligne des réglages de la salle : la lampe et le niveau passent à la valeur suivante, et la salle
-	 * en est prévenue. Les autres lignes n'ont rien à régler ici (le nombre de Ladybug a sa place dans la salle).
-	 */
-	public void clickRoomRow(Row row) {
-		if (row == Row.LIT_LAMP || row == Row.START_LEVEL) {
-			selectedRow = row;
-			changeValue(1);
-			actions.changeRoomSettings(settings);
-		}
-	}
-
 	private void applyOnMain(MenuCommand command) {
 		switch (command) {
 		case UP -> moveEntry(-1);
@@ -261,7 +285,7 @@ public class DesktopMenu {
 		case DOWN -> selectedRow = neighbour(Row.values(), selectedRow.ordinal(), 1);
 		case LEFT -> changeValue(-1);
 		case RIGHT -> changeValue(1);
-		case CONFIRM -> confirmRow();
+		case CONFIRM -> changeValue(1);
 		case BACK -> screen = Screen.MAIN;
 		}
 	}
@@ -324,7 +348,7 @@ public class DesktopMenu {
 	}
 
 	private void changeOnlinePlayers(int step) {
-		onlinePlayers = rotate(onlinePlayers, step, MAX_ONLINE_PLAYERS);
+		onlinePlayers = Math.clamp(onlinePlayers + step, 1, MAX_ONLINE_PLAYERS);
 	}
 
 	/** « Rejoindre » part avec le code tapé ; un code incomplet ouvre la saisie lettre par lettre (la manette). */
@@ -332,7 +356,7 @@ public class DesktopMenu {
 		switch (selectedOnlineEntry) {
 		case CREATE -> {
 			connecting();
-			actions.createOnline(settings, onlinePlayers, this::showProgress);
+			actions.createOnline(settings, onlinePlayers, onlineLadybugs, this::showProgress);
 		}
 		case JOIN -> {
 			if (code.isComplete()) {
@@ -380,25 +404,11 @@ public class DesktopMenu {
 		screen = Screen.SETTINGS;
 	}
 
-	private void confirmRow() {
-		if (selectedRow == Row.RETURN) {
-			screen = Screen.MAIN;
-		} else {
-			changeValue(1);
-		}
-	}
-
 	private void changeValue(int step) {
 		switch (selectedRow) {
-		case LIT_LAMP -> settings = new MenuSettings(!settings.litLamp(), settings.startLevel(),
-		        settings.ladybugCount());
+		case LIT_LAMP -> settings = new MenuSettings(!settings.litLamp(), settings.startLevel());
 		case START_LEVEL -> settings = new MenuSettings(settings.litLamp(),
-		        rotate(settings.startLevel(), step, lastLevel), settings.ladybugCount());
-		case LADYBUG_COUNT -> settings = new MenuSettings(settings.litLamp(), settings.startLevel(),
-		        rotate(settings.ladybugCount(), step, maxLadybugs));
-		case RETURN -> {
-			// pas de valeur sur cette ligne
-		}
+		        rotate(settings.startLevel(), step, lastLevel));
 		}
 	}
 }

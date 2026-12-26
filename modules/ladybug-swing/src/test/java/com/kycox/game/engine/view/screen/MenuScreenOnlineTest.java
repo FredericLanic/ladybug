@@ -50,7 +50,7 @@ class MenuScreenOnlineTest {
 	private static final int YELLOW = 0xFFFFFF00;
 
 	private final MenuActions actions = mock(MenuActions.class);
-	private final DesktopMenu menu = new DesktopMenu(actions, 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(actions, 30);
 	private final List<String> askedKeys = new ArrayList<>();
 	private final BufferedImage image = new BufferedImage(600, 600, BufferedImage.TYPE_INT_ARGB);
 	private final Graphics2D g2d = image.createGraphics();
@@ -105,7 +105,8 @@ class MenuScreenOnlineTest {
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.multiplayer.local",
-		        "menu.settings", "menu.lamp", "menu.off", "menu.start.level", "menu.ladybugs", "menu.return", "menu.credits");
+		        "menu.settings", "menu.lamp", "menu.off", "menu.start.level",
+		        "menu.credits");
 	}
 
 	@Test
@@ -126,16 +127,17 @@ class MenuScreenOnlineTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.online.players",
-		        "menu.online.create", "menu.online.code.label", "menu.online.join", "menu.multiplayer.local",
+		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "room.players",
+		        "room.ladybugs", "menu.online.code.label", "menu.online.join", "menu.online.create",
+		        "menu.multiplayer.local",
 		        "menu.settings", "menu.credits");
 		assertThat(somethingIsDrawn()).isTrue();
 	}
 
-	/** Clique de {@code fromX} vers la droite sur la ligne du milieu du cadre, jusqu'au premier effet ; rend où il a eu lieu. */
-	private int clickAlongTheFrame(int frameTop, int fromX, BooleanSupplier hasHappened) {
+	/** Clique de {@code fromX} vers la droite sur la ligne de ce rang, jusqu'au premier effet ; rend où il a eu lieu. */
+	private int clickAlongTheRow(int row, int fromX, BooleanSupplier hasHappened) {
 		for (var x = fromX; x < image.getWidth(); x += 2) {
-			zones.click(x, frameTop + 28);
+			zones.click(x, rowCenter(row));
 			if (hasHappened.getAsBoolean()) {
 				return x;
 			}
@@ -147,16 +149,31 @@ class MenuScreenOnlineTest {
 		return MenuLayout.boxTop(frame, 2) + MenuLayout.SECTION_GAP;
 	}
 
+	/** Le milieu d'une ligne du cadre : joueurs 0, Ladybug 1, code 2, créer 3. */
+	private int rowCenter(int row) {
+		return createFrameTop() + 26 + 40 * row;
+	}
+
 	@Test
-	void theNumberOfPlayersAndTheCreateButtonAreZones() {
+	void theSignsAndTheCreateButtonAreZones() {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		var playersX = clickAlongTheFrame(createFrameTop(), 0, () -> menu.onlinePlayers() == 3);
-		// le nombre est passé de 2 à 3 ; plus loin, « Créer » part avec ce nombre
-		clickAlongTheFrame(createFrameTop(), playersX + 60, () -> menu.screen() == DesktopMenu.Screen.ONLINE_STATUS);
+		zones.click(frame.width() / 2 + 126, rowCenter(0)); // « + » des joueurs
+		zones.click(frame.width() / 2 + 126, rowCenter(1)); // « + » des Ladybug
+		zones.click(frame.width() / 2 + 90, rowCenter(3)); // « Créer »
 
-		verify(actions).createOnline(eq(menu.settings()), eq(3), any());
+		verify(actions).createOnline(eq(menu.settings()), eq(3), eq(2), any());
+	}
+
+	@Test
+	void theSignsDoNothingWhileConnecting() {
+		openOnline();
+		apply(MenuCommand.CONFIRM);
+		screen.draw(g2d, frame);
+
+		assertThat(zones.click(frame.width() / 2 + 126, rowCenter(0))).isFalse();
+		assertThat(zones.click(frame.width() / 2 + 126, rowCenter(1))).isFalse();
 	}
 
 	@Test
@@ -164,19 +181,20 @@ class MenuScreenOnlineTest {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		var codeX = clickAlongTheFrame(createFrameTop() + 64, 0, () -> menu.isEnteringCode());
+		var codeX = clickAlongTheRow(2, 0, () -> menu.isEnteringCode());
 		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.JOIN);
 		// plus loin, « Rejoindre » avec un code vide ouvre la saisie lettre par lettre
-		clickAlongTheFrame(createFrameTop() + 64, codeX + 80, () -> menu.screen() == DesktopMenu.Screen.ONLINE_CODE);
+		clickAlongTheRow(2, codeX + 80, () -> menu.screen() == DesktopMenu.Screen.ONLINE_CODE);
 	}
 
 	@Test
-	void anEntryStaysAZoneWhileTheFramesAreOpen() {
+	void anEntryStaysAZoneWhileTheFrameIsOpen() {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		var belowTheFrames = createFrameTop() + OnlineForm.HEIGHT + MenuLayout.SECTION_GAP;
-		var creditsTop = MenuLayout.boxTopFrom(belowTheFrames, 2);
+		var formHeight = 172;
+		var belowTheFrame = createFrameTop() + formHeight + MenuLayout.SECTION_GAP;
+		var creditsTop = MenuLayout.boxTopFrom(belowTheFrame, 2);
 
 		assertThat(zones.click(frame.width() / 2, creditsTop + 19)).isTrue();
 
@@ -223,13 +241,13 @@ class MenuScreenOnlineTest {
 	}
 
 	@Test
-	void whileConnectingTheScreenSaysTheServerMayBeWakingUp() {
+	void whileConnectingTheFrameOnlySaysItIsConnecting() {
 		openOnline();
 		apply(MenuCommand.CONFIRM);
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).contains("menu.online.connecting", "menu.online.waking");
+		assertThat(askedKeys).contains("menu.online.connecting").doesNotContain("menu.online.waking");
 	}
 
 	@Test
@@ -240,7 +258,7 @@ class MenuScreenOnlineTest {
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).contains("menu.solo", "menu.multiplayer.local", "menu.multiplayer.web", "menu.settings",
-		        "menu.credits", "menu.online.players", "menu.online.create", "menu.online.code.label",
+		        "menu.credits", "room.players", "menu.online.create", "menu.online.code.label",
 		        "menu.online.join");
 		assertThat(askedKeys).doesNotContain("f1ForHelp");
 	}

@@ -29,7 +29,7 @@ public class ModeRoomControls implements RoomControls {
 	private final ClientMode mode;
 	private final RoomControls local;
 
-	public ModeRoomControls(ClientMode mode, LocalRoom local) {
+	public ModeRoomControls(ClientMode mode, LocalRoomKeys local) {
 		this.mode = mode;
 		this.local = local;
 	}

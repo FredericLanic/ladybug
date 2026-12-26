@@ -21,12 +21,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.HeadlessException;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.ClipboardOwner;
+import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 
-/** Le presse-papiers par Swing : le texte y arrive, et un presse-papiers indisponible n'est pas une panne. */
+/** Le presse-papiers par Swing : le texte y arrive et s'y lit, et un presse-papiers indisponible n'est pas une panne. */
 class SwingClipboardTest {
 
 	@Test
@@ -58,5 +60,39 @@ class SwingClipboardTest {
 		}).copy("AB23");
 
 		assertThat(done).isFalse();
+	}
+
+	@Test
+	void theTextOfTheClipboardIsRead() {
+		var clipboard = new Clipboard("essai");
+		clipboard.setContents(new StringSelection("AB23"), null);
+
+		assertThat(new SwingClipboard(() -> clipboard).read()).contains("AB23");
+	}
+
+	@Test
+	void anEmptyClipboardGivesNoText() {
+		assertThat(new SwingClipboard(() -> new Clipboard("vide")).read()).isEmpty();
+	}
+
+	@Test
+	void aReadErrorGivesNoText() {
+		var broken = new Clipboard("illisible") {
+			@Override
+			public synchronized Object getData(DataFlavor flavor) throws IOException {
+				throw new IOException("illisible");
+			}
+		};
+
+		assertThat(new SwingClipboard(() -> broken).read()).isEmpty();
+	}
+
+	@Test
+	void aMachineWithoutClipboardGivesNoText() {
+		var clipboard = new SwingClipboard(() -> {
+			throw new HeadlessException();
+		});
+
+		assertThat(clipboard.read()).isEmpty();
 	}
 }

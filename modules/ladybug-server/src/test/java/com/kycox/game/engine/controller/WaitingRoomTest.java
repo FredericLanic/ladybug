@@ -596,15 +596,10 @@ class WaitingRoomTest {
 	}
 
 	@Test
-	void theGameNeedsAPlayerOnALadybugWhateverItsColor() {
+	void theGameCanStartWithAPlayerOnAMonsterOnly() {
 		join("anna");
 		ladybugCount("anna", 2);
 		choose("anna", "Krok");
-		ready("anna");
-
-		assertThat(state().canStart()).isFalse();
-
-		choose("anna", "Paprika");
 		ready("anna");
 
 		assertThat(state().canStart()).isTrue();

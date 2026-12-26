@@ -17,61 +17,54 @@
 package com.kycox.game.engine.view.screen;
 
 import java.awt.Graphics2D;
-import java.util.List;
+import java.util.Optional;
 
 import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.DesktopMenu;
 
 /**
- * Le menu entier au-dessus de la salle du serveur, comme la colonne de la page web : les entrées, « Multijoueur »
- * choisie, puis la lampe et le niveau de départ de la session. Les entrées ne sont que dessinées ; seul l'organisateur
- * peut changer les réglages, et plus une fois le décompte lancé : sinon ils sont grisés.
+ * Le menu autour d'une salle, comme pour les autres parties ouvertes : la poursuite, le titre, les entrées, et la salle
+ * sous la sienne. Cliquer une entrée quitte la salle.
  */
 final class RoomMenu {
-	/** Les lignes réglables dans la salle ; le nombre de Ladybug a déjà sa place dans le cadre de la salle. */
-	private static final List<DesktopMenu.Row> ROWS = List.of(DesktopMenu.Row.LIT_LAMP, DesktopMenu.Row.START_LEVEL);
-
 	private final DesktopMenu menu;
+	private final MenuColumn column;
+	private final ChaseStrip chaseStrip;
 	private final EntryBox entryBox;
 	private final ScreenMessages messages;
 	private final ClickZones clickZones;
 
-	RoomMenu(DesktopMenu menu, CenteredText text, ScreenMessages messages, ClickZones clickZones) {
+	/** @param text écrit avec la police du menu */
+	RoomMenu(DesktopMenu menu, MenuColumn column, ChaseStrip chaseStrip, CenteredText text, ScreenMessages messages,
+	        ClickZones clickZones) {
+		this.clickZones = clickZones;
 		this.menu = menu;
+		this.column = column;
+		this.chaseStrip = chaseStrip;
 		this.entryBox = new EntryBox(text);
 		this.messages = messages;
-		this.clickZones = clickZones;
 	}
 
-	/**
-	 * Dessine les entrées du menu, puis les réglages de la session.
-	 *
-	 * @param top       le bord haut de la première entrée
-	 * @param canChange vrai si ce poste peut changer les réglages
-	 * @return le bord haut de ce qui vient dessous
-	 */
-	int draw(Graphics2D g2d, ScreenFrame frame, int top, boolean canChange) {
-		var entries = DesktopMenu.Entry.values();
-		for (var i = 0; i < entries.length; i++) {
-			drawEntry(g2d, frame, entries[i], MenuLayout.boxTopFrom(top, i));
-		}
-		var firstRowTop = MenuLayout.boxTopFrom(top, entries.length);
-		for (var i = 0; i < ROWS.size(); i++) {
-			drawRow(g2d, frame, ROWS.get(i), MenuLayout.boxTopFrom(firstRowTop, i), canChange);
-		}
-		return MenuLayout.boxTopFrom(firstRowTop, ROWS.size());
+	void draw(Graphics2D g2d, ScreenFrame frame, MenuColumn.OpenSection room) {
+		chaseStrip.draw(g2d, frame, MenuLayout.chaseTop(frame));
+		column.drawTitle(g2d, frame);
+		column.drawEntries(g2d, frame, Optional.of(room),
+		        (entry, boxTop) -> drawEntry(g2d, frame, entry, boxTop, room.under()));
 	}
 
-	private void drawEntry(Graphics2D g2d, ScreenFrame frame, DesktopMenu.Entry entry, int boxTop) {
-		var state = entry == DesktopMenu.Entry.WEB_MULTIPLAYER ? EntryBox.State.SELECTED : EntryBox.State.AVAILABLE;
-		entryBox.draw(g2d, frame, EntryLabels.of(messages, entry), boxTop, state);
+	private void drawEntry(Graphics2D g2d, ScreenFrame frame, DesktopMenu.Entry entry, int boxTop,
+	        DesktopMenu.Entry open) {
+		entryBox.draw(g2d, frame, EntryLabels.of(messages, entry), boxTop, stateOf(entry, open));
+		if (menu.isAvailable(entry)) {
+			clickZones.add(EntryBox.boundsOf(frame, boxTop), ClickZones.NO_ACTION,
+			        () -> menu.clickFromRoom(open, entry));
+		}
 	}
 
-	private void drawRow(Graphics2D g2d, ScreenFrame frame, DesktopMenu.Row row, int boxTop, boolean canChange) {
-		var state = canChange ? EntryBox.State.AVAILABLE : EntryBox.State.UNAVAILABLE;
-		entryBox.draw(g2d, frame, RowLabels.of(messages, menu.settings(), row), boxTop, state);
-		if (canChange) {
-			clickZones.add(EntryBox.boundsOf(frame, boxTop), ClickZones.NO_ACTION, () -> menu.clickRoomRow(row));
+	private EntryBox.State stateOf(DesktopMenu.Entry entry, DesktopMenu.Entry open) {
+		if (entry == open) {
+			return EntryBox.State.SELECTED;
 		}
+		return menu.isAvailable(entry) ? EntryBox.State.AVAILABLE : EntryBox.State.UNAVAILABLE;
 	}
 }

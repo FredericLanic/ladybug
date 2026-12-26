@@ -158,6 +158,34 @@ public class OnlineRoom implements RoomControls {
 		ask(() -> session.expectPlayers(expectedPlayers() - 1));
 	}
 
+	/** Le personnage libre suivant ou précédent, sans repasser par « je regarde ». */
+	public void selectCharacter(int step) {
+		var mine = session.character().orElse(null);
+		var choices = selectableCharacters(mine);
+		if (choices.isEmpty()) {
+			return;
+		}
+		var current = mine == null ? -Integer.signum(step) : choices.indexOf(mine);
+		var wanted = choices.get(Math.floorMod(current + step, choices.size()));
+		if (!wanted.equals(mine)) {
+			ask(() -> session.chooseCharacter(wanted));
+		}
+	}
+
+	/** Se déclare prêt, ou ne l'est plus. */
+	public void toggleReady() {
+		ask(() -> session.ready(!isReady()));
+	}
+
+	public void launch() {
+		ask(session::launch);
+	}
+
+	/** Demande au serveur un Ladybug de plus ou de moins. */
+	public void changeLadybugCount(int step) {
+		ask(() -> session.chooseLadybugCount(ladybugCount() + step));
+	}
+
 	/**
 	 * Le personnage suivant ou précédent, parmi le mien et ceux que personne ne tient, dans l'ordre du
 	 * serveur. Après le dernier vient « je regarde seulement », comme dans la salle du poste.

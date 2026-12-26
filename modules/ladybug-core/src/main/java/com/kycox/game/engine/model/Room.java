@@ -208,11 +208,11 @@ public class Room {
 	}
 
 	/**
-	 * Au moins un joueur tient un Ladybug (la couleur importe peu) et chaque joueur
-	 * installé a confirmé son personnage.
+	 * Au moins un joueur tient un personnage, Ladybug ou fantôme, et chaque joueur installé a confirmé le sien.
+	 * L'ordinateur joue les Ladybug que personne ne tient.
 	 */
 	public boolean canStart() {
-		return !inGame && membersHoldingLadybug() > 0
+		return !inGame && seated() > 0
 		        && members.stream().filter(member -> players.characterOf(member).isPresent())
 		                .allMatch(readyMembers::contains);
 	}

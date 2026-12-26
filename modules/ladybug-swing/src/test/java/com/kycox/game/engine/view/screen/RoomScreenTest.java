@@ -17,6 +17,7 @@
 package com.kycox.game.engine.view.screen;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -38,11 +39,13 @@ import org.mockito.ArgumentCaptor;
 
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.LocalRoom;
-import com.kycox.game.engine.controller.LocalRoom.RosterButton;
 import com.kycox.game.engine.controller.LocalRoom.Seat;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.input.InputSource;
+import com.kycox.game.menu.ClickZones;
+import com.kycox.game.menu.DesktopMenu;
+import com.kycox.game.menu.MenuActions;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
 import com.kycox.game.tools.GameMainConstants;
@@ -52,6 +55,10 @@ class RoomScreenTest {
 	private static final int BLOCKS = 15;
 
 	private final LocalRoom room = mock(LocalRoom.class);
+	private final ClickZones clickZones = new ClickZones();
+	private final MenuActions actions = mock(MenuActions.class);
+	private final DesktopMenu menu = new DesktopMenu(actions, 30);
+	private final ChaseStrip chaseStrip = mock(ChaseStrip.class);
 	private final LadybugView ladybugView = mock(LadybugView.class);
 	private final Graphics2D g2d = mock(Graphics2D.class);
 	private final GameSnapshot snapshot = mock(GameSnapshot.class, RETURNS_DEEP_STUBS);
@@ -75,9 +82,13 @@ class RoomScreenTest {
 		var text = new CenteredText(MenuLayout.TEXT_FONT, metricsSource::getFontMetrics);
 		when(g2d.getFont()).thenReturn(MenuLayout.TEXT_FONT);
 		var characters = new CharacterViews(null, ladybugView, null);
-		screen = new RoomScreen(room, characters, text, new ScreenMessages(bundle));
+		var messages = new ScreenMessages(bundle);
+		when(ladybugView.getStaticView(any())).thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
+		var roomMenu = new RoomMenu(menu, new MenuColumn(text, ladybugView),
+		        chaseStrip, text, messages, clickZones);
+		screen = new RoomScreen(roomMenu,
+		        new LocalRoomPart(room, characters, text, messages, clickZones));
 		when(room.ladybugCount()).thenReturn(2);
-		when(room.isUseful(RosterButton.ADD)).thenReturn(true);
 	}
 
 	private List<String> drawnTexts() {
@@ -87,22 +98,13 @@ class RoomScreenTest {
 	}
 
 	@Test
-	void anEmptyRoomShowsTheLadybugCountAndTheHelp() {
+	void anEmptyRoomShowsTheCountsAndThePlayButton() {
 		when(room.seats()).thenReturn(List.of());
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).containsExactly("room.ladybugs", "room.needLadybug", "room.join");
-	}
-
-	@Test
-	void aRoomThatCanLaunchSaysSo() {
-		when(room.seats()).thenReturn(List.of());
-		when(room.canLaunch()).thenReturn(true);
-
-		screen.draw(g2d, frame);
-
-		assertThat(askedKeys).contains("room.launch").doesNotContain("room.needLadybug");
+		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.multiplayer.local",
+		        "room.players", "room.ladybugs", "room.play", "menu.settings", "menu.credits");
 	}
 
 	@Test
@@ -140,26 +142,148 @@ class RoomScreenTest {
 	}
 
 	@Test
-	void theOrganizerIsDrawnInYellowAndTheOthersInWhite() {
-		when(room.seats()).thenReturn(List.of(new Seat(InputSource.KEYBOARD_ARROWS, null, true),
-		        new Seat(InputSource.KEYBOARD_ZQSD, null, false)));
+	void theRoomOpensUnderItsEntryWithAGapBeforeAndAfter() {
+		when(room.seats()).thenReturn(List.of());
 
 		screen.draw(g2d, frame);
 
-		var colors = ArgumentCaptor.forClass(Color.class);
-		verify(g2d, atLeastOnce()).setColor(colors.capture());
-		assertThat(colors.getAllValues()).contains(Color.yellow, Color.white);
+		assertThat(boxTops()).containsSubsequence(167, 213, 259, 317, 453, 499);
 	}
 
 	@Test
-	void theRosterButtonsAreFilledWhenPressedAndGrayWhenUseless() {
+	void aRoomOfFourLeavesTheWholeMenuInTheWindow() {
+		var seat = new Seat(InputSource.KEYBOARD_ARROWS, null, false);
+		when(room.seats()).thenReturn(List.of(seat, seat, seat, seat));
+
+		screen.draw(g2d, frame);
+
+		assertThat(boxTops()).containsSubsequence(317, 597, 643);
+		assertThat(drawnTexts()).contains("4", "2");
+	}
+
+	/** Clique sur « − » ou « + » de la ligne des joueurs (0) ou des Ladybug (1). */
+	private boolean clickOnTheSign(int row, boolean plus) {
+		var center = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
+		return clickZones.click(center + (plus ? 126 : 26), 343 + 36 * row);
+	}
+
+	@Test
+	void theSignsChangeThePlayersAndTheLadybugsWithTheMouse() {
 		when(room.seats()).thenReturn(List.of());
-		when(room.isLit(RosterButton.ADD)).thenReturn(true);
+		when(room.canAddPlayer()).thenReturn(true);
+		when(room.canRemovePlayer()).thenReturn(true);
+		when(room.canAddLadybug()).thenReturn(true);
+		when(room.canRemoveLadybug()).thenReturn(true);
+		screen.draw(g2d, frame);
+
+		clickOnTheSign(0, true);
+		clickOnTheSign(0, false);
+		clickOnTheSign(1, true);
+		clickOnTheSign(1, false);
+
+		verify(room).addPlayer();
+		verify(room).removeLastPlayer();
+		verify(room).changeLadybugCount(1);
+		verify(room).changeLadybugCount(-1);
+	}
+
+	@Test
+	void aUselessSignIsGrayedAndDoesNothing() {
+		when(room.seats()).thenReturn(List.of());
+		screen.draw(g2d, frame);
+
+		assertThat(clickOnTheSign(0, true)).isFalse();
+		assertThat(clickOnTheSign(1, false)).isFalse();
+
+		var colors = ArgumentCaptor.forClass(Color.class);
+		verify(g2d, atLeastOnce()).setColor(colors.capture());
+		assertThat(colors.getAllValues()).contains(new Color(0x888888));
+	}
+
+	@Test
+	void clickingAMenuEntryLeavesTheRoom() {
+		when(room.seats()).thenReturn(List.of());
+		screen.draw(g2d, frame);
+
+		assertThat(clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 186)).isTrue();
+
+		verify(actions).leaveRoom();
+	}
+
+	/** Clique tous les 2 pixels sur la première ligne de joueur, de gauche à droite. */
+	private void clickAlongTheFirstSeat() {
+		var left = BLOCKS * GameMainConstants.BLOCK_SIZE / 2 - 140;
+		for (var x = left; x < left + 280; x += 2) {
+			clickZones.click(x, 343 + 36 * 2);
+		}
+	}
+
+	@Test
+	void theChevronsChangeTheCharacterAndTheDevice() {
+		when(room.seats()).thenReturn(List.of(new Seat(InputSource.KEYBOARD_ZQSD, "Zorg", false)));
+		screen.draw(g2d, frame);
+
+		clickAlongTheFirstSeat();
+
+		verify(room, atLeastOnce()).selectCharacter(InputSource.KEYBOARD_ZQSD, -1);
+		verify(room, atLeastOnce()).selectCharacter(InputSource.KEYBOARD_ZQSD, 1);
+		verify(room, atLeastOnce()).selectDevice(InputSource.KEYBOARD_ZQSD, -1);
+		verify(room, atLeastOnce()).selectDevice(InputSource.KEYBOARD_ZQSD, 1);
+	}
+
+	/** Le bouton « Jouer » est sous les deux lignes de nombres, dans une salle vide. */
+	private boolean clickOnPlay() {
+		return clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 343 + 36 * 2);
+	}
+
+	@Test
+	void thePlayButtonStartsTheGame() {
+		when(room.seats()).thenReturn(List.of());
+		when(room.canLaunch()).thenReturn(true);
+		screen.draw(g2d, frame);
+
+		assertThat(clickOnPlay()).isTrue();
+
+		verify(room).launch();
+	}
+
+	@Test
+	void theGrayedPlayButtonDoesNothing() {
+		when(room.seats()).thenReturn(List.of());
+		screen.draw(g2d, frame);
+
+		assertThat(clickOnPlay()).isFalse();
+	}
+
+	@Test
+	void theLocalEntryIsSelectedAndTheUnavailableOneIsGrayed() {
+		when(room.seats()).thenReturn(List.of());
 
 		screen.draw(g2d, frame);
 
 		var colors = ArgumentCaptor.forClass(Color.class);
 		verify(g2d, atLeastOnce()).setColor(colors.capture());
 		assertThat(colors.getAllValues()).contains(EntryBox.FRAME, new Color(0x444444));
+		verify(g2d).fillRoundRect(anyInt(), eq(259), anyInt(), anyInt(), anyInt(), anyInt());
+	}
+
+	@Test
+	void theRoomHidesTheMaze() {
+		assertThat(screen.showsMaze()).isFalse();
+	}
+
+	@Test
+	void theChaseRunsAboveTheMenu() {
+		when(room.seats()).thenReturn(List.of());
+
+		screen.draw(g2d, frame);
+
+		verify(chaseStrip).draw(g2d, frame, MenuLayout.chaseTop(frame));
+	}
+
+	private List<Integer> boxTops() {
+		var tops = ArgumentCaptor.forClass(Integer.class);
+		verify(g2d, atLeastOnce()).drawRoundRect(anyInt(), tops.capture(), anyInt(), anyInt(), anyInt(), anyInt());
+		return tops.getAllValues();
 	}
 }

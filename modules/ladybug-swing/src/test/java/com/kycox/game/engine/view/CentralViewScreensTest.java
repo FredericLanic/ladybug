@@ -89,7 +89,7 @@ class CentralViewScreensTest {
 	private final ScreenBlockView blocks = mock(ScreenBlockView.class);
 	private CentralView view;
 	private final LocalRoom localRoom = mock(LocalRoom.class);
-	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30);
 
 	@BeforeEach
 	void createView() {
@@ -157,7 +157,7 @@ class CentralViewScreensTest {
 	}
 
 	@ParameterizedTest(name = "les paramètres affichent « {0} »")
-	@CsvSource({ "menu.lamp", "menu.off", "menu.start.level", "menu.return" })
+	@CsvSource({ "menu.lamp", "menu.off", "menu.start.level" })
 	void settingsWriteTheirRows(String key) {
 		openMenuEntry(DesktopMenu.Entry.SETTINGS);
 
@@ -267,9 +267,8 @@ class CentralViewScreensTest {
 		verify(ladybugView, atLeastOnce()).getImage(GameMainConstants.POINT_RIGHT, LadybugColor.BLUE);
 		verify(messages).getMessage("room.watching");
 		verify(localRoom).seats();
-		verify(localRoom).isUseful(LocalRoom.RosterButton.ADD);
-		verify(localRoom).isLit(LocalRoom.RosterButton.REMOVE);
-		verify(messages).getMessage("room.needLadybug");
+		verify(messages).getMessage("room.players");
+		verify(messages).getMessage("room.play");
 	}
 
 	@Test

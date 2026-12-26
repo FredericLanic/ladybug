@@ -16,9 +16,6 @@
  */
 package com.kycox.game.menu;
 
-/**
- * Les réglages choisis dans « Paramètres ». La lampe ne concerne que le multijoueur, le
- * nombre de Ladybug que le solo.
- */
-public record MenuSettings(boolean litLamp, int startLevel, int ladybugCount) {
+/** Les réglages choisis dans « Paramètres ». La lampe ne concerne que le multijoueur. */
+public record MenuSettings(boolean litLamp, int startLevel) {
 }

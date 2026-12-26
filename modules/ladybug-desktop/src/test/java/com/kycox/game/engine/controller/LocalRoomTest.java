@@ -16,16 +16,11 @@
  */
 package com.kycox.game.engine.controller;
 
+import static com.kycox.game.input.InputSource.XBOX_PAD_2;
 import static com.kycox.game.input.InputSource.KEYBOARD_ARROWS;
 import static com.kycox.game.input.InputSource.KEYBOARD_IJKL;
 import static com.kycox.game.input.InputSource.XBOX_PAD_1;
 import static com.kycox.game.input.InputSource.KEYBOARD_ZQSD;
-import static com.kycox.game.menu.MenuCommand.BACK;
-import static com.kycox.game.menu.MenuCommand.CONFIRM;
-import static com.kycox.game.menu.MenuCommand.DOWN;
-import static com.kycox.game.menu.MenuCommand.LEFT;
-import static com.kycox.game.menu.MenuCommand.RIGHT;
-import static com.kycox.game.menu.MenuCommand.UP;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -50,6 +45,7 @@ import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.PlayerInputs;
+import com.kycox.game.input.InputSource;
 
 /** La salle d'un poste : les appareils entrent, choisissent, règlent et lancent. */
 class LocalRoomTest {
@@ -58,6 +54,7 @@ class LocalRoomTest {
 	private final GhostsGroup ghosts = mock(GhostsGroup.class);
 	private final GameModel gameModel = mock(GameModel.class);
 	private final GameMessaging messaging = mock(GameMessaging.class);
+	private final ConnectedPads pads = new ConnectedPads();
 	private Ghost krok;
 	private LocalRoom room;
 
@@ -77,7 +74,7 @@ class LocalRoomTest {
 			return true;
 		});
 		var players = new ConnectedPlayers(ghosts, ladybugs, mock(PlayerInputs.class));
-		room = new LocalRoom(players, gameModel, ladybugs, ghosts, messaging);
+		room = new LocalRoom(players, gameModel, ladybugs, ghosts, messaging, pads);
 	}
 
 	private static Ghost ghost(String name) {
@@ -87,9 +84,9 @@ class LocalRoomTest {
 	}
 
 	private void launchWithKrok() {
-		room.apply(KEYBOARD_ARROWS, LEFT);
-		room.apply(KEYBOARD_ZQSD, CONFIRM);
-		room.apply(KEYBOARD_ARROWS, CONFIRM);
+		room.join(KEYBOARD_ARROWS);
+		room.join(KEYBOARD_ZQSD);
+		room.launch();
 	}
 
 	@Test
@@ -112,17 +109,17 @@ class LocalRoomTest {
 	@DisplayName("rien hors partie, et la reprise est de nouveau annoncée à la partie suivante")
 	void takeoversAreOnlyAnnouncedDuringAGame() {
 		when(krok.isTakenOver()).thenReturn(true);
-		room.apply(KEYBOARD_ARROWS, LEFT);
-		room.apply(KEYBOARD_ZQSD, CONFIRM);
+		room.join(KEYBOARD_ARROWS);
+		room.join(KEYBOARD_ZQSD);
 		room.onBeat();
 		verify(messaging, never()).addGhostTakenOver(any());
 
-		room.apply(KEYBOARD_ARROWS, CONFIRM);
+		room.launch();
 		room.onBeat();
 		when(gameModel.isProgramPresentation()).thenReturn(true);
 		room.onBeat();
 		when(gameModel.isProgramPresentation()).thenReturn(false);
-		room.apply(KEYBOARD_ARROWS, CONFIRM);
+		room.launch();
 		room.onBeat();
 
 		verify(messaging, times(2)).addGhostTakenOver("Krok");
@@ -133,154 +130,179 @@ class LocalRoomTest {
 	}
 
 	@Test
-	@DisplayName("chaque appareil entre par sa première commande et reçoit un personnage")
-	void theFirstCommandSeatsTheDevice() {
-		room.apply(KEYBOARD_ARROWS, LEFT);
-		room.apply(KEYBOARD_ZQSD, CONFIRM);
+	@DisplayName("chaque appareil qui entre reçoit un personnage, le premier organise")
+	void eachDeviceGetsACharacter() {
+		room.join(KEYBOARD_ARROWS);
+		room.join(KEYBOARD_ZQSD);
 
 		assertThat(characters()).containsExactly("Ladybug", "Krok");
 		assertThat(room.seats()).extracting(LocalRoom.Seat::organizer).containsExactly(true, false);
-		assertThat(room.contains(KEYBOARD_ZQSD)).isTrue();
 		assertThat(room.canLaunch()).isTrue();
 	}
 
 	@Test
-	@DisplayName("« retour » d'un appareil absent ramène au menu ; présent, il se retire")
-	void backLeavesTheRoomOrTheDevice() {
-		room.apply(KEYBOARD_ARROWS, BACK);
-		verify(gameModel).leaveLobby();
-
-		room.join(KEYBOARD_ARROWS);
-		room.apply(KEYBOARD_ARROWS, BACK);
-
-		assertThat(room.seats()).isEmpty();
-	}
-
-	@Test
-	@DisplayName("changer de personnage saute ceux qui sont pris")
-	void changingCharacterSkipsTakenOnes() {
+	@DisplayName("« Jouer » : chaque appareil pilote son personnage")
+	void theGameStartsWithEachDeviceOnItsCharacter() {
 		room.join(KEYBOARD_ARROWS);
 		room.join(KEYBOARD_ZQSD);
 
-		room.apply(KEYBOARD_ZQSD, RIGHT);
-		assertThat(characters()).containsExactly("Ladybug", "Fizz");
+		room.launch();
 
-		room.apply(KEYBOARD_ARROWS, RIGHT);
-		assertThat(characters()).containsExactly("Krok", "Fizz");
-	}
-
-	@Test
-	@DisplayName("avant le premier personnage, on se retire")
-	void beforeTheFirstCharacterTheDeviceWithdraws() {
-		room.join(KEYBOARD_ARROWS);
-
-		room.apply(KEYBOARD_ARROWS, LEFT);
-
-		assertThat(room.seats()).isEmpty();
-	}
-
-	@Test
-	@DisplayName("seul le premier arrivé règle le nombre de Ladybug")
-	void onlyTheFirstDeviceChangesTheLadybugCount() {
-		room.join(KEYBOARD_ARROWS);
-		room.join(KEYBOARD_ZQSD);
-
-		room.apply(KEYBOARD_ZQSD, UP);
-		assertThat(room.ladybugCount()).isEqualTo(1);
-
-		room.apply(KEYBOARD_ARROWS, UP);
-		room.apply(KEYBOARD_ARROWS, UP);
-		assertThat(room.ladybugCount()).isEqualTo(2);
-		assertThat(room.canLaunch()).isTrue();
-
-		room.apply(KEYBOARD_ARROWS, DOWN);
-		assertThat(room.ladybugCount()).isEqualTo(1);
-	}
-
-	@Test
-	@DisplayName("le premier arrivé lance : chaque appareil pilote son personnage")
-	void theFirstDeviceLaunchesTheGame() {
-		room.join(KEYBOARD_ARROWS);
-		room.join(KEYBOARD_ZQSD);
-
-		room.apply(KEYBOARD_ZQSD, CONFIRM);
-		verify(gameModel, never()).startLocalGame(any());
-
-		room.apply(KEYBOARD_ARROWS, CONFIRM);
 		verify(gameModel).startLocalGame(Map.of(KEYBOARD_ARROWS, "Ladybug", KEYBOARD_ZQSD, "Krok"));
-	}
-
-	@Test
-	@DisplayName("Entrée lance pour l'organisateur au clavier, pas pour un organisateur à la manette")
-	void enterLaunchesOnlyForAKeyboardOrganizer() {
-		room.launchFromKeyboard();
-		room.join(XBOX_PAD_1);
-		room.launchFromKeyboard();
-		verify(gameModel, never()).startLocalGame(any());
-
-		room.leave(XBOX_PAD_1);
-		room.join(KEYBOARD_IJKL);
-		room.launchFromKeyboard();
-		verify(gameModel).startLocalGame(Map.of(KEYBOARD_IJKL, "Ladybug"));
 	}
 
 	@Test
 	@DisplayName("après la partie, la salle se rouvre avec les mêmes appareils")
 	void theRoomReopensAfterTheGame() {
-		room.join(KEYBOARD_ARROWS);
-		room.apply(KEYBOARD_ARROWS, CONFIRM);
-
+		room.join(KEYBOARD_ZQSD);
+		room.launch();
 		room.onBeat();
-		room.apply(KEYBOARD_ARROWS, UP);
-		assertThat(room.ladybugCount()).isEqualTo(1);
+		assertThat(room.canLaunch()).isFalse();
 
 		when(gameModel.isProgramPresentation()).thenReturn(true);
 		room.onBeat();
 		room.reopen();
-		room.apply(KEYBOARD_ARROWS, UP);
 
-		assertThat(room.ladybugCount()).isEqualTo(2);
+		assertThat(devices()).containsExactly(KEYBOARD_ZQSD);
 		assertThat(characters()).containsExactly("Ladybug");
 		assertThat(room.canLaunch()).isTrue();
 	}
 
 	@Test
-	@DisplayName("« + » fait entrer les groupes de touches un à un, « − » retire le dernier arrivé")
-	void plusAndMinusManageThePlayers() {
-		room.removeLastPlayer();
+	@DisplayName("une manette débranchée quitte la salle ; seule, sa place passe au clavier")
+	void aLostPadLeavesOrHandsItsSeatToTheKeyboard() {
 		room.join(XBOX_PAD_1);
-		for (var press = 0; press < 4; press++) {
-			room.addKeyboardPlayer();
-		}
+		room.loseDevice(XBOX_PAD_1);
+		assertThat(devices()).containsExactly(KEYBOARD_ARROWS);
 
-		assertThat(room.seats()).extracting(LocalRoom.Seat::device).containsExactly(XBOX_PAD_1, KEYBOARD_ARROWS,
-		        KEYBOARD_ZQSD, KEYBOARD_IJKL);
+		room.join(XBOX_PAD_2);
+		room.loseDevice(XBOX_PAD_2);
+		room.loseDevice(XBOX_PAD_2);
 
-		room.removeLastPlayer();
-
-		assertThat(room.contains(KEYBOARD_IJKL)).isFalse();
-		assertThat(room.seats()).hasSize(3);
+		assertThat(devices()).containsExactly(KEYBOARD_ARROWS);
 	}
 
 	@Test
-	@DisplayName("un bouton grise quand il n'a rien à faire et s'allume un instant à l'appui")
-	void theRosterButtonsReact() {
-		assertThat(room.isUseful(LocalRoom.RosterButton.REMOVE)).isFalse();
+	@DisplayName("la souris ajoute et retire un Ladybug sans dépasser les limites")
+	void theMouseChangesTheLadybugCountWithinItsLimits() {
+		assertThat(room.canRemoveLadybug()).isFalse();
+		assertThat(room.canAddLadybug()).isTrue();
+
+		room.changeLadybugCount(1);
+
+		assertThat(room.ladybugCount()).isEqualTo(2);
+		assertThat(room.canAddLadybug()).isFalse();
+		assertThat(room.canRemoveLadybug()).isTrue();
+
+		room.changeLadybugCount(1);
+		assertThat(room.ladybugCount()).isEqualTo(2);
+
+		room.changeLadybugCount(-1);
+		assertThat(room.ladybugCount()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("à l'ouverture, les flèches tiennent déjà le premier Ladybug")
+	void theRoomOpensWithTheArrowsOnTheFirstLadybug() {
+		room.reopen();
+		room.reopen();
+
+		assertThat(devices()).containsExactly(KEYBOARD_ARROWS);
+		assertThat(characters()).containsExactly("Ladybug");
+	}
+
+	@Test
+	@DisplayName("le personnage suivant et précédent sautent ceux qui sont pris et ne font pas sortir")
+	void selectingACharacterSkipsTheTakenOnesAndNeverLeaves() {
+		room.reopen();
+
+		room.selectCharacter(KEYBOARD_ARROWS, -1);
+		assertThat(characters()).containsExactly("Blub");
+		room.selectCharacter(KEYBOARD_ARROWS, 1);
+		assertThat(characters()).containsExactly("Ladybug");
+
+		room.addPlayer();
+		room.selectCharacter(KEYBOARD_ARROWS, 1);
+		assertThat(characters()).containsExactly("Fizz", "Krok");
+	}
+
+	@Test
+	@DisplayName("une commande déjà prise s'échange sans toucher aux personnages")
+	void selectingATakenDeviceExchangesThem() {
+		room.reopen();
+		room.addPlayer();
+
+		room.selectDevice(KEYBOARD_ARROWS, 1);
+
+		assertThat(devices()).containsExactly(KEYBOARD_ZQSD, KEYBOARD_ARROWS);
+		assertThat(characters()).containsExactly("Ladybug", "Krok");
+	}
+
+	@Test
+	@DisplayName("seules les manettes branchées sont proposées")
+	void onlyConnectedPadsAreOffered() {
+		room.reopen();
+		room.selectDevice(KEYBOARD_ARROWS, -1);
+		assertThat(devices()).containsExactly(KEYBOARD_IJKL);
+
+		pads.note(List.of(XBOX_PAD_2));
+		room.selectDevice(KEYBOARD_IJKL, 1);
+
+		assertThat(devices()).containsExactly(XBOX_PAD_2);
+	}
+
+	@Test
+	@DisplayName("« + » s'arrête quand la salle est pleine, « − » quand il reste un joueur")
+	void addingAndRemovingPlayersStayWithinLimits() {
+		room.reopen();
+		assertThat(room.canRemovePlayer()).isFalse();
 		room.removeLastPlayer();
-		assertThat(room.isLit(LocalRoom.RosterButton.REMOVE)).isFalse();
+		assertThat(room.seats()).hasSize(1);
 
-		room.addKeyboardPlayer();
+		room.addPlayer();
+		room.addPlayer();
+		room.addPlayer();
 
-		assertThat(room.isLit(LocalRoom.RosterButton.ADD)).isTrue();
-		assertThat(room.isLit(LocalRoom.RosterButton.REMOVE)).isFalse();
-		for (var beat = 0; beat < LocalRoom.LIT_BEATS; beat++) {
-			room.onBeat();
+		assertThat(room.canAddPlayer()).isFalse();
+		assertThat(room.seats()).hasSize(3);
+		assertThat(room.canRemovePlayer()).isTrue();
+	}
+
+	@Test
+	@DisplayName("on ne retire pas un Ladybug s'il faut alors priver quelqu'un de personnage")
+	void aLadybugCannotBeRemovedFromAFullRoom() {
+		room.reopen();
+		room.changeLadybugCount(1);
+		for (var i = 0; i < 3; i++) {
+			room.addPlayer();
 		}
-		assertThat(room.isLit(LocalRoom.RosterButton.ADD)).isFalse();
+		pads.note(List.of(XBOX_PAD_1));
+		room.addPlayer();
 
-		room.addKeyboardPlayer();
-		room.addKeyboardPlayer();
-		assertThat(room.isUseful(LocalRoom.RosterButton.ADD)).isFalse();
-		assertThat(room.isUseful(LocalRoom.RosterButton.REMOVE)).isTrue();
+		assertThat(room.seats()).hasSize(4);
+		assertThat(room.canRemoveLadybug()).isFalse();
+	}
+
+	@Test
+	@DisplayName("« Jouer » lance la partie même sans joueur sur un Ladybug")
+	void theButtonStartsTheGameWithMonstersOnly() {
+		room.reopen();
+		room.selectCharacter(KEYBOARD_ARROWS, 1);
+
+		room.launch();
+
+		verify(gameModel).startLocalGame(Map.of(KEYBOARD_ARROWS, "Krok"));
+	}
+
+	@Test
+	@DisplayName("« Jouer » ne fait rien dans une salle vide")
+	void theButtonDoesNothingInAnEmptyRoom() {
+		room.launch();
+
+		verify(gameModel, never()).startLocalGame(any());
+	}
+
+	private List<InputSource> devices() {
+		return room.seats().stream().map(LocalRoom.Seat::device).toList();
 	}
 }

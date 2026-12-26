@@ -23,6 +23,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -48,7 +49,6 @@ import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.MenuActions;
-import com.kycox.game.menu.MenuSettings;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.ServerMessage.LadybugSeat;
@@ -73,7 +73,7 @@ class OnlineRoomScreenTest {
 	private final CenteredText text;
 	private final ScreenMessages messages;
 	private final ClickZones clickZones = new ClickZones();
-	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30, 4);
+	private final DesktopMenu menu = new DesktopMenu(mock(MenuActions.class), 30);
 	private final List<String> copied = new ArrayList<>();
 	private long now = 10_000;
 	private final CopyFeedback copyFeedback = new CopyFeedback(copiedText -> copied.add(copiedText), () -> now);
@@ -98,7 +98,11 @@ class OnlineRoomScreenTest {
 		characters = new CharacterViews(null, ladybugView, null);
 		messages = new ScreenMessages(bundle);
 		screen = new OnlineRoomScreen(mode, characters, text, messages, new CopyRow(text, clickZones, copyFeedback),
-		        new RoomMenu(menu, text, messages, clickZones));
+		        new RoomMenu(menu, new MenuColumn(text, ladybugView), mock(ChaseStrip.class), text, messages,
+		                clickZones),
+		        clickZones);
+		when(ladybugView.getStaticView(org.mockito.ArgumentMatchers.any()))
+		        .thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
 		when(session.code()).thenReturn(Optional.of("K3M9"));
 		when(session.playerName()).thenReturn(Optional.of(ME));
 	}
@@ -129,54 +133,53 @@ class OnlineRoomScreenTest {
 		assertThat(askedKeys).containsExactly("room.online.opening");
 	}
 
-	/** Un clic au milieu de la ligne des réglages de ce rang (0 : la lampe, 1 : le niveau de départ). */
-	private void clickOnTheSettingsRow(int index) {
-		var x = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
-		var firstRowTop = MenuLayout.boxTopFrom(MenuLayout.top(frame), DesktopMenu.Entry.values().length);
-		clickZones.click(x, MenuLayout.boxTopFrom(firstRowTop, index) + MenuLayout.BOX_HEIGHT / 2);
+	/** Clique sur « − » ou « + » de la ligne des joueurs (0) ou des Ladybug (1), sans lien d'invitation. */
+	private boolean clickOnTheSign(int row, boolean plus) {
+		var center = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
+		return clickZones.click(center + (plus ? 126 : 26), 333 + 36 * row);
 	}
 
 	@Test
-	void theRoomShowsTheWholeMenuAndTheSettingsOfTheSession() {
+	void theRoomOpensInTheWholeMenuWithoutTheSettings() {
 		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
 
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).contains("menu.solo", "menu.multiplayer.local", "menu.multiplayer.web", "menu.settings",
-		        "menu.credits", "menu.lamp", "menu.off", "menu.start.level");
-		assertThat(askedKeys).doesNotContain("menu.ladybugs");
+		        "menu.credits");
+		assertThat(askedKeys).doesNotContain("menu.lamp", "menu.start.level");
 	}
 
 	@Test
-	void theOrganizerChangesTheLampAndTheStartLevelWithTheMouse() {
+	void theOrganizerChangesThePlayersAndTheLadybugsWithTheMouse() {
 		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
 		screen.draw(g2d, frame);
 
-		clickOnTheSettingsRow(0);
-		clickOnTheSettingsRow(1);
+		assertThat(clickOnTheSign(0, true)).isTrue();
+		assertThat(clickOnTheSign(0, false)).isTrue();
+		assertThat(clickOnTheSign(1, true)).isTrue();
+		assertThat(clickOnTheSign(1, false)).isFalse(); // un seul Ladybug : rien à retirer
 
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(true, 2, 1));
+		verify(session, atLeastOnce()).expectPlayers(anyInt());
+		verify(session).chooseLadybugCount(2);
 	}
 
 	@Test
-	void aGuestSeesTheSettingsButCannotChangeThem() {
+	void aGuestCannotChangeTheNumbers() {
 		inTheRoom(false, 0, new Player("joueur-0", "Krok", true, true), new Player(ME, "Ladybug", true, false));
 		screen.draw(g2d, frame);
 
-		clickOnTheSettingsRow(0);
-
-		assertThat(askedKeys).contains("menu.lamp", "menu.start.level");
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
+		assertThat(clickOnTheSign(0, true)).isFalse();
+		assertThat(clickOnTheSign(1, true)).isFalse();
 	}
 
 	@Test
-	void theSettingsCannotBeChangedDuringTheCountdown() {
+	void theNumbersCannotBeChangedDuringTheCountdown() {
 		inTheRoom(true, 3, new Player(ME, "Ladybug", true, true));
 		screen.draw(g2d, frame);
 
-		clickOnTheSettingsRow(1);
-
-		assertThat(menu.settings()).isEqualTo(new MenuSettings(false, 1, 1));
+		assertThat(clickOnTheSign(0, true)).isFalse();
+		assertThat(clickOnTheSign(1, true)).isFalse();
 	}
 
 	@Test
@@ -186,9 +189,9 @@ class OnlineRoomScreenTest {
 		screen.draw(g2d, frame);
 
 		assertThat(drawnTexts()).contains("K3M9");
-		assertThat(askedKeys).contains("room.online.code", "room.online.players",
+		assertThat(askedKeys).contains("room.online.code", "room.players",
 		        "room.ladybugs", "room.online.you", "room.online.seat.ready", "room.online.waiting",
-		        "room.online.change");
+		        "room.online.button.unready", "room.play");
 	}
 
 	/** Clique sur tous les points de l'écran : ce que copient les boutons, dans l'ordre où on les trouve. */
@@ -266,13 +269,13 @@ class OnlineRoomScreenTest {
 	}
 
 	@Test
-	void aPlayerWithACharacterThatIsNotReadyIsAskedToBeReady() {
+	void aPlayerWithACharacterThatIsNotReadyGetsTheReadyButton() {
 		inTheRoom(false, 0, new Player(ME, "Ladybug", false, true));
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).contains("room.online.ready", "room.online.help")
-		        .doesNotContain("room.online.seat.ready", "room.online.change");
+		assertThat(askedKeys).contains("room.online.button.ready")
+		        .doesNotContain("room.online.seat.ready", "room.online.button.unready", "room.online.waiting");
 	}
 
 	@Test
@@ -281,7 +284,7 @@ class OnlineRoomScreenTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).contains("room.online.choose").doesNotContain("room.online.ready");
+		assertThat(askedKeys).contains("room.online.choose").doesNotContain("room.online.button.ready");
 	}
 
 	@Test
@@ -314,12 +317,51 @@ class OnlineRoomScreenTest {
 	}
 
 	@Test
-	void theOrganizerWhoCanLaunchSeesTheLaunchHint() {
+	void theOrganizerWhoCanLaunchClicksPlay() {
 		inTheRoom(true, 0, new Player(ME, "Ladybug", true, true));
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).doesNotContain("room.online.waiting");
+		assertThat(clickOnRow(5)).isTrue();
+
+		verify(session).launch();
+	}
+
+	@Test
+	void aGuestHasNoPlayButton() {
+		inTheRoom(false, 0, new Player("joueur-0", "Krok", true, true), new Player(ME, "Ladybug", false, false));
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).contains("room.launch").doesNotContain("room.online.waiting");
+		assertThat(askedKeys).doesNotContain("room.play");
+	}
+
+	@Test
+	void theReadyButtonConfirmsTheCharacter() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", false, true));
+		screen.draw(g2d, frame);
+
+		assertThat(clickOnRow(4)).isTrue();
+
+		verify(session).ready(true);
+	}
+
+	@Test
+	void theChevronsAskForAnotherCharacter() {
+		when(session.character()).thenReturn(Optional.of("Ladybug"));
+		inTheRoom(false, 0, new Player(ME, "Ladybug", false, true));
+		screen.draw(g2d, frame);
+		var center = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
+
+		assertThat(clickZones.click(center - 104, 405)).isTrue();
+		assertThat(clickZones.click(center - 20, 405)).isTrue();
+
+		verify(session, times(2)).chooseCharacter("Krok");
+	}
+
+	/** Clique au milieu de la ligne de ce rang, sans lien d'invitation. */
+	private boolean clickOnRow(int row) {
+		return clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 297 + 36 * row);
 	}
 
 	@Test
@@ -328,7 +370,8 @@ class OnlineRoomScreenTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).contains("room.online.countdown").doesNotContain("room.launch");
+		assertThat(askedKeys).contains("room.online.countdown").doesNotContain("room.online.waiting");
+		assertThat(clickOnRow(5)).isFalse(); // « Pas prêt » grisé pendant le décompte
 	}
 
 	@Test
@@ -357,7 +400,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileInAnOnlineRoomTheGameScreensShowTheOnlineRoomWhateverTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
 		var local = screens.screenFor(GameStatus.PROGRAM_PRESENTATION);
 		mode.enterOnlineRoom(session);
 
@@ -371,7 +414,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileTheOnlineGameIsPlayedTheGameScreensFollowTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30, 4), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
 		mode.enterOnlineRoom(session);
 		when(game.isPlaying()).thenReturn(true);
 

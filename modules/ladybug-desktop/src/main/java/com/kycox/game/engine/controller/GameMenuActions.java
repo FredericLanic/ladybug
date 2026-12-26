@@ -29,6 +29,8 @@ import java.util.function.Consumer;
 /** Les actions du menu, appliquées au jeu de ce poste. */
 @GuiComponent
 public class GameMenuActions implements MenuActions {
+	private static final int SOLO_LADYBUGS = 1;
+
 	private final GameModel gameModel;
 
 	private final LocalRoom localRoom;
@@ -44,11 +46,11 @@ public class GameMenuActions implements MenuActions {
 		this.mode = mode;
 	}
 
-	/** En solo, la lampe suit le niveau : le réglage ne concerne que le multijoueur. */
+	/** En solo, un seul Ladybug, et la lampe suit le niveau : le réglage ne concerne que le multijoueur. */
 	@Override
 	public void playSolo(MenuSettings settings) {
 		gameModel.chooseSettings(settings.litLamp(), settings.startLevel(), true);
-		gameModel.chooseLadybugCount(settings.ladybugCount());
+		gameModel.chooseLadybugCount(SOLO_LADYBUGS);
 		gameModel.setMultiPlayers(false);
 		gameModel.startGame();
 	}
@@ -66,10 +68,21 @@ public class GameMenuActions implements MenuActions {
 	}
 
 	@Override
-	public void createOnline(MenuSettings settings, int expectedPlayers, Consumer<OnlineProgress> progress) {
-		// « + » et « − » dans la salle changent encore ce nombre
+	public void createOnline(MenuSettings settings, int expectedPlayers, int ladybugs,
+	        Consumer<OnlineProgress> progress) {
 		connector.connect(session -> session.createSession(expectedPlayers,
-		        new GameSettings(settings.litLamp(), settings.startLevel())), enteringTheRoom(progress));
+		        new GameSettings(settings.litLamp(), settings.startLevel())), askingForLadybugs(ladybugs, progress));
+	}
+
+	/** La création ne dit pas le nombre de Ladybug : il est demandé une fois dans la session. */
+	private Consumer<OnlineProgress> askingForLadybugs(int ladybugs, Consumer<OnlineProgress> menuProgress) {
+		var entering = enteringTheRoom(menuProgress);
+		return progress -> {
+			if (progress == OnlineProgress.CONNECTED) {
+				connector.session().ifPresent(session -> session.chooseLadybugCount(ladybugs));
+			}
+			entering.accept(progress);
+		};
 	}
 
 	@Override
@@ -88,9 +101,14 @@ public class GameMenuActions implements MenuActions {
 	}
 
 	@Override
-	public void changeRoomSettings(MenuSettings settings) {
-		connector.session().ifPresent(
-		        session -> session.changeSettings(new GameSettings(settings.litLamp(), settings.startLevel())));
+	public void leaveRoom() {
+		mode.onlineRoom().ifPresentOrElse(room -> quitOnlineRoom(), gameModel::leaveLobby);
+	}
+
+	private void quitOnlineRoom() {
+		mode.leaveOnlineRoom();
+		// la personne a choisi où aller : le menu ne doit pas revenir de lui-même sur « Multijoueur »
+		mode.takeClosure();
 	}
 
 	@Override

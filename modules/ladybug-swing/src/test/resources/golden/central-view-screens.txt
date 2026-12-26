@@ -325,168 +325,507 @@ agonie forget « Ladybug »
 == PROGRAM_LOBBY / DEAD
 dessin create
 dessin translate 0 0
+dessin getClip
+dessin clipRect 0 0 200 62
+dessin drawImage [image] -462 1
+dessin drawImage [image] -378 8
+dessin drawImage [image] -314 15
+dessin drawImage [image] -232 8
+dessin drawImage [Ladybug] -115 8
+dessin setClip
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « Ladybug » 65 131
+dessin drawImage [Ladybug] 133 134
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 78 300 52 16 16
+dessin drawRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.ladybugs » -40 110
+dessin drawString « menu.solo » 64 192
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 128 90 28 28 16 16
+dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « − » 138 110
+dessin drawString « menu.multiplayer.web » 20 238
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setColor #ff6464ff
+dessin fillRoundRect -50 259 300 38 16 16
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 259 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 164 90 40 28 16 16
+dessin drawRoundRect -50 317 300 124 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « 0 » 180 110
+dessin drawString « room.players » -40 349
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 212 90 28 28 16 16
+dessin drawRoundRect 112 329 28 28 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « + » 222 110
+dessin drawString « − » 122 349
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 148 329 56 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 172 349
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 329 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 349
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.ladybugs » -40 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 112 365 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « − » 122 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 148 365 56 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 172 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 365 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect -40 401 280 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « room.play » 64 421
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 453 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.needLadybug » 36 158
+dessin drawString « menu.settings » 48 478
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 499 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.join » 64 186
+dessin drawString « menu.credits » 52 524
 == PROGRAM_LOBBY / DYING
 dessin create
 dessin translate 0 0
+dessin getClip
+dessin clipRect 0 0 200 62
+dessin drawImage [image] -462 1
+dessin drawImage [image] -378 8
+dessin drawImage [image] -314 15
+dessin drawImage [image] -232 8
+dessin drawImage [Ladybug] -115 8
+dessin setClip
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « Ladybug » 65 131
+dessin drawImage [Ladybug] 133 134
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 78 300 52 16 16
+dessin drawRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.ladybugs » -40 110
+dessin drawString « menu.solo » 64 192
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 128 90 28 28 16 16
+dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « − » 138 110
+dessin drawString « menu.multiplayer.web » 20 238
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setColor #ff6464ff
+dessin fillRoundRect -50 259 300 38 16 16
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 259 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 164 90 40 28 16 16
+dessin drawRoundRect -50 317 300 124 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « 0 » 180 110
+dessin drawString « room.players » -40 349
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 212 90 28 28 16 16
+dessin drawRoundRect 112 329 28 28 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « + » 222 110
+dessin drawString « − » 122 349
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 148 329 56 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 172 349
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 329 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 349
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.ladybugs » -40 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 112 365 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « − » 122 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 148 365 56 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 172 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 365 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect -40 401 280 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « room.play » 64 421
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 453 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.needLadybug » 36 158
+dessin drawString « menu.settings » 48 478
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 499 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.join » 64 186
+dessin drawString « menu.credits » 52 524
 == PROGRAM_LOBBY / NORMAL
 dessin create
 dessin translate 0 0
+dessin getClip
+dessin clipRect 0 0 200 62
+dessin drawImage [image] -462 1
+dessin drawImage [image] -378 8
+dessin drawImage [image] -314 15
+dessin drawImage [image] -232 8
+dessin drawImage [Ladybug] -115 8
+dessin setClip
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « Ladybug » 65 131
+dessin drawImage [Ladybug] 133 134
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect -50 78 300 52 16 16
+dessin drawRoundRect -50 167 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.ladybugs » -40 110
+dessin drawString « menu.solo » 64 192
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 128 90 28 28 16 16
+dessin drawRoundRect -50 213 300 38 16 16
 dessin setStroke
 dessin setRenderingHint
+dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « − » 138 110
+dessin drawString « menu.multiplayer.web » 20 238
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setColor #ff6464ff
+dessin fillRoundRect -50 259 300 38 16 16
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 259 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « menu.multiplayer.local » 12 284
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff6464ff
-dessin drawRoundRect 164 90 40 28 16 16
+dessin drawRoundRect -50 317 300 124 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « 0 » 180 110
+dessin drawString « room.players » -40 349
 dessin getStroke
 dessin getRenderingHint
 dessin setRenderingHint
 dessin setStroke
 dessin setColor #ff444444
-dessin drawRoundRect 212 90 28 28 16 16
+dessin drawRoundRect 112 329 28 28 16 16
 dessin setStroke
 dessin setRenderingHint
 dessin setFont
 dessin setColor #ff888888
-dessin drawString « + » 222 110
+dessin drawString « − » 122 349
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 148 329 56 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 172 349
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 329 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 349
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « room.ladybugs » -40 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 112 365 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « − » 122 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 148 365 56 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString « 0 » 172 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect 212 365 28 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « + » 222 385
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff444444
+dessin drawRoundRect -40 401 280 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ff888888
+dessin drawString « room.play » 64 421
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 453 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.needLadybug » 36 158
+dessin drawString « menu.settings » 48 478
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect -50 499 300 38 16 16
+dessin setStroke
+dessin setRenderingHint
 dessin setColor #ffffffff
 dessin setFont
 dessin setColor #ffffffff
-dessin drawString « room.join » 64 186
+dessin drawString « menu.credits » 52 524
 == PROGRAM_PRESENTATION / DEAD
 dessin create
 dessin translate 0 0

@@ -91,6 +91,24 @@ class OnlineRoomTest {
 	}
 
 	@Test
+	void aSpectatorWhoClicksAChevronTakesTheFirstFreeCharacter() {
+		receive(lobby(false, 2, 0, player("joueur-0", "Ladybug", false, true), player(ME, null, false, false)));
+
+		room.selectCharacter(1);
+		room.selectCharacter(-1);
+
+		assertThat(sent).containsExactly(new ClientMessage.ChooseCharacter("Krok"),
+		        new ClientMessage.ChooseCharacter("Krok"));
+	}
+
+	@Test
+	void aChevronDoesNothingBeforeTheServerDescribesTheRoom() {
+		room.selectCharacter(1);
+
+		assertThat(sent).isEmpty();
+	}
+
+	@Test
 	void theRoomHasNothingToShowBeforeTheServerDescribesIt() {
 		assertThat(room.picture()).isEmpty();
 	}

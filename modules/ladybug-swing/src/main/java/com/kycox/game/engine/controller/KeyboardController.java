@@ -18,7 +18,6 @@ package com.kycox.game.engine.controller;
 
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.util.Optional;
 
 import org.springframework.context.ApplicationListener;
 
@@ -27,8 +26,6 @@ import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
-import com.kycox.game.menu.DesktopMenu;
-import com.kycox.game.menu.MenuCommand;
 import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -49,8 +46,8 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	private final GameMessaging gameMessaging;
 	/** Les ordres de déplacement vont directement au joueur concerné (5.1). */
 	private final PlayerInputs playerInputs;
-	/** Le menu d'accueil, montré sur l'écran de présentation. */
-	private final DesktopMenu menu;
+	/** Les touches du menu d'accueil, montré sur l'écran de présentation. */
+	private final MenuKeys menuKeys;
 	/** La salle (du poste ou du serveur), montrée avant une partie à plusieurs. */
 	private final RoomControls room;
 	/** La dernière photo de la partie ; {@code null} avant le premier battement. */
@@ -58,8 +55,8 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 
 	public KeyboardController(ControlTarget target, GameProperties gameProperties,
 	        LocalPreferences localPreferences, GameMessaging gameMessaging, PlayerInputs playerInputs,
-	        DesktopMenu menu, RoomControls room) {
-		this.menu = menu;
+	        MenuKeys menuKeys, RoomControls room) {
+		this.menuKeys = menuKeys;
 		this.room = room;
 		this.playerInputs = playerInputs;
 		this.target = target;
@@ -78,7 +75,11 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 				manageKeysInRoom(keyCode);
 			}
 			// dans le menu, Entrée valide : elle n'y bascule pas le mode debug
-			case MENU -> manageMenuKeys(e);
+			case MENU -> {
+				if (!menuKeys.handle(e)) {
+					manageCommonKeys(e.getKeyCode());
+				}
+			}
 			case GAME -> {
 				manageCommonKeys(keyCode);
 				manageKeysInGame(keyCode);
@@ -91,36 +92,6 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 		}
 	}
 
-	private void manageMenuKeys(KeyEvent e) {
-		if (menu.isEnteringCode()) {
-			manageCodeKeys(e);
-		} else if (!applyToMenu(e.getKeyCode())) {
-			manageCommonKeys(e.getKeyCode());
-		}
-	}
-
-	/**
-	 * La saisie du code de session : les lettres et les chiffres remplissent les cases, donc seules les
-	 * flèches font tourner la molette (ZQSD et IJKL sont des lettres du code).
-	 */
-	private void manageCodeKeys(KeyEvent e) {
-		var keyCode = e.getKeyCode();
-		if (keyCode == KeyEvent.VK_BACK_SPACE) {
-			menu.erase();
-			return;
-		}
-		codeCommandOf(keyCode).ifPresentOrElse(menu::apply, () -> menu.type(e.getKeyChar()));
-	}
-
-	private static Optional<MenuCommand> codeCommandOf(int keyCode) {
-		return DirectionKeys.of(keyCode).filter(key -> key.group() == InputSource.KEYBOARD_ARROWS)
-		        .map(DirectionKeys.Key::direction).or(() -> Optional.ofNullable(switch (keyCode) {
-			        case KeyEvent.VK_ENTER -> MenuCommand.CONFIRM;
-			        case KeyEvent.VK_ESCAPE -> MenuCommand.BACK;
-			        default -> null;
-		        }));
-	}
-
 	private void manageKeysInAskEndGame(int keyCode) {
 		switch (keyCode) {
 			case KeyEvent.VK_Y, KeyEvent.VK_O -> target.quitGame();
@@ -130,9 +101,9 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 
 	@Override
 	public void keyReleased(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_F1) {
-            localPreferences.setShowHelpForKeys(false);
-        }
+		if (e.getKeyCode() == KeyEvent.VK_F1) {
+			localPreferences.setShowHelpForKeys(false);
+		}
 	}
 
 	private void manageCommonKeys(int keyCode) {
@@ -145,7 +116,7 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 			case KeyEvent.VK_F4 -> gameProperties.changeGhostHeadBand();
 			case KeyEvent.VK_F5 -> gameProperties.changeGhostHat();
 			case KeyEvent.VK_F7 -> target.toggleGhostCamouflage();
- 		}
+		}
 	}
 
 	private void manageKeysInGame(int keyCode) {
@@ -209,21 +180,6 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	@Override
 	public void onApplicationEvent(EventGameModel event) {
 		lastSnapshot = event.getSnapshot();
-	}
-
-	/** @return vrai si la touche est une commande du menu */
-	private boolean applyToMenu(int keyCode) {
-		var command = menuCommandOf(keyCode);
-		command.ifPresent(menu::apply);
-		return command.isPresent();
-	}
-
-	private static Optional<MenuCommand> menuCommandOf(int keyCode) {
-		return DirectionKeys.of(keyCode).map(DirectionKeys.Key::direction).or(() -> Optional.ofNullable(switch (keyCode) {
-			case KeyEvent.VK_ENTER, KeyEvent.VK_SPACE -> MenuCommand.CONFIRM;
-			case KeyEvent.VK_ESCAPE, KeyEvent.VK_BACK_SPACE -> MenuCommand.BACK;
-			default -> null;
-		}));
 	}
 
 	/**

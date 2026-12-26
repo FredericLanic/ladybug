@@ -24,6 +24,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
+import org.springframework.context.ConfigurableApplicationContext;
+
+import com.kycox.game.engine.controller.ConnectedPads;
 import com.kycox.game.Application;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
@@ -79,6 +82,9 @@ class SpringContextTest {
 
 	@Test
 	void theLocalRoomCanBeBuiltFromTheGameBeans() {
+		// les manettes branchées sont un composant d'écran, absent d'un contexte sans fenêtre
+		((ConfigurableApplicationContext) context).getBeanFactory().registerSingleton("connectedPads",
+		        new ConnectedPads());
 		var room = context.getAutowireCapableBeanFactory().createBean(LocalRoom.class);
 
 		room.join(InputSource.KEYBOARD_ARROWS);
