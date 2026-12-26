@@ -87,3 +87,4 @@
 - **Golden master FPS, deux échecs de suite en CI (19/12)** : `Math.cos/sin` oubliés dans `RayCaster` (Mac, ARM), puis `dispose()` appelé par le ramasse-miettes sur les faux `Graphics2D` (Windows). Le build local ne voyait ni l'un ni l'autre.
 
 - 22/12/2026 : piège LADYBUG_ACCESS_CODE défini pendant le build (6 tests serveur en échec) : retirer la variable avant mvn, la remettre pour jouer.
+- 26/12/2026 : collage essayé à la main dès la première version. En revanche, le marathon de nuit était coupé depuis le 21/12 sans que personne ne le voie : à la clôture, regarder `gh run list --workflow marathon.yml`.

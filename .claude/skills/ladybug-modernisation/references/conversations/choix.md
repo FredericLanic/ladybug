@@ -57,3 +57,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 16/12/2026 (Frédéric) : vies réservées aux joueurs ; pour les tags des tests, « je te laisse choisir ».
 - 17/12/2026 : pas de Spring Security pour l'instant (le filtre d'accès suffit, comptes en W5) ; pas de `render.yaml` (réglages à la main) ; piste B (images en différence) plutôt que baisser la cadence.
 - 22/12/2026 (Frédéric) : les deux salles dans le style du web, sans poursuite, listes du web pilotées au clavier ; PR du menu fusionnée avant celle des salles (branches empilées).
+- 26/12/2026 : coller au clavier seulement (« juste Ctrl+V »), puis aussi sur Mac et Linux ; pas de correction automatique sur la PR.
