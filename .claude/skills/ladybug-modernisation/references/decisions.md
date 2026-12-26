@@ -212,3 +212,7 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Cause** : depuis 6c (`c0a5c308`), le robot choisit lui-même son niveau de reprise et lisait le numéro affiché ; la présentation le remet à 1. Les 20 parties dépassaient 150 minutes depuis le 21/12.
 - **Correction** : `LevelToResume` ne suit le niveau que pendant `IN_GAME`.
 - **Leçon** : le marathon ne tourne pas sur les PR. Quand une étape change le départ ou la fin de partie, jouer une partie courte (`-Dmarathon.levels=5`) et regarder durée et morts, ou lancer le marathon à la main sur la branche.
+
+## « Rejoindre » sans code : grisé, et plus de saisie à la manette (Frédéric, 26/12/2026)
+- « Rejoindre » est grisé et sans zone de clic tant que le code n'a pas ses quatre caractères ; Entrée ne fait rien.
+- L'écran `ONLINE_CODE` (molette lettre par lettre) est supprimé : à la manette, on ne saisit plus de code, on peut seulement rejoindre avec un code tapé ou collé au clavier. Remplace ce qui est dit plus haut de la molette.
