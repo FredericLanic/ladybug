@@ -207,3 +207,8 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Texte accepté** : le code seul ou le lien d'invitation (`?session=`) ; un texte sans code complet, un presse-papiers vide ou illisible ne changent rien.
 - **Frontière** : lecture par `ClipboardReader` (paquet `menu`), à part de `ClipboardPort` ; seul `SwingClipboard` touche AWT. Les touches du menu sont dans `MenuKeys` (le constructeur de `KeyboardController` restait ainsi à 7 paramètres).
 - **Piège** : la règle qui interdit de lire `target/` bloque aussi le lancement du jar par Claude ; c'est Frédéric qui lance `lancer-bureau.ps1`.
+
+## Piège : le marathon qui repartait du niveau 1 (26/12/2026)
+- **Cause** : depuis 6c (`c0a5c308`), le robot choisit lui-même son niveau de reprise et lisait le numéro affiché ; la présentation le remet à 1. Les 20 parties dépassaient 150 minutes depuis le 21/12.
+- **Correction** : `LevelToResume` ne suit le niveau que pendant `IN_GAME`.
+- **Leçon** : le marathon ne tourne pas sur les PR. Quand une étape change le départ ou la fin de partie, jouer une partie courte (`-Dmarathon.levels=5`) et regarder durée et morts, ou lancer le marathon à la main sur la branche.
