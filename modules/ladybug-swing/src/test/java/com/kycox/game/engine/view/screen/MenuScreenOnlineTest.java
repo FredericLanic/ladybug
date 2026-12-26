@@ -146,7 +146,7 @@ class MenuScreenOnlineTest {
 	}
 
 	private int createFrameTop() {
-		return MenuLayout.boxTop(frame, 2) + MenuLayout.SECTION_GAP;
+		return MenuLayout.boxTopFrom(MenuLayout.firstBoxTop(frame), 2) + MenuLayout.SECTION_GAP;
 	}
 
 	/** Le milieu d'une ligne du cadre : joueurs 0, Ladybug 1, code 2, créer 3. */
@@ -177,14 +177,35 @@ class MenuScreenOnlineTest {
 	}
 
 	@Test
-	void theCodeFieldAndTheJoinButtonAreZones() {
+	void theCodeFieldIsAZoneThatTakesTheLetters() {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		var codeX = clickAlongTheRow(2, 0, () -> menu.isEnteringCode());
+		clickAlongTheRow(2, 0, () -> menu.isEnteringCode());
+
 		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.JOIN);
-		// plus loin, « Rejoindre » avec un code vide ouvre la saisie lettre par lettre
-		clickAlongTheRow(2, codeX + 80, () -> menu.screen() == DesktopMenu.Screen.ONLINE_CODE);
+	}
+
+	@Test
+	void theJoinButtonIsNotAZoneWithoutACompleteCode() {
+		openOnline();
+		apply(MenuCommand.DOWN);
+		menu.type('K');
+		screen.draw(g2d, frame);
+
+		assertThat(zones.click(frame.width() / 2 + 90, rowCenter(2))).isFalse();
+	}
+
+	@Test
+	void theJoinButtonJoinsWithACompleteCode() {
+		openOnline();
+		apply(MenuCommand.DOWN);
+		"K3M9".chars().forEach(letter -> menu.type((char) letter));
+		screen.draw(g2d, frame);
+
+		zones.click(frame.width() / 2 + 90, rowCenter(2));
+
+		verify(actions).joinOnline(eq("K3M9"), any());
 	}
 
 	@Test
@@ -224,20 +245,6 @@ class MenuScreenOnlineTest {
 			}
 		}
 		return count;
-	}
-
-	@Test
-	void theCodeScreenShowsTheCellsInTheSystemFontAndTheHints() {
-		openOnline();
-		apply(MenuCommand.DOWN, MenuCommand.CONFIRM);
-		menu.type('K');
-		menu.type('3');
-
-		screen.draw(g2d, frame);
-
-		assertThat(askedKeys).containsExactly("menu.online.code", "menu.online.code.hint1",
-		        "menu.online.code.hint2");
-		assertThat(somethingIsDrawn()).isTrue();
 	}
 
 	@Test

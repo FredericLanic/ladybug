@@ -168,11 +168,6 @@ class DesktopMenuTest {
 		apply(CONFIRM);
 	}
 
-	private void openCodeScreen() {
-		openOnline();
-		apply(DOWN, CONFIRM);
-	}
-
 	@Test
 	void theWebEntryIsChosenOnlyWhenThePostCanConnect() {
 		assertThat(menu.isAvailable(WEB_MULTIPLAYER)).isFalse();
@@ -303,14 +298,14 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void joinWithAnIncompleteCodeOpensTheLetterByLetterEntryKeepingWhatWasTyped() {
+	void joinWithAnIncompleteCodeStaysInTheFrameKeepingWhatWasTyped() {
 		openOnline();
 		apply(DOWN);
 		menu.type('A');
 
 		apply(CONFIRM);
 
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_CODE);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
 		assertThat(menu.code().cells()).startsWith("A");
 		verify(actions, never()).joinOnline(any(), any());
 	}
@@ -377,49 +372,9 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void joinOpensAnEmptyCode() {
-		openCodeScreen();
-
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_CODE);
-		assertThat(menu.isEnteringCode()).isTrue();
-		assertThat(menu.code().cells()).isEqualTo("____");
-	}
-
-	@Test
-	void anIncompleteCodeIsNotSent() {
-		openCodeScreen();
-		menu.type('A');
-		menu.type('B');
-
-		apply(CONFIRM);
-
-		verify(actions, never()).joinOnline(any(), any());
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_CODE);
-	}
-
-	@Test
-	void aCompleteCodeIsSentAndTheScreenWaits() {
-		openCodeScreen();
-		"k3m9".chars().forEach(letter -> menu.type((char) letter));
-
-		apply(CONFIRM);
-
-		verify(actions).joinOnline(eq("K3M9"), any());
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_STATUS);
-	}
-
-	@Test
-	void theWheelCommandsReachTheCode() {
-		openCodeScreen();
-
-		apply(UP, UP, RIGHT, DOWN);
-
-		assertThat(menu.code().cells()).isEqualTo("B9__");
-	}
-
-	@Test
 	void eraseTakesTheLastLetterBack() {
-		openCodeScreen();
+		openOnline();
+		menu.clickCode();
 		menu.type('A');
 
 		menu.erase();
@@ -428,21 +383,12 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void lettersAndEraseAreIgnoredOutsideTheCodeScreen() {
+	void lettersAndEraseAreIgnoredWhileTheCodeHasNoHand() {
 		menu.type('A');
 		menu.erase();
 
 		assertThat(menu.isEnteringCode()).isFalse();
 		assertThat(menu.code().cells()).isEqualTo("____");
-	}
-
-	@Test
-	void backFromTheCodeGoesToTheOnlineScreen() {
-		openCodeScreen();
-
-		apply(BACK);
-
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
 	}
 
 	@Test
@@ -564,7 +510,7 @@ class DesktopMenuTest {
 		menu.hover(DesktopMenu.OnlineEntry.JOIN);
 		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.JOIN);
 		menu.click(DesktopMenu.OnlineEntry.JOIN);
-		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_CODE);
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
 	}
 
 	@Test

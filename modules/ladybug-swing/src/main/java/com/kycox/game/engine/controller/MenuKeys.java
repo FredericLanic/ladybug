@@ -47,7 +47,7 @@ public class MenuKeys {
 
 	/**
 	 * La saisie du code de session : les lettres et les chiffres remplissent les cases, donc seules les
-	 * flèches font tourner la molette (ZQSD et IJKL sont des lettres du code). Ctrl+V (Cmd+V sur Mac) colle un code.
+	 * flèches déplacent (ZQSD et IJKL sont des lettres du code). Ctrl+V (Cmd+V sur Mac) colle un code.
 	 */
 	private void manageCodeKeys(KeyEvent e) {
 		var keyCode = e.getKeyCode();
