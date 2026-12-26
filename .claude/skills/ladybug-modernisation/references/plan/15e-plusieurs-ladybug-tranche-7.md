@@ -153,3 +153,7 @@ En 7c et en 7d, aucun type `java.awt` ou `javax.swing` ne doit entrer dans `lady
 - Nouveaux types non prévus : `OnlineGames` (fabrique de partie, pour tester `ClientMode`), `RemoteGames`, `GameSnapshot.withStatus`.
 - Écarts : pas de découpage de `ControlTarget` (salle / partie), pas de mode debug du tampon. Retour à la salle : le statut `PROGRAM_PRESENTATION` suffit, aucun nouveau message du serveur n'est lu.
 - À l'essai réel (7g) : fluidité sur Render, fin de partie et retour à la salle, question « quitter ? ».
+
+### Après la tranche 7 : menus du bureau à la souris (22 au 26/12/2026, hors plan)
+- PR #328, #329, #331 à #334, #337, #338 et #339 : menu et salles au rendu de la page web, parties ouvertes sous leur entrée, souris partout, code de session collé au clavier.
+- Reste : 7g (essai réel contre Render) ; marathon de nuit coupé à 2 h 30 depuis le 21/12.

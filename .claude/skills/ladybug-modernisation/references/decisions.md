@@ -201,3 +201,9 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Symptôme** : si la variable d'environnement `LADYBUG_ACCESS_CODE` est définie dans la session PowerShell, 6 tests de `ladybug-server` échouent (`WRONG_CODE`, 401, 302) et les modules desktop et swing sont sautés.
 - **Cause** : le serveur lit le code d'accès dans cette variable ; les tests, qui attendent un serveur sans code, se heurtent à un refus.
 - **Remède** : `Remove-Item Env:LADYBUG_ACCESS_CODE` avant `mvn clean package` (ou `verify`), puis la remettre pour jouer en ligne. Ne jamais écrire sa valeur dans le dépôt, ni dans une leçon.
+
+## Coller le code de session (Frédéric, 26/12/2026)
+- **Clavier seulement** : Ctrl+V, et Cmd+V sur Mac ; pas de bouton « Coller ».
+- **Texte accepté** : le code seul ou le lien d'invitation (`?session=`) ; un texte sans code complet, un presse-papiers vide ou illisible ne changent rien.
+- **Frontière** : lecture par `ClipboardReader` (paquet `menu`), à part de `ClipboardPort` ; seul `SwingClipboard` touche AWT. Les touches du menu sont dans `MenuKeys` (le constructeur de `KeyboardController` restait ainsi à 7 paramètres).
+- **Piège** : la règle qui interdit de lire `target/` bloque aussi le lancement du jar par Claude ; c'est Frédéric qui lance `lancer-bureau.ps1`.

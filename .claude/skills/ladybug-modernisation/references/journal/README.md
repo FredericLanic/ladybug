@@ -166,3 +166,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 20/12/2026 — PC : tranche 6, règles de la salle dans le cœur (6b)
 - 22/12/2026 — PC : menu du bureau et salles comme la page web (#328, #329), clôture légère
 - 22/12/2026 — PC : menu dès le lancement, Paramètres sous le menu (#331 à #335), clôture complète
+- 26/12/2026 — PC : menus à la souris (#337 à #339), coller le code (Ctrl+V, Cmd+V), marathon coupé depuis le 21/12, clôture complète
