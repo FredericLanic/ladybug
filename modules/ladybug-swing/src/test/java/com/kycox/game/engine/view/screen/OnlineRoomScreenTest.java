@@ -190,8 +190,7 @@ class OnlineRoomScreenTest {
 
 		assertThat(drawnTexts()).contains("K3M9");
 		assertThat(askedKeys).contains("room.online.code", "room.players",
-		        "room.ladybugs", "room.online.you", "room.online.seat.ready", "room.online.waiting",
-		        "room.online.button.unready", "room.play");
+		        "room.ladybugs", "room.online.waiting", "room.online.button.ready", "room.play");
 	}
 
 	/** Clique sur tous les points de l'écran : ce que copient les boutons, dans l'ordre où on les trouve. */
@@ -275,7 +274,7 @@ class OnlineRoomScreenTest {
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).contains("room.online.button.ready")
-		        .doesNotContain("room.online.seat.ready", "room.online.button.unready", "room.online.waiting");
+		        .doesNotContain("room.online.seat.ready", "room.online.seat.waiting", "room.online.waiting");
 	}
 
 	@Test
@@ -308,12 +307,21 @@ class OnlineRoomScreenTest {
 	}
 
 	@Test
-	void theOthersAreNotMarkedAsMe() {
+	void anotherPlayerThatIsReadyIsShownAsReady() {
 		inTheRoom(false, 0, new Player("joueur-2", "Krok", true, false));
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).doesNotContain("room.online.you");
+		assertThat(askedKeys).contains("room.online.seat.ready").doesNotContain("room.online.seat.waiting");
+	}
+
+	@Test
+	void anotherPlayerThatIsNotReadyIsShownAsWaiting() {
+		inTheRoom(false, 0, new Player("joueur-2", "Krok", false, false));
+
+		screen.draw(g2d, frame);
+
+		assertThat(askedKeys).contains("room.online.seat.waiting").doesNotContain("room.online.seat.ready");
 	}
 
 	@Test
@@ -322,7 +330,7 @@ class OnlineRoomScreenTest {
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).doesNotContain("room.online.waiting");
-		assertThat(clickOnRow(5)).isTrue();
+		assertThat(clickOnRow(4)).isTrue();
 
 		verify(session).launch();
 	}
@@ -341,9 +349,42 @@ class OnlineRoomScreenTest {
 		inTheRoom(false, 0, new Player(ME, "Ladybug", false, true));
 		screen.draw(g2d, frame);
 
-		assertThat(clickOnRow(4)).isTrue();
+		assertThat(clickOnMyReadyButton()).isTrue();
 
 		verify(session).ready(true);
+	}
+
+	@Test
+	void aSecondClickOnTheReadyButtonCancels() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+		screen.draw(g2d, frame);
+
+		assertThat(clickOnMyReadyButton()).isTrue();
+
+		verify(session).ready(false);
+	}
+
+	@Test
+	void theReadyButtonIsFilledOnceReady() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", false, true));
+		screen.draw(g2d, frame);
+		var notReady = filledBoxes();
+		org.mockito.Mockito.clearInvocations(g2d);
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		assertThat(filledBoxes()).isEqualTo(notReady + 1);
+	}
+
+	private long filledBoxes() {
+		return org.mockito.Mockito.mockingDetails(g2d).getInvocations().stream()
+		        .filter(call -> call.getMethod().getName().equals("fillRoundRect")).count();
+	}
+
+	/** Clique sur le bouton « Prêt », à droite de la ligne de ce poste, seul dans la salle. */
+	private boolean clickOnMyReadyButton() {
+		return clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2 + 95, 297 + 36 * 3);
 	}
 
 	@Test
@@ -371,7 +412,7 @@ class OnlineRoomScreenTest {
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).contains("room.online.countdown").doesNotContain("room.online.waiting");
-		assertThat(clickOnRow(5)).isFalse(); // « Pas prêt » grisé pendant le décompte
+		assertThat(clickOnMyReadyButton()).isFalse(); // « Prêt » grisé pendant le décompte
 	}
 
 	@Test

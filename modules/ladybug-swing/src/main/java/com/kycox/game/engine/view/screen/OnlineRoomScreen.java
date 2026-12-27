@@ -18,13 +18,9 @@ package com.kycox.game.engine.view.screen;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.controller.ClientMode;
@@ -48,6 +44,7 @@ final class OnlineRoomScreen implements GameScreen {
 	private static final int ICON_SIZE = 20;
 	private static final int ICON_GAP = 4;
 	private static final int CHARACTER_WIDTH = 108;
+	private static final int READY_WIDTH = 90;
 
 	private static final Map<RoomPicture.Refusal, String> REFUSAL_KEYS = Map.of(
 	        RoomPicture.Refusal.CHARACTER_TAKEN, "room.online.refused.character",
@@ -107,42 +104,60 @@ final class OnlineRoomScreen implements GameScreen {
 		var invitationRows = picture.invitation().isEmpty() ? 1 : 2;
 		var seats = picture.seats();
 		var status = statusOf(picture);
-		var actions = actionsOf(picture);
+		var organizer = picture.mySeat().map(RoomPicture.Seat::organizer).orElse(false);
 		var box = RoomFrame.tight(frame, top,
-		        invitationRows + COUNT_ROWS + seats.size() + (status.isPresent() ? 1 : 0) + actions.size());
+		        invitationRows + COUNT_ROWS + seats.size() + (status.isPresent() ? 1 : 0) + (organizer ? 1 : 0));
 		box.draw(g2d);
 		drawInvitation(g2d, box, picture);
 		countRow.draw(g2d, box.row(invitationRows), messages.get("room.players"), players(picture));
 		countRow.draw(g2d, box.row(invitationRows + 1), messages.get("room.ladybugs"), ladybugs(picture));
 		var row = invitationRows + COUNT_ROWS;
 		for (var seat : seats) {
-			drawSeat(g2d, frame, seat, box.row(row++));
+			drawSeat(g2d, frame, picture, seat, box.row(row++));
 		}
 		if (status.isPresent()) {
 			drawStatus(g2d, frame, status.get(), box.row(row++));
 		}
-		for (var action : actions) {
-			drawButton(g2d, action, box.row(row++));
+		if (organizer) {
+			drawPlayButton(g2d, picture, box.row(row));
 		}
 		return box.bottom();
 	}
 
-	/** La ligne de ce poste se change avec les chevrons ; celles des autres se lisent. */
-	private void drawSeat(Graphics2D g2d, ScreenFrame frame, RoomPicture.Seat seat, Bounds row) {
-		var line = lineOf(seat);
-		if (!seat.mine()) {
-			seatPainter.draw(g2d, frame, line, row);
-			return;
+	/** La ligne de ce poste se change avec les chevrons et le bouton « Prêt » ; celles des autres se lisent. */
+	private void drawSeat(Graphics2D g2d, ScreenFrame frame, RoomPicture picture, RoomPicture.Seat seat,
+	        Bounds row) {
+		if (seat.mine()) {
+			drawMySeat(g2d, frame, seat, row);
+			drawReadyButton(g2d, picture, seat, row);
+		} else {
+			seatPainter.draw(g2d, frame, lineOf(seat), row);
 		}
+	}
+
+	private void drawMySeat(Graphics2D g2d, ScreenFrame frame, RoomPicture.Seat seat, Bounds row) {
 		seatPainter.imageOf(seat.character(), frame).ifPresent(image -> g2d.drawImage(image, row.x(),
 		        row.y() + (row.height() - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE, null));
 		selector.draw(g2d, new Bounds(row.x() + ICON_SIZE + ICON_GAP, row.y(), CHARACTER_WIDTH, row.height()),
 		        seatPainter.nameOf(seat.character()), () -> withRoom(room -> room.selectCharacter(-1)),
 		        () -> withRoom(room -> room.selectCharacter(1)));
-		g2d.setFont(text.metrics().getFont());
-		g2d.setColor(seat.organizer() ? Color.yellow : Color.white);
-		g2d.drawString(line.holderLabel(), row.x() + row.width() - text.metrics().stringWidth(line.holderLabel()),
-		        baselineOf(row));
+	}
+
+	/** À droite de la ligne, pour qui tient un personnage : entouré, puis rempli une fois prêt. */
+	private void drawReadyButton(Graphics2D g2d, RoomPicture picture, RoomPicture.Seat seat, Bounds row) {
+		if (seat.character() == null) {
+			return;
+		}
+		var bounds = new Bounds(row.x() + row.width() - READY_WIDTH, row.y(), READY_WIDTH, row.height());
+		var click = roomRequest(picture.countdown() == 0, OnlineRoom::toggleReady);
+		drawButton(g2d, bounds, "room.online.button.ready", readyState(seat, click), click);
+	}
+
+	private static ControlBox.State readyState(RoomPicture.Seat seat, Optional<Runnable> click) {
+		if (click.isEmpty()) {
+			return ControlBox.State.DISABLED;
+		}
+		return seat.ready() ? ControlBox.State.FOCUSED : ControlBox.State.NORMAL;
 	}
 
 	private void withRoom(Consumer<OnlineRoom> request) {
@@ -181,9 +196,8 @@ final class OnlineRoomScreen implements GameScreen {
 	}
 
 	private SeatRowPainter.Line lineOf(RoomPicture.Seat seat) {
-		var tags = Stream.of(seat.mine() ? messages.get("room.online.you") : "",
-		        seat.ready() ? messages.get("room.online.seat.ready") : "").filter(tag -> !tag.isEmpty());
-		return new SeatRowPainter.Line(seat.character(), tags.collect(Collectors.joining(" ")), seat.organizer());
+		var readiness = messages.get(seat.ready() ? "room.online.seat.ready" : "room.online.seat.waiting");
+		return new SeatRowPainter.Line(seat.character(), readiness, seat.organizer());
 	}
 
 	/** Ce que la ligne d'état dit : le décompte, un refus du serveur, ou ce qu'on attend de la personne. */
@@ -214,30 +228,21 @@ final class OnlineRoomScreen implements GameScreen {
 		text.line(g2d, frame, status.message(), baselineOf(row), status.color());
 	}
 
-	/** Un bouton du bas du cadre ; sans action, il est grisé. */
-	private record Action(String labelKey, Optional<Runnable> click) {
-	}
-
-	/** « Prêt » pour qui tient un personnage, « Jouer » pour l'organisateur. */
-	private List<Action> actionsOf(RoomPicture picture) {
-		var actions = new ArrayList<Action>();
-		picture.mySeat().filter(seat -> seat.character() != null).ifPresent(seat -> actions.add(new Action(
-		        seat.ready() ? "room.online.button.unready" : "room.online.button.ready",
-		        roomRequest(picture.countdown() == 0, OnlineRoom::toggleReady))));
-		if (picture.mySeat().map(RoomPicture.Seat::organizer).orElse(false)) {
-			actions.add(new Action("room.play", roomRequest(picture.canLaunch(), OnlineRoom::launch)));
-		}
-		return actions;
-	}
-
 	private Optional<Runnable> roomRequest(boolean possible, Consumer<OnlineRoom> request) {
 		return mode.onlineRoom().filter(room -> possible).map(room -> () -> request.accept(room));
 	}
 
-	private void drawButton(Graphics2D g2d, Action action, Bounds row) {
-		button.draw(g2d, row, messages.get(action.labelKey()),
-		        action.click().isPresent() ? ControlBox.State.FOCUSED : ControlBox.State.DISABLED);
-		action.click().ifPresent(click -> clickZones.add(row, ClickZones.NO_ACTION, click));
+	/** « Jouer », que seul l'organisateur voit ; grisé tant que la partie ne peut pas partir. */
+	private void drawPlayButton(Graphics2D g2d, RoomPicture picture, Bounds row) {
+		var click = roomRequest(picture.canLaunch(), OnlineRoom::launch);
+		var state = click.isPresent() ? ControlBox.State.FOCUSED : ControlBox.State.DISABLED;
+		drawButton(g2d, row, "room.play", state, click);
+	}
+
+	private void drawButton(Graphics2D g2d, Bounds bounds, String labelKey, ControlBox.State state,
+	        Optional<Runnable> onClick) {
+		button.draw(g2d, bounds, messages.get(labelKey), state);
+		onClick.ifPresent(click -> clickZones.add(bounds, ClickZones.NO_ACTION, click));
 	}
 
 	private int baselineOf(Bounds row) {
