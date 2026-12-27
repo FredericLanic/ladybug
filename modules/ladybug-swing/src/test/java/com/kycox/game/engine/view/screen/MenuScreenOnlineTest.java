@@ -129,7 +129,7 @@ class MenuScreenOnlineTest {
 
 		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "room.players",
 		        "room.ladybugs", "menu.online.code.label", "menu.online.join", "menu.online.create",
-		        "menu.multiplayer.local",
+		        "room.play", "menu.multiplayer.local",
 		        "menu.settings", "menu.credits");
 		assertThat(somethingIsDrawn()).isTrue();
 	}
@@ -149,7 +149,7 @@ class MenuScreenOnlineTest {
 		return MenuLayout.boxTopFrom(MenuLayout.firstBoxTop(frame), 2) + MenuLayout.SECTION_GAP;
 	}
 
-	/** Le milieu d'une ligne du cadre : joueurs 0, Ladybug 1, code 2, créer 3. */
+	/** Le milieu d'une ligne du cadre : joueurs 0, Ladybug 1, code 2, créer 3, jouer 4. */
 	private int rowCenter(int row) {
 		return createFrameTop() + 26 + 40 * row;
 	}
@@ -209,11 +209,30 @@ class MenuScreenOnlineTest {
 	}
 
 	@Test
+	void theCreateButtonTakesTheWholeWidthOfTheFrame() {
+		openOnline();
+		screen.draw(g2d, frame);
+
+		zones.click(frame.width() / 2 - 130, rowCenter(3));
+
+		verify(actions).createOnline(eq(menu.settings()), eq(2), eq(1), any());
+	}
+
+	@Test
+	void thePlayButtonCannotBeClickedBeforeTheRoom() {
+		openOnline();
+		screen.draw(g2d, frame);
+
+		assertThat(zones.click(frame.width() / 2 + 90, rowCenter(4))).isFalse();
+		assertThat(askedKeys).contains("room.play");
+	}
+
+	@Test
 	void anEntryStaysAZoneWhileTheFrameIsOpen() {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		var formHeight = 172;
+		var formHeight = 212;
 		var belowTheFrame = createFrameTop() + formHeight + MenuLayout.SECTION_GAP;
 		var creditsTop = MenuLayout.boxTopFrom(belowTheFrame, 2);
 

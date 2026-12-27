@@ -27,16 +27,17 @@ import com.kycox.game.menu.DesktopMenu.OnlineEntry;
 
 /**
  * Le cadre qui s'ouvre sous « Multijoueur » : les nombres de joueurs et de Ladybug, « Code [____] [Rejoindre] », puis
- * « Créer » et, pendant la connexion, où elle en est. Le bouton choisi est rempli de bleu ;
- * « Rejoindre » reste grisé tant que le code est incomplet.
+ * « Créer », « Jouer » et, pendant la connexion, où elle en est. Le bouton choisi est rempli de bleu ;
+ * « Rejoindre » reste grisé tant que le code est incomplet, et « Jouer » tant qu'il n'y a pas de salle.
  */
 final class OnlineForm {
 	/** Les lignes du cadre, sans l'état de la connexion. */
-	private static final int FORM_ROWS = 4;
+	private static final int FORM_ROWS = 5;
 	private static final int PLAYERS_ROW = 0;
 	private static final int LADYBUGS_ROW = 1;
 	private static final int JOIN_ROW = 2;
 	private static final int CREATE_ROW = 3;
+	private static final int PLAY_ROW = 4;
 	private static final int GAP = 8;
 	private static final int CODE_WIDTH = 72;
 	private static final int BUTTON_WIDTH = 100;
@@ -72,6 +73,7 @@ final class OnlineForm {
 		countRow.draw(g2d, box.row(LADYBUGS_ROW), messages.get("room.ladybugs"), ladybugs());
 		drawJoin(g2d, box.row(JOIN_ROW));
 		drawCreate(g2d, box.row(CREATE_ROW));
+		drawPlay(g2d, box.row(PLAY_ROW));
 		status.ifPresent(line -> drawStatus(g2d, frame, box.row(FORM_ROWS), line));
 		return box.bottom();
 	}
@@ -99,7 +101,7 @@ final class OnlineForm {
 		g2d.setColor(Color.white);
 		g2d.drawString(messages.get("menu.online.code.label"), row.x(),
 		        MenuLayout.baselineIn(metrics, row.y(), row.height()));
-		var button = buttonIn(row);
+		var button = joinButtonIn(row);
 		var code = new Bounds(button.x() - GAP - CODE_WIDTH, row.y(), CODE_WIDTH, row.height());
 		var focused = menu.selectedOnlineEntry() == OnlineEntry.JOIN;
 		controlBox.draw(g2d, code, menu.code().cells(), ControlBox.State.NORMAL);
@@ -116,14 +118,18 @@ final class OnlineForm {
 	}
 
 	private void drawCreate(Graphics2D g2d, Bounds row) {
-		var button = buttonIn(row);
-		controlBox.draw(g2d, button, messages.get("menu.online.create"),
+		controlBox.draw(g2d, row, messages.get("menu.online.create"),
 		        stateOf(menu.selectedOnlineEntry() == OnlineEntry.CREATE));
-		clickZones.add(button, () -> menu.hover(OnlineEntry.CREATE), () -> menu.click(OnlineEntry.CREATE));
+		clickZones.add(row, () -> menu.hover(OnlineEntry.CREATE), () -> menu.click(OnlineEntry.CREATE));
 	}
 
-	/** Les boutons sont l'un sous l'autre, à droite. */
-	private static Bounds buttonIn(Bounds row) {
+	/** La partie se lance depuis la salle : d'ici là, le bouton est montré sans pouvoir servir. */
+	private void drawPlay(Graphics2D g2d, Bounds row) {
+		controlBox.draw(g2d, row, messages.get("room.play"), ControlBox.State.DISABLED);
+	}
+
+	/** « Rejoindre » est à droite, à côté du code. */
+	private static Bounds joinButtonIn(Bounds row) {
 		return new Bounds(row.x() + row.width() - BUTTON_WIDTH, row.y(), BUTTON_WIDTH, row.height());
 	}
 
