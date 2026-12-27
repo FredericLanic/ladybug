@@ -216,3 +216,6 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 ## « Rejoindre » sans code : grisé, et plus de saisie à la manette (Frédéric, 26/12/2026)
 - « Rejoindre » est grisé et sans zone de clic tant que le code n'a pas ses quatre caractères ; Entrée ne fait rien.
 - L'écran `ONLINE_CODE` (molette lettre par lettre) est supprimé : à la manette, on ne saisit plus de code, on peut seulement rejoindre avec un code tapé ou collé au clavier. Remplace ce qui est dit plus haut de la molette.
+
+## « Jouer » visible avant la salle (Frédéric, 27/12/2026)
+- Le cadre « Multijoueur » montre « Jouer » grisé sous « Créer », sans zone de clic : la partie se lance depuis la salle. « Créer » et « Jouer » prennent toute la largeur, comme sous « Sur ce poste ».
