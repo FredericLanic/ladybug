@@ -1672,7 +1672,8 @@
       "comments": [
         "Comprendre : un outil ou un mot nouveau, par exemple le banc d'essai appelé GameDriver ou un fichier SKILL.md.",
         "Suivre : savoir ce qui est en cours, ce qui est fini et ce qui m'attend.",
-        "Volume : beaucoup de changements en peu de temps demandent des étapes courtes et un état écrit du projet."
+        "Volume : beaucoup de changements en peu de temps demandent des étapes courtes et un état écrit du projet.",
+        "Me faire comprendre : pour changer le menu, je m'y suis repris à plusieurs fois. Par exemple, le bouton Jouer : Claude m'expliquait qu'il existait dans la salle, je le voulais avant."
       ],
       "blocks": [
         {
@@ -1691,7 +1692,10 @@
             "Ne pas être dépassé",
             "  « J'ai peur d'être un peu dépassé par toutes ces modifications »",
             "Surveiller le coût",
-            "  Les tokens et la longueur des sessions"
+            "  Les tokens et la longueur des sessions",
+            "Me faire comprendre",
+            "  Je me suis repris à plusieurs fois pour que l'IA comprenne mon attente",
+            "  Ma solution : bien définir mon attente, sans supposer qu'elle est comprise"
           ]
         }
       ]
