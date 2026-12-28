@@ -219,3 +219,5 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 
 ## « Jouer » visible avant la salle (Frédéric, 27/12/2026)
 - Le cadre « Multijoueur » montre « Jouer » grisé sous « Créer », sans zone de clic : la partie se lance depuis la salle. « Créer » et « Jouer » prennent toute la largeur, comme sous « Sur ce poste ».
+
+- 28/12/2026 — La police du bureau (`pac-font`) n’a ni chiffres ni « ? » : elle dessine des figures et un logo à la place. Tout texte écrit avec elle évite ces caractères (chiffres romains) ; un test qui remplace `CenteredText` ne voit pas ce défaut, seul un rendu de la police le montre.
