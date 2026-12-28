@@ -177,6 +177,7 @@ public class OnlineConnector {
 
 	private static OnlineProgress progressOf(AccessResult.Reason reason) {
 		return switch (reason) {
+		case CODE_REQUIRED -> OnlineProgress.ACCESS_CODE_REQUIRED;
 		case WRONG_CODE -> OnlineProgress.WRONG_ACCESS_CODE;
 		case TOO_MANY_ATTEMPTS -> OnlineProgress.TOO_MANY_ATTEMPTS;
 		case UNREACHABLE -> OnlineProgress.UNREACHABLE;

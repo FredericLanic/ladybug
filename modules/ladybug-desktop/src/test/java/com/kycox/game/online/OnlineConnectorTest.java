@@ -122,6 +122,8 @@ class OnlineConnectorTest {
 
 	@Test
 	void theAccessCodeErrorsKeepTheirMeaning() {
+		when(gate.open(any(), any())).thenReturn(new AccessResult.Refused(AccessResult.Reason.CODE_REQUIRED));
+		connector().connect(session -> { }, shown::add);
 		when(gate.open(any(), any())).thenReturn(new AccessResult.Refused(AccessResult.Reason.WRONG_CODE));
 		connector().connect(session -> { }, shown::add);
 		when(gate.open(any(), any())).thenReturn(new AccessResult.Refused(AccessResult.Reason.TOO_MANY_ATTEMPTS));
@@ -131,7 +133,8 @@ class OnlineConnectorTest {
 		when(gate.open(any(), any())).thenReturn(new AccessResult.Refused(AccessResult.Reason.UNEXPECTED_ANSWER));
 		connector().connect(session -> { }, shown::add);
 
-		assertThat(shown).containsExactly(OnlineProgress.WRONG_ACCESS_CODE, OnlineProgress.TOO_MANY_ATTEMPTS,
+		assertThat(shown).containsExactly(OnlineProgress.ACCESS_CODE_REQUIRED, OnlineProgress.WRONG_ACCESS_CODE,
+		        OnlineProgress.TOO_MANY_ATTEMPTS,
 		        OnlineProgress.UNREACHABLE, OnlineProgress.UNEXPECTED_ANSWER);
 	}
 

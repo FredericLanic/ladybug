@@ -26,14 +26,16 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
- * Donne le code d'accès au serveur et garde le cookie reçu. Le cookie est repris à la main :
- * le gestionnaire de cookies de Java ne renverrait pas un cookie {@code Secure} à un serveur
- * du réseau privé joint en {@code http}.
+ * Donne le code d'accès au serveur et garde le cookie reçu ; sans code, demande au serveur
+ * s'il en exige un. Le cookie est repris à la main : le gestionnaire de cookies de Java ne
+ * renverrait pas un cookie {@code Secure} à un serveur du réseau privé joint en {@code http}.
  */
 public class AccessGate {
 
+	private static final int PAGE_SHOWN = 200;
 	private static final int ACCEPTED = 303;
 	private static final int WRONG_CODE = 401;
 	private static final int TOO_MANY_ATTEMPTS = 429;
@@ -53,14 +55,25 @@ public class AccessGate {
 
 	/** Appel bloquant : à ne pas lancer depuis le fil de l'affichage. */
 	public AccessResult open(ServerAddress server, String code) {
-		if (code.isBlank()) {
-			return new AccessResult.Granted(Optional.empty());
-		}
+		return code.isBlank() ? enterWithoutCode(server) : giveCode(server, code);
+	}
+
+	/** Un serveur protégé montre sa page de saisie ; un serveur ouvert n'en a pas. */
+	private AccessResult enterWithoutCode(ServerAddress server) {
+		var request = HttpRequest.newBuilder(server.accessPage()).timeout(timeout).GET().build();
+		return send(request, AccessGate::readAccessPage);
+	}
+
+	private AccessResult giveCode(ServerAddress server, String code) {
 		var request = HttpRequest.newBuilder(server.accessPage()).timeout(timeout)
 		        .header("Content-Type", "application/x-www-form-urlencoded")
 		        .POST(BodyPublishers.ofString("code=" + URLEncoder.encode(code, StandardCharsets.UTF_8))).build();
+		return send(request, AccessGate::readAnswerToCode);
+	}
+
+	private AccessResult send(HttpRequest request, Function<HttpResponse<Void>, AccessResult> reader) {
 		try {
-			return read(http.send(request, BodyHandlers.discarding()));
+			return reader.apply(http.send(request, BodyHandlers.discarding()));
 		} catch (IOException e) {
 			return refused(AccessResult.Reason.UNREACHABLE);
 		} catch (InterruptedException e) {
@@ -69,7 +82,15 @@ public class AccessGate {
 		}
 	}
 
-	private static AccessResult read(HttpResponse<Void> answer) {
+	private static AccessResult readAccessPage(HttpResponse<Void> answer) {
+		return switch (answer.statusCode()) {
+		case PAGE_SHOWN -> refused(AccessResult.Reason.CODE_REQUIRED);
+		case NO_SUCH_PAGE -> new AccessResult.Granted(Optional.empty());
+		default -> refused(AccessResult.Reason.UNEXPECTED_ANSWER);
+		};
+	}
+
+	private static AccessResult readAnswerToCode(HttpResponse<Void> answer) {
 		return switch (answer.statusCode()) {
 		case ACCEPTED -> cookieOf(answer);
 		// un serveur sans code d'accès n'a pas cette page

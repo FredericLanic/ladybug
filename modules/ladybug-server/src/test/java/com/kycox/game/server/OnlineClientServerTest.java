@@ -87,6 +87,29 @@ class OnlineClientServerTest {
 	}
 
 	@Test
+	void aProtectedServerAsksADesktopWithoutCodeForOne() throws Exception {
+		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory, "--server.port=0",
+		        "--ladybug.access.code=coccinelle-42");
+		        var http = HttpClient.newHttpClient()) {
+			var server = ServerAddress.of("http://localhost:" + context.getEnvironment().getProperty("local.server.port"));
+
+			assertThat(new AccessGate(http, TIMEOUT).open(server, ""))
+			        .isEqualTo(new AccessResult.Refused(AccessResult.Reason.CODE_REQUIRED));
+		}
+	}
+
+	@Test
+	void anOpenServerLetsInADesktopWithoutCode() throws Exception {
+		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory, "--server.port=0");
+		        var http = HttpClient.newHttpClient()) {
+			var server = ServerAddress.of("http://localhost:" + context.getEnvironment().getProperty("local.server.port"));
+
+			assertThat(new AccessGate(http, TIMEOUT).open(server, ""))
+			        .isEqualTo(new AccessResult.Granted(Optional.empty()));
+		}
+	}
+
+	@Test
 	void anOpenServerLetsInADesktopThatStillHasACode() throws Exception {
 		try (var context = ServerApplication.builder().run("--ladybug.save.dir=" + saveDirectory, "--server.port=0");
 		        var http = HttpClient.newHttpClient()) {

@@ -24,6 +24,8 @@ public enum OnlineProgress {
 	CONNECTED,
 	/** Aucune adresse de serveur n'est réglée sur ce poste. */
 	NOT_CONFIGURED,
+	/** Le serveur exige un code d'accès et aucun n'est réglé sur ce poste. */
+	ACCESS_CODE_REQUIRED,
 	/** Le code d'accès du serveur est refusé. */
 	WRONG_ACCESS_CODE,
 	/** Trop de codes faux : le serveur demande d'attendre. */
