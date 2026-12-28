@@ -20,7 +20,7 @@ Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 11;
+export const PROTOCOL_VERSION = 12;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -31,7 +31,6 @@ export const GAME_STATUSES = [
   'GAME_WON',
   'GAME_WINNING',
   'GAME_START',
-  'GAME_STARTING',
   'IN_GAME',
   'ASK_FORCE_END_GAME',
   'LEVEL_END',
@@ -288,7 +287,13 @@ export interface Frame {
   revealedWalls: RevealedWall[];
   scoreMessages: ScoreMessage[];
   sounds: Sound[];
+  /** Ce qu'il faut écrire au départ d'une partie. */
+  opening: OpeningStep;
 }
+
+/** Les étapes du départ, dans l'ordre ; NONE hors du départ. */
+export const OPENING_STEPS = ['LEVEL', 'READY', 'THREE', 'TWO', 'ONE', 'NONE'] as const;
+export type OpeningStep = (typeof OPENING_STEPS)[number];
 
 /**
  * Une image en différence : seuls les champs qui ont changé depuis l'image précédente

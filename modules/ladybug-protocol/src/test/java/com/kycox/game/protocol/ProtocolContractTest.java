@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.kycox.game.snapshot.OpeningStep;
 import com.kycox.game.body.ghost.Ghost.MoveStyle;
 import com.kycox.game.body.ghost.GhostColor;
 import com.kycox.game.body.ladybug.LadybugColor;
@@ -83,7 +84,7 @@ class ProtocolContractTest {
 		var enums = contract.putObject("enums");
 		Stream.<Class<? extends Enum<?>>>of(MoveDirection.class, NoticeCode.class, GameStatus.class, LadybugStatus.class,
 		        GhostStatus.class, GhostColor.class, LadybugColor.class, MoveStyle.class, LevelRendering.class, MessageType.class,
-		        Sounds.class).forEach(type -> {
+		        Sounds.class, OpeningStep.class).forEach(type -> {
 			        var values = enums.putArray(type.getSimpleName());
 			        Arrays.stream(type.getEnumConstants()).forEach(value -> values.add(value.name()));
 		        });

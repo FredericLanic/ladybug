@@ -17,7 +17,7 @@
 import { setLanguage } from '../i18n/language';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ServerMessage } from '../protocol/messages';
+import type { OpeningStep, ServerMessage } from '../protocol/messages';
 import type { KeyTarget } from '../input/keyboard';
 import type { SocketLike } from '../net/connection';
 import { fakeMenu } from '../testing/fake-menu';
@@ -62,6 +62,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const confirmed = { hidden: false };
   const change = { ...fakeTarget(), hidden: false };
   const countdown = { textContent: '', hidden: false };
+  const announcement = { textContent: '', hidden: false };
   const lost = { hidden: false };
   const board = { hidden: false };
   const confirm = { hidden: false };
@@ -78,7 +79,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
   const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
-  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
+  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const speaker = { play: vi.fn(), stop: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
@@ -101,7 +102,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
     welcome();
     socket.send.mockClear();
   };
-  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
+  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
 
 setLanguage('fr');
@@ -326,26 +327,58 @@ describe('page', () => {
     expect(ready.disabled).toBe(true);
   });
 
-  it('bloque le lancement pendant le décompte', () => {
-    const { countdown, start, enter, receive } = setUp();
+  it('annonce au milieu du niveau ce qui se passe entre deux écrans', () => {
+    const { announcement, enter, receive } = setUp();
     enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
-    receive(sampleLobby());
+    expect(announcement.hidden).toBe(true);
+
+    receive({ ...sampleFrame('GAME_ENDING'), numLevel: 4 });
+    expect(announcement.hidden).toBe(false);
+    expect(announcement.textContent).toBe('Fin du jeu\nFin du niveau 4');
+
+    setLanguage('en');
+    expect(announcement.textContent).toBe('Game over\nEnd of level 4');
+    setLanguage('fr');
+
+    receive(sampleFrame('IN_GAME'));
+    expect(announcement.hidden).toBe(true);
+  });
+
+  it('retire les textes à la perte de la liaison', () => {
+    const { announcement, countdown, socket, enter, receive } = setUp();
+    enter();
+    receive({ ...sampleFrame('LEVEL_STARTING'), opening: 'THREE' });
+    socket.emit('close', {});
     expect(countdown.hidden).toBe(true);
+    expect(announcement.hidden).toBe(true);
+  });
 
-    receive(sampleLobby({ countdown: 5 }));
+  it('au départ, écrit l’étape que porte l’image : le niveau, « Prêt ? », puis 3, 2, 1', () => {
+    const { countdown, announcement, enter, receive } = setUp();
+    enter();
+    const at = (opening: OpeningStep) => {
+      receive({ ...sampleFrame('LEVEL_STARTING'), numLevel: 4, opening });
+      return countdown.textContent;
+    };
 
+    expect([at('LEVEL'), at('READY'), at('THREE'), at('TWO'), at('ONE')]).toEqual(['Niveau 4', 'Prêt ?', '3', '2', '1']);
     expect(countdown.hidden).toBe(false);
-    expect(countdown.textContent).toBe('Prêt ?');
+    expect(announcement.hidden).toBe(true);
+
+    receive(sampleFrame('IN_GAME'));
+    expect(countdown.hidden).toBe(true);
+  });
+
+  it('bloque le lancement pendant le décompte', () => {
+    const { start, enter, receive } = setUp();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    receive(sampleLobby({ canStart: true }));
+    expect(start.disabled).toBe(false);
+
+    receive(sampleLobby({ canStart: true, countdown: 3 }));
     expect(start.disabled).toBe(true);
-
-    // il reste affiché sur le niveau, jusqu'au premier mouvement
-    receive(sampleFrame('LEVEL_STARTING'));
-    receive(sampleLobby({ countdown: 3 }));
-    expect(countdown.hidden).toBe(false);
-    expect(countdown.textContent).toBe('3');
-    receive(sampleLobby({ countdown: 0 }));
-    expect(countdown.hidden).toBe(true);
   });
 
   it('envoie le nombre, le personnage et le départ', () => {
@@ -485,7 +518,7 @@ describe('page', () => {
     // une dernière image de l'ancienne partie ne fait pas croire que la nouvelle a été jouée
     receive(sampleFrame('IN_GAME'));
     receive(sampleLobby({ expectedPlayers: 1, countdown: 3 }));
-    receive(sampleFrame('LEVEL_STARTING'));
+    receive({ ...sampleFrame('LEVEL_STARTING'), opening: 'LEVEL' });
 
     expect(room.hidden).toBe(true);
     expect(info.textContent).toBe('');

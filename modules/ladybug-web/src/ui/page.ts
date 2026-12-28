@@ -38,6 +38,7 @@ import { immediatePacer, isPaced, type PacerFactory } from '../net/playout';
 import type { GhostLives, LobbyState, ServerMessage, TeamMember } from '../protocol/messages';
 import { colorFolder, type ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
+import { announcement, openingText } from './announcement';
 import { describeDebug } from './debug-panel';
 import { startMenu, type MenuElements } from './menu';
 import { portraitOf } from './portrait';
@@ -52,9 +53,6 @@ type CopyButton = Pick<HTMLButtonElement, 'addEventListener'> & { classList: Pic
 
 /** Le temps pendant lequel l'icône de copie reste une coche. */
 const COPIED_MS = 1500;
-
-/** Les derniers chiffres annoncés ; avant eux, « Prêt ? ». */
-const COUNTED = 3;
 
 /** Au-delà, les vies s'écrivent : leur nombre, puis un seul rond. */
 const SHOWN_LIVES = 5;
@@ -98,8 +96,10 @@ export interface PageElements {
   livesCount: Pick<HTMLElement, 'textContent'>;
   lives: Pick<HTMLElement, 'replaceChildren' | 'ariaLabel'>;
   newLife(): Node;
-  /** Le décompte, au milieu du niveau. */
+  /** Les étapes du départ (niveau, « Prêt ? », 3, 2, 1), au milieu du niveau. */
   countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
+  /** Le texte d'entre deux écrans, au milieu du niveau lui aussi. */
+  announcement: Pick<HTMLElement, 'textContent' | 'hidden'>;
   /** La question posée par Échap pendant la partie, et ses deux réponses. */
   confirm: Pick<HTMLElement, 'hidden'>;
   confirmYes: Pick<HTMLButtonElement, 'addEventListener' | 'focus'>;
@@ -207,6 +207,16 @@ export function startPage(
     );
   };
 
+  // au départ, les étapes ; ensuite, le texte d'entre deux écrans. La perte de la liaison passe avant
+  const showCentredTexts = () => {
+    const step = openingText(session.opening, session.numLevel);
+    elements.countdown.hidden = step === '' || session.lost;
+    elements.countdown.textContent = step;
+    const lines = announcement(session.status, session.numLevel, session.score);
+    elements.announcement.hidden = lines.length === 0 || step !== '' || session.lost;
+    elements.announcement.textContent = lines.join('\n');
+  };
+
   const show = (next: Session) => {
     session = next;
     const waiting = isWaiting(session);
@@ -255,9 +265,7 @@ export function startPage(
     elements.change.hidden = !ready;
     const count = session.lobby?.countdown ?? 0;
     const counting = count > 0;
-    // le décompte se pose sur le niveau déjà chargé, pendant la musique de début
-    elements.countdown.hidden = !counting || session.lost;
-    elements.countdown.textContent = count > COUNTED ? t('countdown') : String(count);
+    showCentredTexts();
     // pas de labyrinthe en présentation : il arrive avec la première image de la partie
     elements.board.hidden = !launched;
     // la partie finie, la question n'a plus d'objet

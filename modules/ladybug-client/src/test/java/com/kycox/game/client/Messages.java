@@ -43,7 +43,7 @@ final class Messages {
 	/** Une différence qui ne change que le score. */
 	static ServerMessage.FrameDelta delta(Integer score, List<Sounds> sounds) {
 		return new ServerMessage.FrameDelta(2, null, null, score, null, null, null, null, null, null, null, null,
-		        null, null, null, null, sounds);
+		        null, null, null, null, sounds, null);
 	}
 
 	static ServerMessage.Layout layout() {

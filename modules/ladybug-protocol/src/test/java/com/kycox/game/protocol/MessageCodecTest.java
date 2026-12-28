@@ -82,7 +82,7 @@ class MessageCodecTest {
 	@Test
 	void aDeltaWritesOnlyTheFieldsThatChanged() throws Exception {
 		var delta = new ServerMessage.FrameDelta(2, null, null, 600, null, null, null, null, null, null, null, null,
-		        null, null, null, null, List.of());
+		        null, null, null, null, List.of(), null);
 
 		var json = new ObjectMapper().readTree(codec.encode(delta));
 
@@ -97,7 +97,7 @@ class MessageCodecTest {
 	void aDeltaCopiesItsListsAndKeepsAbsentOnesNull() {
 		var sounds = new ArrayList<>(List.of(Sounds.GHOST_EATEN));
 		var delta = new ServerMessage.FrameDelta(2, null, null, null, null, null, null, null, null, null, null, null,
-		        null, null, null, null, sounds);
+		        null, null, null, null, sounds, null);
 		sounds.clear();
 
 		assertThat(delta.sounds()).hasSize(1);

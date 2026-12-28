@@ -28,6 +28,7 @@ import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.snapshot.OpeningStep;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
@@ -167,13 +168,15 @@ public sealed interface ServerMessage {
 	 * @param revealedCells les vraies cases des zones cachées qui sont révélées
 	 * @param revealedWalls la vraie forme des cases, hors zone cachée, qui les entourent
 	 *                      (et des portes ouvertes qui y mènent)
+	 * @param opening       ce qu'il faut écrire au départ d'une partie
 	 */
 	record Frame(int layoutVersion, GameStatus status, int numLevel, int score, int nbrPlayers,
 	        List<LadybugSnapshot> ladybugs, List<TeamMember> team, List<GhostLives> ghostLives, List<GhostSnapshot> ghosts, boolean litLampMode,
 	        List<Position> lamps, List<CellContent> contents, List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
-	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) implements ServerMessage {
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, OpeningStep opening) implements ServerMessage {
 		public Frame {
 			Objects.requireNonNull(status, "status");
+			Objects.requireNonNull(opening, "opening");
 			ladybugs = List.copyOf(ladybugs);
 			team = List.copyOf(team);
 			ghostLives = List.copyOf(ghostLives);
@@ -185,6 +188,16 @@ public sealed interface ServerMessage {
 			revealedWalls = List.copyOf(revealedWalls);
 			scoreMessages = List.copyOf(scoreMessages);
 			sounds = List.copyOf(sounds);
+		}
+
+		/** Une image prise hors du départ d'une partie. */
+		public Frame(int layoutVersion, GameStatus status, int numLevel, int score, int nbrPlayers,
+		        List<LadybugSnapshot> ladybugs, List<TeamMember> team, List<GhostLives> ghostLives,
+		        List<GhostSnapshot> ghosts, boolean litLampMode, List<Position> lamps, List<CellContent> contents,
+		        List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
+		        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) {
+			this(layoutVersion, status, numLevel, score, nbrPlayers, ladybugs, team, ghostLives, ghosts, litLampMode,
+			        lamps, contents, doors, revealedCells, revealedWalls, scoreMessages, sounds, OpeningStep.NONE);
 		}
 	}
 
@@ -201,7 +214,7 @@ public sealed interface ServerMessage {
 	        List<LadybugSnapshot> ladybugs, List<TeamMember> team, List<GhostLives> ghostLives,
 	        List<GhostSnapshot> ghosts, Boolean litLampMode, List<Position> lamps, List<CellContent> contents,
 	        List<DoorSnapshot> doors, List<CellSnapshot> revealedCells, List<RevealedWall> revealedWalls,
-	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) implements ServerMessage {
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, OpeningStep opening) implements ServerMessage {
 		public FrameDelta {
 			ladybugs = copyOrNull(ladybugs);
 			team = copyOrNull(team);

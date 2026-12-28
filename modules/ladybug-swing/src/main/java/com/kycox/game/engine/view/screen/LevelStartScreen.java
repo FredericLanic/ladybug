@@ -19,8 +19,9 @@ package com.kycox.game.engine.view.screen;
 import java.awt.Graphics2D;
 
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.snapshot.GameSnapshot;
 
-/** Le numéro du niveau, avant de jouer. */
+/** Le début d'un niveau ; au départ d'une partie : le niveau, « prêt », puis 3, 2, 1. */
 final class LevelStartScreen implements GameScreen {
 	private final BodiesDrawing bodies;
 	private final LadybugView ladybugView;
@@ -38,6 +39,17 @@ final class LevelStartScreen implements GameScreen {
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
 		bodies.drawLadybugs(g2d, frame, ladybugView);
 		bodies.drawGhosts(g2d, frame);
-		text.oneLine(g2d, frame, messages.withRomanNumber("level", frame.snapshot().numLevel()));
+		text.oneLine(g2d, frame, lineOf(frame.snapshot()));
+	}
+
+	/** Les nombres sont en chiffres romains : la police du jeu dessine des figures à la place des chiffres. */
+	private String lineOf(GameSnapshot snapshot) {
+		return switch (snapshot.opening()) {
+		case LEVEL, NONE -> messages.withRomanNumber("level", snapshot.numLevel());
+		case READY -> messages.get("ready");
+		case THREE -> "iii";
+		case TWO -> "ii";
+		case ONE -> "i";
+		};
 	}
 }

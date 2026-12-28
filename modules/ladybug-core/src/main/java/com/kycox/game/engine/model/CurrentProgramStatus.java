@@ -83,10 +83,6 @@ public class CurrentProgramStatus {
 		return gameStatus == GameStatus.GAME_START;
 	}
 
-	public boolean isGameStarting() {
-		return gameStatus == GameStatus.GAME_STARTING;
-	}
-
 	public boolean isInGame() {
 		return gameStatus == GameStatus.IN_GAME;
 	}
@@ -142,11 +138,6 @@ public class CurrentProgramStatus {
 
 	public void setGameStart() {
 		gameStatus = GameStatus.GAME_START;
-		logger.info("Passage du status en " + gameStatus);
-	}
-
-	public void setGameStarting() {
-		gameStatus = GameStatus.GAME_STARTING;
 		logger.info("Passage du status en " + gameStatus);
 	}
 

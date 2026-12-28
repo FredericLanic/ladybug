@@ -37,7 +37,6 @@ import com.kycox.game.engine.model.strategy.actions.GameModelGameAskForceEndGame
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsEnding;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsWon;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsInGame;
-import com.kycox.game.engine.model.strategy.actions.GameModelGameIsStarting;
 import com.kycox.game.engine.model.strategy.actions.GameModelLevelIsEnded;
 import com.kycox.game.engine.model.strategy.actions.GameModelLevelIsEnding;
 import com.kycox.game.engine.model.strategy.actions.GameModelLevelIsStarting;
@@ -92,7 +91,7 @@ class CoreBeansConfigurationTest {
 	void actionContextAndGameModelAreAssembled() {
 		var context = configuration.manageActionContext(mock(GameModelProgramStarting.class),
 		        mock(GameModelPresentationStarting.class), mock(GameModelPresentation.class),
-		        mock(GameModelGameIsStarting.class), mock(GameModelLevelIsStarting.class),
+		        mock(GameModelLevelIsStarting.class),
 		        mock(GameModelGameIsInGame.class), mock(GameModelGameAskForceEndGame.class),
 		        mock(GameModelLevelIsEnded.class), mock(GameModelLevelIsEnding.class),
 		        mock(GameModelGameIsEnding.class), mock(GameModelGameIsWon.class), mock(GameModelNoAction.class));

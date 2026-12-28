@@ -44,7 +44,7 @@ class FrameDifferTest {
 		assertThat(delta.layoutVersion()).isEqualTo(2);
 		assertThat(delta).usingRecursiveComparison().ignoringFields("layoutVersion").isEqualTo(
 		        new com.kycox.game.protocol.ServerMessage.FrameDelta(2, null, null, null, null, null, null, null, null,
-		                null, null, null, null, null, null, null, null));
+		                null, null, null, null, null, null, null, null, null));
 	}
 
 	@Test

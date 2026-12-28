@@ -31,7 +31,6 @@ public class ManageActionContext {
 	public ManageActionContext(GameModelProgramStarting gameModelProgramStarting,
 							   GameModelPresentationStarting gameModelPresentationStarting,
 							   GameModelPresentation gameModelPresentation,
-							   GameModelGameIsStarting gameModelGameIsStarting,
 							   GameModelLevelIsStarting gameModelLevelIsStarting,
 							   GameModelGameIsInGame gameModelGameIsInGame,
 							   GameModelGameAskForceEndGame gameModelGameAskForceEndGame,
@@ -50,7 +49,6 @@ public class ManageActionContext {
 		mapGameContext.put(GameStatus.PROGRAM_PRESENTATION, gameModelPresentation);
 		// la salle du poste : même fond que la présentation, les fantômes se promènent
 		mapGameContext.put(GameStatus.PROGRAM_LOBBY, gameModelPresentation);
-		mapGameContext.put(GameStatus.GAME_START, gameModelGameIsStarting);
 		mapGameContext.put(GameStatus.LEVEL_START, gameModelLevelIsStarting);
 		mapGameContext.put(GameStatus.IN_GAME, gameModelGameIsInGame);
 		mapGameContext.put(GameStatus.ASK_FORCE_END_GAME, gameModelGameAskForceEndGame);

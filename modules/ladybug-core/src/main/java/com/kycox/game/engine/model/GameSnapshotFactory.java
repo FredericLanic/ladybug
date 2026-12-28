@@ -23,6 +23,7 @@ import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.maze.Border;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
+import com.kycox.game.snapshot.OpeningStep;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -56,7 +57,13 @@ public final class GameSnapshotFactory {
 		                .map(m -> new ScoreMessageSnapshot(m.getPosition(), m.getValue(), m.getMessageType(),
 		                        m.getProgress()))
 		                .toList(),
-		        Arrays.stream(Sounds.values()).filter(model.getNewSounds()::hasSound).toList());
+		        Arrays.stream(Sounds.values()).filter(model.getNewSounds()::hasSound).toList())
+		        .withOpening(openingOf(status, levelState));
+	}
+
+	/** L'étape du départ ne vaut que pendant qu'un niveau commence : une partie quittée n'en laisse rien. */
+	private static OpeningStep openingOf(CurrentProgramStatus status, LevelState levelState) {
+		return status.isLevelStarting() ? levelState.getOpeningStep() : OpeningStep.NONE;
 	}
 
 	/** Tous les Ladybug ; l'agonie dure le temps du même son pour chacun. */

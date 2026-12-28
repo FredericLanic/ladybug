@@ -14,22 +14,22 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.screen;
+package com.kycox.game.snapshot;
 
-import java.awt.Graphics2D;
+/**
+ * Ce que les écrans écrivent au départ d'une partie, une étape après l'autre et dans cet ordre :
+ * le niveau, « prêt », puis le décompte. Les personnages partent après la dernière.
+ */
+public enum OpeningStep {
+	LEVEL, READY, THREE, TWO, ONE,
+	/** Hors du départ d'une partie. */
+	NONE;
 
-/** « Prêt ? », avant la partie. */
-final class GetReadyScreen implements GameScreen {
-	private final CenteredText text;
-	private final ScreenMessages messages;
+	/** La durée de chaque étape. */
+	public static final long STEP_MILLISECONDS = 1000;
 
-	GetReadyScreen(CenteredText text, ScreenMessages messages) {
-		this.text = text;
-		this.messages = messages;
-	}
-
-	@Override
-	public void draw(Graphics2D g2d, ScreenFrame frame) {
-		text.oneLine(g2d, frame, messages.get("getReady"));
+	/** @return la durée du départ entier : toutes les étapes sauf {@link #NONE} */
+	public static long totalMilliseconds() {
+		return NONE.ordinal() * STEP_MILLISECONDS;
 	}
 }

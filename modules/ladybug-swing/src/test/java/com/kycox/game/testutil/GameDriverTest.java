@@ -48,8 +48,8 @@ class GameDriverTest {
 			var startBeat = game.beatCount();
 			var inGame = game.beatsUntil(GameStatus.IN_GAME, 500);
 
-			// 2,5 s de début de partie + 4,2 s de musique ≈ 169 battements
-			assertThat(inGame - startBeat).isBetween(165, 175);
+			// les étapes du départ, une seconde chacune : 5 s, soit 125 battements
+			assertThat(inGame - startBeat).isBetween(122, 130);
 		}
 	}
 

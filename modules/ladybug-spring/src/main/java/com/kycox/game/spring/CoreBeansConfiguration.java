@@ -40,7 +40,6 @@ import com.kycox.game.engine.model.strategy.actions.GameModelGameAskForceEndGame
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsEnding;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsWon;
 import com.kycox.game.engine.model.strategy.actions.GameModelGameIsInGame;
-import com.kycox.game.engine.model.strategy.actions.GameModelGameIsStarting;
 import com.kycox.game.engine.model.strategy.actions.GameModelLevelIsEnded;
 import com.kycox.game.engine.model.strategy.actions.GameModelLevelIsEnding;
 import com.kycox.game.engine.model.strategy.actions.GameModelLevelIsStarting;
@@ -124,13 +123,13 @@ public class CoreBeansConfiguration {
 	@Bean
 	public ManageActionContext manageActionContext(GameModelProgramStarting gameModelProgramStarting,
 	        GameModelPresentationStarting gameModelPresentationStarting, GameModelPresentation gameModelPresentation,
-	        GameModelGameIsStarting gameModelGameIsStarting, GameModelLevelIsStarting gameModelLevelIsStarting,
+	        GameModelLevelIsStarting gameModelLevelIsStarting,
 	        GameModelGameIsInGame gameModelGameIsInGame, GameModelGameAskForceEndGame gameModelGameAskForceEndGame,
 	        GameModelLevelIsEnded gameModelLevelIsEnded, GameModelLevelIsEnding gameModelLevelIsEnding,
 	        GameModelGameIsEnding gameModelGameIsEnding, GameModelGameIsWon gameModelGameIsWon,
 	        GameModelNoAction gameModelNoAction) {
 		return new ManageActionContext(gameModelProgramStarting, gameModelPresentationStarting, gameModelPresentation,
-		        gameModelGameIsStarting, gameModelLevelIsStarting, gameModelGameIsInGame, gameModelGameAskForceEndGame,
+		        gameModelLevelIsStarting, gameModelGameIsInGame, gameModelGameAskForceEndGame,
 		        gameModelLevelIsEnded, gameModelLevelIsEnding, gameModelGameIsEnding, gameModelGameIsWon,
 		        gameModelNoAction);
 	}
