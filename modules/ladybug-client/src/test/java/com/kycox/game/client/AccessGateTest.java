@@ -79,9 +79,32 @@ class AccessGateTest {
 	}
 
 	@Test
-	void withoutCodeTheServerIsNotAsked() {
-		assertThat(open("  ")).isEqualTo(new AccessResult.Granted(Optional.empty()));
-		assertThat(posted.get()).isNull();
+	void withoutCodeAProtectedServerSaysOneIsRequired() {
+		status = 200;
+
+		assertThat(open("  ")).isEqualTo(new AccessResult.Refused(AccessResult.Reason.CODE_REQUIRED));
+		assertThat(posted.get()).isEmpty();
+	}
+
+	@Test
+	void withoutCodeAnOpenServerLetsIn() {
+		status = 404;
+
+		assertThat(open("")).isEqualTo(new AccessResult.Granted(Optional.empty()));
+	}
+
+	@Test
+	void withoutCodeAnUnexpectedAnswerIsReported() {
+		status = 500;
+
+		assertThat(open("")).isEqualTo(new AccessResult.Refused(AccessResult.Reason.UNEXPECTED_ANSWER));
+	}
+
+	@Test
+	void withoutCodeASilentServerIsUnreachable() {
+		server.stop(0);
+
+		assertThat(open("")).isEqualTo(new AccessResult.Refused(AccessResult.Reason.UNREACHABLE));
 	}
 
 	@Test
