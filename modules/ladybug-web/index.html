@@ -17,6 +17,24 @@
         font-family: sans-serif;
         text-align: center;
       }
+      /* l'intro du studio cache la page dès le chargement ; noire, comme elle, si l'intro ne joue pas */
+      #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        cursor: pointer;
+      }
+      #intro[hidden] {
+        display: none;
+      }
+      /* sans défilement ni place pour sa barre : l'intro va jusqu'aux bords */
+      html:has(#intro:not([hidden])) {
+        overflow: hidden;
+        scrollbar-gutter: auto;
+      }
       /* en jeu : le menu à gauche, le jeu à droite ; l’un sous l’autre dans une fenêtre étroite */
       main {
         display: flex;
@@ -622,6 +640,7 @@
     </style>
   </head>
   <body>
+    <canvas id="intro" aria-hidden="true"></canvas>
     <main>
       <div id="chase" aria-hidden="true">
         <div id="run-go" class="run go">

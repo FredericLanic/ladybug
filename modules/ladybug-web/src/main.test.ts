@@ -20,6 +20,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { FakePath2D, fakePen } from './testing/fake-pen';
 import { padState } from './testing/fake-pad';
 import { fakeTarget } from './testing/fake-target';
 import { sampleLobby } from './testing/sample-lobby';
@@ -58,6 +59,8 @@ describe('point d’entrée de la page', { timeout: PAGE_IMPORT_TIMEOUT_MS }, ()
       origin: 'http://localhost:8080',
       search: '',
     });
+    // l'intro du studio est déjà vue : le menu s'ouvre tout de suite
+    vi.stubGlobal('sessionStorage', { getItem: () => 'true' });
     vi.stubGlobal('window', fakeTarget());
     vi.stubGlobal('navigator', { language: 'fr-FR' });
     vi.stubGlobal('Option', function Option(label: string, value: string) {
@@ -173,6 +176,7 @@ describe('point d’entrée de la page', { timeout: PAGE_IMPORT_TIMEOUT_MS }, ()
     vi.stubGlobal('document', { querySelector: () => fakeElement(), documentElement: {}, querySelectorAll: () => [], hasFocus });
 
     await import('./main');
+    getGamepads.mockClear();
     vi.advanceTimersByTime(100);
     expect(getGamepads).not.toHaveBeenCalled();
 
@@ -193,6 +197,45 @@ describe('point d’entrée de la page', { timeout: PAGE_IMPORT_TIMEOUT_MS }, ()
     vi.advanceTimersByTime(100);
     expect(getGamepads).not.toHaveBeenCalled();
     vi.useRealTimers();
+  });
+
+  it('joue l’intro avant d’ouvrir le menu', async () => {
+    const { pen, drawn } = fakePen();
+    const elements = new Map<string, object>();
+    const cover = { ...fakeElement(), hidden: false, clientWidth: 1000, clientHeight: 735, getContext: () => pen };
+    elements.set('#intro', cover);
+    const querySelector = (selector: string) => {
+      const element = elements.get(selector) ?? fakeElement();
+      elements.set(selector, element);
+      return element;
+    };
+    vi.stubGlobal('document', { querySelector, documentElement: {}, querySelectorAll: () => [] });
+    vi.stubGlobal('Image', function Image() {
+      return { complete: false };
+    });
+    vi.stubGlobal('Path2D', FakePath2D);
+    vi.stubGlobal('devicePixelRatio', 1);
+    const matchMedia = vi.fn(() => ({ matches: false }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    const seen = { getItem: () => null, setItem: vi.fn() };
+    vi.stubGlobal('sessionStorage', seen);
+    const frames: ((now: number) => void)[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: (now: number) => void) => frames.push(callback));
+
+    await import('./main');
+    frames.shift()?.(0);
+
+    expect(matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(opened).toStrictEqual([]);
+    expect(elements.get('main')).toHaveProperty('inert', true);
+    expect(seen.setItem).toHaveBeenCalledOnce();
+
+    cover.emit('click');
+
+    expect(opened).toStrictEqual(['ws://localhost:8080/game']);
+    expect(cover.hidden).toBe(true);
+    expect(elements.get('main')).toHaveProperty('inert', false);
   });
 
   it('signale un élément absent de la page', async () => {
