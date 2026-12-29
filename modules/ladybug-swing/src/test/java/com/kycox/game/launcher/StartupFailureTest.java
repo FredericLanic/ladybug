@@ -18,6 +18,7 @@ package com.kycox.game.launcher;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.awt.GraphicsEnvironment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -89,6 +90,14 @@ class StartupFailureTest {
 		assertThat(shown).allSatisfy(message -> assertThat(message)
 		        .contains("java.lang.ClassNotFoundException: com.kycox.game.body.ghost.Zorge")
 		        .contains("file:config/application-context.xml"));
+	}
+
+	@Test
+	@DisplayName("la boîte de dialogue n'est montrée, une seule fois, que si la machine a un écran")
+	void theDialogIsShownOnlyOnAMachineWithAScreen() {
+		StartupFailure.reportAndExit(new IllegalArgumentException("bad bean"), "classpath:application-context.xml");
+
+		assertThat(shown).hasSize(GraphicsEnvironment.isHeadless() ? 0 : 1);
 	}
 
 	@Test

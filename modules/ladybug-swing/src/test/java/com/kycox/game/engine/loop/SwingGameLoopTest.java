@@ -16,6 +16,9 @@
  */
 package com.kycox.game.engine.loop;
 
+import static com.kycox.game.tools.GameMainConstants.PACE;
+import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -23,6 +26,8 @@ import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
 
@@ -74,6 +79,18 @@ class SwingGameLoopTest {
 
 		verify(gameModel, timeout(2000).atLeastOnce()).beat();
 		loop.stop();
+	}
+
+	/** L'arrêt se fait sur le fil Swing : aucun réveil n'est alors en cours. */
+	@Test
+	void theStoppedTimerNoLongerWakesUp() throws Exception {
+		loop.start();
+		verify(online, timeout(2000).atLeastOnce()).poll();
+
+		SwingUtilities.invokeAndWait(loop::stop);
+		clearInvocations(online);
+
+		verify(online, after(5 * PACE).never()).poll();
 	}
 
 	@Test
