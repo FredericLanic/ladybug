@@ -247,3 +247,8 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Tracés et durées en double**, en Java et en TypeScript : `desktop.test.ts` lit le code Java et échoue si un seul côté change. Pour Android (libGDX, sans `java.awt`), prévoir une source commune.
 - **Leçon** : le navigateur n'annonce une manette qu'une fois (`gamepadconnected`) ; un écouteur posé plus tard doit aussi regarder les manettes déjà là.
 - **Leçon** : passer un écran au `click`, pas au `touchend` : sur un téléphone, le clic qui suit irait au bouton placé dessous.
+
+## L'inventaire des dépendances envoyé à GitHub (Frédéric, 29/12/2026)
+- **Leçon** : un envoi de dépendances reste chez GitHub après la suppression de son workflow. Celui de mars 2024 faisait surveiller Spring Boot 3.0.2 au lieu de 3.5.16.
+- **Décision** : `dependency-graph.yml` envoie la liste à chaque changement de `pom.xml` sur `develop`, avec l'ancien `correlator` (`build`) et l'ancien nom de détecteur (`maven-dependency-tree-action`) pour l'écraser. À vérifier après la fusion.
+- **Alertes Spring du 29/12** : 6.2.19 et 3.5.16 sont visées, sans correctif gratuit dans ces lignes ; les fonctions touchées (SSE fonctionnel, `EndpointRequest`/`PathRequest`, liaison de données) ne sont pas utilisées, d'après le code. Vraie correction : Spring Boot 4, chantier à part.
