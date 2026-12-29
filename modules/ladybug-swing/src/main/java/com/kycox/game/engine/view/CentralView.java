@@ -56,7 +56,6 @@ import com.kycox.game.engine.view.screen.NewLifeEffect;
 import com.kycox.game.engine.view.screen.ScreenFrame;
 import com.kycox.game.engine.view.screen.ScreenMessages;
 import com.kycox.game.launcher.GuiComponent;
-
 import com.kycox.game.menu.ClickZones;
 import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.DesktopMenu;
@@ -284,7 +283,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	public void init() {
 		setFocusable(true);
 		setBackground(Color.black);
-		addKeyListener(keyboardController); // key listener pour les touches
+		addKeyListener(keyboardController);
 		animationTimer.start();
 	}
 
