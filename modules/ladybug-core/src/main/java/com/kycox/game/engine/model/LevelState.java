@@ -17,6 +17,7 @@
 package com.kycox.game.engine.model;
 
 import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.snapshot.OpeningStep;
 import com.kycox.game.tools.maths.DifficultyScale;
 import com.kycox.game.tools.maths.LitLampMode;
 import lombok.Getter;
@@ -40,6 +41,12 @@ public class LevelState {
 	private LampRule lampRule = LampRule.DRAWN;
 	@Getter
 	private LevelRendering levelRendering = LevelRendering.getDefaultLevelRendering();
+
+	/** L'étape du départ à écrire, tant que le premier niveau commence. */
+	@Getter
+	private OpeningStep openingStep = OpeningStep.NONE;
+	/** Une partie vient d'être lancée : son premier niveau commence par les étapes du départ. */
+	private boolean openingRequested = false;
 
 	/**
 	 * Propriété système qui impose le mode lampe à chaque niveau, pour tester ou
@@ -83,6 +90,23 @@ public class LevelState {
 			return Boolean.parseBoolean(forced);
 		}
 		return LitLampMode.isLitLampMode(numLevel, difficultyScale);
+	}
+
+	/** Demande les étapes du départ pour le prochain niveau : une partie commence. */
+	public void requestOpening() {
+		openingRequested = true;
+	}
+
+	/** @return vrai, une seule fois, si le niveau qui commence est le premier de la partie */
+	public boolean takeOpeningRequest() {
+		var requested = openingRequested;
+		openingRequested = false;
+		return requested;
+	}
+
+	/** @param step l'étape du départ à écrire maintenant */
+	public void showOpening(OpeningStep step) {
+		openingStep = step;
 	}
 
 	/** @param rule quand la lampe s'allume dans la partie à venir */

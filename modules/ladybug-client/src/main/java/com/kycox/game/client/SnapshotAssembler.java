@@ -72,7 +72,8 @@ public class SnapshotAssembler {
 		}
 		return Optional.of(new GameSnapshot(frame.status(), frame.numLevel(), frame.score(), frame.nbrPlayers(),
 		        frame.ladybugs(), frame.ghosts(), maze(frame), frame.litLampMode(), layout.levelRendering(),
-		        frame.scoreMessages(), frame.sounds(), lives(frame), new Viewpoint.Remote(character, frame.lamps())));
+		        frame.scoreMessages(), frame.sounds(), lives(frame), new Viewpoint.Remote(character, frame.lamps()))
+		        .withOpening(frame.opening()));
 	}
 
 	private MazeSnapshot maze(Frame frame) {

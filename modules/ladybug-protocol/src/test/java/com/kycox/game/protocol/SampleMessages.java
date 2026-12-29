@@ -63,7 +63,7 @@ final class SampleMessages {
 		var f = frame(null);
 		return new ServerMessage.FrameDelta(f.layoutVersion(), f.status(), f.numLevel(), f.score(), f.nbrPlayers(),
 		        f.ladybugs(), f.team(), f.ghostLives(), f.ghosts(), f.litLampMode(), f.lamps(), f.contents(),
-		        f.doors(), f.revealedCells(), f.revealedWalls(), f.scoreMessages(), f.sounds());
+		        f.doors(), f.revealedCells(), f.revealedWalls(), f.scoreMessages(), f.sounds(), f.opening());
 	}
 
 	private static ServerMessage.LobbyState lobby() {

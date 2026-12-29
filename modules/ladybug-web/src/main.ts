@@ -95,6 +95,7 @@ startPage(
     confirmed: element<HTMLElement>('#confirmed'),
     change: element<HTMLButtonElement>('#change'),
     countdown: element<HTMLElement>('#countdown'),
+    announcement: element<HTMLElement>('#announcement'),
     board: element<HTMLElement>('#board'),
     confirm: element<HTMLElement>('#confirm'),
     confirmYes: element<HTMLButtonElement>('#confirm-yes'),

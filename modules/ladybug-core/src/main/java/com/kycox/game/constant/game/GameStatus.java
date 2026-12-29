@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
 package com.kycox.game.constant.game;
 
 public enum GameStatus {
-	GAME_END, GAME_ENDING, GAME_WON, GAME_WINNING, GAME_START, GAME_STARTING, IN_GAME, ASK_FORCE_END_GAME, LEVEL_END, LEVEL_ENDING, LEVEL_START, LEVEL_STARTING,
+	GAME_END, GAME_ENDING, GAME_WON, GAME_WINNING, GAME_START, IN_GAME, ASK_FORCE_END_GAME, LEVEL_END, LEVEL_ENDING, LEVEL_START, LEVEL_STARTING,
 	PROGRAM_ASK_KEEP_PREVIOUS_GAME_LEVEL, PROGRAM_LOBBY, PROGRAM_PRESENTATION, PROGRAM_PRESENTATION_START, PROGRAM_START, PROGRAM_STARTING, NO_STATUS;
 
 	GameStatus() {

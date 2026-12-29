@@ -110,7 +110,7 @@ public class MessageFactory {
 		        snapshot.nbrPlayers(), snapshot.ladybugs(), team(snapshot), ghostLives(snapshot), ghosts, snapshot.litLampMode(),
 		        visibility.isEverythingVisible() ? List.of() : visibility.observers(), contents(maze),
 		        doors(maze, revealed), cells(maze, revealed), walls(maze, revealed), snapshot.scoreMessages(),
-		        snapshot.sounds());
+		        snapshot.sounds(), snapshot.opening());
 		var own = visibility.isEverythingVisible() ? null : positionOf(snapshot, character);
 		return own == null ? frame : seenFrom(own, character, frame);
 	}
@@ -159,7 +159,8 @@ public class MessageFactory {
 		        all.doors().stream().filter(door -> litCell.test(door.cell())).toList(),
 		        all.revealedCells().stream().filter(cell -> litCell.test(cell.coordinate())).toList(),
 		        all.revealedWalls().stream().filter(wall -> litCell.test(wall.coordinate())).toList(),
-		        all.scoreMessages().stream().filter(message -> lit.test(message.position())).toList(), all.sounds());
+		        all.scoreMessages().stream().filter(message -> lit.test(message.position())).toList(), all.sounds(),
+		        all.opening());
 	}
 
 	/** Sans ce que l'ordinateur prévoit pour ce fantôme : sa cible et sa façon de chasser. */

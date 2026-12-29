@@ -43,8 +43,6 @@ class CurrentProgramStatusQuestionsTest {
 	        new Step(GameStatus.GAME_END, CurrentProgramStatus::setGameEnd, CurrentProgramStatus::isGameEnd),
 	        new Step(GameStatus.GAME_ENDING, CurrentProgramStatus::setGameEnding, CurrentProgramStatus::isGameEnding),
 	        new Step(GameStatus.GAME_START, CurrentProgramStatus::setGameStart, CurrentProgramStatus::isGameStart),
-	        new Step(GameStatus.GAME_STARTING, CurrentProgramStatus::setGameStarting,
-	                CurrentProgramStatus::isGameStarting),
 	        new Step(GameStatus.IN_GAME, CurrentProgramStatus::setInGame, CurrentProgramStatus::isInGame),
 	        new Step(GameStatus.ASK_FORCE_END_GAME, CurrentProgramStatus::setGameAskForceEndGame,
 	                CurrentProgramStatus::isGameAskForceEndGame),

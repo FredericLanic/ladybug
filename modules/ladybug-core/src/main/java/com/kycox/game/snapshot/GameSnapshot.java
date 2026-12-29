@@ -50,11 +50,12 @@ import java.util.stream.Stream;
  * @param sounds         sons demandés pendant ce battement, dans l'ordre de l'énumération
  * @param lives          les vies des joueurs, Ladybug puis fantômes
  * @param viewpoint      d'où la photo est regardée
+ * @param opening        ce qu'il faut écrire au départ d'une partie
  */
 public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, List<LadybugSnapshot> ladybugs,
         List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
         List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, List<LivesSnapshot> lives,
-        Viewpoint viewpoint) {
+        Viewpoint viewpoint, OpeningStep opening) {
 
 	public GameSnapshot {
 		ladybugs = List.copyOf(ladybugs);
@@ -64,12 +65,21 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 		lives = List.copyOf(lives);
 	}
 
+	/** Une photo prise hors du départ d'une partie. */
+	public GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, List<LadybugSnapshot> ladybugs,
+	        List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
+	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds, List<LivesSnapshot> lives,
+	        Viewpoint viewpoint) {
+		this(status, numLevel, score, nbrPlayers, ladybugs, ghosts, maze, litLampMode, levelRendering, scoreMessages,
+		        sounds, lives, viewpoint, OpeningStep.NONE);
+	}
+
 	/** La photo d'un jeu local : tous les personnages y sont, les vies s'en déduisent. */
 	public GameSnapshot(GameStatus status, int numLevel, int score, int nbrPlayers, List<LadybugSnapshot> ladybugs,
 	        List<GhostSnapshot> ghosts, MazeSnapshot maze, boolean litLampMode, LevelRendering levelRendering,
 	        List<ScoreMessageSnapshot> scoreMessages, List<Sounds> sounds) {
 		this(status, numLevel, score, nbrPlayers, ladybugs, ghosts, maze, litLampMode, levelRendering, scoreMessages,
-		        sounds, livesOf(ladybugs, ghosts), Viewpoint.LOCAL);
+		        sounds, livesOf(ladybugs, ghosts), Viewpoint.LOCAL, OpeningStep.NONE);
 	}
 
 	/** La photo d'une partie à un seul Ladybug. */
@@ -83,7 +93,13 @@ public record GameSnapshot(GameStatus status, int numLevel, int score, int nbrPl
 	/** La même photo, avec un autre statut (la question « quitter la partie ? » d'un poste en ligne). */
 	public GameSnapshot withStatus(GameStatus other) {
 		return new GameSnapshot(other, numLevel, score, nbrPlayers, ladybugs, ghosts, maze, litLampMode, levelRendering,
-		        scoreMessages, sounds, lives, viewpoint);
+		        scoreMessages, sounds, lives, viewpoint, opening);
+	}
+
+	/** La même photo, à cette étape du départ. */
+	public GameSnapshot withOpening(OpeningStep step) {
+		return new GameSnapshot(status, numLevel, score, nbrPlayers, ladybugs, ghosts, maze, litLampMode, levelRendering,
+		        scoreMessages, sounds, lives, viewpoint, step);
 	}
 
 	/**

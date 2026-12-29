@@ -149,7 +149,7 @@ public class AbstratGameModel {
 		var musicOn = GameRandom.nextInt(1000) > 997;
 		newSounds.initSounds();
 
-		newSounds.addGameBeginLevel(currentGameStatus.isGameStarting() || currentGameStatus.isLevelStarting());
+		newSounds.addGameBeginLevel(currentGameStatus.isLevelStarting());
 		newSounds.addMenuMusic(currentGameStatus.isProgramPresentation() && musicOn);
 		newSounds.addIntermission(currentGameStatus.isLevelEnding());
 		newSounds.addScaredGhost(groupGhosts.hasScaredOrFlashedGhost() && currentGameStatus.isInGame());

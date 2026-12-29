@@ -325,6 +325,21 @@
         text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
         pointer-events: none;
       }
+      /* le texte d'entre deux écrans, au milieu du niveau, une ligne par information */
+      #announcement {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 100%;
+        margin: 0;
+        white-space: pre-line;
+        font-size: 6vh;
+        font-weight: bold;
+        text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
+        pointer-events: none;
+      }
       /* la perte de la liaison s'annonce au milieu du labyrinthe, là où l'on regarde */
       #lost {
         position: absolute;
@@ -697,6 +712,7 @@
           </div>
         </div>
         <p id="countdown" role="status" hidden></p>
+        <p id="announcement" role="status" hidden></p>
         <p id="lost" role="alert" data-i18n="lost" hidden>Connection lost</p>
         <div id="confirm" role="alertdialog" aria-labelledby="confirm-title" hidden>
           <p id="confirm-title" data-i18n="quitGame">Leave the game?</p>

@@ -380,8 +380,6 @@ public class GameModel implements GameModelForController {
 		giveGhostsToHumans(ghostNames);
 		playerInputs.useDefaultAssignments();
 		startGame();
-		// le niveau se charge au battement qui vient, sans l'attente « Prêt » du bureau
-		currentProgramStatus.setLevelStart();
 	}
 
 	private void giveGhostsToHumans(Collection<String> ghostNames) {
@@ -394,7 +392,9 @@ public class GameModel implements GameModelForController {
 	public void startGame() {
 		logger.info("Initialize a new game");
 		currentProgramStatus.initNumLevel();
-		currentProgramStatus.setGameStart();
+		levelState.requestOpening();
+		// le niveau se charge au battement qui vient
+		currentProgramStatus.setLevelStart();
 	}
 
 	public void manageGhostCamouflage() {

@@ -20,6 +20,7 @@ import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.constant.fruits.Fruits;
 import com.kycox.game.engine.model.strategy.AbstratGameModel;
 import com.kycox.game.engine.model.strategy.IGameModelAction;
+import com.kycox.game.snapshot.OpeningStep;
 import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,8 +64,25 @@ public class GameModelLevelIsStarting extends AbstratGameModel implements IGameM
 	public void programBeat() {
 		initLevel();
 		currentGameStatus.setLevelStarting();
-		tickScheduler.schedule(beginningDuration, currentGameStatus::setInGame);
+		if (levelState.takeOpeningRequest()) {
+			playOpening();
+		} else {
+			levelState.showOpening(OpeningStep.NONE);
+			tickScheduler.schedule(beginningDuration, currentGameStatus::setInGame);
+		}
 		setSoundRequests();
+	}
+
+	/** Une étape du départ après l'autre ; la partie commence quand la dernière est passée. */
+	private void playOpening() {
+		for (var step : OpeningStep.values()) {
+			if (step == OpeningStep.LEVEL) {
+				levelState.showOpening(step);
+			} else {
+				tickScheduler.schedule(step.ordinal() * OpeningStep.STEP_MILLISECONDS, () -> levelState.showOpening(step));
+			}
+		}
+		tickScheduler.schedule(OpeningStep.totalMilliseconds(), currentGameStatus::setInGame);
 	}
 
 	/**

@@ -145,7 +145,7 @@ class CentralViewScreensTest {
 
 	@ParameterizedTest(name = "{0} affiche « {1} »")
 	@CsvSource({ "PROGRAM_STARTING, menu.solo", "ASK_FORCE_END_GAME, exitGame",
-	        "GAME_STARTING, getReady", "LEVEL_STARTING, level",
+	        "LEVEL_STARTING, level",
 	        "GAME_ENDING, gameOver", "GAME_END, gameOver", "LEVEL_ENDING, nextLevel",
 	        "GAME_WON, victory", "GAME_WINNING, finalScore",
 	        "PROGRAM_PRESENTATION, menu.solo" })

@@ -314,7 +314,7 @@ class GameModelTest {
 		model.startGame();
 
 		verify(repository).saveNumLevel(0);
-		assertThat(status.isGameStart()).isTrue();
+		assertThat(status.getGameStatus()).isEqualTo(GameStatus.LEVEL_START);
 	}
 
 	@Test

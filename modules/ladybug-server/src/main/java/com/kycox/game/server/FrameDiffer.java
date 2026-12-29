@@ -45,7 +45,7 @@ final class FrameDiffer {
 		        changed(previous.lamps(), current.lamps()), changed(previous.contents(), current.contents()),
 		        changed(previous.doors(), current.doors()), changed(previous.revealedCells(), current.revealedCells()),
 		        changed(previous.revealedWalls(), current.revealedWalls()), notEmpty(current.scoreMessages()),
-		        notEmpty(current.sounds()));
+		        notEmpty(current.sounds()), changed(previous.opening(), current.opening()));
 	}
 
 	private static <T> T changed(T before, T after) {

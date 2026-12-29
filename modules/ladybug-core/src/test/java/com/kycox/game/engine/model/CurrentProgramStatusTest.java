@@ -59,8 +59,6 @@ class CurrentProgramStatusTest {
 		                s -> s.getGameStatus() == GameStatus.GAME_WINNING),
 		        new Change("setGameStart", CurrentProgramStatus::setGameStart, GameStatus.GAME_START,
 		                CurrentProgramStatus::isGameStart),
-		        new Change("setGameStarting", CurrentProgramStatus::setGameStarting, GameStatus.GAME_STARTING,
-		                CurrentProgramStatus::isGameStarting),
 		        new Change("setInGame", CurrentProgramStatus::setInGame, GameStatus.IN_GAME,
 		                CurrentProgramStatus::isInGame),
 		        new Change("setGameAskForceEndGame", CurrentProgramStatus::setGameAskForceEndGame,

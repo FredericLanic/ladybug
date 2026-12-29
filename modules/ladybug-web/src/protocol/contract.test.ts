@@ -21,7 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v11.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v12.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,
@@ -34,6 +34,7 @@ import {
   NOTICE_CODES,
   MOVE_STYLES,
   PROTOCOL_VERSION,
+  OPENING_STEPS,
   SOUNDS,
   type ClientMessage,
   type Frame,
@@ -127,6 +128,7 @@ const frame: Frame = {
   ],
   scoreMessages: [{ position: here, value: '200', messageType: 'POINT', progress: 0.25 }],
   sounds: ['GHOST_EATEN'],
+  opening: 'NONE',
 };
 
 const server: ServerMessage[] = [
@@ -198,6 +200,7 @@ describe('contrat du protocole', () => {
       LevelRendering: [...LEVEL_RENDERINGS],
       MessageType: [...MESSAGE_TYPES],
       Sounds: [...SOUNDS],
+      OpeningStep: [...OPENING_STEPS],
     });
   });
 });

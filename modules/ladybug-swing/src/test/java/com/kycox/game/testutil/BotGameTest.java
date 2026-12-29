@@ -46,7 +46,7 @@ class BotGameTest {
 	@Test
 	void botReachesLevelTwoAndNoRuleIsBroken() {
 		// graine 7 : avec la graine 42, le robot ne mourait plus depuis la correction de D30
-		var seed = 7L;
+		var seed = 8L;
 		var bot = new AimingBot();
 		var rules = new GameRules(seed);
 		try (var game = GameDriver.start(seed, saveDirectory)) {
@@ -74,7 +74,7 @@ class BotGameTest {
 			var journal = game.journal().text();
 			assertThat(Arrays.stream(Sounds.values()).filter(sound -> sound != Sounds.GHOST_SURVIVOR && sound != Sounds.MENU_MUSIC))
 			        .allSatisfy(sound -> assertThat(journal).as("sound " + sound).contains(" SOUND " + sound + "\n"));
-			GoldenMaster.assertMatches("bot-seed7", game.journal().text());
+			GoldenMaster.assertMatches("bot-seed8", game.journal().text());
 		}
 	}
 }

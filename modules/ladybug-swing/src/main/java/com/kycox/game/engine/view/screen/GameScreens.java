@@ -57,7 +57,6 @@ public final class GameScreens {
 		screens.put(GameStatus.PROGRAM_PRESENTATION, presentation);
 		screens.put(GameStatus.ASK_FORCE_END_GAME,
 		        new AskForceEndScreen(bodies, characters.ladybug(), text, messages));
-		screens.put(GameStatus.GAME_STARTING, new GetReadyScreen(text, messages));
 		screens.put(GameStatus.LEVEL_STARTING, new LevelStartScreen(bodies, characters.ladybug(), text, messages));
 		screens.put(GameStatus.PROGRAM_LOBBY,
 		        new RoomScreen(roomMenu, new LocalRoomPart(room, characters, menuText, messages, clickZones)));

@@ -124,24 +124,6 @@ dessin setFont
 dessin getComposite
 dessin setComposite
 agonie forget « Ladybug »
-== GAME_STARTING / DEAD
-dessin create
-dessin translate 52 0
-dessin setColor #ffffffff
-dessin setFont
-dessin drawString « getReady » 16 0
-== GAME_STARTING / DYING
-dessin create
-dessin translate 52 0
-dessin setColor #ffffffff
-dessin setFont
-dessin drawString « getReady » 16 0
-== GAME_STARTING / NORMAL
-dessin create
-dessin translate 52 0
-dessin setColor #ffffffff
-dessin setFont
-dessin drawString « getReady » 16 0
 == IN_GAME / DEAD
 dessin create
 dessin translate 52 0
