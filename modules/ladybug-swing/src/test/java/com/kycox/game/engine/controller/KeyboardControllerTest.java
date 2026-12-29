@@ -362,6 +362,14 @@ class KeyboardControllerTest {
 		assertThat(ghost.isCamouflage()).isNotEqualTo(before);
 	}
 
+	/** Dans le menu, Entrée valide l'entrée choisie : elle n'y bascule pas le debug. */
+	@Test
+	void enterDoesNotSwitchTheDebugModeInTheMenu() {
+		var before = preferences().isDebugMode();
+		press(KeyEvent.VK_ENTER);
+		assertThat(preferences().isDebugMode()).isEqualTo(before);
+	}
+
 	@Test
 	void enterSwitchesTheDebugModeInGame() {
 		startLevelOne();

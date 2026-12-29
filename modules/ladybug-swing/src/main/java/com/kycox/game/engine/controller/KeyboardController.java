@@ -196,10 +196,10 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	}
 
 	/**
-	 * La salle : chaque groupe de touches (flèches, ZQSD, IJKL) entre par sa
-	 * première touche, puis choisit son personnage (gauche, droite) et, s'il
-	 * organise, le nombre de Ladybug (haut, bas). Espace fait entrer les flèches,
-	 * Entrée lance la partie et Échap revient au menu.
+	 * La salle du serveur : gauche et droite changent de personnage, haut et bas le
+	 * nombre de Ladybug, Espace prend un personnage puis dit « prêt », Entrée lance la
+	 * partie. La salle du poste se règle à la souris et ignore ces touches. Échap
+	 * quitte l'une comme l'autre.
 	 */
 	private void manageKeysInRoom(int keyCode) {
 		DirectionKeys.of(keyCode).ifPresent(key -> room.apply(key.group(), key.direction()));

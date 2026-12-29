@@ -221,3 +221,10 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - Le cadre « Multijoueur » montre « Jouer » grisé sous « Créer », sans zone de clic : la partie se lance depuis la salle. « Créer » et « Jouer » prennent toute la largeur, comme sous « Sur ce poste ».
 
 - 28/12/2026 — La police du bureau (`pac-font`) n’a ni chiffres ni « ? » : elle dessine des figures et un logo à la place. Tout texte écrit avec elle évite ces caractères (chiffres romains) ; un test qui remplace `CenteredText` ne voit pas ce défaut, seul un rendu de la police le montre.
+
+## Score de mutation de swing : 79 % puis 98 % (29/12/2026)
+- **Cause de la baisse** (73/83 le 25/12, 72/91 le 26/12) : la salle du poste est passée à la souris et ses tests clavier ont été retirés, alors que la salle du serveur (`OnlineRoom`) suit encore ces touches.
+- **Leçon** : avant de retirer un test parce qu'une implémentation ne réagit plus, chercher les autres implémentations de l'interface ; tester le contrôleur avec un simulacre de l'interface, pas avec une seule salle.
+- **Leçon** : `allSatisfy` réussit sur une liste vide ; vérifier aussi la taille.
+- **Laissés de côté** (89/91) : l'ouverture réelle de la boîte de dialogue de `StartupFailure` et son appel, sans écran sur GitHub.
+- **PIT sur une branche** : `gh workflow run mutation.yml --ref <branche>` (environ 25 min), puis comparer les `mutations.xml` mutant par mutant, pas seulement le pourcentage.
