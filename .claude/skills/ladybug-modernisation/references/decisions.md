@@ -240,3 +240,9 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Pas d'état du jeu en plus** : l'intro vit dans `engine.view.intro` (swing) ; la boucle du jeu ne démarre qu'à sa fin, donc la manette, lue par la boucle, ne peut pas la passer.
 - **Leçon** : passer un écran au relâchement de la touche, pas à l'appui : la répétition d'une touche tenue irait à l'écran suivant.
 - **Leçon** : sans fenêtre, Swing ne livre pas les touches envoyées par `dispatchEvent` ; dans un test, appeler les écouteurs du composant.
+
+## L'intro C'hoari Kylo sur la page web (Frédéric, 29/12/2026)
+- **Décision** : la même intro qu'au bureau, une fois par onglet ; ni pour un invité (lien de partie), ni si l'appareil évite les animations. **Une amélioration du jeu vaut pour toutes les versions** (bureau, web, bientôt Android) : règle ajoutée à `CLAUDE.md`.
+- **Tracés et durées en double**, en Java et en TypeScript : `desktop.test.ts` lit le code Java et échoue si un seul côté change. Pour Android (libGDX, sans `java.awt`), prévoir une source commune.
+- **Leçon** : le navigateur n'annonce une manette qu'une fois (`gamepadconnected`) ; un écouteur posé plus tard doit aussi regarder les manettes déjà là.
+- **Leçon** : passer un écran au `click`, pas au `touchend` : sur un téléphone, le clic qui suit irait au bouton placé dessous.
