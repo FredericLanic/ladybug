@@ -37,6 +37,19 @@ describe('manette', () => {
     expect(pad.isRead()).toBe(false);
   });
 
+  it('lit une manette branchée avant elle, sans compter le bouton tenu', () => {
+    const pad = fakePad();
+    pad.connect({ buttons: ['A'] });
+    const pressed = vi.fn();
+    pad.plug({ pressed, released: vi.fn(), pushed: vi.fn(), steered: vi.fn() });
+
+    pad.hold({ buttons: ['A'] });
+    expect(pressed).not.toHaveBeenCalled();
+    pad.hold({});
+    pad.hold({ buttons: ['B'] });
+    expect(pressed.mock.calls).toStrictEqual([['B']]);
+  });
+
   it.each(['A', 'B', 'VIEW', 'MENU', 'UP', 'DOWN', 'LEFT', 'RIGHT'] as const)('signale %s une seule fois tant qu’il est tenu', (button) => {
     const { pad, pressed, released } = setUp();
     pad.connect();

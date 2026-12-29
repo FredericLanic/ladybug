@@ -159,10 +159,15 @@ function findPad(browser: PadBrowser): PadState | undefined {
 export function listenGamepad(target: PadTarget, browser: PadBrowser, listener: PadListener): Rumble {
   const read = createReader(browser, listener);
   let stop: (() => void) | null = null;
-
-  target.addEventListener('gamepadconnected', () => {
+  const start = () => {
     stop ??= browser.every(read, READ_MS);
-  });
+  };
+
+  target.addEventListener('gamepadconnected', start);
+  // déjà branchée, pendant l'intro par exemple : le navigateur ne l'annoncera plus
+  if (findPad(browser) !== undefined) {
+    start();
+  }
   target.addEventListener('gamepaddisconnected', () => {
     // relâche les boutons de la manette partie
     read();
