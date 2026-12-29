@@ -70,3 +70,4 @@
 - 22/12/2026 : menu du bureau (#328) et salles (#329) au rendu de la page web : fenêtre sans labyrinthe, police simple, cadres de 300 px, formulaire en ligne avec le nombre de joueurs ; suite possible : survol et saisie du code, `ScreenFrame`.
 - 25/12/2026 : sur le bureau, Multijoueur, Paramètres et Crédits s'ouvrent sous leur entrée (PR #338).
 - 26/12/2026 : menus et salles du bureau à la souris, coller le code de session avec Ctrl+V ou Cmd+V (PR #339).
+- 29/12/2026 : départ commun au web et au bureau (« Niveau », « Prêt ? », 3, 2, 1), protocole 12 (PR #347) ; « Prêt » en salle en ligne (#345), « Code d’accès requis » (#346).
