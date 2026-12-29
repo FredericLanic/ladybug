@@ -7,8 +7,8 @@
 #   2. envoi du tag et d'une branche release-X.Y.Z avec les deux commits. Rien n'est poussé
 #      sur develop, protégée (PR et CI obligatoires) : la PR release-X.Y.Z → develop
 #      s'ouvre ensuite depuis le compte de Frédéric, pour que la CI tourne ;
-#   3. reconstruction du jar depuis le tag ;
-#   4. GitHub Release avec le jar en pièce jointe (page « Releases » du dépôt).
+#   3. reconstruction des deux jars (jeu de bureau et serveur web) depuis le tag ;
+#   4. GitHub Release avec les deux jars en pièces jointes (page « Releases » du dépôt).
 # Pas de dépôt Maven (GitHub Packages) : Ladybug est un jeu, pas une bibliothèque.
 #
 # « Essai à blanc » coché : tout est simulé (versions, tests, tag), rien n'est poussé ni publié.
@@ -82,13 +82,14 @@ jobs:
       if: ${{ !inputs.dryRun }}
       run: git push origin "v$RELEASE_VERSION" "HEAD:refs/heads/release-$RELEASE_VERSION"
 
-    # Le jar publié est reconstruit depuis le tag : il correspond exactement à la version
-    - name: Build jar from tag
+    # Les jars publiés sont reconstruits depuis le tag : ils correspondent exactement à la version
+    - name: Build jars from tag
       if: ${{ !inputs.dryRun }}
       run: |
         git checkout "v$RELEASE_VERSION"
         mvn -B clean package -DskipTests
-        ls -l modules/ladybug-swing/target/ladybug-$RELEASE_VERSION.jar
+        ls -l modules/ladybug-swing/target/ladybug-$RELEASE_VERSION.jar \
+          modules/ladybug-server/target/ladybug-server-$RELEASE_VERSION.jar
 
     - name: Publish GitHub Release
       if: ${{ !inputs.dryRun }}
@@ -97,4 +98,7 @@ jobs:
         tag_name: v${{ inputs.releaseVersion }}
         name: Ladybug ${{ inputs.releaseVersion }}
         generate_release_notes: true
-        files: modules/ladybug-swing/target/ladybug-${{ inputs.releaseVersion }}.jar
+        fail_on_unmatched_files: true
+        files: |
+          modules/ladybug-swing/target/ladybug-${{ inputs.releaseVersion }}.jar
+          modules/ladybug-server/target/ladybug-server-${{ inputs.releaseVersion }}.jar

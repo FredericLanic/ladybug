@@ -3,6 +3,24 @@ I wrote "Ladybug" as a Java application to relearn Java and get to know it bette
 
 I tried to apply a few nice programming techniques: the MVC architecture pattern, the Spring framework, design patterns, class hierarchies, polymorphism, threads....
 
+# What's new in 0.10.0
+
+* **Ladybug in the browser**: alone, or with friends through a session code or an invitation link, with the sounds and the Xbox gamepad.
+* **The desktop game joins the web**: the "Multiplayer" menu entry creates or joins a session on a Ladybug server (see [Playing online from the desktop game](#playing-online-from-the-desktop-game)).
+* **Up to 4 Ladybugs in the same game**: the computer plays the ones nobody has chosen.
+* **Play as a ghost**: catching a Ladybug wins a life; a ghost with no life left is taken over by the computer.
+* **First-person view** (`F8`, desktop game), when only one person plays on the computer.
+* **New desktop menu**: keyboard, mouse or gamepad, with the lamp and the starting level to choose.
+* **A real ending**: complete level 30 and you win.
+* **New atmosphere**: C'hoari Kylo intro, countdown before the start, new sounds and menu music, redrawn fruits.
+* **In English and in French**, on the desktop and on the web.
+* **The ghosts have new names**: Krok, Fizz, Blub and Zorg.
+
+To play: download the jars from the [Releases](https://github.com/FredericLanic/ladybug/releases) page; you only need Java 21.
+
+* desktop game: `java -jar ladybug-0.10.0.jar`
+* web server: `java -jar ladybug-server-0.10.0.jar`, then open http://localhost:8080
+
 # What is the goal of the game?
 
 You are Ladybug, and you have only one goal in life: eating pellets. You are hungry for pellets. To do so, you put on your favourite blue OX T-shirt, which gives you the strength and the will to move through the levels.
@@ -67,7 +85,7 @@ Here are the keyboard controls you will use
 |------|-------------|
 | Arrows | Change Ladybug's direction |
 | Z Q S D | Change the ghost's direction (two-player mode) |
-| Arrows, Enter or Space | Move in the main menu and choose: solo, several players on this PC, settings, credits |
+| Arrows, Enter or Space | Move in the main menu and choose: solo, several players on this PC, online multiplayer, settings, credits (the mouse works too) |
 | Escape or Backspace | Go back in the menu; on the main screen, leave the game |
 | F1 | Show the help |
 | F2 | Sound (on/off) |
@@ -76,13 +94,14 @@ Here are the keyboard controls you will use
 | F5 | Put on / take off the ghosts' hat |
 | F6 | "Lamp on" mode (on/off) during the game |
 | F7 | Ghost camouflage (on/off) |
+| F8 | First-person view (on/off), when only one person plays on the computer |
 | P or Pause | Pause / resume the level (P: for Mac keyboards) |
 | ESC | End the level or leave the game |
 | Enter | Switch the game to "debug" mode (outside the menu) |
 
 I leave you the pleasure of guessing which XboxOne gamepad buttons go with these actions.
 
-Tip: if you use an XboxOne gamepad, plug it in with USB. You can plug in two XboxOne gamepads and use them in two-player mode.
+Tip: if you use an XboxOne gamepad, plug it in with USB. You can plug in several gamepads, one per player.
 
 # A few words about the project itself
 
@@ -100,7 +119,7 @@ In short, the build produces a Spring Boot fat jar: a jar containing all the dep
 modules/ladybug-core      the heart of the game, in pure Java: rules, maze, ghosts, score
         ▲                 (no Spring, no Swing, no sound: the compiler enforces it)
 modules/ladybug-spring    the Spring assembly: who creates what, settings, messages, application-context.xml
-        ▲                 (shared with a future server)
+        ▲                 (shared with the web server)
 modules/ladybug-desktop   the base of the PC user interfaces: launch, gamepad, sounds, view computations
         ▲                 (no Swing, no libGDX)
 modules/ladybug-swing     the Swing user interface of the game: screens, views, loop, keyboard
@@ -108,24 +127,33 @@ modules/ladybug-swing     the Swing user interface of the game: screens, views, 
 
 Each module depends on the one above it. The game jar is in `modules/ladybug-swing/target/`.
 
-As of today (December 10, 2026), the project uses **Java 21**, **Spring Boot 3.5** and Maven 3.9 (dependencies come from Maven Central, set up in `.mvn/`).
+As of today (December 29, 2026), the project uses **Java 21**, **Spring Boot 3.5** and Maven 3.9 (dependencies come from Maven Central, set up in `.mvn/`).
 
-The command to start the game is:
+The command to start the game is (`X.Y.Z`: the version written in `pom.xml`):
 
-**java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar**
+**java -jar modules/ladybug-swing/target/ladybug-X.Y.Z.jar**
 
 The game opens on the screen where the mouse is.
 
-### The web server (work in progress)
+### The web server
 After the build, the command to start the server is:
 
 ```
-java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
+java -jar modules/ladybug-server/target/ladybug-server-X.Y.Z.jar
 ```
 
-The page is then at http://localhost:8080, from the same machine only. It shows the game with line walls and its animations; tile renderings and sounds will come later. The menu offers a Solo game, or a game with friends: you create a session and send its code or its link ([details, and playing on the same Wi-Fi](doc/serveur-web.md), in French). The `Enter` key shows the debug mode (hidden areas only if the server is started with `-Dladybug.debug=true`, not to be done online). `Ctrl+C` stops the server.
+The page is then at http://localhost:8080, from the same machine only. It shows the game with line walls, its animations and its sounds; the tile renderings only exist in the desktop game. The menu offers a Solo game, or a game with friends: you create a session and send its code or its link ([details, and playing on the same Wi-Fi](doc/serveur-web.md), in French). The `Enter` key shows the debug mode (hidden areas only if the server is started with `-Dladybug.debug=true`, not to be done online). `Ctrl+C` stops the server.
 
-The server uses three more modules: `ladybug-protocol` (the messages exchanged with the browser), `ladybug-web` (the page, in TypeScript) and `ladybug-server`. Maven downloads Node on the first build: nothing else to install.
+The web version uses three more modules: `ladybug-protocol` (the messages exchanged with the browser), `ladybug-web` (the page, in TypeScript) and `ladybug-server`. Maven downloads Node on the first build: nothing else to install. A last module, `ladybug-client`, lets the desktop game talk to the server.
+
+### Playing online from the desktop game
+The "Multiplayer" menu entry needs the address of a Ladybug server, given before starting the game:
+
+```
+java -Dladybug.online.url=http://localhost:8080 -jar ladybug-X.Y.Z.jar
+```
+
+The `LADYBUG_ONLINE_URL` environment variable works too. If the server asks for an access code, put it in the `LADYBUG_ACCESS_CODE` environment variable, or in a `ladybug-access-code.txt` file next to the game. Without an address, the menu says that no server is set. The game and the server must be of the same version.
 
 ## Customise the game
 
@@ -142,8 +170,8 @@ Game properties: /Users/moi/ladybug/ladybug.properties (external, overrides the 
 This Spring file describes the ghosts: their class, colour, behaviour (`CALM`, `AGGRESSIVE`, `SMART`), speed and the list of the group (`GroupGhost`). To change it, take the one in the jar, then start the game from the same folder:
 
 ```
-unzip -p modules/ladybug-spring/target/ladybug-spring-0.10.0-SNAPSHOT.jar application-context.xml > application-context.xml
-java -jar modules/ladybug-swing/target/ladybug-0.10.0-SNAPSHOT.jar
+unzip -p modules/ladybug-spring/target/ladybug-spring-X.Y.Z.jar application-context.xml > application-context.xml
+java -jar modules/ladybug-swing/target/ladybug-X.Y.Z.jar
 ```
 
 Example: remove `<ref bean="Zorg" />` from the `GroupGhost` list to play against three ghosts. To use a file stored elsewhere: `--ladybug.config=file:/path/to/my-context.xml`.
@@ -169,7 +197,7 @@ An `application.properties` file placed next to the game accepts all Spring Boot
 | Option | Role |
 |---|---|
 | `--ladybug.config=file:…` | forces an `application-context.xml` file |
-| `--ladybug.mode=LOCAL` | launch mode (the only one for now; hosting and joining a game will come later) |
+| `--ladybug.mode=LOCAL` | launch mode (the only one for now; to join a server, see [Playing online](#playing-online-from-the-desktop-game)) |
 | `-Dladybug.seed=123` (before `-jar`) | replays the same randomness: the seed is written in the logs for each game |
 | `-Dladybug.rendering=LINES_RENDERING` (before `-jar`) | forces the wall style instead of picking it at random |
 
@@ -184,7 +212,7 @@ A version is published from GitHub, without installing anything: **Actions** tab
 2. Keep **"Dry run"** (« Essai à blanc ») ticked for a first pass: everything is simulated, nothing is pushed. Untick it afterwards to publish for real.
 3. The workflow pushes a `release-X.Y.Z` branch: open a pull request from it to `develop`, and merge it. The pom moves to the next version there.
 
-The workflow runs the tests, puts the `v0.8.0` tag, then creates the version page in **Releases**, with the jar to download. Players only need Java 21: `java -jar ladybug-0.8.0.jar`.
+The workflow runs the tests, puts the `v0.8.0` tag, then creates the version page in **Releases**, with two jars to download: the desktop game (`ladybug-X.Y.Z.jar`) and the web server (`ladybug-server-X.Y.Z.jar`). Players only need Java 21.
 
 ## Developing Ladybug
 I developed it with Eclipse; I currently use version 2022-03. I do not think the version matters much.
@@ -238,8 +266,8 @@ See my application of the [mvc](/readme/architecture/mvc.jpg) design pattern to 
 ### Technical ideas
 * change the Observer pattern with Java 9+ (maybe with listeners): **done** (step 4), it is now Spring events (`EventGameModel`) and the picture of the game, see [ARCHITECTURE.md](ARCHITECTURE.md)
 * review how the game is launched. It is not a very academic way for a Spring project. **Done** (step 2): startup by Spring Boot (`Application`, `MainLadybug`), externalised settings.
-* write unit tests with JUnit: **done**, more than 1,100 tests (core, Spring assembly, desktop, swing), plus a golden master and a nightly robot (see [ARCHITECTURE.md](ARCHITECTURE.md))
-* prepare a core without Spring or Swing, as Maven modules: **done** (step 8.5), `ladybug-core`, `ladybug-spring`, `ladybug-desktop` and `ladybug-swing`; the goal is to be able to plug in a server one day
+* write unit tests with JUnit: **done**, more than 2,300 Java tests and 300 TypeScript tests, plus a golden master and a nightly robot (see [ARCHITECTURE.md](ARCHITECTURE.md))
+* prepare a core without Spring or Swing, as Maven modules: **done** (step 8.5), `ladybug-core`, `ladybug-spring`, `ladybug-desktop` and `ladybug-swing`; the web server is now plugged into it
 * check the project automatically: **done**, on each pull request the build runs on Windows, Linux and macOS, with Sonar (quality and coverage); at night, mutation tests (PIT) and a robot playing 20 complete games; CodeQL watches security (see [ARCHITECTURE.md](ARCHITECTURE.md))
 
 ### Improvements / bugs found
