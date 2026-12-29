@@ -62,6 +62,8 @@ const COPIED_MS = 1500;
 const SHOWN_LIVES = 5;
 /** Le plus grand nombre de Ladybug dans une partie. */
 const MAX_LADYBUGS = 4;
+/** Le nombre de joueurs d'une session neuve ; l'organisateur le change dans la salle. */
+const NEW_SESSION_PLAYERS = 2;
 
 export interface PageElements {
   info: Pick<HTMLElement, 'textContent'>;
@@ -70,8 +72,6 @@ export interface PageElements {
   room: Pick<HTMLElement, 'hidden'>;
   /** Dans la partie commune : créer une session ou en rejoindre une. */
   lobbyForm: Pick<HTMLElement, 'hidden'>;
-  /** Le nombre de joueurs de la session à créer. */
-  newSize: Pick<HTMLSelectElement, 'value' | 'replaceChildren'>;
   create: Pick<HTMLButtonElement, 'disabled' | 'addEventListener'>;
   joinForm: Pick<HTMLFormElement, 'addEventListener'>;
   code: Pick<HTMLInputElement, 'value'>;
@@ -153,17 +153,15 @@ export function startPage(
   // les images ne sont refaites que si un fantôme de plus est connu
   let drawnColors = '';
 
+  /** Les choix d'un nombre, de 1 à ce maximum. */
+  const countOptions = (max: number) =>
+    Array.from({ length: max }, (_, index) => elements.newOption(String(index + 1), String(index + 1)));
+
   // les listes ne sont pas refaites à chaque image : 25 fois par seconde, le choix serait perdu
   const listRoom = (room: LobbyState) => {
-    const sizes = Array.from({ length: room.maxPlayers }, (_, index) => String(index + 1));
-    elements.size.replaceChildren(
-      elements.newOption('0', t('choose')),
-      ...sizes.map((size) => elements.newOption(size, size)),
-    );
+    elements.size.replaceChildren(elements.newOption('0', t('choose')), ...countOptions(room.maxPlayers));
     elements.size.value = String(room.expectedPlayers);
-    elements.ladybugCount.replaceChildren(
-      ...Array.from({ length: MAX_LADYBUGS }, (_, index) => elements.newOption(String(index + 1), String(index + 1))),
-    );
+    elements.ladybugCount.replaceChildren(...countOptions(MAX_LADYBUGS));
     elements.ladybugCount.value = String(room.ladybugs.length);
     elements.character.replaceChildren(
       ...room.characters.map((name) => elements.newOption(name, name)),
@@ -395,10 +393,8 @@ export function startPage(
   copies(elements.copyCode, elements.sessionCode);
   copies(elements.copyLink, elements.link);
 
-  elements.newSize.replaceChildren(...['1', '2', '3', '4'].map((size) => elements.newOption(size, size)));
-  elements.newSize.value = '2';
   elements.create.addEventListener('click', () => {
-    send({ type: 'createSession', expectedPlayers: Number(elements.newSize.value), settings: menu.settings() });
+    send({ type: 'createSession', expectedPlayers: NEW_SESSION_PLAYERS, settings: menu.settings() });
     show(request(session, 'session'));
   });
   elements.joinForm.addEventListener('submit', (event) => {
