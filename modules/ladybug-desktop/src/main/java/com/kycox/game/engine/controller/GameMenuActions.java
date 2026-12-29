@@ -30,6 +30,8 @@ import java.util.function.Consumer;
 @GuiComponent
 public class GameMenuActions implements MenuActions {
 	private static final int SOLO_LADYBUGS = 1;
+	/** Une session neuve attend deux joueurs, comme sur la page web ; le serveur y met un Ladybug par défaut. */
+	private static final int NEW_SESSION_PLAYERS = 2;
 
 	private final GameModel gameModel;
 
@@ -68,21 +70,9 @@ public class GameMenuActions implements MenuActions {
 	}
 
 	@Override
-	public void createOnline(MenuSettings settings, int expectedPlayers, int ladybugs,
-	        Consumer<OnlineProgress> progress) {
-		connector.connect(session -> session.createSession(expectedPlayers,
-		        new GameSettings(settings.litLamp(), settings.startLevel())), askingForLadybugs(ladybugs, progress));
-	}
-
-	/** La création ne dit pas le nombre de Ladybug : il est demandé une fois dans la session. */
-	private Consumer<OnlineProgress> askingForLadybugs(int ladybugs, Consumer<OnlineProgress> menuProgress) {
-		var entering = enteringTheRoom(menuProgress);
-		return progress -> {
-			if (progress == OnlineProgress.CONNECTED) {
-				connector.session().ifPresent(session -> session.chooseLadybugCount(ladybugs));
-			}
-			entering.accept(progress);
-		};
+	public void createOnline(MenuSettings settings, Consumer<OnlineProgress> progress) {
+		connector.connect(session -> session.createSession(NEW_SESSION_PLAYERS,
+		        new GameSettings(settings.litLamp(), settings.startLevel())), enteringTheRoom(progress));
 	}
 
 	@Override

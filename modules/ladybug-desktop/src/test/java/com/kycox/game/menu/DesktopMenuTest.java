@@ -29,7 +29,6 @@ import static com.kycox.game.menu.MenuCommand.RIGHT;
 import static com.kycox.game.menu.MenuCommand.UP;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -194,7 +193,7 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void theOnlineCursorGoesBetweenTheTwoFrames() {
+	void theOnlineCursorGoesBetweenTheTwoButtons() {
 		openOnline();
 
 		apply(DOWN);
@@ -206,39 +205,17 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void leftAndRightChangeThePlayersOfTheNewSessionWithinItsLimits() {
+	void leftAndRightOnCreateLeaveTheCodeAlone() {
 		openOnline();
-		assertThat(menu.onlinePlayers()).isEqualTo(2);
+		menu.clickCode();
+		menu.type('K');
+		apply(UP);
+		var cursor = menu.code().cursor();
 
-		apply(RIGHT, RIGHT, RIGHT);
-		assertThat(menu.onlinePlayers()).isEqualTo(DesktopMenu.MAX_ONLINE_PLAYERS);
+		apply(LEFT, LEFT);
 
-		apply(LEFT, LEFT, LEFT, LEFT);
-		assertThat(menu.onlinePlayers()).isEqualTo(1);
-	}
-
-	@Test
-	void clickingThePlayersChoosesTheFrameAndTakesTheNextNumber() {
-		openOnline();
-		apply(DOWN);
-
-		menu.clickPlayers(1);
-
+		assertThat(menu.code().cursor()).isEqualTo(cursor);
 		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.CREATE);
-		assertThat(menu.onlinePlayers()).isEqualTo(3);
-	}
-
-	@Test
-	void theLadybugsOfASessionStayBetweenOneAndTheMaximum() {
-		openOnline();
-
-		menu.clickLadybugs(-1);
-		assertThat(menu.onlineLadybugs()).isEqualTo(1);
-
-		for (var i = 0; i < 5; i++) {
-			menu.clickLadybugs(1);
-		}
-		assertThat(menu.onlineLadybugs()).isEqualTo(DesktopMenu.MAX_ONLINE_LADYBUGS);
 	}
 
 	@Test
@@ -265,14 +242,11 @@ class DesktopMenuTest {
 	}
 
 	@Test
-	void thePlayersAndCodeClicksAreIgnoredWhileTheFramesAreClosed() {
-		menu.clickPlayers(1);
-		menu.clickLadybugs(1);
+	void theCodeClickIsIgnoredWhileTheFrameIsClosed() {
 		menu.clickCode();
 
-		assertThat(menu.onlinePlayers()).isEqualTo(2);
-		assertThat(menu.onlineLadybugs()).isEqualTo(1);
 		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.CREATE);
+		assertThat(menu.isEnteringCode()).isFalse();
 	}
 
 	@Test
@@ -338,7 +312,7 @@ class DesktopMenuTest {
 		menu.click(WEB_MULTIPLAYER);
 
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.MAIN);
-		verify(actions, never()).createOnline(any(), anyInt(), anyInt(), any());
+		verify(actions, never()).createOnline(any(), any());
 	}
 
 	@Test
@@ -366,7 +340,7 @@ class DesktopMenuTest {
 
 		apply(CONFIRM);
 
-		verify(actions).createOnline(eq(menu.settings()), eq(2), eq(1), any());
+		verify(actions).createOnline(eq(menu.settings()), any());
 		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_STATUS);
 		assertThat(menu.progress()).isEqualTo(OnlineProgress.CONNECTING);
 	}

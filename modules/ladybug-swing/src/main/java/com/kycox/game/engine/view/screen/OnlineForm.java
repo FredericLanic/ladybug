@@ -26,18 +26,15 @@ import com.kycox.game.menu.DesktopMenu;
 import com.kycox.game.menu.DesktopMenu.OnlineEntry;
 
 /**
- * Le cadre qui s'ouvre sous « Multijoueur » : les nombres de joueurs et de Ladybug, « Code [____] [Rejoindre] », puis
- * « Créer », « Jouer » et, pendant la connexion, où elle en est. Le bouton choisi est rempli de bleu ;
- * « Rejoindre » reste grisé tant que le code est incomplet, et « Jouer » tant qu'il n'y a pas de salle.
+ * Le cadre qui s'ouvre sous « Multijoueur », comme sur la page web : « Créer une session », puis « Code session [____]
+ * [Rejoindre] » et, pendant la connexion, où elle en est. Le bouton choisi est rempli de bleu ; « Rejoindre » reste
+ * grisé tant que le code est incomplet.
  */
 final class OnlineForm {
 	/** Les lignes du cadre, sans l'état de la connexion. */
-	private static final int FORM_ROWS = 5;
-	private static final int PLAYERS_ROW = 0;
-	private static final int LADYBUGS_ROW = 1;
-	private static final int JOIN_ROW = 2;
-	private static final int CREATE_ROW = 3;
-	private static final int PLAY_ROW = 4;
+	private static final int FORM_ROWS = 2;
+	private static final int CREATE_ROW = 0;
+	private static final int JOIN_ROW = 1;
 	private static final int GAP = 8;
 	private static final int CODE_WIDTH = 72;
 	private static final int BUTTON_WIDTH = 100;
@@ -49,7 +46,6 @@ final class OnlineForm {
 	private final DesktopMenu menu;
 	private final CenteredText labels;
 	private final ControlBox controlBox;
-	private final CountRow countRow;
 	private final ScreenMessages messages;
 	private final ClickZones clickZones;
 
@@ -57,7 +53,6 @@ final class OnlineForm {
 		this.menu = menu;
 		this.labels = labels;
 		this.controlBox = new ControlBox(labels.withFont(MenuLayout.CONTROL_FONT));
-		this.countRow = new CountRow(labels, clickZones);
 		this.messages = messages;
 		this.clickZones = clickZones;
 	}
@@ -69,30 +64,10 @@ final class OnlineForm {
 	int draw(Graphics2D g2d, ScreenFrame frame, int top, Optional<Status> status) {
 		var box = new RoomFrame(frame, top, FORM_ROWS + (status.isPresent() ? 1 : 0));
 		box.draw(g2d);
-		countRow.draw(g2d, box.row(PLAYERS_ROW), messages.get("room.players"), players());
-		countRow.draw(g2d, box.row(LADYBUGS_ROW), messages.get("room.ladybugs"), ladybugs());
-		drawJoin(g2d, box.row(JOIN_ROW));
 		drawCreate(g2d, box.row(CREATE_ROW));
-		drawPlay(g2d, box.row(PLAY_ROW));
+		drawJoin(g2d, box.row(JOIN_ROW));
 		status.ifPresent(line -> drawStatus(g2d, frame, box.row(FORM_ROWS), line));
 		return box.bottom();
-	}
-
-	private Counter players() {
-		var count = menu.onlinePlayers();
-		return new Counter(count, sign(count > 1, () -> menu.clickPlayers(-1)),
-		        sign(count < DesktopMenu.MAX_ONLINE_PLAYERS, () -> menu.clickPlayers(1)));
-	}
-
-	private Counter ladybugs() {
-		var count = menu.onlineLadybugs();
-		return new Counter(count, sign(count > 1, () -> menu.clickLadybugs(-1)),
-		        sign(count < DesktopMenu.MAX_ONLINE_LADYBUGS, () -> menu.clickLadybugs(1)));
-	}
-
-	/** Pendant la connexion, les nombres sont déjà partis : plus aucun signe ne sert. */
-	private Optional<Runnable> sign(boolean useful, Runnable action) {
-		return Counter.when(useful && menu.screen() == DesktopMenu.Screen.ONLINE, action);
 	}
 
 	private void drawJoin(Graphics2D g2d, Bounds row) {
@@ -121,11 +96,6 @@ final class OnlineForm {
 		controlBox.draw(g2d, row, messages.get("menu.online.create"),
 		        stateOf(menu.selectedOnlineEntry() == OnlineEntry.CREATE));
 		clickZones.add(row, () -> menu.hover(OnlineEntry.CREATE), () -> menu.click(OnlineEntry.CREATE));
-	}
-
-	/** La partie se lance depuis la salle : d'ici là, le bouton est montré sans pouvoir servir. */
-	private void drawPlay(Graphics2D g2d, Bounds row) {
-		controlBox.draw(g2d, row, messages.get("room.play"), ControlBox.State.DISABLED);
 	}
 
 	/** « Rejoindre » est à droite, à côté du code. */

@@ -30,18 +30,18 @@ public interface MenuActions {
 	boolean isOnlineAvailable();
 
 	/**
-	 * Se connecte au serveur et y crée une session attendant ce nombre de joueurs. Rend la main tout de suite ;
+	 * Se connecte au serveur et y crée une session. Rend la main tout de suite ;
 	 * l'avancement arrive par {@code progress}, sur le fil de l'affichage.
 	 */
-	void createOnline(MenuSettings settings, int expectedPlayers, int ladybugs, Consumer<OnlineProgress> progress);
+	void createOnline(MenuSettings settings, Consumer<OnlineProgress> progress);
 
 	/** Se connecte au serveur et y rejoint la session de ce code ; même contrat que {@link #createOnline}. */
 	void joinOnline(String code, Consumer<OnlineProgress> progress);
 
-	/** Abandonne la connexion en cours, ou quitte la session. */
 	/** Quitte la salle montrée, celle du poste ou celle du serveur. */
 	void leaveRoom();
 
+	/** Abandonne la connexion en cours, ou quitte la session. */
 	void cancelOnline();
 
 	void quit();

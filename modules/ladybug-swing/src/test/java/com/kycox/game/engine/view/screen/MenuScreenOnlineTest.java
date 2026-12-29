@@ -127,9 +127,8 @@ class MenuScreenOnlineTest {
 
 		screen.draw(g2d, frame);
 
-		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "room.players",
-		        "room.ladybugs", "menu.online.code.label", "menu.online.join", "menu.online.create",
-		        "room.play", "menu.multiplayer.local",
+		assertThat(askedKeys).containsExactly("menu.solo", "menu.multiplayer.web", "menu.online.create",
+		        "menu.online.code.label", "menu.online.join", "menu.multiplayer.local",
 		        "menu.settings", "menu.credits");
 		assertThat(somethingIsDrawn()).isTrue();
 	}
@@ -149,31 +148,9 @@ class MenuScreenOnlineTest {
 		return MenuLayout.boxTopFrom(MenuLayout.firstBoxTop(frame), 2) + MenuLayout.SECTION_GAP;
 	}
 
-	/** Le milieu d'une ligne du cadre : joueurs 0, Ladybug 1, code 2, créer 3, jouer 4. */
+	/** Le milieu d'une ligne du cadre : créer 0, code 1. */
 	private int rowCenter(int row) {
 		return createFrameTop() + 26 + 40 * row;
-	}
-
-	@Test
-	void theSignsAndTheCreateButtonAreZones() {
-		openOnline();
-		screen.draw(g2d, frame);
-
-		zones.click(frame.width() / 2 + 126, rowCenter(0)); // « + » des joueurs
-		zones.click(frame.width() / 2 + 126, rowCenter(1)); // « + » des Ladybug
-		zones.click(frame.width() / 2 + 90, rowCenter(3)); // « Créer »
-
-		verify(actions).createOnline(eq(menu.settings()), eq(3), eq(2), any());
-	}
-
-	@Test
-	void theSignsDoNothingWhileConnecting() {
-		openOnline();
-		apply(MenuCommand.CONFIRM);
-		screen.draw(g2d, frame);
-
-		assertThat(zones.click(frame.width() / 2 + 126, rowCenter(0))).isFalse();
-		assertThat(zones.click(frame.width() / 2 + 126, rowCenter(1))).isFalse();
 	}
 
 	@Test
@@ -181,7 +158,7 @@ class MenuScreenOnlineTest {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		clickAlongTheRow(2, 0, () -> menu.isEnteringCode());
+		clickAlongTheRow(1, 0, () -> menu.isEnteringCode());
 
 		assertThat(menu.selectedOnlineEntry()).isEqualTo(DesktopMenu.OnlineEntry.JOIN);
 	}
@@ -193,7 +170,7 @@ class MenuScreenOnlineTest {
 		menu.type('K');
 		screen.draw(g2d, frame);
 
-		assertThat(zones.click(frame.width() / 2 + 90, rowCenter(2))).isFalse();
+		assertThat(zones.click(frame.width() / 2 + 90, rowCenter(1))).isFalse();
 	}
 
 	@Test
@@ -203,7 +180,7 @@ class MenuScreenOnlineTest {
 		"K3M9".chars().forEach(letter -> menu.type((char) letter));
 		screen.draw(g2d, frame);
 
-		zones.click(frame.width() / 2 + 90, rowCenter(2));
+		zones.click(frame.width() / 2 + 90, rowCenter(1));
 
 		verify(actions).joinOnline(eq("K3M9"), any());
 	}
@@ -213,18 +190,9 @@ class MenuScreenOnlineTest {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		zones.click(frame.width() / 2 - 130, rowCenter(3));
+		zones.click(frame.width() / 2 - 130, rowCenter(0));
 
-		verify(actions).createOnline(eq(menu.settings()), eq(2), eq(1), any());
-	}
-
-	@Test
-	void thePlayButtonCannotBeClickedBeforeTheRoom() {
-		openOnline();
-		screen.draw(g2d, frame);
-
-		assertThat(zones.click(frame.width() / 2 + 90, rowCenter(4))).isFalse();
-		assertThat(askedKeys).contains("room.play");
+		verify(actions).createOnline(eq(menu.settings()), any());
 	}
 
 	@Test
@@ -232,7 +200,7 @@ class MenuScreenOnlineTest {
 		openOnline();
 		screen.draw(g2d, frame);
 
-		var formHeight = 212;
+		var formHeight = 92;
 		var belowTheFrame = createFrameTop() + formHeight + MenuLayout.SECTION_GAP;
 		var creditsTop = MenuLayout.boxTopFrom(belowTheFrame, 2);
 
@@ -284,7 +252,7 @@ class MenuScreenOnlineTest {
 		screen.draw(g2d, frame);
 
 		assertThat(askedKeys).contains("menu.solo", "menu.multiplayer.local", "menu.multiplayer.web", "menu.settings",
-		        "menu.credits", "room.players", "menu.online.create", "menu.online.code.label",
+		        "menu.credits", "menu.online.create", "menu.online.code.label",
 		        "menu.online.join");
 		assertThat(askedKeys).doesNotContain("f1ForHelp");
 	}
