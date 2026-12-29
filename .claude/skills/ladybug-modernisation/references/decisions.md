@@ -228,3 +228,9 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Leçon** : `allSatisfy` réussit sur une liste vide ; vérifier aussi la taille.
 - **Laissés de côté** (89/91) : l'ouverture réelle de la boîte de dialogue de `StartupFailure` et son appel, sans écran sur GitHub.
 - **PIT sur une branche** : `gh workflow run mutation.yml --ref <branche>` (environ 25 min), puis comparer les `mutations.xml` mutant par mutant, pas seulement le pourcentage.
+
+## La manette sur la page web, comme au bureau (Frédéric, 29/12/2026)
+- **Décision** : la page web se pilote à la manette, du menu à la partie. Une manette par page, pas de pause (le serveur ne la connaît pas), pas de changement d'apparence, code de session au clavier.
+- **Écart avec le bureau** : stick en diagonale, la page garde l'axe le plus poussé ; au bureau, la verticale l'emporte.
+- **Leçon** : le serveur coupe un navigateur au-delà de 60 messages par seconde ; tout envoi répété (stick tenu) doit être cadencé.
+- **Leçon** : changer la `value` d'une liste par programme n'émet pas `change` ; l'émettre soi-même.

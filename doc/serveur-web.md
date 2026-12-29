@@ -112,12 +112,29 @@ Un battement dure 40 ms, soit 25 par seconde. Le fil du jeu se réveille toutes 
 | `src/net` | la liaison WebSocket |
 | `src/protocol` | les messages, en TypeScript |
 | `src/game` | ce que la page sait de la partie |
-| `src/input` | le clavier |
+| `src/input` | le clavier et la manette |
 | `src/render` | le dessin avec PixiJS |
 
 La liste des personnages proposés contient Ladybug, puis les fantômes, tels que la salle d'attente les envoie.
 
 Hors partie, le labyrinthe est caché et le menu (`src/ui/menu.ts`) est au centre de l'écran, à une place fixe : ses zones s'ouvrent dessous. Au lancement, le menu disparaît et le labyrinthe prend l'écran ; Échap propose alors de quitter la partie (« Oui » / « Non », le jeu continue pendant la question). Ladybug y est en relief comme au bureau : ses images (`src/assets/ladybug/`) sont composées d'avance, une par position de la bouche et par direction. Au-dessus du titre, Ladybug et les quatre fantômes se poursuivent, les fantômes en ondulant, avec entre eux un écart tiré au hasard à chaque traversée ; chacun accélère et ralentit aussi un peu (`src/ui/chase.ts` ; le reste en CSS, bandes d'images `src/assets/chase-*.png` composées comme au bureau ; immobile si l'appareil réduit les animations). Le titre est suivi de Ladybug (`src/assets/title-ladybug.png`, la vue fixe du bureau : `up2.png` et le logo, tournés vers la droite, éclairés par `BallLighting`). « Multijoueur », ouvert à l'arrivée, propose dans la partie commune de créer une session (1 à 4 joueurs) ou d'en rejoindre une par son code ; dans une session, tant que la partie n'est pas lancée, il montre à l'organisateur seul son code et son lien (`?session=CODE`, suivi une seule fois par chargement de la page), chacun avec une icône de copie (`src/ui/copy.ts`, qui marche aussi en `http` par l'adresse réseau), et la salle d'attente. Pendant la partie, un bandeau sous le labyrinthe donne le niveau, le score et les vies (un rond bleu par vie ; au-delà de 5, leur nombre et un seul rond). Entre deux écrans, un texte s'écrit au milieu du labyrinthe, comme au bureau : « Niveau N » au début d'un niveau (au départ d'une partie, les étapes du départ prennent sa place), « Prochain niveau » à la fin, « Fin du jeu » ou « Victoire ! » à la fin de la partie (`src/ui/announcement.ts`) ; le décompte et la perte de la liaison passent avant. « Paramètres » est réservé à qui organise : le bouton est bloqué pour les invités d'une session, pendant le décompte et dès que la partie est lancée. Quand la partie est finie, le menu revient. Si la liaison avec le serveur se coupe, « Connexion perdue » s'affiche au milieu du labyrinthe. Les sons sont joués par la page (`src/audio/sounds.ts`, Web Audio) d'après la liste portée par chaque image, avec les `.wav` de `ladybug-core` et les règles du bureau ; le navigateur ne les permet qu'après un premier clic ou une première touche, et le bouton 🔊 en haut à gauche les coupe, choix retenu. « Paramètres » retient le mode lampe (à plusieurs : allumée à chaque niveau si la case est cochée, jamais sinon ; en solo la case ne compte pas, la lampe est tirée au hasard à partir du niveau 4) et le niveau de départ, envoyés au clic sur « Solo » ou « Créer » ; l'organisateur d'une session les change jusqu'au lancement, sans que ses invités les voient. « Solo » ouvre une partie privée et, la partie finie, devient « Rejouer ». « Quitter », montré hors de la partie commune, y ramène ; en solo « Multijoueur » est grisé, en session c'est « Solo ». Le serveur ne dit pas dans quelle partie on est : la page le déduit de l’accueil (`welcome`) qui suit sa demande.
+
+### La manette
+
+La page lit une manette Xbox (`src/input/gamepad.ts`, « Gamepad API » du navigateur) ; `src/ui/pad-controls.ts` donne son rôle selon l'écran, `src/ui/pad-navigation.ts` déplace la sélection dans le menu et la salle.
+
+| Bouton | Menu et salle | Partie |
+|---|---|---|
+| Sticks | le gauche choisit, comme la croix | déplacer |
+| Croix | changer d'élément, ou la valeur d'une liste | vers le haut : couper le son |
+| A / B | valider / revenir (ou quitter la salle) | oui / non à « Quitter ? » |
+| ≡ | lancer la partie | rien : le serveur ne connaît pas la pause |
+| ⧉ | tenu : l'aide | « Quitter ? » |
+
+- Une seule manette par page. Le code de session se tape au clavier.
+- Une page qui n'est pas au premier plan ignore la manette.
+- Un stick tenu envoie sa direction dix fois par seconde : au-delà de 60 messages par seconde, le serveur coupe la liaison.
+- Les navigateurs réservent la manette aux adresses sûres (`https`, ou `localhost`) : par `http://192.168…`, elle peut ne pas marcher.
 
 ### La langue
 
