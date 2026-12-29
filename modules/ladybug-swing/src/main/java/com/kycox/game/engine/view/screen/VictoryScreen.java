@@ -16,20 +16,32 @@
  */
 package com.kycox.game.engine.view.screen;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
+
+import com.kycox.game.tools.GameMainConstants;
 
 /** I24 : dernier niveau réussi, la victoire et le score final. */
 final class VictoryScreen implements GameScreen {
-	private final CenteredText text;
+	private static final int BLOCK = GameMainConstants.BLOCK_SIZE;
+	/** La police du jeu n'a pas de chiffres : le score s'écrit avec une police ordinaire. */
+	private static final Font SCORE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 34);
+
+	private final CenteredText title;
+	private final CenteredText score;
 	private final ScreenMessages messages;
 
 	VictoryScreen(CenteredText text, ScreenMessages messages) {
-		this.text = text;
+		this.title = text;
+		this.score = text.withFont(SCORE_FONT);
 		this.messages = messages;
 	}
 
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
-		text.twoLines(g2d, frame, messages.get("victory"), messages.get("finalScore") + " " + frame.snapshot().score());
+		title.line(g2d, frame, messages.get("victory"), frame.middleY() - BLOCK, Color.white);
+		score.line(g2d, frame, messages.withNumber("finalScore", frame.snapshot().score()), frame.middleY() + BLOCK,
+		        Color.white);
 	}
 }

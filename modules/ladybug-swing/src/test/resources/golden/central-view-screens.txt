@@ -63,42 +63,66 @@ dessin create
 dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
+dessin setColor #ffffffff
 dessin drawString « victory » 20 0
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
 dessin drawString « finalScore 1500 » -12 96
 == GAME_WON / DYING
 dessin create
 dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
+dessin setColor #ffffffff
 dessin drawString « victory » 20 0
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
 dessin drawString « finalScore 1500 » -12 96
 == GAME_WON / NORMAL
 dessin create
 dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
+dessin setColor #ffffffff
 dessin drawString « victory » 20 0
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
 dessin drawString « finalScore 1500 » -12 96
 == GAME_WINNING / DEAD
 dessin create
 dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
+dessin setColor #ffffffff
 dessin drawString « victory » 20 0
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
 dessin drawString « finalScore 1500 » -12 96
 == GAME_WINNING / DYING
 dessin create
 dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
+dessin setColor #ffffffff
 dessin drawString « victory » 20 0
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
 dessin drawString « finalScore 1500 » -12 96
 == GAME_WINNING / NORMAL
 dessin create
 dessin translate 52 0
 dessin setColor #ffffffff
 dessin setFont
+dessin setColor #ffffffff
 dessin drawString « victory » 20 0
+dessin setColor #ffffffff
+dessin setFont
+dessin setColor #ffffffff
 dessin drawString « finalScore 1500 » -12 96
 == GAME_START / DEAD
 dessin create
