@@ -62,7 +62,7 @@ const COPIED_MS = 1500;
 const SHOWN_LIVES = 5;
 /** Le plus grand nombre de Ladybug dans une partie. */
 const MAX_LADYBUGS = 4;
-/** Le nombre de joueurs d'un salon neuf ; l'organisateur le change dans la salle. */
+/** Le nombre de joueurs d'une session neuve ; l'organisateur le change dans la salle. */
 const NEW_SESSION_PLAYERS = 2;
 
 export interface PageElements {
