@@ -51,7 +51,6 @@ export const TEXTS = {
   multiplayer: ['Multiplayer', 'Multijoueur'],
   settings: ['Settings', 'Paramètres'],
   credits: ['Credits', 'Crédits'],
-  quit: ['Leave', 'Quitter'],
   solo: ['Solo', 'Solo'],
   playAgain: ['Play again', 'Rejouer'],
   players: ['Players', 'Joueurs'],

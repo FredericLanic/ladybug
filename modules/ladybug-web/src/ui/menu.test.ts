@@ -20,14 +20,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { fakeMenu } from '../testing/fake-menu';
 import { startMenu, type MenuElements, type MenuState } from './menu';
 
-const shared: MenuState = { connected: true, place: 'shared', pending: false, over: false, locked: false };
+const shared: MenuState = { connected: true, place: 'shared', pending: false, over: false };
 const solo: MenuState = { ...shared, place: 'solo' };
 const session: MenuState = { ...shared, place: 'session' };
 
 function setUp() {
   const elements = fakeMenu();
   const changed = vi.fn();
-  const actions = { playSolo: vi.fn(), leave: vi.fn(), settingsChanged: vi.fn() };
+  const actions = { playSolo: vi.fn(), leave: vi.fn() };
   const menu = startMenu(elements as unknown as MenuElements, changed, actions);
   return { ...elements, menu, changed, actions };
 }
@@ -35,34 +35,42 @@ function setUp() {
 setLanguage('fr');
 
 describe('menu', () => {
-  it('ouvre le multijoueur à l’arrivée', () => {
+  it('n’ouvre rien à l’arrivée', () => {
     const { menu, multiplayer, settingsView, creditsView } = setUp();
 
-    expect(menu.render(shared)).toBe(true);
-    expect(multiplayer.ariaPressed).toBe('true');
+    expect(menu.render(shared)).toBe(false);
+    expect(multiplayer.ariaPressed).toBe('false');
     expect(settingsView.hidden).toBe(true);
     expect(creditsView.hidden).toBe(true);
   });
 
-  it('ferme et bloque les paramètres quand ils ne se changent pas', () => {
-    const { menu, settings, settingsView } = setUp();
+  it('ouvre une rubrique, puis la referme au second clic', () => {
+    const { menu, multiplayer, settings, settingsView, changed, actions } = setUp();
+
+    menu.render(shared);
+    multiplayer.emit('click', {});
+    expect(menu.render(shared)).toBe(true);
+    expect(multiplayer.ariaPressed).toBe('true');
+    multiplayer.emit('click', {});
+    expect(menu.render(shared)).toBe(false);
+
     settings.emit('click', {});
     menu.render(shared);
-    expect(settings.disabled).toBe(false);
-
-    expect(menu.render({ ...shared, locked: true })).toBe(true);
-    expect(settings.disabled).toBe(true);
+    expect(settingsView.hidden).toBe(false);
+    settings.emit('click', {});
+    menu.render(shared);
     expect(settingsView.hidden).toBe(true);
+
+    expect(changed).toHaveBeenCalledTimes(4);
+    expect(actions.leave).not.toHaveBeenCalled();
   });
 
   it('montre une seule rubrique à la fois', () => {
-    const { menu, multiplayer, settings, credits, settingsView, creditsView, changed } = setUp();
+    const { menu, multiplayer, settings, credits, settingsView, creditsView } = setUp();
 
     settings.emit('click', {});
-    expect(menu.render(shared)).toBe(false);
-    expect(settingsView.hidden).toBe(false);
+    menu.render(shared);
     expect(settings.ariaPressed).toBe('true');
-    expect(multiplayer.ariaPressed).toBe('false');
 
     credits.emit('click', {});
     menu.render(shared);
@@ -72,56 +80,91 @@ describe('menu', () => {
 
     multiplayer.emit('click', {});
     expect(menu.render(shared)).toBe(true);
-    expect(changed).toHaveBeenCalledTimes(3);
+    expect(creditsView.hidden).toBe(true);
   });
 
-  it('demande une partie solo et le départ, depuis n’importe quelle rubrique', () => {
-    const { menu, solo: button, quit, settings, settingsView, actions } = setUp();
-
-    settings.emit('click', {});
-    button.emit('click', {});
-    menu.render(shared);
-    expect(settingsView.hidden).toBe(true);
-    expect(actions.playSolo).toHaveBeenCalledOnce();
-
-    quit.emit('click', {});
-    expect(actions.leave).toHaveBeenCalledOnce();
-  });
-
-  it('ne propose « Quitter » que dans sa partie, sans salle ni multijoueur', () => {
-    const { menu, solo: button, multiplayer, quit } = setUp();
+  it('referme la rubrique avec « retour », sans rien faire si aucune n’est ouverte', () => {
+    const { menu, credits, creditsView, changed, actions } = setUp();
 
     menu.render(shared);
-    expect(quit.hidden).toBe(true);
-    expect(button.disabled).toBe(false);
-    expect(multiplayer.disabled).toBe(false);
+    menu.back();
+    expect(changed).not.toHaveBeenCalled();
 
-    expect(menu.render(solo)).toBe(false);
-    expect(quit.hidden).toBe(false);
-    expect(quit.disabled).toBe(false);
-    expect(button.ariaPressed).toBe('true');
-    expect(button.disabled).toBe(true);
-    expect(multiplayer.disabled).toBe(true);
-    expect(multiplayer.ariaPressed).toBe('false');
+    credits.emit('click', {});
+    menu.back();
+    menu.render(shared);
+    expect(creditsView.hidden).toBe(true);
+    expect(actions.leave).not.toHaveBeenCalled();
   });
 
-  it('garde le multijoueur ouvert en session, avec « Quitter » et sans « Solo »', () => {
-    const { menu, solo: button, multiplayer, quit } = setUp();
+  it('referme sans quitter la partie avec « fermer »', () => {
+    const { menu, actions } = setUp();
+
+    menu.render(session);
+    menu.render(shared);
+    menu.close();
+
+    expect(menu.render(shared)).toBe(false);
+    expect(actions.leave).not.toHaveBeenCalled();
+  });
+
+  it('ouvre le multijoueur en session', () => {
+    const { menu, solo: button, multiplayer } = setUp();
 
     expect(menu.render(session)).toBe(true);
-    expect(quit.hidden).toBe(false);
-    expect(button.disabled).toBe(true);
-    expect(multiplayer.disabled).toBe(false);
     expect(multiplayer.ariaPressed).toBe('true');
+    expect(button.disabled).toBe(false);
   });
 
-  it('signale un réglage changé', () => {
-    const { litLamp, startLevel, actions } = setUp();
+  it('quitte la session au second clic sur « Multijoueur », ou avec « retour »', () => {
+    const { menu, multiplayer, actions } = setUp();
 
-    litLamp.emit('change');
-    startLevel.emit('change');
+    menu.render(session);
+    multiplayer.emit('click', {});
+    expect(actions.leave).toHaveBeenCalledOnce();
+    expect(menu.render(shared)).toBe(false);
 
-    expect(actions.settingsChanged).toHaveBeenCalledTimes(2);
+    menu.render(session);
+    menu.back();
+    expect(actions.leave).toHaveBeenCalledTimes(2);
+  });
+
+  it('quitte la session pour une autre rubrique, qui reste ouverte', () => {
+    const { menu, settings, settingsView, actions } = setUp();
+
+    menu.render(session);
+    settings.emit('click', {});
+
+    expect(actions.leave).toHaveBeenCalledOnce();
+    menu.render(shared);
+    expect(settingsView.hidden).toBe(false);
+  });
+
+  it('demande une partie solo sans quitter d’abord, et referme la rubrique', () => {
+    const { menu, solo: button, settings, settingsView, actions } = setUp();
+
+    menu.render(session);
+    settings.emit('click', {});
+    actions.leave.mockClear();
+    button.emit('click', {});
+    menu.render(shared);
+
+    expect(settingsView.hidden).toBe(true);
+    expect(actions.playSolo).toHaveBeenCalledOnce();
+    expect(actions.leave).not.toHaveBeenCalled();
+  });
+
+  it('quitte le solo pour le multijoueur, pas pour les paramètres', () => {
+    const { menu, solo: button, multiplayer, settings, actions } = setUp();
+
+    menu.render(solo);
+    expect(button.ariaPressed).toBe('true');
+    expect(button.disabled).toBe(true);
+    settings.emit('click', {});
+    expect(actions.leave).not.toHaveBeenCalled();
+
+    multiplayer.emit('click', {});
+    expect(actions.leave).toHaveBeenCalledOnce();
   });
 
   it('propose de rejouer une partie solo finie', () => {
@@ -133,14 +176,13 @@ describe('menu', () => {
     expect(button.disabled).toBe(false);
   });
 
-  it('bloque les boutons sans serveur ou en attendant sa réponse', () => {
-    const { menu, solo: button, quit } = setUp();
+  it('bloque « Solo » sans serveur ou en attendant sa réponse', () => {
+    const { menu, solo: button } = setUp();
 
     menu.render({ ...shared, connected: false });
     expect(button.disabled).toBe(true);
     menu.render({ ...solo, over: true, pending: true });
     expect(button.disabled).toBe(true);
-    expect(quit.disabled).toBe(true);
   });
 
   it('rend les réglages choisis', () => {
