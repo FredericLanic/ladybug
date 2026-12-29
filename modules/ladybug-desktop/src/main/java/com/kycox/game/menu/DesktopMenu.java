@@ -139,14 +139,14 @@ public class DesktopMenu {
 		}
 	}
 
-	/** La souris est sur un cadre « en ligne » : il devient le cadre choisi. */
+	/** La souris est sur un bouton « en ligne » : il devient le bouton choisi. */
 	public void hover(OnlineEntry entry) {
 		if (screen == Screen.ONLINE) {
 			selectedOnlineEntry = entry;
 		}
 	}
 
-	/** Un clic sur le bouton d'un cadre « en ligne » : le choisir, puis le valider. */
+	/** Un clic sur un bouton « en ligne » : le choisir, puis le valider. */
 	public void click(OnlineEntry entry) {
 		hover(entry);
 		if (screen == Screen.ONLINE) {
@@ -154,7 +154,7 @@ public class DesktopMenu {
 		}
 	}
 
-	/** Un clic sur le champ du code du cadre « rejoindre » : le cadre est choisi, les touches vont dans le code. */
+	/** Un clic sur le champ du code : « Rejoindre » est choisi, les touches vont dans le code. */
 	public void clickCode() {
 		hover(OnlineEntry.JOIN);
 	}

@@ -38,10 +38,10 @@ public interface MenuActions {
 	/** Se connecte au serveur et y rejoint la session de ce code ; même contrat que {@link #createOnline}. */
 	void joinOnline(String code, Consumer<OnlineProgress> progress);
 
-	/** Abandonne la connexion en cours, ou quitte la session. */
 	/** Quitte la salle montrée, celle du poste ou celle du serveur. */
 	void leaveRoom();
 
+	/** Abandonne la connexion en cours, ou quitte la session. */
 	void cancelOnline();
 
 	void quit();
