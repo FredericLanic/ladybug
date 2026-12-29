@@ -30,4 +30,12 @@ public interface GameScreen {
 	default boolean showsMaze() {
 		return true;
 	}
+
+	/**
+	 * Un écran qui montre la poursuite du menu le dit ici : elle avance d'après l'heure, la vue le redessine donc
+	 * aussi entre deux battements.
+	 */
+	default boolean showsChase() {
+		return false;
+	}
 }

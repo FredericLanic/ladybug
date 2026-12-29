@@ -60,17 +60,26 @@ final class PresentationScreen implements GameScreen {
 		return false;
 	}
 
+	/** La poursuite passe en haut du menu, pas sur les pages d'aide. */
+	@Override
+	public boolean showsChase() {
+		return !preferences.isShowHelpForKeys() && !preferences.isShowHelpForXboxes();
+	}
+
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
-		if (preferences.isShowHelpForKeys()) {
-			text.spreadLines(g2d, frame, messages.all(KEYBOARD_HELP_KEYS));
-		} else if (preferences.isShowHelpForXboxes()) {
-			text.spreadLines(g2d, frame, messages.all(XBOX_HELP_KEYS));
-		} else {
+		if (showsChase()) {
 			drawWanderingGhostsInDebugMode(g2d, frame);
 			chaseStrip.draw(g2d, frame, MenuLayout.chaseTop(frame));
 			menuScreen.draw(g2d, frame);
+		} else {
+			text.spreadLines(g2d, frame, messages.all(helpKeys()));
 		}
+	}
+
+	/** L'aide demandée : celle du clavier l'emporte sur celle de la manette. */
+	private List<String> helpKeys() {
+		return preferences.isShowHelpForKeys() ? KEYBOARD_HELP_KEYS : XBOX_HELP_KEYS;
 	}
 
 	/** Les fantômes qui errent derrière le menu, avec leurs cercles d'attaque et leurs cibles : un outil de mise au point. */

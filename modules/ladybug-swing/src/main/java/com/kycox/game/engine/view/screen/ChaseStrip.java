@@ -18,6 +18,7 @@ package com.kycox.game.engine.view.screen;
 
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Rectangle;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.LongSupplier;
@@ -59,6 +60,11 @@ public final class ChaseStrip {
 		this.chase = chase;
 		this.clock = clock;
 		this.origin = clock.getAsLong();
+	}
+
+	/** La place de la bande à l'écran : ce qui est à redessiner pour faire avancer la poursuite. */
+	public static Rectangle areaIn(ScreenFrame frame) {
+		return new Rectangle(0, MenuLayout.chaseTop(frame), frame.width(), MenuChase.STRIP_HEIGHT);
 	}
 
 	/** Dessine la bande, dont le bord haut est à {@code top}, sur toute la largeur du labyrinthe. */

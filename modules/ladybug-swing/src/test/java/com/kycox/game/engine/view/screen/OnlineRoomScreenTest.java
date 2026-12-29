@@ -133,6 +133,16 @@ class OnlineRoomScreenTest {
 		assertThat(askedKeys).containsExactly("room.online.opening");
 	}
 
+	@Test
+	void theChaseIsOnlyShownOnceTheServerHasDescribedTheRoom() {
+		mode.enterOnlineRoom(session);
+		assertThat(screen.showsChase()).isFalse();
+
+		inTheRoom(true, 0);
+
+		assertThat(screen.showsChase()).isTrue();
+	}
+
 	/** Clique sur « − » ou « + » de la ligne des joueurs (0) ou des Ladybug (1), sans lien d'invitation. */
 	private boolean clickOnTheSign(int row, boolean plus) {
 		var center = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;

@@ -77,6 +77,11 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	@Serial
 	private static final long serialVersionUID = 1L;
 	/**
+	 * Période du réveil qui redessine la poursuite du menu : sous Windows, 10 ms donnent un réveil toutes les 15 à
+	 * 16 ms, soit une soixantaine d'images par seconde, alors que 16 ms en donneraient toutes les 31.
+	 */
+	private static final int ANIMATION_PERIOD_MILLIS = 10;
+	/**
 	 * La photo du dernier battement (4.6) : la vue ne voit jamais le modèle
 	 * vivant. {@code null} avant le premier battement.
 	 */
@@ -96,6 +101,7 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 	private final transient GameScreens screens;
 	/** Les zones où la souris agit, déclarées par l'écran à chaque dessin. */
 	private final transient ClickZones clickZones = new ClickZones();
+	private final transient Timer animationTimer = new Timer(ANIMATION_PERIOD_MILLIS, event -> repaintIfAnimated());
 
 	@Autowired
 	public CentralView(GhostView ghostView, KeyboardController keyboardController, LadybugDyingView ladybugDyingView,
@@ -279,6 +285,14 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		setFocusable(true);
 		setBackground(Color.black);
 		addKeyListener(keyboardController); // key listener pour les touches
+		animationTimer.start();
+	}
+
+	/** Entre deux battements, seule la poursuite du menu bouge : le reste du temps, rien à redessiner. */
+	void repaintIfAnimated() {
+		if (snapshot != null && currentScreen().showsChase()) {
+			repaint(ChaseStrip.areaIn(frame()));
+		}
 	}
 
 	@Override
