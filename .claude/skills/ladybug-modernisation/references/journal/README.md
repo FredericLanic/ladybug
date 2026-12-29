@@ -167,3 +167,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 22/12/2026 — PC : menu du bureau et salles comme la page web (#328, #329), clôture légère
 - 22/12/2026 — PC : menu dès le lancement, Paramètres sous le menu (#331 à #335), clôture complète
 - 26/12/2026 — PC : menus à la souris (#337 à #339), coller le code (Ctrl+V, Cmd+V), marathon coupé depuis le 21/12, clôture complète
+- 29/12/2026 — PC : départ commun web et bureau (#347, protocole 12), salle « Prêt », code requis (#341 à #347), clôture complète

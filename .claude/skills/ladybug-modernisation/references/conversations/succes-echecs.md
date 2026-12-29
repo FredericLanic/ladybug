@@ -88,3 +88,4 @@
 
 - 22/12/2026 : piège LADYBUG_ACCESS_CODE défini pendant le build (6 tests serveur en échec) : retirer la variable avant mvn, la remettre pour jouer.
 - 26/12/2026 : collage essayé à la main dès la première version. En revanche, le marathon de nuit était coupé depuis le 21/12 sans que personne ne le voie : à la clôture, regarder `gh run list --workflow marathon.yml`.
+- 28/12/2026 : la police du bureau dessine des figures à la place des chiffres, vu seulement à l’essai ; les tests avec faux texte ne le montraient pas.
