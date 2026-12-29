@@ -74,7 +74,14 @@ const plugPad: PadPlug = (listener) =>
       now: () => performance.now(),
       every,
     },
-    listener,
+    {
+      ...listener,
+      pressed: (button) => {
+        // selon le navigateur, un bouton de manette vaut ou non un geste du joueur
+        sounds.unlock();
+        listener.pressed(button);
+      },
+    },
   );
 
 element<HTMLElement>('#version').textContent = `Version ${__VERSION__}`;
@@ -139,6 +146,8 @@ startPage(
     ready: element<HTMLButtonElement>('#ready'),
     start: element<HTMLButtonElement>('#start'),
     reachable: () => reachableControls(document),
+    padHelp: element<HTMLElement>('#pad-help'),
+    mute: element<HTMLButtonElement>('#mute'),
     newOption: (value, label) => new Option(label, value),
     portrait: element<HTMLElement>('#portrait'),
     newPortrait: (layers) => {

@@ -14,6 +14,8 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { vi } from 'vitest';
+
 import { BUTTON_INDEX, listenGamepad, type PadButton, type PadListener, type PadState, type PadTarget } from '../input/gamepad';
 import { fakeTarget } from './fake-target';
 
@@ -38,9 +40,11 @@ export function fakePad() {
   let pads: (PadState | null)[] = [];
   let focused = true;
   let now = 0;
+  const playEffect = vi.fn(async () => 'complete' as const);
   let read: (() => void) | null = null;
 
   return {
+    playEffect,
     plug: (listener: PadListener) =>
       listenGamepad(
         target as unknown as PadTarget,
@@ -59,7 +63,7 @@ export function fakePad() {
       ),
     /** Branche la manette ; sa première lecture sert de départ. */
     connect(input: PadInput = {}) {
-      pads = [null, padState(input)];
+      pads = [null, { ...padState(input), vibrationActuator: { playEffect } }];
       target.emit('gamepadconnected');
       read?.();
     },
@@ -69,7 +73,7 @@ export function fakePad() {
     },
     /** Une lecture de plus, `elapsed` millisecondes après la précédente. */
     hold(input: PadInput, elapsed = 40) {
-      pads = [null, padState(input)];
+      pads = [null, { ...padState(input), vibrationActuator: { playEffect } }];
       now += elapsed;
       read?.();
     },

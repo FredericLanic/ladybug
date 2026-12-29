@@ -32,6 +32,7 @@ import {
   request,
   type Session,
 } from '../game/session';
+import { rumbleMillis } from '../game/rumble';
 import { noPad, type PadPlug } from '../input/gamepad';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
@@ -124,6 +125,9 @@ export interface PageElements {
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
   /** Les boutons et les listes que la manette peut atteindre à cet instant. */
   reachable(): PadControl[];
+  /** Les commandes de la manette, montrées tant que ⧉ est tenu. */
+  padHelp: Pick<HTMLElement, 'hidden'>;
+  mute: Pick<HTMLButtonElement, 'click'>;
   newOption(value: string, label: string): HTMLOptionElement;
   newPortrait(layers: ImageName[]): Node;
   newLine(...parts: (Node | string)[]): Node;
@@ -310,6 +314,10 @@ export function startPage(
     }
     if (message.type === 'frame') {
       speaker.play(message.sounds);
+      const milliseconds = rumbleMillis(message, myCharacter(session));
+      if (milliseconds > 0) {
+        rumble(milliseconds);
+      }
     }
     // une autre partie commence : les sons de la précédente s'arrêtent
     if (message.type === 'welcome') {
@@ -460,7 +468,7 @@ export function startPage(
     }
     return inOwnGame() ? 'game' : 'menu';
   };
-  plugPad(
+  const rumble = plugPad(
     padControls({
       phase: padPhase,
       move: (direction) => {
@@ -478,6 +486,10 @@ export function startPage(
         if (!elements.room.hidden && !elements.start.disabled) {
           start();
         }
+      },
+      toggleSound: () => elements.mute.click(),
+      showHelp: (shown) => {
+        elements.padHelp.hidden = !shown;
       },
     }),
   );

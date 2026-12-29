@@ -42,6 +42,9 @@ const READ_MS = 40;
 /** Un stick tenu se répète, car le serveur oublie la direction à chaque niveau ; mais au-delà de 60 messages par seconde il coupe la liaison. */
 const REPEAT_MS = 100;
 
+/** La force du moteur de droite, le seul utilisé au bureau. */
+const RUMBLE_STRENGTH = 0.5;
+
 /** Ce que fait le joueur avec sa manette. */
 export interface PadListener {
   /** Un bouton vient d'être enfoncé. */
@@ -54,7 +57,11 @@ export interface PadListener {
 }
 
 export type PadTarget = Pick<Window, 'addEventListener'>;
-export type PadState = Pick<Gamepad, 'mapping' | 'axes'> & { buttons: readonly Pick<GamepadButton, 'pressed'>[] };
+export type PadState = Pick<Gamepad, 'mapping' | 'axes'> & {
+  buttons: readonly Pick<GamepadButton, 'pressed'>[];
+  /** Absent quand le navigateur ne sait pas faire vibrer la manette. */
+  vibrationActuator?: Pick<GamepadHapticActuator, 'playEffect'> | null;
+};
 
 /** Ce que la lecture demande au navigateur. */
 export interface PadBrowser {
@@ -66,11 +73,14 @@ export interface PadBrowser {
   every(callback: () => void, milliseconds: number): () => void;
 }
 
+/** Fait vibrer la manette, s'il y en a une. */
+export type Rumble = (milliseconds: number) => void;
+
 /** Branche un joueur sur sa manette. */
-export type PadPlug = (listener: PadListener) => void;
+export type PadPlug = (listener: PadListener) => Rumble;
 
 /** Pour une page sans manette. */
-export const noPad: PadPlug = () => {};
+export const noPad: PadPlug = () => () => {};
 
 /** La direction la plus franche du stick, ou rien s'il est au repos. */
 function directionOf(pad: PadState, stick: number): MoveDirection | null {
@@ -145,8 +155,8 @@ function findPad(browser: PadBrowser): PadState | undefined {
   return browser.pads().find((pad) => pad?.mapping === 'standard') ?? undefined;
 }
 
-/** Lit la manette tant qu'il y en a une de branchée. */
-export function listenGamepad(target: PadTarget, browser: PadBrowser, listener: PadListener): void {
+/** Lit la manette tant qu'il y en a une de branchée ; le résultat la fait vibrer. */
+export function listenGamepad(target: PadTarget, browser: PadBrowser, listener: PadListener): Rumble {
   const read = createReader(browser, listener);
   let stop: (() => void) | null = null;
 
@@ -161,4 +171,12 @@ export function listenGamepad(target: PadTarget, browser: PadBrowser, listener: 
       stop = null;
     }
   });
+
+  return (duration) => {
+    if (browser.hasFocus()) {
+      findPad(browser)
+        ?.vibrationActuator?.playEffect('dual-rumble', { duration, weakMagnitude: RUMBLE_STRENGTH })
+        .catch((error: unknown) => console.warn('La manette ne vibre pas', error));
+    }
+  };
 }

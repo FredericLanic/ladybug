@@ -22,8 +22,8 @@ import { noPad } from './gamepad';
 function setUp() {
   const pad = fakePad();
   const listener = { pressed: vi.fn(), released: vi.fn(), pushed: vi.fn(), steered: vi.fn() };
-  pad.plug(listener);
-  return { pad, ...listener };
+  const rumble = pad.plug(listener);
+  return { pad, rumble, ...listener };
 }
 
 describe('manette', () => {
@@ -157,7 +157,35 @@ describe('manette', () => {
     expect(pressed).toHaveBeenCalledOnce();
   });
 
+  it('fait vibrer la manette de la page affichée', () => {
+    const { pad, rumble } = setUp();
+    rumble(100);
+    expect(pad.playEffect).not.toHaveBeenCalled();
+
+    pad.connect();
+    rumble(100);
+    expect(pad.playEffect).toHaveBeenCalledWith('dual-rumble', { duration: 100, weakMagnitude: 0.5 });
+
+    pad.focus(false);
+    rumble(100);
+    expect(pad.playEffect).toHaveBeenCalledOnce();
+  });
+
+  it('continue sans vibration quand la manette ne sait pas le faire', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { pad, rumble } = setUp();
+    pad.connect();
+    const refusal = new Error('NotSupportedError');
+    pad.playEffect.mockRejectedValueOnce(refusal);
+    rumble(50);
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledWith('La manette ne vibre pas', refusal));
+    warn.mockRestore();
+
+    pad.set(padState());
+    expect(() => rumble(50)).not.toThrow();
+  });
+
   it('laisse une page sans manette', () => {
-    expect(() => noPad({ pressed: vi.fn(), released: vi.fn(), pushed: vi.fn(), steered: vi.fn() })).not.toThrow();
+    expect(() => noPad({ pressed: vi.fn(), released: vi.fn(), pushed: vi.fn(), steered: vi.fn() })(50)).not.toThrow();
   });
 });

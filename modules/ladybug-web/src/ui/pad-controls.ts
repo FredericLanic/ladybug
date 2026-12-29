@@ -36,9 +36,11 @@ export interface PadActions {
   /** Referme la rubrique ouverte, sinon quitte la salle. */
   goBack(): void;
   start(): void;
+  toggleSound(): void;
+  showHelp(shown: boolean): void;
 }
 
-/** Comme sur les jeux Xbox et au bureau : A = oui, B = non, ⧉ = quitter, ≡ = lancer. */
+/** Comme sur les jeux Xbox et au bureau : A = oui, B = non, ⧉ = quitter ou aide, ≡ = lancer. */
 export function padControls(actions: PadActions): PadListener {
   const inQuestion: Partial<Record<PadButton, () => void>> = {
     A: () => actions.confirmQuit(),
@@ -46,11 +48,13 @@ export function padControls(actions: PadActions): PadListener {
   };
   const inGame: Partial<Record<PadButton, () => void>> = {
     VIEW: () => actions.askToQuit(),
+    UP: () => actions.toggleSound(),
   };
   const inMenu: Partial<Record<PadButton, () => void>> = {
     A: () => actions.activate(),
     B: () => actions.goBack(),
     MENU: () => actions.start(),
+    VIEW: () => actions.showHelp(true),
     UP: () => actions.navigate('UP'),
     DOWN: () => actions.navigate('DOWN'),
     LEFT: () => actions.navigate('LEFT'),
@@ -64,7 +68,12 @@ export function padControls(actions: PadActions): PadListener {
 
   return {
     pressed: (button) => buttons[actions.phase()][button]?.(),
-    released: () => {},
+    // l'aide se montre tant que ⧉ est tenu, comme au bureau
+    released: (button) => {
+      if (button === 'VIEW') {
+        actions.showHelp(false);
+      }
+    },
     pushed: (direction) => {
       if (actions.phase() === 'menu') {
         actions.navigate(direction);

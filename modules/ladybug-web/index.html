@@ -384,6 +384,26 @@
       #confirm button:focus-visible {
         background: #6464ff;
       }
+      /* l'aide de la manette, par-dessus le menu tant que ⧉ est tenu */
+      #pad-help {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        z-index: 1;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 90%;
+        box-sizing: border-box;
+        padding: 8px 24px;
+        border: 2px solid #6464ff;
+        border-radius: 10px;
+        background: #000;
+      }
+      #pad-help ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
       /* ce que la manette a sélectionné */
       .pad-selected {
         outline: 3px solid #ffd800;
@@ -724,6 +744,22 @@
           <button id="confirm-yes" type="button" data-confirm data-i18n="yes">Yes</button>
           <button id="confirm-no" type="button" data-confirm data-i18n="no">No</button>
         </div>
+      </div>
+      <div id="pad-help" role="status" hidden>
+        <h2 data-i18n="padHelp">Gamepad</h2>
+        <p data-i18n="padMenu">In the menu</p>
+        <ul>
+          <li data-i18n="padSelect">D-pad or left stick: select</li>
+          <li data-i18n="padConfirm">A: confirm</li>
+          <li data-i18n="padBack">B: back</li>
+          <li data-i18n="padStart">≡: start the game</li>
+        </ul>
+        <p data-i18n="padGame">In game</p>
+        <ul>
+          <li data-i18n="padMove">Sticks: move</li>
+          <li data-i18n="padQuit">⧉: leave the game</li>
+          <li data-i18n="padSound">D-pad up: sound on or off</li>
+        </ul>
       </div>
       <button id="mute" type="button">🔊</button>
       <pre id="debug" hidden></pre>

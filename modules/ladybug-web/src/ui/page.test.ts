@@ -32,6 +32,8 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const socket = { ...fakeTarget(), send: vi.fn() };
   const keys = fakeTarget();
   const reachable = vi.fn((): unknown[] => []);
+  const padHelp = { hidden: true };
+  const mute = { click: vi.fn() };
   const pad = fakePad();
   const info = { textContent: '' };
   const notice = { textContent: '' };
@@ -82,7 +84,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
   const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
-  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, newOption, portrait, newPortrait, newLine, reachable };
+  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, newOption, portrait, newPortrait, newLine, reachable, padHelp, mute };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const speaker = { play: vi.fn(), stop: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
@@ -107,7 +109,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
     welcome();
     socket.send.mockClear();
   };
-  return { ...form, enter, portrait, socket, keys, pad, reachable, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
+  return { ...form, enter, portrait, socket, keys, pad, reachable, padHelp, mute, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
 
 setLanguage('fr');
@@ -269,6 +271,29 @@ describe('page', () => {
     welcome();
     pad.press('B');
     expect(sent()).toHaveLength(1);
+  });
+
+  it('montre l’aide de la manette tant que ⧉ est tenu au menu', () => {
+    const { pad, padHelp } = setUp();
+    pad.hold({ buttons: ['VIEW'] });
+    expect(padHelp.hidden).toBe(false);
+    pad.hold({});
+    expect(padHelp.hidden).toBe(true);
+  });
+
+  it('en partie, coupe le son avec la croix et vibre quand mon personnage se téléporte', () => {
+    const { pad, mute, enter, receive } = setUp();
+    enter();
+    receive(sampleLobby());
+    const frame = sampleFrame('IN_GAME');
+    const [ladybug] = frame.ladybugs;
+    receive({ ...frame, ladybugs: [{ ...ladybug, name: 'Ladybug', eatenAMegaPoint: false, toBeTeleported: false }] });
+    expect(pad.playEffect).not.toHaveBeenCalled();
+
+    receive({ ...frame, ladybugs: [{ ...ladybug, name: 'Ladybug', eatenAMegaPoint: false, toBeTeleported: true }] });
+    expect(pad.playEffect).toHaveBeenCalledWith('dual-rumble', expect.objectContaining({ duration: 50 }));
+    pad.press('UP');
+    expect(mute.click).toHaveBeenCalledOnce();
   });
 
   it('ne propose pas de quitter hors partie, et retire la question à la fin', () => {
