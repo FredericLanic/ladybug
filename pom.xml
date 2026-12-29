@@ -51,6 +51,7 @@
 		<!-- Failles connues de Jackson 2.21.4 et de Tomcat 10.1.55 (versions de Spring Boot
 		     3.5.16), relevées par Dependabot le 29/12/2026. À retirer au passage à Spring Boot 4. -->
 		<jackson-bom.version>2.21.10</jackson-bom.version>
+		<tomcat.version>10.1.63</tomcat.version>
 		<!-- PIT (3.5.5) : réglables en ligne de commande, par exemple -Dpit.threads=2 pour la CI -->
 		<pit.threads>4</pit.threads>
 		<pit.timeoutFactor>1.25</pit.timeoutFactor>
