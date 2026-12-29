@@ -234,3 +234,9 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Écart avec le bureau** : stick en diagonale, la page garde l'axe le plus poussé ; au bureau, la verticale l'emporte.
 - **Leçon** : le serveur coupe un navigateur au-delà de 60 messages par seconde ; tout envoi répété (stick tenu) doit être cadencé.
 - **Leçon** : changer la `value` d'une liste par programme n'émet pas `change` ; l'émettre soi-même.
+
+## L'intro C'hoari Kylo au lancement (Frédéric, 29/12/2026)
+- **Décision** : au bureau, une intro de 6,9 s avant le menu, une fois par lancement : le logo se forme, Ladybug bleuit ses chemins et devient le point du « i ». Fond blanc, fondu au noir, sans son. La page web viendrait dans une étape à part.
+- **Pas d'état du jeu en plus** : l'intro vit dans `engine.view.intro` (swing) ; la boucle du jeu ne démarre qu'à sa fin, donc la manette, lue par la boucle, ne peut pas la passer.
+- **Leçon** : passer un écran au relâchement de la touche, pas à l'appui : la répétition d'une touche tenue irait à l'écran suivant.
+- **Leçon** : sans fenêtre, Swing ne livre pas les touches envoyées par `dispatchEvent` ; dans un test, appeler les écouteurs du composant.
