@@ -18,6 +18,7 @@ package com.kycox.game;
 
 import com.kycox.game.engine.loop.SwingGameLoop;
 import com.kycox.game.engine.view.MainFrame;
+import com.kycox.game.engine.view.intro.IntroView;
 import com.kycox.game.launcher.GuiComponent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,10 +41,12 @@ public class MainLadybug implements ApplicationRunner {
 	private static final Logger logger = LoggerFactory.getLogger(MainLadybug.class);
 
 	private final MainFrame mainFrame;
+	private final IntroView intro;
 	private final SwingGameLoop gameLoop;
 
-	public MainLadybug(MainFrame mainFrame, SwingGameLoop gameLoop) {
+	public MainLadybug(MainFrame mainFrame, IntroView intro, SwingGameLoop gameLoop) {
 		this.mainFrame = mainFrame;
+		this.intro = intro;
 		this.gameLoop = gameLoop;
 	}
 
@@ -62,7 +65,7 @@ public class MainLadybug implements ApplicationRunner {
 	}
 
 	/**
-	 * Affiche la fenêtre du jeu, puis démarre la boucle du jeu.
+	 * Affiche la fenêtre du jeu, y joue l'intro du studio, puis démarre la boucle du jeu.
 	 *
 	 * <p>Depuis l'étape 4.1, la boucle démarre ici, une fois tout le contexte
 	 * Spring construit et la fenêtre affichée. Avant, le timer du modèle partait
@@ -77,7 +80,8 @@ public class MainLadybug implements ApplicationRunner {
 	 */
 	public void launchTheGame() {
 		logger.info("LadyBug {} by Kycox, running on Java {}", gameVersion(), Runtime.version());
+		intro.cover(mainFrame);
 		mainFrame.setVisible(true);
-		gameLoop.start();
+		intro.play(gameLoop::start);
 	}
 }
