@@ -1,0 +1,41 @@
+# Envoie à GitHub la liste des dépendances Maven réellement utilisées : c'est elle que
+# Dependabot compare aux failles connues. Fichier à part, pour que le droit d'écriture
+# sur le dépôt ne soit donné qu'à ce seul job.
+name: Dependency graph
+
+on:
+  push:
+    branches: [ develop ]
+    # les dépendances ne changent qu'avec un pom.xml
+    paths: [ '**/pom.xml', '.github/workflows/dependency-graph.yml' ]
+  workflow_dispatch:
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '21'
+        cache: maven
+        cache-dependency-path: '**/pom.xml'
+
+    - name: Submit the dependency graph
+      # action tierce avec droit d'écriture : figée sur un commit (v6.0.1)
+      uses: advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c
+      with:
+        # GitHub remplace un envoi par le suivant s'ils ont le même « correlator » et le même
+        # nom de détecteur. Ceux de l'envoi de mars 2024 (workflow supprimé depuis) sont
+        # repris ici, sinon ses vieilles versions restent surveillées.
+        correlator: build
+        detector-name: maven-dependency-tree-action
+        # exigés par l'action dès qu'on nomme le détecteur
+        detector-version: '6.0.1'
+        detector-url: https://github.com/advanced-security/maven-dependency-submission-action
