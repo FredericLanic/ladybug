@@ -17,6 +17,7 @@
 /** Point d'entrée : retrouve les éléments de la page et ouvre la liaison avec le serveur. */
 import { createSoundPlayer } from './audio/sounds';
 import { currentLanguage, onLanguageChange, startLanguage, translatePage } from './i18n/language';
+import { listenGamepad, type PadPlug } from './input/gamepad';
 import { gameUrl } from './net/connection';
 import { pacerWithClock } from './net/playout';
 import { IMAGES } from './render/images';
@@ -48,6 +49,12 @@ const screen = createStage(element<HTMLElement>('#game'), (reason) => {
   notice.textContent = reason;
 });
 
+/** Répète l'appel ; le résultat l'arrête. */
+function every(callback: () => void, milliseconds: number): () => void {
+  const timer = setInterval(callback, milliseconds);
+  return () => clearInterval(timer);
+}
+
 const sounds = createSoundPlayer(
   () => new AudioContext(),
   async (url) => (await fetch(url)).arrayBuffer(),
@@ -56,6 +63,18 @@ const sounds = createSoundPlayer(
 window.addEventListener('click', () => sounds.unlock());
 window.addEventListener('keydown', () => sounds.unlock());
 startMute(element<HTMLButtonElement>('#mute'), () => localStorage, (muted) => sounds.setMuted(muted));
+
+const plugPad: PadPlug = (listener) =>
+  listenGamepad(
+    window,
+    {
+      pads: () => navigator.getGamepads(),
+      hasFocus: () => document.hasFocus(),
+      now: () => performance.now(),
+      every,
+    },
+    listener,
+  );
 
 element<HTMLElement>('#version').textContent = `Version ${__VERSION__}`;
 startChase(element<HTMLElement>('#run-go'));
@@ -145,11 +164,6 @@ startPage(
   screen,
   location,
   sounds,
-  pacerWithClock(
-    () => performance.now(),
-    (callback, milliseconds) => {
-      const timer = setInterval(callback, milliseconds);
-      return () => clearInterval(timer);
-    },
-  ),
+  pacerWithClock(() => performance.now(), every),
+  plugPad,
 );

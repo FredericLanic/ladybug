@@ -21,6 +21,7 @@ import type { OpeningStep, ServerMessage } from '../protocol/messages';
 import type { KeyTarget } from '../input/keyboard';
 import type { SocketLike } from '../net/connection';
 import { fakeMenu } from '../testing/fake-menu';
+import { fakePad } from '../testing/fake-pad';
 import { fakeTarget } from '../testing/fake-target';
 import { sampleFrame } from '../testing/sample-frame';
 import { sampleLobby } from '../testing/sample-lobby';
@@ -30,6 +31,7 @@ import { startPage, type PageElements } from './page';
 function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const socket = { ...fakeTarget(), send: vi.fn() };
   const keys = fakeTarget();
+  const pad = fakePad();
   const info = { textContent: '' };
   const notice = { textContent: '' };
   const choice = () => ({ ...fakeTarget(), value: '', disabled: false, replaceChildren: vi.fn() });
@@ -91,7 +93,9 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
     address,
     speaker,
     pace,
+    pad.plug,
   );
+  pad.connect();
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 6, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
@@ -102,7 +106,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
     welcome();
     socket.send.mockClear();
   };
-  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
+  return { ...form, enter, portrait, socket, keys, pad, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
 
 setLanguage('fr');
@@ -159,6 +163,43 @@ describe('page', () => {
 
     escape();
     confirmYes.emit('click');
+    expect(confirm.hidden).toBe(true);
+    expect(sent()).toStrictEqual([{ type: 'leave' }]);
+  });
+
+  it('dirige avec le stick pendant la partie seulement', () => {
+    const { pad, enter, receive, sent } = setUp();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    pad.hold({ axes: [1, 0, 0, 0] });
+    receive(sampleFrame('LEVEL_STARTING'));
+    pad.hold({ axes: [0, 1, 0, 0] });
+    expect(sent()).toStrictEqual([]);
+
+    receive(sampleFrame('IN_GAME'));
+    pad.hold({ axes: [-1, 0, 0, 0] });
+    expect(sent()).toStrictEqual([{ type: 'move', direction: 'LEFT' }]);
+  });
+
+  it('quitte la partie à la manette : ⧉ pose la question, B dit non, A dit oui', () => {
+    const { confirm, pad, enter, receive, sent } = setUp();
+    enter();
+    receive(sampleFrame('IN_GAME'));
+    pad.press('A');
+    expect(confirm.hidden).toBe(true);
+
+    pad.press('VIEW');
+    expect(confirm.hidden).toBe(false);
+    // la question ouverte, ⧉ et le stick ne font plus rien
+    pad.press('VIEW');
+    pad.hold({ axes: [1, 0, 0, 0] });
+    expect(confirm.hidden).toBe(false);
+    pad.press('B');
+    expect(confirm.hidden).toBe(true);
+    expect(sent()).toStrictEqual([]);
+
+    pad.press('VIEW');
+    pad.press('A');
     expect(confirm.hidden).toBe(true);
     expect(sent()).toStrictEqual([{ type: 'leave' }]);
   });

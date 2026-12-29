@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/** La page : relie le serveur, le clavier, les sons et les éléments affichés. */
+/** La page : relie le serveur, le clavier, la manette, les sons et les éléments affichés. */
 import { onLanguageChange, t } from '../i18n/language';
 import type { Speaker } from '../audio/sounds';
 import {
@@ -32,15 +32,17 @@ import {
   request,
   type Session,
 } from '../game/session';
+import { noPad, type PadPlug } from '../input/gamepad';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
 import { immediatePacer, isPaced, type PacerFactory } from '../net/playout';
-import type { GhostLives, LobbyState, ServerMessage, TeamMember } from '../protocol/messages';
+import type { GhostLives, LobbyState, MoveDirection, ServerMessage, TeamMember } from '../protocol/messages';
 import { colorFolder, type ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { announcement, openingText } from './announcement';
 import { describeDebug } from './debug-panel';
 import { startMenu, type MenuElements } from './menu';
+import { padControls, type PadPhase } from './pad-controls';
 import { portraitOf } from './portrait';
 
 /** Ce que la page attend d'une liste déroulante. */
@@ -100,7 +102,7 @@ export interface PageElements {
   countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
   /** Le texte d'entre deux écrans, au milieu du niveau lui aussi. */
   announcement: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  /** La question posée par Échap pendant la partie, et ses deux réponses. */
+  /** La question posée par Échap ou ⧉ pendant la partie, et ses deux réponses. */
   confirm: Pick<HTMLElement, 'hidden'>;
   confirmYes: Pick<HTMLButtonElement, 'addEventListener' | 'focus'>;
   confirmNo: Pick<HTMLButtonElement, 'addEventListener'>;
@@ -133,6 +135,7 @@ export function startPage(
   address: Address,
   speaker: Speaker,
   pace: PacerFactory = immediatePacer,
+  plugPad: PadPlug = noPad,
 ): void {
   let session = NEW_SESSION;
   // le code du lien d'invitation, suivi une seule fois : « Quitter » ne doit pas y ramener
@@ -342,22 +345,23 @@ export function startPage(
     show(request(session, 'shared'));
   };
 
-  // Échap : pose la question pendant la partie, ou la retire
-  const escape = () => {
-    if (!elements.confirm.hidden) {
-      elements.confirm.hidden = true;
-    } else if (!elements.board.hidden && session.place !== 'shared' && session.connected) {
+  // la partie commune n'est qu'une vitrine derrière le menu
+  const inOwnGame = () => !elements.board.hidden && session.place !== 'shared';
+  const askToQuit = () => {
+    if (inOwnGame() && session.connected) {
       elements.confirm.hidden = false;
       elements.confirmYes.focus();
     }
   };
-  elements.confirmYes.addEventListener('click', () => {
+  const keepPlaying = () => {
+    elements.confirm.hidden = true;
+  };
+  const confirmQuit = () => {
     elements.confirm.hidden = true;
     leave();
-  });
-  elements.confirmNo.addEventListener('click', () => {
-    elements.confirm.hidden = true;
-  });
+  };
+  elements.confirmYes.addEventListener('click', confirmQuit);
+  elements.confirmNo.addEventListener('click', keepPlaying);
 
   const menu = startMenu(elements.menu, () => show(session), {
     playSolo: () => {
@@ -419,16 +423,38 @@ export function startPage(
     show({ ...session, notice: '' });
   });
 
+  const move = (direction: MoveDirection) => send({ type: 'move', direction });
   listenKeyboard(
     keys,
     () => isPlaying(session),
-    (direction) => send({ type: 'move', direction }),
+    move,
     () => {
       debug = !debug;
       elements.debug.hidden = !debug;
       screen.setDebug(debug);
     },
-    escape,
+    // Échap pose la question, ou la retire
+    () => (elements.confirm.hidden ? askToQuit() : keepPlaying()),
+  );
+
+  const padPhase = (): PadPhase => {
+    if (!elements.confirm.hidden) {
+      return 'question';
+    }
+    return inOwnGame() ? 'game' : 'menu';
+  };
+  plugPad(
+    padControls({
+      phase: padPhase,
+      move: (direction) => {
+        if (isPlaying(session)) {
+          move(direction);
+        }
+      },
+      askToQuit,
+      confirmQuit,
+      keepPlaying,
+    }),
   );
 
   // une autre langue : la page se réécrit, listes comprises
