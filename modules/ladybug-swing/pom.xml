@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>com.kycox</groupId>
 		<artifactId>ladybug-parent</artifactId>
-		<version>0.10.0-SNAPSHOT</version>
+		<version>0.11.0-SNAPSHOT</version>
 		<!-- le pom parent est deux dossiers plus haut (modules/ladybug-swing) -->
 		<relativePath>../../pom.xml</relativePath>
 	</parent>
