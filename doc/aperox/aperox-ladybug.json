@@ -1031,6 +1031,200 @@
     },
     {
       "style": "contenu",
+      "title": "La CI : tout vérifier, à chaque fois",
+      "titleComp": [
+        ""
+      ],
+      "tp": "",
+      "comments": [
+        "CI (intégration continue) : chaque changement est compilé et testé automatiquement. GitHub Actions est le service de GitHub qui prête les machines.",
+        "Le README remercie Jim pour la CI/CD avec GitHub Actions.",
+        "Piège évité avant le premier essai : Windows change les fins de ligne des fichiers texte, ce qui aurait faussé la comparaison avec les fichiers de référence. Un fichier .gitattributes les protège.",
+        "Avec une IA qui écrit vite, un contrôle qui ne dépend ni d'elle ni de moi prend encore plus de valeur."
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "position": {
+            "width": 100,
+            "pos": "tl"
+          },
+          "lines": [
+            "CI : à chaque PR, GitHub compile et lance tous les tests",
+            "Claude écrit le code, une machine neutre le vérifie"
+          ]
+        },
+        {
+          "type": "table",
+          "border": true,
+          "header": {
+            "row": true,
+            "col": false
+          },
+          "position": {
+            "width": 100,
+            "pos": "tc"
+          },
+          "lines": [
+            "{{25}}Quand||{{75}}Ce qui est mis en place",
+            "Mars 2022||Un premier workflow, seulement pour publier une version",
+            "18 nov. 2026||Build et tests à chaque PR",
+            "19 nov. 2026||Trois systèmes : Linux, Windows, macOS",
+            "21 nov. 2026||Couverture (JaCoCo) et qualité (SonarQube Cloud)",
+            "Déc. 2026||Robot de nuit, sécurité (CodeQL), relance automatique"
+          ]
+        },
+        {
+          "type": "text",
+          "position": {
+            "width": 100,
+            "pos": "tl"
+          },
+          "lines": [
+            "Facile : les trois systèmes sont verts du premier coup"
+          ]
+        }
+      ]
+    },
+    {
+      "style": "contenu",
+      "title": "Un fichier, trois systèmes",
+      "titleComp": [
+        ""
+      ],
+      "tp": "",
+      "comments": [
+        "Le fichier est dans le dépôt, dans .github/workflows : il se relit et se versionne comme du code.",
+        "fail-fast à false : si un système échoue, les deux autres vont au bout, et on sait si le défaut est général.",
+        "L'extrait est simplifié : le vrai fichier installe aussi Java 21, construit l'image Docker et envoie l'analyse à Sonar."
+      ],
+      "blocks": [
+        {
+          "type": "code",
+          "language": "yaml",
+          "width": 100,
+          "numbering": false,
+          "position": {
+            "width": 100,
+            "pos": "tc"
+          },
+          "label": {
+            "text": "build.yml (extrait simplifié)",
+            "align": {
+              "horizontal": "center",
+              "vertical": "top"
+            }
+          },
+          "lines": [
+            "on:",
+            "  pull_request:",
+            "",
+            "jobs:",
+            "  build:",
+            "    strategy:",
+            "      fail-fast: false",
+            "      matrix:",
+            "        os: [ ubuntu-latest, windows-latest, macos-latest ]",
+            "    runs-on: ${{ matrix.os }}",
+            "    steps:",
+            "    - uses: actions/checkout@v7",
+            "    - run: mvn -B clean verify"
+          ]
+        },
+        {
+          "type": "text",
+          "position": {
+            "width": 100,
+            "pos": "tl"
+          },
+          "lines": [
+            "$$matrix$$ : le même travail, sur trois machines à la fois",
+            "La branche $$develop$$ est protégée : 3 builds verts pour fusionner"
+          ]
+        }
+      ]
+    },
+    {
+      "style": "contenu",
+      "title": "Ce qui tourne sans moi",
+      "titleComp": [
+        ""
+      ],
+      "tp": "",
+      "comments": [
+        "Le travail long passe la nuit : le marathon dure environ 1 h 15, les tests de mutation plus de 20 minutes.",
+        "Tests de mutation : l'outil PIT abîme le code exprès, et vérifie qu'un test échoue.",
+        "L'essai à blanc simule toute la publication sans rien envoyer.",
+        "Chiffre relevé le 29 décembre 2026, à mettre à jour avant la présentation."
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "border": true,
+          "header": {
+            "row": true,
+            "col": false
+          },
+          "position": {
+            "width": 100,
+            "pos": "tc"
+          },
+          "lines": [
+            "{{22}}Quand||{{50}}Quoi||{{28}}Workflow",
+            "À chaque PR||Build, tests, couverture, qualité||$$build.yml$$",
+            "À chaque PR||Recherche de failles||$$codeql.yml$$",
+            "Chaque nuit||Un robot joue 20 parties de 50 niveaux||$$marathon.yml$$",
+            "Chaque nuit||Tests de mutation : les tests voient-ils les bugs ?||$$mutation.yml$$",
+            "Sur un bouton||Publier une version, avec essai à blanc||$$maven-release.yml$$"
+          ]
+        },
+        {
+          "type": "text",
+          "position": {
+            "width": 100,
+            "pos": "tl"
+          },
+          "lines": [
+            "Environ 730 builds lancés depuis novembre",
+            "Une PR de documentation saute la compilation"
+          ]
+        }
+      ]
+    },
+    {
+      "style": "contenu",
+      "title": "Difficile : quand GitHub n'a plus de Mac",
+      "titleComp": [
+        ""
+      ],
+      "tp": "",
+      "comments": [
+        "Message de GitHub : « The job was not acquired by Runner ».",
+        "La relance automatique s'arrête au 3e essai ; les suivants ont été lancés à la main. Claude n'a pas contourné la protection de la branche : la fusion a attendu le build vert.",
+        "À retenir : lire la cause d'un échec avant de toucher au code, et garder une décision humaine pour lever un contrôle."
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "position": {
+            "width": 100,
+            "pos": "tl"
+          },
+          "lines": [
+            "Le build macOS attend 15 minutes, puis il est annulé",
+            "  Il n'a jamais démarré : aucune machine disponible",
+            "La réponse : un workflow qui surveille l'autre",
+            "  $$relance-macos.yml$$ relance ce seul build, 3 essais au plus",
+            "La limite : le 29 décembre, vert au 8e essai seulement",
+            "  Le jour où je voulais publier la version 0.10.0",
+            "  Le code n'y était pour rien, mais la PR a attendu près de 3 heures",
+            "**Un contrôle obligatoire dépend aussi de machines hors de mon contrôle**"
+          ]
+        }
+      ]
+    },
+    {
+      "style": "contenu",
       "title": "Difficile : tokens et durées",
       "titleComp": [
         ""
