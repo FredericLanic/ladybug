@@ -115,19 +115,17 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
 setLanguage('fr');
 
 describe('page', () => {
-  it('cache la salle sous les autres rubriques', () => {
-    const { menu, room, enter, receive } = setUp();
+  it('quitte la session en ouvrant une autre rubrique', () => {
+    const { menu, room, enter, receive, sent } = setUp();
     enter();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     expect(room.hidden).toBe(false);
 
     menu.credits.emit('click', {});
-    expect(room.hidden).toBe(true);
-    receive(sampleFrame('PROGRAM_PRESENTATION'));
-    expect(room.hidden).toBe(true);
 
-    menu.multiplayer.emit('click', {});
-    expect(room.hidden).toBe(false);
+    expect(room.hidden).toBe(true);
+    expect(menu.creditsView.hidden).toBe(false);
+    expect(sent()).toStrictEqual([{ type: 'leave' }]);
   });
 
   it('ne montre le labyrinthe qu’à partir de la partie', () => {
@@ -168,6 +166,19 @@ describe('page', () => {
     confirmYes.emit('click');
     expect(confirm.hidden).toBe(true);
     expect(sent()).toStrictEqual([{ type: 'leave' }]);
+  });
+
+  it('referme avec Échap la rubrique ouverte hors partie', () => {
+    const { menu, lobbyForm, keys, welcome, receive, sent } = setUp();
+    welcome();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    menu.multiplayer.emit('click', {});
+    expect(lobbyForm.hidden).toBe(false);
+
+    keys.emit('keydown', { key: 'Escape' });
+
+    expect(lobbyForm.hidden).toBe(true);
+    expect(sent()).toStrictEqual([]);
   });
 
   it('dirige avec le stick pendant la partie seulement', () => {
@@ -251,19 +262,17 @@ describe('page', () => {
     expect(sent()).toStrictEqual([{ type: 'start' }]);
   });
 
-  it('revient avec B : la rubrique d’abord, la salle ensuite', () => {
-    const { pad, menu, room, welcome, enter, receive, sent } = setUp();
-    enter();
+  it('revient avec B : ferme la rubrique, ou quitte la salle une seule fois', () => {
+    const { pad, menu, welcome, enter, receive, sent } = setUp();
+    welcome();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     menu.credits.emit('click');
-    expect(room.hidden).toBe(true);
-    // la salle cachée, ≡ ne la lance pas
-    receive(sampleLobby());
-    pad.press('MENU');
-
     pad.press('B');
-    expect(room.hidden).toBe(false);
+    expect(menu.creditsView.hidden).toBe(true);
     expect(sent()).toStrictEqual([]);
+
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
     pad.press('B');
     // le serveur n'a pas encore répondu : un second départ serait de trop
     pad.press('B');
@@ -646,7 +655,6 @@ describe('page', () => {
 
     menu.solo.emit('click', {});
     expect(menu.solo.disabled).toBe(true);
-    expect(menu.quit.hidden).toBe(true);
     welcome();
     // une dernière image de l'ancienne partie ne fait pas croire que la nouvelle a été jouée
     receive(sampleFrame('IN_GAME'));
@@ -656,7 +664,6 @@ describe('page', () => {
     expect(room.hidden).toBe(true);
     expect(info.textContent).toBe('');
     expect(countdown.hidden).toBe(false);
-    expect(menu.quit.hidden).toBe(false);
     expect(menu.solo.textContent).toBe('Solo');
 
     receive(sampleFrame('IN_GAME'));
@@ -669,13 +676,11 @@ describe('page', () => {
     welcome();
     expect(menu.solo.textContent).toBe('Solo');
 
-    menu.quit.emit('click', {});
-    expect(menu.quit.disabled).toBe(true);
+    menu.multiplayer.emit('click', {});
     welcome();
     receive(mine);
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
-    expect(menu.quit.hidden).toBe(true);
     expect(menu.solo.disabled).toBe(false);
     expect(lobbyForm.hidden).toBe(false);
     const settings = { litLamp: true, startLevel: 4 };
@@ -691,18 +696,19 @@ describe('page', () => {
     receive({ type: 'rejected', reason: 'SERVER_FULL' });
 
     expect(notice.textContent).toBe('Serveur complet');
-    expect(menu.quit.hidden).toBe(true);
     expect(menu.solo.disabled).toBe(false);
-    expect(lobbyForm.hidden).toBe(false);
+    expect(lobbyForm.hidden).toBe(true);
   });
 
   it('propose de créer ou rejoindre dans la partie commune, sans salle', () => {
-    const { lobbyForm, newSize, invite, room, welcome, receive } = setUp();
+    const { menu, lobbyForm, newSize, invite, room, welcome, receive } = setUp();
     expect(lobbyForm.hidden).toBe(true);
 
     welcome();
     receive(sampleFrame('PROGRAM_PRESENTATION'));
     receive(sampleLobby());
+    expect(lobbyForm.hidden).toBe(true);
+    menu.multiplayer.emit('click', {});
 
     expect(lobbyForm.hidden).toBe(false);
     expect(invite.hidden).toBe(true);
@@ -711,12 +717,11 @@ describe('page', () => {
     expect(newSize.value).toBe('2');
   });
 
-  it('crée une session, montre son code et son lien, et envoie les réglages changés', () => {
+  it('crée une session avec les réglages, et montre son code et son lien', () => {
     const { menu, create, join, newSize, lobbyForm, invite, sessionCode, link, room, welcome, receive, sent } = setUp();
     welcome();
     newSize.value = '3';
     menu.startLevel.value = '2';
-    menu.litLamp.emit('change');
 
     create.emit('click');
     expect(create.disabled).toBe(true);
@@ -731,25 +736,18 @@ describe('page', () => {
     expect(sessionCode.textContent).toBe('K7PM');
     expect(link.textContent).toBe('http://pc:8080/?session=K7PM');
     expect(room.hidden).toBe(false);
-    expect(menu.quit.hidden).toBe(false);
-    expect(menu.solo.disabled).toBe(true);
-
-    menu.litLamp.checked = true;
-    menu.litLamp.emit('change');
     receive(sampleFrame('IN_GAME'));
-    menu.litLamp.emit('change');
     // la partie lancée, plus personne n'est attendu : le code s'efface
     expect(invite.hidden).toBe(true);
 
     expect(sent()).toStrictEqual([
       { type: 'createSession', expectedPlayers: 3, settings: { litLamp: false, startLevel: 2 } },
-      { type: 'settings', settings: { litLamp: true, startLevel: 2 } },
     ]);
 
-    menu.quit.emit('click', {});
+    menu.multiplayer.emit('click', {});
     welcome();
     expect(invite.hidden).toBe(true);
-    expect(lobbyForm.hidden).toBe(false);
+    expect(lobbyForm.hidden).toBe(true);
   });
 
   it('à plusieurs, montre chaque Ladybug à sa couleur avec ses vies', () => {
@@ -866,10 +864,11 @@ describe('page', () => {
     welcome();
     welcome();
     expect(sessionCode.textContent).toBe('K7PM');
-    menu.quit.emit('click', {});
+    expect(menu.multiplayer.ariaPressed).toBe('true');
+    menu.multiplayer.emit('click', {});
     welcome();
 
-    expect(lobbyForm.hidden).toBe(false);
+    expect(lobbyForm.hidden).toBe(true);
     expect(sent()).toStrictEqual([{ type: 'joinSession', code: 'K7PM' }, { type: 'leave' }]);
   });
 

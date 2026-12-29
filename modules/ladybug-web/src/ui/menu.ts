@@ -14,30 +14,27 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/** Le menu à gauche : ses boutons, et ce qu'il montre dessous. */
+/** Le menu : ses boutons, et la rubrique ouverte sous l'un d'eux. */
 import type { Place } from '../game/session';
 import { t } from '../i18n/language';
 import type { GameSettings } from '../protocol/messages';
 
-/** La rubrique ouverte ; « play » : le jeu, solo ou à plusieurs selon la partie. */
-type View = 'play' | 'settings' | 'credits';
+/** Ce qui peut s'ouvrir sous un bouton du menu. */
+type Section = 'multiplayer' | 'settings' | 'credits';
 
 type Button = Pick<HTMLButtonElement, 'ariaPressed' | 'addEventListener'>;
-type Lockable = Button & Pick<HTMLButtonElement, 'disabled'>;
 type Panel = Pick<HTMLElement, 'hidden'>;
 
 export interface MenuElements {
   solo: Button & Pick<HTMLButtonElement, 'disabled' | 'textContent'>;
-  multiplayer: Button & Pick<HTMLButtonElement, 'disabled'>;
-  settings: Lockable;
+  multiplayer: Button;
+  settings: Button;
   credits: Button;
-  /** « Quitter », montré seulement dans une partie privée. */
-  quit: Pick<HTMLButtonElement, 'hidden' | 'disabled' | 'addEventListener'>;
   settingsView: Panel;
   creditsView: Panel;
   /** Les réglages, dans les paramètres. */
-  litLamp: Pick<HTMLInputElement, 'checked' | 'addEventListener'>;
-  startLevel: Pick<HTMLSelectElement, 'value' | 'replaceChildren' | 'addEventListener'>;
+  litLamp: Pick<HTMLInputElement, 'checked'>;
+  startLevel: Pick<HTMLSelectElement, 'value' | 'replaceChildren'>;
   newOption(value: string, label: string): HTMLOptionElement;
 }
 
@@ -53,16 +50,13 @@ export interface MenuState {
   pending: boolean;
   /** La partie solo est finie : on peut la rejouer. */
   over: boolean;
-  /** Les réglages ne se changent pas : partie lancée, ou session organisée par un autre. */
-  locked: boolean;
 }
 
 /** Les demandes faites au serveur par les boutons du menu. */
 export interface MenuActions {
   playSolo(): void;
+  /** Retourne à la partie commune. */
   leave(): void;
-  /** Un réglage de « Paramètres » a changé. */
-  settingsChanged(): void;
 }
 
 export interface Menu {
@@ -70,67 +64,73 @@ export interface Menu {
   render(state: MenuState): boolean;
   /** Les réglages choisis dans « Paramètres ». */
   settings(): GameSettings;
-  /** « Paramètres » ou « Crédits » sont ouverts, à la place du jeu. */
-  isPanelOpen(): boolean;
-  /** Revient au jeu. */
-  closePanel(): void;
+  /** « Retour » : referme la rubrique ouverte ; dans une session, la quitte. */
+  back(): void;
+  /** Referme la rubrique sans rien quitter. */
+  close(): void;
 }
 
 /** @param changed appelé quand la rubrique change */
 export function startMenu(elements: MenuElements, changed: () => void, actions: MenuActions): Menu {
-  // la salle est ouverte d'entrée : le serveur y compte le navigateur dès son arrivée
-  let view: View = 'play';
+  let opened: Section | null = null;
+  let place: Place = 'shared';
 
-  const open = (next: View) => {
-    view = next;
+  /** Change de rubrique. La salle d'une session se quitte avec sa rubrique, et le solo pour le multijoueur. */
+  const show = (next: Section | null) => {
+    const leaving = place === 'session' || (place === 'solo' && next === 'multiplayer');
+    opened = next;
+    if (leaving) {
+      actions.leave();
+    }
     changed();
   };
-  elements.solo.addEventListener('click', () => {
-    open('play');
-    actions.playSolo();
-  });
-  elements.multiplayer.addEventListener('click', () => open('play'));
-  elements.quit.addEventListener('click', () => {
-    open('play');
-    actions.leave();
-  });
-  elements.settings.addEventListener('click', () => open('settings'));
-  elements.credits.addEventListener('click', () => open('credits'));
+  const toggle = (section: Section) => show(opened === section ? null : section);
 
-  elements.litLamp.addEventListener('change', () => actions.settingsChanged());
-  elements.startLevel.addEventListener('change', () => actions.settingsChanged());
+  elements.solo.addEventListener('click', () => {
+    opened = null;
+    actions.playSolo();
+    changed();
+  });
+  elements.multiplayer.addEventListener('click', () => toggle('multiplayer'));
+  elements.settings.addEventListener('click', () => toggle('settings'));
+  elements.credits.addEventListener('click', () => toggle('credits'));
 
   elements.startLevel.replaceChildren(
     ...Array.from({ length: LAST_LEVEL }, (_, index) => elements.newOption(String(index + 1), String(index + 1))),
   );
 
+  const close = () => {
+    opened = null;
+    changed();
+  };
+
   return {
-    render({ connected, place, pending, over, locked }) {
-      if (locked && view === 'settings') {
-        view = 'play';
+    render(state) {
+      place = state.place;
+      // une session, même rejointe par un lien d'invitation, se montre sous « Multijoueur »
+      if (place === 'session') {
+        opened = 'multiplayer';
       }
-      const playing = view === 'play';
       const solo = place === 'solo';
-      elements.solo.ariaPressed = String(playing && solo);
+      elements.solo.ariaPressed = String(solo && opened === null);
       // pendant sa partie, un second clic la remplacerait par une neuve
-      elements.solo.disabled = !connected || pending || place === 'session' || (solo && !over);
-      elements.solo.textContent = t(solo && over ? 'playAgain' : 'solo');
-      elements.multiplayer.ariaPressed = String(playing && !solo);
-      // on sort de sa partie par « Quitter », pas par un clic de trop
-      elements.multiplayer.disabled = solo;
-      elements.quit.hidden = place === 'shared';
-      elements.quit.disabled = !connected || pending;
-      elements.settings.ariaPressed = String(view === 'settings');
-      elements.settings.disabled = locked;
-      elements.credits.ariaPressed = String(view === 'credits');
-      elements.settingsView.hidden = view !== 'settings';
-      elements.creditsView.hidden = view !== 'credits';
-      return playing && !solo;
+      elements.solo.disabled = !state.connected || state.pending || (solo && !state.over);
+      elements.solo.textContent = t(solo && state.over ? 'playAgain' : 'solo');
+      elements.multiplayer.ariaPressed = String(opened === 'multiplayer');
+      elements.settings.ariaPressed = String(opened === 'settings');
+      elements.credits.ariaPressed = String(opened === 'credits');
+      elements.settingsView.hidden = opened !== 'settings';
+      elements.creditsView.hidden = opened !== 'credits';
+      return opened === 'multiplayer';
     },
     settings() {
       return { litLamp: elements.litLamp.checked, startLevel: Number(elements.startLevel.value) };
     },
-    isPanelOpen: () => view !== 'play',
-    closePanel: () => open('play'),
+    back() {
+      if (opened !== null) {
+        show(null);
+      }
+    },
+    close,
   };
 }

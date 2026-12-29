@@ -243,11 +243,10 @@ export function startPage(
     const pending = session.requested !== null;
     const multiplayer = menu.render({
       connected: session.connected,
-      place: session.place,
+      // là où l'on va, pour ne pas quitter deux fois ni rouvrir la salle qu'on quitte
+      place: session.requested ?? session.place,
       pending,
       over: isOver(session),
-      // seul l'organisateur règle sa session, et plus personne une fois la partie lancée
-      locked: launched || (session.lobby?.countdown ?? 0) > 0 || (session.place === 'session' && !organizer),
     });
     const inSession = session.place === 'session';
     elements.lobbyForm.hidden = !multiplayer || session.place !== 'shared' || !session.connected;
@@ -370,6 +369,7 @@ export function startPage(
   const confirmQuit = () => {
     elements.confirm.hidden = true;
     leave();
+    menu.close();
   };
   elements.confirmYes.addEventListener('click', confirmQuit);
   elements.confirmNo.addEventListener('click', keepPlaying);
@@ -380,12 +380,6 @@ export function startPage(
       show(request(session, 'solo'));
     },
     leave: () => leave(),
-    // l'organisateur peut changer les réglages de sa session jusqu'au lancement
-    settingsChanged: () => {
-      if (session.place === 'session' && isWaiting(session) && isOrganizer(session)) {
-        send({ type: 'settings', settings: menu.settings() });
-      }
-    },
   });
 
   const copies = (button: CopyButton, shown: Pick<HTMLElement, 'textContent'>) => {
@@ -445,8 +439,16 @@ export function startPage(
       elements.debug.hidden = !debug;
       screen.setDebug(debug);
     },
-    // Échap pose la question, ou la retire
-    () => (elements.confirm.hidden ? askToQuit() : keepPlaying()),
+    // Échap retire la question, la pose en partie, ou referme la rubrique du menu
+    () => {
+      if (!elements.confirm.hidden) {
+        keepPlaying();
+      } else if (inOwnGame()) {
+        askToQuit();
+      } else {
+        menu.back();
+      }
+    },
   );
 
   const isTaken = (character: string) =>
@@ -455,13 +457,6 @@ export function startPage(
     () => elements.reachable(),
     (control, value) => control !== (elements.character as unknown) || !isTaken(value),
   );
-  const goBack = () => {
-    if (menu.isPanelOpen()) {
-      menu.closePanel();
-    } else if (!elements.menu.quit.hidden && !elements.menu.quit.disabled) {
-      leave();
-    }
-  };
   const padPhase = (): PadPhase => {
     if (!elements.confirm.hidden) {
       return 'question';
@@ -481,7 +476,7 @@ export function startPage(
       keepPlaying,
       navigate: (direction) => navigation.go(direction),
       activate: () => navigation.activate(),
-      goBack,
+      goBack: () => menu.back(),
       start: () => {
         if (!elements.room.hidden && !elements.start.disabled) {
           start();

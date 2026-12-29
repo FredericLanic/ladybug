@@ -98,7 +98,6 @@ const pageElements: PageElements = {
     multiplayer: element<HTMLButtonElement>('#menu-multiplayer'),
     settings: element<HTMLButtonElement>('#menu-settings'),
     credits: element<HTMLButtonElement>('#menu-credits'),
-    quit: element<HTMLButtonElement>('#menu-quit'),
     settingsView: element<HTMLElement>('#settings'),
     creditsView: element<HTMLElement>('#credits'),
     litLamp: element<HTMLInputElement>('#lit-lamp'),

@@ -23,14 +23,13 @@ export function fakeMenu() {
   const button = () => ({ ...fakeTarget(), ariaPressed: '' });
   return {
     solo: { ...button(), disabled: false, textContent: 'Solo' },
-    multiplayer: { ...button(), disabled: false },
-    settings: { ...button(), disabled: false },
+    multiplayer: button(),
+    settings: button(),
     credits: button(),
-    quit: { ...fakeTarget(), hidden: false, disabled: false },
     settingsView: { hidden: false },
     creditsView: { hidden: false },
-    litLamp: { ...fakeTarget(), checked: false },
-    startLevel: { ...fakeTarget(), value: '1', replaceChildren: vi.fn() },
+    litLamp: { checked: false },
+    startLevel: { value: '1', replaceChildren: vi.fn() },
     newOption: (value: string, label: string) => `${value}:${label}`,
   };
 }
