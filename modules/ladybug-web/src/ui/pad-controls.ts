@@ -30,9 +30,15 @@ export interface PadActions {
   confirmQuit(): void;
   /** Répond « Non » à la question. */
   keepPlaying(): void;
+  /** Déplace la sélection dans le menu et la salle, ou change la valeur d'une liste. */
+  navigate(direction: MoveDirection): void;
+  activate(): void;
+  /** Referme la rubrique ouverte, sinon quitte la salle. */
+  goBack(): void;
+  start(): void;
 }
 
-/** Comme sur les jeux Xbox et au bureau : A = oui, B = non, ⧉ = quitter. */
+/** Comme sur les jeux Xbox et au bureau : A = oui, B = non, ⧉ = quitter, ≡ = lancer. */
 export function padControls(actions: PadActions): PadListener {
   const inQuestion: Partial<Record<PadButton, () => void>> = {
     A: () => actions.confirmQuit(),
@@ -41,16 +47,29 @@ export function padControls(actions: PadActions): PadListener {
   const inGame: Partial<Record<PadButton, () => void>> = {
     VIEW: () => actions.askToQuit(),
   };
+  const inMenu: Partial<Record<PadButton, () => void>> = {
+    A: () => actions.activate(),
+    B: () => actions.goBack(),
+    MENU: () => actions.start(),
+    UP: () => actions.navigate('UP'),
+    DOWN: () => actions.navigate('DOWN'),
+    LEFT: () => actions.navigate('LEFT'),
+    RIGHT: () => actions.navigate('RIGHT'),
+  };
   const buttons: Record<PadPhase, Partial<Record<PadButton, () => void>>> = {
     question: inQuestion,
     game: inGame,
-    menu: {},
+    menu: inMenu,
   };
 
   return {
     pressed: (button) => buttons[actions.phase()][button]?.(),
     released: () => {},
-    pushed: () => {},
+    pushed: (direction) => {
+      if (actions.phase() === 'menu') {
+        actions.navigate(direction);
+      }
+    },
     steered: (direction) => {
       if (actions.phase() === 'game') {
         actions.move(direction);

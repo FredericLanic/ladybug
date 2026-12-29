@@ -70,6 +70,10 @@ export interface Menu {
   render(state: MenuState): boolean;
   /** Les réglages choisis dans « Paramètres ». */
   settings(): GameSettings;
+  /** « Paramètres » ou « Crédits » sont ouverts, à la place du jeu. */
+  isPanelOpen(): boolean;
+  /** Revient au jeu. */
+  closePanel(): void;
 }
 
 /** @param changed appelé quand la rubrique change */
@@ -126,5 +130,7 @@ export function startMenu(elements: MenuElements, changed: () => void, actions: 
     settings() {
       return { litLamp: elements.litLamp.checked, startLevel: Number(elements.startLevel.value) };
     },
+    isPanelOpen: () => view !== 'play',
+    closePanel: () => open('play'),
   };
 }

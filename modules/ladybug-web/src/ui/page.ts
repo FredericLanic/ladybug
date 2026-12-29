@@ -43,6 +43,7 @@ import { announcement, openingText } from './announcement';
 import { describeDebug } from './debug-panel';
 import { startMenu, type MenuElements } from './menu';
 import { padControls, type PadPhase } from './pad-controls';
+import { createPadNavigation, type PadControl } from './pad-navigation';
 import { portraitOf } from './portrait';
 
 /** Ce que la page attend d'une liste déroulante. */
@@ -121,6 +122,8 @@ export interface PageElements {
   ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
+  /** Les boutons et les listes que la manette peut atteindre à cet instant. */
+  reachable(): PadControl[];
   newOption(value: string, label: string): HTMLOptionElement;
   newPortrait(layers: ImageName[]): Node;
   newLine(...parts: (Node | string)[]): Node;
@@ -417,11 +420,12 @@ export function startPage(
   elements.change.addEventListener('click', () => {
     send({ type: 'ready', ready: false });
   });
-  elements.start.addEventListener('click', () => {
+  const start = () => {
     send({ type: 'start' });
     asked = true;
     show({ ...session, notice: '' });
-  });
+  };
+  elements.start.addEventListener('click', start);
 
   const move = (direction: MoveDirection) => send({ type: 'move', direction });
   listenKeyboard(
@@ -437,6 +441,19 @@ export function startPage(
     () => (elements.confirm.hidden ? askToQuit() : keepPlaying()),
   );
 
+  const isTaken = (character: string) =>
+    session.lobby?.players.some((player) => player.character === character && player.name !== session.playerName) ?? false;
+  const navigation = createPadNavigation(
+    () => elements.reachable(),
+    (control, value) => control !== (elements.character as unknown) || !isTaken(value),
+  );
+  const goBack = () => {
+    if (menu.isPanelOpen()) {
+      menu.closePanel();
+    } else if (!elements.menu.quit.hidden && !elements.menu.quit.disabled) {
+      leave();
+    }
+  };
   const padPhase = (): PadPhase => {
     if (!elements.confirm.hidden) {
       return 'question';
@@ -454,6 +471,14 @@ export function startPage(
       askToQuit,
       confirmQuit,
       keepPlaying,
+      navigate: (direction) => navigation.go(direction),
+      activate: () => navigation.activate(),
+      goBack,
+      start: () => {
+        if (!elements.room.hidden && !elements.start.disabled) {
+          start();
+        }
+      },
     }),
   );
 

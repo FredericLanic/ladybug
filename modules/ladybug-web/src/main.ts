@@ -26,6 +26,7 @@ import { startChase } from './ui/chase';
 import { copyText } from './ui/copy';
 import { startMute } from './ui/mute';
 import { startPage } from './ui/page';
+import { reachableControls } from './ui/pad-navigation';
 
 /** Remplacé à la construction par la version du pom.xml (voir vite.config.ts). */
 declare const __VERSION__: string;
@@ -137,6 +138,7 @@ startPage(
     character: element<HTMLSelectElement>('#character'),
     ready: element<HTMLButtonElement>('#ready'),
     start: element<HTMLButtonElement>('#start'),
+    reachable: () => reachableControls(document),
     newOption: (value, label) => new Option(label, value),
     portrait: element<HTMLElement>('#portrait'),
     newPortrait: (layers) => {
