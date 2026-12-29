@@ -260,3 +260,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 
 ## Menu web comme le bureau : rubriques sous leur bouton (Frédéric, 29/12/2026)
 - **Décision** : le bureau sert de modèle. Rien n’est ouvert à l’arrivée ; chaque rubrique s’ouvre sous son bouton, un second clic ou Échap la referme. Dans une session, la refermer ou en ouvrir une autre la fait quitter : « Quitter » disparaît, lampe et niveau ne changent plus après la création. Le web n’envoie plus le message `settings`. Restent à aligner : le cadre de création et la salle.
+- **Cadre « Multijoueur » du web** (Frédéric, 29/12/2026) : un seul cadre, avec les lignes Joueurs et Code telles quelles. Web seulement : le bureau garde ses cinq lignes, et le web ne reprend ni les Ladybug ni « Jouer » à la création.

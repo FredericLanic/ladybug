@@ -439,8 +439,9 @@
         flex-direction: column;
         gap: 12px;
       }
-      p.frame:not([hidden]) {
-        flex-direction: row;
+      /* une ligne d'un cadre : ses éléments côte à côte, au centre */
+      .line {
+        display: flex;
         justify-content: center;
         align-items: center;
         gap: 8px;
@@ -660,14 +661,14 @@
         <nav>
           <button id="menu-solo" type="button" disabled>Solo</button>
           <button id="menu-multiplayer" type="button" data-i18n="multiplayer">Multiplayer</button>
-          <section id="lobby-form" hidden>
-            <p class="frame">
+          <section id="lobby-form" class="frame" hidden>
+            <p class="line">
               <label for="new-size" data-i18n="players">Players</label>
               <select id="new-size"></select>
               <button id="create" type="button" data-i18n="create">Create</button>
             </p>
             <form id="join-form">
-              <p class="frame">
+              <p class="line">
                 <label for="code" data-i18n="code">Code</label>
                 <input id="code" type="text" size="6" maxlength="6" autocomplete="off" />
                 <button id="join" type="submit" data-i18n="join">Join</button>
