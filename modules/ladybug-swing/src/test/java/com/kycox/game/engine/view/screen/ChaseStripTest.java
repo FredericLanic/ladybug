@@ -34,11 +34,13 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.awt.image.ImageObserver;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.kycox.game.body.ladybug.LadybugColor;
+import com.kycox.game.engine.view.images.GhostHatImages;
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.menu.MenuChase;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -146,5 +148,36 @@ class ChaseStripTest {
 		var xs = ArgumentCaptor.forClass(Integer.class);
 		verify(g2d, atLeastOnce()).drawImage(any(Image.class), xs.capture(), anyInt(), eq(observer));
 		assertThat(xs.getAllValues()).allSatisfy(x -> assertThat(x + MenuChase.FIGURE_SIZE).isNotPositive());
+	}
+
+	@Test
+	void everyGhostWearsItsBandanaGoingOutAndComingBack() {
+		now += 3_000;
+		strip.draw(g2d, frame, TOP);
+		now += BACK_START - 3_000 + 1_000;
+		strip.draw(g2d, frame, TOP);
+
+		var ghosts = drawnImages().stream().filter(image -> image != ladybugImage).toList();
+
+		assertThat(ghosts).hasSize(2 * MenuChase.GHOST_COUNT)
+		        .allSatisfy(ghost -> assertThat(wearsTheBandana(ghost)).isTrue());
+	}
+
+	/** Chaque pixel plein du bandana se retrouve tel quel sur le fantôme. */
+	private static boolean wearsTheBandana(Image ghost) {
+		var bandana = pixelsOf(GhostHatImages.GHOST_HAT.getImage());
+		var dressed = pixelsOf(ghost);
+		return IntStream.range(0, bandana.length).filter(i -> bandana[i] >>> 24 == 0xFF)
+		        .allMatch(i -> dressed[i] == bandana[i]);
+	}
+
+	private static int[] pixelsOf(Image image) {
+		var width = image.getWidth(null);
+		var height = image.getHeight(null);
+		var copy = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		var graphics = copy.createGraphics();
+		graphics.drawImage(image, 0, 0, null);
+		graphics.dispose();
+		return copy.getRGB(0, 0, width, height, null, 0, width);
 	}
 }

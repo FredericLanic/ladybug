@@ -26,6 +26,7 @@ import java.util.function.LongSupplier;
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import com.kycox.game.engine.view.images.GhostEyesImages;
+import com.kycox.game.engine.view.images.GhostHatImages;
 import com.kycox.game.engine.view.images.GhostsColorImages;
 import com.kycox.game.engine.view.images.ImageUtils;
 import com.kycox.game.engine.view.ladybug.LadybugView;
@@ -38,7 +39,7 @@ import com.kycox.game.tools.Position;
 
 /**
  * La poursuite du menu, comme sur la page web : les places viennent de {@link MenuChase}, cette classe y pose les
- * images du jeu (fantômes de couleur, apeurés au retour, Ladybug qui croque).
+ * images du jeu (fantômes de couleur à bandana, apeurés au retour, Ladybug qui croque).
  */
 public final class ChaseStrip {
 	/** La couleur du Ladybug du menu : la poursuite et le titre montrent le même. */
@@ -48,7 +49,7 @@ public final class ChaseStrip {
 	private final MenuChase chase;
 	private final LongSupplier clock;
 	private final long origin;
-	/** Les fantômes composés une fois pour toutes : corps et yeux. */
+	/** Les fantômes composés une fois pour toutes : corps, yeux et bandana. */
 	private final Map<GhostLook, Image> ghostImages = new HashMap<>();
 
 	private record GhostLook(int rank, boolean scared, Heading heading) {
@@ -92,7 +93,8 @@ public final class ChaseStrip {
 		var body = look.scared() ? GhostsColorImages.GHOST_GREY_COLOR.getImage()
 		        : bodies[look.rank() % bodies.length].getImage();
 		var eyes = look.heading() == Heading.LEFT ? GhostEyesImages.GHOST_LEFT_EYES : GhostEyesImages.GHOST_RIGHT_EYES;
-		return ImageUtils.appendImages(body, eyes.getImage());
+		var face = ImageUtils.appendImages(body, eyes.getImage());
+		return ImageUtils.appendImages(face, GhostHatImages.GHOST_HAT.getImage());
 	}
 
 	private static Position directionOf(Heading heading) {
