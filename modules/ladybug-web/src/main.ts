@@ -18,14 +18,16 @@
 import { createSoundPlayer } from './audio/sounds';
 import { currentLanguage, onLanguageChange, startLanguage, translatePage } from './i18n/language';
 import { listenGamepad, type PadPlug } from './input/gamepad';
+import { playIntro, rememberIntro, revealPage, shouldPlayIntro } from './intro/intro';
+import { createScene } from './intro/scene';
 import { gameUrl } from './net/connection';
 import { pacerWithClock } from './net/playout';
-import { IMAGES } from './render/images';
+import { IMAGES, type ImageName } from './render/images';
 import { createStage } from './render/stage';
 import { startChase } from './ui/chase';
 import { copyText } from './ui/copy';
 import { startMute } from './ui/mute';
-import { startPage } from './ui/page';
+import { type PageElements, startPage } from './ui/page';
 import { reachableControls } from './ui/pad-navigation';
 
 /** Remplacé à la construction par la version du pom.xml (voir vite.config.ts). */
@@ -69,7 +71,8 @@ const plugPad: PadPlug = (listener) =>
   listenGamepad(
     window,
     {
-      pads: () => navigator.getGamepads(),
+      // absent d'une page sans https, hors de ce poste : le jeu marche alors sans manette
+      pads: () => navigator.getGamepads?.() ?? [],
       hasFocus: () => document.hasFocus(),
       now: () => performance.now(),
       every,
@@ -87,94 +90,126 @@ const plugPad: PadPlug = (listener) =>
 element<HTMLElement>('#version').textContent = `Version ${__VERSION__}`;
 startChase(element<HTMLElement>('#run-go'));
 startChase(element<HTMLElement>('#run-back'));
-startPage(
-  {
-    info: element<HTMLElement>('#info'),
-    notice,
-    menu: {
-      solo: element<HTMLButtonElement>('#menu-solo'),
-      multiplayer: element<HTMLButtonElement>('#menu-multiplayer'),
-      settings: element<HTMLButtonElement>('#menu-settings'),
-      credits: element<HTMLButtonElement>('#menu-credits'),
-      quit: element<HTMLButtonElement>('#menu-quit'),
-      settingsView: element<HTMLElement>('#settings'),
-      creditsView: element<HTMLElement>('#credits'),
-      litLamp: element<HTMLInputElement>('#lit-lamp'),
-      startLevel: element<HTMLSelectElement>('#start-level'),
-      newOption: (value, label) => new Option(label, value),
-    },
-    room: element<HTMLElement>('#room'),
-    lobbyForm: element<HTMLElement>('#lobby-form'),
-    newSize: element<HTMLSelectElement>('#new-size'),
-    create: element<HTMLButtonElement>('#create'),
-    joinForm: element<HTMLFormElement>('#join-form'),
-    code: element<HTMLInputElement>('#code'),
-    join: element<HTMLButtonElement>('#join'),
-    invite: element<HTMLElement>('#invite'),
-    sessionCode: element<HTMLElement>('#session-code'),
-    link: element<HTMLElement>('#link'),
-    copyCode: element<HTMLButtonElement>('#copy-code'),
-    copyLink: element<HTMLButtonElement>('#copy-link'),
-    copy: (text) => copyText(text, navigator.clipboard, document),
-    players: element<HTMLElement>('#players'),
-    me: element<HTMLElement>('#me'),
-    chosen: element<HTMLElement>('#chosen'),
-    confirmed: element<HTMLElement>('#confirmed'),
-    change: element<HTMLButtonElement>('#change'),
-    countdown: element<HTMLElement>('#countdown'),
-    announcement: element<HTMLElement>('#announcement'),
-    board: element<HTMLElement>('#board'),
-    confirm: element<HTMLElement>('#confirm'),
-    confirmYes: element<HTMLButtonElement>('#confirm-yes'),
-    confirmNo: element<HTMLButtonElement>('#confirm-no'),
-    hud: element<HTMLElement>('#hud'),
-    hudLevel: element<HTMLElement>('#hud-level'),
-    hudScore: element<HTMLElement>('#hud-score'),
-    livesCount: element<HTMLElement>('#lives-count'),
-    lives: element<HTMLElement>('#lives'),
-    newLife: () => {
-      const life = document.createElement('span');
-      life.className = 'life';
-      return life;
-    },
-    lost: element<HTMLElement>('#lost'),
-    sizeField: element<HTMLElement>('#size-field'),
-    size: element<HTMLSelectElement>('#size'),
-    ladybugField: element<HTMLElement>('#ladybug-field'),
-    ladybugCount: element<HTMLSelectElement>('#ladybug-count'),
-    character: element<HTMLSelectElement>('#character'),
-    ready: element<HTMLButtonElement>('#ready'),
-    start: element<HTMLButtonElement>('#start'),
-    reachable: () => reachableControls(document),
-    padHelp: element<HTMLElement>('#pad-help'),
-    mute: element<HTMLButtonElement>('#mute'),
+const pageElements: PageElements = {
+  info: element<HTMLElement>('#info'),
+  notice,
+  menu: {
+    solo: element<HTMLButtonElement>('#menu-solo'),
+    multiplayer: element<HTMLButtonElement>('#menu-multiplayer'),
+    settings: element<HTMLButtonElement>('#menu-settings'),
+    credits: element<HTMLButtonElement>('#menu-credits'),
+    quit: element<HTMLButtonElement>('#menu-quit'),
+    settingsView: element<HTMLElement>('#settings'),
+    creditsView: element<HTMLElement>('#credits'),
+    litLamp: element<HTMLInputElement>('#lit-lamp'),
+    startLevel: element<HTMLSelectElement>('#start-level'),
     newOption: (value, label) => new Option(label, value),
-    portrait: element<HTMLElement>('#portrait'),
-    newPortrait: (layers) => {
-      const portrait = document.createElement('span');
-      portrait.className = 'portrait';
-      portrait.append(
-        ...layers.map((layer) => {
-          const image = new Image();
-          image.src = IMAGES[layer];
-          image.alt = '';
-          return image;
-        }),
-      );
-      return portrait;
-    },
-    newLine: (...parts) => {
-      const line = document.createElement('div');
-      line.append(...parts);
-      return line;
-    },
-    debug: element<HTMLElement>('#debug'),
   },
-  new WebSocket(gameUrl(location)),
-  window,
-  screen,
-  location,
-  sounds,
-  pacerWithClock(() => performance.now(), every),
-  plugPad,
-);
+  room: element<HTMLElement>('#room'),
+  lobbyForm: element<HTMLElement>('#lobby-form'),
+  newSize: element<HTMLSelectElement>('#new-size'),
+  create: element<HTMLButtonElement>('#create'),
+  joinForm: element<HTMLFormElement>('#join-form'),
+  code: element<HTMLInputElement>('#code'),
+  join: element<HTMLButtonElement>('#join'),
+  invite: element<HTMLElement>('#invite'),
+  sessionCode: element<HTMLElement>('#session-code'),
+  link: element<HTMLElement>('#link'),
+  copyCode: element<HTMLButtonElement>('#copy-code'),
+  copyLink: element<HTMLButtonElement>('#copy-link'),
+  copy: (text) => copyText(text, navigator.clipboard, document),
+  players: element<HTMLElement>('#players'),
+  me: element<HTMLElement>('#me'),
+  chosen: element<HTMLElement>('#chosen'),
+  confirmed: element<HTMLElement>('#confirmed'),
+  change: element<HTMLButtonElement>('#change'),
+  countdown: element<HTMLElement>('#countdown'),
+  announcement: element<HTMLElement>('#announcement'),
+  board: element<HTMLElement>('#board'),
+  confirm: element<HTMLElement>('#confirm'),
+  confirmYes: element<HTMLButtonElement>('#confirm-yes'),
+  confirmNo: element<HTMLButtonElement>('#confirm-no'),
+  hud: element<HTMLElement>('#hud'),
+  hudLevel: element<HTMLElement>('#hud-level'),
+  hudScore: element<HTMLElement>('#hud-score'),
+  livesCount: element<HTMLElement>('#lives-count'),
+  lives: element<HTMLElement>('#lives'),
+  newLife: () => {
+    const life = document.createElement('span');
+    life.className = 'life';
+    return life;
+  },
+  lost: element<HTMLElement>('#lost'),
+  sizeField: element<HTMLElement>('#size-field'),
+  size: element<HTMLSelectElement>('#size'),
+  ladybugField: element<HTMLElement>('#ladybug-field'),
+  ladybugCount: element<HTMLSelectElement>('#ladybug-count'),
+  character: element<HTMLSelectElement>('#character'),
+  ready: element<HTMLButtonElement>('#ready'),
+  start: element<HTMLButtonElement>('#start'),
+  reachable: () => reachableControls(document),
+  padHelp: element<HTMLElement>('#pad-help'),
+  mute: element<HTMLButtonElement>('#mute'),
+  newOption: (value, label) => new Option(label, value),
+  portrait: element<HTMLElement>('#portrait'),
+  newPortrait: (layers) => {
+    const portrait = document.createElement('span');
+    portrait.className = 'portrait';
+    portrait.append(
+      ...layers.map((layer) => {
+        const image = loadImage(layer);
+        image.alt = '';
+        return image;
+      }),
+    );
+    return portrait;
+  },
+  newLine: (...parts) => {
+    const line = document.createElement('div');
+    line.append(...parts);
+    return line;
+  },
+  debug: element<HTMLElement>('#debug'),
+};
+
+/** Le menu ne démarre qu'une fois visible : avant, ni le clavier ni la manette ne l'atteignent. */
+function openMenu(): void {
+  startPage(
+    pageElements,
+    // avec le menu, et pas avant : personne n'écouterait les premiers messages du serveur
+    new WebSocket(gameUrl(location)),
+    window,
+    screen,
+    location,
+    sounds,
+    pacerWithClock(() => performance.now(), every),
+    plugPad,
+  );
+}
+
+function loadImage(name: ImageName): HTMLImageElement {
+  const image = new Image();
+  image.src = IMAGES[name];
+  return image;
+}
+
+const cover = element<HTMLCanvasElement>('#intro');
+const content = element<HTMLElement>('main');
+const pen = shouldPlayIntro({
+  search: location.search,
+  storage: () => sessionStorage,
+  prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+})
+  ? cover.getContext('2d')
+  : null;
+if (pen === null) {
+  revealPage(cover, content);
+  openMenu();
+} else {
+  rememberIntro(() => sessionStorage);
+  playIntro(
+    { cover, content, keys: window, nextFrame: (callback) => requestAnimationFrame(callback) },
+    createScene(cover, pen, () => devicePixelRatio, loadImage),
+    openMenu,
+  );
+}
