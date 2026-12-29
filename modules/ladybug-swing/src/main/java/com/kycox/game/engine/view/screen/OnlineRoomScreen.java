@@ -32,9 +32,9 @@ import com.kycox.game.menu.CopyFeedback;
 import com.kycox.game.menu.DesktopMenu;
 
 /**
- * La salle d'une session du serveur, ouverte dans le menu sous « Multijoueur » : un cadre avec le code et le lien à
- * copier, le nombre de joueurs et de Ladybug, une ligne par joueur, puis ce qu'il reste à faire. Elle dessine ce que
- * {@link OnlineRoom} lui montre ; le serveur décide.
+ * La salle d'une session du serveur, ouverte dans le menu sous « Multijoueur » : un premier cadre avec le code et le
+ * lien à copier ; un second avec le nombre de joueurs et de Ladybug, une ligne par joueur, puis ce qu'il reste à faire.
+ * Elle dessine ce que {@link OnlineRoom} lui montre ; le serveur décide.
  */
 final class OnlineRoomScreen implements GameScreen {
 	private static final int CODE_SIZE = 20;
@@ -100,18 +100,22 @@ final class OnlineRoomScreen implements GameScreen {
 	}
 
 	private int drawRoom(Graphics2D g2d, ScreenFrame frame, RoomPicture picture, int top) {
+		var invitationBottom = drawInvitation(g2d, frame, picture, top);
+		return drawPreparation(g2d, frame, picture, invitationBottom + MenuLayout.SECTION_GAP);
+	}
+
+	/** La partie qui se prépare : les nombres, les joueurs, puis ce qu'il reste à faire. */
+	private int drawPreparation(Graphics2D g2d, ScreenFrame frame, RoomPicture picture, int top) {
 		ladybugColors = picture.ladybugColors();
-		var invitationRows = picture.invitation().isEmpty() ? 1 : 2;
 		var seats = picture.seats();
 		var status = statusOf(picture);
 		var organizer = picture.mySeat().map(RoomPicture.Seat::organizer).orElse(false);
 		var box = RoomFrame.tight(frame, top,
-		        invitationRows + COUNT_ROWS + seats.size() + (status.isPresent() ? 1 : 0) + (organizer ? 1 : 0));
+		        COUNT_ROWS + seats.size() + (status.isPresent() ? 1 : 0) + (organizer ? 1 : 0));
 		box.draw(g2d);
-		drawInvitation(g2d, box, picture);
-		countRow.draw(g2d, box.row(invitationRows), messages.get("room.players"), players(picture));
-		countRow.draw(g2d, box.row(invitationRows + 1), messages.get("room.ladybugs"), ladybugs(picture));
-		var row = invitationRows + COUNT_ROWS;
+		countRow.draw(g2d, box.row(0), messages.get("room.players"), players(picture));
+		countRow.draw(g2d, box.row(1), messages.get("room.ladybugs"), ladybugs(picture));
+		var row = COUNT_ROWS;
 		for (var seat : seats) {
 			drawSeat(g2d, frame, picture, seat, box.row(row++));
 		}
@@ -164,14 +168,18 @@ final class OnlineRoomScreen implements GameScreen {
 		mode.onlineRoom().ifPresent(request);
 	}
 
-	/** Le code et, si le serveur est connu, le lien d'invitation. */
-	private void drawInvitation(Graphics2D g2d, RoomFrame box, RoomPicture picture) {
+	/** Le code et, si le serveur est connu, le lien d'invitation ; rend le bord bas de leur cadre. */
+	private int drawInvitation(Graphics2D g2d, ScreenFrame frame, RoomPicture picture, int top) {
+		var hasLink = !picture.invitation().isEmpty();
+		var box = RoomFrame.tight(frame, top, hasLink ? 2 : 1);
+		box.draw(g2d);
 		copyRow.draw(g2d, box.row(0), messages.get("room.online.code"), picture.code(), CopyFeedback.Target.CODE,
 		        CODE_SIZE);
-		if (!picture.invitation().isEmpty()) {
+		if (hasLink) {
 			copyRow.draw(g2d, box.row(1), messages.get("room.online.invitation"), picture.invitation(),
 			        CopyFeedback.Target.LINK, LINK_SIZE);
 		}
+		return box.bottom();
 	}
 
 	/** On n'attend pas moins de joueurs qu'il n'y en a ; le serveur refuse un nombre trop grand. */

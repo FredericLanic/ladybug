@@ -136,7 +136,7 @@ class OnlineRoomScreenTest {
 	/** Clique sur « − » ou « + » de la ligne des joueurs (0) ou des Ladybug (1), sans lien d'invitation. */
 	private boolean clickOnTheSign(int row, boolean plus) {
 		var center = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
-		return clickZones.click(center + (plus ? 126 : 26), 333 + 36 * row);
+		return clickZones.click(center + (plus ? 126 : 26), 361 + 36 * row);
 	}
 
 	@Test
@@ -180,6 +180,16 @@ class OnlineRoomScreenTest {
 
 		assertThat(clickOnTheSign(0, true)).isFalse();
 		assertThat(clickOnTheSign(1, true)).isFalse();
+	}
+
+	@Test
+	void theCodeHasItsOwnFrameAboveTheRestOfTheRoom() {
+		inTheRoom(false, 0, new Player(ME, "Ladybug", true, true));
+
+		screen.draw(g2d, frame);
+
+		var oneRowFrameHeight = 52;
+		verify(g2d).drawRoundRect(anyInt(), anyInt(), eq(300), eq(oneRowFrameHeight), anyInt(), anyInt());
 	}
 
 	@Test
@@ -384,7 +394,7 @@ class OnlineRoomScreenTest {
 
 	/** Clique sur le bouton « Prêt », à droite de la ligne de ce poste, seul dans la salle. */
 	private boolean clickOnMyReadyButton() {
-		return clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2 + 95, 297 + 36 * 3);
+		return clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2 + 95, 325 + 36 * 3);
 	}
 
 	@Test
@@ -394,15 +404,15 @@ class OnlineRoomScreenTest {
 		screen.draw(g2d, frame);
 		var center = BLOCKS * GameMainConstants.BLOCK_SIZE / 2;
 
-		assertThat(clickZones.click(center - 104, 405)).isTrue();
-		assertThat(clickZones.click(center - 20, 405)).isTrue();
+		assertThat(clickZones.click(center - 104, 433)).isTrue();
+		assertThat(clickZones.click(center - 20, 433)).isTrue();
 
 		verify(session, times(2)).chooseCharacter("Krok");
 	}
 
 	/** Clique au milieu de la ligne de ce rang, sans lien d'invitation. */
 	private boolean clickOnRow(int row) {
-		return clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 297 + 36 * row);
+		return clickZones.click(BLOCKS * GameMainConstants.BLOCK_SIZE / 2, 325 + 36 * row);
 	}
 
 	@Test

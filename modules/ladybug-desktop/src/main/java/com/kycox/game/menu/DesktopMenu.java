@@ -43,9 +43,6 @@ public class DesktopMenu {
 		CREATE, JOIN
 	}
 
-	/** Le nombre de joueurs attendus qu'on propose en créant une session : de 1 à ce maximum, comme sur la page web. */
-	public static final int MAX_ONLINE_PLAYERS = 4;
-	private static final int DEFAULT_ONLINE_PLAYERS = 2;
 	/** Le nombre de Ladybug qu'on peut demander pour une session : de 1 à ce maximum. */
 	public static final int MAX_ONLINE_LADYBUGS = 4;
 
@@ -56,8 +53,6 @@ public class DesktopMenu {
 	private Row selectedRow = Row.LIT_LAMP;
 	private MenuSettings settings = new MenuSettings(false, 1);
 	private OnlineEntry selectedOnlineEntry = OnlineEntry.CREATE;
-	private int onlinePlayers = DEFAULT_ONLINE_PLAYERS;
-	private int onlineLadybugs = 1;
 	private final CodeEntry code = new CodeEntry();
 	private OnlineProgress progress = OnlineProgress.CONNECTING;
 
@@ -159,22 +154,6 @@ public class DesktopMenu {
 		}
 	}
 
-	/** Un clic sur « − » ou « + » à côté des joueurs : « Créer » est choisi et le nombre change. */
-	public void clickPlayers(int step) {
-		if (screen == Screen.ONLINE) {
-			selectedOnlineEntry = OnlineEntry.CREATE;
-			changeOnlinePlayers(step);
-		}
-	}
-
-	/** Un clic sur « − » ou « + » à côté des Ladybug : « Créer » est choisi et le nombre change. */
-	public void clickLadybugs(int step) {
-		if (screen == Screen.ONLINE) {
-			selectedOnlineEntry = OnlineEntry.CREATE;
-			onlineLadybugs = Math.clamp(onlineLadybugs + step, 1, MAX_ONLINE_LADYBUGS);
-		}
-	}
-
 	/** Un clic sur le champ du code du cadre « rejoindre » : le cadre est choisi, les touches vont dans le code. */
 	public void clickCode() {
 		hover(OnlineEntry.JOIN);
@@ -198,16 +177,6 @@ public class DesktopMenu {
 
 	public OnlineEntry selectedOnlineEntry() {
 		return selectedOnlineEntry;
-	}
-
-	/** Le nombre de joueurs attendus que demandera « Créer ». */
-	public int onlinePlayers() {
-		return onlinePlayers;
-	}
-
-	/** Le nombre de Ladybug que demandera « Créer ». */
-	public int onlineLadybugs() {
-		return onlineLadybugs;
 	}
 
 	/** Le code en cours de saisie, pour l'écran. */
@@ -330,31 +299,25 @@ public class DesktopMenu {
 		switch (command) {
 		case UP -> selectedOnlineEntry = neighbour(OnlineEntry.values(), selectedOnlineEntry.ordinal(), -1);
 		case DOWN -> selectedOnlineEntry = neighbour(OnlineEntry.values(), selectedOnlineEntry.ordinal(), 1);
-		case LEFT -> changeValueOnOnline(-1);
-		case RIGHT -> changeValueOnOnline(1);
+		case LEFT -> moveCodeCursor(-1);
+		case RIGHT -> moveCodeCursor(1);
 		case CONFIRM -> openSelectedOnlineEntry();
 		case BACK -> screen = Screen.MAIN;
 		}
 	}
 
-	/** Gauche et droite changent le nombre de joueurs du cadre « créer », ou déplacent le curseur du code. */
-	private void changeValueOnOnline(int step) {
-		if (selectedOnlineEntry == OnlineEntry.CREATE) {
-			changeOnlinePlayers(step);
-		} else {
+	/** Gauche et droite ne servent qu'au curseur du code. */
+	private void moveCodeCursor(int step) {
+		if (selectedOnlineEntry == OnlineEntry.JOIN) {
 			code.moveCursor(step);
 		}
-	}
-
-	private void changeOnlinePlayers(int step) {
-		onlinePlayers = Math.clamp(onlinePlayers + step, 1, MAX_ONLINE_PLAYERS);
 	}
 
 	private void openSelectedOnlineEntry() {
 		switch (selectedOnlineEntry) {
 		case CREATE -> {
 			connecting();
-			actions.createOnline(settings, onlinePlayers, onlineLadybugs, this::showProgress);
+			actions.createOnline(settings, this::showProgress);
 		}
 		case JOIN -> joinWithTheCode();
 		}
