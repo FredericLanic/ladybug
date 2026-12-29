@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/** La page : relie le serveur, le clavier, les sons et les éléments affichés. */
+/** La page : relie le serveur, le clavier, la manette, les sons et les éléments affichés. */
 import { onLanguageChange, t } from '../i18n/language';
 import type { Speaker } from '../audio/sounds';
 import {
@@ -32,15 +32,19 @@ import {
   request,
   type Session,
 } from '../game/session';
+import { rumbleMillis } from '../game/rumble';
+import { noPad, type PadPlug } from '../input/gamepad';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
 import { immediatePacer, isPaced, type PacerFactory } from '../net/playout';
-import type { GhostLives, LobbyState, ServerMessage, TeamMember } from '../protocol/messages';
+import type { GhostLives, LobbyState, MoveDirection, ServerMessage, TeamMember } from '../protocol/messages';
 import { colorFolder, type ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { announcement, openingText } from './announcement';
 import { describeDebug } from './debug-panel';
 import { startMenu, type MenuElements } from './menu';
+import { padControls, type PadPhase } from './pad-controls';
+import { createPadNavigation, type PadControl } from './pad-navigation';
 import { portraitOf } from './portrait';
 
 /** Ce que la page attend d'une liste déroulante. */
@@ -100,7 +104,7 @@ export interface PageElements {
   countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
   /** Le texte d'entre deux écrans, au milieu du niveau lui aussi. */
   announcement: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  /** La question posée par Échap pendant la partie, et ses deux réponses. */
+  /** La question posée par Échap ou ⧉ pendant la partie, et ses deux réponses. */
   confirm: Pick<HTMLElement, 'hidden'>;
   confirmYes: Pick<HTMLButtonElement, 'addEventListener' | 'focus'>;
   confirmNo: Pick<HTMLButtonElement, 'addEventListener'>;
@@ -119,6 +123,11 @@ export interface PageElements {
   ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
+  /** Les boutons et les listes que la manette peut atteindre à cet instant. */
+  reachable(): PadControl[];
+  /** Les commandes de la manette, montrées tant que ⧉ est tenu. */
+  padHelp: Pick<HTMLElement, 'hidden'>;
+  mute: Pick<HTMLButtonElement, 'click'>;
   newOption(value: string, label: string): HTMLOptionElement;
   newPortrait(layers: ImageName[]): Node;
   newLine(...parts: (Node | string)[]): Node;
@@ -133,6 +142,7 @@ export function startPage(
   address: Address,
   speaker: Speaker,
   pace: PacerFactory = immediatePacer,
+  plugPad: PadPlug = noPad,
 ): void {
   let session = NEW_SESSION;
   // le code du lien d'invitation, suivi une seule fois : « Quitter » ne doit pas y ramener
@@ -304,6 +314,10 @@ export function startPage(
     }
     if (message.type === 'frame') {
       speaker.play(message.sounds);
+      const milliseconds = rumbleMillis(message, myCharacter(session));
+      if (milliseconds > 0) {
+        rumble(milliseconds);
+      }
     }
     // une autre partie commence : les sons de la précédente s'arrêtent
     if (message.type === 'welcome') {
@@ -342,22 +356,23 @@ export function startPage(
     show(request(session, 'shared'));
   };
 
-  // Échap : pose la question pendant la partie, ou la retire
-  const escape = () => {
-    if (!elements.confirm.hidden) {
-      elements.confirm.hidden = true;
-    } else if (!elements.board.hidden && session.place !== 'shared' && session.connected) {
+  // la partie commune n'est qu'une vitrine derrière le menu
+  const inOwnGame = () => !elements.board.hidden && session.place !== 'shared';
+  const askToQuit = () => {
+    if (inOwnGame() && session.connected) {
       elements.confirm.hidden = false;
       elements.confirmYes.focus();
     }
   };
-  elements.confirmYes.addEventListener('click', () => {
+  const keepPlaying = () => {
+    elements.confirm.hidden = true;
+  };
+  const confirmQuit = () => {
     elements.confirm.hidden = true;
     leave();
-  });
-  elements.confirmNo.addEventListener('click', () => {
-    elements.confirm.hidden = true;
-  });
+  };
+  elements.confirmYes.addEventListener('click', confirmQuit);
+  elements.confirmNo.addEventListener('click', keepPlaying);
 
   const menu = startMenu(elements.menu, () => show(session), {
     playSolo: () => {
@@ -413,22 +428,70 @@ export function startPage(
   elements.change.addEventListener('click', () => {
     send({ type: 'ready', ready: false });
   });
-  elements.start.addEventListener('click', () => {
+  const start = () => {
     send({ type: 'start' });
     asked = true;
     show({ ...session, notice: '' });
-  });
+  };
+  elements.start.addEventListener('click', start);
 
+  const move = (direction: MoveDirection) => send({ type: 'move', direction });
   listenKeyboard(
     keys,
     () => isPlaying(session),
-    (direction) => send({ type: 'move', direction }),
+    move,
     () => {
       debug = !debug;
       elements.debug.hidden = !debug;
       screen.setDebug(debug);
     },
-    escape,
+    // Échap pose la question, ou la retire
+    () => (elements.confirm.hidden ? askToQuit() : keepPlaying()),
+  );
+
+  const isTaken = (character: string) =>
+    session.lobby?.players.some((player) => player.character === character && player.name !== session.playerName) ?? false;
+  const navigation = createPadNavigation(
+    () => elements.reachable(),
+    (control, value) => control !== (elements.character as unknown) || !isTaken(value),
+  );
+  const goBack = () => {
+    if (menu.isPanelOpen()) {
+      menu.closePanel();
+    } else if (!elements.menu.quit.hidden && !elements.menu.quit.disabled) {
+      leave();
+    }
+  };
+  const padPhase = (): PadPhase => {
+    if (!elements.confirm.hidden) {
+      return 'question';
+    }
+    return inOwnGame() ? 'game' : 'menu';
+  };
+  const rumble = plugPad(
+    padControls({
+      phase: padPhase,
+      move: (direction) => {
+        if (isPlaying(session)) {
+          move(direction);
+        }
+      },
+      askToQuit,
+      confirmQuit,
+      keepPlaying,
+      navigate: (direction) => navigation.go(direction),
+      activate: () => navigation.activate(),
+      goBack,
+      start: () => {
+        if (!elements.room.hidden && !elements.start.disabled) {
+          start();
+        }
+      },
+      toggleSound: () => elements.mute.click(),
+      showHelp: (shown) => {
+        elements.padHelp.hidden = !shown;
+      },
+    }),
   );
 
   // une autre langue : la page se réécrit, listes comprises

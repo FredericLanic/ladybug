@@ -21,6 +21,7 @@ import type { OpeningStep, ServerMessage } from '../protocol/messages';
 import type { KeyTarget } from '../input/keyboard';
 import type { SocketLike } from '../net/connection';
 import { fakeMenu } from '../testing/fake-menu';
+import { fakePad } from '../testing/fake-pad';
 import { fakeTarget } from '../testing/fake-target';
 import { sampleFrame } from '../testing/sample-frame';
 import { sampleLobby } from '../testing/sample-lobby';
@@ -30,6 +31,10 @@ import { startPage, type PageElements } from './page';
 function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const socket = { ...fakeTarget(), send: vi.fn() };
   const keys = fakeTarget();
+  const reachable = vi.fn((): unknown[] => []);
+  const padHelp = { hidden: true };
+  const mute = { click: vi.fn() };
+  const pad = fakePad();
   const info = { textContent: '' };
   const notice = { textContent: '' };
   const choice = () => ({ ...fakeTarget(), value: '', disabled: false, replaceChildren: vi.fn() });
@@ -79,7 +84,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
   const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
-  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, newOption, portrait, newPortrait, newLine };
+  const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, newOption, portrait, newPortrait, newLine, reachable, padHelp, mute };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const speaker = { play: vi.fn(), stop: vi.fn() };
   const address = { origin: 'http://pc:8080', search };
@@ -91,7 +96,9 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
     address,
     speaker,
     pace,
+    pad.plug,
   );
+  pad.connect();
   const receive = (message: ServerMessage) => socket.emit('message', { data: JSON.stringify(message) });
   const welcome = () => receive({ type: 'welcome', protocolVersion: 6, playerName: 'joueur-1' });
   const sent = () => socket.send.mock.calls.map(([text]) => JSON.parse(text));
@@ -102,7 +109,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
     welcome();
     socket.send.mockClear();
   };
-  return { ...form, enter, portrait, socket, keys, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
+  return { ...form, enter, portrait, socket, keys, pad, reachable, padHelp, mute, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
 }
 
 setLanguage('fr');
@@ -161,6 +168,132 @@ describe('page', () => {
     confirmYes.emit('click');
     expect(confirm.hidden).toBe(true);
     expect(sent()).toStrictEqual([{ type: 'leave' }]);
+  });
+
+  it('dirige avec le stick pendant la partie seulement', () => {
+    const { pad, enter, receive, sent } = setUp();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    pad.hold({ axes: [1, 0, 0, 0] });
+    receive(sampleFrame('LEVEL_STARTING'));
+    pad.hold({ axes: [0, 1, 0, 0] });
+    expect(sent()).toStrictEqual([]);
+
+    receive(sampleFrame('IN_GAME'));
+    pad.hold({ axes: [-1, 0, 0, 0] });
+    expect(sent()).toStrictEqual([{ type: 'move', direction: 'LEFT' }]);
+  });
+
+  it('quitte la partie à la manette : ⧉ pose la question, B dit non, A dit oui', () => {
+    const { confirm, pad, enter, receive, sent } = setUp();
+    enter();
+    receive(sampleFrame('IN_GAME'));
+    pad.press('A');
+    expect(confirm.hidden).toBe(true);
+
+    pad.press('VIEW');
+    expect(confirm.hidden).toBe(false);
+    // la question ouverte, ⧉ et le stick ne font plus rien
+    pad.press('VIEW');
+    pad.hold({ axes: [1, 0, 0, 0] });
+    expect(confirm.hidden).toBe(false);
+    pad.press('B');
+    expect(confirm.hidden).toBe(true);
+    expect(sent()).toStrictEqual([]);
+
+    pad.press('VIEW');
+    pad.press('A');
+    expect(confirm.hidden).toBe(true);
+    expect(sent()).toStrictEqual([{ type: 'leave' }]);
+  });
+
+  it('choisit dans la salle avec la croix ou le stick, sans les personnages pris', () => {
+    const { pad, reachable, character, enter, receive, sent } = setUp();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    receive(
+      sampleLobby({
+        players: [
+          { name: 'joueur-1', character: 'Ladybug', ready: false, organizer: true },
+          { name: 'joueur-2', character: 'Krok', ready: false, organizer: false },
+        ],
+      }),
+    );
+    const list = Object.assign(character, {
+      options: [{ value: 'Ladybug' }, { value: 'Krok' }, { value: '' }],
+      classList: { add: vi.fn(), remove: vi.fn() },
+      focus: vi.fn(),
+      click: vi.fn(),
+      dispatchEvent: (event: Event) => character.emit(event.type),
+    });
+    reachable.mockReturnValue([list]);
+
+    pad.press('RIGHT');
+    expect(sent()).toStrictEqual([]);
+    pad.hold({ axes: [1, 0, 0, 0] });
+    expect(sent()).toStrictEqual([{ type: 'chooseCharacter', character: null }]);
+    pad.press('A');
+    expect(sent().at(-1)).toStrictEqual({ type: 'chooseCharacter', character: 'Ladybug' });
+  });
+
+  it('lance la partie avec ≡ seulement quand « Lancer » est possible', () => {
+    const { pad, enter, receive, sent } = setUp();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    receive(sampleLobby({ canStart: false }));
+    pad.press('MENU');
+    expect(sent()).toStrictEqual([]);
+
+    receive(sampleLobby());
+    pad.press('MENU');
+    // la demande est partie : un second appui ne la répète pas
+    pad.press('MENU');
+    expect(sent()).toStrictEqual([{ type: 'start' }]);
+  });
+
+  it('revient avec B : la rubrique d’abord, la salle ensuite', () => {
+    const { pad, menu, room, welcome, enter, receive, sent } = setUp();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    menu.credits.emit('click');
+    expect(room.hidden).toBe(true);
+    // la salle cachée, ≡ ne la lance pas
+    receive(sampleLobby());
+    pad.press('MENU');
+
+    pad.press('B');
+    expect(room.hidden).toBe(false);
+    expect(sent()).toStrictEqual([]);
+    pad.press('B');
+    // le serveur n'a pas encore répondu : un second départ serait de trop
+    pad.press('B');
+    expect(sent()).toStrictEqual([{ type: 'leave' }]);
+    welcome();
+    pad.press('B');
+    expect(sent()).toHaveLength(1);
+  });
+
+  it('montre l’aide de la manette tant que ⧉ est tenu au menu', () => {
+    const { pad, padHelp } = setUp();
+    pad.hold({ buttons: ['VIEW'] });
+    expect(padHelp.hidden).toBe(false);
+    pad.hold({});
+    expect(padHelp.hidden).toBe(true);
+  });
+
+  it('en partie, coupe le son avec la croix et vibre quand mon personnage se téléporte', () => {
+    const { pad, mute, enter, receive } = setUp();
+    enter();
+    receive(sampleLobby());
+    const frame = sampleFrame('IN_GAME');
+    const [ladybug] = frame.ladybugs;
+    receive({ ...frame, ladybugs: [{ ...ladybug, name: 'Ladybug', eatenAMegaPoint: false, toBeTeleported: false }] });
+    expect(pad.playEffect).not.toHaveBeenCalled();
+
+    receive({ ...frame, ladybugs: [{ ...ladybug, name: 'Ladybug', eatenAMegaPoint: false, toBeTeleported: true }] });
+    expect(pad.playEffect).toHaveBeenCalledWith('dual-rumble', expect.objectContaining({ duration: 50 }));
+    pad.press('UP');
+    expect(mute.click).toHaveBeenCalledOnce();
   });
 
   it('ne propose pas de quitter hors partie, et retire la question à la fin', () => {

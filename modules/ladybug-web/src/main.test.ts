@@ -20,6 +20,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { padState } from './testing/fake-pad';
 import { fakeTarget } from './testing/fake-target';
 import { sampleLobby } from './testing/sample-lobby';
 
@@ -155,6 +156,43 @@ describe('point d’entrée de la page', { timeout: PAGE_IMPORT_TIMEOUT_MS }, ()
     expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/ladybug_chomp.*\.wav/));
     elements.get('#mute')?.emit('click');
     expect(stored.setItem).toHaveBeenCalledWith('ladybug.muted', 'true');
+  });
+
+  it('lit la manette une fois branchée, si la page est devant', async () => {
+    vi.useFakeTimers();
+    const page = fakeTarget();
+    const getGamepads = vi.fn(() => []);
+    const hasFocus = vi.fn(() => true);
+    const AudioContext = vi.fn(function () {
+      return { resume: vi.fn().mockResolvedValue(undefined), decodeAudioData: vi.fn(async (data: unknown) => data) };
+    });
+    vi.stubGlobal('AudioContext', AudioContext);
+    vi.stubGlobal('fetch', vi.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(0) })));
+    vi.stubGlobal('window', page);
+    vi.stubGlobal('navigator', { language: 'fr-FR', getGamepads });
+    vi.stubGlobal('document', { querySelector: () => fakeElement(), documentElement: {}, querySelectorAll: () => [], hasFocus });
+
+    await import('./main');
+    vi.advanceTimersByTime(100);
+    expect(getGamepads).not.toHaveBeenCalled();
+
+    getGamepads.mockReturnValue([padState()] as never);
+    page.emit('gamepadconnected');
+    vi.advanceTimersByTime(100);
+    expect(hasFocus).toHaveBeenCalledTimes(2);
+
+    // un bouton de la manette essaie d'ouvrir le son, comme un clic
+    expect(AudioContext).not.toHaveBeenCalled();
+    getGamepads.mockReturnValue([padState({ buttons: ['A'] })] as never);
+    vi.advanceTimersByTime(40);
+    expect(AudioContext).toHaveBeenCalledOnce();
+
+    getGamepads.mockReturnValue([]);
+    page.emit('gamepaddisconnected');
+    getGamepads.mockClear();
+    vi.advanceTimersByTime(100);
+    expect(getGamepads).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 
   it('signale un élément absent de la page', async () => {
