@@ -550,7 +550,10 @@
       .copy.done .check {
         display: inline;
       }
+      /* la saisie prend la place restante : la ligne s'aligne sur « Créer un salon » */
       #code {
+        flex: 1;
+        min-width: 0;
         text-transform: uppercase;
       }
       aside p:empty {
@@ -662,11 +665,7 @@
           <button id="menu-solo" type="button" disabled>Solo</button>
           <button id="menu-multiplayer" type="button" data-i18n="multiplayer">Multiplayer</button>
           <section id="lobby-form" class="frame" hidden>
-            <p class="line">
-              <label for="new-size" data-i18n="players">Players</label>
-              <select id="new-size"></select>
-              <button id="create" type="button" data-i18n="create">Create</button>
-            </p>
+            <button id="create" type="button" data-i18n="create">Create a room</button>
             <form id="join-form">
               <p class="line">
                 <label for="code" data-i18n="code">Code</label>

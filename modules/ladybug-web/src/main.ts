@@ -106,7 +106,6 @@ const pageElements: PageElements = {
   },
   room: element<HTMLElement>('#room'),
   lobbyForm: element<HTMLElement>('#lobby-form'),
-  newSize: element<HTMLSelectElement>('#new-size'),
   create: element<HTMLButtonElement>('#create'),
   joinForm: element<HTMLFormElement>('#join-form'),
   code: element<HTMLInputElement>('#code'),

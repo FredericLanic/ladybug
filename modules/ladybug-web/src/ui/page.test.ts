@@ -40,7 +40,6 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const choice = () => ({ ...fakeTarget(), value: '', disabled: false, replaceChildren: vi.fn() });
   const room = { hidden: false };
   const lobbyForm = { hidden: false };
-  const newSize = choice();
   const create = { ...fakeTarget(), disabled: false };
   const joinForm = fakeTarget();
   const code = { value: '' };
@@ -83,7 +82,7 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
   const newOption = (value: string, label: string) => `${value}:${label}`;
   const newPortrait = (layers: string[]) => `[${layers.join('+')}]`;
   const newLine = (...parts: string[]) => parts.join(' ');
-  const form = { lobbyForm, newSize, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
+  const form = { lobbyForm, create, joinForm, code, join, invite, sessionCode, link, copyCode, copyLink, copy, board, confirm, confirmYes, confirmNo, lost, hud, hudLevel, hudScore, livesCount, lives, newLife };
   const elements = { ...form, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, newOption, portrait, newPortrait, newLine, reachable, padHelp, mute };
   const screen = { draw: vi.fn(), setDebug: vi.fn() };
   const speaker = { play: vi.fn(), stop: vi.fn() };
@@ -701,7 +700,7 @@ describe('page', () => {
   });
 
   it('propose de créer ou rejoindre dans la partie commune, sans salle', () => {
-    const { menu, lobbyForm, newSize, invite, room, welcome, receive } = setUp();
+    const { menu, lobbyForm, invite, room, welcome, receive } = setUp();
     expect(lobbyForm.hidden).toBe(true);
 
     welcome();
@@ -713,14 +712,11 @@ describe('page', () => {
     expect(lobbyForm.hidden).toBe(false);
     expect(invite.hidden).toBe(true);
     expect(room.hidden).toBe(true);
-    expect(newSize.replaceChildren).toHaveBeenCalledWith('1:1', '2:2', '3:3', '4:4');
-    expect(newSize.value).toBe('2');
   });
 
   it('crée une session avec les réglages, et montre son code et son lien', () => {
-    const { menu, create, join, newSize, lobbyForm, invite, sessionCode, link, room, welcome, receive, sent } = setUp();
+    const { menu, create, join, lobbyForm, invite, sessionCode, link, room, welcome, receive, sent } = setUp();
     welcome();
-    newSize.value = '3';
     menu.startLevel.value = '2';
 
     create.emit('click');
@@ -728,7 +724,7 @@ describe('page', () => {
     expect(join.disabled).toBe(true);
     welcome();
     receive({ type: 'sessionCreated', code: 'K7PM' });
-    receive(sampleLobby({ expectedPlayers: 3 }));
+    receive(sampleLobby({ expectedPlayers: 2 }));
     receive(sampleFrame('PROGRAM_PRESENTATION'));
 
     expect(lobbyForm.hidden).toBe(true);
@@ -741,7 +737,7 @@ describe('page', () => {
     expect(invite.hidden).toBe(true);
 
     expect(sent()).toStrictEqual([
-      { type: 'createSession', expectedPlayers: 3, settings: { litLamp: false, startLevel: 2 } },
+      { type: 'createSession', expectedPlayers: 2, settings: { litLamp: false, startLevel: 2 } },
     ]);
 
     menu.multiplayer.emit('click', {});
