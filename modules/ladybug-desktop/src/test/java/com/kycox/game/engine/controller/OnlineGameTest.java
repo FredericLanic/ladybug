@@ -188,6 +188,18 @@ class OnlineGameTest {
 		verify(session).move(MoveDirection.RIGHT);
 	}
 
+	/** Le serveur oublie la direction à chaque niveau : tenue, elle est redite, mais pas à chaque battement. */
+	@Test
+	void aHeldDirectionIsSentAgainEveryTenthOfASecond() {
+		for (var beat = 0; beat < 10; beat++) {
+			game.move(InputSource.XBOX_PAD_1, GameMainConstants.POINT_UP);
+			now += 40;
+		}
+
+		// envois à 0, 120, 240 et 360 ms
+		verify(session, times(4)).move(MoveDirection.UP);
+	}
+
 	@Test
 	void aNewGameSendsTheSameDirectionAgain() {
 		startPlaying();

@@ -48,6 +48,8 @@ import com.kycox.game.tools.Position;
  */
 public class OnlineGame {
 	private static final GameStatus ROOM_STATUS = GameStatus.PROGRAM_PRESENTATION;
+	/** Délai avant de redire une direction tenue : le serveur l'oublie à chaque niveau. */
+	private static final long REPEAT_MILLIS = 100;
 
 	private final OnlineSession session;
 	private final Consumer<GameSnapshot> publisher;
@@ -57,8 +59,9 @@ public class OnlineGame {
 	private final SnapshotAssembler assembler = new SnapshotAssembler();
 	private GameSnapshot shown;
 	private boolean quitAsked;
-	/** La dernière direction envoyée : une touche tenue ne la renvoie pas à chaque battement. */
+	/** La dernière direction envoyée et son heure : une touche tenue ne la renvoie pas à chaque battement. */
 	private MoveDirection lastDirection;
+	private long lastDirectionSentAt;
 
 	/**
 	 * @param publisher   ce qui reçoit les photos de la partie pour les montrer
@@ -123,7 +126,6 @@ public class OnlineGame {
 	private void end() {
 		shown = null;
 		quitAsked = false;
-		lastDirection = null;
 	}
 
 	private void publish() {
@@ -159,15 +161,20 @@ public class OnlineGame {
 
 	/**
 	 * Demande au serveur de tourner le personnage de ce poste. Un spectateur n'a pas de personnage, et
-	 * une direction déjà demandée n'est pas renvoyée.
+	 * une direction déjà demandée n'est redite qu'après {@value #REPEAT_MILLIS} ms.
 	 */
 	public void move(InputSource device, Position direction) {
 		var requested = directionOf(direction);
-		if (requested.isEmpty() || requested.get() == lastDirection || session.character().isEmpty()) {
+		if (requested.isEmpty() || session.character().isEmpty() || isJustSent(requested.get())) {
 			return;
 		}
 		lastDirection = requested.get();
+		lastDirectionSentAt = clockMillis.getAsLong();
 		session.move(lastDirection);
+	}
+
+	private boolean isJustSent(MoveDirection direction) {
+		return direction == lastDirection && clockMillis.getAsLong() - lastDirectionSentAt < REPEAT_MILLIS;
 	}
 
 	private static Optional<MoveDirection> directionOf(Position direction) {

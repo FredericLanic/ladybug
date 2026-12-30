@@ -16,7 +16,11 @@
  */
 package com.kycox.game.engine.controller.xboxone;
 
+import java.util.Optional;
+
 import com.kycox.game.constant.xbox.XboxOneConstants;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 import lombok.Getter;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -133,6 +137,24 @@ public class XboxRequest {
 
 	private boolean isYRightStick() {
 		return (yRightStick >= XboxOneConstants.SENSITIVE || yRightStick <= -XboxOneConstants.SENSITIVE);
+	}
+
+	/**
+	 * La direction tenue : l'axe le plus poussé du stick gauche, à défaut du droit, comme sur la page web.
+	 * Un stick en diagonale ne demande donc qu'une direction.
+	 */
+	public Optional<Position> steeredDirection() {
+		return directionOf(xLeftStick, yLeftStick).or(() -> directionOf(xRightStick, yRightStick));
+	}
+
+	private static Optional<Position> directionOf(float horizontal, float vertical) {
+		if (Math.max(Math.abs(horizontal), Math.abs(vertical)) < XboxOneConstants.SENSITIVE) {
+			return Optional.empty();
+		}
+		if (Math.abs(horizontal) > Math.abs(vertical)) {
+			return Optional.of(horizontal > 0 ? GameMainConstants.POINT_RIGHT : GameMainConstants.POINT_LEFT);
+		}
+		return Optional.of(vertical > 0 ? GameMainConstants.POINT_UP : GameMainConstants.POINT_DOWN);
 	}
 
 	public void readCurrentState(PadState controllerState) {

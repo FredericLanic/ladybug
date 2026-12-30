@@ -154,6 +154,30 @@ class XboxOneControllerTest {
 		assertThat(ladybugInput.lastSource()).contains(InputSource.XBOX_PAD_1);
 	}
 
+	/** En diagonale, un seul ordre par battement : deux ordres alternés inondaient le serveur. */
+	@Test
+	void aStickHeldInDiagonalGivesOnlyItsMostPushedAxis() {
+		var target = mock(ControlTarget.class);
+		when(target.phase()).thenReturn(ControlPhase.GAME);
+		var diagonalController = new XboxOneController(target, padManager, messaging, properties, preferences,
+		        playerInputs, ladybugPad, ghostPad, menu, localRoom, connectedPads);
+		ladybugPad.readCurrentState(Pad.connected().leftStick(0.9f, 0.6f).build());
+
+		diagonalController.handleRequests();
+
+		verify(target).move(InputSource.XBOX_PAD_1, GameMainConstants.POINT_RIGHT);
+		verify(target, never()).move(InputSource.XBOX_PAD_1, GameMainConstants.POINT_UP);
+	}
+
+	@Test
+	void theLeftStickWinsOverTheRightOne() {
+		when(model.isInGame()).thenReturn(true);
+
+		press(Pad.connected().leftStick(-1f, 0).rightStick(0, 1f));
+
+		assertThat(ladybugInput.requested()).isEqualTo(GameMainConstants.POINT_LEFT);
+	}
+
 	@Test
 	void secondPadMovesTheHumanGhost() {
 		when(model.isInGame()).thenReturn(true);
