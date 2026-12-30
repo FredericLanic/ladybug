@@ -37,6 +37,11 @@ final class RoomScreen implements GameScreen {
 	}
 
 	@Override
+	public boolean showsChase() {
+		return true;
+	}
+
+	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
 		roomMenu.draw(g2d, frame, room);
 	}

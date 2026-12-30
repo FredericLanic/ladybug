@@ -88,6 +88,12 @@ final class OnlineRoomScreen implements GameScreen {
 		return false;
 	}
 
+	/** La poursuite n'apparaît qu'avec le menu, une fois la salle reçue du serveur. */
+	@Override
+	public boolean showsChase() {
+		return mode.onlineRoom().flatMap(OnlineRoom::picture).isPresent();
+	}
+
 	@Override
 	public void draw(Graphics2D g2d, ScreenFrame frame) {
 		mode.onlineRoom().flatMap(OnlineRoom::picture).ifPresentOrElse(picture -> drawInMenu(g2d, frame, picture),
