@@ -12,3 +12,7 @@ modules/*/levels/
 
 # Front web : dépendances téléchargées par npm
 modules/ladybug-web/node_modules/
+
+# Réglages personnels de lancement : ils peuvent contenir le code d'accès du serveur
+/launch-*.bat
+ladybug-access-code.txt

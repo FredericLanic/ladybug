@@ -85,6 +85,24 @@ class OnlineSettingsTest {
 	}
 
 	@Test
+	void theAccessCodePropertyWinsOverTheVariableAndTheFile() throws IOException {
+		Files.writeString(directory.resolve(OnlineSettings.ACCESS_CODE_FILE), "dans-le-fichier");
+
+		var settings = OnlineSettings.read(Map.of(OnlineSettings.ACCESS_CODE_PROPERTY, " de-la-commande ")::get,
+		        Map.of(OnlineSettings.ACCESS_CODE_VARIABLE, "de-la-variable"), directory);
+
+		assertThat(settings.accessCode()).isEqualTo("de-la-commande");
+	}
+
+	@Test
+	void anEmptyAccessCodePropertyIsIgnored() {
+		var settings = OnlineSettings.read(Map.of(OnlineSettings.ACCESS_CODE_PROPERTY, "  ")::get,
+		        Map.of(OnlineSettings.ACCESS_CODE_VARIABLE, "de-la-variable"), directory);
+
+		assertThat(settings.accessCode()).isEqualTo("de-la-variable");
+	}
+
+	@Test
 	void theVariableWinsOverTheFile() throws IOException {
 		Files.writeString(directory.resolve(OnlineSettings.ACCESS_CODE_FILE), "dans-le-fichier");
 

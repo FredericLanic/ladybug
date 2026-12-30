@@ -39,7 +39,9 @@ public record OnlineSettings(Optional<ServerAddress> server, String accessCode) 
 	public static final String URL_PROPERTY = "ladybug.online.url";
 	/** Variable d'environnement qui donne l'adresse du serveur, à défaut de la propriété. */
 	public static final String URL_VARIABLE = "LADYBUG_ONLINE_URL";
-	/** Variable d'environnement qui donne le code d'accès. */
+	/** Propriété système ({@code -D}) qui donne le code d'accès. */
+	public static final String ACCESS_CODE_PROPERTY = "ladybug.online.access.code";
+	/** Variable d'environnement qui donne le code d'accès, à défaut de la propriété. */
 	public static final String ACCESS_CODE_VARIABLE = "LADYBUG_ACCESS_CODE";
 	/** Fichier du code d'accès, dans le dossier de travail ou son sous-dossier {@code config}. */
 	public static final String ACCESS_CODE_FILE = "ladybug-access-code.txt";
@@ -52,7 +54,8 @@ public record OnlineSettings(Optional<ServerAddress> server, String accessCode) 
 	public static OnlineSettings read(UnaryOperator<String> properties, Map<String, String> environment,
 	        Path workingDirectory) {
 		var url = Optional.ofNullable(properties.apply(URL_PROPERTY)).or(() -> Optional.ofNullable(environment.get(URL_VARIABLE)));
-		var code = Optional.ofNullable(environment.get(ACCESS_CODE_VARIABLE))
+		var code = Optional.ofNullable(properties.apply(ACCESS_CODE_PROPERTY)).filter(text -> !text.isBlank())
+		        .or(() -> Optional.ofNullable(environment.get(ACCESS_CODE_VARIABLE)))
 		        .or(() -> accessCodeFile(workingDirectory)).orElse("");
 		return new OnlineSettings(url.flatMap(OnlineSettings::addressOf), code.strip());
 	}
