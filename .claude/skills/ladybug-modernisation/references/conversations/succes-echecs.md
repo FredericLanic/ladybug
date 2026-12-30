@@ -90,3 +90,4 @@
 - 26/12/2026 : collage essayé à la main dès la première version. En revanche, le marathon de nuit était coupé depuis le 21/12 sans que personne ne le voie : à la clôture, regarder `gh run list --workflow marathon.yml`.
 - 28/12/2026 : la police du bureau dessine des figures à la place des chiffres, vu seulement à l’essai ; les tests avec faux texte ne le montraient pas.
 - 29/12/2026 : l'intro livrée au bureau seulement a surpris Frédéric, qui l'attendait aussi sur le web : prévoir toutes les versions dès le plan.
+- 30/12/2026 : une gomme cachée sur le web venait de l’ordre des calques ; le bureau avait le bon ordre. Des builds complets répétés ont ralenti la tâche : préférer les tests ciblés.
