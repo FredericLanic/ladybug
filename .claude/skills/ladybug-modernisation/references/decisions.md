@@ -271,3 +271,11 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Son** : haut-parleur en haut à gauche du menu ; le bureau ne le mémorise pas d’un lancement à l’autre, contrairement au web.
 - **Piège** : `mvn … ; echo $? | grep` ou un tube après Maven masque son code de sortie ; le garder dans une variable et l’afficher en dernier.
 - **Web, gomme sur une téléportation** : l’image du téléporteur était dans le calque des images, au-dessus des points. Elle est maintenant au sol, sous les points, comme au bureau.
+
+## Android et libGDX (Frédéric, 30/12/2026)
+- **But** : application Android « C'hoari Ladybug », gratuite, sans publicité, solo sans connexion d'abord ; démo à l'apérOX du 16 février 2027. Passe **avant Spring Boot 4**. Plan : `plan/15f-android-libgdx.md`.
+- **Tous les modules restent** ; Swing pour l'histoire du projet. Deux commandes au doigt au choix du joueur : glisser, ou croix.
+- **Découpage revu** : le dessin libGDX ne dépend plus de `ladybug-desktop` (Spring, `javax.sound`, Jamepad), inutilisable sur Android. Remplace ce point des décisions du 09/12 et du 21/12.
+- **Essai jetable réussi** sur Galaxy A06 (Android 16) : cœur en Java 21 sans modification, 60 images par seconde.
+- **Leçon, application Android d'essai** : téléphone verrouillé, le jeu libGDX ne démarre pas (écran noir) ; déverrouiller avant de lancer, garder l'écran allumé (`FLAG_KEEP_SCREEN_ON`).
+- **Leçon, images du Ladybug** : `up3` à `up9` servent à l'agonie ; en marche, seulement `upFull`, `up1`, `up2`.
