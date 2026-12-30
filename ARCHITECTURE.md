@@ -36,6 +36,7 @@ launcher · preferences · properties : démarrage et réglages, sans dépendanc
 | `maze` | La grille, ses cases, ses murs, ses portes, le passage d'un niveau à l'autre, le plus court chemin. | `constant`, `tools` |
 | `body` | Ladybug, les fantômes, leurs stratégies de déplacement et leurs actions. | `maze`, `input`, `constant`, `tools` |
 | `snapshot` | La photo figée de la partie (`GameSnapshot` et ses `record`). | `body`, `constant`, `tools` |
+| `assembly` | Une partie assemblée sans Spring (`GameAssembly`), pour Android et libGDX. Aucune classe du jeu ne le connaît. | tout le cœur |
 | `presentation` | Les calculs d'affichage communs aux interfaces : contour et traits des murs, vue à la première personne. | `snapshot`, `tools` |
 | `engine` | Le modèle de jeu, les contrôleurs, les vues Swing, les sons, les messages, le score. | tous les autres |
 | `launcher` | Le mode de lancement, les emplacements des fichiers de réglage. | aucun |
@@ -89,6 +90,7 @@ Ces garde-fous tournent à chaque `mvn verify` et à chaque pull request.
 | Garde-fou | Ce qu'il vérifie | Où |
 |---|---|---|
 | **ArchUnit** (`ArchitectureTest`) | Quatre règles : le cœur du jeu ne touche ni Swing ni AWT ; une vue ne lit que le `GameSnapshot` ; seuls les contrôleurs écrivent un `PlayerInput` ; **aucune boucle entre paquets de premier niveau**. | [`doc/qualite/archunit.md`](doc/qualite/archunit.md) |
+| **Assemblage sans Spring** (`CoreIndependenceTest`, `GameAssemblyParityTest`) | Le cœur ignore `assembly`, qui ne touche ni Spring, ni écran, ni son ; la partie assemblée à la main et celle de Spring ont les mêmes réglages et donnent les mêmes photos. | `modules/ladybug-swing/src/test`, `modules/ladybug-spring/src/test` |
 | **Protocole réseau** (`ProtocolArchitectureTest`, `ProtocolContractTest`) | `ladybug-protocol` ne touche ni AWT, ni Swing, ni le son, ni Spring ; la forme JSON des messages est comparée à une référence : si elle change, la version du protocole augmente. | `modules/ladybug-protocol/src/test` |
 | **Présentation** (`PresentationArchitectureTest`) | `ladybug-presentation` ne touche ni Spring, ni AWT, ni Swing, ni le son, ni libGDX, ni Android : elle sert à toutes les interfaces. | `modules/ladybug-presentation/src/test` |
 | **Client réseau** (`ClientArchitectureTest`) | `ladybug-client` ne touche ni écran, ni son, ni Spring, ni le serveur. | `modules/ladybug-client/src/test` |

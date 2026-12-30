@@ -50,6 +50,21 @@ class CoreIndependenceTest {
 	        "com.kycox.game.preferences..", "com.kycox.game.properties..", "com.kycox.game.constant..",
 	        "com.kycox.game.tools..", "com.kycox.game.visibility.." };
 
+	/** L'assemblage sans Spring (plan 15f, A2) est dans le cœur, mais le cœur l'ignore. */
+	private static final String ASSEMBLY = "com.kycox.game.assembly..";
+
+	@ArchTest
+	static final ArchRule coreIgnoresItsAssembly = noClasses().that().resideInAnyPackage(FUTURE_CORE).should()
+	        .dependOnClassesThat().resideInAnyPackage(ASSEMBLY)
+	        .because("l'assemblage est le bord du cœur : aucune classe du jeu ne le connaît");
+
+	@ArchTest
+	static final ArchRule assemblyIsFreeOfSpringScreenAndSound = noClasses().that().resideInAnyPackage(ASSEMBLY)
+	        .should().dependOnClassesThat()
+	        .resideInAnyPackage("org.springframework..", "java.awt..", "javax.swing..", "javax.sound..",
+	                "com.badlogic..", "android..")
+	        .because("GameAssembly sert justement à assembler une partie sur Android et sous libGDX");
+
 	@ArchTest
 	static final ArchRule coreIsFreeOfSpringScreenAndSound = noClasses().that()
 	        .resideInAnyPackage(FUTURE_CORE).should().dependOnClassesThat()
