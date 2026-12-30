@@ -97,6 +97,15 @@ public class GameLoop {
 		}
 	}
 
+	/**
+	 * L'heure à laquelle le dernier battement joué était prévu, à l'horloge de la
+	 * boucle : un écran qui fait glisser les personnages part de là, et non de
+	 * l'heure, irrégulière, du réveil.
+	 */
+	public long lastBeatDueNanos() {
+		return beatPacer.lastDueNanos();
+	}
+
 	/** Une commande qui échoue est notée et oubliée : elle n'arrête pas la partie des autres. */
 	private void runCommands() {
 		for (var command = commands.poll(); command != null; command = commands.poll()) {

@@ -20,6 +20,7 @@ public class BeatPacer {
 	private final long beatNanos;
 	private final int maxCatchUp;
 	private long nextBeatNanos;
+	private long lastDueNanos;
 	private boolean started;
 
 	/**
@@ -44,12 +45,19 @@ public class BeatPacer {
 		var beats = 0;
 		while (nowNanos - nextBeatNanos >= 0 && beats < maxCatchUp) {
 			beats++;
+			lastDueNanos = nextBeatNanos;
 			nextBeatNanos += beatNanos;
 		}
 		if (nowNanos - nextBeatNanos >= 0) {
 			// trop de retard : on abandonne le rattrapage et on repart de maintenant
 			nextBeatNanos = nowNanos + beatNanos;
+			lastDueNanos = nowNanos;
 		}
 		return beats;
+	}
+
+	/** L'heure à laquelle le dernier battement rendu était prévu, en nanosecondes. */
+	public long lastDueNanos() {
+		return lastDueNanos;
 	}
 }
