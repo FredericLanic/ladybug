@@ -13,6 +13,10 @@ concurrency:
   group: build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Le jeton des jobs ne peut que lire le dépôt ; un job qui a besoin de plus le déclare.
+permissions:
+  contents: read
+
 jobs:
   # Une pull request qui ne touche que la documentation (.claude/, doc/, fichiers .md)
   # n'a pas besoin de compiler ni de tester. Ce job le détecte avec l'API de GitHub
