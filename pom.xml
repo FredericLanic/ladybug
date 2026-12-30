@@ -35,6 +35,7 @@
 	<modules>
 		<module>modules/ladybug-core</module>
 		<module>modules/ladybug-presentation</module>
+		<module>modules/ladybug-libgdx</module>
 		<module>modules/ladybug-protocol</module>
 		<module>modules/ladybug-client</module>
 		<module>modules/ladybug-spring</module>
@@ -57,6 +58,8 @@
 		<pit.threads>4</pit.threads>
 		<pit.timeoutFactor>1.25</pit.timeoutFactor>
 		<pit.excludedTests>com.kycox.game.NoTestExcluded</pit.excludedTests>
+		<!-- libGDX : l'interface du futur jeu Android, et sa version PC -->
+		<gdx.version>1.14.2</gdx.version>
 		<application.name>Ladybug by Kykox</application.name>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<!-- Rempli par JaCoCo (agent de couverture) ; vide si JaCoCo ne tourne pas -->
@@ -70,11 +73,16 @@
 		<!-- 8.5d-2 : tous les modules lisent le rapport agrégé de swing, qui compte aussi
 		     les parties complètes pour les classes du cœur. W1 : le protocole, dont le desktop ne dépend
 		     pas, ajoute son propre rapport, comme le serveur et le client réseau (liste séparée par des virgules) -->
-		<sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/modules/ladybug-swing/target/site/jacoco-aggregate/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-protocol/target/site/jacoco/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-server/target/site/jacoco/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-client/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/modules/ladybug-swing/target/site/jacoco-aggregate/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-protocol/target/site/jacoco/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-server/target/site/jacoco/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-client/target/site/jacoco/jacoco.xml,${maven.multiModuleProjectDirectory}/modules/ladybug-libgdx/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
 	</properties>
 
 	<dependencyManagement>
 		<dependencies>
+			<dependency>
+				<groupId>com.badlogicgames.gdx</groupId>
+				<artifactId>gdx</artifactId>
+				<version>${gdx.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>com.tngtech.archunit</groupId>
 				<artifactId>archunit-junit5</artifactId>

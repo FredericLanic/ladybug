@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.tools.timer;
 
 /**
@@ -20,6 +36,7 @@ public class BeatPacer {
 	private final long beatNanos;
 	private final int maxCatchUp;
 	private long nextBeatNanos;
+	private long lastDueNanos;
 	private boolean started;
 
 	/**
@@ -44,12 +61,19 @@ public class BeatPacer {
 		var beats = 0;
 		while (nowNanos - nextBeatNanos >= 0 && beats < maxCatchUp) {
 			beats++;
+			lastDueNanos = nextBeatNanos;
 			nextBeatNanos += beatNanos;
 		}
 		if (nowNanos - nextBeatNanos >= 0) {
 			// trop de retard : on abandonne le rattrapage et on repart de maintenant
 			nextBeatNanos = nowNanos + beatNanos;
+			lastDueNanos = nowNanos;
 		}
 		return beats;
+	}
+
+	/** L'heure à laquelle le dernier battement rendu était prévu, en nanosecondes ; 0 avant le premier. */
+	public long lastDueNanos() {
+		return lastDueNanos;
 	}
 }

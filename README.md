@@ -116,9 +116,9 @@ Ladybug is built by Maven with the command "mvn clean package" (or "mvn clean ve
 In short, the build produces a Spring Boot fat jar: a jar containing all the dependencies. Since step 8.5, the project is split into Maven modules, stored in `modules/`; the root `pom.xml` is the parent, and the `mvn` commands are always run from the root. Those of the desktop game:
 
 ```
-modules/ladybug-core      the heart of the game, in pure Java: rules, maze, ghosts, score
+modules/ladybug-core      the heart of the game, in pure Java: rules, maze, ghosts, score, texts
         ▲                 (no Spring, no Swing, no sound: the compiler enforces it)
-modules/ladybug-spring    the Spring assembly: who creates what, settings, messages, application-context.xml
+modules/ladybug-spring    the Spring assembly: who creates what, settings, application-context.xml
         ▲                 (shared with the web server)
 modules/ladybug-desktop   the base of the PC user interfaces: launch, gamepad, sounds, view computations
         ▲                 (no Swing, no libGDX)
