@@ -1,6 +1,22 @@
 /**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+/**
  * Le contour des murs en traits : le même contour que MazeOutline et la même table de règles que
- * LinesRendering et WallSpot (rendu Swing). Aucun dessin ici : on rend une liste de traits, en pixels du labyrinthe.
+ * WallStrokes (ladybug-presentation, en Java). Aucun dessin ici : on rend une liste de traits, en pixels du labyrinthe.
  */
 import type { CellShape } from '../protocol/messages';
 
@@ -112,7 +128,7 @@ function spotOf(cells: CellShape[], columns: number, rows: number, column: numbe
 type Spot = ReturnType<typeof spotOf>;
 type Rule = [(s: Spot) => boolean, keyof typeof STROKES];
 
-/** L'ordre est celui de LinesRendering : un trait dessiné deux fois n'a pas la même teinte. */
+/** L'ordre est celui de WallStrokes : un trait dessiné deux fois n'a pas la même teinte. */
 const RULES: Rule[] = [
   [(s) => (s.left && !s.up && !s.down) || (s.first && !s.top && !s.bottom), 'leftSide'],
   [(s) => (s.up && !s.left && !s.right) || (s.top && !s.first && !s.last), 'upSide'],

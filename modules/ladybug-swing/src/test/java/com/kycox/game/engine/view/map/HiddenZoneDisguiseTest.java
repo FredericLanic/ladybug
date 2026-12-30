@@ -34,6 +34,7 @@ import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
+import com.kycox.game.presentation.MazeOutline;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -43,7 +44,6 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.function.Consumer;
-import com.kycox.game.presentation.MazeOutline;
 
 /**
  * Chemins cachés : une zone cachée se dessine comme des murs pleins, et se révèle telle qu'elle est.

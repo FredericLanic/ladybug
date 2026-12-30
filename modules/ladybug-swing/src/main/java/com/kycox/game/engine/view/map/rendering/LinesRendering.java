@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -19,9 +19,9 @@ package com.kycox.game.engine.view.map.rendering;
 import java.awt.BasicStroke;
 import java.awt.Graphics2D;
 
-import com.kycox.game.presentation.MazeOutline;
 import com.kycox.game.engine.view.map.MazeTheme;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.presentation.MazeOutline;
 import com.kycox.game.presentation.WallStroke;
 import com.kycox.game.presentation.WallStrokes;
 

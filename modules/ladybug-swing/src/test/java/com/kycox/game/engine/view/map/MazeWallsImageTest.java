@@ -33,6 +33,7 @@ import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.presentation.MazeOutline;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,6 @@ import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import com.kycox.game.presentation.MazeOutline;
 
 /**
  * 7E-2 : dessiner le labyrinthe avec l'image pré-rendue des murs doit donner

@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -142,7 +142,7 @@ public final class WallStrokes {
 		var strokes = new ArrayList<WallStroke>();
 		for (var rule : RULES) {
 			if (rule.condition().test(spot)) {
-				strokes.add(rule.stroke().at(x, y));
+				strokes.add(rule.stroke().at(spot.x(), spot.y()));
 			}
 		}
 		return strokes;

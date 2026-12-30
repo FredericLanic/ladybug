@@ -29,6 +29,7 @@ import com.kycox.game.engine.view.map.rendering.TilesRendering584;
 import com.kycox.game.engine.view.map.rendering.TilesRenderingRedLines;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.testutil.LevelFixtures;
+import com.kycox.game.presentation.MazeOutline;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,6 @@ import org.junit.jupiter.api.Test;
 import java.awt.image.BufferedImage;
 import java.util.HashSet;
 import java.util.Set;
-import com.kycox.game.presentation.MazeOutline;
 
 /**
  * Murs en traits fins dessinés en tube : quatre couches (bord sombre, cœur, bande
