@@ -153,7 +153,7 @@ The "Multiplayer" menu entry needs the address of a Ladybug server, given before
 java -Dladybug.online.url=http://localhost:8080 -jar ladybug-X.Y.Z.jar
 ```
 
-The `LADYBUG_ONLINE_URL` environment variable works too. If the server asks for an access code, put it in the `LADYBUG_ACCESS_CODE` environment variable, or in a `ladybug-access-code.txt` file next to the game. Without an address, the menu says that no server is set. The game and the server must be of the same version.
+The `LADYBUG_ONLINE_URL` environment variable works too. If the server asks for an access code, give it with `-Dladybug.online.access.code=…`, in the `LADYBUG_ACCESS_CODE` environment variable, or in a `ladybug-access-code.txt` file next to the game, in this order of priority. The code never goes into the repository; on the command line it stays visible in the shell history and in the process list. The `-D` options go before `-jar` (`lancer-bureau.sh` and `lancer-bureau.ps1` put them there); in PowerShell, quote them: `'-Dladybug.online.access.code=…'`. When an address is set, starting the game wakes a sleeping server, and the menu says so if it is slow to answer. Without an address, the menu says that no server is set. The game and the server must be of the same version.
 
 ## Customise the game
 
