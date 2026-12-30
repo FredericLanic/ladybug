@@ -63,7 +63,17 @@ describe('scène à dessiner', () => {
       { x: 24, y: 24, radius: 5, color: 0xffffff },
       { x: 72, y: 24, radius: 6.5, color: 0x80ffff },
     ]);
-    expect(scene.pictures).toStrictEqual([{ key: 'teleportation:0', image: 'teleportation', x: 24, y: 24, quarterTurns: 0 }]);
+  });
+
+  it('pose l’image de téléportation au sol, sous la gomme de la case', () => {
+    const scene = buildScene(
+      layout,
+      frame({ ladybugs: [], contents: [{ coordinate: { x: 0, y: 0 }, point: true, megaPoint: false, idRefFruit: -1 }] }),
+    );
+
+    expect(scene.floor).toStrictEqual([{ key: 'teleportation:0', image: 'teleportation', x: 24, y: 24, quarterTurns: 0 }]);
+    expect(scene.pictures).toStrictEqual([]);
+    expect(scene.dots).toContainEqual({ x: 24, y: 24, radius: 5.5, color: 0xffc828 });
   });
 
   it('montre les gommes, les grosses gommes et les fruits', () => {

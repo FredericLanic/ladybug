@@ -30,7 +30,6 @@ import com.kycox.game.properties.GameProperties;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.LadybugSnapshot;
-import com.kycox.game.tools.GameMainConstants;
 
 import org.springframework.context.ApplicationListener;
 
@@ -242,24 +241,12 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 	}
 
 	/**
-	 * Les déplacements d'une manette (les deux sticks), envoyés au personnage
-	 * qu'elle pilote d'après la table de la salle (20.4).
+	 * Le déplacement demandé par une manette, envoyé au personnage qu'elle pilote
+	 * d'après la table de la salle (20.4).
 	 */
 	private void managePadInGame(XboxRequest pad, InputSource device) {
-		if (!pad.isConnected()) {
-			return;
-		}
-		if (pad.isRightLeftStick() || pad.isRightRightStick()) {
-			target.move(device, GameMainConstants.POINT_RIGHT);
-		}
-		if (pad.isLeftLeftStick() || pad.isLeftRightStick()) {
-			target.move(device, GameMainConstants.POINT_LEFT);
-		}
-		if (pad.isUpLeftStick() || pad.isUpRightStick()) {
-			target.move(device, GameMainConstants.POINT_UP);
-		}
-		if (pad.isDownLeftStick() || pad.isDownRightStick()) {
-			target.move(device, GameMainConstants.POINT_DOWN);
+		if (pad.isConnected()) {
+			pad.steeredDirection().ifPresent(direction -> target.move(device, direction));
 		}
 	}
 

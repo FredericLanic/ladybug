@@ -65,7 +65,7 @@ class MenuScreenLookTest {
 		when(ladybug.getStaticView(any())).thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
 		frame = new ScreenFrame(snapshot, null);
 		var text = new CenteredText(GameFont.PACFONT.getDefaultFont(), g2d::getFontMetrics);
-		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug, zones);
+		screen = new MenuScreen(menu, text, new ScreenMessages(bundle), new LocalPreferences(), ladybug, zones, mock(SoundButton.class));
 	}
 
 	private int count(int argb) {

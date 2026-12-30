@@ -20,6 +20,8 @@ package com.kycox.game.menu;
 public enum OnlineProgress {
 	/** La connexion est en cours : un serveur endormi peut mettre plus d'une minute à se réveiller. */
 	CONNECTING,
+	/** Le serveur tarde à répondre : sans doute endormi, il se réveille. */
+	WAKING_UP,
 	/** Connecté, dans la session demandée. */
 	CONNECTED,
 	/** Aucune adresse de serveur n'est réglée sur ce poste. */
@@ -43,6 +45,6 @@ public enum OnlineProgress {
 
 	/** @return vrai si la connexion a échoué : le menu propose alors de revenir en arrière */
 	public boolean isFailure() {
-		return this != CONNECTING && this != CONNECTED;
+		return this != CONNECTING && this != WAKING_UP && this != CONNECTED;
 	}
 }

@@ -20,6 +20,7 @@ import com.kycox.game.client.AccessGate;
 import com.kycox.game.client.WebSocketTransport;
 import com.kycox.game.launcher.GuiComponent;
 
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -27,7 +28,9 @@ import org.springframework.context.annotation.Profile;
 import java.net.http.HttpClient;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /** Assemblage Spring de la connexion au serveur en ligne, avec la fenêtre seulement. */
 @Configuration
@@ -35,6 +38,8 @@ import java.util.concurrent.Executors;
 public class OnlineConfiguration {
 	/** Un serveur endormi met plus d'une minute à se réveiller : on lui laisse le temps. */
 	private static final Duration PATIENCE = Duration.ofSeconds(90);
+	/** Au-delà, un serveur qui n'a pas répondu est sans doute endormi. */
+	private static final long SLOW_ANSWER_SECONDS = 3;
 
 	@Bean
 	public OnlineSettings onlineSettings() {
@@ -51,6 +56,13 @@ public class OnlineConfiguration {
 		});
 		return new OnlineConnector(settings, new AccessGate(http, PATIENCE),
 		        (server, cookie, listener) -> WebSocketTransport.connect(http, server, cookie, PATIENCE, listener),
-		        display, worker, PATIENCE);
+		        display, worker, CompletableFuture.delayedExecutor(SLOW_ANSWER_SECONDS, TimeUnit.SECONDS), PATIENCE);
+	}
+
+	/** Dès le lancement, une demande sans code réveille le serveur : il sera prêt au moment de jouer. */
+	@Bean
+	public SmartInitializingSingleton serverWakeUp(OnlineSettings settings) {
+		return () -> settings.server()
+		        .ifPresent(new AccessGate(HttpClient.newHttpClient(), PATIENCE)::wake);
 	}
 }

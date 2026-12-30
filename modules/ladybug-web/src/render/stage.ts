@@ -100,15 +100,17 @@ function paintDebug(layer: Graphics, debug: DebugShapes): void {
 
 /** Les calques de ce qui bouge, du fond vers le devant. */
 function movingLayers(parent: Container, textures: Record<ImageName, Texture>, createCanvas: CanvasFactory): Paint {
+  const floorLayer = new Container();
   const flat = new Graphics();
   const veilLayer = new Container();
   const pictureLayer = new Container();
   const labelLayer = new Container();
   const overlay = new Graphics();
   const targetLayer = new Container();
-  parent.addChild(flat, veilLayer, pictureLayer, labelLayer, overlay, targetLayer);
+  parent.addChild(floorLayer, flat, veilLayer, pictureLayer, labelLayer, overlay, targetLayer);
   const targets = spritePool(targetLayer, textures);
   const veil = createVeil(veilLayer, createCanvas);
+  const floor = spritePool(floorLayer, textures);
   const pictures = spritePool(pictureLayer, textures);
   const labels = labelPool(labelLayer);
   return (scene, fresh, width, height, debug) => {
@@ -118,6 +120,7 @@ function movingLayers(parent: Container, textures: Record<ImageName, Texture>, c
         paintDebug(overlay, debug);
       }
       targets.show(debug?.targets ?? []);
+      floor.show(scene.floor);
       flat.clear();
       for (const door of scene.doors) {
         if (door.erase) {

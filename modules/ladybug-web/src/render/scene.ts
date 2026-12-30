@@ -58,6 +58,8 @@ export interface Label {
 }
 
 export interface Scene {
+  /** Les images posées au sol, sous les points : la gomme d'une case reste visible. */
+  floor: Picture[];
   dots: Dot[];
   doors: DoorFace[];
   /** Les observateurs du mode lampe (coin haut-gauche), null quand tout est visible. */
@@ -234,12 +236,12 @@ export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
   const cells = shownCells(layout, frame);
   const observers = observersOf(frame);
   const dots: Dot[] = [];
-  const decor: Picture[] = [];
+  const floor: Picture[] = [];
   cells.forEach((cell, index) => {
     const block = { x: index % layout.nbrBlocksByLine, y: Math.floor(index / layout.nbrBlocksByLine) };
     if (cell.teleportation) {
       dots.push({ ...centre(block), ...TELEPORTATION });
-      decor.push({ key: `teleportation:${index}`, image: 'teleportation', ...centre(block), quarterTurns: 0 });
+      floor.push({ key: `teleportation:${index}`, image: 'teleportation', ...centre(block), quarterTurns: 0 });
     }
     if (cell.ghostReviver) {
       dots.push({ ...centre(block), ...REVIVER });
@@ -247,12 +249,14 @@ export function buildScene(layout: Layout, frame: Frame, poses: Poses): Scene {
   });
   dots.push(...contentDots(contents));
   return {
+    // sans la lumière du mode lampe : le voile, au-dessus du sol, l'assombrit déjà
+    floor,
     dots,
     doors: doorFaces(cells, layout.nbrBlocksByLine, layout.nbrLines, frame.doors, poses.pulse),
     observers,
     golden: poses.newLife?.golden ?? false,
     pictures: [
-      ...lit([...decor, ...fruitPictures(contents)], observers),
+      ...lit(fruitPictures(contents), observers),
       ...lit(ladybugPictures(frame, poses.ladybugs, poses.blinkOff), observers),
       ...seenGhosts(frame, observers, poses.flashGrey),
     ],

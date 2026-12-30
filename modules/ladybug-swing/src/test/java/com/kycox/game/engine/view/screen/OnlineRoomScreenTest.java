@@ -99,7 +99,7 @@ class OnlineRoomScreenTest {
 		messages = new ScreenMessages(bundle);
 		screen = new OnlineRoomScreen(mode, characters, text, messages, new CopyRow(text, clickZones, copyFeedback),
 		        new RoomMenu(menu, new MenuColumn(text, ladybugView), mock(ChaseStrip.class), text, messages,
-		                clickZones),
+		                clickZones, mock(SoundButton.class)),
 		        clickZones);
 		when(ladybugView.getStaticView(org.mockito.ArgumentMatchers.any()))
 		        .thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
@@ -461,7 +461,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileInAnOnlineRoomTheGameScreensShowTheOnlineRoomWhateverTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L), () -> {});
 		var local = screens.screenFor(GameStatus.PROGRAM_PRESENTATION);
 		mode.enterOnlineRoom(session);
 
@@ -475,7 +475,7 @@ class OnlineRoomScreenTest {
 	@Test
 	void whileTheOnlineGameIsPlayedTheGameScreensFollowTheStatus() {
 		var screens = new GameScreens(characters, mock(BodiesDrawing.class), text, messages, mock(GamePopups.class),
-		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L));
+		        new LocalPreferences(), new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mode, mock(ChaseStrip.class), new ClickZones(), new CopyFeedback(copiedText -> true, () -> 0L), () -> {});
 		mode.enterOnlineRoom(session);
 		when(game.isPlaying()).thenReturn(true);
 

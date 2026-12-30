@@ -36,6 +36,8 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 class AccessGateTest {
@@ -45,6 +47,7 @@ class AccessGateTest {
 	private String cookie = "ladybug-access=123.abc; Path=/; Secure; HttpOnly";
 	private HttpServer server;
 	private HttpClient client;
+	private final CountDownLatch received = new CountDownLatch(1);
 
 	@BeforeEach
 	void listen() throws IOException {
@@ -54,6 +57,7 @@ class AccessGateTest {
 			if (cookie != null) {
 				exchange.getResponseHeaders().add("Set-Cookie", cookie);
 			}
+			received.countDown();
 			exchange.sendResponseHeaders(status, -1);
 			exchange.close();
 		});
@@ -70,6 +74,16 @@ class AccessGateTest {
 	private AccessResult open(String code) {
 		var address = ServerAddress.of("http://localhost:" + server.getAddress().getPort());
 		return new AccessGate(client, Duration.ofSeconds(5)).open(address, code);
+	}
+
+	@Test
+	void wakingTheServerOnlyAsksForTheAccessPage() throws InterruptedException {
+		var address = ServerAddress.of("http://localhost:" + server.getAddress().getPort());
+
+		new AccessGate(client, Duration.ofSeconds(5)).wake(address);
+
+		assertThat(received.await(5, TimeUnit.SECONDS)).isTrue();
+		assertThat(posted.get()).isEmpty();
 	}
 
 	@Test

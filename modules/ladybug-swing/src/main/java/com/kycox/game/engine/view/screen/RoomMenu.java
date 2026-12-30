@@ -33,10 +33,12 @@ final class RoomMenu {
 	private final EntryBox entryBox;
 	private final ScreenMessages messages;
 	private final ClickZones clickZones;
+	private final SoundButton soundButton;
 
 	/** @param text écrit avec la police du menu */
 	RoomMenu(DesktopMenu menu, MenuColumn column, ChaseStrip chaseStrip, CenteredText text, ScreenMessages messages,
-	        ClickZones clickZones) {
+	        ClickZones clickZones, SoundButton soundButton) {
+		this.soundButton = soundButton;
 		this.clickZones = clickZones;
 		this.menu = menu;
 		this.column = column;
@@ -47,6 +49,7 @@ final class RoomMenu {
 
 	void draw(Graphics2D g2d, ScreenFrame frame, MenuColumn.OpenSection room) {
 		chaseStrip.draw(g2d, frame, MenuLayout.chaseTop(frame));
+		soundButton.draw(g2d);
 		column.drawTitle(g2d, frame);
 		column.drawEntries(g2d, frame, Optional.of(room),
 		        (entry, boxTop) -> drawEntry(g2d, frame, entry, boxTop, room.under()));

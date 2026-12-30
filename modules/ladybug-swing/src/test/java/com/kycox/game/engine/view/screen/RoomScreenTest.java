@@ -85,7 +85,7 @@ class RoomScreenTest {
 		var messages = new ScreenMessages(bundle);
 		when(ladybugView.getStaticView(any())).thenReturn(new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB));
 		var roomMenu = new RoomMenu(menu, new MenuColumn(text, ladybugView),
-		        chaseStrip, text, messages, clickZones);
+		        chaseStrip, text, messages, clickZones, mock(SoundButton.class));
 		screen = new RoomScreen(roomMenu,
 		        new LocalRoomPart(room, characters, text, messages, clickZones));
 		when(room.ladybugCount()).thenReturn(2);

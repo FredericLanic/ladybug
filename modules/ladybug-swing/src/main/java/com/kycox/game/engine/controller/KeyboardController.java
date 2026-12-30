@@ -106,10 +106,15 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 		}
 	}
 
+	/** Coupe ou remet le son et l'annonce : touche F2, ou clic sur le haut-parleur du menu. */
+	public void toggleSound() {
+		gameMessaging.addSoundMode(localPreferences.toggleSound());
+	}
+
 	private void manageCommonKeys(int keyCode) {
 		switch (keyCode) {
 			case KeyEvent.VK_F1 -> localPreferences.setShowHelpForKeys(true);
-			case KeyEvent.VK_F2 -> gameMessaging.addSoundMode(localPreferences.toggleSound());
+			case KeyEvent.VK_F2 -> toggleSound();
 			// Mode débug
 			case KeyEvent.VK_ENTER -> localPreferences.toggleDebugMode();
 			case KeyEvent.VK_F3 -> gameProperties.changeLadybugSkin();

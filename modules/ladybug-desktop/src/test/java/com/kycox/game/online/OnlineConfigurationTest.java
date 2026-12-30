@@ -17,13 +17,18 @@
 package com.kycox.game.online;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
+import com.kycox.game.client.ServerAddress;
 import com.kycox.game.menu.OnlineProgress;
 
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 
 /** L'assemblage de la connexion : les réglages du poste et le connecteur, sans rien connecter. */
@@ -33,6 +38,35 @@ class OnlineConfigurationTest {
 	@Test
 	void theSettingsAreReadFromThePost() {
 		assertThat(configuration.onlineSettings()).isNotNull();
+	}
+
+	@Test
+	void theLaunchWakesTheServerWithoutTheAccessCode() throws Exception {
+		var requests = new LinkedBlockingQueue<String>();
+		var server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+		server.createContext("/access", exchange -> {
+			requests.add(exchange.getRequestMethod());
+			exchange.sendResponseHeaders(200, -1);
+			exchange.close();
+		});
+		server.start();
+		try {
+			var address = ServerAddress.of("http://localhost:" + server.getAddress().getPort());
+
+			configuration.serverWakeUp(new OnlineSettings(Optional.of(address), "secret"))
+			        .afterSingletonsInstantiated();
+
+			assertThat(requests.poll(5, TimeUnit.SECONDS)).isEqualTo("GET");
+		} finally {
+			server.stop(0);
+		}
+	}
+
+	@Test
+	void withoutAnAddressThereIsNothingToWake() {
+		var wakeUp = configuration.serverWakeUp(new OnlineSettings(Optional.empty(), ""));
+
+		assertThatCode(wakeUp::afterSingletonsInstantiated).doesNotThrowAnyException();
 	}
 
 	@Test

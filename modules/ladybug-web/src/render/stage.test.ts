@@ -83,6 +83,19 @@ describe('dessin', () => {
     vi.restoreAllMocks();
   });
 
+  it('pose l’image de téléportation au sol, sous le calque des points', async () => {
+    const { screen, app, shown, layers } = setUp();
+
+    screen.draw({ ...layout, cells: [{ ...cell, teleportation: true }, ...layout.cells.slice(1)] });
+    screen.draw(frame);
+    await shown();
+    app().tick();
+
+    const [floor, flat] = layers()[1].children as unknown as [Container, Graphics];
+    expect(floor.children).toHaveLength(1);
+    expect(flat).toBeInstanceOf(Graphics);
+  });
+
   it('garde ce qui arrive avant la fin du chargement, puis le dessine', async () => {
     const { screen, app, shown, layers } = setUp();
 
@@ -96,7 +109,7 @@ describe('dessin', () => {
     const tube = walls.children[0].children as unknown as Graphics[];
     expect(tube).toHaveLength(4);
     expect(tube[0].calls.map(([name]) => name)).toEqual(expect.arrayContaining(['moveTo', 'lineTo', 'arc', 'stroke']));
-    const [flat, , pictures, labels] = moving.children as unknown as [Graphics, Container, Container, Container];
+    const [, flat, , pictures, labels] = moving.children as unknown as [Container, Graphics, Container, Container, Container];
     expect(flat.calls.map(([name]) => name)).toEqual(expect.arrayContaining(['moveTo', 'stroke', 'circle']));
     expect(pictures.sortableChildren).toBe(true);
     expect(pictures.children.length).toBeGreaterThan(0);
@@ -138,7 +151,7 @@ describe('dessin', () => {
     await shown();
     screen.draw(layout);
     screen.draw(frame);
-    const flat = () => layers()[1].children[0] as unknown as Graphics;
+    const flat = () => layers()[1].children[1] as unknown as Graphics;
 
     expect(flat()).toBeDefined();
     expect(flat().calls).toStrictEqual([]);
@@ -157,7 +170,7 @@ describe('dessin', () => {
     screen.draw(layout);
     screen.draw(at(0));
     app().tick();
-    const [flat, , pictures] = layers()[1].children as unknown as [Graphics, Container, Container];
+    const [, flat, , pictures] = layers()[1].children as unknown as [Container, Graphics, Container, Container];
     const ladybug = pictures.children.find((sprite) => sprite.position.x === 24 && sprite.position.y === 24)!;
 
     screen.draw(at(8));
@@ -185,7 +198,7 @@ describe('dessin', () => {
     screen.draw(layout);
     screen.draw(at(0), 0);
     app().tick();
-    const [, , pictures] = layers()[1].children as unknown as [Graphics, Container, Container];
+    const [, , , pictures] = layers()[1].children as unknown as [Container, Graphics, Container, Container];
     const ladybug = pictures.children.find((sprite) => sprite.position.x === 24 && sprite.position.y === 24)!;
 
     // prévue à 40, rendue avec 10 ms de retard : le glissement est déjà au quart
@@ -205,7 +218,7 @@ describe('dessin', () => {
     };
     draw(layout);
     draw(frame);
-    const [, , pictures, labels] = layers()[1].children as unknown as [Graphics, Container, Container, Container];
+    const [, , , pictures, labels] = layers()[1].children as unknown as [Container, Graphics, Container, Container, Container];
     const before = [...pictures.children];
     const [text] = labels.children;
 
@@ -279,7 +292,7 @@ describe('dessin', () => {
       screen.draw(message);
       app().tick();
     };
-    const veil = () => (layers()[1].children[1] as unknown as Container).children as unknown as Sprite[];
+    const veil = () => (layers()[1].children[2] as unknown as Container).children as unknown as Sprite[];
 
     draw(layout);
     draw(frame);
@@ -311,7 +324,8 @@ describe('dessin', () => {
     screen.draw(layout);
     screen.draw({ ...frame, ghosts: [ghost] });
     app().tick();
-    const [, , , , overlay, targets] = layers()[1].children as unknown as [
+    const [, , , , , overlay, targets] = layers()[1].children as unknown as [
+      Container,
       Graphics,
       Container,
       Container,

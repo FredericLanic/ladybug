@@ -58,6 +58,15 @@ public class AccessGate {
 		return code.isBlank() ? enterWithoutCode(server) : giveCode(server, code);
 	}
 
+	/**
+	 * Demande la page d'accès sans attendre ni lire la réponse : cela suffit à réveiller un serveur
+	 * endormi. Le code d'accès n'est pas envoyé.
+	 */
+	public void wake(ServerAddress server) {
+		var request = HttpRequest.newBuilder(server.accessPage()).timeout(timeout).GET().build();
+		http.sendAsync(request, BodyHandlers.discarding());
+	}
+
 	/** Un serveur protégé montre sa page de saisie ; un serveur ouvert n'en a pas. */
 	private AccessResult enterWithoutCode(ServerAddress server) {
 		var request = HttpRequest.newBuilder(server.accessPage()).timeout(timeout).GET().build();
