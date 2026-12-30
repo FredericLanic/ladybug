@@ -36,6 +36,12 @@ class BundleMessagesTest {
 	}
 
 	@Test
+	@DisplayName("les accents sont lus en UTF-8")
+	void accentsAreReadAsUtf8() {
+		assertThat(new BundleMessages(Locale.FRANCE).getMessage("menu.start.level")).startsWith("Niveau de départ");
+	}
+
+	@Test
 	@DisplayName("un poste ni français ni anglais lit l'anglais")
 	void anotherLanguageReadsEnglish() {
 		assertThat(new BundleMessages(Locale.GERMANY).getMessage("getReady")).isEqualTo("gET READY");

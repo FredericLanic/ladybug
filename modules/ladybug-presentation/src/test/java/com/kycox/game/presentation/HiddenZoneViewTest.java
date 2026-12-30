@@ -26,8 +26,11 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.kycox.game.body.ghost.GhostColor;
+import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.DoorSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
@@ -88,6 +91,22 @@ class HiddenZoneViewTest {
 		var view = new HiddenZoneView(maze, visibility(0));
 
 		assertThat(view.doors()).containsExactly(entrance);
+	}
+
+	@Test
+	@DisplayName("un fantôme d'une zone que personne ne révèle n'est pas montré")
+	void aGhostInAnUnrevealedZoneIsNotShown() {
+		var outside = ghostAt(5);
+		var inside = ghostAt(11);
+
+		assertThat(view(List.of(), 0).shownGhosts(List.of(outside, inside))).containsExactly(outside);
+		assertThat(view(List.of(), 10).shownGhosts(List.of(outside, inside))).containsExactly(outside, inside);
+	}
+
+	private static GhostSnapshot ghostAt(int cell) {
+		var pixels = new Position(cell * GameMainConstants.BLOCK_SIZE, 0);
+		return new GhostSnapshot("Krok", GhostColor.RED, pixels, new Position(cell, 0), new Position(0, 0),
+		        GhostStatus.NORMAL, true, 3, false, false, false, 0, null, 0, null);
 	}
 
 	private static HiddenZoneView view(List<DoorSnapshot> doors, int observer) {

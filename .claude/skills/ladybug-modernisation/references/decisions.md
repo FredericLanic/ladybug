@@ -286,6 +286,6 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **À traiter en P2** : `GameModel.startGame()` remet le niveau sauvegardé à zéro. La sauvegarde ne sert qu'entre deux niveaux d'une partie ; « reprise au niveau après fermeture par Android » reste à écrire.
 
 ## A3 : libGDX, première PR (30/12/2026)
-- **Aucun niveau livré n'a de zone cachée** : seul `demo/hidden-demo.txt` (tests du cœur) en a. Pour essayer les zones cachées, le copier en `levels/level-1.txt` dans le dossier de travail.
+- **Aucun niveau du jeu n'a de zone cachée d'origine** : ni les 8 fichiers, ni les niveaux générés (sauf avec `-Dladybug.generator.hiddenPockets`). Seul `demo/hidden-demo.txt` (tests du cœur) en a. Pour essayer les zones cachées, le copier en `levels/level-1.txt` dans le dossier de travail.
 - **Prouver qu'un déplacement de code ne change rien** : un test jetable écrit les images du serveur avant et après, pour chaque position, puis on compare les deux fichiers.
 - Android lit les fichiers `.properties` en ISO-8859-1 par défaut : les textes se lisent en UTF-8 explicite (`BundleMessages`).
