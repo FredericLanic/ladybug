@@ -39,6 +39,7 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.image.BufferedImage;
 import java.util.List;
+import com.kycox.game.presentation.MazeOutline;
 
 /**
  * Gommes, mégagomme et point de régénération : billes brillantes avec {@code sprites.volume},

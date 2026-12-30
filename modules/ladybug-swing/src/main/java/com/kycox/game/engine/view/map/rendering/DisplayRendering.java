@@ -1,7 +1,7 @@
 package com.kycox.game.engine.view.map.rendering;
 
 import com.kycox.game.constant.level.LevelRendering;
-import com.kycox.game.engine.view.map.MazeOutline;
+import com.kycox.game.presentation.MazeOutline;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.launcher.GuiComponent;
 

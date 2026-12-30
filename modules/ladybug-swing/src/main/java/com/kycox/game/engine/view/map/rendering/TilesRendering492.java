@@ -2,8 +2,8 @@ package com.kycox.game.engine.view.map.rendering;
 
 import com.kycox.game.tools.Position;
 import com.kycox.game.engine.view.images.LevelImages492;
-import com.kycox.game.engine.view.map.OutlineBlock;
-import com.kycox.game.engine.view.map.MazeOutline;
+import com.kycox.game.presentation.OutlineBlock;
+import com.kycox.game.presentation.MazeOutline;
 import com.kycox.game.tools.Utils;
 import com.kycox.game.launcher.GuiComponent;
 

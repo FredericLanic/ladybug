@@ -1,4 +1,4 @@
-package com.kycox.game.engine.view.fps;
+package com.kycox.game.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -8,7 +8,7 @@ import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.engine.view.fps.RayCaster.Face;
+import com.kycox.game.presentation.RayCaster.Face;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.Mazes;

@@ -19,7 +19,7 @@ import com.kycox.game.engine.view.images.LevelImages492;
 import com.kycox.game.engine.view.images.LevelImages584;
 import com.kycox.game.engine.view.images.LevelImagesRedLines;
 import com.kycox.game.engine.model.GameSnapshotFactory;
-import com.kycox.game.engine.view.map.MazeOutline;
+import com.kycox.game.presentation.MazeOutline;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.testutil.GoldenMaster;
 import com.kycox.game.testutil.LevelFixtures;

@@ -41,6 +41,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import com.kycox.game.presentation.MazeOutline;
 
 /**
  * D25 : pendant les phases allumées de l'effet « vie gagnée », les murs sont

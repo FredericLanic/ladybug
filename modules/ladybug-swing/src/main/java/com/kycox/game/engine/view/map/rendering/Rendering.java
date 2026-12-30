@@ -1,6 +1,6 @@
 package com.kycox.game.engine.view.map.rendering;
 
-import com.kycox.game.engine.view.map.MazeOutline;
+import com.kycox.game.presentation.MazeOutline;
 
 import java.awt.Graphics2D;
 

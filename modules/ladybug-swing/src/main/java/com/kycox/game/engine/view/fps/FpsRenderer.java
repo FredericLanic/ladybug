@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.kycox.game.snapshot.MazeSnapshot;
+import com.kycox.game.presentation.RayCaster;
 
 /**
  * Dessine le labyrinthe vu à la première personne (prototype FPS) : un plafond, un sol,

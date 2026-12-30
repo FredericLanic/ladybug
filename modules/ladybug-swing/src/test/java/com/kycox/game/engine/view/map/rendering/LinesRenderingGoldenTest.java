@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.model.GameSnapshotFactory;
-import com.kycox.game.engine.view.map.MazeOutline;
+import com.kycox.game.presentation.MazeOutline;
 import com.kycox.game.testutil.GoldenMaster;
 import com.kycox.game.testutil.LevelFixtures;
 

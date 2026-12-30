@@ -36,6 +36,7 @@ import org.junit.jupiter.api.Test;
 import java.awt.image.BufferedImage;
 import java.util.HashSet;
 import java.util.Set;
+import com.kycox.game.presentation.MazeOutline;
 
 /**
  * Murs en traits fins dessinés en tube : quatre couches (bord sombre, cœur, bande

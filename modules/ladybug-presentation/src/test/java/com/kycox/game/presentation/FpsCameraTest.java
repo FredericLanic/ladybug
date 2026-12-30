@@ -1,4 +1,4 @@
-package com.kycox.game.engine.view.fps;
+package com.kycox.game.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;

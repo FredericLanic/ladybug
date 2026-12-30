@@ -1,4 +1,4 @@
-package com.kycox.game.engine.view.map;
+package com.kycox.game.presentation;
 
 import com.kycox.game.maze.LevelStructure;
 import static org.assertj.core.api.Assertions.assertThat;

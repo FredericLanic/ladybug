@@ -1,4 +1,4 @@
-package com.kycox.game.engine.view.map.rendering;
+package com.kycox.game.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

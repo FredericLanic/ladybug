@@ -13,6 +13,7 @@ import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.Mazes;
 import com.kycox.game.tools.Position;
+import com.kycox.game.presentation.RayCaster;
 
 /**
  * Le dessin à la première personne : on peint une image en mémoire dans une pièce de 5 × 5

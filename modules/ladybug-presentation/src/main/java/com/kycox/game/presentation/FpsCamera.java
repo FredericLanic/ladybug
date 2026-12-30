@@ -1,4 +1,4 @@
-package com.kycox.game.engine.view.fps;
+package com.kycox.game.presentation;
 
 /**
  * L'angle de la caméra à la première personne, qui tourne en douceur vers le cap voulu au lieu de

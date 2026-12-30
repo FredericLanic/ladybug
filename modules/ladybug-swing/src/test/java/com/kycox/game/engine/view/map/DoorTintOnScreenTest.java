@@ -44,6 +44,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
+import com.kycox.game.presentation.MazeOutline;
 
 /**
  * Sur l'écran, en rendu en tuiles, la teinte d'une porte ne touche que les pierres : le noir reste noir.

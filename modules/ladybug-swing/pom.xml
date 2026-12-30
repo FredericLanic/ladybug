@@ -25,13 +25,19 @@
 			<artifactId>ladybug-core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- la logique d'affichage commune à toutes les interfaces, sans dessin (A1) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-presentation</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- l'assemblage Spring du cœur, partagé avec le futur serveur (8.5d-3) -->
 		<dependency>
 			<groupId>com.kycox</groupId>
 			<artifactId>ladybug-spring</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- le socle commun aux interfaces (manette, sons, calculs de vue, lancement) -->
+		<!-- le socle commun aux interfaces (manette, sons, menu, lancement) -->
 		<dependency>
 			<groupId>com.kycox</groupId>
 			<artifactId>ladybug-desktop</artifactId>
@@ -65,6 +71,14 @@
 		<dependency>
 			<groupId>com.kycox</groupId>
 			<artifactId>ladybug-desktop</artifactId>
+			<version>${project.version}</version>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
+		<!-- outils de test de la présentation (OutlineFixture) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-presentation</artifactId>
 			<version>${project.version}</version>
 			<type>test-jar</type>
 			<scope>test</scope>

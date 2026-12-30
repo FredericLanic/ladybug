@@ -1,8 +1,6 @@
-package com.kycox.game.engine.view.map.rendering;
+package com.kycox.game.presentation;
 
 import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.engine.view.map.MazeOutline;
-import com.kycox.game.engine.view.map.OutlineBlock;
 import com.kycox.game.tools.Position;
 import com.kycox.game.tools.Utils;
 

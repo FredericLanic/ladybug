@@ -14,13 +14,12 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.map.rendering;
+package com.kycox.game.presentation;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-import com.kycox.game.engine.view.map.MazeOutline;
 import com.kycox.game.tools.GameMainConstants;
 
 /**

@@ -14,9 +14,8 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.map;
+package com.kycox.game.presentation;
 
-import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.tools.Position;
 import lombok.Getter;
@@ -38,7 +37,6 @@ import java.util.Map;
  * 4.6c, il est construit à partir du snapshot, avec ses propres cases
  * ({@link OutlineBlock}). Voir {@code doc/patterns/extract-class.md}.</p>
  */
-@GuiComponent
 public class MazeOutline {
 	private final Map<Position, OutlineBlock> blocks = new HashMap<>();
 	@Getter

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.presentation.OutlineFixture;
 
 /**
  * Tests des règles de {@link LinesRendering} (étape 7D), sur des situations

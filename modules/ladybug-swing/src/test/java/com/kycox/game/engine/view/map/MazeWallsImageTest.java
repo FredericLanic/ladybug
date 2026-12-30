@@ -45,6 +45,7 @@ import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import com.kycox.game.presentation.MazeOutline;
 
 /**
  * 7E-2 : dessiner le labyrinthe avec l'image pré-rendue des murs doit donner
