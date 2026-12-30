@@ -36,6 +36,7 @@ launcher · preferences · properties : démarrage et réglages, sans dépendanc
 | `maze` | La grille, ses cases, ses murs, ses portes, le passage d'un niveau à l'autre, le plus court chemin. | `constant`, `tools` |
 | `body` | Ladybug, les fantômes, leurs stratégies de déplacement et leurs actions. | `maze`, `input`, `constant`, `tools` |
 | `snapshot` | La photo figée de la partie (`GameSnapshot` et ses `record`). | `body`, `constant`, `tools` |
+| `assembly` | Une partie assemblée sans Spring (`GameAssembly`), pour Android et libGDX. Aucune classe du jeu ne le connaît. | tout le cœur |
 | `presentation` | Les calculs d'affichage communs aux interfaces : contour et traits des murs, vue à la première personne. | `snapshot`, `tools` |
 | `engine` | Le modèle de jeu, les contrôleurs, les vues Swing, les sons, les messages, le score. | tous les autres |
 | `launcher` | Le mode de lancement, les emplacements des fichiers de réglage. | aucun |
