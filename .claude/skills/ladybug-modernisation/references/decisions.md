@@ -279,3 +279,8 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Essai jetable réussi** sur Galaxy A06 (Android 16) : cœur en Java 21 sans modification, 60 images par seconde.
 - **Leçon, application Android d'essai** : téléphone verrouillé, le jeu libGDX ne démarre pas (écran noir) ; déverrouiller avant de lancer, garder l'écran allumé (`FLAG_KEEP_SCREEN_ON`).
 - **Leçon, images du Ladybug** : `up3` à `up9` servent à l'agonie ; en marche, seulement `upFull`, `up1`, `up2`.
+
+## A2 : assemblage sans Spring (30/12/2026)
+- Les réglages des personnages existent en XML (PC, serveur) et en Java (`assembly`, pour Android) : toute modification se fait des deux côtés, `GameAssemblyParityTest` l'impose.
+- **Piège** : `new DifficultyScale(30)` ne fixe que le plafond de difficulté, sans dernier niveau ; pour gagner au niveau 30, `new DifficultyScale(30, 30)`.
+- **À traiter en P2** : `GameModel.startGame()` remet le niveau sauvegardé à zéro. La sauvegarde ne sert qu'entre deux niveaux d'une partie ; « reprise au niveau après fermeture par Android » reste à écrire.
