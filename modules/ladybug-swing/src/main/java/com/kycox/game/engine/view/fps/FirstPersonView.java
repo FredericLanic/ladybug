@@ -24,6 +24,7 @@ import com.kycox.game.snapshot.FollowedCharacter;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.visibility.VisibilityRule;
+import com.kycox.game.presentation.FpsCamera;
 
 /**
  * Prototype FPS : le labyrinthe vu des yeux de Ladybug, avec son plan dans un

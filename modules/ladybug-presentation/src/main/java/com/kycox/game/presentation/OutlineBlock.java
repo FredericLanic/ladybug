@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.map;
+package com.kycox.game.presentation;
 
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.tools.Position;

@@ -1,5 +1,22 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 import { describe, expect, it } from 'vitest';
 
+import javaStrokes from '../../../ladybug-presentation/src/test/resources/walls-web-strokes.txt?raw';
 import type { CellShape } from '../protocol/messages';
 import { outlineOf, wallStrokes } from './walls';
 
@@ -83,5 +100,33 @@ describe('murs en traits', () => {
 
     expect(first).toMatchObject({ borderLeft: false, borderUp: false, borderRight: true, borderDown: true });
     expect(last).toMatchObject({ borderLeft: true, borderUp: true, borderRight: false, borderDown: false });
+  });
+});
+
+/** Le même labyrinthe et le même fichier que WallStrokesTest (Java) : les deux tracés ne peuvent pas diverger. */
+describe('murs : mêmes traits que le bureau', () => {
+  it('écrit les traits de référence, dans le même ordre', () => {
+    const rows = [
+      'UD L LUD L R LR U',
+      'URD R LUR UD LUR URD R',
+      'D# R UR . LUR L #',
+      'UR# LR LU LU# R# LU UD',
+      'L RD U R URD U LR',
+      'D URD L RD UD U U',
+    ].map((row) => row.split(' '));
+    const cells = rows.flat().map((borders) => ({
+      ...empty,
+      borderLeft: borders.includes('L'),
+      borderUp: borders.includes('U'),
+      borderRight: borders.includes('R'),
+      borderDown: borders.includes('D'),
+      notAccessible: borders.includes('#'),
+    }));
+
+    const written = wallStrokes(cells, rows[0].length, rows.length).map((s) =>
+      s.kind === 'line' ? `line ${s.x1} ${s.y1} ${s.x2} ${s.y2}` : `arc ${s.x} ${s.y} ${s.radius} ${s.start} ${s.end}`,
+    );
+
+    expect(written).toEqual(javaStrokes.trim().split(/\r?\n/));
   });
 });

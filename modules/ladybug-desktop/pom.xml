@@ -1,7 +1,23 @@
+<!--
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
-	<!-- Le socle commun aux interfaces sur ordinateur : lancement, manette, sons, calculs de vue.
+	<!-- Le socle commun aux interfaces sur ordinateur : lancement, manette, sons, menu.
 	     Ni Swing ni libGDX ici (I17a) ; l'interface Swing est dans ladybug-swing. -->
 	<parent>
 		<groupId>com.kycox</groupId>
@@ -26,6 +42,12 @@
 		<dependency>
 			<groupId>com.kycox</groupId>
 			<artifactId>ladybug-client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- la logique d'affichage commune à toutes les interfaces, sans dessin (A1) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-presentation</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- l'assemblage Spring du cœur, partagé avec le futur serveur (8.5d-3) -->

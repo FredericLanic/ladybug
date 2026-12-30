@@ -1,6 +1,21 @@
-package com.kycox.game.engine.view.map;
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
-import com.kycox.game.maze.LevelStructure;
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.kycox.game.presentation;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.Stream;
@@ -12,6 +27,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.kycox.game.engine.model.GameSnapshotFactory;
+import com.kycox.game.maze.LevelStructure;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.Position;
 
@@ -28,7 +44,7 @@ class MazeOutlineTest {
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("levels")
 	@DisplayName("le contour couvre chaque case du labyrinthe, avec la même forme (mur ou pas)")
-	void theOutlineCopiesEveryBlock(String name, com.kycox.game.maze.LevelStructure level) {
+	void theOutlineCopiesEveryBlock(String name, LevelStructure level) {
 		var maze = LevelFixtures.mazeOf(level);
 		var outline = new MazeOutline().of(GameSnapshotFactory.mazeOf(maze));
 
@@ -42,7 +58,7 @@ class MazeOutlineTest {
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("levels")
 	@DisplayName("les bords extérieurs n'ont pas de bordure (ils sont dessinés à part)")
-	void outerBordersAreRemoved(String name, com.kycox.game.maze.LevelStructure level) {
+	void outerBordersAreRemoved(String name, LevelStructure level) {
 		var maze = LevelFixtures.mazeOf(level);
 		var outline = new MazeOutline().of(GameSnapshotFactory.mazeOf(maze));
 		var lastX = outline.getNbrBlocksByLine() - 1;

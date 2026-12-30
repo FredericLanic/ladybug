@@ -8,10 +8,12 @@ Les « étapes » et les numéros d'idées (I18, I29) cités ici sont ceux du ch
 
 ## 1. Les paquets, du plus bas au plus haut
 
-Les dix paquets de premier niveau forment un empilement : un paquet n'utilise que ceux qui sont **sous** lui. Les chiffres ci-dessous viennent d'un comptage des imports dans le code.
+Les onze paquets de premier niveau forment un empilement : un paquet n'utilise que ceux qui sont **sous** lui. Les chiffres ci-dessous viennent d'un comptage des imports dans le code.
 
 ```
 engine      le moteur : relie modèle, vues, sons, contrôleurs   (sommet)
+  │
+presentation  les calculs d'affichage, sans dessin (contour des murs, rayons)
   │
 snapshot    la photo de la partie, lue par les vues et les sons
   │
@@ -34,6 +36,7 @@ launcher · preferences · properties : démarrage et réglages, sans dépendanc
 | `maze` | La grille, ses cases, ses murs, ses portes, le passage d'un niveau à l'autre, le plus court chemin. | `constant`, `tools` |
 | `body` | Ladybug, les fantômes, leurs stratégies de déplacement et leurs actions. | `maze`, `input`, `constant`, `tools` |
 | `snapshot` | La photo figée de la partie (`GameSnapshot` et ses `record`). | `body`, `constant`, `tools` |
+| `presentation` | Les calculs d'affichage communs aux interfaces : contour et traits des murs, vue à la première personne. | `snapshot`, `tools` |
 | `engine` | Le modèle de jeu, les contrôleurs, les vues Swing, les sons, les messages, le score. | tous les autres |
 | `launcher` | Le mode de lancement, les emplacements des fichiers de réglage. | aucun |
 | `preferences` | Les réglages propres au poste (son, aides à l'écran, debug, manette). | aucun |
@@ -87,6 +90,7 @@ Ces garde-fous tournent à chaque `mvn verify` et à chaque pull request.
 |---|---|---|
 | **ArchUnit** (`ArchitectureTest`) | Quatre règles : le cœur du jeu ne touche ni Swing ni AWT ; une vue ne lit que le `GameSnapshot` ; seuls les contrôleurs écrivent un `PlayerInput` ; **aucune boucle entre paquets de premier niveau**. | [`doc/qualite/archunit.md`](doc/qualite/archunit.md) |
 | **Protocole réseau** (`ProtocolArchitectureTest`, `ProtocolContractTest`) | `ladybug-protocol` ne touche ni AWT, ni Swing, ni le son, ni Spring ; la forme JSON des messages est comparée à une référence : si elle change, la version du protocole augmente. | `modules/ladybug-protocol/src/test` |
+| **Présentation** (`PresentationArchitectureTest`) | `ladybug-presentation` ne touche ni Spring, ni AWT, ni Swing, ni le son, ni libGDX, ni Android : elle sert à toutes les interfaces. | `modules/ladybug-presentation/src/test` |
 | **Client réseau** (`ClientArchitectureTest`) | `ladybug-client` ne touche ni écran, ni son, ni Spring, ni le serveur. | `modules/ladybug-client/src/test` |
 | **Serveur** (`ServerArchitectureTest`) | `ladybug-server` ne touche ni écran ni son, seuls ses contrôleurs écrivent un ordre, et personne ne peut l'arrêter avec `programForceExit`. | `modules/ladybug-server/src/test` |
 | **Front web** (Vitest, TypeScript strict) | `ladybug-web` : types vérifiés à la construction, au moins 80 % de couverture fichier par fichier ; les messages TypeScript sont comparés à la même référence JSON que ceux de Java. | `modules/ladybug-web/src` |
@@ -118,7 +122,7 @@ Chacune a sa fiche, à trois niveaux de lecture (junior, confirmé, vétéran), 
 ## 6. Pour aller plus loin
 
 - **Le réseau** (étape 9) : héberger ou rejoindre une partie. La photo de la partie et les ordres des joueurs sont déjà les deux seules choses qui devront voyager.
-- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-protocol` (les messages JSON entre le serveur web et le navigateur), `ladybug-client` (le client réseau Java du futur jeu de bureau en ligne : accès, WebSocket, lecture des messages ; ni écran ni Spring), `ladybug-spring` (assemblage partagé avec le serveur), `ladybug-server` (une partie sans écran, que les navigateurs suivent et pilotent par WebSocket), `ladybug-web` (la page du navigateur, en TypeScript et PixiJS, servie par le serveur ; elle reprend les images du desktop), `ladybug-desktop` (socle des interfaces PC : lancement, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
+- **Des modules Maven** (étapes 8.5 et I17) : `ladybug-core` (Java pur, sans Spring ni Swing), `ladybug-protocol` (les messages JSON entre le serveur web et le navigateur), `ladybug-client` (le client réseau Java du futur jeu de bureau en ligne : accès, WebSocket, lecture des messages ; ni écran ni Spring), `ladybug-spring` (assemblage partagé avec le serveur), `ladybug-server` (une partie sans écran, que les navigateurs suivent et pilotent par WebSocket), `ladybug-web` (la page du navigateur, en TypeScript et PixiJS, servie par le serveur ; elle reprend les images du desktop), `ladybug-presentation` (la logique d'affichage commune, sans dessin : contour et traits des murs, rayons et caméra à la première personne ; paquet `presentation`), `ladybug-desktop` (socle des interfaces PC : lancement, menu, manette, sons), `ladybug-swing` (interface actuelle) ; l'interface libGDX (`ladybug-libgdx`) viendra à côté. Ils préparent Android et le serveur.
 - **Un labyrinthe qui change en pleine partie** (idée I29) : murs mobiles, régénération.
 
 Le détail du chantier de modernisation, étape par étape, est dans le journal du projet (`.claude/skills/ladybug-modernisation/`).

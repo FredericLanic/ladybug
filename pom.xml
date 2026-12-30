@@ -34,6 +34,7 @@
 
 	<modules>
 		<module>modules/ladybug-core</module>
+		<module>modules/ladybug-presentation</module>
 		<module>modules/ladybug-protocol</module>
 		<module>modules/ladybug-client</module>
 		<module>modules/ladybug-spring</module>

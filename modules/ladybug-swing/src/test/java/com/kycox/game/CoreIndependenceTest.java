@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -53,7 +53,8 @@ class CoreIndependenceTest {
 	@ArchTest
 	static final ArchRule coreIsFreeOfSpringScreenAndSound = noClasses().that()
 	        .resideInAnyPackage(FUTURE_CORE).should().dependOnClassesThat()
-	        .resideInAnyPackage("org.springframework..", "java.awt..", "javax.swing..", "javax.sound..")
+	        .resideInAnyPackage("org.springframework..", "java.awt..", "javax.swing..", "javax.sound..",
+	                "com.badlogic..", "android..")
 	        .because("le futur ladybug-core doit tourner sans Spring, sans écran et sans carte son (Android, serveur)");
 
 	/**
@@ -66,7 +67,7 @@ class CoreIndependenceTest {
 	        .should().dependOnClassesThat()
 	        .resideInAnyPackage("com.kycox.game.engine.view..", "com.kycox.game.engine.controller..",
 	                "com.kycox.game.engine.loop..", "com.kycox.game.engine.event..", "com.kycox.game.spring..",
-	                "com.kycox.game.launcher..")
+	                "com.kycox.game.launcher..", "com.kycox.game.presentation..")
 	        .because("le cœur ne doit connaître ni les vues, ni les contrôleurs, ni l'assemblage : il part dans ladybug-core");
 
 	/**
@@ -78,7 +79,7 @@ class CoreIndependenceTest {
 	        .resideInAnyPackage("com.kycox.game.spring..", "com.kycox.game.engine.event..").should()
 	        .dependOnClassesThat()
 	        .resideInAnyPackage("com.kycox.game.engine.view..", "com.kycox.game.engine.controller..",
-	                "com.kycox.game.engine.loop..", "com.kycox.game.launcher..", "java.awt..", "javax.swing..",
+	                "com.kycox.game.engine.loop..", "com.kycox.game.launcher..", "com.kycox.game.presentation..", "java.awt..", "javax.swing..",
 	                "javax.sound..")
 	        .because("ladybug-spring est partagé avec le futur serveur : il n'a ni écran, ni son, ni manette");
 }

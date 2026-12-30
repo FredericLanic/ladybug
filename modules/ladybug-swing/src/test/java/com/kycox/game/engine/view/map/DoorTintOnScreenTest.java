@@ -34,6 +34,7 @@ import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.testutil.LevelFixtures;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Position;
+import com.kycox.game.presentation.MazeOutline;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -29,6 +29,7 @@ import com.kycox.game.engine.view.map.rendering.TilesRendering584;
 import com.kycox.game.engine.view.map.rendering.TilesRenderingRedLines;
 import com.kycox.game.properties.GameProperties;
 import com.kycox.game.testutil.LevelFixtures;
+import com.kycox.game.presentation.MazeOutline;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
