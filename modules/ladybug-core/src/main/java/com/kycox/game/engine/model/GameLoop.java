@@ -20,6 +20,7 @@ import static com.kycox.game.tools.GameMainConstants.PACE;
 
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
 
 import org.slf4j.Logger;
@@ -46,11 +47,14 @@ public class GameLoop {
 
 	private static final Logger logger = LoggerFactory.getLogger(GameLoop.class);
 
+	private static final long BEAT_NANOS = TimeUnit.MILLISECONDS.toNanos(PACE);
+
 	private final GameModel gameModel;
 	private final LongSupplier nanoClock;
 	private final BeatPacer beatPacer = new BeatPacer(PACE, MAX_CATCH_UP);
 	private final Queue<Runnable> commands = new ConcurrentLinkedQueue<>();
 	private final Runnable beforeEachBeat;
+	private long lastBeatDueNanos;
 
 	public GameLoop(GameModel gameModel) {
 		this(gameModel, System::nanoTime);
@@ -91,6 +95,7 @@ public class GameLoop {
 	public void wakeUp() {
 		var beats = beatPacer.beatsDue(nanoClock.getAsLong());
 		for (var i = 0; i < beats; i++) {
+			lastBeatDueNanos = beatPacer.lastDueNanos() - (beats - 1 - i) * BEAT_NANOS;
 			beforeEachBeat.run();
 			runCommands();
 			gameModel.beat();
@@ -98,12 +103,12 @@ public class GameLoop {
 	}
 
 	/**
-	 * L'heure à laquelle le dernier battement joué était prévu, à l'horloge de la
+	 * L'heure à laquelle le battement en cours, ou le dernier joué, était prévu, à l'horloge de la
 	 * boucle : un écran qui fait glisser les personnages part de là, et non de
 	 * l'heure, irrégulière, du réveil. Vaut 0 avant le premier réveil.
 	 */
 	public long lastBeatDueNanos() {
-		return beatPacer.lastDueNanos();
+		return lastBeatDueNanos;
 	}
 
 	/** Une commande qui échoue est notée et oubliée : elle n'arrête pas la partie des autres. */

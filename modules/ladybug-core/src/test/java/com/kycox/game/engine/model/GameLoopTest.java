@@ -87,6 +87,17 @@ class GameLoopTest {
 	}
 
 	@Test
+	void eachCaughtUpBeatKnowsItsOwnDueTime() {
+		var dueTimes = new ArrayList<Long>();
+		doAnswer(call -> dueTimes.add(loop.lastBeatDueNanos())).when(gameModel).beat();
+
+		wakeUpAt(0);
+		wakeUpAt(95); // battements dus à 40 et 80 ms
+
+		assertThat(dueTimes).containsExactly(0L, 40 * MS, 80 * MS);
+	}
+
+	@Test
 	void theFirstWakeUpPlaysOneBeat() {
 		wakeUpAt(0);
 
