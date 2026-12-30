@@ -82,7 +82,7 @@ class CoreIndependenceTest {
 	        .should().dependOnClassesThat()
 	        .resideInAnyPackage("com.kycox.game.engine.view..", "com.kycox.game.engine.controller..",
 	                "com.kycox.game.engine.loop..", "com.kycox.game.engine.event..", "com.kycox.game.spring..",
-	                "com.kycox.game.launcher..", "com.kycox.game.presentation..")
+	                "com.kycox.game.launcher..", "com.kycox.game.presentation..", "com.kycox.game.libgdx..")
 	        .because("le cœur ne doit connaître ni les vues, ni les contrôleurs, ni l'assemblage : il part dans ladybug-core");
 
 	/**
