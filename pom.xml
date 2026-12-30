@@ -84,6 +84,17 @@
 				<version>${gdx.version}</version>
 			</dependency>
 			<dependency>
+				<groupId>com.badlogicgames.gdx</groupId>
+				<artifactId>gdx-backend-lwjgl3</artifactId>
+				<version>${gdx.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.badlogicgames.gdx</groupId>
+				<artifactId>gdx-platform</artifactId>
+				<version>${gdx.version}</version>
+				<classifier>natives-desktop</classifier>
+			</dependency>
+			<dependency>
 				<groupId>com.tngtech.archunit</groupId>
 				<artifactId>archunit-junit5</artifactId>
 				<version>1.5.1</version>
