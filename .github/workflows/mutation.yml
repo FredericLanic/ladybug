@@ -16,6 +16,10 @@ on:
     - cron: '0 2 * * *'   # chaque nuit à 2 h UTC (3 h ou 4 h à Paris)
   workflow_dispatch:       # bouton manuel, sur la branche de son choix
 
+# Le jeton des jobs ne peut que lire le dépôt ; un job qui a besoin de plus le déclare.
+permissions:
+  contents: read
+
 jobs:
   mutation:
     runs-on: ubuntu-latest
