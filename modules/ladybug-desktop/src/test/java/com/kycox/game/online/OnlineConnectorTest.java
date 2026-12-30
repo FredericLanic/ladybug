@@ -41,6 +41,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
@@ -91,7 +95,7 @@ class OnlineConnectorTest {
 	}
 
 	private OnlineConnector connector() {
-		return new OnlineConnector(settings, gate, opener, Runnable::run, Runnable::run, Duration.ofMillis(300));
+		return new OnlineConnector(settings, gate, opener, Runnable::run, Runnable::run, task -> { }, Duration.ofMillis(300));
 	}
 
 	private void accessGranted() {
@@ -275,7 +279,7 @@ class OnlineConnectorTest {
 	@Test
 	void anAbandonedConnectionShowsNothing() {
 		accessGranted();
-		var connector = new OnlineConnector(settings, gate, opener, Runnable::run, queued::add, Duration.ofMillis(300));
+		var connector = new OnlineConnector(settings, gate, opener, Runnable::run, queued::add, task -> { }, Duration.ofMillis(300));
 
 		connector.connect(session -> session.joinSession("K3M9"), shown::add);
 		connector.cancel();
@@ -288,11 +292,92 @@ class OnlineConnectorTest {
 	@Test
 	void aNewConnectionReplacesTheAbandonedOne() {
 		accessGranted();
-		var connector = new OnlineConnector(settings, gate, opener, Runnable::run, queued::add, Duration.ofMillis(300));
+		var connector = new OnlineConnector(settings, gate, opener, Runnable::run, queued::add, task -> { }, Duration.ofMillis(300));
 
 		connector.connect(session -> session.joinSession("AAAA"), shown::add);
 		connector.connect(session -> session.joinSession("BBBB"), shown::add);
 		queued.forEach(Runnable::run);
+
+		assertThat(shown).containsExactly(OnlineProgress.CONNECTED);
+	}
+
+	/** « Retour » pendant le réveil du serveur : l'essai suivant ne doit pas attendre derrière l'ancien. */
+	@Test
+	void anAbandonedRequestDoesNotBlockTheNextOne() throws InterruptedException {
+		var firstRequestSent = new CountDownLatch(1);
+		var neverAnswered = new CountDownLatch(1);
+		when(gate.open(any(), any())).thenAnswer(call -> {
+			firstRequestSent.countDown();
+			try {
+				neverAnswered.await();
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+			return new AccessResult.Refused(AccessResult.Reason.UNREACHABLE);
+		}).thenReturn(new AccessResult.Granted(Optional.of("cookie=1")));
+		var progress = new LinkedBlockingQueue<OnlineProgress>();
+		var worker = Executors.newSingleThreadExecutor();
+		try {
+			var connector = new OnlineConnector(settings, gate, opener, Runnable::run, worker, task -> { }, Duration.ofSeconds(2));
+			connector.connect(session -> session.joinSession("AAAA"), progress::add);
+			assertThat(firstRequestSent.await(2, TimeUnit.SECONDS)).isTrue();
+
+			connector.cancel();
+			connector.connect(session -> session.joinSession("BBBB"), progress::add);
+
+			assertThat(progress.poll(2, TimeUnit.SECONDS)).isEqualTo(OnlineProgress.CONNECTED);
+		} finally {
+			worker.shutdownNow();
+		}
+	}
+
+	/** L'annonce du serveur lent part pendant la demande : ici, avant que la page d'accès ne réponde. */
+	@Test
+	void aSlowServerIsAnnouncedAsWakingUp() {
+		accessGranted();
+		var connector = new OnlineConnector(settings, gate, opener, Runnable::run, Runnable::run, Runnable::run,
+		        Duration.ofMillis(300));
+
+		connector.connect(session -> session.joinSession("K3M9"), shown::add);
+
+		assertThat(shown).containsExactly(OnlineProgress.WAKING_UP, OnlineProgress.CONNECTED);
+		assertThat(OnlineProgress.WAKING_UP.isFailure()).isFalse();
+	}
+
+	@Test
+	void aServerThatHasAnsweredIsNotAnnouncedAsWakingUp() {
+		accessGranted();
+		var later = new ArrayList<Runnable>();
+		var connector = new OnlineConnector(settings, gate, opener, Runnable::run, Runnable::run, later::add,
+		        Duration.ofMillis(300));
+
+		connector.connect(session -> session.joinSession("K3M9"), shown::add);
+		later.forEach(Runnable::run);
+
+		assertThat(shown).containsExactly(OnlineProgress.CONNECTED);
+	}
+
+	/** Une liaison qui s'ouvre après que le joueur a abandonné ne reste pas ouverte. */
+	@Test
+	void aLinkThatOpensTooLateIsClosed() {
+		accessGranted();
+		var opening = new CompletableFuture<GameTransport>();
+		opener = (address, cookie, theListener) -> opening;
+		connector().connect(session -> { }, shown::add);
+
+		opening.complete(new FakeTransport());
+
+		assertThat(closed).isTrue();
+	}
+
+	@Test
+	void anUnexpectedFailureDoesNotStopTheNextConnection() {
+		when(gate.open(any(), any())).thenThrow(new IllegalStateException("boum"))
+		        .thenReturn(new AccessResult.Granted(Optional.of("cookie=1")));
+		var connector = connector();
+
+		connector.connect(session -> session.joinSession("AAAA"), shown::add);
+		connector.connect(session -> session.joinSession("BBBB"), shown::add);
 
 		assertThat(shown).containsExactly(OnlineProgress.CONNECTED);
 	}

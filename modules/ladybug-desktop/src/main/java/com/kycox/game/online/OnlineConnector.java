@@ -20,6 +20,7 @@ import com.kycox.game.client.AccessGate;
 import com.kycox.game.client.AccessResult;
 import com.kycox.game.client.GameTransport;
 import com.kycox.game.client.OnlineSession;
+import com.kycox.game.client.ServerAddress;
 import com.kycox.game.menu.OnlineProgress;
 import com.kycox.game.protocol.RejectionReason;
 
@@ -27,12 +28,17 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Se connecte au serveur sans toucher à l'écran : donne le code d'accès, ouvre la liaison,
@@ -44,29 +50,34 @@ import java.util.function.Consumer;
  */
 public class OnlineConnector {
 	private static final Duration POLL = Duration.ofMillis(20);
+	private static final Logger logger = LoggerFactory.getLogger(OnlineConnector.class);
 
 	private final OnlineSettings settings;
 	private final AccessGate gate;
 	private final TransportOpener opener;
 	private final DisplayThread display;
 	private final Executor worker;
+	private final Executor whenSlow;
 	private final Duration patience;
 	private final AtomicInteger attempt = new AtomicInteger();
 	private final AtomicReference<OnlineSession> entered = new AtomicReference<>();
 	private volatile OnlineSession current;
+	private volatile FutureTask<Void> pending;
 
 	/**
 	 * @param worker   où tourne la connexion, qui bloque
+	 * @param whenSlow lance plus tard l'annonce d'un serveur long à répondre
 	 * @param patience le temps laissé au serveur pour répondre à chaque étape (un serveur
 	 *                 endormi met plus d'une minute à se réveiller)
 	 */
 	public OnlineConnector(OnlineSettings settings, AccessGate gate, TransportOpener opener, DisplayThread display,
-	        Executor worker, Duration patience) {
+	        Executor worker, Executor whenSlow, Duration patience) {
 		this.settings = settings;
 		this.gate = gate;
 		this.opener = opener;
 		this.display = display;
 		this.worker = worker;
+		this.whenSlow = whenSlow;
 		this.patience = patience;
 	}
 
@@ -78,18 +89,19 @@ public class OnlineConnector {
 	 */
 	public void connect(Consumer<OnlineSession> enterSession, Consumer<OnlineProgress> progress) {
 		var mine = attempt.incrementAndGet();
+		abandonPending();
 		entered.set(null);
-		worker.execute(() -> {
-			var result = run(mine, enterSession);
-			if (mine == attempt.get()) {
-				display.execute(() -> progress.accept(result));
-			}
+		pending = new Attempt(() -> {
+			var result = run(mine, enterSession, progress);
+			announce(mine, result, progress);
 		});
+		worker.execute(pending);
 	}
 
 	/** Abandonne la connexion en cours, ou quitte la session. */
 	public void cancel() {
 		attempt.incrementAndGet();
+		abandonPending();
 		entered.set(null);
 		var session = current;
 		if (session != null) {
@@ -102,33 +114,68 @@ public class OnlineConnector {
 		return Optional.ofNullable(entered.get());
 	}
 
-	private OnlineProgress run(int mine, Consumer<OnlineSession> enterSession) {
+	/** Interrompt l'essai en cours : sinon le suivant attendrait qu'il ait fini avec le serveur. */
+	private void abandonPending() {
+		var task = pending;
+		if (task != null) {
+			task.cancel(true);
+		}
+	}
+
+	private void announce(int mine, OnlineProgress result, Consumer<OnlineProgress> progress) {
+		if (mine == attempt.get()) {
+			display.execute(() -> progress.accept(result));
+		}
+	}
+
+	/** Donne le code d'accès ; si la réponse tarde, annonce que le serveur se réveille. */
+	private AccessResult openGate(int mine, ServerAddress server, Consumer<OnlineProgress> progress) {
+		var answered = new AtomicBoolean();
+		whenSlow.execute(() -> display.execute(() -> {
+			if (!answered.get() && mine == attempt.get()) {
+				progress.accept(OnlineProgress.WAKING_UP);
+			}
+		}));
+		var access = gate.open(server, settings.accessCode());
+		answered.set(true);
+		return access;
+	}
+
+	private OnlineProgress run(int mine, Consumer<OnlineSession> enterSession, Consumer<OnlineProgress> progress) {
 		var server = settings.server();
 		if (server.isEmpty()) {
 			return OnlineProgress.NOT_CONFIGURED;
 		}
-		var access = gate.open(server.get(), settings.accessCode());
+		var access = openGate(mine, server.get(), progress);
 		if (access instanceof AccessResult.Refused refused) {
 			return progressOf(refused.reason());
 		}
 		var session = new OnlineSession(server.get());
-		GameTransport transport;
-		try {
-			transport = opener.open(server.get(), ((AccessResult.Granted) access).cookie(), session)
-			        .get(patience.toMillis(), TimeUnit.MILLISECONDS);
-		} catch (ExecutionException | TimeoutException e) {
-			return OnlineProgress.UNREACHABLE;
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
+		var link = openLink(server.get(), ((AccessResult.Granted) access).cookie(), session);
+		if (link.isEmpty()) {
 			return OnlineProgress.UNREACHABLE;
 		}
 		current = session;
-		session.start(transport);
+		session.start(link.get());
 		var result = talk(mine, session, enterSession);
 		if (result != OnlineProgress.CONNECTED) {
 			session.disconnect();
 		}
 		return result;
+	}
+
+	/** La liaison, si elle s'ouvre à temps ; ouverte trop tard, elle est aussitôt refermée. */
+	private Optional<GameTransport> openLink(ServerAddress server, Optional<String> cookie, OnlineSession session) {
+		var opening = opener.open(server, cookie, session);
+		try {
+			return Optional.of(opening.get(patience.toMillis(), TimeUnit.MILLISECONDS));
+		} catch (ExecutionException | TimeoutException e) {
+			opening.thenAccept(GameTransport::close);
+		} catch (InterruptedException e) {
+			opening.thenAccept(GameTransport::close);
+			Thread.currentThread().interrupt();
+		}
+		return Optional.empty();
 	}
 
 	private OnlineProgress talk(int mine, OnlineSession session, Consumer<OnlineSession> enterSession) {
@@ -172,6 +219,19 @@ public class OnlineConnector {
 			Thread.sleep(POLL.toMillis());
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
+		}
+	}
+
+	/** Une connexion en cours ; son échec imprévu est noté, et non avalé. */
+	private static final class Attempt extends FutureTask<Void> {
+		private Attempt(Runnable connection) {
+			super(connection, null);
+		}
+
+		@Override
+		protected void setException(Throwable failure) {
+			super.setException(failure);
+			logger.error("The connection to the server failed", failure);
 		}
 	}
 

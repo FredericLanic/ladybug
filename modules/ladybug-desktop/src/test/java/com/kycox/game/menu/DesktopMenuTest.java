@@ -409,6 +409,34 @@ class DesktopMenuTest {
 	}
 
 	@Test
+	void aWakingServerKeepsTheStatusScreenUntilTheAnswer() {
+		openOnline();
+		apply(CONFIRM);
+
+		menu.showProgress(OnlineProgress.WAKING_UP);
+		apply(CONFIRM);
+
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE_STATUS);
+		assertThat(menu.progress()).isEqualTo(OnlineProgress.WAKING_UP);
+
+		menu.showProgress(OnlineProgress.UNREACHABLE);
+
+		assertThat(menu.progress()).isEqualTo(OnlineProgress.UNREACHABLE);
+	}
+
+	@Test
+	void aWakingServerCanBeAbandoned() {
+		openOnline();
+		apply(CONFIRM);
+		menu.showProgress(OnlineProgress.WAKING_UP);
+
+		apply(BACK);
+
+		verify(actions).cancelOnline();
+		assertThat(menu.screen()).isEqualTo(DesktopMenu.Screen.ONLINE);
+	}
+
+	@Test
 	void aLateAnswerAfterAbandoningChangesNothing() {
 		openOnline();
 		apply(CONFIRM, BACK);
