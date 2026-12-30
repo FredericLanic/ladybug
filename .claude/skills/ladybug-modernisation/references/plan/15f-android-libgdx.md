@@ -92,6 +92,13 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - **Clean Architecture** : `ScenePainter` seul connaît libGDX ; `LibgdxArchitectureTest` interdit Spring, AWT, Swing, LWJGL3 et Android dans le module commun.
 - **À essayer sur Mac** : le journal de libGDX dit que `-XstartOnFirstThread` n'est plus nécessaire depuis la 1.11, son guide le demande encore.
 
+**Découpage et écarts décidés avec Frédéric (30/12/2026)**, en deux PR :
+- PR 1 (faite) : A3a, textes dans `ladybug-core` (lisibles sans Spring) ; A3b, `HiddenZoneView` dans presentation (le serveur s'en sert) et heure prévue du battement (`GameLoop.lastBeatDueNanos`) ; A3c, module `ladybug-libgdx` avec `BundleMessages`.
+- PR 2 : A3d, `Motion` et `Poses` ; A3e, `SceneBuilder`, `Scene`, `DoorFaces`, `GameSession` (paquet `libgdx.scene`, sans `com.badlogic`), clés de textes `hud.*` en casse normale ; A3f, `ScenePainter`, `Brush`, `Images`, `LadybugGame`, module `ladybug-libgdx-desktop`, lanceurs ; A3g, clôture.
+- Images Ladybug **avec le logo OX**, reprises de la page web. À revoir avant le Play Store.
+- Aucune exception à la couverture : le dessin se teste avec de faux objets libGDX.
+- Lampe non dessinée avant P2 ; police par défaut de libGDX ; sauvegarde dans `~/.choari-ladybug` ; un seul jar (`maven-shade-plugin`).
+
 ### A4 — jouable au doigt sur le téléphone
 - **Fichiers** : `ladybug-libgdx` : `SwipeGesture`, `DirectionCross`, `TouchInput` ; `android/` : projet Gradle avec son lanceur (`gradlew`), `AndroidLauncher`, manifeste ; `installer-android.ps1` et `installer-android.sh` ; `.gitignore` (sorties Gradle, `local.properties`, `*.jks`, `*.keystore`) ; `InputSource.TOUCH` dans le cœur.
 - **Contenu** : glisser ou croix, bascule provisoire à l'écran ; labyrinthe sous l'encoche (43 pixels sur le A06) ; pause au retour, à l'appel et à la mise en veille ; on reprend en touchant l'écran ; écran gardé allumé pendant la partie seulement.
