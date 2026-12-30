@@ -44,14 +44,14 @@ import com.kycox.game.assembly.AssembledGame;
 import com.kycox.game.assembly.AssemblySettings;
 import com.kycox.game.assembly.GameAssembly;
 import com.kycox.game.body.ladybug.Ladybug;
-import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.engine.model.PlayerInputs;
-import com.kycox.game.tools.Position;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.GameRandom;
+import com.kycox.game.tools.Position;
 
 /**
  * La partie assemblée à la main ({@link GameAssembly}) et celle de Spring sont la
