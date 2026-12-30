@@ -131,7 +131,8 @@ public class CentralView extends JPanel implements ApplicationListener<EventGame
 		var popups = new GamePopups(newLifeEffect, messages, mazeTheme, this::getFontMetrics);
 		this.screens = new GameScreens(new CharacterViews(ghostView, ladybugView, ladybugDyingView),
 		        new BodiesDrawing(ghostView, lampVeil, localPreferences, protectionBlink), centeredText, messages, popups,
-		        localPreferences, menu, room, mode, chaseStrip, clickZones, copyFeedback);
+		        localPreferences, menu, room, mode, chaseStrip, clickZones, copyFeedback,
+		        keyboardController::toggleSound);
 		listenToTheMouse();
 	}
 

@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view;
 
+import com.kycox.game.engine.controller.KeyboardController;
 import com.kycox.game.engine.controller.ClientMode;
 import com.kycox.game.engine.controller.LocalRoom;
 import com.kycox.game.menu.DesktopMenu;
@@ -69,7 +70,7 @@ class MainFrameTest {
 		when(screen.getBottomGapHeight()).thenReturn(51.0);
 		when(screen.getBorderWidth()).thenReturn(231.0);
 		// vrais panneaux, jamais dessinés : leurs dépendances ne servent pas ici
-		gameView = new CentralView(null, null, null, null, null, null, null, null, null,
+		gameView = new CentralView(null, mock(KeyboardController.class), null, null, null, null, null, null, null,
 		        new DesktopMenu(mock(MenuActions.class), 30), mock(LocalRoom.class), mock(ClientMode.class));
 		pageEndView = new PageEndView(null, null, null, screen, new StatusGameView());
 		pageLeftView = new PageLeftView(null);

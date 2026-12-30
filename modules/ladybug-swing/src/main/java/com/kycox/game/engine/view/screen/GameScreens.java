@@ -39,18 +39,21 @@ public final class GameScreens {
 
 	public GameScreens(CharacterViews characters, BodiesDrawing bodies, CenteredText text, ScreenMessages messages,
 	        GamePopups popups, LocalPreferences preferences, DesktopMenu menu, LocalRoom room,
-	        ClientMode mode, ChaseStrip chaseStrip, ClickZones clickZones, CopyFeedback copyFeedback) {
+	        ClientMode mode, ChaseStrip chaseStrip, ClickZones clickZones, CopyFeedback copyFeedback,
+	        Runnable toggleSound) {
 		this.mode = mode;
 		var menuText = text.withFont(MenuLayout.TEXT_FONT);
+		var soundButton = new SoundButton(menuText, preferences, toggleSound, clickZones);
 		var roomMenu = new RoomMenu(menu, new MenuColumn(menuText, characters.ladybug()), chaseStrip, menuText,
-		        messages, clickZones);
+		        messages, clickZones, soundButton);
 		onlineRoom = new OnlineRoomScreen(mode, characters, menuText, messages,
 		        new CopyRow(menuText, clickZones, copyFeedback), roomMenu, clickZones);
 		inGame = new InGameScreen(characters, bodies, popups);
 		var gameOver = new GameOverScreen(bodies, text, messages);
 		var victory = new VictoryScreen(text, messages);
 		var presentation = new PresentationScreen(bodies, text, messages, preferences,
-		        new MenuScreen(menu, text, messages, preferences, characters.ladybug(), clickZones), chaseStrip);
+		        new MenuScreen(menu, text, messages, preferences, characters.ladybug(), clickZones, soundButton),
+		        chaseStrip);
 		// le démarrage montre déjà le menu : pas d'écran d'accueil, ni de labyrinthe entre les deux
 		screens.put(GameStatus.PROGRAM_STARTING, presentation);
 		screens.put(GameStatus.PROGRAM_PRESENTATION_START, presentation);

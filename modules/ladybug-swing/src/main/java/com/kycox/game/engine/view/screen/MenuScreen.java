@@ -44,9 +44,11 @@ final class MenuScreen {
 	private final ClickZones clickZones;
 	private final OnlineForm onlineForm;
 	private final ControlBox selectedRow;
+	private final SoundButton soundButton;
 
 	MenuScreen(DesktopMenu menu, CenteredText text, ScreenMessages messages, LocalPreferences preferences,
-	        LadybugView ladybug, ClickZones clickZones) {
+	        LadybugView ladybug, ClickZones clickZones, SoundButton soundButton) {
+		this.soundButton = soundButton;
 		this.clickZones = clickZones;
 		this.menu = menu;
 		this.text = text.withFont(MenuLayout.TEXT_FONT);
@@ -58,8 +60,9 @@ final class MenuScreen {
 		this.onlineForm = new OnlineForm(menu, this.text, messages, clickZones);
 	}
 
-	/** Le titre, les entrées avec la partie ouverte sous la sienne, puis l’aide sur l’écran principal. */
+	/** Le haut-parleur, le titre, les entrées avec la partie ouverte sous la sienne, puis l’aide sur l’écran principal. */
 	void draw(Graphics2D g2d, ScreenFrame frame) {
+		soundButton.draw(g2d);
 		column.drawTitle(g2d, frame);
 		var below = column.drawEntries(g2d, frame, openSection(),
 		        (entry, boxTop) -> drawLine(g2d, frame, entryLine(entry), boxTop));

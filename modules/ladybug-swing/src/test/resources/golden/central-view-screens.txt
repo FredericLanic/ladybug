@@ -339,6 +339,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -507,6 +530,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -675,6 +721,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -843,6 +912,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -924,6 +1016,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -1005,6 +1120,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -1086,6 +1224,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -1167,6 +1328,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -1248,6 +1432,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -1353,6 +1560,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -1434,6 +1664,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -1515,6 +1768,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
@@ -1653,6 +1929,29 @@ dessin drawImage [image] -314 15
 dessin drawImage [image] -232 8
 dessin drawImage [Ladybug] -115 8
 dessin setClip
+dessin setColor #ff000000
+dessin fillRect 8 8 36 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ff6464ff
+dessin drawRoundRect 8 8 36 28 16 16
+dessin setStroke
+dessin setRenderingHint
+dessin setFont
+dessin setColor #ffffffff
+dessin drawString «  » 26 28
+dessin getStroke
+dessin getRenderingHint
+dessin setRenderingHint
+dessin setStroke
+dessin setColor #ffffffff
+dessin fillPolygon 6
+dessin drawArc 24 18 8 8 -60 120
+dessin drawArc 22 14 16 16 -60 120
+dessin setStroke
+dessin setRenderingHint
 dessin setFont
 dessin setColor #ffffffff
 dessin drawString « Ladybug » 65 131
