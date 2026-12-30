@@ -131,7 +131,12 @@ public class GameModel implements GameModelForController {
 		this.playerInputs = playerInputs;
 	}
 
-	private void init() {
+	/**
+	 * Met le modèle en route : statut de départ et attentes réglées sur la durée
+	 * des sons. L'assemblage (Spring ou {@code GameAssembly}) l'appelle une seule
+	 * fois, juste après la construction.
+	 */
+	public void init() {
 		currentProgramStatus.setProgramStart();
 		gameModelManageAction.changeStrategy(manageActionContext.getNoAction());
 		// attentes réglées sur la durée des sons (3.5.3b : lues dans les fichiers, sans carte son)

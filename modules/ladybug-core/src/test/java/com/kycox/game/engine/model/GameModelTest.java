@@ -22,7 +22,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.lang.reflect.Method;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -93,17 +92,15 @@ class GameModelTest {
 	}
 
 	@Test
-	@DisplayName("au démarrage (méthode init, appelée par Spring) les attentes suivent la durée des sons")
-	void initSetsTheDelaysFromTheSoundDurations() throws ReflectiveOperationException {
+	@DisplayName("au démarrage (méthode init, appelée par l'assemblage) les attentes suivent la durée des sons")
+	void initSetsTheDelaysFromTheSoundDurations() {
 		var noAction = mock(IGameModelAction.class);
 		when(context.getNoAction()).thenReturn(noAction);
 		when(durations.of(Sounds.LADYBUG_IS_DYING)).thenReturn(11L);
 		when(durations.of(Sounds.GAME_BEGIN_LEVEL)).thenReturn(22L);
 		when(durations.of(Sounds.LADYBUG_INTERMISSION)).thenReturn(33L);
-		Method init = GameModel.class.getDeclaredMethod("init");
-		init.setAccessible(true);
 
-		init.invoke(model);
+		model.init();
 
 		assertThat(status.getGameStatus()).isEqualTo(GameStatus.PROGRAM_START);
 		verify(manageAction).changeStrategy(noAction);
