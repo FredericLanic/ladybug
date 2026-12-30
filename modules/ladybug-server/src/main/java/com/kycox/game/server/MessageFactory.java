@@ -19,12 +19,11 @@ package com.kycox.game.server;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import com.kycox.game.tools.Utils;
 import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.presentation.HiddenZoneView;
 import com.kycox.game.protocol.ServerMessage.CellContent;
 import com.kycox.game.protocol.ServerMessage.CellShape;
 import com.kycox.game.protocol.ServerMessage.Frame;
@@ -33,7 +32,6 @@ import com.kycox.game.protocol.ServerMessage.RevealedWall;
 import com.kycox.game.protocol.ServerMessage.GhostLives;
 import com.kycox.game.protocol.ServerMessage.TeamMember;
 import com.kycox.game.snapshot.CellSnapshot;
-import com.kycox.game.snapshot.DoorSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
 import com.kycox.game.constant.ladybug.LadybugStatus;
@@ -59,9 +57,6 @@ import com.kycox.game.visibility.VisibilityRule;
  * jamais le navigateur.
  */
 public class MessageFactory {
-	/** Ouverture à partir de laquelle une porte laisse passer, comme à l'écran du bureau. */
-	private static final double PASSABLE_FROM = 0.5;
-
 	private final boolean debug;
 
 	public MessageFactory(boolean debug) {
@@ -102,14 +97,12 @@ public class MessageFactory {
 	public Frame frame(GameSnapshot snapshot, String character) {
 		var maze = snapshot.maze();
 		var visibility = VisibilityRule.of(snapshot, Perception.STANDARD);
-		var revealed = visibility.revealedHiddenCells(maze.hiddenCells());
-		var ghosts = snapshot.ghosts().stream()
-		        .filter(ghost -> !visibility.isInsideUnrevealedHiddenZone(ghost.position(), maze.hiddenCells()))
-		        .toList();
+		var view = new HiddenZoneView(maze, visibility);
+		var ghosts = view.shownGhosts(snapshot.ghosts());
 		var frame = new Frame(maze.layoutVersion(), snapshot.status(), snapshot.numLevel(), snapshot.score(),
 		        snapshot.nbrPlayers(), snapshot.ladybugs(), team(snapshot), ghostLives(snapshot), ghosts, snapshot.litLampMode(),
-		        visibility.isEverythingVisible() ? List.of() : visibility.observers(), contents(maze),
-		        doors(maze, revealed), cells(maze, revealed), walls(maze, revealed), snapshot.scoreMessages(),
+		        visibility.isEverythingVisible() ? List.of() : visibility.observers(), contents(view),
+		        view.doors(), view.revealedCells(), walls(view), snapshot.scoreMessages(),
 		        snapshot.sounds(), snapshot.opening());
 		var own = visibility.isEverythingVisible() ? null : positionOf(snapshot, character);
 		return own == null ? frame : seenFrom(own, character, frame);
@@ -170,26 +163,11 @@ public class MessageFactory {
 		        ghost.toBeTeleported(), ghost.speedIndex(), null, 0, null);
 	}
 
-	/**
-	 * La vraie forme des cases hors zone cachée qui entourent une case révélée
-	 * (diagonales comprises, comme le déguisement), et des portes ouvertes qui
-	 * mènent à une zone : sans elles, les traits ne se raccordent pas.
-	 */
-	private static List<RevealedWall> walls(MazeSnapshot maze, Set<Position> revealed) {
-		var hidden = maze.hiddenCells();
-		var openDoors = maze.doors().stream().filter(door -> door.openness() >= PASSABLE_FROM).map(DoorSnapshot::cell)
-		        .filter(cell -> touches(cell, hidden)).collect(Collectors.toSet());
-		return maze.cells().stream().filter(cell -> !hidden.contains(cell.coordinate()))
-		        .filter(cell -> openDoors.contains(cell.coordinate()) || touches(cell.coordinate(), revealed))
+	private static List<RevealedWall> walls(HiddenZoneView view) {
+		return view.cellsAroundRevealed().stream()
 		        .map(cell -> new RevealedWall(cell.coordinate(), cell.borderLeft(), cell.borderUp(), cell.borderRight(),
 		                cell.borderDown(), cell.notAccessible()))
 		        .toList();
-	}
-
-	/** L'une des 8 cases autour de {@code cell} est dans {@code cells}. */
-	private static boolean touches(Position cell, Set<Position> cells) {
-		return cells.stream()
-		        .anyMatch(near -> Math.abs(near.x() - cell.x()) <= 1 && Math.abs(near.y() - cell.y()) <= 1);
 	}
 
 	/** La forme d'une case : murs du labyrinthe déguisé, décors seulement hors des zones cachées. */
@@ -202,8 +180,8 @@ public class MessageFactory {
 	}
 
 	/** Les gommes et les fruits hors des zones cachées (ceux d'une case révélée voyagent avec elle). */
-	private static List<CellContent> contents(MazeSnapshot maze) {
-		return maze.cells().stream().filter(cell -> !maze.hiddenCells().contains(cell.coordinate()))
+	private static List<CellContent> contents(HiddenZoneView view) {
+		return view.cellsInTheOpen().stream()
 		        .filter(MessageFactory::holdsSomething)
 		        .map(cell -> new CellContent(cell.coordinate(), cell.point(), cell.megaPoint(), cell.idRefFruit()))
 		        .toList();
@@ -211,20 +189,5 @@ public class MessageFactory {
 
 	private static boolean holdsSomething(CellSnapshot cell) {
 		return cell.point() || cell.megaPoint() || cell.idRefFruit() != GameMainConstants.NOFRUITID;
-	}
-
-	private static List<CellSnapshot> cells(MazeSnapshot maze, Set<Position> revealed) {
-		return maze.cells().stream().filter(cell -> revealed.contains(cell.coordinate())).toList();
-	}
-
-	/** Les portes, sauf celles enfermées dans une zone que personne ne voit. */
-	private static List<DoorSnapshot> doors(MazeSnapshot maze, Set<Position> revealed) {
-		return maze.doors().stream().filter(door -> !isBuried(door.cell(), maze.hiddenCells(), revealed)).toList();
-	}
-
-	/** Cette case et ses quatre voisines sont-elles toutes cachées et non révélées ? */
-	private static boolean isBuried(Position cell, Set<Position> hidden, Set<Position> revealed) {
-		return List.of(cell, cell.translate(-1, 0), cell.translate(1, 0), cell.translate(0, -1), cell.translate(0, 1))
-		        .stream().allMatch(near -> hidden.contains(near) && !revealed.contains(near));
 	}
 }

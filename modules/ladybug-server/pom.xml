@@ -49,6 +49,12 @@
 			<artifactId>ladybug-protocol</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- ce qu'on peut montrer des zones cachées, partagé avec l'écran libGDX (A3b) -->
+		<dependency>
+			<groupId>com.kycox</groupId>
+			<artifactId>ladybug-presentation</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
