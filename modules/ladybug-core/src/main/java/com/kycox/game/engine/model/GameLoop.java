@@ -100,7 +100,7 @@ public class GameLoop {
 	/**
 	 * L'heure à laquelle le dernier battement joué était prévu, à l'horloge de la
 	 * boucle : un écran qui fait glisser les personnages part de là, et non de
-	 * l'heure, irrégulière, du réveil.
+	 * l'heure, irrégulière, du réveil. Vaut 0 avant le premier réveil.
 	 */
 	public long lastBeatDueNanos() {
 		return beatPacer.lastDueNanos();

@@ -21,23 +21,23 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
-import com.kycox.game.tools.Utils;
-import com.kycox.game.snapshot.GhostSnapshot;
+import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.presentation.HiddenZoneView;
 import com.kycox.game.protocol.ServerMessage.CellContent;
 import com.kycox.game.protocol.ServerMessage.CellShape;
 import com.kycox.game.protocol.ServerMessage.Frame;
+import com.kycox.game.protocol.ServerMessage.GhostLives;
 import com.kycox.game.protocol.ServerMessage.Layout;
 import com.kycox.game.protocol.ServerMessage.RevealedWall;
-import com.kycox.game.protocol.ServerMessage.GhostLives;
 import com.kycox.game.protocol.ServerMessage.TeamMember;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.snapshot.GhostSnapshot;
 import com.kycox.game.snapshot.MazeSnapshot;
-import com.kycox.game.constant.ladybug.LadybugStatus;
 import com.kycox.game.tools.GameMainConstants;
 import com.kycox.game.tools.Perception;
 import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 import com.kycox.game.visibility.VisibilityRule;
 
 /**
@@ -163,6 +163,7 @@ public class MessageFactory {
 		        ghost.toBeTeleported(), ghost.speedIndex(), null, 0, null);
 	}
 
+	/** La forme des cases qui raccordent les murs d'une zone révélée, au format du navigateur. */
 	private static List<RevealedWall> walls(HiddenZoneView view) {
 		return view.cellsAroundRevealed().stream()
 		        .map(cell -> new RevealedWall(cell.coordinate(), cell.borderLeft(), cell.borderUp(), cell.borderRight(),
