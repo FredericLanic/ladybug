@@ -60,3 +60,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 26/12/2026 : coller au clavier seulement (« juste Ctrl+V »), puis aussi sur Mac et Linux ; pas de correction automatique sur la PR.
 - 28/12/2026 (Frédéric) : même départ sur web et bureau, niveau puis « Prêt » une seconde chacun, puis 3, 2, 1 ; chiffres romains sur le bureau (« en mode roman »).
 - 29/12/2026 (Frédéric) : intro inspirée de Micro Machines 2 et de la lampe de Pixar, moins de parcours mais autant de bleu, vitesse normale ; une amélioration vaut pour le bureau et le web, et bientôt Android.
+- 30/12/2026 (Frédéric) : le code d’accès peut se donner dans la commande du bureau, sans jamais aller dans le dépôt.

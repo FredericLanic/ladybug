@@ -72,3 +72,4 @@
 - 26/12/2026 : menus et salles du bureau à la souris, coller le code de session avec Ctrl+V ou Cmd+V (PR #339).
 - 29/12/2026 : départ commun au web et au bureau (« Niveau », « Prêt ? », 3, 2, 1), protocole 12 (PR #347) ; « Prêt » en salle en ligne (#345), « Code d’accès requis » (#346).
 - 29/12/2026 : manette sur la page web (PR #350), intro C'hoari Kylo au bureau (PR #351) puis sur la page web (PR #352).
+- 29 et 30/12/2026 : menus du bureau et du web alignés (PR #362 à #365) ; bureau en ligne : manette, réveil du serveur, code d’accès, son, gomme sur téléportation au web (PR #366).

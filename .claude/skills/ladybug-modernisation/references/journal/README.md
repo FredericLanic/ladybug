@@ -169,3 +169,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 26/12/2026 — PC : menus à la souris (#337 à #339), coller le code (Ctrl+V, Cmd+V), marathon coupé depuis le 21/12, clôture complète
 - 29/12/2026 — PC : départ commun web et bureau (#347, protocole 12), salle « Prêt », code requis (#341 à #347), clôture complète
 - 29/12/2026 — PC : manette sur le web, intro C'hoari Kylo au bureau et sur le web (#349 à #352), clôture complète
+- 30/12/2026 — PC : menu du bureau (#362 à #365), essai du bureau sur Render (#366), clôture complète
