@@ -64,7 +64,7 @@
             "Un projet pour apprendre Java : Ladybug",
             "  Un jeu de labyrinthe, depuis 2019",
             "Depuis novembre 2026 : avec Claude Code",
-            "  Plus de 230 pull requests fusionnées",
+            "  Plus de 360 pull requests fusionnées",
             "Aujourd'hui : un retour d'expérience honnête",
             "  Ma façon de faire, les facilités, les difficultés"
           ],
@@ -873,7 +873,7 @@
       "comments": [
         "ladybug-core contient les règles et le modèle. Il ne dépend ni de Spring, ni d'AWT, ni de Swing, ni du son.",
         "La fenêtre Java passe par ladybug-desktop et ladybug-swing. Le navigateur passe par ladybug-server, ladybug-protocol et ladybug-web.",
-        "ladybug-spring contient l'assemblage commun. Le front web est écrit en TypeScript. Le client libGDX n'existe pas encore."
+        "ladybug-spring contient l'assemblage commun. Le front web est écrit en TypeScript. La version Android, avec libGDX, est en cours de construction."
       ],
       "blocks": [
         {
@@ -885,11 +885,12 @@
           "lines": [
             "Un seul cœur : les règles du jeu",
             "  Ni écran, ni son, ni Spring",
-            "Deux sorties aujourd'hui",
+            "Trois sorties aujourd'hui",
             "  Une fenêtre Java (Swing)",
             "  Un navigateur, par WebSocket",
+            "  Android, avec libGDX (en cours)",
             "À venir",
-            "  Plusieurs Ladybug, comptes, libGDX"
+            "  Plusieurs Ladybug, comptes"
           ]
         },
         {
@@ -917,7 +918,10 @@
             "                     (fenêtre Java)",
             "",
             "ladybug-server   -&gt;  ladybug-web",
-            "  (WebSocket)        (navigateur)"
+            "  (WebSocket)        (navigateur)",
+            "",
+            "ladybug-presentation  -&gt;  ladybug-libgdx",
+            "                          (Android)"
           ]
         }
       ]
@@ -1025,6 +1029,76 @@
             "        \"java.awt..\", \"javax.swing..\", \"javax.sound..\")",
             "    .because(\"le futur ladybug-core doit tourner sans \"",
             "        + \"Spring, sans écran et sans carte son\");"
+          ]
+        }
+      ]
+    },
+    {
+      "style": "contenu",
+      "title": "L&#39;arrivée des modules",
+      "titleComp": [
+        ""
+      ],
+      "tp": false,
+      "comments": [
+        "Chiffres tirés de Git le 31/12/2026. Avant = dernier commit avant le 18/11/2026."
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "lines": [
+            "D&#39;un seul bloc depuis 2019 à **11 modules** en trois semaines, avec Claude"
+          ]
+        },
+        {
+          "type": "table",
+          "border": true,
+          "header": {
+            "row": true,
+            "col": false
+          },
+          "lines": [
+            "{{20}}Date||{{65}}Modules ajoutés||{{15}}Total",
+            "2019||le projet d&#39;origine, d&#39;un seul bloc||1",
+            "9/12/2026||$$desktop$$, $$core$$, $$spring$$||3",
+            "10/12||$$swing$$, $$protocol$$, $$server$$, $$web$$||7",
+            "20/12||$$client$$||8",
+            "30/12||$$presentation$$, $$libgdx$$||10",
+            "31/12||$$libgdx-desktop$$||11"
+          ]
+        },
+        {
+          "type": "text",
+          "lines": [
+            "Java : **138 → 735 fichiers**, dont fichiers de test : **0 → 287**",
+            "Le même cœur de jeu sert au bureau, au web, et bientôt à Android"
+          ]
+        }
+      ]
+    },
+    {
+      "style": "contenu",
+      "title": "Qui s&#39;appuie sur quoi ?",
+      "titleComp": [
+        ""
+      ],
+      "tp": false,
+      "comments": [
+        "Dépendances lues dans les pom.xml et android/build.gradle (origin/develop, 31/12/2026). Hors schéma : libgdx-desktop, lanceur PC de la version libGDX. Vert : modules partagés."
+      ],
+      "blocks": [
+        {
+          "type": "image",
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNDQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiPjxkZWZzPjxtYXJrZXIgaWQ9ImEiIG1hcmtlcldpZHRoPSIxMCIgbWFya2VySGVpZ2h0PSI4IiByZWZYPSI5IiByZWZZPSI0IiBvcmllbnQ9ImF1dG8iIG1hcmtlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTTAsMCBMMTAsNCBMMCw4IHoiIGZpbGw9IiM2YjcyODAiLz48L21hcmtlcj48L2RlZnM+PHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSIzMzAiIGhlaWdodD0iMzQwIiByeD0iMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M3ZDJlNSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PHRleHQgeD0iMTc1LjAiIHk9IjM0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2UwNzAxYSI+V2ViPC90ZXh0PjxyZWN0IHg9IjM1NSIgeT0iNiIgd2lkdGg9IjM5MCIgaGVpZ2h0PSIzNDAiIHJ4PSIxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzdkMmU1IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSI1NTAuMCIgeT0iMzQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZTA3MDFhIj5CdXJlYXU8L3RleHQ+PHJlY3QgeD0iNzYwIiB5PSI2IiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjM0MCIgcng9IjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNjN2QyZTUiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjx0ZXh0IHg9Ijg1NS4wIiB5PSIzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNlMDcwMWEiPkFuZHJvaWQ8L3RleHQ+PHJlY3QgeD0iNzUiIHk9IjUyIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjQ0IiByeD0iOSIgZmlsbD0iI2ZkZjFlMyIgc3Ryb2tlPSIjZTA3MDFhIiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSIxNzUuMCIgeT0iODAuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzE3MzI1ZiI+d2ViIChwYWdlKTwvdGV4dD48bGluZSB4MT0iMTc1IiB5MT0iOTYiIHgyPSIxNzUiIHkyPSIxMzQiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PHRleHQgeD0iMTg2IiB5PSIxMjAiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM2YjcyODAiPnNlcnZpZSBwYXI8L3RleHQ+PHJlY3QgeD0iNzUiIHk9IjEzNiIgd2lkdGg9IjIwMCIgaGVpZ2h0PSI0NCIgcng9IjkiIGZpbGw9IiNlZWYzZmIiIHN0cm9rZT0iIzIzNTVhNCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHRleHQgeD0iMTc1LjAiIHk9IjE2NC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE4IiBmaWxsPSIjMTczMjVmIj5zZXJ2ZXI8L3RleHQ+PGxpbmUgeDE9IjE3NSIgeTE9IjE4MCIgeDI9IjYyLjAiIHkyPSIyNjAiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PHJlY3QgeD0iMTgiIHk9IjI2MiIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjQ0IiByeD0iOSIgZmlsbD0iI2U2ZjRlYSIgc3Ryb2tlPSIjMmU3ZDMyIiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSI2Mi4wIiB5PSIyOTAuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MzI1ZiI+c3ByaW5nPC90ZXh0PjxsaW5lIHgxPSI2Mi4wIiB5MT0iMzA2IiB4Mj0iNjIuMCIgeTI9IjM3MiIgc3Ryb2tlPSIjNmI3MjgwIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz48bGluZSB4MT0iMTc1IiB5MT0iMTgwIiB4Mj0iMTYxLjAiIHkyPSIyNjAiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PHJlY3QgeD0iMTE0IiB5PSIyNjIiIHdpZHRoPSI5NCIgaGVpZ2h0PSI0NCIgcng9IjkiIGZpbGw9IiNlNmY0ZWEiIHN0cm9rZT0iIzJlN2QzMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHRleHQgeD0iMTYxLjAiIHk9IjI5MC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMTczMjVmIj5wcm90b2NvbDwvdGV4dD48bGluZSB4MT0iMTYxLjAiIHkxPSIzMDYiIHgyPSIxNjEuMCIgeTI9IjM3MiIgc3Ryb2tlPSIjNmI3MjgwIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz48bGluZSB4MT0iMTc1IiB5MT0iMTgwIiB4Mj0iMjc0LjAiIHkyPSIyNjAiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PHJlY3QgeD0iMjE2IiB5PSIyNjIiIHdpZHRoPSIxMTYiIGhlaWdodD0iNDQiIHJ4PSI5IiBmaWxsPSIjZTZmNGVhIiBzdHJva2U9IiMyZTdkMzIiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjI3NC4wIiB5PSIyOTAuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MzI1ZiI+cHJlc2VudGF0aW9uPC90ZXh0PjxsaW5lIHgxPSIyNzQuMCIgeTE9IjMwNiIgeDI9IjI3NC4wIiB5Mj0iMzcyIiBzdHJva2U9IiM2YjcyODAiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhKSIvPjxyZWN0IHg9IjQ1MCIgeT0iNTIiIHdpZHRoPSIyMDAiIGhlaWdodD0iNDQiIHJ4PSI5IiBmaWxsPSIjZmRmMWUzIiBzdHJva2U9IiNlMDcwMWEiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjU1MC4wIiB5PSI4MC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE4IiBmaWxsPSIjMTczMjVmIj5zd2luZzwvdGV4dD48bGluZSB4MT0iNTUwIiB5MT0iOTYiIHgyPSI1NTAiIHkyPSIxMzQiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PHJlY3QgeD0iNDUwIiB5PSIxMzYiIHdpZHRoPSIyMDAiIGhlaWdodD0iNDQiIHJ4PSI5IiBmaWxsPSIjZWVmM2ZiIiBzdHJva2U9IiMyMzU1YTQiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjU1MC4wIiB5PSIxNjQuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzE3MzI1ZiI+ZGVza3RvcDwvdGV4dD48cmVjdCB4PSI0NjMiIHk9IjIwNCIgd2lkdGg9IjgyIiBoZWlnaHQ9IjM2IiByeD0iOSIgZmlsbD0iI2VlZjNmYiIgc3Ryb2tlPSIjMjM1NWE0IiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSI1MDQuMCIgeT0iMjI4LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMxNzMyNWYiPmNsaWVudDwvdGV4dD48cmVjdCB4PSIzNjMiIHk9IjI2MiIgd2lkdGg9Ijg2IiBoZWlnaHQ9IjQ0IiByeD0iOSIgZmlsbD0iI2U2ZjRlYSIgc3Ryb2tlPSIjMmU3ZDMyIiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSI0MDYuMCIgeT0iMjkwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMxNzMyNWYiPnNwcmluZzwvdGV4dD48bGluZSB4MT0iNDA2LjAiIHkxPSIzMDYiIHgyPSI0MDYuMCIgeTI9IjM3MiIgc3Ryb2tlPSIjNmI3MjgwIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz48cmVjdCB4PSI0NTciIHk9IjI2MiIgd2lkdGg9Ijk0IiBoZWlnaHQ9IjQ0IiByeD0iOSIgZmlsbD0iI2U2ZjRlYSIgc3Ryb2tlPSIjMmU3ZDMyIiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSI1MDQuMCIgeT0iMjkwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMxNzMyNWYiPnByb3RvY29sPC90ZXh0PjxsaW5lIHgxPSI1MDQuMCIgeTE9IjMwNiIgeDI9IjUwNC4wIiB5Mj0iMzcyIiBzdHJva2U9IiM2YjcyODAiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhKSIvPjxyZWN0IHg9IjYyMSIgeT0iMjYyIiB3aWR0aD0iMTE2IiBoZWlnaHQ9IjQ0IiByeD0iOSIgZmlsbD0iI2U2ZjRlYSIgc3Ryb2tlPSIjMmU3ZDMyIiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSI2NzkuMCIgeT0iMjkwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMxNzMyNWYiPnByZXNlbnRhdGlvbjwvdGV4dD48bGluZSB4MT0iNjc5LjAiIHkxPSIzMDYiIHgyPSI2NzkuMCIgeTI9IjM3MiIgc3Ryb2tlPSIjNmI3MjgwIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz48bGluZSB4MT0iNDgwIiB5MT0iMTgwIiB4Mj0iNDA2IiB5Mj0iMjYwIiBzdHJva2U9IiM2YjcyODAiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhKSIvPjxsaW5lIHgxPSI1MDQiIHkxPSIxODAiIHgyPSI1MDQiIHkyPSIyMDIiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PGxpbmUgeDE9IjUwNCIgeTE9IjI0MCIgeDI9IjUwNCIgeTI9IjI2MCIgc3Ryb2tlPSIjNmI3MjgwIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz48bGluZSB4MT0iNjIwIiB5MT0iMTgwIiB4Mj0iNjc5IiB5Mj0iMjYwIiBzdHJva2U9IiM2YjcyODAiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhKSIvPjxyZWN0IHg9Ijc3NSIgeT0iNTIiIHdpZHRoPSIxNjAiIGhlaWdodD0iNDQiIHJ4PSI5IiBmaWxsPSIjZmRmMWUzIiBzdHJva2U9IiNlMDcwMWEiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9Ijg1NS4wIiB5PSI4MC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE4IiBmaWxsPSIjMTczMjVmIj5hcHBsaWNhdGlvbjwvdGV4dD48bGluZSB4MT0iODU1IiB5MT0iOTYiIHgyPSI4NTUiIHkyPSIxMzQiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PHJlY3QgeD0iNzc1IiB5PSIxMzYiIHdpZHRoPSIxNjAiIGhlaWdodD0iNDQiIHJ4PSI5IiBmaWxsPSIjZWVmM2ZiIiBzdHJva2U9IiMyMzU1YTQiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9Ijg1NS4wIiB5PSIxNjQuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzE3MzI1ZiI+bGliZ2R4PC90ZXh0PjxsaW5lIHgxPSI4NTUiIHkxPSIxODAiIHgyPSI4NTUiIHkyPSIyNjAiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PHJlY3QgeD0iNzk3IiB5PSIyNjIiIHdpZHRoPSIxMTYiIGhlaWdodD0iNDQiIHJ4PSI5IiBmaWxsPSIjZTZmNGVhIiBzdHJva2U9IiMyZTdkMzIiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9Ijg1NS4wIiB5PSIyOTAuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MzI1ZiI+cHJlc2VudGF0aW9uPC90ZXh0PjxsaW5lIHgxPSI4NTUiIHkxPSIzMDYiIHgyPSI4NTUiIHkyPSIzNzIiIHN0cm9rZT0iIzZiNzI4MCIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+PHJlY3QgeD0iMTAiIHk9IjM3NCIgd2lkdGg9Ijk0MCIgaGVpZ2h0PSI1NiIgcng9IjkiIGZpbGw9IiMyMzU1YTQiIHN0cm9rZT0iIzIzNTVhNCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHRleHQgeD0iNDgwLjAiIHk9IjQwOC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjIwIiBmaWxsPSIjZmZmZmZmIj5jb3JlIDogbGVzIHLDqGdsZXMgZHUgamV1LCBjb21tdW5lcyBhdXggdHJvaXMgdmVyc2lvbnM8L3RleHQ+PC9zdmc+",
+          "position": {
+            "width": 100,
+            "pos": "tc"
+          }
+        },
+        {
+          "type": "text",
+          "lines": [
+            "Les flèches descendent toujours vers $$core$$ : il ne connaît aucune version"
           ]
         }
       ]
@@ -1155,7 +1229,7 @@
         "Le travail long passe la nuit : le marathon dure environ 1 h 15, les tests de mutation plus de 20 minutes.",
         "Tests de mutation : l'outil PIT abîme le code exprès, et vérifie qu'un test échoue.",
         "L'essai à blanc simule toute la publication sans rien envoyer.",
-        "Chiffre relevé le 29 décembre 2026, à mettre à jour avant la présentation."
+        "Chiffre relevé le 31 décembre 2026, à mettre à jour avant la présentation."
       ],
       "blocks": [
         {
@@ -1185,7 +1259,7 @@
             "pos": "tl"
           },
           "lines": [
-            "Environ 730 builds lancés depuis novembre",
+            "Environ 770 builds lancés depuis novembre",
             "Une PR de documentation saute la compilation"
           ]
         }
@@ -1978,7 +2052,7 @@
           "lines": [
             "mvn -q clean package -DskipTests",
             "$jar = \"modules/ladybug-server/target/\" +",
-            "       \"ladybug-server-0.10.0-SNAPSHOT.jar\"",
+            "       \"ladybug-server-0.11.0-SNAPSHOT.jar\"",
             "java -jar $jar --server.address=0.0.0.0",
             "",
             "# les autres ouvrent",
