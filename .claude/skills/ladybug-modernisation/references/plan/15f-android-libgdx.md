@@ -128,6 +128,7 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
   - **Avant** : environ 40 images par seconde en régime établi ; dessin 21 à 24 ms, dont 16 à 17 ms de murs ; battement 1 à 2 ms.
   - **Après le cache des murs** (`WallsCache`, image de fond `FrameBuffer`) : 60 images par seconde ; dessin 10 ms en moyenne, 14 ms pour 95 % des images (version de débogage).
   - **Écart avec A3** : les murs ne sont plus redessinés à chaque image.
+  - **Changé par Frédéric (31/12/2026)** : la croix est la commande par défaut, à la place du glissement ; sans place sous le jeu, le glissement reste seul.
   - **Plantage corrigé** : lancé écran éteint, `pause()` arrivait avant `create()`.
   - **Vérifié** : murs à l’endroit, retour depuis l’accueil (pause, même partie).
   - **À reconfirmer** : veille et réveil, touche Retour, mode sombre, pause pendant le décompte et l’agonie, partie finie puis relancée.
