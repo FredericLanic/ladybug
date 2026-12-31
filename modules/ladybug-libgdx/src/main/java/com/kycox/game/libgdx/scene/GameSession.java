@@ -1,0 +1,101 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.kycox.game.libgdx.scene;
+
+import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
+import java.util.function.LongSupplier;
+
+import com.kycox.game.assembly.AssembledGame;
+import com.kycox.game.assembly.AssemblySettings;
+import com.kycox.game.assembly.GameAssembly;
+import com.kycox.game.engine.message.LadybugMessagesBundle;
+import com.kycox.game.engine.model.GameLoop;
+import com.kycox.game.input.InputSource;
+import com.kycox.game.snapshot.GameSnapshot;
+import com.kycox.game.tools.Position;
+
+/** La partie solo de ce poste : la boucle, les ordres du joueur et la scène à dessiner. */
+public final class GameSession {
+	private static final int FIRST_LEVEL = 1;
+
+	private final LongSupplier nanoClock;
+	private final AssembledGame game;
+	private final GameLoop loop;
+	private final Motion motion = new Motion();
+	private final Poses poses = new Poses();
+	private final SceneBuilder sceneBuilder;
+	/** La première partie attend que le jeu ait préparé les vies : il le fait à ses premiers battements. */
+	private boolean firstGameStarted;
+
+	/**
+	 * @param saveDirectory    dossier du niveau sauvegardé
+	 * @param workingDirectory dossier dont le sous-dossier {@code levels} passe avant les niveaux livrés
+	 * @param nanoClock        l'heure en nanosecondes ; un test donne la sienne
+	 */
+	public GameSession(Path saveDirectory, Path workingDirectory, LadybugMessagesBundle messages,
+	        LongSupplier nanoClock) {
+		this.nanoClock = nanoClock;
+		this.sceneBuilder = new SceneBuilder(messages);
+		this.game = GameAssembly.assemble(new AssemblySettings(saveDirectory, workingDirectory, messages,
+		        (model, snapshot) -> receive(snapshot)));
+		this.loop = new GameLoop(game.model(), nanoClock);
+	}
+
+	/** Joue les battements dus, et lance la première partie dès que le jeu est prêt. */
+	public void update() {
+		loop.wakeUp();
+		if (!firstGameStarted && game.model().isProgramPresentation()) {
+			firstGameStarted = true;
+			startSolo();
+		}
+	}
+
+	/** La direction demandée au clavier ; valable jusqu'à la suivante. */
+	public void turn(Position direction) {
+		game.inputs().of(InputSource.KEYBOARD_ARROWS).ifPresent(input -> input.request(direction,
+		        InputSource.KEYBOARD_ARROWS));
+	}
+
+	/** Une nouvelle partie, seulement quand la précédente est finie. */
+	public void restart() {
+		if (game.model().isProgramPresentation()) {
+			startSolo();
+		}
+	}
+
+	/** Ce qu'il y a à dessiner maintenant ; {@link #update()} a été appelée au moins une fois. */
+	public Scene scene() {
+		var now = nanoClock.getAsLong();
+		var animation = poses.at(motion.target().ladybugs(), TimeUnit.NANOSECONDS.toMillis(now));
+		return sceneBuilder.build(motion, animation, now);
+	}
+
+	private void receive(GameSnapshot snapshot) {
+		var due = loop.lastBeatDueNanos();
+		motion.receive(snapshot, due);
+		poses.receive(snapshot.ladybugs(), TimeUnit.NANOSECONDS.toMillis(due));
+	}
+
+	private void startSolo() {
+		var model = game.model();
+		model.chooseSettings(false, FIRST_LEVEL, true);
+		model.chooseLadybugCount(1);
+		model.setMultiPlayers(false);
+		model.startGame();
+	}
+}

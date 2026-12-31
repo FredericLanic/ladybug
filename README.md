@@ -127,6 +127,8 @@ modules/ladybug-swing     the Swing user interface of the game: screens, views, 
 
 Each module depends on the one above it. The game jar is in `modules/ladybug-swing/target/`.
 
+A second interface, written with libGDX and meant for Android, can already be played on PC and Mac with the arrow keys (`Enter` starts a new game once the previous one is over, `Escape` leaves). Its jar is in `modules/ladybug-libgdx-desktop/target/`: after the build, run `lancer-libgdx.ps1` (Windows) or `lancer-libgdx.sh` (Mac). It uses the modules `ladybug-libgdx` and `ladybug-libgdx-desktop`, needs no Spring, and saves in `~/.choari-ladybug`.
+
 As of today (December 29, 2026), the project uses **Java 21**, **Spring Boot 3.5** and Maven 3.9 (dependencies come from Maven Central, set up in `.mvn/`).
 
 The command to start the game is (`X.Y.Z`: the version written in `pom.xml`):

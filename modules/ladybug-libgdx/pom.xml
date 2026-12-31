@@ -42,6 +42,13 @@
 			<artifactId>gdx</artifactId>
 		</dependency>
 
+		<!-- bibliothèques natives, pour les tests qui utilisent les calculs de libGDX -->
+		<dependency>
+			<groupId>com.badlogicgames.gdx</groupId>
+			<artifactId>gdx-platform</artifactId>
+			<classifier>natives-desktop</classifier>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>com.tngtech.archunit</groupId>
 			<artifactId>archunit-junit5</artifactId>
@@ -77,6 +84,17 @@
 	</dependencies>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- les images de Ladybug, déjà composées avec le logo et le relief pour la page web :
+			     un seul exemplaire dans le dépôt -->
+			<resource>
+				<directory>${project.basedir}/../ladybug-web/src/assets/ladybug</directory>
+				<targetPath>ladybug</targetPath>
+			</resource>
+		</resources>
 		<plugins>
 			<!-- PIT : réglages dans le pom parent ; lancé à la demande -->
 			<plugin>

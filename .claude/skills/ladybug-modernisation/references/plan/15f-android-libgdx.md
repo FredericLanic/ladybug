@@ -99,6 +99,12 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - Aucune exception à la couverture : le dessin se teste avec de faux objets libGDX.
 - Lampe non dessinée avant P2 ; police par défaut de libGDX ; sauvegarde dans `~/.choari-ladybug` ; un seul jar (`maven-shade-plugin`).
 
+**Écarts constatés à la fin de la PR 2 (31/12/2026)**, à confirmer par Frédéric :
+- Les murs sont **redessinés à chaque image**, sans `FrameBuffer` : leurs traits ne sont recalculés que si le labyrinthe ou les cases révélées changent. À mesurer sur le A06 en A4 ; l'image en cache reste possible.
+- La première partie ne démarre pas à la création de `GameSession` mais **quand le jeu est prêt** (écran de présentation) : sinon les vies ne sont pas préparées.
+- `GdxCanvas`, `Images`, `ArrowKeys` et `LadybugGame` connaissent aussi libGDX, pas seulement `ScenePainter` : la règle tenue est « `libgdx.scene` sans libGDX ».
+- Flèches essayées au clavier sur PC (gauche, haut, droite ; Échap). Mac non essayé.
+
 ### A4 — jouable au doigt sur le téléphone
 - **Fichiers** : `ladybug-libgdx` : `SwipeGesture`, `DirectionCross`, `TouchInput` ; `android/` : projet Gradle avec son lanceur (`gradlew`), `AndroidLauncher`, manifeste ; `installer-android.ps1` et `installer-android.sh` ; `.gitignore` (sorties Gradle, `local.properties`, `*.jks`, `*.keystore`) ; `InputSource.TOUCH` dans le cœur.
 - **Contenu** : glisser ou croix, bascule provisoire à l'écran ; labyrinthe sous l'encoche (43 pixels sur le A06) ; pause au retour, à l'appel et à la mise en veille ; on reprend en touchant l'écran ; écran gardé allumé pendant la partie seulement.

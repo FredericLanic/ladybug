@@ -289,3 +289,9 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Aucun niveau du jeu n'a de zone cachée d'origine** : ni les 8 fichiers, ni les niveaux générés (sauf avec `-Dladybug.generator.hiddenPockets`). Seul `demo/hidden-demo.txt` (tests du cœur) en a. Pour essayer les zones cachées, le copier en `levels/level-1.txt` dans le dossier de travail.
 - **Prouver qu'un déplacement de code ne change rien** : un test jetable écrit les images du serveur avant et après, pour chaque position, puis on compare les deux fichiers.
 - Android lit les fichiers `.properties` en ISO-8859-1 par défaut : les textes se lisent en UTF-8 explicite (`BundleMessages`).
+
+## A3 : libGDX, seconde PR (31/12/2026)
+- **Leçon** : démarrer la partie **quand le jeu est prêt** (`isProgramPresentation()`), pas à sa création : sinon les vies ne sont pas préparées.
+- **Leçon** : `WallStrokes.of` attend le coin de la case **en pixels** ; passé en numéros de case, les murs s'entassent en haut à gauche sans qu'aucun test de dessin ne le voie. Vérifier une capture et tester des coordonnées précises.
+- Murs redessinés à chaque image (pas de `FrameBuffer`) ; à mesurer sur le téléphone en A4.
+- ArchUnit : une tranche `com.kycox.game.(**)` compte aussi la racine du module, contrairement à `libgdx.(*)..`.
