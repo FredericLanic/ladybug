@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
@@ -132,7 +133,7 @@ class LadybugGameTest {
 		frames(game, 200);
 
 		verify(canvas, atLeastOnce()).begin(any());
-		verify(canvas, atLeastOnce()).text(anyString(), anyFloat(), anyFloat(), org.mockito.ArgumentMatchers.anyInt());
+		verify(canvas, atLeastOnce()).text(anyString(), anyFloat(), anyFloat(), anyInt());
 		verify(canvas, atLeastOnce()).end();
 		game.dispose();
 		verify(canvas).dispose();
