@@ -63,10 +63,14 @@ class ScenePainterTest {
 
 	private final Recorder brush = new Recorder();
 
-	private void paint(List<WallStroke> walls, List<DoorFace> doors) {
-		new ScenePainter(brush).paint(new Scene(48, 48, walls, List.of(new Picture("floor", 0, 0, 1)), doors,
+	private void paint(List<DoorFace> doors) {
+		new ScenePainter(brush).paint(new Scene(48, 48, List.of(), List.of(new Picture("floor", 0, 0, 1)), doors,
 		        List.of(new Dot(1, 1, 2, 0)), List.of(new Picture("ghost", 0, 0, 1)),
 		        List.of(new Label("score", 0, 0, 0))));
+	}
+
+	private void paintWalls(WallStroke wall) {
+		new ScenePainter(brush).paintWalls(List.of(wall));
 	}
 
 	@Test
@@ -74,7 +78,7 @@ class ScenePainterTest {
 	void layersGoFromBackToFront() {
 		var door = new DoorFace(Optional.of(new Segment(0, 0, 0, 48)), List.of(new Segment(0, 4, 0, 10)), 1);
 
-		paint(List.of(), List.of(door, new DoorFace(Optional.empty(), List.of(), 1)));
+		paint(List.of(door, new DoorFace(Optional.empty(), List.of(), 1)));
 
 		assertThat(brush.calls).containsExactly("image floor", "line 0 10", "line 852bff 4", "disc", "image ghost",
 		        "text score");
@@ -83,7 +87,7 @@ class ScenePainterTest {
 	@Test
 	@DisplayName("un mur droit est tracé en quatre couches")
 	void aStraightWallHasFourLayers() {
-		paint(List.of(new WallStroke.Line(0, 0, 48, 0)), List.of());
+		paintWalls(new WallStroke.Line(0, 0, 48, 0));
 
 		assertThat(brush.calls).filteredOn(call -> call.startsWith("line")).containsExactly("line a0a4d 8",
 		        "line 2121ff 6", "line 6464ff 3", "line d3d3ff 1");
@@ -92,7 +96,7 @@ class ScenePainterTest {
 	@Test
 	@DisplayName("un quart de cercle part de l'angle de Java2D : 90 degrés est en haut")
 	void anArcStartsWhereJava2dSaysSo() {
-		paint(List.of(new WallStroke.Arc(0, 0, 48, 90, 90)), List.of());
+		paintWalls(new WallStroke.Arc(0, 0, 48, 90, 90));
 
 		var first = brush.lines.get(0);
 		var last = brush.lines.get(7);

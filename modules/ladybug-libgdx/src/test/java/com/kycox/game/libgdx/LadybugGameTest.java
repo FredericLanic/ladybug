@@ -228,6 +228,33 @@ class LadybugGameTest {
 	}
 
 	@Test
+	@DisplayName("lancé écran éteint, le jeu peut être mis en pause puis fermé avant d'être prêt")
+	void pausedAndClosedBeforeBeingReady() {
+		var session = new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
+		var game = new LadybugGame(session, screenKeeper, () -> canvas);
+
+		assertThatCode(() -> {
+			game.pause();
+			game.resume();
+			game.dispose();
+		}).doesNotThrowAnyException();
+	}
+
+	@Test
+	@DisplayName("les murs sont dessinés une fois, puis recopiés ; au retour dans le jeu ils sont refaits")
+	void theWallsAreDrawnOnce() {
+		var game = game();
+
+		frames(game, 2);
+		verify(canvas, times(1)).recordBackground(anyFloat(), anyFloat(), anyInt(), any());
+		verify(canvas, times(2)).drawBackground(anyFloat(), anyFloat());
+
+		game.resume();
+		frames(game, 1);
+		verify(canvas, times(2)).recordBackground(anyFloat(), anyFloat(), anyInt(), any());
+	}
+
+	@Test
 	@DisplayName("Retour met en pause, puis quitte")
 	void backPausesThenLeaves() {
 		var game = game();

@@ -307,3 +307,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Leçon** : sous Android 16 (`targetSdk 36`), la touche Retour n'arrive à l'application qu'avec `android:enableOnBackInvokedCallback="false"`.
 - Un geste du système pose le doigt puis l'annule : reprendre ou relancer au **lever** du doigt, jamais à sa pose.
 - Leçon (31/12/2026) : sous Windows, lancer `plan_dashboard.py` avec `PYTHONUTF8=1` (sinon `UnicodeDecodeError` sur les fichiers du plan).
+- 31/12/2026, A4d : sur Android, `pause()` peut précéder `create()` (lancement écran éteint) : préparer dans le constructeur tout ce qu’il utilise. Dessiner des centaines de traits à chaque image coûte trop sur un petit téléphone : les garder dans un `FrameBuffer`, refait au retour (`resume()`).

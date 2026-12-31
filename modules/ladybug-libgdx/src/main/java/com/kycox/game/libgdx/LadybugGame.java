@@ -22,6 +22,7 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.libgdx.scene.GameSession;
@@ -34,11 +35,13 @@ public final class LadybugGame extends ApplicationAdapter {
 	private final ScreenKeeper screenKeeper;
 	private final Supplier<Canvas> canvasFactory;
 	private final ArrowKeys arrows = new ArrowKeys();
+	private final WallsCache wallsCache = new WallsCache();
+	/** Prêt dès la construction : Android peut mettre en pause avant {@link #create()}. */
+	private final TouchCommands touch;
 
 	private Canvas canvas;
 	private ScenePainter painter;
 	private TopViewport viewport;
-	private TouchCommands touch;
 	private boolean screenKeptOn;
 
 	/** @param session la partie à jouer dans la fenêtre du PC */
@@ -58,6 +61,7 @@ public final class LadybugGame extends ApplicationAdapter {
 		this.session = session;
 		this.screenKeeper = screenKeeper;
 		this.canvasFactory = canvasFactory;
+		this.touch = new TouchCommands(session);
 	}
 
 	@Override
@@ -68,7 +72,6 @@ public final class LadybugGame extends ApplicationAdapter {
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
 		viewport = new TopViewport(camera);
-		touch = new TouchCommands(session);
 		Gdx.input.setInputProcessor(new TouchInput(touch, viewport));
 		// sur Android, la touche Retour met en pause avant de quitter
 		Gdx.input.setCatchKey(Keys.BACK, true);
@@ -81,9 +84,12 @@ public final class LadybugGame extends ApplicationAdapter {
 		keepScreenOnWhilePlaying();
 		var scene = session.scene();
 		fit(scene);
+		// avant de placer la vue : dessiner dans l'image de fond la déplace
+		refreshWalls(scene);
 		ScreenUtils.clear(0, 0, 0, 1);
 		viewport.apply();
 		canvas.begin(viewport.getCamera().combined);
+		canvas.drawBackground(scene.width(), scene.totalHeight());
 		painter.paint(scene);
 		painter.paint(session.touchPad().drawing());
 		canvas.end();
@@ -102,9 +108,24 @@ public final class LadybugGame extends ApplicationAdapter {
 		touch.cancel();
 	}
 
+	/** Retour au premier plan : l'image des murs a pu être effacée. */
+	@Override
+	public void resume() {
+		wallsCache.invalidate();
+	}
+
 	@Override
 	public void dispose() {
-		canvas.dispose();
+		// fermé sans avoir été prêt, il n'y a encore rien à libérer
+		if (canvas != null) {
+			canvas.dispose();
+		}
+	}
+
+	private void refreshWalls(Scene scene) {
+		var pixelWidth = HdpiUtils.toBackBufferX(viewport.getScreenWidth());
+		wallsCache.refresh(scene.walls(), pixelWidth, () -> canvas.recordBackground(scene.width(), scene.totalHeight(),
+		        pixelWidth, () -> painter.paintWalls(scene.walls())));
 	}
 
 	private void readKeys() {

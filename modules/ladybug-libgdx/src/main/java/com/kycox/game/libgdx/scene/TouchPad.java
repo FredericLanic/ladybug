@@ -24,8 +24,8 @@ import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.tools.Position;
 
 /**
- * La place des commandes au doigt. Le glissement marche partout ; quand il reste de la place sous le
- * jeu, un bouton (provisoire) permet de passer à la croix et d'en revenir.
+ * La place des commandes au doigt. Quand il reste de la place sous le jeu, la croix est proposée, et un
+ * bouton (provisoire) permet de passer au glissement et d'en revenir ; sinon le glissement seul marche.
  */
 public final class TouchPad {
 	private static final float BUTTON_HALF_WIDTH = 170;
@@ -37,7 +37,7 @@ public final class TouchPad {
 
 	private final LadybugMessagesBundle messages;
 	private final TouchControl swipe = new SwipeGesture();
-	private TouchControl active = swipe;
+	private boolean swipeChosen;
 	/** Absents tant que l'écran n'a pas de place sous le jeu. */
 	private DirectionCross cross;
 	private Point button;
@@ -56,14 +56,11 @@ public final class TouchPad {
 		if (free < NEEDED_ROOM) {
 			button = null;
 			cross = null;
-			active = swipe;
 			return;
 		}
-		var wasCross = active != swipe;
 		button = new Point(width / 2, gameHeight + MARGIN + BUTTON_HEIGHT / 2);
 		var top = button.y() + BUTTON_HEIGHT / 2 + MARGIN;
 		cross = new DirectionCross(new Point(width / 2, (top + worldHeight) / 2));
-		active = wasCross ? cross : swipe;
 	}
 
 	/** Change de commande si le doigt est sur le bouton. */
@@ -72,21 +69,26 @@ public final class TouchPad {
 		        || Math.abs(at.y() - button.y()) > BUTTON_HEIGHT / 2) {
 			return false;
 		}
-		active.release();
-		active = active == swipe ? cross : swipe;
+		active().release();
+		swipeChosen = !swipeChosen;
 		return true;
 	}
 
 	Optional<Position> press(Point at) {
-		return active.press(at);
+		return active().press(at);
 	}
 
 	Optional<Position> drag(Point at) {
-		return active.drag(at);
+		return active().drag(at);
 	}
 
 	void release() {
-		active.release();
+		active().release();
+	}
+
+	/** La croix, sauf si elle n'a pas la place ou si le joueur a choisi de glisser. */
+	private TouchControl active() {
+		return cross == null || swipeChosen ? swipe : cross;
 	}
 
 	public ControlsDrawing drawing() {
@@ -96,9 +98,9 @@ public final class TouchPad {
 		var half = BUTTON_HALF_WIDTH - BUTTON_HEIGHT / 2;
 		var background = new Stroke(new Segment(button.x() - half, button.y(), button.x() + half, button.y()),
 		        BUTTON_HEIGHT, BUTTON_COLOR);
-		var name = messages.getMessage(active == swipe ? "touch.swipe" : "touch.cross");
+		var name = messages.getMessage(active() == swipe ? "touch.swipe" : "touch.cross");
 		var strokes = new ArrayList<>(List.of(background));
-		strokes.addAll(active.drawing());
+		strokes.addAll(active().drawing());
 		return new ControlsDrawing(strokes, List.of(new Label(name, button.x(), button.y(), TEXT_COLOR)));
 	}
 }
