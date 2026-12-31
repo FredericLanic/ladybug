@@ -26,6 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.kycox.game.input.InputSource;
 import com.kycox.game.libgdx.BundleMessages;
 import com.kycox.game.tools.GameMainConstants;
 
@@ -71,7 +72,7 @@ class GameSessionTest {
 
 		for (var direction : new com.kycox.game.tools.Position[] { GameMainConstants.POINT_LEFT,
 		        GameMainConstants.POINT_UP, GameMainConstants.POINT_RIGHT, GameMainConstants.POINT_DOWN }) {
-			session.turn(direction);
+			session.turn(direction, InputSource.KEYBOARD_ARROWS);
 			run(session, 10);
 		}
 
@@ -101,7 +102,46 @@ class GameSessionTest {
 		assertThat(isWaiting(session)).isFalse();
 	}
 
+	@Test
+	@DisplayName("un glissement dirige Ladybug")
+	void aSwipeSteersTheLadybug() {
+		var session = session();
+		run(session, 200);
+		var start = ladybugOf(session.scene());
+		var touch = new TouchCommands(session);
+
+		for (var x : new float[] { 200, 100, 300 }) {
+			touch.press(new Point(x, 400));
+			touch.drag(new Point(x - 100, 400));
+			touch.release();
+			run(session, 10);
+		}
+
+		assertThat(ladybugOf(session.scene())).isNotEqualTo(start);
+	}
+
+	@Test
+	@DisplayName("la partie finie, un toucher en lance une autre ; sur le bouton, il ne change que la commande")
+	void aTapStartsAgain() {
+		var session = session();
+		session.touchPad().layout(720, 768, 1557);
+		var touch = new TouchCommands(session);
+		run(session, 200);
+		for (var beat = 0; beat < 40_000 && !isWaiting(session); beat++) {
+			run(session, 1);
+		}
+		var button = session.touchPad().drawing().labels().get(0);
+
+		touch.press(new Point(button.x(), button.y()));
+		run(session, 2);
+		assertThat(isWaiting(session)).isTrue();
+
+		touch.press(new Point(100, 100));
+		run(session, 2);
+		assertThat(isWaiting(session)).isFalse();
+	}
+
 	private static boolean isWaiting(GameSession session) {
-		return session.scene().labels().stream().anyMatch(label -> label.text().equals("Entrée pour rejouer"));
+		return session.scene().labels().stream().anyMatch(label -> label.text().equals("Touchez ou Entrée pour rejouer"));
 	}
 }

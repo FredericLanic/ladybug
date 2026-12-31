@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
@@ -47,8 +48,10 @@ import com.badlogic.gdx.Graphics;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.kycox.game.libgdx.scene.GameSession;
+import com.kycox.game.libgdx.scene.TouchCommands;
 import com.kycox.game.tools.GameMainConstants;
 
 /** La boucle d'affichage, avec de faux objets libGDX et une vraie partie. */
@@ -171,7 +174,7 @@ class LadybugGameTest {
 
 		frames(game, 1);
 
-		verify(Gdx.gl, atLeastOnce()).glViewport(0, 1600 - 43 - 768, 720, 768);
+		verify(Gdx.gl, atLeastOnce()).glViewport(0, 0, 720, 1600 - 43);
 	}
 
 	@Test
@@ -183,6 +186,29 @@ class LadybugGameTest {
 			none.keepOn();
 			none.release();
 		}).doesNotThrowAnyException();
+	}
+
+	@Test
+	@DisplayName("le premier doigt dirige, les autres sont ignorés")
+	void onlyTheFirstFingerCounts() {
+		var session = new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
+		var commands = mock(TouchCommands.class, withSettings().useConstructor(session));
+		var viewport = new TopViewport(new OrthographicCamera());
+		var input = new TouchInput(commands, viewport);
+
+		input.touchDown(10, 20, 1, 0);
+		input.touchDragged(10, 20, 1);
+		input.touchUp(10, 20, 1, 0);
+		verifyNoInteractions(commands);
+
+		input.touchDown(10, 20, 0, 0);
+		input.touchDragged(30, 20, 0);
+		input.touchUp(30, 20, 0, 0);
+		input.touchCancelled(30, 20, 0, 0);
+
+		verify(commands).press(any());
+		verify(commands).drag(any());
+		verify(commands, times(2)).release();
 	}
 
 	@Test

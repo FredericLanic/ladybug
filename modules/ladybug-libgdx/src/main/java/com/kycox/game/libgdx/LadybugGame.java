@@ -23,11 +23,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.Viewport;
+import com.kycox.game.input.InputSource;
 import com.kycox.game.libgdx.scene.GameSession;
 import com.kycox.game.libgdx.scene.Scene;
+import com.kycox.game.libgdx.scene.TouchCommands;
 
-/** Le jeu vu par libGDX : à chaque image, lire les touches, faire battre la partie et la dessiner. */
+/** Le jeu vu par libGDX : à chaque image, lire les touches et le doigt, faire battre la partie et la dessiner. */
 public final class LadybugGame extends ApplicationAdapter {
 	private final GameSession session;
 	private final ScreenKeeper screenKeeper;
@@ -36,7 +37,7 @@ public final class LadybugGame extends ApplicationAdapter {
 
 	private Canvas canvas;
 	private ScenePainter painter;
-	private Viewport viewport;
+	private TopViewport viewport;
 	private boolean screenKeptOn;
 
 	/** @param session la partie à jouer dans la fenêtre du PC */
@@ -66,6 +67,7 @@ public final class LadybugGame extends ApplicationAdapter {
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
 		viewport = new TopViewport(camera);
+		Gdx.input.setInputProcessor(new TouchInput(new TouchCommands(session), viewport));
 	}
 
 	@Override
@@ -79,12 +81,14 @@ public final class LadybugGame extends ApplicationAdapter {
 		viewport.apply();
 		canvas.begin(viewport.getCamera().combined);
 		painter.paint(scene);
+		painter.paint(session.touchPad().drawing());
 		canvas.end();
 	}
 
 	@Override
 	public void resize(int width, int height) {
 		viewport.update(width, height, true);
+		session.touchPad().layout(viewport.getWorldWidth(), viewport.gameHeight(), viewport.getWorldHeight());
 	}
 
 	@Override
@@ -93,7 +97,7 @@ public final class LadybugGame extends ApplicationAdapter {
 	}
 
 	private void readKeys() {
-		arrows.direction().ifPresent(session::turn);
+		arrows.direction().ifPresent(direction -> session.turn(direction, InputSource.KEYBOARD_ARROWS));
 		if (Gdx.input.isKeyJustPressed(Keys.ENTER)) {
 			session.restart();
 		}
@@ -118,9 +122,9 @@ public final class LadybugGame extends ApplicationAdapter {
 
 	/** Suit la taille du labyrinthe, bandeau compris. */
 	private void fit(Scene scene) {
-		if (viewport.getWorldWidth() != scene.width() || viewport.getWorldHeight() != scene.totalHeight()) {
-			viewport.setWorldSize(scene.width(), scene.totalHeight());
-			viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+		if (!viewport.showsGame(scene.width(), scene.totalHeight())) {
+			viewport.showGame(scene.width(), scene.totalHeight());
+			resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 		}
 	}
 }

@@ -26,23 +26,23 @@ class ScreenTest {
 	private static final int WORLD_HEIGHT = 768;
 
 	@Test
-	@DisplayName("sur le téléphone, le jeu prend toute la largeur, juste sous l'encoche")
+	@DisplayName("sur le téléphone, le jeu prend toute la largeur, sous l'encoche, et la vue descend jusqu'en bas")
 	void theGameSitsUnderTheNotch() {
 		var area = new Screen(720, 1600, 43).fit(WORLD_WIDTH, WORLD_HEIGHT);
 
-		assertThat(area).isEqualTo(new ScreenArea(0, 1600 - 43 - 768, 720, 768));
+		assertThat(area).isEqualTo(new ScreenArea(0, 0, 720, 1600 - 43, 1600 - 43));
 	}
 
 	@Test
 	@DisplayName("dans une fenêtre aux proportions du jeu et sans encoche, il remplit tout")
 	void theDefaultWindowIsFilled() {
-		assertThat(new Screen(720, 768, 0).fit(WORLD_WIDTH, WORLD_HEIGHT)).isEqualTo(new ScreenArea(0, 0, 720, 768));
+		assertThat(new Screen(720, 768, 0).fit(WORLD_WIDTH, WORLD_HEIGHT)).isEqualTo(new ScreenArea(0, 0, 720, 768, 768));
 	}
 
 	@Test
 	@DisplayName("dans une fenêtre large, il est réduit à la hauteur et centré en largeur")
 	void aWideWindowCentresTheGame() {
 		assertThat(new Screen(1000, 384, 0).fit(WORLD_WIDTH, WORLD_HEIGHT))
-		        .isEqualTo(new ScreenArea(320, 0, 360, 384));
+		        .isEqualTo(new ScreenArea(320, 0, 360, 384, 768));
 	}
 }

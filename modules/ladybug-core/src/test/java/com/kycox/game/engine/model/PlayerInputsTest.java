@@ -81,6 +81,7 @@ class PlayerInputsTest {
 		ghosts.setHumanPlayer(fizz);
 		assertThat(inputs.characterOf(InputSource.KEYBOARD_ARROWS)).contains(PlayerInputs.LADYBUG_NAME);
 		assertThat(inputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG_NAME);
+		assertThat(inputs.characterOf(InputSource.TOUCH)).contains(PlayerInputs.LADYBUG_NAME);
 		assertThat(inputs.of(InputSource.KEYBOARD_ZQSD)).containsSame(fizz.getPlayerInput());
 		assertThat(inputs.of(InputSource.XBOX_PAD_2)).containsSame(fizz.getPlayerInput());
 		assertThat(inputs.of(InputSource.KEYBOARD_IJKL)).isEmpty();

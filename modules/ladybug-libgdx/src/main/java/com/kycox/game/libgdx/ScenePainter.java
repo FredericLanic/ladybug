@@ -18,7 +18,9 @@ package com.kycox.game.libgdx;
 
 import java.util.List;
 
+import com.kycox.game.libgdx.scene.ControlsDrawing;
 import com.kycox.game.libgdx.scene.DoorFace;
+import com.kycox.game.libgdx.scene.Label;
 import com.kycox.game.libgdx.scene.Picture;
 import com.kycox.game.libgdx.scene.Scene;
 import com.kycox.game.libgdx.scene.Segment;
@@ -51,7 +53,17 @@ final class ScenePainter {
 		scene.doors().forEach(this::paint);
 		scene.dots().forEach(dot -> brush.disc(dot.x(), dot.y(), dot.radius(), dot.color()));
 		scene.pictures().forEach(this::paint);
-		scene.labels().forEach(label -> brush.text(label.text(), label.x(), label.y(), label.color()));
+		scene.labels().forEach(this::paint);
+	}
+
+	/** Les commandes au doigt, sous le jeu. */
+	void paint(ControlsDrawing controls) {
+		controls.strokes().forEach(stroke -> paint(stroke.segment(), stroke.width(), stroke.color(), 1));
+		controls.labels().forEach(this::paint);
+	}
+
+	private void paint(Label label) {
+		brush.text(label.text(), label.x(), label.y(), label.color());
 	}
 
 	private void paintWalls(List<WallStroke> walls) {

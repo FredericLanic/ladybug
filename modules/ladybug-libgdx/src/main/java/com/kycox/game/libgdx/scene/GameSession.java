@@ -39,6 +39,7 @@ public final class GameSession {
 	private final Motion motion = new Motion();
 	private final Poses poses = new Poses();
 	private final SceneBuilder sceneBuilder;
+	private final TouchPad touchPad;
 	/** La première partie attend que le jeu ait préparé les vies : il le fait à ses premiers battements. */
 	private boolean firstGameStarted;
 
@@ -51,6 +52,7 @@ public final class GameSession {
 	        LongSupplier nanoClock) {
 		this.nanoClock = nanoClock;
 		this.sceneBuilder = new SceneBuilder(messages);
+		this.touchPad = new TouchPad(messages);
 		this.game = GameAssembly.assemble(new AssemblySettings(saveDirectory, workingDirectory, messages,
 		        (model, snapshot) -> receive(snapshot)));
 		this.loop = new GameLoop(game.model(), nanoClock);
@@ -70,10 +72,14 @@ public final class GameSession {
 		return firstGameStarted && !game.model().isProgramPresentation();
 	}
 
-	/** La direction demandée au clavier ; valable jusqu'à la suivante. */
-	public void turn(Position direction) {
-		game.inputs().of(InputSource.KEYBOARD_ARROWS).ifPresent(input -> input.request(direction,
-		        InputSource.KEYBOARD_ARROWS));
+	/** La direction demandée par cet appareil ; valable jusqu'à la suivante. */
+	public void turn(Position direction, InputSource source) {
+		game.inputs().of(source).ifPresent(input -> input.request(direction, source));
+	}
+
+	/** La place des commandes au doigt. */
+	public TouchPad touchPad() {
+		return touchPad;
 	}
 
 	/** Une nouvelle partie, seulement quand la précédente est finie. */

@@ -148,7 +148,7 @@ class SceneBuilderTest {
 		}
 		assertThat(message(GameStatus.GAME_WON)).isEqualTo("Gagné !");
 		assertThat(message(GameStatus.GAME_END)).isEqualTo("Partie terminée");
-		assertThat(message(GameStatus.PROGRAM_PRESENTATION)).isEqualTo("Entrée pour rejouer");
+		assertThat(message(GameStatus.PROGRAM_PRESENTATION)).isEqualTo("Touchez ou Entrée pour rejouer");
 	}
 
 	private String message(GameStatus status) {

@@ -16,6 +16,10 @@
  */
 package com.kycox.game.libgdx.scene;
 
-/** Une place à l'écran, en pixels, l'origine en bas à gauche comme OpenGL. */
-public record ScreenArea(int x, int y, int width, int height) {
+/**
+ * Une place à l'écran, en pixels, l'origine en bas à gauche comme OpenGL.
+ *
+ * @param worldHeight la hauteur qu'on y voit, en pixels du jeu : le jeu, puis la place des commandes
+ */
+public record ScreenArea(int x, int y, int width, int height, float worldHeight) {
 }
