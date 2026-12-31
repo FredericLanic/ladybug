@@ -52,6 +52,11 @@ final class HudTexts {
 		return labels;
 	}
 
+	/** Le bandeau reste ; l'invitation à reprendre prend la place du message. */
+	List<Label> paused(List<Label> labels, int width, int height) {
+		return List.of(labels.get(0), new Label(text("hud.pause"), width / 2f, height / 2f, GOLD));
+	}
+
 	private String messageOf(GameSnapshot snapshot) {
 		return switch (snapshot.status()) {
 		case LEVEL_STARTING -> openingOf(snapshot);

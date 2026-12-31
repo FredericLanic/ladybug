@@ -26,7 +26,8 @@ import com.badlogic.gdx.utils.Align;
 
 /** Le pinceau réel : les formes et les images, que libGDX dessine par lots séparés. */
 final class GdxCanvas implements Canvas {
-	private static final int ROUND_END_SIDES = 8;
+	/** Assez pour les traits fins des murs ; les traits larges en demandent davantage. */
+	private static final int FEWEST_ROUND_END_SIDES = 8;
 	private static final float FONT_SCALE = 1.4f;
 
 	private final SpriteBatch batch;
@@ -59,8 +60,9 @@ final class GdxCanvas implements Canvas {
 		shapesMode();
 		color(color, alpha);
 		shapes.rectLine(x1, y1, x2, y2, width);
-		shapes.circle(x1, y1, width / 2, ROUND_END_SIDES);
-		shapes.circle(x2, y2, width / 2, ROUND_END_SIDES);
+		var sides = Math.max(FEWEST_ROUND_END_SIDES, (int) width / 3);
+		shapes.circle(x1, y1, width / 2, sides);
+		shapes.circle(x2, y2, width / 2, sides);
 	}
 
 	@Override

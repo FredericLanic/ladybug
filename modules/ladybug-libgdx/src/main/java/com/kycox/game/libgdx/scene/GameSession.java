@@ -33,14 +33,19 @@ import com.kycox.game.tools.Position;
 public final class GameSession {
 	private static final int FIRST_LEVEL = 1;
 
-	private final LongSupplier nanoClock;
+	private final LongSupplier systemClock;
 	private final AssembledGame game;
 	private final GameLoop loop;
 	private final Motion motion = new Motion();
 	private final Poses poses = new Poses();
 	private final SceneBuilder sceneBuilder;
+	private final TouchPad touchPad;
 	/** La première partie attend que le jeu ait préparé les vies : il le fait à ses premiers battements. */
 	private boolean firstGameStarted;
+	/** L'heure du poste au début de la pause en cours ; {@code null} hors pause. */
+	private Long pausedSince;
+	/** La durée des pauses passées, que l'horloge de la partie ne compte pas. */
+	private long pausedNanos;
 
 	/**
 	 * @param saveDirectory    dossier du niveau sauvegardé
@@ -49,15 +54,19 @@ public final class GameSession {
 	 */
 	public GameSession(Path saveDirectory, Path workingDirectory, LadybugMessagesBundle messages,
 	        LongSupplier nanoClock) {
-		this.nanoClock = nanoClock;
+		this.systemClock = nanoClock;
 		this.sceneBuilder = new SceneBuilder(messages);
+		this.touchPad = new TouchPad(messages);
 		this.game = GameAssembly.assemble(new AssemblySettings(saveDirectory, workingDirectory, messages,
 		        (model, snapshot) -> receive(snapshot)));
-		this.loop = new GameLoop(game.model(), nanoClock);
+		this.loop = new GameLoop(game.model(), this::gameTime);
 	}
 
 	/** Joue les battements dus, et lance la première partie dès que le jeu est prêt. */
 	public void update() {
+		if (isPaused()) {
+			return;
+		}
 		loop.wakeUp();
 		if (!firstGameStarted && game.model().isProgramPresentation()) {
 			firstGameStarted = true;
@@ -70,10 +79,42 @@ public final class GameSession {
 		return firstGameStarted && !game.model().isProgramPresentation();
 	}
 
-	/** La direction demandée au clavier ; valable jusqu'à la suivante. */
-	public void turn(Position direction) {
-		game.inputs().of(InputSource.KEYBOARD_ARROWS).ifPresent(input -> input.request(direction,
-		        InputSource.KEYBOARD_ARROWS));
+	/** Fige toute la partie, décompte et agonie compris ; sans effet hors d'une partie. */
+	public void pause() {
+		if (isPlaying() && !isPaused()) {
+			pausedSince = systemClock.getAsLong();
+		}
+	}
+
+	/** Reprend là où la partie s'était arrêtée, sans rattraper le temps passé. */
+	public void resume() {
+		if (isPaused()) {
+			pausedNanos += systemClock.getAsLong() - pausedSince;
+			pausedSince = null;
+		}
+	}
+
+	/** « Oui, continuons » : reprend une partie en pause, ou en lance une quand la précédente est finie. */
+	public void confirm() {
+		if (isPaused()) {
+			resume();
+		} else {
+			restart();
+		}
+	}
+
+	public boolean isPaused() {
+		return pausedSince != null;
+	}
+
+	/** La direction demandée par cet appareil ; valable jusqu'à la suivante. */
+	public void turn(Position direction, InputSource source) {
+		game.inputs().of(source).ifPresent(input -> input.request(direction, source));
+	}
+
+	/** La place des commandes au doigt. */
+	public TouchPad touchPad() {
+		return touchPad;
 	}
 
 	/** Une nouvelle partie, seulement quand la précédente est finie. */
@@ -85,9 +126,16 @@ public final class GameSession {
 
 	/** Ce qu'il y a à dessiner maintenant ; {@link #update()} a été appelée au moins une fois. */
 	public Scene scene() {
-		var now = nanoClock.getAsLong();
+		var now = gameTime();
 		var animation = poses.at(motion.target().ladybugs(), TimeUnit.NANOSECONDS.toMillis(now));
-		return sceneBuilder.build(motion, animation, now);
+		var scene = sceneBuilder.build(motion, animation, now);
+		return isPaused() ? sceneBuilder.paused(scene) : scene;
+	}
+
+	/** L'heure de la partie : celle du poste, arrêtée pendant les pauses. */
+	private long gameTime() {
+		var now = pausedSince != null ? pausedSince : systemClock.getAsLong();
+		return now - pausedNanos;
 	}
 
 	private void receive(GameSnapshot snapshot) {

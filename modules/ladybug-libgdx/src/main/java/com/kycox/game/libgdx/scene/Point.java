@@ -18,4 +18,9 @@ package com.kycox.game.libgdx.scene;
 
 /** Un point en pixels du labyrinthe, entre deux pixels pendant un glissement. */
 public record Point(float x, float y) {
+
+	/** Vrai si l'autre point est à cette distance au moins, en largeur ou en hauteur. */
+	boolean isFartherThan(float distance, Point other) {
+		return Math.max(Math.abs(other.x - x), Math.abs(other.y - y)) >= distance;
+	}
 }

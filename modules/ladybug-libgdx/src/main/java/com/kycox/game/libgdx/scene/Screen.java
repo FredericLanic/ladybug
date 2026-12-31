@@ -24,14 +24,13 @@ package com.kycox.game.libgdx.scene;
 public record Screen(int width, int height, int topInset) {
 
 	/**
-	 * La plus grande place aux proportions du jeu : centrée en largeur et calée en haut, sous l'encoche,
-	 * pour laisser le bas de l'écran aux pouces.
+	 * La place du jeu : le plus grand possible à ses proportions, centré en largeur et calé en haut, sous
+	 * l'encoche. La vue descend jusqu'au bas de l'écran, laissé aux pouces.
 	 */
-	public ScreenArea fit(float worldWidth, float worldHeight) {
+	public ScreenArea fit(float gameWidth, float gameHeight) {
 		var free = height - topInset;
-		var scale = Math.min(width / worldWidth, free / worldHeight);
-		var areaWidth = Math.round(worldWidth * scale);
-		var areaHeight = Math.round(worldHeight * scale);
-		return new ScreenArea((width - areaWidth) / 2, free - areaHeight, areaWidth, areaHeight);
+		var scale = Math.min(width / gameWidth, free / gameHeight);
+		var areaWidth = Math.round(gameWidth * scale);
+		return new ScreenArea((width - areaWidth) / 2, 0, areaWidth, free, free / scale);
 	}
 }

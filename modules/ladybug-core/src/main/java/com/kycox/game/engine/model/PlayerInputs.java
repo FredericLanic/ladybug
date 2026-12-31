@@ -143,7 +143,7 @@ public class PlayerInputs {
 	public Optional<String> characterOf(InputSource device) {
 		if (assignments.isEmpty()) {
 			return switch (device) {
-				case KEYBOARD_ARROWS, XBOX_PAD_1 -> Optional.of(LADYBUG_NAME);
+				case KEYBOARD_ARROWS, XBOX_PAD_1, TOUCH -> Optional.of(LADYBUG_NAME);
 				case KEYBOARD_ZQSD, XBOX_PAD_2 -> ghostsGroup.getHumanGhosts().stream().findFirst()
 				        .map(ghost -> ghost.getName());
 				default -> Optional.empty();

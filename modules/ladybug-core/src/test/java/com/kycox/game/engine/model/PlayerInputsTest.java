@@ -32,6 +32,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Où trouver la boîte aux lettres de chaque joueur (étape 5.2) : celle du
@@ -81,6 +82,7 @@ class PlayerInputsTest {
 		ghosts.setHumanPlayer(fizz);
 		assertThat(inputs.characterOf(InputSource.KEYBOARD_ARROWS)).contains(PlayerInputs.LADYBUG_NAME);
 		assertThat(inputs.characterOf(InputSource.XBOX_PAD_1)).contains(PlayerInputs.LADYBUG_NAME);
+		assertThat(inputs.characterOf(InputSource.TOUCH)).contains(PlayerInputs.LADYBUG_NAME);
 		assertThat(inputs.of(InputSource.KEYBOARD_ZQSD)).containsSame(fizz.getPlayerInput());
 		assertThat(inputs.of(InputSource.XBOX_PAD_2)).containsSame(fizz.getPlayerInput());
 		assertThat(inputs.of(InputSource.KEYBOARD_IJKL)).isEmpty();
@@ -91,7 +93,7 @@ class PlayerInputsTest {
 	void theLobbyTableRoutesEachDevice() {
 		ghosts.setHumanPlayer(krok);
 		ghosts.setHumanPlayer(fizz);
-		inputs.assign(java.util.Map.of(InputSource.XBOX_PAD_2, PlayerInputs.LADYBUG_NAME, InputSource.KEYBOARD_IJKL,
+		inputs.assign(Map.of(InputSource.XBOX_PAD_2, PlayerInputs.LADYBUG_NAME, InputSource.KEYBOARD_IJKL,
 		        krok.getName(), InputSource.KEYBOARD_ARROWS, fizz.getName()));
 		assertThat(inputs.characterOf(InputSource.XBOX_PAD_2)).contains(PlayerInputs.LADYBUG_NAME);
 		assertThat(inputs.of(InputSource.KEYBOARD_IJKL)).containsSame(krok.getPlayerInput());
@@ -106,7 +108,7 @@ class PlayerInputsTest {
 	@Test
 	@DisplayName("chaque Ladybug reçoit les ordres de son appareil")
 	void eachLadybugIsReachedByItsDevice() {
-		inputs.assign(java.util.Map.of(InputSource.KEYBOARD_IJKL, "Paprika"));
+		inputs.assign(Map.of(InputSource.KEYBOARD_IJKL, "Paprika"));
 
 		assertThat(inputs.of(InputSource.KEYBOARD_IJKL)).containsSame(paprika.getPlayerInput());
 	}
@@ -114,7 +116,7 @@ class PlayerInputsTest {
 	@Test
 	@DisplayName("un Ladybug qui attend un appareil n'est jamais rendu à l'ordinateur")
 	void aWaitingLadybugIsNeverReleased() {
-		inputs.assign(java.util.Map.of(InputSource.XBOX_PAD_2, "Paprika"));
+		inputs.assign(Map.of(InputSource.XBOX_PAD_2, "Paprika"));
 		inputs.waitFor("Paprika", InputSource.XBOX_PAD_2, 0);
 
 		assertThat(inputs.releaseExpiredGhost(Long.MAX_VALUE, 0)).isEmpty();
@@ -123,7 +125,7 @@ class PlayerInputsTest {
 
 	// --- manette perdue (C57, 20.5.3b)
 
-	private static final java.util.Map<InputSource, String> TABLE = java.util.Map.of(InputSource.XBOX_PAD_1,
+	private static final java.util.Map<InputSource, String> TABLE = Map.of(InputSource.XBOX_PAD_1,
 	        PlayerInputs.LADYBUG_NAME, InputSource.XBOX_PAD_2, "Krok");
 
 	@Test

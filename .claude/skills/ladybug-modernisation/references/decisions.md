@@ -300,3 +300,9 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Leçon** : un faux Mockito mémorise chaque appel ; sur une boucle de dizaines de milliers d'images, le test ne finit plus. Prendre `withSettings().stubOnly()` et arrêter la boucle dès l'effet attendu.
 - **Leçon** : `adb exec-out screencap` rend une image toute noire téléphone en veille, et aussi, sans cause trouvée, après un lancement par `adb shell am start -S`. Avant de soupçonner le dessin : vérifier `mWakefulness`, ouvrir le jeu depuis son icône et regarder l'écran.
 - Gradle lit les jars du jeu dans `mavenLocal()`, limité au groupe `com.kycox` ; le pom parent doit être installé (`mvn install -pl modules/ladybug-libgdx -am`).
+
+## A4a et A4b : le doigt et la pause (31/12/2026)
+- **Leçon** : `GameModel.pauseGame()` ne fige que le jeu en cours ; le décompte, l'agonie et les minuteries continuent. Pour tout figer, arrêter l'horloge qui fait battre la partie.
+- **Leçon** : le `glViewport` d'une vue coupe tout ce qui est dessiné hors d'elle : la vue libGDX descend jusqu'au bas de l'écran pour les commandes.
+- **Leçon** : sous Android 16 (`targetSdk 36`), la touche Retour n'arrive à l'application qu'avec `android:enableOnBackInvokedCallback="false"`.
+- Un geste du système pose le doigt puis l'annule : reprendre ou relancer au **lever** du doigt, jamais à sa pose.

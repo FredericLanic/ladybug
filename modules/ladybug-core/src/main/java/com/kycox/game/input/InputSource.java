@@ -28,6 +28,7 @@ public enum InputSource {
 	XBOX_PAD_2("the Xbox pad 2"),
 	XBOX_PAD_3("the Xbox pad 3"),
 	XBOX_PAD_4("the Xbox pad 4"),
+	TOUCH("the touch screen"),
 	COMPUTER("the computer");
 
 	private final String description;
