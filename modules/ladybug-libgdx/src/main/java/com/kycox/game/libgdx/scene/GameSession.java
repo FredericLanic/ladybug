@@ -65,6 +65,11 @@ public final class GameSession {
 		}
 	}
 
+	/** Vrai de la première partie lancée jusqu'au retour à l'écran d'attente. */
+	public boolean isPlaying() {
+		return firstGameStarted && !game.model().isProgramPresentation();
+	}
+
 	/** La direction demandée au clavier ; valable jusqu'à la suivante. */
 	public void turn(Position direction) {
 		game.inputs().of(InputSource.KEYBOARD_ARROWS).ifPresent(input -> input.request(direction,

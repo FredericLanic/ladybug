@@ -7,3 +7,8 @@
 # le .cmd en CRLF (cmd lit mal les étiquettes « :label » en LF).
 *.sh text eol=lf
 *.cmd text eol=crlf
+
+# Gradle (android/) : le lanceur Unix en LF, celui de Windows en CRLF, le jar intact
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

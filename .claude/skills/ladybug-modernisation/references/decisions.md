@@ -295,3 +295,8 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Leçon** : `WallStrokes.of` attend le coin de la case **en pixels** ; passé en numéros de case, les murs s'entassent en haut à gauche sans qu'aucun test de dessin ne le voie. Vérifier une capture et tester des coordonnées précises.
 - Murs redessinés à chaque image (pas de `FrameBuffer`) ; à mesurer sur le téléphone en A4.
 - ArchUnit : une tranche `com.kycox.game.(**)` compte aussi la racine du module, contrairement à `libgdx.(*)..`.
+
+## A4c : le projet Android (31/12/2026)
+- **Leçon** : un faux Mockito mémorise chaque appel ; sur une boucle de dizaines de milliers d'images, le test ne finit plus. Prendre `withSettings().stubOnly()` et arrêter la boucle dès l'effet attendu.
+- **Leçon** : `adb exec-out screencap` rend une image toute noire téléphone en veille, et aussi, sans cause trouvée, après un lancement par `adb shell am start -S`. Avant de soupçonner le dessin : vérifier `mWakefulness`, ouvrir le jeu depuis son icône et regarder l'écran.
+- Gradle lit les jars du jeu dans `mavenLocal()`, limité au groupe `com.kycox` ; le pom parent doit être installé (`mvn install -pl modules/ladybug-libgdx -am`).

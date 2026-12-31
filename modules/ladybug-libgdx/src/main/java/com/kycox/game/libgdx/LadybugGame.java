@@ -23,27 +23,38 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import com.kycox.game.libgdx.scene.GameSession;
 import com.kycox.game.libgdx.scene.Scene;
 
 /** Le jeu vu par libGDX : à chaque image, lire les touches, faire battre la partie et la dessiner. */
 public final class LadybugGame extends ApplicationAdapter {
 	private final GameSession session;
+	private final ScreenKeeper screenKeeper;
 	private final Supplier<Canvas> canvasFactory;
 	private final ArrowKeys arrows = new ArrowKeys();
 
 	private Canvas canvas;
 	private ScenePainter painter;
-	private FitViewport viewport;
+	private Viewport viewport;
+	private boolean screenKeptOn;
 
-	/** @param session la partie à jouer dans la fenêtre */
+	/** @param session la partie à jouer dans la fenêtre du PC */
 	public LadybugGame(GameSession session) {
-		this(session, GdxCanvas::create);
+		this(session, ScreenKeeper.none());
 	}
 
-	LadybugGame(GameSession session, Supplier<Canvas> canvasFactory) {
+	/**
+	 * @param session      la partie à jouer
+	 * @param screenKeeper garde l'écran allumé pendant la partie
+	 */
+	public LadybugGame(GameSession session, ScreenKeeper screenKeeper) {
+		this(session, screenKeeper, GdxCanvas::create);
+	}
+
+	LadybugGame(GameSession session, ScreenKeeper screenKeeper, Supplier<Canvas> canvasFactory) {
 		this.session = session;
+		this.screenKeeper = screenKeeper;
 		this.canvasFactory = canvasFactory;
 	}
 
@@ -54,13 +65,14 @@ public final class LadybugGame extends ApplicationAdapter {
 		var camera = new OrthographicCamera();
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
-		viewport = new FitViewport(1, 1, camera);
+		viewport = new TopViewport(camera);
 	}
 
 	@Override
 	public void render() {
 		readKeys();
 		session.update();
+		keepScreenOnWhilePlaying();
 		var scene = session.scene();
 		fit(scene);
 		ScreenUtils.clear(0, 0, 0, 1);
@@ -87,6 +99,20 @@ public final class LadybugGame extends ApplicationAdapter {
 		}
 		if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
 			Gdx.app.exit();
+		}
+	}
+
+	/** Ne prévient l'écran qu'au début et à la fin d'une partie. */
+	private void keepScreenOnWhilePlaying() {
+		var playing = session.isPlaying();
+		if (playing == screenKeptOn) {
+			return;
+		}
+		screenKeptOn = playing;
+		if (playing) {
+			screenKeeper.keepOn();
+		} else {
+			screenKeeper.release();
 		}
 	}
 
