@@ -33,6 +33,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.libgdx.BundleMessages;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 
 /** Une vraie partie, à une heure choisie par le test. */
 class GameSessionTest {
@@ -74,7 +75,7 @@ class GameSessionTest {
 		run(session, 200);
 		var start = ladybugOf(session.scene());
 
-		for (var direction : new com.kycox.game.tools.Position[] { GameMainConstants.POINT_LEFT,
+		for (var direction : new Position[] { GameMainConstants.POINT_LEFT,
 		        GameMainConstants.POINT_UP, GameMainConstants.POINT_RIGHT, GameMainConstants.POINT_DOWN }) {
 			session.turn(direction, InputSource.KEYBOARD_ARROWS);
 			run(session, 10);
