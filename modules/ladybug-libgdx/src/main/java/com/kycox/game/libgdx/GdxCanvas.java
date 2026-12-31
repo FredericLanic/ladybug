@@ -16,13 +16,19 @@
  */
 package com.kycox.game.libgdx;
 
+import java.util.function.BiFunction;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.ScreenUtils;
 
 /** Le pinceau réel : les formes et les images, que libGDX dessine par lots séparés. */
 final class GdxCanvas implements Canvas {
@@ -34,19 +40,24 @@ final class GdxCanvas implements Canvas {
 	private final ShapeRenderer shapes;
 	private final BitmapFont font;
 	private final Images images;
+	private final BiFunction<Integer, Integer, FrameBuffer> buffers;
+	private FrameBuffer background;
 
-	GdxCanvas(SpriteBatch batch, ShapeRenderer shapes, BitmapFont font, Images images) {
+	GdxCanvas(SpriteBatch batch, ShapeRenderer shapes, BitmapFont font, Images images,
+	        BiFunction<Integer, Integer, FrameBuffer> buffers) {
 		this.batch = batch;
 		this.shapes = shapes;
 		this.font = font;
 		this.images = images;
+		this.buffers = buffers;
 	}
 
 	/** Le pinceau de la fenêtre ouverte, avec la police fournie par libGDX. */
 	static Canvas create() {
 		var font = new BitmapFont(true);
 		font.getData().setScale(FONT_SCALE);
-		return new GdxCanvas(new SpriteBatch(), new ShapeRenderer(), font, new Images());
+		return new GdxCanvas(new SpriteBatch(), new ShapeRenderer(), font, new Images(),
+		        (width, height) -> new FrameBuffer(Pixmap.Format.RGB888, width, height, false));
 	}
 
 	@Override
@@ -98,11 +109,48 @@ final class GdxCanvas implements Canvas {
 	}
 
 	@Override
+	public void recordBackground(float width, float height, int pixelWidth, Runnable painting) {
+		// une fenêtre réduite peut n'avoir aucune largeur, et une image vide est refusée
+		resizeBackground(Math.max(1, pixelWidth), Math.max(1, Math.round(pixelWidth * height / width)));
+		var camera = new OrthographicCamera();
+		camera.setToOrtho(true, width, height);
+		background.begin();
+		ScreenUtils.clear(0, 0, 0, 1);
+		begin(camera.combined);
+		painting.run();
+		end();
+		background.end();
+	}
+
+	@Override
+	public void drawBackground(float width, float height) {
+		imagesMode();
+		batch.setColor(1, 1, 1, 1);
+		batch.draw(background.getColorBufferTexture(), 0, 0, width, height);
+	}
+
+	@Override
 	public void dispose() {
+		disposeBackground();
 		batch.dispose();
 		shapes.dispose();
 		font.dispose();
 		images.dispose();
+	}
+
+	/** Garde la même image tant que sa taille convient. */
+	private void resizeBackground(int width, int height) {
+		if (background != null && background.getWidth() == width && background.getHeight() == height) {
+			return;
+		}
+		disposeBackground();
+		background = buffers.apply(width, height);
+	}
+
+	private void disposeBackground() {
+		if (background != null) {
+			background.dispose();
+		}
 	}
 
 	private void shapesMode() {

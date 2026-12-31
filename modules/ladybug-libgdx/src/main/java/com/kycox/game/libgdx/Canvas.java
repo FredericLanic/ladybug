@@ -24,4 +24,17 @@ interface Canvas extends Brush, Disposable {
 	void begin(Matrix4 projection);
 
 	void end();
+
+	/**
+	 * Refait l'image de fond, gardée en mémoire. À appeler hors de {@link #begin} et {@link #end}.
+	 *
+	 * @param width      largeur dessinée, dans les unités du jeu
+	 * @param height     hauteur dessinée, dans les unités du jeu
+	 * @param pixelWidth largeur de l'image, en pixels de l'écran
+	 * @param painting   dessine le fond avec ce pinceau
+	 */
+	void recordBackground(float width, float height, int pixelWidth, Runnable painting);
+
+	/** Recopie l'image de fond depuis le coin haut gauche, entre {@link #begin} et {@link #end}. */
+	void drawBackground(float width, float height);
 }

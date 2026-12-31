@@ -22,6 +22,7 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.libgdx.scene.GameSession;
@@ -34,6 +35,7 @@ public final class LadybugGame extends ApplicationAdapter {
 	private final ScreenKeeper screenKeeper;
 	private final Supplier<Canvas> canvasFactory;
 	private final ArrowKeys arrows = new ArrowKeys();
+	private final WallsCache wallsCache = new WallsCache();
 	/** Prêt dès la construction : Android peut mettre en pause avant {@link #create()}. */
 	private final TouchCommands touch;
 
@@ -82,9 +84,12 @@ public final class LadybugGame extends ApplicationAdapter {
 		keepScreenOnWhilePlaying();
 		var scene = session.scene();
 		fit(scene);
+		// avant de placer la vue : dessiner dans l'image de fond la déplace
+		refreshWalls(scene);
 		ScreenUtils.clear(0, 0, 0, 1);
 		viewport.apply();
 		canvas.begin(viewport.getCamera().combined);
+		canvas.drawBackground(scene.width(), scene.totalHeight());
 		painter.paint(scene);
 		painter.paint(session.touchPad().drawing());
 		canvas.end();
@@ -103,12 +108,24 @@ public final class LadybugGame extends ApplicationAdapter {
 		touch.cancel();
 	}
 
+	/** Retour au premier plan : l'image des murs a pu être effacée. */
+	@Override
+	public void resume() {
+		wallsCache.invalidate();
+	}
+
 	@Override
 	public void dispose() {
 		// fermé sans avoir été prêt, il n'y a encore rien à libérer
 		if (canvas != null) {
 			canvas.dispose();
 		}
+	}
+
+	private void refreshWalls(Scene scene) {
+		var pixelWidth = HdpiUtils.toBackBufferX(viewport.getScreenWidth());
+		wallsCache.refresh(scene.walls(), pixelWidth, () -> canvas.recordBackground(scene.width(), scene.totalHeight(),
+		        pixelWidth, () -> painter.paintWalls(scene.walls())));
 	}
 
 	private void readKeys() {

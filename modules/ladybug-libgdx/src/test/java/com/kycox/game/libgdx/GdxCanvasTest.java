@@ -16,12 +16,18 @@
  */
 package com.kycox.game.libgdx;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,9 +38,11 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.GdxNativesLoader;
 
 /** Le pinceau réel, avec de faux objets libGDX : aucune carte graphique. */
 class GdxCanvasTest {
@@ -42,7 +50,63 @@ class GdxCanvasTest {
 	private final ShapeRenderer shapes = mock(ShapeRenderer.class);
 	private final BitmapFont font = mock(BitmapFont.class);
 	private final Texture texture = mock(Texture.class);
-	private final GdxCanvas canvas = new GdxCanvas(batch, shapes, font, new Images(path -> texture));
+	private final List<FrameBuffer> buffers = new ArrayList<>();
+	private final GdxCanvas canvas = new GdxCanvas(batch, shapes, font, new Images(path -> texture), this::buffer);
+
+	private FrameBuffer buffer(int width, int height) {
+		var buffer = mock(FrameBuffer.class);
+		when(buffer.getWidth()).thenReturn(width);
+		when(buffer.getHeight()).thenReturn(height);
+		when(buffer.getColorBufferTexture()).thenReturn(texture);
+		buffers.add(buffer);
+		return buffer;
+	}
+
+	@BeforeAll
+	static void loadNatives() {
+		GdxNativesLoader.load();
+	}
+
+	@Test
+	@DisplayName("le fond est dessiné dans une image, réutilisée tant que sa taille convient")
+	void theBackgroundIsRecordedInAnImage() {
+		var painting = mock(Runnable.class);
+
+		canvas.recordBackground(480, 600, 720, painting);
+		canvas.recordBackground(480, 600, 720, painting);
+
+		assertThat(buffers).hasSize(1);
+		assertThat(buffers.get(0).getHeight()).isEqualTo(900);
+		var order = inOrder(buffers.get(0), painting);
+		order.verify(buffers.get(0)).begin();
+		order.verify(painting).run();
+		order.verify(buffers.get(0)).end();
+	}
+
+	@Test
+	@DisplayName("sans largeur à l'écran, l'image garde au moins un pixel")
+	void anEmptyWindowStillHasAnImage() {
+		canvas.recordBackground(480, 600, 0, () -> {
+		});
+
+		assertThat(buffers.get(0).getWidth()).isEqualTo(1);
+		assertThat(buffers.get(0).getHeight()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("une autre taille remplace l'image ; elle est recopiée puis libérée")
+	void theBackgroundFollowsTheSizeOfTheScreen() {
+		canvas.recordBackground(480, 600, 720, () -> {
+		});
+		canvas.recordBackground(480, 600, 1080, () -> {
+		});
+		canvas.drawBackground(480, 600);
+		canvas.dispose();
+
+		verify(buffers.get(0)).dispose();
+		verify(batch).draw(texture, 0, 0, 480, 600);
+		verify(buffers.get(1)).dispose();
+	}
 
 	@BeforeEach
 	void useAFakeGraphicsCard() {

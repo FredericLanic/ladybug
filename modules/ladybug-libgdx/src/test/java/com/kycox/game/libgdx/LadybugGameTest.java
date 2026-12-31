@@ -235,8 +235,23 @@ class LadybugGameTest {
 
 		assertThatCode(() -> {
 			game.pause();
+			game.resume();
 			game.dispose();
 		}).doesNotThrowAnyException();
+	}
+
+	@Test
+	@DisplayName("les murs sont dessinés une fois, puis recopiés ; au retour dans le jeu ils sont refaits")
+	void theWallsAreDrawnOnce() {
+		var game = game();
+
+		frames(game, 2);
+		verify(canvas, times(1)).recordBackground(anyFloat(), anyFloat(), anyInt(), any());
+		verify(canvas, times(2)).drawBackground(anyFloat(), anyFloat());
+
+		game.resume();
+		frames(game, 1);
+		verify(canvas, times(2)).recordBackground(anyFloat(), anyFloat(), anyInt(), any());
 	}
 
 	@Test

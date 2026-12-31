@@ -48,7 +48,6 @@ final class ScenePainter {
 	}
 
 	void paint(Scene scene) {
-		paintWalls(scene.walls());
 		scene.floor().forEach(this::paint);
 		scene.doors().forEach(this::paint);
 		scene.dots().forEach(dot -> brush.disc(dot.x(), dot.y(), dot.radius(), dot.color()));
@@ -66,7 +65,8 @@ final class ScenePainter {
 		brush.text(label.text(), label.x(), label.y(), label.color());
 	}
 
-	private void paintWalls(List<WallStroke> walls) {
+	/** Les murs, à part : ils vont dans l'image de fond, sous tout le reste. */
+	void paintWalls(List<WallStroke> walls) {
 		for (var tube : TUBE) {
 			for (var wall : walls) {
 				switch (wall) {
