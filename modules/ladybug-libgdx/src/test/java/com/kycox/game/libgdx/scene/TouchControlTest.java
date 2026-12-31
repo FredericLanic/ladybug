@@ -102,21 +102,22 @@ class TouchControlTest {
 	}
 
 	@Test
-	@DisplayName("le bouton passe du glissement à la croix, et en revient")
+	@DisplayName("la croix est la commande de départ ; le bouton passe au glissement, et en revient")
 	void theButtonSwitchesControls() {
 		var pad = new TouchPad(new BundleMessages(Locale.FRANCE));
 		pad.layout(720, GAME_HEIGHT, PHONE_HEIGHT);
 		var button = pad.drawing().labels().get(0);
-		assertThat(button.text()).isEqualTo("Commande : glisser");
-
-		assertThat(pad.toggleAt(new Point(button.x(), button.y()))).isTrue();
-		assertThat(pad.drawing().labels().get(0).text()).isEqualTo("Commande : croix");
+		assertThat(button.text()).isEqualTo("Commande : croix");
 		assertThat(pad.drawing().strokes()).hasSizeGreaterThan(1);
-		// la croix reste choisie quand l'écran est remis en place
-		pad.layout(720, GAME_HEIGHT, PHONE_HEIGHT);
-		assertThat(pad.drawing().labels().get(0).text()).isEqualTo("Commande : croix");
 
 		assertThat(pad.toggleAt(new Point(button.x(), button.y()))).isTrue();
+		assertThat(pad.drawing().labels().get(0).text()).isEqualTo("Commande : glisser");
 		assertThat(pad.drawing().strokes()).hasSize(1);
+		// le choix du joueur reste quand l'écran est remis en place
+		pad.layout(720, GAME_HEIGHT, PHONE_HEIGHT);
+		assertThat(pad.drawing().labels().get(0).text()).isEqualTo("Commande : glisser");
+
+		assertThat(pad.toggleAt(new Point(button.x(), button.y()))).isTrue();
+		assertThat(pad.drawing().labels().get(0).text()).isEqualTo("Commande : croix");
 	}
 }
