@@ -31,7 +31,7 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 5. Les images font 46 × 46 : nettes sur le A06, un peu floues sur un écran plus fin.
 6. `menu_music.wav` dépasse 1 Mo non compressé : libGDX demande `Music` et non `Sound`. Les 16 autres sons passent.
 7. `java.net.http` n'existe pas sur Android : le jeu en ligne demandera un autre transport derrière `GameTransport`.
-8. Droits (`doc/images.md`) : police du bureau, décors `584` et `redLines` non réglés ; habillage OXiane à ne pas publier sans nouvel accord. Rien de cela dans l'application.
+8. Droits (`doc/images.md`) : police du bureau, décors `584` et `redLines` non réglés ; habillage OXiane à ne pas publier sans nouvel accord. **Changé le 31/12/2026** (voir A4) : Frédéric veut l'habillage OXiane et les quatre styles de murs dans le jeu Android, et verra les droits avant le Play Store.
 
 ## Décisions (Frédéric, 30/12/2026)
 - Nom : **C'hoari Ladybug** ; gratuit, sans publicité, sans collecte de données.
@@ -111,6 +111,21 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - **Tests** : seuil du geste, deux virages sans lever le doigt, diagonale (l'axe le plus poussé gagne, comme la manette), deuxième doigt ignoré, toucher simple, bords de la croix ; pause puis reprise sans rattraper le temps perdu ; `PlayerInputs` avec `TOUCH`.
 - **Clean Code** : le seuil du geste est une constante nommée ; une classe par commande derrière une même interface, sans booléen.
 - **Clean Architecture** : `android/` ne contient que le lanceur ; toute la logique est testée côté Maven.
+
+**Découpage et ordre décidés avec Frédéric (31/12/2026)** : le projet Android avant le doigt, pour voir le jeu sur le téléphone au plus tôt.
+
+- **A4c, le projet `android/`** (faite) : un seul module Gradle à la racine d'`android/`, versions du jeu et de libGDX lues dans le `pom.xml` racine, jars lus dans le dépôt Maven local, `installer-android.ps1` et `.sh`. Dans `ladybug-libgdx` : le jeu calé sous l'encoche (`Screen`, `TopViewport`) et l'interface `ScreenKeeper`.
+- **A4a, les commandes au doigt** : `SwipeGesture`, `DirectionCross` (sans libGDX), `TouchInput`, interface `DirectionControl` suivie aussi par `ArrowKeys`, `InputSource.TOUCH`, bouton provisoire « glisser / croix ».
+- **A4b, pause et reprise** : `GameSession.pause()` et `resume()`, texte `hud.pause`, reprise en touchant l'écran ou par Entrée.
+- **A4d** : partie complète sur le A06, mesures, clôture.
+- **A4 bis, les styles de murs** (après A5) : la règle du nom de tuile monte dans presentation (`WallTile`), les trois `TilesRendering…` s'en servent (« Replace Conditional with Calculation », golden master inchangé), libGDX pose traits ou tuiles selon le style de la photo.
+
+**Constaté en A4c**
+- Les jars Maven marchent tels quels sur Android : images et textes lus dans le classpath, `GameAssembly`, `switch` sur les types.
+- Gradle lit le `pom.xml` des jars et remonte jusqu'au parent Spring Boot : ces fichiers se téléchargent une fois.
+- Seules les bibliothèques `arm64-v8a` sont embarquées ; le 32 bits (`armeabi-v7a`) est à décider en P4.
+- Le A06 est sous Android 16 : Android 10 reste à essayer (P4, émulateur), certaines API Java récentes (`String.formatted`) pouvant y manquer.
+- Règle pendant le développement Android (31/12) : le code commun peut être modifié, mais aucune nouvelle fonctionnalité pour le web ni le bureau.
 
 ### A5 — les finitions de la démo
 - **Fichiers** : `ladybug-libgdx` : `GameAudio`, `Vibration` (interface) ; `android/` : icône, nom ; CI : `.github/workflows/android.yml` (construit l'application à chaque PR qui touche au code, `permissions: contents: read`, sans clé).

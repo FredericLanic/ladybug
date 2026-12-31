@@ -129,6 +129,8 @@ Each module depends on the one above it. The game jar is in `modules/ladybug-swi
 
 A second interface, written with libGDX and meant for Android, can already be played on PC and Mac with the arrow keys (`Enter` starts a new game once the previous one is over, `Escape` leaves). Its jar is in `modules/ladybug-libgdx-desktop/target/`: after the build, run `lancer-libgdx.ps1` (Windows) or `lancer-libgdx.sh` (Mac). It uses the modules `ladybug-libgdx` and `ladybug-libgdx-desktop`, needs no Spring, and saves in `~/.choari-ladybug`.
 
+The Android application is in `android/`. With the Android SDK, a JDK 21 (`JAVA21_HOME`) and a phone plugged in with USB debugging, `installer-android.ps1` (Windows) or `installer-android.sh` (Mac) builds, installs and starts it. It only displays the game for now: touch controls come next.
+
 As of today (December 29, 2026), the project uses **Java 21**, **Spring Boot 3.5** and Maven 3.9 (dependencies come from Maven Central, set up in `.mvn/`).
 
 The command to start the game is (`X.Y.Z`: the version written in `pom.xml`):

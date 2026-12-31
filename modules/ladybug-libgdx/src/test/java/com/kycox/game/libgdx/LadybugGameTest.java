@@ -17,13 +17,19 @@
 package com.kycox.game.libgdx;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import java.nio.file.Path;
 import java.util.Locale;
@@ -50,7 +56,11 @@ class LadybugGameTest {
 	@TempDir
 	private Path directory;
 
+	/** Plus qu'il n'en faut pour perdre toutes les vies sans toucher aux flèches. */
+	private static final int MOST_FRAMES_OF_A_LOST_GAME = 40_000;
+
 	private final Canvas canvas = mock(Canvas.class);
+	private final ScreenKeeper screenKeeper = mock(ScreenKeeper.class);
 	private long now;
 
 	@BeforeAll
@@ -65,8 +75,7 @@ class LadybugGameTest {
 		Gdx.app = mock(Application.class);
 		Gdx.gl = mock(GL20.class);
 		Gdx.gl20 = (GL20) Gdx.gl;
-		when(Gdx.graphics.getWidth()).thenReturn(720);
-		when(Gdx.graphics.getHeight()).thenReturn(768);
+		useWindowSize();
 	}
 
 	@AfterEach
@@ -78,9 +87,32 @@ class LadybugGameTest {
 		Gdx.gl20 = null;
 	}
 
+	/** Des faux sans mémoire : une partie entière leur ferait retenir des millions d'appels. */
+	private void forgetEveryCall() {
+		Gdx.input = mock(Input.class, withSettings().stubOnly());
+		Gdx.graphics = mock(Graphics.class, withSettings().stubOnly());
+		Gdx.gl = mock(GL20.class, withSettings().stubOnly());
+		Gdx.gl20 = (GL20) Gdx.gl;
+		useWindowSize();
+	}
+
+	private void useWindowSize() {
+		when(Gdx.graphics.getWidth()).thenReturn(720);
+		when(Gdx.graphics.getHeight()).thenReturn(768);
+	}
+
+	private boolean isReleased() {
+		return mockingDetails(screenKeeper).getInvocations().stream()
+		        .anyMatch(invocation -> invocation.getMethod().getName().equals("release"));
+	}
+
 	private LadybugGame game() {
+		return game(canvas);
+	}
+
+	private LadybugGame game(Canvas drawnOn) {
 		var session = new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
-		var game = new LadybugGame(session, () -> canvas);
+		var game = new LadybugGame(session, screenKeeper, () -> drawnOn);
 		game.create();
 		game.resize(720, 768);
 		return game;
@@ -101,10 +133,56 @@ class LadybugGameTest {
 		frames(game, 200);
 
 		verify(canvas, atLeastOnce()).begin(any());
-		verify(canvas, atLeastOnce()).text(anyString(), anyFloat(), anyFloat(), org.mockito.ArgumentMatchers.anyInt());
+		verify(canvas, atLeastOnce()).text(anyString(), anyFloat(), anyFloat(), anyInt());
 		verify(canvas, atLeastOnce()).end();
 		game.dispose();
 		verify(canvas).dispose();
+	}
+
+	@Test
+	@DisplayName("l'écran reste allumé pendant la partie, et seulement pendant elle")
+	void theScreenStaysOnDuringTheGameOnly() {
+		forgetEveryCall();
+		var game = game(mock(Canvas.class, withSettings().stubOnly()));
+
+		frames(game, 200);
+
+		verify(screenKeeper, times(1)).keepOn();
+		verify(screenKeeper, never()).release();
+
+		// sans ordre, les fantômes finissent par prendre toutes les vies
+		for (var frame = 0; frame < MOST_FRAMES_OF_A_LOST_GAME && !isReleased(); frame++) {
+			frames(game, 1);
+		}
+
+		verify(screenKeeper, times(1)).keepOn();
+		verify(screenKeeper, times(1)).release();
+	}
+
+	@Test
+	@DisplayName("sur un écran à encoche, le jeu est dessiné en haut, sous elle")
+	void theGameIsDrawnUnderTheNotch() {
+		when(Gdx.graphics.getHeight()).thenReturn(1600);
+		when(Gdx.graphics.getBackBufferWidth()).thenReturn(720);
+		when(Gdx.graphics.getBackBufferHeight()).thenReturn(1600);
+		when(Gdx.graphics.getSafeInsetTop()).thenReturn(43);
+		var game = game();
+		game.resize(720, 1600);
+
+		frames(game, 1);
+
+		verify(Gdx.gl, atLeastOnce()).glViewport(0, 1600 - 43 - 768, 720, 768);
+	}
+
+	@Test
+	@DisplayName("sans rien à demander à l'écran, comme sur PC, les appels ne font rien")
+	void aScreenWithNothingToDo() {
+		var none = ScreenKeeper.none();
+
+		assertThatCode(() -> {
+			none.keepOn();
+			none.release();
+		}).doesNotThrowAnyException();
 	}
 
 	@Test

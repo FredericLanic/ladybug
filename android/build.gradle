@@ -1,0 +1,71 @@
+/*
+ * Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+plugins {
+    id 'com.android.application' version '9.5.3'
+}
+
+// les versions du jeu et de libGDX ne sont écrites que dans le pom.xml racine
+def pom = new groovy.xml.XmlSlurper().parse(file('../pom.xml'))
+def gameVersion = pom.version.text()
+def gdxVersion = pom.properties.'gdx.version'.text()
+
+def nativesDirectory = layout.buildDirectory.dir('natives')
+
+configurations {
+    natives
+}
+
+android {
+    namespace = 'com.kycox.game.android'
+    compileSdk {
+        version = release(36) { minorApiLevel = 1 }
+    }
+    defaultConfig {
+        // définitif après le premier envoi sur le Play Store
+        applicationId = 'com.kycox.choariladybug'
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 1
+        versionName = gameVersion
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+        encoding = 'UTF-8'
+    }
+    sourceSets {
+        main {
+            jniLibs.srcDir nativesDirectory.get().asFile
+        }
+    }
+}
+
+dependencies {
+    implementation "com.kycox:ladybug-libgdx:$gameVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    // le moteur de journal : le jeu n'apporte que l'interface SLF4J
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
+}
+
+// les bibliothèques natives de libGDX sortent de leur jar pour entrer dans l'application
+def copyNatives = tasks.register('copyNatives', Copy) {
+    from configurations.natives.elements.map { jars -> jars.collect { zipTree(it) } }
+    include '*.so'
+    into nativesDirectory.map { it.dir('arm64-v8a') }
+}
+tasks.named('preBuild') { dependsOn copyNatives }
