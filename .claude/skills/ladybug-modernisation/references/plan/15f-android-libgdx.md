@@ -124,7 +124,13 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - La vue descend jusqu'au bas de l'écran pour dessiner les commandes ; sur PC, agrandir la fenêtre en hauteur pour les voir.
 - Partie finie, un toucher en relance une (sans lui le téléphone restait bloqué) ; la touche Retour met en pause, puis quitte.
 
-- **A4d** : partie complète sur le A06, mesures, clôture.
+- **A4d** (faite le 31/12/2026) : essai sur le A06 et mesures.
+  - **Avant** : environ 40 images par seconde en régime établi ; dessin 21 à 24 ms, dont 16 à 17 ms de murs ; battement 1 à 2 ms.
+  - **Après le cache des murs** (`WallsCache`, image de fond `FrameBuffer`) : 60 images par seconde ; dessin 10 ms en moyenne, 14 ms pour 95 % des images (version de débogage).
+  - **Écart avec A3** : les murs ne sont plus redessinés à chaque image.
+  - **Plantage corrigé** : lancé écran éteint, `pause()` arrivait avant `create()`.
+  - **Vérifié** : murs à l’endroit, retour depuis l’accueil (pause, même partie).
+  - **À reconfirmer** : veille et réveil, touche Retour, mode sombre, pause pendant le décompte et l’agonie, partie finie puis relancée.
 - **A4 bis, les styles de murs** (après A5) : la règle du nom de tuile monte dans presentation (`WallTile`), les trois `TilesRendering…` s'en servent (« Replace Conditional with Calculation », golden master inchangé), libGDX pose traits ou tuiles selon le style de la photo.
 
 **Constaté en A4c**
