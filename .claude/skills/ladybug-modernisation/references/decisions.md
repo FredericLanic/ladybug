@@ -306,3 +306,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Leçon** : le `glViewport` d'une vue coupe tout ce qui est dessiné hors d'elle : la vue libGDX descend jusqu'au bas de l'écran pour les commandes.
 - **Leçon** : sous Android 16 (`targetSdk 36`), la touche Retour n'arrive à l'application qu'avec `android:enableOnBackInvokedCallback="false"`.
 - Un geste du système pose le doigt puis l'annule : reprendre ou relancer au **lever** du doigt, jamais à sa pose.
+- Leçon (31/12/2026) : sous Windows, lancer `plan_dashboard.py` avec `PYTHONUTF8=1` (sinon `UnicodeDecodeError` sur les fichiers du plan).
