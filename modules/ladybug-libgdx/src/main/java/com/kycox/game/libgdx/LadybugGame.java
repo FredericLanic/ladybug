@@ -34,11 +34,12 @@ public final class LadybugGame extends ApplicationAdapter {
 	private final ScreenKeeper screenKeeper;
 	private final Supplier<Canvas> canvasFactory;
 	private final ArrowKeys arrows = new ArrowKeys();
+	/** Prêt dès la construction : Android peut mettre en pause avant {@link #create()}. */
+	private final TouchCommands touch;
 
 	private Canvas canvas;
 	private ScenePainter painter;
 	private TopViewport viewport;
-	private TouchCommands touch;
 	private boolean screenKeptOn;
 
 	/** @param session la partie à jouer dans la fenêtre du PC */
@@ -58,6 +59,7 @@ public final class LadybugGame extends ApplicationAdapter {
 		this.session = session;
 		this.screenKeeper = screenKeeper;
 		this.canvasFactory = canvasFactory;
+		this.touch = new TouchCommands(session);
 	}
 
 	@Override
@@ -68,7 +70,6 @@ public final class LadybugGame extends ApplicationAdapter {
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
 		viewport = new TopViewport(camera);
-		touch = new TouchCommands(session);
 		Gdx.input.setInputProcessor(new TouchInput(touch, viewport));
 		// sur Android, la touche Retour met en pause avant de quitter
 		Gdx.input.setCatchKey(Keys.BACK, true);
@@ -104,7 +105,10 @@ public final class LadybugGame extends ApplicationAdapter {
 
 	@Override
 	public void dispose() {
-		canvas.dispose();
+		// fermé sans avoir été prêt, il n'y a encore rien à libérer
+		if (canvas != null) {
+			canvas.dispose();
+		}
 	}
 
 	private void readKeys() {

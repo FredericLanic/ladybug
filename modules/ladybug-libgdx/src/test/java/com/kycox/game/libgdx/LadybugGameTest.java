@@ -228,6 +228,18 @@ class LadybugGameTest {
 	}
 
 	@Test
+	@DisplayName("lancé écran éteint, le jeu peut être mis en pause puis fermé avant d'être prêt")
+	void pausedAndClosedBeforeBeingReady() {
+		var session = new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
+		var game = new LadybugGame(session, screenKeeper, () -> canvas);
+
+		assertThatCode(() -> {
+			game.pause();
+			game.dispose();
+		}).doesNotThrowAnyException();
+	}
+
+	@Test
 	@DisplayName("Retour met en pause, puis quitte")
 	void backPausesThenLeaves() {
 		var game = game();
