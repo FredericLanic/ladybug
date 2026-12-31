@@ -81,6 +81,12 @@ final class SceneBuilder {
 		        hud.of(snapshot, width, height));
 	}
 
+	/** La même scène, le message du milieu remplacé par celui de la pause. */
+	Scene paused(Scene scene) {
+		return new Scene(scene.width(), scene.height(), scene.walls(), scene.floor(), scene.doors(), scene.dots(),
+		        scene.pictures(), hud.paused(scene.labels(), scene.width(), scene.height()));
+	}
+
 	/** Le labyrinthe déguisé, corrigé par les vraies cases des zones révélées et de leur entourage. */
 	private static List<CellSnapshot> shownCells(MazeSnapshot maze, HiddenZoneView view) {
 		var cells = new ArrayList<>(maze.disguised().cells());

@@ -117,6 +117,13 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - **A4c, le projet `android/`** (faite) : un seul module Gradle à la racine d'`android/`, versions du jeu et de libGDX lues dans le `pom.xml` racine, jars lus dans le dépôt Maven local, `installer-android.ps1` et `.sh`. Dans `ladybug-libgdx` : le jeu calé sous l'encoche (`Screen`, `TopViewport`) et l'interface `ScreenKeeper`.
 - **A4a, les commandes au doigt** : `SwipeGesture`, `DirectionCross` (sans libGDX), `TouchInput`, interface `DirectionControl` suivie aussi par `ArrowKeys`, `InputSource.TOUCH`, bouton provisoire « glisser / croix ».
 - **A4b, pause et reprise** : `GameSession.pause()` et `resume()`, texte `hud.pause`, reprise en touchant l'écran ou par Entrée.
+
+**Écarts d'A4a et A4b (31/12/2026)**
+- La pause du cœur (`GameModel.pauseGame`) ne fige que le jeu en cours, pas le décompte ni l'agonie : la pause libGDX arrête l'horloge de `GameSession`. Le cœur ne change pas.
+- Pas d'interface commune `DirectionControl` : les flèches se lisent à chaque image, le doigt arrive par événements (`TouchInput`).
+- La vue descend jusqu'au bas de l'écran pour dessiner les commandes ; sur PC, agrandir la fenêtre en hauteur pour les voir.
+- Partie finie, un toucher en relance une (sans lui le téléphone restait bloqué) ; la touche Retour met en pause, puis quitte.
+
 - **A4d** : partie complète sur le A06, mesures, clôture.
 - **A4 bis, les styles de murs** (après A5) : la règle du nom de tuile monte dans presentation (`WallTile`), les trois `TilesRendering…` s'en servent (« Replace Conditional with Calculation », golden master inchangé), libGDX pose traits ou tuiles selon le style de la photo.
 

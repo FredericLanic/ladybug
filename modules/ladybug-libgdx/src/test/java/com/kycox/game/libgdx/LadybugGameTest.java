@@ -208,7 +208,37 @@ class LadybugGameTest {
 
 		verify(commands).press(any());
 		verify(commands).drag(any());
-		verify(commands, times(2)).release();
+		verify(commands).release();
+		verify(commands).cancel();
+	}
+
+	@Test
+	@DisplayName("mis en arrière-plan, le jeu se met en pause et rend l'écran ; Entrée le reprend")
+	void leavingTheGamePausesIt() {
+		var game = game();
+		frames(game, 200);
+
+		game.pause();
+		frames(game, 1);
+		verify(screenKeeper).release();
+
+		when(Gdx.input.isKeyJustPressed(Keys.ENTER)).thenReturn(true);
+		frames(game, 1);
+		verify(screenKeeper, times(2)).keepOn();
+	}
+
+	@Test
+	@DisplayName("Retour met en pause, puis quitte")
+	void backPausesThenLeaves() {
+		var game = game();
+		frames(game, 200);
+		when(Gdx.input.isKeyJustPressed(Keys.BACK)).thenReturn(true);
+
+		frames(game, 1);
+		verify(Gdx.app, never()).exit();
+
+		frames(game, 1);
+		verify(Gdx.app).exit();
 	}
 
 	@Test

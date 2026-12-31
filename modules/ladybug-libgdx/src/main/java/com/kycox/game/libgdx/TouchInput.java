@@ -61,7 +61,10 @@ final class TouchInput extends InputAdapter {
 
 	@Override
 	public boolean touchCancelled(int x, int y, int pointer, int button) {
-		return touchUp(x, y, pointer, button);
+		if (pointer == 0) {
+			commands.cancel();
+		}
+		return true;
 	}
 
 	private Point inGame(int x, int y) {

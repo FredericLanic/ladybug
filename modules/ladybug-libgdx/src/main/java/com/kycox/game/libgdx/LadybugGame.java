@@ -38,6 +38,7 @@ public final class LadybugGame extends ApplicationAdapter {
 	private Canvas canvas;
 	private ScenePainter painter;
 	private TopViewport viewport;
+	private TouchCommands touch;
 	private boolean screenKeptOn;
 
 	/** @param session la partie à jouer dans la fenêtre du PC */
@@ -67,7 +68,10 @@ public final class LadybugGame extends ApplicationAdapter {
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
 		viewport = new TopViewport(camera);
-		Gdx.input.setInputProcessor(new TouchInput(new TouchCommands(session), viewport));
+		touch = new TouchCommands(session);
+		Gdx.input.setInputProcessor(new TouchInput(touch, viewport));
+		// sur Android, la touche Retour met en pause avant de quitter
+		Gdx.input.setCatchKey(Keys.BACK, true);
 	}
 
 	@Override
@@ -91,6 +95,13 @@ public final class LadybugGame extends ApplicationAdapter {
 		session.touchPad().layout(viewport.getWorldWidth(), viewport.gameHeight(), viewport.getWorldHeight());
 	}
 
+	/** Appel, veille, retour à l'accueil, fenêtre réduite : la partie attend un toucher ou Entrée. */
+	@Override
+	public void pause() {
+		session.pause();
+		touch.cancel();
+	}
+
 	@Override
 	public void dispose() {
 		canvas.dispose();
@@ -99,16 +110,28 @@ public final class LadybugGame extends ApplicationAdapter {
 	private void readKeys() {
 		arrows.direction().ifPresent(direction -> session.turn(direction, InputSource.KEYBOARD_ARROWS));
 		if (Gdx.input.isKeyJustPressed(Keys.ENTER)) {
-			session.restart();
+			session.confirm();
+		}
+		if (Gdx.input.isKeyJustPressed(Keys.BACK)) {
+			back();
 		}
 		if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
 			Gdx.app.exit();
 		}
 	}
 
-	/** Ne prévient l'écran qu'au début et à la fin d'une partie. */
+	/** Retour met d'abord en pause une partie en cours ; sinon il quitte. */
+	private void back() {
+		if (session.isPlaying() && !session.isPaused()) {
+			pause();
+		} else {
+			Gdx.app.exit();
+		}
+	}
+
+	/** Ne prévient l'écran que lorsque la partie commence, s'arrête ou fait une pause. */
 	private void keepScreenOnWhilePlaying() {
-		var playing = session.isPlaying();
+		var playing = session.isPlaying() && !session.isPaused();
 		if (playing == screenKeptOn) {
 			return;
 		}

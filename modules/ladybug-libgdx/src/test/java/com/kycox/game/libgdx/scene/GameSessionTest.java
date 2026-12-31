@@ -17,6 +17,10 @@
 package com.kycox.game.libgdx.scene;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import java.nio.file.Path;
 import java.util.Locale;
@@ -138,7 +142,118 @@ class GameSessionTest {
 
 		touch.press(new Point(100, 100));
 		run(session, 2);
+		assertThat(isWaiting(session)).as("rien tant que le doigt n'est pas levé").isTrue();
+
+		touch.release();
+		run(session, 2);
 		assertThat(isWaiting(session)).isFalse();
+	}
+
+	@Test
+	@DisplayName("en pause, rien ne bouge, décompte compris ; à la reprise, la partie continue d'où elle était")
+	void aPauseFreezesEverything() {
+		for (var beatsBefore : new int[] { 40, 200 }) {
+			var session = session();
+			run(session, beatsBefore);
+			var before = session.scene();
+
+			session.pause();
+			var paused = session.scene();
+			now += TimeUnit.HOURS.toNanos(1);
+			run(session, 20);
+
+			assertThat(session.isPaused()).isTrue();
+			assertThat(session.scene()).isEqualTo(paused);
+			assertThat(paused.labels()).extracting(Label::text).contains("Pause : touchez pour reprendre");
+			assertThat(paused.pictures()).isEqualTo(before.pictures());
+
+			session.resume();
+			assertThat(session.scene().pictures()).isEqualTo(before.pictures());
+		}
+	}
+
+	@Test
+	@DisplayName("sur l'écran d'attente, il n'y a rien à mettre en pause")
+	void noPauseOutsideAGame() {
+		var session = session();
+
+		session.pause();
+		session.resume();
+
+		assertThat(session.isPaused()).isFalse();
+	}
+
+	@Test
+	@DisplayName("un simple toucher reprend la partie au lever du doigt, sans diriger")
+	void theResumingTouchDoesNotSteer() {
+		var session = spy(session());
+		run(session, 200);
+		var touch = new TouchCommands(session);
+		session.pause();
+
+		touch.press(new Point(300, 400));
+		assertThat(session.isPaused()).isTrue();
+		touch.drag(new Point(310, 400));
+		touch.release();
+
+		assertThat(session.isPaused()).isFalse();
+		verify(session, never()).turn(any(), any());
+	}
+
+	@Test
+	@DisplayName("un geste annulé, ou qui glisse, ne reprend pas la partie")
+	void aCancelledOrSlidingGestureDoesNotResume() {
+		var session = session();
+		run(session, 200);
+		var touch = new TouchCommands(session);
+		session.pause();
+
+		touch.press(new Point(0, 400));
+		touch.cancel();
+		touch.release();
+		assertThat(session.isPaused()).isTrue();
+
+		touch.press(new Point(0, 400));
+		touch.drag(new Point(200, 400));
+		touch.release();
+		assertThat(session.isPaused()).isTrue();
+	}
+
+	@Test
+	@DisplayName("un geste annulé ne lance pas de nouvelle partie")
+	void aCancelledGestureDoesNotStartAGame() {
+		var session = session();
+		var touch = new TouchCommands(session);
+		run(session, 200);
+		for (var beat = 0; beat < 40_000 && !isWaiting(session); beat++) {
+			run(session, 1);
+		}
+
+		touch.press(new Point(0, 400));
+		touch.cancel();
+		touch.release();
+		run(session, 2);
+
+		assertThat(isWaiting(session)).isTrue();
+	}
+
+	@Test
+	@DisplayName("la pause fige aussi l'agonie")
+	void aPauseFreezesTheAgony() {
+		var session = session();
+		run(session, 200);
+		for (var beat = 0; beat < 40_000 && !ladybugOf(session.scene()).path().contains("ladybugUp4"); beat++) {
+			run(session, 1);
+		}
+		var dying = ladybugOf(session.scene());
+		assertThat(dying.path()).contains("ladybugUp4");
+
+		session.pause();
+		now += TimeUnit.HOURS.toNanos(1);
+		run(session, 40);
+		session.resume();
+
+		assertThat(ladybugOf(session.scene())).isEqualTo(dying);
 	}
 
 	private static boolean isWaiting(GameSession session) {

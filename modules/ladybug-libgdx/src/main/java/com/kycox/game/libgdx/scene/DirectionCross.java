@@ -80,8 +80,8 @@ final class DirectionCross implements TouchControl {
 
 	/** Un bras et sa pointe de flèche. */
 	private Stream<Stroke> arm(Position direction) {
-		var body = new Stroke(new Segment(along(direction, ARM_START, 0), alongY(direction, ARM_START, 0),
-		        along(direction, ARM_END, 0), alongY(direction, ARM_END, 0)), ARM_WIDTH,
+		var body = new Stroke(new Segment(xAt(direction, ARM_START, 0), yAt(direction, ARM_START, 0),
+		        xAt(direction, ARM_END, 0), yAt(direction, ARM_END, 0)), ARM_WIDTH,
 		        direction.equals(pressed) ? PRESSED_COLOR : ARM_COLOR);
 		return Stream.of(body, tipSide(direction, TIP), tipSide(direction, -TIP));
 	}
@@ -89,16 +89,16 @@ final class DirectionCross implements TouchControl {
 	private Stroke tipSide(Position direction, float aside) {
 		var point = ARM_END + TIP / 2;
 		var base = point - TIP;
-		return new Stroke(new Segment(along(direction, base, aside), alongY(direction, base, aside),
-		        along(direction, point, 0), alongY(direction, point, 0)), TIP_WIDTH, TIP_COLOR);
+		return new Stroke(new Segment(xAt(direction, base, aside), yAt(direction, base, aside),
+		        xAt(direction, point, 0), yAt(direction, point, 0)), TIP_WIDTH, TIP_COLOR);
 	}
 
 	/** L'abscisse d'un point à cette distance vers la direction, décalé de côté. */
-	private float along(Position direction, float distance, float aside) {
+	private float xAt(Position direction, float distance, float aside) {
 		return centre.x() + direction.x() * distance - direction.y() * aside;
 	}
 
-	private float alongY(Position direction, float distance, float aside) {
+	private float yAt(Position direction, float distance, float aside) {
 		return centre.y() + direction.y() * distance + direction.x() * aside;
 	}
 }

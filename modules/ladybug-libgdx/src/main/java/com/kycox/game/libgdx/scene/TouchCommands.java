@@ -21,10 +21,17 @@ import java.util.Optional;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.tools.Position;
 
-/** Ce que veut dire un doigt, selon le moment de la partie. Un seul doigt à la fois. */
+/**
+ * Ce que veut dire un doigt, selon le moment de la partie. Un seul doigt à la fois. Reprendre et rejouer
+ * attendent que le doigt se lève sans avoir glissé : un geste du système, annulé, ne fait rien.
+ */
 public final class TouchCommands {
 	private final GameSession session;
 	private final TouchPad pad;
+	/** Le geste en cours dirige Ladybug. */
+	private boolean steering;
+	/** Où le doigt s'est posé, tant que son geste peut encore être un simple toucher ; sinon {@code null}. */
+	private Point tapStart;
 
 	public TouchCommands(GameSession session) {
 		this.session = session;
@@ -35,18 +42,35 @@ public final class TouchCommands {
 		if (pad.toggleAt(at)) {
 			return;
 		}
-		if (!session.isPlaying()) {
-			session.restart();
-			return;
+		if (session.isPaused() || !session.isPlaying()) {
+			tapStart = at;
+		} else {
+			steering = true;
+			turn(pad.press(at));
 		}
-		turn(pad.press(at));
 	}
 
 	public void drag(Point at) {
-		turn(pad.drag(at));
+		if (tapStart != null && tapStart.isFartherThan(SwipeGesture.THRESHOLD, at)) {
+			tapStart = null;
+		}
+		if (steering) {
+			turn(pad.drag(at));
+		}
 	}
 
+	/** Le doigt se lève : un simple toucher reprend la partie, ou en lance une. */
 	public void release() {
+		if (tapStart != null) {
+			session.confirm();
+		}
+		cancel();
+	}
+
+	/** Abandonne le geste en cours : il ne dirige, ne reprend et ne relance plus rien. */
+	public void cancel() {
+		tapStart = null;
+		steering = false;
 		pad.release();
 	}
 
