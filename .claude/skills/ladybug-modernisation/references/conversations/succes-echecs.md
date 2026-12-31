@@ -91,3 +91,4 @@
 - 28/12/2026 : la police du bureau dessine des figures à la place des chiffres, vu seulement à l’essai ; les tests avec faux texte ne le montraient pas.
 - 29/12/2026 : l'intro livrée au bureau seulement a surpris Frédéric, qui l'attendait aussi sur le web : prévoir toutes les versions dès le plan.
 - 30/12/2026 : une gomme cachée sur le web venait de l’ordre des calques ; le bureau avait le bon ordre. Des builds complets répétés ont ralenti la tâche : préférer les tests ciblés.
+- 31/12/2026 : les jars Maven marchent tels quels sur Android, du premier coup. En revanche, des captures noires (téléphone verrouillé) ont d'abord été attribuées à tort à la capture : vérifier l'état du téléphone avant de conclure.
