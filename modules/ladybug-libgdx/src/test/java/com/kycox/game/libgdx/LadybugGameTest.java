@@ -121,6 +121,14 @@ class LadybugGameTest {
 	}
 
 	@Test
+	@DisplayName("une flèche tapée puis relâchée dans la même image compte quand même")
+	void aQuickTapIsNotLost() {
+		when(Gdx.input.isKeyJustPressed(Keys.DOWN)).thenReturn(true);
+
+		assertThat(new ArrowKeys().direction()).contains(GameMainConstants.POINT_DOWN);
+	}
+
+	@Test
 	@DisplayName("la dernière flèche enfoncée l'emporte ; relâchée, l'autre reprend")
 	void theLastArrowPressedWins() {
 		var arrows = new ArrowKeys();

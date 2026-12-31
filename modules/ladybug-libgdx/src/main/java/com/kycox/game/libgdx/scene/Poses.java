@@ -51,18 +51,19 @@ final class Poses {
 	}
 
 	Animation at(List<LadybugSnapshot> ladybugs, long nowMillis) {
-		var step = nowMillis / POSE_MS;
+		// l'horloge peut être négative : division et reste arrondis vers le bas
+		var step = Math.floorDiv(nowMillis, POSE_MS);
 		var poses = new HashMap<String, String>();
 		for (var ladybug : ladybugs) {
 			var since = agonySince.get(ladybug.name());
 			if (since == null) {
-				poses.put(ladybug.name(), MOUTH.get((int) (step % MOUTH.size())));
+				poses.put(ladybug.name(), MOUTH.get(Math.floorMod(step, MOUTH.size())));
 			} else if (nowMillis - since < ladybug.agonyDuration()) {
 				poses.put(ladybug.name(),
 				        AGONY.get((int) ((nowMillis - since) * AGONY.size() / ladybug.agonyDuration())));
 			}
 		}
 		var pulse = (float) (0.5 - 0.5 * Math.cos(2 * Math.PI * nowMillis / PULSE_MS));
-		return new Animation(poses, step % 2 == 1, pulse);
+		return new Animation(poses, Math.floorMod(step, 2) == 1, pulse);
 	}
 }

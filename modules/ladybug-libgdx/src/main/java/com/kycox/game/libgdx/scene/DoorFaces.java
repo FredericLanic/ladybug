@@ -35,6 +35,24 @@ final class DoorFaces {
 	private static final double PASSABLE_FROM = 0.5;
 	private static final float REST_ALPHA = 190 / 255f;
 
+	/** Le sens dans lequel on traverse la porte ; ses faces sont en travers. */
+	private enum Passage {
+		SIDEWAYS(1, 0), UPRIGHT(0, 1);
+
+		private final int dx;
+		private final int dy;
+
+		Passage(int dx, int dy) {
+			this.dx = dx;
+			this.dy = dy;
+		}
+
+		/** Un trait en travers du passage, entre deux distances du coin de la face. */
+		Segment across(int left, int top, int from, int to) {
+			return new Segment(left + from * dy, top + from * dx, left + to * dy, top + to * dx);
+		}
+	}
+
 	private final List<CellSnapshot> cells;
 	private final int columns;
 	private final int rows;
@@ -54,23 +72,27 @@ final class DoorFaces {
 	private List<DoorFace> facesOf(DoorSnapshot door, float pulse) {
 		var x = door.cell().x();
 		var y = door.cell().y();
-		// le passage va dans le sens où il y a le plus de voisines libres
-		var sideways = freeCount(x - 1, y, x + 1, y) > freeCount(x, y - 1, x, y + 1);
+		var passage = passageThrough(x, y);
 		var blink = door.approached() ? pulse : 0;
 		var alpha = (REST_ALPHA + (1 - REST_ALPHA) * blink) * (float) (1 - door.openness());
 		var faces = new ArrayList<DoorFace>();
 		for (var side = 0; side < 2; side++) {
 			var step = side == 0 ? -1 : 1;
-			if (isFree(sideways ? x + step : x, sideways ? y : y + step)) {
-				var left = x * BLOCK_SIZE + (sideways ? side * BLOCK_SIZE : 0);
-				var top = y * BLOCK_SIZE + (sideways ? 0 : side * BLOCK_SIZE);
+			if (isFree(x + step * passage.dx, y + step * passage.dy)) {
+				var left = (x + side * passage.dx) * BLOCK_SIZE;
+				var top = (y + side * passage.dy) * BLOCK_SIZE;
 				// le trait plein n'est effacé que sur la face de droite ou du bas
-				var erase = side == 1 ? Optional.of(line(left, top, sideways, INSET, BLOCK_SIZE - INSET))
+				var erase = side == 1 ? Optional.of(passage.across(left, top, INSET, BLOCK_SIZE - INSET))
 				        : Optional.<Segment>empty();
-				faces.add(new DoorFace(erase, dashesOf(left, top, sideways), alpha));
+				faces.add(new DoorFace(erase, dashesOf(passage, left, top), alpha));
 			}
 		}
 		return faces;
+	}
+
+	/** Le passage va dans le sens où il y a le plus de voisines libres. */
+	private Passage passageThrough(int x, int y) {
+		return freeCount(x - 1, y, x + 1, y) > freeCount(x, y - 1, x, y + 1) ? Passage.SIDEWAYS : Passage.UPRIGHT;
 	}
 
 	private int freeCount(int firstX, int firstY, int secondX, int secondY) {
@@ -82,16 +104,11 @@ final class DoorFaces {
 		        && !cells.get(row * columns + column).notAccessible();
 	}
 
-	private static List<Segment> dashesOf(int left, int top, boolean vertical) {
+	private static List<Segment> dashesOf(Passage passage, int left, int top) {
 		var dashes = new ArrayList<Segment>();
 		for (var from = INSET; from < BLOCK_SIZE - INSET; from += DASH + GAP) {
-			dashes.add(line(left, top, vertical, from, Math.min(from + DASH, BLOCK_SIZE - INSET)));
+			dashes.add(passage.across(left, top, from, Math.min(from + DASH, BLOCK_SIZE - INSET)));
 		}
 		return dashes;
-	}
-
-	private static Segment line(int left, int top, boolean vertical, int from, int to) {
-		return vertical ? new Segment(left, top + from, left, top + to)
-		        : new Segment(left + from, top, left + to, top);
 	}
 }

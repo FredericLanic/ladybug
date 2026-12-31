@@ -62,6 +62,15 @@ class PosesTest {
 	}
 
 	@Test
+	@DisplayName("une horloge négative, permise par System.nanoTime, ne fait rien planter")
+	void aNegativeClockIsAccepted() {
+		var animation = poses.at(walking, -Poses.POSE_MS);
+
+		assertThat(animation.ladybugPoses()).containsEntry("Ladybug", "ladybug");
+		assertThat(animation.offBeat()).isTrue();
+	}
+
+	@Test
 	@DisplayName("un temps sur deux, et une pulsation de 0 à 1")
 	void blinkingAndPulsing() {
 		assertThat(poses.at(walking, 0).offBeat()).isFalse();

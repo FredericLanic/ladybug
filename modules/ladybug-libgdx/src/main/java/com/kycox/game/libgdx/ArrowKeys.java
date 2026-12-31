@@ -37,9 +37,11 @@ final class ArrowKeys {
 
 	/** La direction demandée en ce moment, si une flèche est tenue. */
 	Optional<Position> direction() {
-		ARROWS.stream().filter(arrow -> Gdx.input.isKeyJustPressed(arrow.key())).findFirst()
-		        .ifPresent(arrow -> latest = arrow);
-		if (latest == null || !Gdx.input.isKeyPressed(latest.key())) {
+		var justPressed = ARROWS.stream().filter(arrow -> Gdx.input.isKeyJustPressed(arrow.key())).findFirst();
+		// une frappe brève compte, même déjà relâchée
+		if (justPressed.isPresent()) {
+			latest = justPressed.get();
+		} else if (latest == null || !Gdx.input.isKeyPressed(latest.key())) {
 			latest = ARROWS.stream().filter(arrow -> Gdx.input.isKeyPressed(arrow.key())).findFirst().orElse(null);
 		}
 		return Optional.ofNullable(latest).map(Arrow::direction);
