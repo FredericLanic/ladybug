@@ -89,6 +89,33 @@ final class GdxSoundOutput implements SoundOutput {
 	}
 
 	@Override
+	public boolean loop(Sounds sound, float fromSeconds) {
+		var music = musics.get(sound);
+		if (music == null) {
+			return false;
+		}
+		music.setLooping(true);
+		music.play();
+		// la position ne se règle qu'une fois la musique lancée (Android)
+		music.setPosition(fromSeconds);
+		return true;
+	}
+
+	@Override
+	public float positionSeconds(Sounds sound) {
+		var music = musics.get(sound);
+		return music == null ? 0 : music.getPosition();
+	}
+
+	@Override
+	public void setVolume(Sounds sound, float volume) {
+		var music = musics.get(sound);
+		if (music != null) {
+			music.setVolume(volume);
+		}
+	}
+
+	@Override
 	public void pause() {
 		musics.values().stream().filter(Music::isPlaying).forEach(pausedMusics::add);
 		pausedMusics.forEach(Music::pause);

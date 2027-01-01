@@ -26,6 +26,20 @@ public interface SoundOutput {
 
 	void stop(Sounds sound);
 
+	/**
+	 * Lance une musique en boucle.
+	 *
+	 * @param fromSeconds l'endroit de la boucle d'où partir
+	 * @return faux si elle n'a pas pu partir
+	 */
+	boolean loop(Sounds music, float fromSeconds);
+
+	/** @return l'endroit de la boucle en cours, en secondes */
+	float positionSeconds(Sounds music);
+
+	/** @param volume de 0 (muet) à 1 (plein) */
+	void setVolume(Sounds music, float volume);
+
 	/** Suspend tout ce qui joue. */
 	void pause();
 
@@ -46,6 +60,21 @@ public interface SoundOutput {
 
 			@Override
 			public void stop(Sounds sound) {
+				// rien ne joue
+			}
+
+			@Override
+			public boolean loop(Sounds music, float fromSeconds) {
+				return false;
+			}
+
+			@Override
+			public float positionSeconds(Sounds music) {
+				return 0;
+			}
+
+			@Override
+			public void setVolume(Sounds music, float volume) {
 				// rien ne joue
 			}
 

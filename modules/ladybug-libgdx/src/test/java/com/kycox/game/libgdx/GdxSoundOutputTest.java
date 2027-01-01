@@ -81,6 +81,32 @@ class GdxSoundOutputTest {
 	}
 
 	@Test
+	@DisplayName("une musique tourne en boucle depuis l'endroit demandé, à son volume")
+	void aMusicLoopsFromThePlaceAsked() {
+		var output = new GdxSoundOutput(audio, files);
+		when(music.getPosition()).thenReturn(4f);
+
+		assertThat(output.loop(Sounds.JOYFUL_JUNGLE_1, 2f)).isTrue();
+		output.setVolume(Sounds.JOYFUL_JUNGLE_1, 0.5f);
+
+		verify(music).setLooping(true);
+		verify(music).setPosition(2f);
+		verify(music).setVolume(0.5f);
+		assertThat(output.positionSeconds(Sounds.JOYFUL_JUNGLE_1)).isEqualTo(4f);
+	}
+
+	@Test
+	@DisplayName("une musique illisible ne boucle pas")
+	void anUnreadableMusicDoesNotLoop() {
+		when(audio.newMusic(any())).thenThrow(new GdxRuntimeException("unreadable"));
+		var output = new GdxSoundOutput(audio, files);
+
+		assertThat(output.loop(Sounds.JOYFUL_JUNGLE_1, 0)).isFalse();
+		output.setVolume(Sounds.JOYFUL_JUNGLE_1, 1);
+		assertThat(output.positionSeconds(Sounds.JOYFUL_JUNGLE_1)).isZero();
+	}
+
+	@Test
 	@DisplayName("un effet pas encore chargé est signalé comme non joué")
 	void aSoundNotReadyIsReported() {
 		when(effect.play()).thenReturn(-1L);
