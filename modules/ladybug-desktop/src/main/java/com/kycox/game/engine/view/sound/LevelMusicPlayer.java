@@ -19,8 +19,8 @@ package com.kycox.game.engine.view.sound;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 
-import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.presentation.MusicResume;
 
 /**
  * La musique du niveau, en boucle. Les quatre vitesses d'un morceau ont les mêmes mesures : en passant
@@ -33,9 +33,7 @@ class LevelMusicPlayer {
 	private final SoundClips soundClips;
 	/** La vitesse en cours ; {@code null} quand la musique se tait. */
 	private Sounds playing;
-	/** Le dernier morceau arrêté, et la part de sa boucle déjà jouée. */
-	private LevelMusic stoppedTrack;
-	private double stoppedFraction;
+	private final MusicResume resume = new MusicResume();
 
 	LevelMusicPlayer(SoundClips soundClips) {
 		this.soundClips = soundClips;
@@ -49,7 +47,7 @@ class LevelMusicPlayer {
 		}
 		setVolume(clip, ducked);
 		if (music != playing) {
-			clip.setFramePosition(resumeFrame(music, clip));
+			clip.setFramePosition((int) (resume.shareFor(music) * clip.getFrameLength()));
 			clip.loop(Clip.LOOP_CONTINUOUSLY);
 			playing = music;
 		}
@@ -61,15 +59,9 @@ class LevelMusicPlayer {
 			return;
 		}
 		var clip = soundClips.clipOf(music);
-		stoppedTrack = LevelMusic.of(music).orElseThrow();
-		stoppedFraction = (double) (clip.getFramePosition() % clip.getFrameLength()) / clip.getFrameLength();
+		resume.remember(music, (double) (clip.getFramePosition() % clip.getFrameLength()) / clip.getFrameLength());
 		soundClips.stop(music);
 		playing = null;
-	}
-
-	private int resumeFrame(Sounds music, Clip clip) {
-		var sameTrack = LevelMusic.of(music).orElseThrow() == stoppedTrack;
-		return sameTrack ? (int) (stoppedFraction * clip.getFrameLength()) : 0;
 	}
 
 	private static void setVolume(Clip clip, boolean ducked) {
