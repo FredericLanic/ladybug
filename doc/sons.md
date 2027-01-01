@@ -1,6 +1,6 @@
 # Provenance des sons
 
-Hors musiques de niveau et jingle de victoire, tous les sons viennent de [Freesound](https://freesound.org), sous licence
+Hors musiques de niveau, jingle de victoire et jingle de début de niveau, tous les sons viennent de [Freesound](https://freesound.org), sous licence
 **CC0** (domaine public), relevée sur la page de chaque son au moment du
 téléchargement (16/12/2026). Une page se retrouve par
 `https://freesound.org/s/<numéro>/`.
@@ -12,7 +12,6 @@ téléchargement (16/12/2026). Une page se retrouve par
 | `ladybug_eatghost` | 151234 | owlstorm | gulp-1 | |
 | `ladybug_extralife` | 878616 | Qvantor | item-get | |
 | `ladybug_death` | 810426 | midge-f | temple-bowl | glissé du haut vers le bas, 1,5 s |
-| `game_begin_level` | 456966 | FunWithSound | success-fanfare-trumpets | |
 | `ghost_eaten` | 789840 | fartcto | whoosh-short | |
 | `ghost_regenerate` | 876169 | Assetsmith | healing-spell-chime | |
 | `ghost_scared` | 361143 | SkibkaMusic | Heartbeat FX1 (loop) | aperçu MP3 ; un seul battement (0,47 s), mono, crête à -3 dB |
@@ -41,6 +40,12 @@ entières, la suite fondue dans le début (12 ms).
 `ladybug_intermission` est « Race Finish Best (Jingle) » de **MintoDog**, sous licence **CC0**, pris
 sur [OpenGameArt](https://opengameart.org/content/racing-game-finish-jingle) (01/01/2027). Retouche :
 mono, silences coupés, puis complété de silence à 5,2 s : la durée règle la pause entre deux niveaux.
+
+## Jingle de début de niveau
+
+`game_begin_level` vient de l'aperçu des jingles de **MintoDog** (`preview2_jingle.ogg`), sous licence **CC0**,
+pris sur [OpenGameArt](https://opengameart.org/content/racing-game-finish-jingle) (01/01/2027). Retouche : les 6
+premières secondes, mono, fondu à la fin. La durée règle la pause avant le niveau.
 
 ## Format et volume
 
