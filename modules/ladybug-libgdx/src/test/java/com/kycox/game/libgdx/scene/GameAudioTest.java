@@ -82,16 +82,28 @@ class GameAudioTest {
 	}
 
 	@Test
+	@DisplayName("une musique qui n'est plus demandée est coupée, une seule fois")
+	void anUnrequestedMusicIsStoppedOnce() {
+		audio.play(LEVEL_MUSIC, 0);
+		audio.play(List.of(), millis(1));
+		audio.play(List.of(), millis(2));
+
+		verify(output).stop(Sounds.JOYFUL_JUNGLE_1);
+		verify(output, never()).stop(Sounds.PURE_RACEWAY_1);
+	}
+
+	@Test
 	@DisplayName("muet, tout s'arrête et plus rien ne part ; remis, les sons reviennent")
 	void mutedNothingIsPlayed() {
-		audio.toggleMuted();
 		audio.play(LEVEL_MUSIC, 0);
-		verify(output).stop(Sounds.JOYFUL_JUNGLE_1);
-		verify(output, never()).play(Sounds.JOYFUL_JUNGLE_1);
-
 		audio.toggleMuted();
 		audio.play(LEVEL_MUSIC, millis(1));
-		verify(output).play(Sounds.JOYFUL_JUNGLE_1);
+		verify(output).stop(Sounds.JOYFUL_JUNGLE_1);
+		verify(output, times(1)).play(Sounds.JOYFUL_JUNGLE_1);
+
+		audio.toggleMuted();
+		audio.play(LEVEL_MUSIC, millis(2));
+		verify(output, times(2)).play(Sounds.JOYFUL_JUNGLE_1);
 	}
 
 	@Test

@@ -84,8 +84,10 @@ public final class GameAudio {
 		}
 	}
 
+	/** Ne coupe que ce qui a été lancé : la règle redemande l'arrêt des musiques à chaque battement. */
 	private void stop(Sounds sound) {
-		output.stop(sound);
-		endNanos.remove(sound);
+		if (endNanos.remove(sound) != null) {
+			output.stop(sound);
+		}
 	}
 }

@@ -16,19 +16,26 @@
  */
 package com.kycox.game.presentation;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
 
 /**
  * Les règles d'écoute communes aux interfaces : la mort de Ladybug coupe tout, les musiques de début et
- * de fin de niveau se font entendre seules.
+ * de fin de niveau se font entendre seules, et une musique de niveau qui n'est plus demandée se tait.
  */
 public final class SoundRules {
 	/** Les musiques qui coupent tous les autres sons. */
 	private static final Set<Sounds> SOLOS = EnumSet.of(Sounds.GAME_BEGIN_LEVEL, Sounds.LADYBUG_INTERMISSION);
+
+	/** Les musiques de niveau, toutes vitesses : longues, elles ne s'arrêtent pas assez tôt d'elles-mêmes. */
+	private static final Set<Sounds> LEVEL_MUSICS = Arrays.stream(LevelMusic.values())
+	        .flatMap(music -> music.tiers().stream()).collect(Collectors.toUnmodifiableSet());
 
 	/**
 	 * Ce qu'un battement demande au lecteur de sons.
@@ -44,11 +51,24 @@ public final class SoundRules {
 
 	/** @param requested les sons demandés par la photo du battement */
 	public static Orders ordersFor(List<Sounds> requested) {
-		var stopped = EnumSet.noneOf(Sounds.class);
+		return new Orders(stoppedBy(requested), playedAmong(requested));
+	}
+
+	private static Set<Sounds> stoppedBy(List<Sounds> requested) {
+		var stopped = EnumSet.copyOf(LEVEL_MUSICS);
+		stopped.removeAll(requested);
 		if (requested.contains(Sounds.LADYBUG_IS_DYING)) {
 			stopped.addAll(EnumSet.allOf(Sounds.class));
 		}
-		requested.stream().filter(SOLOS::contains).forEach(solo -> stopped.addAll(EnumSet.complementOf(EnumSet.of(solo))));
-		return new Orders(stopped, requested);
+		requested.stream().filter(SOLOS::contains)
+		        .forEach(solo -> stopped.addAll(EnumSet.complementOf(EnumSet.of(solo))));
+		return stopped;
+	}
+
+	/** Pas de musique de niveau sur un battement de mort ou de jingle. */
+	private static List<Sounds> playedAmong(List<Sounds> requested) {
+		var silencesMusic = requested.stream()
+		        .anyMatch(sound -> sound == Sounds.LADYBUG_IS_DYING || SOLOS.contains(sound));
+		return silencesMusic ? requested.stream().filter(sound -> !LEVEL_MUSICS.contains(sound)).toList() : requested;
 	}
 }

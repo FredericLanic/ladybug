@@ -135,6 +135,32 @@ describe('sons de la partie', () => {
     expect(sources[1].stop).not.toHaveBeenCalled();
   });
 
+  it('coupe une musique de niveau qui n’est plus demandée, pas les effets', async () => {
+    const { player, sources } = await unlocked();
+    player.play(['JOYFUL_JUNGLE_1', 'LADYBUG_CHOMP']);
+    player.play(['JOYFUL_JUNGLE_2']);
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    expect(sources[1].stop).not.toHaveBeenCalled();
+    expect(sources[2].stop).not.toHaveBeenCalled();
+  });
+
+  it('ne lance pas une musique de niveau sur un battement de mort ou de jingle', async () => {
+    const { player, started } = await unlocked();
+    player.play(['LADYBUG_IS_DYING', 'JOYFUL_JUNGLE_1']);
+    expect(started()).toStrictEqual([SOUND_URLS.LADYBUG_IS_DYING]);
+  });
+
+  it('oublie une musique encore en chargement quand elle n’est plus demandée', async () => {
+    const audio = fakeAudio();
+    const player = createSoundPlayer(audio.newContext, audio.load);
+    player.unlock();
+    player.play(['JOYFUL_JUNGLE_1']);
+    player.play([]);
+    await loaded();
+
+    expect(audio.sources).toHaveLength(0);
+  });
+
   it('se tait quand le son est coupé, puis reprend', async () => {
     const { player, sources } = await unlocked();
     player.play(['JOYFUL_JUNGLE_1']);

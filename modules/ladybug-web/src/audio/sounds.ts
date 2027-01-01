@@ -60,6 +60,14 @@ export const SOUND_FILES: Record<Sound, string> = {
   MENU_MUSIC: 'menu_music',
 };
 
+/** Les musiques de niveau, toutes vitesses, comme l'énumération Java {@code LevelMusic}. */
+const LEVEL_MUSICS = (Object.keys(SOUND_FILES) as Sound[]).filter((sound) =>
+  /^(JOYFUL_JUNGLE|SKY_BLUE_STREET|PURE_RACEWAY)_/.test(sound),
+);
+
+/** Sur un battement de mort ou de jingle, aucune musique de niveau ne part. */
+const SILENCING: Sound[] = ['LADYBUG_IS_DYING', 'GAME_BEGIN_LEVEL', 'LADYBUG_INTERMISSION'];
+
 // les .wav viennent du module ladybug-core, comme les images
 const FILES = import.meta.glob<string>('../../../ladybug-core/src/main/resources/sound/wav/*.wav', {
   eager: true,
@@ -78,7 +86,8 @@ export const SOUND_URLS = Object.fromEntries(
 
 /**
  * Le lecteur : les mêmes règles qu'au bureau. Un son déjà en cours n'est pas relancé, la mort de
- * Ladybug coupe tout, les musiques de début et de fin de niveau coupent les autres sons.
+ * Ladybug coupe tout, les musiques de début et de fin de niveau coupent les autres sons, et une musique
+ * de niveau qui n'est plus demandée se tait.
  *
  * @param newContext crée la sortie audio, au premier geste du joueur seulement
  * @param load lit un fichier son
@@ -113,6 +122,7 @@ export function createSoundPlayer(
   const stop = (sound: Sound) => {
     playing.get(sound)?.stop();
     playing.delete(sound);
+    waiting.delete(sound);
   };
 
   const stopAllExcept = (kept?: Sound) => {
@@ -184,7 +194,9 @@ export function createSoundPlayer(
       if (sounds.includes('LADYBUG_INTERMISSION')) {
         stopAllExcept('LADYBUG_INTERMISSION');
       }
-      sounds.forEach((sound) => start(audio, sound));
+      LEVEL_MUSICS.filter((music) => !sounds.includes(music)).forEach(stop);
+      const musicSilenced = sounds.some((sound) => SILENCING.includes(sound));
+      sounds.filter((sound) => !(musicSilenced && LEVEL_MUSICS.includes(sound))).forEach((sound) => start(audio, sound));
     },
 
     stop: () => stopAllExcept(),
