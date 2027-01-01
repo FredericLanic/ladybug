@@ -153,11 +153,21 @@ final class StreamedMusic {
 			}
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
-		} catch (GdxRuntimeException e) {
+		} catch (GdxRuntimeException | IllegalArgumentException | IllegalStateException e) {
+			// comme à l'ouverture : une exception sortie du fil fermerait l'application Android
 			logger.warn("The level music stopped: {}", e.toString());
 			forgetLoops();
 		} finally {
+			release(device);
+		}
+	}
+
+	/** Sur Android, fermer une sortie perdue peut échouer à son tour : rien ne doit sortir du fil. */
+	private static void release(AudioDevice device) {
+		try {
 			device.dispose();
+		} catch (GdxRuntimeException | IllegalStateException e) {
+			logger.warn("Cannot release the audio stream: {}", e.toString());
 		}
 	}
 

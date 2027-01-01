@@ -134,13 +134,13 @@ class StreamedMusicTest {
 	@Test
 	@DisplayName("si l'écriture échoue, la sortie est libérée et le jeu continue sans musique")
 	void aFailedWriteSilencesTheMusic() {
-		device.failing = true;
-		start(sound -> wav(rampOfOneSecond()));
+		assertSilentAfter(new GdxRuntimeException("device lost"));
+	}
 
-		await(() -> music.loop(LOOP, 0));
-		await(() -> device.disposed);
-
-		assertThat(music.loop(LOOP, 0)).isFalse();
+	@Test
+	@DisplayName("une erreur d'AudioTrack à l'écriture, sur Android, fait de même")
+	void anAndroidWriteErrorSilencesTheMusic() {
+		assertSilentAfter(new IllegalStateException("track released"));
 	}
 
 	@Test
@@ -174,6 +174,34 @@ class StreamedMusicTest {
 
 			assertThat(music.loop(LOOP, 0)).isFalse();
 		}
+	}
+
+	@Test
+	@DisplayName("sur Android, fermer une sortie perdue échoue aussi : rien ne sort du fil")
+	void aFailedReleaseDoesNotEscapeTheThread() {
+		var escaped = new AtomicReference<Throwable>();
+		var previous = Thread.getDefaultUncaughtExceptionHandler();
+		Thread.setDefaultUncaughtExceptionHandler((thread, error) -> escaped.set(error));
+		try {
+			device.releaseFailure = new IllegalStateException("stop() on an uninitialized track");
+			assertSilentAfter(new IllegalStateException("track released"));
+			music.dispose(); // attend la fin du fil
+
+			assertThat(escaped.get()).isNull();
+		} finally {
+			Thread.setDefaultUncaughtExceptionHandler(previous);
+		}
+	}
+
+	/** L'écriture lève l'erreur donnée : la sortie est libérée et plus aucune boucle ne part. */
+	private void assertSilentAfter(RuntimeException failure) {
+		device.failure = failure;
+		start(sound -> wav(rampOfOneSecond()));
+
+		await(() -> music.loop(LOOP, 0));
+		await(() -> device.disposed);
+
+		await(() -> !music.loop(LOOP, 0));
 	}
 
 	private void start(Function<Sounds, InputStream> files) {
@@ -221,13 +249,14 @@ class StreamedMusicTest {
 		private final AtomicReference<short[]> first = new AtomicReference<>();
 		private final AtomicInteger writes = new AtomicInteger();
 		private volatile boolean disposed;
-		private volatile boolean failing;
+		private volatile RuntimeException failure;
+		private volatile RuntimeException releaseFailure;
 		private int latency = 1024;
 
 		@Override
 		public void writeSamples(short[] samples, int offset, int count) {
-			if (failing) {
-				throw new GdxRuntimeException("device lost");
+			if (failure != null) {
+				throw failure;
 			}
 			first.compareAndSet(null, Arrays.copyOfRange(samples, offset, offset + count));
 			writes.incrementAndGet();
@@ -246,6 +275,9 @@ class StreamedMusicTest {
 		@Override
 		public void dispose() {
 			disposed = true;
+			if (releaseFailure != null) {
+				throw releaseFailure;
+			}
 		}
 
 		@Override
