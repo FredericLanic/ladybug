@@ -156,6 +156,11 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - libGDX ne dit pas si un son joue encore : `GameAudio` déduit sa fin de sa durée.
 - Le bouton muet est à côté de celui des commandes ; sur PC, il demande une fenêtre agrandie en hauteur.
 
+**Faits et écarts d'A5d et A5e**
+- Vibration de 200 ms à chaque vie perdue, même son coupé.
+- Le « fantôme OXiane » est le logo OX (un O au-dessus d'un X) : icône redessinée en vectoriel, blanche sur bleu nuit. Droits à régler avant le Play Store.
+- Écran de démarrage aux mêmes couleurs ; le gel d'environ 1,4 s n'est pas remesuré (à faire en A5g).
+
 ### A6 — répétition
 - Partie complète sur le A06, avec les deux commandes ; projection par câble avec `scrcpy` ; secours : version libGDX PC et vidéo enregistrée la veille.
 - Installation par le public depuis le test interne **si le compte est prêt** ; la démo n'en dépend pas.
