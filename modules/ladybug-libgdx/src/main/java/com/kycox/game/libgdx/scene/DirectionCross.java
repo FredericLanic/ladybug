@@ -28,7 +28,7 @@ import java.util.stream.Stream;
 import com.kycox.game.tools.Position;
 
 /** La croix : la direction vient de la place du doigt autour de son centre. */
-final class DirectionCross implements TouchControl {
+final class DirectionCross {
 	/** En deçà, le doigt est au centre et ne demande rien. */
 	static final float DEAD_ZONE = 25;
 	/** Au-delà, il n'est plus sur la croix. */
@@ -51,8 +51,7 @@ final class DirectionCross implements TouchControl {
 		this.centre = centre;
 	}
 
-	@Override
-	public Optional<Position> press(Point at) {
+	Optional<Position> press(Point at) {
 		var dx = at.x() - centre.x();
 		var dy = at.y() - centre.y();
 		var far = Math.max(Math.abs(dx), Math.abs(dy));
@@ -63,18 +62,11 @@ final class DirectionCross implements TouchControl {
 		return Optional.of(pressed);
 	}
 
-	@Override
-	public Optional<Position> drag(Point at) {
-		return press(at);
-	}
-
-	@Override
-	public void release() {
+	void release() {
 		pressed = null;
 	}
 
-	@Override
-	public List<Stroke> drawing() {
+	List<Stroke> drawing() {
 		return Stream.of(POINT_UP, POINT_DOWN, POINT_LEFT, POINT_RIGHT).flatMap(this::arm).toList();
 	}
 

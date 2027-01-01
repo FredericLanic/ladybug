@@ -142,13 +142,27 @@ class SceneBuilderTest {
 	@DisplayName("au départ, le niveau, prêt, puis le décompte ; à la fin, le résultat")
 	void messagesInTheMiddle() {
 		for (var step : OpeningStep.values()) {
-			var expected = List.of("Niveau 1", "Prêt", "3", "2", "1", "");
+			var expected = List.of("Niveau 1", "Prêt ?", "3", "2", "1", "");
 			var texts = build(Snapshots.opening(step), 0).labels().stream().skip(1).map(Label::text).toList();
 			assertThat(String.join("", texts)).isEqualTo(expected.get(step.ordinal()));
 		}
 		assertThat(message(GameStatus.GAME_WON)).isEqualTo("Gagné !");
 		assertThat(message(GameStatus.GAME_END)).isEqualTo("Partie terminée");
 		assertThat(message(GameStatus.PROGRAM_PRESENTATION)).isEqualTo("Touchez ou Entrée pour rejouer");
+	}
+
+	@Test
+	@DisplayName("les messages sont blancs, ceux du départ plus grands que les annonces")
+	void messagesAreSizedAsOnTheWebPage() {
+		var opening = build(Snapshots.opening(OpeningStep.THREE), 0);
+		var announcement = build(Snapshots.snapshot(GameStatus.GAME_END, Snapshots.maze(Snapshots.corridor()),
+		        ladybug(pixels(0)), List.of()), 0);
+
+		var countdown = opening.labels().get(1);
+		assertThat(countdown.color()).isEqualTo(0xffffff);
+		assertThat(countdown.size()).isEqualTo(new TextSize(opening.height() * 0.10f, opening.width() * 0.95f));
+		assertThat(announcement.labels().get(1).size().em()).isEqualTo(announcement.height() * 0.06f);
+		assertThat(opening.labels().get(0).size().em()).isEqualTo(21);
 	}
 
 	private String message(GameStatus status) {

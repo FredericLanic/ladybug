@@ -16,25 +16,17 @@
  */
 package com.kycox.game.libgdx.scene;
 
-/** Un bouton arrondi sous le jeu. */
-record PadButton(Point centre) {
-	static final float HALF_WIDTH = 170;
-	static final float HEIGHT = 64;
+/** Une icône ronde à côté de la croix. */
+record OptionButton(Point centre) {
+	static final float SIZE = 100;
 	private static final int BACKGROUND_COLOR = 0x24305c;
-	private static final int TEXT_COLOR = 0xffffff;
 
 	boolean contains(Point at) {
-		return Math.abs(at.x() - centre.x()) <= HALF_WIDTH && Math.abs(at.y() - centre.y()) <= HEIGHT / 2;
+		return !centre.isFartherThan(SIZE / 2, at);
 	}
 
-	/** Un trait épais aux bouts ronds sert de fond. */
+	/** Un trait sans longueur aux bouts ronds fait le disque. */
 	Stroke background() {
-		var half = HALF_WIDTH - HEIGHT / 2;
-		return new Stroke(new Segment(centre.x() - half, centre.y(), centre.x() + half, centre.y()), HEIGHT,
-		        BACKGROUND_COLOR);
-	}
-
-	Label label(String text) {
-		return new Label(text, centre.x(), centre.y(), TEXT_COLOR);
+		return new Stroke(new Segment(centre.x(), centre.y(), centre.x(), centre.y()), SIZE, BACKGROUND_COLOR);
 	}
 }

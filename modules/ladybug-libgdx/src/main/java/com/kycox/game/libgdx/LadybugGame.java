@@ -109,7 +109,7 @@ public final class LadybugGame extends ApplicationAdapter {
 		canvas.begin(viewport.getCamera().combined);
 		canvas.drawBackground(scene.width(), scene.totalHeight());
 		painter.paint(scene);
-		painter.paint(session.touchPad().drawing());
+		painter.paintControls(session.touchPad().drawing());
 		canvas.end();
 	}
 

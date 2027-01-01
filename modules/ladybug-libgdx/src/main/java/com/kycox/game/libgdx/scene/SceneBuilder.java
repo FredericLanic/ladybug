@@ -83,8 +83,17 @@ final class SceneBuilder {
 
 	/** La même scène, le message du milieu remplacé par celui de la pause. */
 	Scene paused(Scene scene) {
+		return withLabels(scene, hud.paused(scene.labels(), scene.width(), scene.height()));
+	}
+
+	/** La même scène avant la première partie, qui invite à la commencer. */
+	Scene welcome(Scene scene) {
+		return withLabels(scene, hud.welcome(scene.labels(), scene.width(), scene.height()));
+	}
+
+	private static Scene withLabels(Scene scene, List<Label> labels) {
 		return new Scene(scene.width(), scene.height(), scene.walls(), scene.floor(), scene.doors(), scene.dots(),
-		        scene.pictures(), hud.paused(scene.labels(), scene.width(), scene.height()));
+		        scene.pictures(), labels);
 	}
 
 	/** Le labyrinthe déguisé, corrigé par les vraies cases des zones révélées et de leur entourage. */

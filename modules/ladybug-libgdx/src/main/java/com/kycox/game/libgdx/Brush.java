@@ -16,6 +16,8 @@
  */
 package com.kycox.game.libgdx;
 
+import com.kycox.game.libgdx.scene.Label;
+
 /** Les gestes de base du dessin, en pixels, l'axe vertical vers le bas. Les couleurs sont en 0xRRVVBB. */
 interface Brush {
 	/** Un trait épais aux bouts arrondis. */
@@ -26,6 +28,6 @@ interface Brush {
 	/** Une image des ressources, centrée en ce point. */
 	void image(String path, float x, float y, float alpha);
 
-	/** Un texte centré en ce point. */
-	void text(String text, float x, float y, int color);
+	/** Un texte centré sur son point, avec son ombre. */
+	void text(Label label);
 }

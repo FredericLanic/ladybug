@@ -36,6 +36,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
@@ -43,15 +45,20 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.GdxNativesLoader;
+import com.kycox.game.libgdx.scene.Label;
+import com.kycox.game.libgdx.scene.TextSize;
 
 /** Le pinceau réel, avec de faux objets libGDX : aucune carte graphique. */
 class GdxCanvasTest {
 	private final SpriteBatch batch = mock(SpriteBatch.class);
 	private final ShapeRenderer shapes = mock(ShapeRenderer.class);
 	private final BitmapFont font = mock(BitmapFont.class);
+	private final BitmapFontData fontData = mock(BitmapFontData.class);
+	private final GlyphLayout layout = mock(GlyphLayout.class);
 	private final Texture texture = mock(Texture.class);
 	private final List<FrameBuffer> buffers = new ArrayList<>();
-	private final GdxCanvas canvas = new GdxCanvas(batch, shapes, font, new Images(path -> texture), this::buffer);
+	private final GdxCanvas canvas = new GdxCanvas(batch, shapes, font, layout,
+	        new Images(path -> texture), this::buffer);
 
 	private FrameBuffer buffer(int width, int height) {
 		var buffer = mock(FrameBuffer.class);
@@ -111,6 +118,7 @@ class GdxCanvasTest {
 	@BeforeEach
 	void useAFakeGraphicsCard() {
 		Gdx.gl = mock(GL20.class);
+		when(font.getData()).thenReturn(fontData);
 		when(texture.getWidth()).thenReturn(46);
 		when(texture.getHeight()).thenReturn(46);
 	}
@@ -151,14 +159,29 @@ class GdxCanvasTest {
 	}
 
 	@Test
-	@DisplayName("un texte est centré sur son point")
-	void aTextIsCentred() {
+	@DisplayName("un texte est centré sur son point, à la taille demandée, par-dessus son ombre noire")
+	void aTextIsCentredOverItsShadow() {
 		when(font.getCapHeight()).thenReturn(10f);
+		layout.width = 90;
 
-		canvas.text("Vies 3", 50, 60, 0x00ff00);
+		canvas.text(new Label("Vies 3", 50, 60, new TextSize(56, 100), 0x00ff00));
 
-		verify(font).setColor(0, 1, 0, 1);
-		verify(font).draw(batch, "Vies 3", 50, 55, 0, Align.center, false);
+		verify(fontData).setScale(0.5f);
+		var order = inOrder(font);
+		order.verify(font).setColor(0, 0, 0, 1);
+		order.verify(font).draw(batch, "Vies 3", 50 + 56 * 0.05f, 60 + 56 * 0.05f - 5, 0, Align.center, false);
+		order.verify(font).setColor(0, 1, 0, 1);
+		order.verify(font).draw(batch, "Vies 3", 50, 55, 0, Align.center, false);
+	}
+
+	@Test
+	@DisplayName("un texte trop long est réduit à sa largeur")
+	void aLongTextIsShrunk() {
+		layout.width = 400;
+
+		canvas.text(new Label("Touchez ou Entrée pour rejouer", 50, 60, new TextSize(56, 100), 0xffffff));
+
+		verify(fontData).setScale(0.125f);
 	}
 
 	@Test
