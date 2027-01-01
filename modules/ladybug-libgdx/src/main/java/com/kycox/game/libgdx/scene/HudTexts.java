@@ -22,6 +22,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.snapshot.LivesSnapshot;
@@ -31,7 +32,14 @@ final class HudTexts {
 	/** La hauteur du bandeau, en pixels. */
 	static final int BANNER_HEIGHT = BLOCK_SIZE;
 	private static final int WHITE = 0xffffff;
-	private static final int GOLD = 0xffd700;
+	/**
+	 * La taille des messages, en part de la hauteur du labyrinthe. La page web donne 15 % au départ, jugé trop grand
+	 * sur le téléphone ; les annonces gardent sa part de 6 %.
+	 */
+	private static final float OPENING_SHARE = 0.10f;
+	private static final float ANNOUNCEMENT_SHARE = 0.06f;
+	/** La part de la largeur qu'un texte ne dépasse pas. */
+	private static final float WIDTH_SHARE = 0.95f;
 
 	private final LadybugMessagesBundle messages;
 
@@ -44,17 +52,35 @@ final class HudTexts {
 		var lives = snapshot.lives().stream().mapToInt(LivesSnapshot::leftLifes).sum();
 		var banner = String.join("     ", text("hud.level", snapshot.numLevel()), text("hud.score", snapshot.score()),
 		        text("hud.lives", lives));
-		labels.add(new Label(banner, width / 2f, height + BANNER_HEIGHT / 2f, WHITE));
+		labels.add(new Label(banner, width / 2f, height + BANNER_HEIGHT / 2f, sizeOf(TextSize.SMALL_EM, width), WHITE));
 		var message = messageOf(snapshot);
 		if (!message.isEmpty()) {
-			labels.add(new Label(message, width / 2f, height / 2f, GOLD));
+			var share = snapshot.status() == GameStatus.LEVEL_STARTING ? OPENING_SHARE : ANNOUNCEMENT_SHARE;
+			labels.add(middle(message, width, height, share));
 		}
 		return labels;
 	}
 
 	/** Le bandeau reste ; l'invitation à reprendre prend la place du message. */
 	List<Label> paused(List<Label> labels, int width, int height) {
-		return List.of(labels.get(0), new Label(text("hud.pause"), width / 2f, height / 2f, GOLD));
+		return announcing("hud.pause", labels, width, height);
+	}
+
+	/** Le bandeau reste ; l'invitation à commencer prend la place de celle à rejouer. */
+	List<Label> welcome(List<Label> labels, int width, int height) {
+		return announcing("hud.start", labels, width, height);
+	}
+
+	private List<Label> announcing(String key, List<Label> labels, int width, int height) {
+		return List.of(labels.get(0), middle(text(key), width, height, ANNOUNCEMENT_SHARE));
+	}
+
+	private static Label middle(String message, int width, int height, float share) {
+		return new Label(message, width / 2f, height / 2f, sizeOf(height * share, width), WHITE);
+	}
+
+	private static TextSize sizeOf(float em, int width) {
+		return new TextSize(em, width * WIDTH_SHARE);
 	}
 
 	private String messageOf(GameSnapshot snapshot) {

@@ -22,42 +22,60 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.kycox.game.libgdx.scene.Label;
 
 /** Le pinceau réel : les formes et les images, que libGDX dessine par lots séparés. */
 final class GdxCanvas implements Canvas {
 	/** Assez pour les traits fins des murs ; les traits larges en demandent davantage. */
 	private static final int FEWEST_ROUND_END_SIDES = 8;
-	private static final float FONT_SCALE = 1.4f;
+	/** La police dessinée par {@code doc/police/GeneratePolice.java}, et le cadratin auquel elle l'est. */
+	private static final String FONT = "fonts/ladybug-bold";
+	private static final float FONT_EM = 112;
+	/** Le décalage de l'ombre noire, en part du cadratin. */
+	private static final float SHADOW_SHARE = 0.05f;
 
 	private final SpriteBatch batch;
 	private final ShapeRenderer shapes;
 	private final BitmapFont font;
+	private final GlyphLayout layout;
 	private final Images images;
 	private final BiFunction<Integer, Integer, FrameBuffer> buffers;
 	private FrameBuffer background;
 
-	GdxCanvas(SpriteBatch batch, ShapeRenderer shapes, BitmapFont font, Images images,
+	GdxCanvas(SpriteBatch batch, ShapeRenderer shapes, BitmapFont font, GlyphLayout layout, Images images,
 	        BiFunction<Integer, Integer, FrameBuffer> buffers) {
 		this.batch = batch;
 		this.shapes = shapes;
 		this.font = font;
+		this.layout = layout;
 		this.images = images;
 		this.buffers = buffers;
 	}
 
-	/** Le pinceau de la fenêtre ouverte, avec la police fournie par libGDX. */
+	/** Le pinceau de la fenêtre ouverte. */
 	static Canvas create() {
-		var font = new BitmapFont(true);
-		font.getData().setScale(FONT_SCALE);
-		return new GdxCanvas(new SpriteBatch(), new ShapeRenderer(), font, new Images(),
+		return new GdxCanvas(new SpriteBatch(), new ShapeRenderer(), loadFont(), new GlyphLayout(), new Images(),
 		        (width, height) -> new FrameBuffer(Pixmap.Format.RGB888, width, height, false));
+	}
+
+	/** Les images réduites de la police évitent le crénelage des petits textes. */
+	private static BitmapFont loadFont() {
+		var texture = new Texture(Gdx.files.classpath(FONT + ".png"), true);
+		texture.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+		var font = new BitmapFont(Gdx.files.classpath(FONT + ".fnt"), new TextureRegion(texture), true);
+		font.setOwnsTexture(true);
+		font.setUseIntegerPositions(false);
+		return font;
 	}
 
 	@Override
@@ -92,10 +110,14 @@ final class GdxCanvas implements Canvas {
 	}
 
 	@Override
-	public void text(String text, float x, float y, int color) {
+	public void text(Label label) {
 		imagesMode();
-		font.setColor(red(color), green(color), blue(color), 1);
-		font.draw(batch, text, x, y - font.getCapHeight() / 2, 0, Align.center, false);
+		fitFont(label);
+		var shadow = label.size().em() * SHADOW_SHARE;
+		font.setColor(0, 0, 0, 1);
+		write(label, shadow, shadow);
+		font.setColor(red(label.color()), green(label.color()), blue(label.color()), 1);
+		write(label, 0, 0);
 	}
 
 	@Override
@@ -136,6 +158,21 @@ final class GdxCanvas implements Canvas {
 		shapes.dispose();
 		font.dispose();
 		images.dispose();
+	}
+
+	/** La taille demandée, réduite si le texte dépasse sa largeur. */
+	private void fitFont(Label label) {
+		var scale = label.size().em() / FONT_EM;
+		font.getData().setScale(scale);
+		layout.setText(font, label.text());
+		if (layout.width > label.size().maxWidth()) {
+			font.getData().setScale(scale * label.size().maxWidth() / layout.width);
+		}
+	}
+
+	private void write(Label label, float dx, float dy) {
+		font.draw(batch, label.text(), label.x() + dx, label.y() + dy - font.getCapHeight() / 2, 0, Align.center,
+		        false);
 	}
 
 	/** Garde la même image tant que sa taille convient. */

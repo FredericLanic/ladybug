@@ -161,6 +161,13 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - Le « fantôme OXiane » est le logo OX (un O au-dessus d'un X) : icône redessinée en vectoriel, blanche sur bleu nuit. Droits à régler avant le Play Store.
 - Écran de démarrage aux mêmes couleurs ; le gel d'environ 1,4 s n'est pas remesuré (à faire en A5g).
 
+**Essai d’A5g et retouches (01/01/2027, PR des textes et commandes)**
+- Essais à la main réussis : icône, vibration (son allumé et coupé), pause au décompte et à l’agonie, partie finie puis relancée. Restent : veille, retour à l’accueil, touche Retour, mode sombre, muet conservé, mesure du démarrage.
+- Textes : police Droid Sans Bold (dessinée par `doc/police/GeneratePolice.java`), blancs avec ombre ; départ à 10 % de la hauteur du labyrinthe (15 % comme le web jugé trop grand), annonces à 6 %.
+- Commandes : croix seule ; glissement et bouton de choix supprimés ; icônes pause à gauche et son à droite. Sans place sous le jeu (tablette), plus de commande au doigt : à traiter en P4.
+- La première partie attend un toucher ou Entrée (`hud.start`).
+- **Changement de plan** : l’intro C’hoari Kylo passe de P1 à A5 (logo au lancement, puis animation comme le web).
+
 **A5f (01/01/2027)** : `android.yml` construit l'application sur Linux ; il se déclenche quand changent `android/`, le cœur, presentation, libgdx ou les fichiers Maven, et n'est pas exigé pour fusionner.
 
 **Icône refaite (01/01/2027)** : le logo OX seul ne convenait pas à Frédéric. L'icône montre Ladybug en bleu entourée des quatre fantômes pastel à bandana (`res/drawable/app_icon.xml`). Avant le Play Store : elle ressemble de près à un jeu d'arcade connu, risque de refus à vérifier, avec les droits sur le logo OX.

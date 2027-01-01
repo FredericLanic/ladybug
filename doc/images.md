@@ -14,6 +14,7 @@ droit qui n'est **pas** établi : à traiter avant la mise en ligne.
 | Décor `redLines` | `images/level/redLines/` | non notée | à confirmer |
 | `Teleportation.png` et `empty.png` | racine de `images/` | de Frédéric Lanic | réglé (GPL v3) |
 | Police | `fonts/font-pacfont/pac-font.ttf` (bureau) | [PacFont sur dafont](https://www.dafont.com/pacfont.font) | à régler : aucune licence jointe au dépôt |
+| Police des textes libGDX et Android | `modules/ladybug-libgdx/src/main/resources/fonts/` | caractères de Droid Sans Bold (Google, livrée avec Android Studio), dessinés par `doc/police/GeneratePolice.java` | réglé : licence Apache 2.0 (inscrite dans le fichier, texte joint dans le même dossier), compatible avec la GPL v3 |
 | Anciens fruits | historique Git | retouche d'un visuel Dribbble | retirés du dépôt ; encore visibles dans son historique |
 
 Les sons ont leur propre page : [sons.md](sons.md).

@@ -59,22 +59,18 @@ public final class GameSession {
 	        LongSupplier nanoClock) {
 		this.systemClock = nanoClock;
 		this.sceneBuilder = new SceneBuilder(messages);
-		this.touchPad = new TouchPad(messages, audio);
+		this.touchPad = new TouchPad(audio, this::isPaused, this::togglePause);
 		this.game = GameAssembly.assemble(new AssemblySettings(saveDirectory, workingDirectory, messages,
 		        (model, snapshot) -> receive(snapshot)));
 		this.loop = new GameLoop(game.model(), this::gameTime);
 	}
 
-	/** Joue les battements dus, et lance la première partie dès que le jeu est prêt. */
+	/** Joue les battements dus. La première partie attend, comme les suivantes, que le joueur la demande. */
 	public void update() {
 		if (isPaused()) {
 			return;
 		}
 		loop.wakeUp();
-		if (!firstGameStarted && game.model().isProgramPresentation()) {
-			firstGameStarted = true;
-			startSolo();
-		}
 	}
 
 	/** Vrai de la première partie lancée jusqu'au retour à l'écran d'attente. */
@@ -105,6 +101,14 @@ public final class GameSession {
 			resume();
 		} else {
 			restart();
+		}
+	}
+
+	private void togglePause() {
+		if (isPaused()) {
+			resume();
+		} else {
+			pause();
 		}
 	}
 
@@ -144,7 +148,14 @@ public final class GameSession {
 		var now = gameTime();
 		var animation = poses.at(motion.target().ladybugs(), TimeUnit.NANOSECONDS.toMillis(now));
 		var scene = sceneBuilder.build(motion, animation, now);
-		return isPaused() ? sceneBuilder.paused(scene) : scene;
+		if (isPaused()) {
+			return sceneBuilder.paused(scene);
+		}
+		return isBeforeTheFirstGame() ? sceneBuilder.welcome(scene) : scene;
+	}
+
+	private boolean isBeforeTheFirstGame() {
+		return !firstGameStarted && game.model().isProgramPresentation();
 	}
 
 	/** L'heure de la partie : celle du poste, arrêtée pendant les pauses. */
@@ -168,5 +179,6 @@ public final class GameSession {
 		model.chooseLadybugCount(1);
 		model.setMultiPlayers(false);
 		model.startGame();
+		firstGameStarted = true;
 	}
 }

@@ -31,6 +31,7 @@ import com.kycox.game.libgdx.scene.Label;
 import com.kycox.game.libgdx.scene.Picture;
 import com.kycox.game.libgdx.scene.Scene;
 import com.kycox.game.libgdx.scene.Segment;
+import com.kycox.game.libgdx.scene.TextSize;
 import com.kycox.game.presentation.WallStroke;
 
 class ScenePainterTest {
@@ -56,8 +57,8 @@ class ScenePainterTest {
 		}
 
 		@Override
-		public void text(String text, float x, float y, int color) {
-			calls.add("text " + text);
+		public void text(Label label) {
+			calls.add("text " + label.text());
 		}
 	}
 
@@ -66,7 +67,7 @@ class ScenePainterTest {
 	private void paint(List<DoorFace> doors) {
 		new ScenePainter(brush).paint(new Scene(48, 48, List.of(), List.of(new Picture("floor", 0, 0, 1)), doors,
 		        List.of(new Dot(1, 1, 2, 0)), List.of(new Picture("ghost", 0, 0, 1)),
-		        List.of(new Label("score", 0, 0, 0))));
+		        List.of(new Label("score", 0, 0, new TextSize(21, 40), 0))));
 	}
 
 	private void paintWalls(WallStroke wall) {

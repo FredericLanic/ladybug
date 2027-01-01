@@ -49,6 +49,22 @@ class GameSessionTest {
 		return new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
 	}
 
+	/** Une session dont le joueur a touché l'écran d'accueil. */
+	private GameSession startedSession() {
+		var session = session();
+		var beat = 0;
+		do {
+			run(session, 1);
+		} while (++beat < 400 && !invites(session, "commencer"));
+		session.confirm();
+		return session;
+	}
+
+	private static boolean invites(GameSession session, String verb) {
+		return session.scene().labels().stream()
+		        .anyMatch(label -> label.text().equals("Touchez ou Entrée pour " + verb));
+	}
+
 	private void run(GameSession session, int beats) {
 		for (var beat = 0; beat < beats; beat++) {
 			session.update();
@@ -64,7 +80,7 @@ class GameSessionTest {
 	@Test
 	@DisplayName("la première partie commence avec trois vies")
 	void theFirstGameStartsWithThreeLives() {
-		var session = session();
+		var session = startedSession();
 
 		run(session, 200);
 
@@ -74,7 +90,7 @@ class GameSessionTest {
 	@Test
 	@DisplayName("la partie démarre seule, et Ladybug suit la flèche")
 	void theGameStartsAndFollowsTheArrow() {
-		var session = session();
+		var session = startedSession();
 		run(session, 200);
 		var start = ladybugOf(session.scene());
 
@@ -92,7 +108,7 @@ class GameSessionTest {
 	@Test
 	@DisplayName("relancer pendant une partie ne change rien ; après elle, une nouvelle commence")
 	void restartOnlyOnceTheGameIsOver() {
-		var session = session();
+		var session = startedSession();
 		run(session, 200);
 		var before = session.scene().labels().get(0);
 
@@ -111,16 +127,17 @@ class GameSessionTest {
 	}
 
 	@Test
-	@DisplayName("un glissement dirige Ladybug")
-	void aSwipeSteersTheLadybug() {
-		var session = session();
+	@DisplayName("la croix dirige Ladybug")
+	void theCrossSteersTheLadybug() {
+		var session = startedSession();
+		session.touchPad().layout(720, 768, 1557);
 		run(session, 200);
 		var start = ladybugOf(session.scene());
 		var touch = new TouchCommands(session);
 
-		for (var x : new float[] { 200, 100, 300 }) {
-			touch.press(new Point(x, 400));
-			touch.drag(new Point(x - 100, 400));
+		// à gauche, à droite puis en haut du centre de la croix
+		for (var arm : new Point[] { new Point(240, 1162), new Point(480, 1162), new Point(360, 1042) }) {
+			touch.press(arm);
 			touch.release();
 			run(session, 10);
 		}
@@ -129,18 +146,17 @@ class GameSessionTest {
 	}
 
 	@Test
-	@DisplayName("la partie finie, un toucher en lance une autre ; sur le bouton, il ne change que la commande")
+	@DisplayName("la partie finie, un toucher en lance une autre ; sur une icône, il n'en lance pas")
 	void aTapStartsAgain() {
-		var session = session();
+		var session = startedSession();
 		session.touchPad().layout(720, 768, 1557);
 		var touch = new TouchCommands(session);
 		run(session, 200);
 		for (var beat = 0; beat < 40_000 && !isWaiting(session); beat++) {
 			run(session, 1);
 		}
-		var button = session.touchPad().drawing().labels().get(0);
-
-		touch.press(new Point(button.x(), button.y()));
+		// l'icône du son
+		touch.press(new Point(638.5f, 1162));
 		run(session, 2);
 		assertThat(isWaiting(session)).isTrue();
 
@@ -157,7 +173,7 @@ class GameSessionTest {
 	@DisplayName("en pause, rien ne bouge, décompte compris ; à la reprise, la partie continue d'où elle était")
 	void aPauseFreezesEverything() {
 		for (var beatsBefore : new int[] { 40, 200 }) {
-			var session = session();
+			var session = startedSession();
 			run(session, beatsBefore);
 			var before = session.scene();
 
@@ -177,6 +193,23 @@ class GameSessionTest {
 	}
 
 	@Test
+	@DisplayName("au lancement, la partie attend que le joueur touche l'écran")
+	void theFirstGameWaitsForATouch() {
+		var session = session();
+		var touch = new TouchCommands(session);
+		run(session, 400);
+
+		assertThat(session.isPlaying()).isFalse();
+		assertThat(invites(session, "commencer")).isTrue();
+
+		touch.press(new Point(100, 100));
+		touch.release();
+		run(session, 2);
+
+		assertThat(session.isPlaying()).isTrue();
+	}
+
+	@Test
 	@DisplayName("sur l'écran d'attente, il n'y a rien à mettre en pause")
 	void noPauseOutsideAGame() {
 		var session = session();
@@ -190,7 +223,7 @@ class GameSessionTest {
 	@Test
 	@DisplayName("un simple toucher reprend la partie au lever du doigt, sans diriger")
 	void theResumingTouchDoesNotSteer() {
-		var session = spy(session());
+		var session = spy(startedSession());
 		run(session, 200);
 		var touch = new TouchCommands(session);
 		session.pause();
@@ -207,7 +240,7 @@ class GameSessionTest {
 	@Test
 	@DisplayName("un geste annulé, ou qui glisse, ne reprend pas la partie")
 	void aCancelledOrSlidingGestureDoesNotResume() {
-		var session = session();
+		var session = startedSession();
 		run(session, 200);
 		var touch = new TouchCommands(session);
 		session.pause();
@@ -226,7 +259,7 @@ class GameSessionTest {
 	@Test
 	@DisplayName("un geste annulé ne lance pas de nouvelle partie")
 	void aCancelledGestureDoesNotStartAGame() {
-		var session = session();
+		var session = startedSession();
 		var touch = new TouchCommands(session);
 		run(session, 200);
 		for (var beat = 0; beat < 40_000 && !isWaiting(session); beat++) {
@@ -244,7 +277,7 @@ class GameSessionTest {
 	@Test
 	@DisplayName("la pause fige aussi l'agonie")
 	void aPauseFreezesTheAgony() {
-		var session = session();
+		var session = startedSession();
 		run(session, 200);
 		for (var beat = 0; beat < 40_000 && !ladybugOf(session.scene()).path().contains("ladybugUp4"); beat++) {
 			run(session, 1);
@@ -263,7 +296,7 @@ class GameSessionTest {
 	@Test
 	@DisplayName("la partie fait entendre son début de niveau, et la pause suspend le son")
 	void theGameIsHeard() {
-		var session = session();
+		var session = startedSession();
 		var output = mock(SoundOutput.class);
 		session.audio().connect(output, MutePreference.forgetful());
 		run(session, 200);
@@ -277,6 +310,6 @@ class GameSessionTest {
 	}
 
 	private static boolean isWaiting(GameSession session) {
-		return session.scene().labels().stream().anyMatch(label -> label.text().equals("Touchez ou Entrée pour rejouer"));
+		return invites(session, "rejouer");
 	}
 }

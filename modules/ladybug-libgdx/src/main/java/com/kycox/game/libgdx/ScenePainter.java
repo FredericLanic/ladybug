@@ -18,12 +18,11 @@ package com.kycox.game.libgdx;
 
 import java.util.List;
 
-import com.kycox.game.libgdx.scene.ControlsDrawing;
 import com.kycox.game.libgdx.scene.DoorFace;
-import com.kycox.game.libgdx.scene.Label;
 import com.kycox.game.libgdx.scene.Picture;
 import com.kycox.game.libgdx.scene.Scene;
 import com.kycox.game.libgdx.scene.Segment;
+import com.kycox.game.libgdx.scene.Stroke;
 import com.kycox.game.presentation.WallStroke;
 
 /** Décide quoi dessiner, calque par calque ; le pinceau sait comment. */
@@ -52,17 +51,12 @@ final class ScenePainter {
 		scene.doors().forEach(this::paint);
 		scene.dots().forEach(dot -> brush.disc(dot.x(), dot.y(), dot.radius(), dot.color()));
 		scene.pictures().forEach(this::paint);
-		scene.labels().forEach(this::paint);
+		scene.labels().forEach(brush::text);
 	}
 
 	/** Les commandes au doigt, sous le jeu. */
-	void paint(ControlsDrawing controls) {
-		controls.strokes().forEach(stroke -> paint(stroke.segment(), stroke.width(), stroke.color(), 1));
-		controls.labels().forEach(this::paint);
-	}
-
-	private void paint(Label label) {
-		brush.text(label.text(), label.x(), label.y(), label.color());
+	void paintControls(List<Stroke> controls) {
+		controls.forEach(stroke -> paint(stroke.segment(), stroke.width(), stroke.color(), 1));
 	}
 
 	/** Les murs, à part : ils vont dans l'image de fond, sous tout le reste. */

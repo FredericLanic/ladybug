@@ -16,8 +16,13 @@
  */
 package com.kycox.game.libgdx.scene;
 
-import java.util.List;
-
-/** Ce que les commandes au doigt montrent sous le jeu. */
-public record ControlsDrawing(List<Stroke> strokes, List<Label> labels) {
+/**
+ * La taille d'un texte, dans les unités du jeu.
+ *
+ * @param em       hauteur du cadratin, comme le {@code font-size} de la page web
+ * @param maxWidth au-delà, le texte est réduit
+ */
+public record TextSize(float em, float maxWidth) {
+	/** Celle du bandeau et des boutons. */
+	static final float SMALL_EM = 21;
 }

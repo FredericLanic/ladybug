@@ -26,6 +26,9 @@ import com.kycox.game.tools.Position;
  * attendent que le doigt se lève sans avoir glissé : un geste du système, annulé, ne fait rien.
  */
 public final class TouchCommands {
+	/** Au-delà de cette longueur, le doigt n'a pas touché : il a glissé. */
+	static final float TAP_SLOP = 36;
+
 	private final GameSession session;
 	private final TouchPad pad;
 	/** Le geste en cours dirige Ladybug. */
@@ -51,11 +54,11 @@ public final class TouchCommands {
 	}
 
 	public void drag(Point at) {
-		if (tapStart != null && tapStart.isFartherThan(SwipeGesture.THRESHOLD, at)) {
+		if (tapStart != null && tapStart.isFartherThan(TAP_SLOP, at)) {
 			tapStart = null;
 		}
 		if (steering) {
-			turn(pad.drag(at));
+			turn(pad.press(at));
 		}
 	}
 

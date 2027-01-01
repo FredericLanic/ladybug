@@ -19,30 +19,30 @@ package com.kycox.game.libgdx.scene;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 
-import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.tools.Position;
 
 /**
- * La place des commandes au doigt. Quand il reste de la place sous le jeu, la croix est proposée, et un
- * bouton (provisoire) permet de passer au glissement et d'en revenir ; sinon le glissement seul marche.
+ * La place des commandes au doigt : la croix sous le jeu, la pause à sa gauche et le son à sa droite. Sans
+ * place sous le jeu, il n'y a rien à toucher : le clavier dirige.
  */
 public final class TouchPad {
 	private static final float MARGIN = 24;
-	private static final float NEEDED_ROOM = PadButton.HEIGHT + 2 * DirectionCross.RADIUS + 3 * MARGIN;
+	private static final float NEEDED_ROOM = 2 * DirectionCross.RADIUS + 2 * MARGIN;
 
-	private final LadybugMessagesBundle messages;
 	private final GameAudio audio;
-	private final TouchControl swipe = new SwipeGesture();
-	private boolean swipeChosen;
+	private final BooleanSupplier paused;
+	private final Runnable togglePause;
 	/** Absents tant que l'écran n'a pas de place sous le jeu. */
 	private DirectionCross cross;
-	private PadButton controlButton;
-	private PadButton soundButton;
+	private OptionButton pauseButton;
+	private OptionButton soundButton;
 
-	TouchPad(LadybugMessagesBundle messages, GameAudio audio) {
-		this.messages = messages;
+	TouchPad(GameAudio audio, BooleanSupplier paused, Runnable togglePause) {
 		this.audio = audio;
+		this.paused = paused;
+		this.togglePause = togglePause;
 	}
 
 	/**
@@ -51,28 +51,27 @@ public final class TouchPad {
 	 * @param worldHeight hauteur visible jusqu'au bas de l'écran
 	 */
 	public void layout(float width, float gameHeight, float worldHeight) {
-		var free = worldHeight - gameHeight;
-		if (free < NEEDED_ROOM) {
-			controlButton = null;
-			soundButton = null;
+		if (worldHeight - gameHeight < NEEDED_ROOM) {
 			cross = null;
+			pauseButton = null;
+			soundButton = null;
 			return;
 		}
-		var buttonsY = gameHeight + MARGIN + PadButton.HEIGHT / 2;
-		controlButton = new PadButton(new Point(width / 4, buttonsY));
-		soundButton = new PadButton(new Point(width * 3 / 4, buttonsY));
-		var top = buttonsY + PadButton.HEIGHT / 2 + MARGIN;
-		cross = new DirectionCross(new Point(width / 2, (top + worldHeight) / 2));
+		var middle = (gameHeight + worldHeight) / 2;
+		// chaque icône au milieu de la place laissée à côté de la croix
+		var side = (width / 2 - DirectionCross.RADIUS) / 2;
+		cross = new DirectionCross(new Point(width / 2, middle));
+		pauseButton = new OptionButton(new Point(side, middle));
+		soundButton = new OptionButton(new Point(width - side, middle));
 	}
 
-	/** Actionne le bouton sous le doigt ; faux s'il n'y en a pas. */
+	/** Actionne l'icône sous le doigt ; faux s'il n'y en a pas. */
 	boolean pressButtonAt(Point at) {
-		if (controlButton == null) {
+		if (cross == null) {
 			return false;
 		}
-		if (controlButton.contains(at)) {
-			active().release();
-			swipeChosen = !swipeChosen;
+		if (pauseButton.contains(at)) {
+			togglePause.run();
 			return true;
 		}
 		if (soundButton.contains(at)) {
@@ -83,30 +82,25 @@ public final class TouchPad {
 	}
 
 	Optional<Position> press(Point at) {
-		return active().press(at);
-	}
-
-	Optional<Position> drag(Point at) {
-		return active().drag(at);
+		return cross == null ? Optional.empty() : cross.press(at);
 	}
 
 	void release() {
-		active().release();
-	}
-
-	/** La croix, sauf si elle n'a pas la place ou si le joueur a choisi de glisser. */
-	private TouchControl active() {
-		return cross == null || swipeChosen ? swipe : cross;
-	}
-
-	public ControlsDrawing drawing() {
-		if (controlButton == null) {
-			return new ControlsDrawing(List.of(), List.of());
+		if (cross != null) {
+			cross.release();
 		}
-		var controlName = messages.getMessage(active() == swipe ? "touch.swipe" : "touch.cross");
-		var soundName = messages.getMessage(audio.isMuted() ? "touch.soundOff" : "touch.soundOn");
-		var strokes = new ArrayList<>(List.of(controlButton.background(), soundButton.background()));
-		strokes.addAll(active().drawing());
-		return new ControlsDrawing(strokes, List.of(controlButton.label(controlName), soundButton.label(soundName)));
+	}
+
+	public List<Stroke> drawing() {
+		if (cross == null) {
+			return List.of();
+		}
+		var strokes = new ArrayList<>(cross.drawing());
+		strokes.add(pauseButton.background());
+		strokes.addAll(paused.getAsBoolean() ? OptionIcons.play(pauseButton.centre())
+		        : OptionIcons.pause(pauseButton.centre()));
+		strokes.add(soundButton.background());
+		strokes.addAll(OptionIcons.speaker(soundButton.centre(), audio.isMuted()));
+		return strokes;
 	}
 }

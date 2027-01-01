@@ -17,5 +17,5 @@
 package com.kycox.game.libgdx.scene;
 
 /** Un texte centré en ce point, couleur 0xRRVVBB. */
-public record Label(String text, float x, float y, int color) {
+public record Label(String text, float x, float y, TextSize size, int color) {
 }

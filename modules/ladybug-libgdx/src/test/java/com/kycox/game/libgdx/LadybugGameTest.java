@@ -21,7 +21,6 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
@@ -138,6 +137,15 @@ class LadybugGameTest {
 		}
 	}
 
+	/** Le jeu attend sur son écran d'accueil, puis le joueur appuie sur Entrée. */
+	private void startAGame(LadybugGame game) {
+		frames(game, 200);
+		when(Gdx.input.isKeyJustPressed(Keys.ENTER)).thenReturn(true);
+		frames(game, 1);
+		when(Gdx.input.isKeyJustPressed(Keys.ENTER)).thenReturn(false);
+		frames(game, 200);
+	}
+
 	@Test
 	@DisplayName("chaque image est dessinée entre l'ouverture et la fermeture du pinceau")
 	void everyFrameIsDrawn() {
@@ -146,7 +154,7 @@ class LadybugGameTest {
 		frames(game, 200);
 
 		verify(canvas, atLeastOnce()).begin(any());
-		verify(canvas, atLeastOnce()).text(anyString(), anyFloat(), anyFloat(), anyInt());
+		verify(canvas, atLeastOnce()).text(any());
 		verify(canvas, atLeastOnce()).end();
 		game.dispose();
 		verify(canvas).dispose();
@@ -159,7 +167,7 @@ class LadybugGameTest {
 		forgetEveryCall();
 		var game = game(mock(Canvas.class, withSettings().stubOnly()));
 
-		frames(game, 200);
+		startAGame(game);
 
 		verify(screenKeeper, times(1)).keepOn();
 		verify(screenKeeper, never()).release();
@@ -229,7 +237,7 @@ class LadybugGameTest {
 	@DisplayName("mis en arrière-plan, le jeu se met en pause et rend l'écran ; Entrée le reprend")
 	void leavingTheGamePausesIt() {
 		var game = game();
-		frames(game, 200);
+		startAGame(game);
 
 		game.pause();
 		frames(game, 1);
@@ -271,7 +279,7 @@ class LadybugGameTest {
 	@DisplayName("Retour met en pause, puis quitte")
 	void backPausesThenLeaves() {
 		var game = game();
-		frames(game, 200);
+		startAGame(game);
 		when(Gdx.input.isKeyJustPressed(Keys.BACK)).thenReturn(true);
 
 		frames(game, 1);
