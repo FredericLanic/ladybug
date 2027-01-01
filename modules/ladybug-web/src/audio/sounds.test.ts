@@ -22,6 +22,7 @@ import { createSoundPlayer, SOUND_URLS } from './sounds';
 /** Une fausse sortie audio : chaque son démarré est noté. */
 function fakeAudio() {
   const sources: { buffer: unknown; start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; onended?: () => void }[] = [];
+  const volumes: { gain: { value: number } }[] = [];
   const context = {
     state: 'running',
     currentTime: 0,
@@ -30,15 +31,20 @@ function fakeAudio() {
     // le « son décodé » garde l'adresse du fichier, pour le reconnaître
     decodeAudioData: vi.fn(async (data: unknown) => data),
     createBufferSource: () => {
-      const source = { buffer: null as unknown, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+      const source = { buffer: null as unknown, loop: false, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
       sources.push(source);
       return source;
+    },
+    createGain: () => {
+      const volume = { gain: { value: 1 }, connect: vi.fn() };
+      volumes.push(volume);
+      return volume;
     },
   };
   const newContext = vi.fn(() => context as unknown as AudioContext);
   const load = vi.fn(async (url: string) => url as unknown as ArrayBuffer);
   const started = () => sources.map((source) => source.buffer);
-  return { context, newContext, load, sources, started };
+  return { context, newContext, load, sources, volumes, started };
 }
 
 /** Laisse finir le chargement des sons. */
@@ -159,6 +165,59 @@ describe('sons de la partie', () => {
     await loaded();
 
     expect(audio.sources).toHaveLength(0);
+  });
+
+  it('charge les effets avant les musiques, plus lourdes', async () => {
+    const { load } = await unlocked();
+    const urls = load.mock.calls.map(([url]) => url);
+    expect(urls.indexOf(SOUND_URLS.GHOST_EATEN)).toBeLessThan(urls.indexOf(SOUND_URLS.JOYFUL_JUNGLE_1));
+  });
+
+  /** Des sons décodés qui durent dix secondes, sauf la deuxième vitesse, plus courte. */
+  async function unlockedWithDurations() {
+    const audio = fakeAudio();
+    audio.context.decodeAudioData.mockImplementation(async (data: unknown) =>
+      Object.assign(new String(data), { duration: data === SOUND_URLS.JOYFUL_JUNGLE_2 ? 8 : 10 }),
+    );
+    const player = createSoundPlayer(audio.newContext, audio.load);
+    player.unlock();
+    await loaded();
+    return { ...audio, player };
+  }
+
+  it('joue la musique du niveau en boucle, et reprend au même endroit à la vitesse suivante', async () => {
+    const { player, context, sources } = await unlockedWithDurations();
+    player.play(['JOYFUL_JUNGLE_1']);
+    player.play(['JOYFUL_JUNGLE_1']);
+    expect(sources).toHaveLength(1);
+    expect((sources[0] as unknown as { loop: boolean }).loop).toBe(true);
+
+    context.currentTime = 12.5; // un tour et un quart
+    player.play(['JOYFUL_JUNGLE_2']);
+
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    expect(sources[1].start).toHaveBeenCalledWith(0, 2);
+  });
+
+  it('reprend après une pause, mais un autre morceau commence au début', async () => {
+    const { player, context, sources } = await unlockedWithDurations();
+    player.play(['JOYFUL_JUNGLE_1']);
+    context.currentTime = 5;
+    player.play([]);
+    player.play(['JOYFUL_JUNGLE_1']);
+    expect(sources[1].start).toHaveBeenCalledWith(0, 5);
+
+    player.play(['PURE_RACEWAY_1']);
+    expect(sources[2].start).toHaveBeenCalledWith(0, 0);
+  });
+
+  it('baisse la musique pendant que les fantômes sont apeurés', async () => {
+    const { player, volumes } = await unlocked();
+    player.play(['JOYFUL_JUNGLE_1', 'GHOST_SCARED']);
+    expect(volumes[0].gain.value).toBe(0.5);
+
+    player.play(['JOYFUL_JUNGLE_1']);
+    expect(volumes[0].gain.value).toBe(1);
   });
 
   it('se tait quand le son est coupé, puis reprend', async () => {

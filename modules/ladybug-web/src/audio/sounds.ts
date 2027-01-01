@@ -16,6 +16,7 @@
  */
 /** Les sons de la partie, joués avec Web Audio d'après chaque image du serveur. */
 import type { Sound } from '../protocol/messages';
+import { createLevelMusicPlayer } from './level-music';
 
 /** Ce que la page demande au lecteur de sons. */
 export interface Speaker {
@@ -65,6 +66,8 @@ const LEVEL_MUSICS = (Object.keys(SOUND_FILES) as Sound[]).filter((sound) =>
   /^(JOYFUL_JUNGLE|SKY_BLUE_STREET|PURE_RACEWAY)_/.test(sound),
 );
 
+const isLevelMusic = (sound: Sound) => LEVEL_MUSICS.includes(sound);
+
 /** Sur un battement de mort ou de jingle, aucune musique de niveau ne part. */
 const SILENCING: Sound[] = ['LADYBUG_IS_DYING', 'GAME_BEGIN_LEVEL', 'LADYBUG_INTERMISSION'];
 
@@ -104,6 +107,7 @@ export function createSoundPlayer(
   const playing = new Map<Sound, AudioBufferSourceNode>();
   // demandé avant la fin de son chargement : l'heure de la demande, pour partir au bon endroit
   const waiting = new Map<Sound, number>();
+  const levelMusic = createLevelMusicPlayer();
 
   const preload = async (audio: AudioContext, sound: Sound) => {
     try {
@@ -125,7 +129,23 @@ export function createSoundPlayer(
     waiting.delete(sound);
   };
 
+  /** Les musiques, lourdes, se chargent après les effets : le jeu a ses petits sons plus vite. */
+  const preloadAll = async (audio: AudioContext) => {
+    const sounds = Object.keys(SOUND_URLS) as Sound[];
+    await Promise.all(sounds.filter((sound) => !isLevelMusic(sound)).map((sound) => preload(audio, sound)));
+    await Promise.all(sounds.filter(isLevelMusic).map((sound) => preload(audio, sound)));
+  };
+
+  /** Une musique pas encore chargée est ignorée : l'image suivante la redemande. */
+  const playLevelMusic = (audio: AudioContext, music: Sound, ducked: boolean) => {
+    const buffer = buffers.get(music);
+    if (buffer !== undefined) {
+      levelMusic.play(audio, music, buffer, ducked);
+    }
+  };
+
   const stopAllExcept = (kept?: Sound) => {
+    levelMusic.stop();
     [...playing.keys()].filter((sound) => sound !== kept).forEach(stop);
     [...waiting.keys()].filter((sound) => sound !== kept).forEach((sound) => waiting.delete(sound));
   };
@@ -162,7 +182,7 @@ export function createSoundPlayer(
         try {
           const audio = newContext();
           context = audio;
-          Object.keys(SOUND_URLS).forEach((sound) => void preload(audio, sound as Sound));
+          void preloadAll(audio);
         } catch (error) {
           unavailable = true;
           console.warn('Pas de sortie audio : le jeu reste muet', error);
@@ -194,9 +214,17 @@ export function createSoundPlayer(
       if (sounds.includes('LADYBUG_INTERMISSION')) {
         stopAllExcept('LADYBUG_INTERMISSION');
       }
-      LEVEL_MUSICS.filter((music) => !sounds.includes(music)).forEach(stop);
+      LEVEL_MUSICS.filter((music) => !sounds.includes(music)).forEach((music) => levelMusic.stop(music));
       const musicSilenced = sounds.some((sound) => SILENCING.includes(sound));
-      sounds.filter((sound) => !(musicSilenced && LEVEL_MUSICS.includes(sound))).forEach((sound) => start(audio, sound));
+      // le son des fantômes apeurés est très discret : la musique lui laisse la place
+      const ducked = sounds.includes('GHOST_SCARED');
+      sounds.forEach((sound) => {
+        if (!isLevelMusic(sound)) {
+          start(audio, sound);
+        } else if (!musicSilenced) {
+          playLevelMusic(audio, sound, ducked);
+        }
+      });
     },
 
     stop: () => stopAllExcept(),
