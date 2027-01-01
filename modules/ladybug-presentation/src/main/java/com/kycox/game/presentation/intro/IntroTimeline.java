@@ -14,20 +14,20 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.intro;
+package com.kycox.game.presentation.intro;
 
 /**
  * Le déroulé de l'intro : ce que vaut chaque mouvement du décor à un temps donné, en millisecondes depuis le début.
  * Que des calculs : ni écran, ni horloge.
  */
-final class IntroTimeline {
+public final class IntroTimeline {
 	/** Ladybug tombe entre le C et le K. */
-	static final long LADYBUG_ENTERS = 1350;
+	public static final long LADYBUG_ENTERS = 1350;
 	/** Elle entre dans les chemins du logo, qui commencent à bleuir. */
-	static final long LOGO_ENTERED = 1700;
+	public static final long LOGO_ENTERED = 1700;
 	/** Elle sort du logo par le bas du K. */
-	static final long LOGO_LEFT = 3700;
-	static final long END = 6900;
+	public static final long LOGO_LEFT = 3700;
+	public static final long END = 6900;
 
 	private static final long HALVES_MEET = 600;
 	private static final long RECOIL_ENDS = 850;
@@ -45,37 +45,37 @@ final class IntroTimeline {
 	}
 
 	/** L'écart entre chaque moitié du logo et sa place : elles arrivent en accélérant, se cognent et reculent un peu. */
-	static double halvesGap(long time) {
+	public static double halvesGap(long time) {
 		var arrival = progress(time, 0, HALVES_MEET);
 		return OFF_STAGE * (1 - arrival * arrival) + RECOIL * bump(progress(time, HALVES_MEET, RECOIL_ENDS));
 	}
 
 	/** La taille de la pièce centrale, de 0 à 1 : elle surgit au choc des deux moitiés. */
-	static double bladeSize(long time) {
+	public static double bladeSize(long time) {
 		return easeOut(progress(time, BLADE_APPEARS, BLADE_IN_PLACE));
 	}
 
 	/** L'écart entre chaque mot et sa place. */
-	static double wordsGap(long time) {
+	public static double wordsGap(long time) {
 		return OFF_STAGE * (1 - easeOut(progress(time, WORDS_APPEAR, WORDS_MEET)));
 	}
 
 	/** Le noir qui couvre l'image, de 0 à 1 : il amène au menu, dont le fond est noir. */
-	static double darkness(long time) {
+	public static double darkness(long time) {
 		return progress(time, FADE_STARTS, END);
 	}
 
-	static boolean isOver(long time) {
+	public static boolean isOver(long time) {
 		return time >= END;
 	}
 
 	/** La part faite, de 0 à 1, d'un mouvement qui va de {@code start} à {@code end}. */
-	static double progress(long time, long start, long end) {
+	public static double progress(long time, long start, long end) {
 		return Math.clamp((double) (time - start) / (end - start), 0.0, 1.0);
 	}
 
 	/** Un aller-retour en douceur : 0 au début et à la fin, 1 au milieu. */
-	static double bump(double progress) {
+	public static double bump(double progress) {
 		return Math.sin(Math.PI * progress);
 	}
 

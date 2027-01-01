@@ -38,6 +38,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.presentation.intro.IntroTimeline;
 
 /** La vitre de l'intro : elle joue une fois, se passe d'un geste, et lance la suite. Le temps est tenu par le test. */
 class IntroViewTest {

@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,17 +16,21 @@
  */
 package com.kycox.game.engine.view.intro;
 
-import com.kycox.game.tools.Position;
+import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Ladybug à un instant de l'intro, en unités du logo.
- *
- * @param x          abscisse de son centre
- * @param y          ordonnée de son centre
- * @param radius     son rayon
- * @param heading    la direction où elle regarde
- * @param mouthFrame l'image de la bouche, de 0 (fermée) à 3
- * @param flattening de 0 (ronde) à 1 (le plus aplatie), quand elle retombe sur une lettre
- */
-record LadybugPose(double x, double y, double radius, Position heading, int mouthFrame, double flattening) {
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.kycox.game.presentation.intro.Outline;
+
+class AwtShapesTest {
+
+	@Test
+	@DisplayName("Un contour dans un autre fait un trou")
+	void anInnerOutlineIsAHole() {
+		var ring = AwtShapes.of(Outline.parse("M0 0 H30 V30 H0 Z M10 10 H20 V20 H10 Z"));
+
+		assertThat(ring.contains(5, 5)).isTrue();
+		assertThat(ring.contains(15, 15)).isFalse();
+	}
 }

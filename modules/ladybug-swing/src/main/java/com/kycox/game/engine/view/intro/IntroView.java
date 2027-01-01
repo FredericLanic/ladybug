@@ -36,6 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.presentation.intro.IntroTimeline;
 
 /**
  * L'intro du studio, jouée une fois au lancement, sur une vitre posée devant la fenêtre du jeu. Une touche ou un clic

@@ -14,13 +14,13 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.intro;
+package com.kycox.game.presentation.intro;
 
-import static com.kycox.game.engine.view.intro.IntroTimeline.LADYBUG_ENTERS;
-import static com.kycox.game.engine.view.intro.IntroTimeline.LOGO_ENTERED;
-import static com.kycox.game.engine.view.intro.IntroTimeline.LOGO_LEFT;
-import static com.kycox.game.engine.view.intro.IntroTimeline.bump;
-import static com.kycox.game.engine.view.intro.IntroTimeline.progress;
+import static com.kycox.game.presentation.intro.IntroTimeline.LADYBUG_ENTERS;
+import static com.kycox.game.presentation.intro.IntroTimeline.LOGO_ENTERED;
+import static com.kycox.game.presentation.intro.IntroTimeline.LOGO_LEFT;
+import static com.kycox.game.presentation.intro.IntroTimeline.bump;
+import static com.kycox.game.presentation.intro.IntroTimeline.progress;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,15 +32,15 @@ import com.kycox.game.tools.Position;
  * Le parcours de Ladybug dans l'intro : elle tombe entre le C et le K, suit les chemins du logo, puis rebondit de
  * lettre en lettre jusqu'au « i », dont elle devient le point.
  */
-final class LadybugRun {
+public final class LadybugRun {
 	/** La route de Ladybug dans le logo, du haut du C au bas du K. */
-	static final MeasuredPath ROAD = new MeasuredPath(SvgPath.parse("""
+	static final MeasuredPath ROAD = new MeasuredPath(Outline.parse("""
 	        M566 350 H515 Q501.5 350 501.5 336 V283 Q501.5 269.5 488 269.5 H440
 	        C342.8 269.5 264 348.3 264 445.5 C264 542.7 342.8 621.5 440 621.5 H488
 	        Q501.5 621.5 501.5 608 V555 Q501.5 541 487 541 H440 Q418 541 422 515
 	        C428 480 450 444 480 444 C500 444 508 456 518 468 C534 488 560 490 584 472
 	        L594 468 L714 639"""));
-	private static final MeasuredPath FALL = new MeasuredPath(SvgPath.parse("M610 60 L573 335 Q571 350 566 350"));
+	private static final MeasuredPath FALL = new MeasuredPath(Outline.parse("M610 60 L573 335 Q571 350 566 350"));
 
 	/** Dans les chemins, elle doit tenir entre les murs. */
 	private static final double RADIUS_IN_LOGO = 8.5;
@@ -80,14 +80,14 @@ final class LadybugRun {
 	        new Landing(LogoLetter.I, 559, 5730, 120, 70));
 
 	/** Une lettre que Ladybug enfonce, et son poids dessus, de 0 à 1. */
-	record Press(LogoLetter letter, double weight) {
+	public record Press(LogoLetter letter, double weight) {
 	}
 
 	private LadybugRun() {
 	}
 
 	/** Où est Ladybug, et comment ; vide tant qu'elle n'est pas entrée en scène. */
-	static Optional<LadybugPose> poseAt(long time) {
+	public static Optional<LadybugPose> poseAt(long time) {
 		if (time < LADYBUG_ENTERS) {
 			return Optional.empty();
 		}
@@ -101,12 +101,12 @@ final class LadybugRun {
 	}
 
 	/** La distance parcourue dans le logo ; elle continue de grandir après la sortie, pour finir de bleuir les chemins. */
-	static double distanceInLogo(long time) {
+	public static double distanceInLogo(long time) {
 		return Math.max(0, (double) (time - LOGO_ENTERED) / (LOGO_LEFT - LOGO_ENTERED) * ROAD.length());
 	}
 
 	/** La lettre que Ladybug enfonce à cet instant, s'il y en a une. */
-	static Optional<Press> pressAt(long time) {
+	public static Optional<Press> pressAt(long time) {
 		return LANDINGS.stream().filter(landing -> landing.time() <= time && time < landing.leaves()).findFirst()
 		        .map(landing -> new Press(landing.letter(), bump(progress(time, landing.time(), landing.leaves()))));
 	}
@@ -115,8 +115,8 @@ final class LadybugRun {
 		var here = path.pointAt(distance);
 		var behind = path.pointAt(distance - LOOK_AHEAD);
 		var ahead = path.pointAt(distance + LOOK_AHEAD);
-		var heading = mainDirection(ahead.getX() - behind.getX(), ahead.getY() - behind.getY());
-		return new LadybugPose(here.getX(), here.getY(), RADIUS_IN_LOGO, heading, chompingMouth(time), 0);
+		var heading = mainDirection(ahead.x() - behind.x(), ahead.y() - behind.y());
+		return new LadybugPose(here.x(), here.y(), RADIUS_IN_LOGO, heading, chompingMouth(time), 0);
 	}
 
 	/** Celle des quatre directions du jeu qui est la plus proche du mouvement. */
@@ -136,7 +136,7 @@ final class LadybugRun {
 		var rank = LANDINGS.indexOf(next);
 		if (rank == 0) {
 			var exit = ROAD.pointAt(ROAD.length());
-			return jump(exit.getX(), exit.getY(), RADIUS_IN_LOGO, next, progress(time, LOGO_LEFT, next.time()), time);
+			return jump(exit.x(), exit.y(), RADIUS_IN_LOGO, next, progress(time, LOGO_LEFT, next.time()), time);
 		}
 		var previous = LANDINGS.get(rank - 1);
 		return jump(previous.x(), previous.y(), RADIUS_ON_LETTERS, next,

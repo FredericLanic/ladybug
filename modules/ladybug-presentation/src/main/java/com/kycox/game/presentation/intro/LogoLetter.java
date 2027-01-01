@@ -14,17 +14,14 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.intro;
+package com.kycox.game.presentation.intro;
 
-import java.awt.Shape;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.Rectangle2D;
 
 /**
  * Les lettres de « C'hoari Kylo », de gauche à droite, calquées sur le logo du studio : aucune police du poste n'est
  * utilisée, le nom est le même partout. Le {@link #I} n'a pas de point : c'est Ladybug qui le devient.
  */
-enum LogoLetter {
+public enum LogoLetter {
 	UPPER_C(Side.LEFT, """
 	        M236.1 733.1 Q232.5 733.3 229 734.3 L228.7 734.4 Q225.5 735.3 222.5 736.8 L222.5 736.8
 	        Q219.5 738.3 216.9 740.4 L216.5 740.6 Q213.5 743 211 745.9 L209.8 747.3 Q208 749.5 206.7 752
@@ -165,7 +162,7 @@ enum LogoLetter {
 	        L785 772.7 Q785.5 772.2 786.1 771.9 Z""");
 
 	/** Le côté de l'écran d'où la lettre arrive : un mot de chaque côté. */
-	enum Side {
+	public enum Side {
 		LEFT, RIGHT
 	}
 
@@ -175,19 +172,30 @@ enum LogoLetter {
 	private static final double CRUSHED_SHARE = 0.45;
 
 	private final Side side;
-	private final Shape shape;
+	private final Outline outline;
+	private final LogoBounds bounds;
 
 	LogoLetter(Side side, String outline) {
 		this.side = side;
-		this.shape = SvgPath.parse(outline);
+		this.outline = Outline.parse(outline);
+		this.bounds = this.outline.bounds();
 	}
 
-	Side side() {
+	public Side side() {
 		return side;
 	}
 
-	double top() {
-		return shape.getBounds2D().getMinY();
+	/** La lettre au repos. */
+	public Outline outline() {
+		return outline;
+	}
+
+	public LogoBounds bounds() {
+		return bounds;
+	}
+
+	public double top() {
+		return bounds.minY();
 	}
 
 	/**
@@ -195,24 +203,16 @@ enum LogoLetter {
 	 *
 	 * @param weight de 0 (au repos) à 1 (le plus bas)
 	 */
-	Shape pressedBy(double weight) {
-		return pressing(weight).createTransformedShape(shape);
+	public VerticalPress pressedBy(double weight) {
+		if (this != I) {
+			return new VerticalPress(1, SINKING_DEPTH * weight);
+		}
+		var scale = 1 - CRUSHED_SHARE * weight;
+		return new VerticalPress(scale, bounds.maxY() * (1 - scale));
 	}
 
 	/** De combien descend le haut de la lettre sous ce poids. */
-	double dip(double weight) {
-		return pressing(weight).createTransformedShape(shape).getBounds2D().getMinY() - top();
-	}
-
-	private AffineTransform pressing(double weight) {
-		return this == I ? crushing(shape.getBounds2D(), weight)
-		        : AffineTransform.getTranslateInstance(0, SINKING_DEPTH * weight);
-	}
-
-	private static AffineTransform crushing(Rectangle2D bounds, double weight) {
-		var onTheBase = AffineTransform.getTranslateInstance(0, bounds.getMaxY());
-		onTheBase.scale(1, 1 - CRUSHED_SHARE * weight);
-		onTheBase.translate(0, -bounds.getMaxY());
-		return onTheBase;
+	public double dip(double weight) {
+		return pressedBy(weight).apply(top()) - top();
 	}
 }
