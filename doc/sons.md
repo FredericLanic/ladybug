@@ -1,6 +1,6 @@
 # Provenance des sons
 
-Hors musiques de niveau, jingle de victoire, jingle de début de niveau et musique de l'intro, tous les sons viennent de [Freesound](https://freesound.org), sous licence
+Hors musiques de niveau, jingle de victoire, musiques du menu, de début de niveau et de l'intro, tous les sons viennent de [Freesound](https://freesound.org), sous licence
 **CC0** (domaine public), relevée sur la page de chaque son au moment du
 téléchargement (16/12/2026). Une page se retrouve par
 `https://freesound.org/s/<numéro>/`.
@@ -17,7 +17,6 @@ téléchargement (16/12/2026). Une page se retrouve par
 | `ghost_scared` | 361143 | SkibkaMusic | Heartbeat FX1 (loop) | aperçu MP3 ; un seul battement (0,47 s), mono, crête à -3 dB |
 | `ghost_survivor` | 452379 | steffcaffrey | small-bell-2 | |
 | `common_teleport` | 742833 | Sadiquecat | woosh-metal-tea-strainer | graves coupés sous 250 Hz |
-| `menu_music` | 223725 | bigcat_smauls | without-a-care-loop | |
 
 ## Musiques de niveau
 
@@ -41,11 +40,11 @@ entières, la suite fondue dans le début (12 ms).
 sur [OpenGameArt](https://opengameart.org/content/racing-game-finish-jingle) (01/01/2027). Retouche :
 mono, silences coupés, puis complété de silence à 5,2 s : la durée règle la pause entre deux niveaux.
 
-## Jingle de début de niveau
+## Menu et début de niveau
 
-`game_begin_level` vient de l'aperçu des jingles de **MintoDog** (`preview2_jingle.ogg`), sous licence **CC0**,
-pris sur [OpenGameArt](https://opengameart.org/content/racing-game-finish-jingle) (01/01/2027). Retouche : les 6
-premières secondes, mono, fondu à la fin. La durée règle la pause avant le niveau.
+`menu_music` et `game_begin_level` sont des compositions faites pour Ladybug (02/01/2027), calculées par un
+script, sans aucun son d'origine, dans l'esprit des musiques de niveau : 140 battements par minute, basse et
+batterie. Mono, -19 dB. Le début de niveau dure 5 s, comme le décompte du départ d'une partie.
 
 ## Musique de l'intro
 

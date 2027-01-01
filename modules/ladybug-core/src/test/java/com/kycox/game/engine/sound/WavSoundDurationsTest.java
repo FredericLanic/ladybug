@@ -45,8 +45,8 @@ class WavSoundDurationsTest {
 	private Path folder;
 
 	@Test
-	void levelStartMusicLastsSixSeconds() {
-		assertThat(soundDurations.of(Sounds.GAME_BEGIN_LEVEL)).isEqualTo(6000);
+	void levelStartMusicLastsFiveSeconds() {
+		assertThat(soundDurations.of(Sounds.GAME_BEGIN_LEVEL)).isEqualTo(5000);
 	}
 
 	@Test
