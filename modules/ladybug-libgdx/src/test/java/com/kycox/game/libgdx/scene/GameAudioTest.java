@@ -33,14 +33,14 @@ import com.kycox.game.constant.sounds.Sounds;
 
 class GameAudioTest {
 	private static final long SOUND_MILLISECONDS = 500;
-	private static final List<Sounds> LEVEL_MUSIC = List.of(Sounds.GAME_MUSIC_0);
+	private static final List<Sounds> LEVEL_MUSIC = List.of(Sounds.JOYFUL_JUNGLE_1);
 
 	private final SoundOutput output = mock(SoundOutput.class);
 	private final GameAudio audio = new GameAudio(sound -> SOUND_MILLISECONDS);
 
 	@BeforeEach
 	void connect() {
-		when(output.play(Sounds.GAME_MUSIC_0)).thenReturn(true);
+		when(output.play(Sounds.JOYFUL_JUNGLE_1)).thenReturn(true);
 		audio.connect(output, MutePreference.forgetful());
 	}
 
@@ -53,21 +53,21 @@ class GameAudioTest {
 	void aPlayingSoundIsNotStartedAgain() {
 		audio.play(LEVEL_MUSIC, 0);
 		audio.play(LEVEL_MUSIC, millis(SOUND_MILLISECONDS - 1));
-		verify(output, times(1)).play(Sounds.GAME_MUSIC_0);
+		verify(output, times(1)).play(Sounds.JOYFUL_JUNGLE_1);
 
 		audio.play(LEVEL_MUSIC, millis(SOUND_MILLISECONDS));
-		verify(output, times(2)).play(Sounds.GAME_MUSIC_0);
+		verify(output, times(2)).play(Sounds.JOYFUL_JUNGLE_1);
 	}
 
 	@Test
 	@DisplayName("un son qui n'a pas pu partir est retenté au battement suivant")
 	void aMissedStartIsRetried() {
-		when(output.play(Sounds.GAME_MUSIC_0)).thenReturn(false, true);
+		when(output.play(Sounds.JOYFUL_JUNGLE_1)).thenReturn(false, true);
 
 		audio.play(LEVEL_MUSIC, 0);
 		audio.play(LEVEL_MUSIC, millis(1));
 
-		verify(output, times(2)).play(Sounds.GAME_MUSIC_0);
+		verify(output, times(2)).play(Sounds.JOYFUL_JUNGLE_1);
 	}
 
 	@Test
@@ -77,8 +77,8 @@ class GameAudioTest {
 		audio.play(List.of(Sounds.LADYBUG_IS_DYING), millis(1));
 		audio.play(LEVEL_MUSIC, millis(2));
 
-		verify(output).stop(Sounds.GAME_MUSIC_0);
-		verify(output, times(2)).play(Sounds.GAME_MUSIC_0);
+		verify(output).stop(Sounds.JOYFUL_JUNGLE_1);
+		verify(output, times(2)).play(Sounds.JOYFUL_JUNGLE_1);
 	}
 
 	@Test
@@ -86,12 +86,12 @@ class GameAudioTest {
 	void mutedNothingIsPlayed() {
 		audio.toggleMuted();
 		audio.play(LEVEL_MUSIC, 0);
-		verify(output).stop(Sounds.GAME_MUSIC_0);
-		verify(output, never()).play(Sounds.GAME_MUSIC_0);
+		verify(output).stop(Sounds.JOYFUL_JUNGLE_1);
+		verify(output, never()).play(Sounds.JOYFUL_JUNGLE_1);
 
 		audio.toggleMuted();
 		audio.play(LEVEL_MUSIC, millis(1));
-		verify(output).play(Sounds.GAME_MUSIC_0);
+		verify(output).play(Sounds.JOYFUL_JUNGLE_1);
 	}
 
 	@Test

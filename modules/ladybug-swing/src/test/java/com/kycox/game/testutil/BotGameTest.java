@@ -27,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.kycox.game.constant.game.GameStatus;
 import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.engine.sound.LevelMusic;
 
 /**
  * Partie jouée par le bot qui vise (étape 3.5.2e) : les règles du jeu sont
@@ -72,9 +73,17 @@ class BotGameTest {
 			// chaque son du jeu est demandé au moins une fois (3.5.3a), sauf GHOST_SURVIVOR,
 			// déclaré mais jamais utilisé dans le code (dette D24)
 			var journal = game.journal().text();
-			assertThat(Arrays.stream(Sounds.values()).filter(sound -> sound != Sounds.GHOST_SURVIVOR && sound != Sounds.MENU_MUSIC))
+			assertThat(Arrays.stream(Sounds.values()).filter(sound -> sound != Sounds.GHOST_SURVIVOR && sound != Sounds.MENU_MUSIC && !isLevelMusic(sound)))
 			        .allSatisfy(sound -> assertThat(journal).as("sound " + sound).contains(" SOUND " + sound + "\n"));
+			// une musique est tirée par niveau : la première est entendue à ses quatre vitesses
+			assertThat(Arrays.stream(LevelMusic.values())).anySatisfy(music -> assertThat(music.tiers())
+			        .allSatisfy(sound -> assertThat(journal).contains(" SOUND " + sound + "\n")));
 			GoldenMaster.assertMatches("bot-seed8", game.journal().text());
 		}
 	}
+
+	private static boolean isLevelMusic(Sounds sound) {
+		return Arrays.stream(LevelMusic.values()).anyMatch(music -> music.tiers().contains(sound));
+	}
 }
+

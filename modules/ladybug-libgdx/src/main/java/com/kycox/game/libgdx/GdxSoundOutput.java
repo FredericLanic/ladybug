@@ -17,6 +17,7 @@
 package com.kycox.game.libgdx;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -34,6 +35,7 @@ import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.engine.sound.LevelMusic;
 import com.kycox.game.libgdx.scene.SoundOutput;
 
 /**
@@ -42,8 +44,7 @@ import com.kycox.game.libgdx.scene.SoundOutput;
  */
 final class GdxSoundOutput implements SoundOutput {
 	private static final Logger logger = LoggerFactory.getLogger(GdxSoundOutput.class);
-	private static final Set<Sounds> MUSICS = EnumSet.of(Sounds.MENU_MUSIC, Sounds.GAME_BEGIN_LEVEL,
-	        Sounds.LADYBUG_INTERMISSION);
+	private static final Set<Sounds> MUSICS = musics();
 	/** Ce que rend {@link Sound#play()} quand le son n'est pas parti. */
 	private static final long NOT_PLAYED = -1;
 
@@ -105,6 +106,12 @@ final class GdxSoundOutput implements SoundOutput {
 	public void dispose() {
 		musics.values().forEach(Music::dispose);
 		effects.values().forEach(Sound::dispose);
+	}
+
+	private static Set<Sounds> musics() {
+		var musics = EnumSet.of(Sounds.MENU_MUSIC, Sounds.GAME_BEGIN_LEVEL, Sounds.LADYBUG_INTERMISSION);
+		Arrays.stream(LevelMusic.values()).forEach(music -> musics.addAll(music.tiers()));
+		return musics;
 	}
 
 	/** Un son illisible laisse le jeu muet pour lui seul. */

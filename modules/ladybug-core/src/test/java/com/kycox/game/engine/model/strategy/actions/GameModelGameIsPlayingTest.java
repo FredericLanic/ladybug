@@ -59,6 +59,7 @@ import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
+import com.kycox.game.engine.sound.LevelMusic;
 import com.kycox.game.engine.sound.NewSounds;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
@@ -96,6 +97,8 @@ class GameModelGameIsPlayingTest {
 		// graine sans message amusant : le hasard ne perturbe pas les autres vérifications
 		GameRandom.reseed(seedWhoseSecondDrawIs(value -> value < 900));
 		actions.setCurrentScreenBlock(block);
+		var levelState = mock(LevelState.class);
+		when(levelState.getLevelMusic()).thenReturn(LevelMusic.JOYFUL_JUNGLE);
 		when(ladybug.getLadybugActions()).thenReturn(actions);
 		when(ladybug.getPositionBlock()).thenReturn(new Position(2, 3));
 		when(ladybug.getStatus()).thenReturn(LadybugStatus.NORMAL);
@@ -105,7 +108,7 @@ class GameModelGameIsPlayingTest {
 		when(status.isInGame()).thenReturn(true);
 		var dependencies = new GameModelDependencies(status, messaging, score, ghosts, groupMessages, ladybug,
 		        ladybugs,
-		        ladybugDying, newSounds, maze, mock(LevelState.class), doors, superPowerTimer,
+		        ladybugDying, newSounds, maze, levelState, doors, superPowerTimer,
 		        mock(TickScheduler.class));
 		playing = new GameModelGameIsPlaying(dependencies, fruits);
 		logs = LogCapture.of(GameModelGameIsPlaying.class);

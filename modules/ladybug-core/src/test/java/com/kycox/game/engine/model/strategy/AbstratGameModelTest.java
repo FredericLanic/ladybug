@@ -41,6 +41,7 @@ import com.kycox.game.engine.message.GameMessaging;
 import com.kycox.game.engine.model.CurrentProgramStatus;
 import com.kycox.game.engine.model.Doors;
 import com.kycox.game.engine.model.LevelState;
+import com.kycox.game.engine.sound.LevelMusic;
 import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
 import com.kycox.game.engine.sound.NewSounds;
@@ -73,6 +74,7 @@ class AbstratGameModelTest {
 		        mock(GroupMessages.class), ladybug, new LadybugsGroup(List.of(ladybug)), ladybugDying, newSounds, maze, levelState, doors,
 		        mock(SuperPowerTimer.class), mock(TickScheduler.class)));
 		when(ladybug.getStatus()).thenReturn(LadybugStatus.DEAD);
+		when(levelState.getLevelMusic()).thenReturn(LevelMusic.SKY_BLUE_STREET);
 	}
 
 	/** Une graine dont le premier tirage ne déclenche pas la musique de la présentation. */
@@ -160,7 +162,7 @@ class AbstratGameModelTest {
 
 		assertThat(newSounds.getSounds()).containsExactlyInAnyOrder(Sounds.GHOST_SCARED, Sounds.GHOST_REGENERATE,
 		        Sounds.GHOST_EATEN, Sounds.LADYBUG_EAT_GHOST, Sounds.LADYBUG_CHOMP, Sounds.LADYBUG_EXTRA_PAC,
-		        Sounds.COMMON_TELEPORT, Sounds.GAME_MUSIC_2, Sounds.LADYBUG_EAT_FRUIT);
+		        Sounds.COMMON_TELEPORT, Sounds.SKY_BLUE_STREET_3, Sounds.LADYBUG_EAT_FRUIT);
 	}
 
 	@Test
@@ -183,14 +185,14 @@ class AbstratGameModelTest {
 	}
 
 	@Test
-	@DisplayName("en jeu sans événement, seule la sirène est demandée")
+	@DisplayName("en jeu sans événement, seule la musique du niveau est demandée")
 	void aQuietGameOnlyPlaysTheLevelMusic() {
 		status.setInGame();
 		when(ladybug.getStatus()).thenReturn(LadybugStatus.NORMAL);
 
 		model.setSoundRequests();
 
-		assertThat(newSounds.getSounds()).containsExactly(Sounds.GAME_MUSIC_0);
+		assertThat(newSounds.getSounds()).containsExactly(Sounds.SKY_BLUE_STREET_1);
 	}
 
 	@Test

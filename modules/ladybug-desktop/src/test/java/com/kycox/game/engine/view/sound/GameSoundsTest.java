@@ -91,7 +91,7 @@ class GameSoundsTest {
 	void beginLevelStopsTheOthers() {
 		gameSounds.onApplicationEvent(eventWith(Sounds.GAME_BEGIN_LEVEL));
 
-		verify(soundClips).stop(Sounds.GAME_MUSIC_0);
+		verify(soundClips).stop(Sounds.JOYFUL_JUNGLE_1);
 		verify(soundClips, never()).stop(Sounds.GAME_BEGIN_LEVEL);
 	}
 
@@ -100,7 +100,7 @@ class GameSoundsTest {
 	void intermissionStopsTheOthers() {
 		gameSounds.onApplicationEvent(eventWith(Sounds.LADYBUG_INTERMISSION));
 
-		verify(soundClips).stop(Sounds.GAME_MUSIC_0);
+		verify(soundClips).stop(Sounds.JOYFUL_JUNGLE_1);
 		verify(soundClips, never()).stop(Sounds.LADYBUG_INTERMISSION);
 	}
 

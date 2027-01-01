@@ -16,8 +16,13 @@
  */
 package com.kycox.game.engine.model;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.engine.sound.LevelMusic;
 import com.kycox.game.snapshot.OpeningStep;
+import com.kycox.game.tools.GameRandom;
 import com.kycox.game.tools.maths.DifficultyScale;
 import com.kycox.game.tools.maths.LitLampMode;
 import lombok.Getter;
@@ -41,6 +46,9 @@ public class LevelState {
 	private LampRule lampRule = LampRule.DRAWN;
 	@Getter
 	private LevelRendering levelRendering = LevelRendering.getDefaultLevelRendering();
+
+	/** La musique tirée pour le niveau ; {@code null} tant qu'aucun niveau n'a commencé. */
+	private LevelMusic levelMusic;
 
 	/** L'étape du départ à écrire, tant que le premier niveau commence. */
 	@Getter
@@ -68,6 +76,17 @@ public class LevelState {
 	 */
 	public LevelState(DifficultyScale difficultyScale) {
 		this.difficultyScale = difficultyScale;
+	}
+
+	/** La musique d'ambiance du niveau en cours. */
+	public LevelMusic getLevelMusic() {
+		return Objects.requireNonNullElse(levelMusic, LevelMusic.JOYFUL_JUNGLE);
+	}
+
+	/** Tire au hasard la musique du niveau qui commence, jamais celle du niveau précédent. */
+	public void drawLevelMusic() {
+		var candidates = Arrays.stream(LevelMusic.values()).filter(music -> music != levelMusic).toList();
+		levelMusic = candidates.get(GameRandom.nextMusicInt(candidates.size()));
 	}
 
 	/**

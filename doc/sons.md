@@ -1,6 +1,6 @@
 # Provenance des sons
 
-Tous les sons viennent de [Freesound](https://freesound.org), sous licence
+Hors musiques de niveau, tous les sons viennent de [Freesound](https://freesound.org), sous licence
 **CC0** (domaine public), relevée sur la page de chaque son au moment du
 téléchargement (16/12/2026). Une page se retrouve par
 `https://freesound.org/s/<numéro>/`.
@@ -14,13 +14,28 @@ téléchargement (16/12/2026). Une page se retrouve par
 | `ladybug_death` | 810426 | midge-f | temple-bowl | glissé du haut vers le bas, 1,5 s |
 | `ladybug_intermission` | 615603 | code_box | tacks-interlude | |
 | `game_begin_level` | 456966 | FunWithSound | success-fanfare-trumpets | |
-| `game_music_0` à `3` | 280206 | SuzyFox | singing-bowl | quatre rythmes |
 | `ghost_eaten` | 789840 | fartcto | whoosh-short | |
 | `ghost_regenerate` | 876169 | Assetsmith | healing-spell-chime | |
 | `ghost_scared` | 840042 | hotpin7 | bubbles | |
 | `ghost_survivor` | 452379 | steffcaffrey | small-bell-2 | |
 | `common_teleport` | 742833 | Sadiquecat | woosh-metal-tea-strainer | graves coupés sous 250 Hz |
 | `menu_music` | 223725 | bigcat_smauls | without-a-care-loop | |
+
+## Musiques de niveau
+
+Trois morceaux de **MintoDog**, sous licence **CC0**, pris sur
+[OpenGameArt](https://opengameart.org/content/for-racing-game-mintodogs-music)
+(01/01/2027). Chacun a une version « Climax », pour le dernier tour.
+
+| Fichiers | Page | Mesures gardées | Vitesses 1 à 4 (battements par minute) |
+|---|---|---|---|
+| `joyful_jungle_1` à `4` | `/content/joyful-jungle` | 16 | 140, 147, Climax 155, 163 |
+| `sky_blue_street_1` à `4` | `/content/sky-blue-street` | 24 | 165, 173, Climax 180, 189 |
+| `pure_raceway_1` à `4` | `/content/pure-raceway` | 24 | 160, 168, Climax 175, 184 |
+
+Retouche : mono, vitesses 2 et 4 accélérées de 5 % sans changer la hauteur
+(`atempo` de ffmpeg), boucle coupée au début du morceau sur des mesures
+entières, la suite fondue dans le début (12 ms).
 
 ## Format et volume
 
@@ -31,7 +46,8 @@ chaque famille :
 |---|---|---|
 | Musiques | -19 dB | début et fin de niveau, vie gagnée, mort, menu |
 | Actions | -21 dB | gomme, fruit, fantôme mangé, survivant, téléportation |
-| Fond | -29 dB | musiques de niveau, régénération |
+| Musiques de niveau | -28 dB | les douze boucles |
+| Fond | -29 dB | régénération |
 | Discrets | -36 dB | fantômes apeurés, retour des fantômes |
 
 ## Avant d'ajouter un son

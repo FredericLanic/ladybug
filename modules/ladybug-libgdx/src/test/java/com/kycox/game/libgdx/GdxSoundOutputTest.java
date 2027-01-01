@@ -41,6 +41,9 @@ import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.kycox.game.constant.sounds.Sounds;
 
 class GdxSoundOutputTest {
+	/** Menu, début et fin de niveau, et les quatre vitesses des trois musiques d'ambiance. */
+	private static final int TUNES = 3 + 4 * 3;
+
 	private final Audio audio = mock(Audio.class);
 	private final Files files = mock(Files.class);
 	private final Sound effect = mock(Sound.class);
@@ -54,12 +57,12 @@ class GdxSoundOutputTest {
 	}
 
 	@Test
-	@DisplayName("les trois musiques sont lues au fil de l'eau, le reste gardé en mémoire")
+	@DisplayName("les musiques sont lues au fil de l'eau, le reste gardé en mémoire")
 	void tunesAreStreamedAndEffectsKept() {
 		new GdxSoundOutput(audio, files);
 
-		verify(audio, times(3)).newMusic(any());
-		verify(audio, times(Sounds.values().length - 3)).newSound(any());
+		verify(audio, times(TUNES)).newMusic(any());
+		verify(audio, times(Sounds.values().length - TUNES)).newSound(any());
 		verify(files).internal("sound/wav/ladybug_chomp.wav");
 	}
 
@@ -113,8 +116,8 @@ class GdxSoundOutputTest {
 		output.pause();
 		output.resume();
 
-		verify(music, times(3)).play();
-		verify(effect, times(2 * (Sounds.values().length - 3))).resume();
+		verify(music, times(TUNES)).play();
+		verify(effect, times(2 * (Sounds.values().length - TUNES))).resume();
 	}
 
 	@Test
@@ -135,7 +138,7 @@ class GdxSoundOutputTest {
 	void everythingIsReleased() {
 		new GdxSoundOutput(audio, files).dispose();
 
-		verify(music, times(3)).dispose();
-		verify(effect, times(Sounds.values().length - 3)).dispose();
+		verify(music, times(TUNES)).dispose();
+		verify(effect, times(Sounds.values().length - TUNES)).dispose();
 	}
 }

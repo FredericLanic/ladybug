@@ -68,7 +68,7 @@ class SoundClipsTest {
 	@DisplayName("le préchargement compte les sons disponibles")
 	void preloadCountsAvailableSounds() {
 		var clips = new SoundClips(sound -> {
-			if (sound == Sounds.GAME_MUSIC_0) {
+			if (sound == Sounds.JOYFUL_JUNGLE_1) {
 				throw new IllegalStateException("indisponible");
 			}
 			return mock(Clip.class);
@@ -82,10 +82,10 @@ class SoundClipsTest {
 	void stopRewindsTheClip() {
 		var clip = mock(Clip.class);
 		var clips = new SoundClips(sound -> clip);
-		clips.clipOf(Sounds.GAME_MUSIC_1);
+		clips.clipOf(Sounds.JOYFUL_JUNGLE_2);
 
-		clips.stop(Sounds.GAME_MUSIC_1);
-		clips.stop(Sounds.GAME_MUSIC_2);
+		clips.stop(Sounds.JOYFUL_JUNGLE_2);
+		clips.stop(Sounds.JOYFUL_JUNGLE_3);
 
 		verify(clip).stop();
 		verify(clip).setFramePosition(0);
