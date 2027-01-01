@@ -160,7 +160,7 @@ class AbstratGameModelTest {
 
 		assertThat(newSounds.getSounds()).containsExactlyInAnyOrder(Sounds.GHOST_SCARED, Sounds.GHOST_REGENERATE,
 		        Sounds.GHOST_EATEN, Sounds.LADYBUG_EAT_GHOST, Sounds.LADYBUG_CHOMP, Sounds.LADYBUG_EXTRA_PAC,
-		        Sounds.COMMON_TELEPORT, Sounds.GAME_SIREN_2, Sounds.LADYBUG_EAT_FRUIT);
+		        Sounds.COMMON_TELEPORT, Sounds.GAME_MUSIC_2, Sounds.LADYBUG_EAT_FRUIT);
 	}
 
 	@Test
@@ -184,13 +184,13 @@ class AbstratGameModelTest {
 
 	@Test
 	@DisplayName("en jeu sans événement, seule la sirène est demandée")
-	void aQuietGameOnlyPlaysTheSiren() {
+	void aQuietGameOnlyPlaysTheLevelMusic() {
 		status.setInGame();
 		when(ladybug.getStatus()).thenReturn(LadybugStatus.NORMAL);
 
 		model.setSoundRequests();
 
-		assertThat(newSounds.getSounds()).containsExactly(Sounds.GAME_SIREN_0);
+		assertThat(newSounds.getSounds()).containsExactly(Sounds.GAME_MUSIC_0);
 	}
 
 	@Test

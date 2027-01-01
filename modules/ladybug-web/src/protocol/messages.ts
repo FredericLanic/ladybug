@@ -20,7 +20,7 @@ Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
  */
 
 /** Version du protocole annoncée au serveur (Protocol.VERSION). */
-export const PROTOCOL_VERSION = 12;
+export const PROTOCOL_VERSION = 13;
 
 export const MOVE_DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const;
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -76,10 +76,10 @@ export type MessageType = (typeof MESSAGE_TYPES)[number];
 export const SOUNDS = [
   'COMMON_TELEPORT',
   'GAME_BEGIN_LEVEL',
-  'GAME_SIREN_0',
-  'GAME_SIREN_1',
-  'GAME_SIREN_2',
-  'GAME_SIREN_3',
+  'GAME_MUSIC_0',
+  'GAME_MUSIC_1',
+  'GAME_MUSIC_2',
+  'GAME_MUSIC_3',
   'GHOST_EATEN',
   'GHOST_REGENERATE',
   'GHOST_SCARED',

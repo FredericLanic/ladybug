@@ -65,11 +65,11 @@ class NewSoundsTest {
 	}
 
 	@ParameterizedTest(name = "{0} % de gommes mangées : {1}")
-	@CsvSource({ "0, GAME_SIREN_0", "39, GAME_SIREN_0", "40, GAME_SIREN_1", "59, GAME_SIREN_1", "60, GAME_SIREN_2",
-	        "79, GAME_SIREN_2", "80, GAME_SIREN_3", "100, GAME_SIREN_3" })
+	@CsvSource({ "0, GAME_MUSIC_0", "39, GAME_MUSIC_0", "40, GAME_MUSIC_1", "59, GAME_MUSIC_1", "60, GAME_MUSIC_2",
+	        "79, GAME_MUSIC_2", "80, GAME_MUSIC_3", "100, GAME_MUSIC_3" })
 	@DisplayName("la sirène monte avec le pourcentage de gommes mangées")
-	void theSirenFollowsTheEatenPercentage(int percent, Sounds expected) {
-		newSounds.addSirenSound(true, percent);
+	void theLevelMusicFollowsTheEatenPercentage(int percent, Sounds expected) {
+		newSounds.addLevelMusic(true, percent);
 
 		assertThat(newSounds.getSounds()).containsExactly(expected);
 	}
@@ -77,8 +77,8 @@ class NewSoundsTest {
 	@ParameterizedTest
 	@CsvSource({ "0", "40", "60", "80" })
 	@DisplayName("sans demande, pas de sirène")
-	void noSirenWhenNotRequested(int percent) {
-		newSounds.addSirenSound(false, percent);
+	void noLevelMusicWhenNotRequested(int percent) {
+		newSounds.addLevelMusic(false, percent);
 
 		assertThat(newSounds.getSounds()).isEmpty();
 	}

@@ -71,15 +71,15 @@ public class NewSounds {
 		addSounds(Sounds.GHOST_SCARED, mustBeAdded);
 	}
 
-	public void addSirenSound(boolean mustBeAdded, int percent) {
+	public void addLevelMusic(boolean mustBeAdded, int percent) {
 		if (percent < 40) {
-			addSounds(Sounds.GAME_SIREN_0, mustBeAdded);
+			addSounds(Sounds.GAME_MUSIC_0, mustBeAdded);
 		} else if (percent < 60) {
-			addSounds(Sounds.GAME_SIREN_1, mustBeAdded);
+			addSounds(Sounds.GAME_MUSIC_1, mustBeAdded);
 		} else if (percent < 80) {
-			addSounds(Sounds.GAME_SIREN_2, mustBeAdded);
+			addSounds(Sounds.GAME_MUSIC_2, mustBeAdded);
 		} else {
-			addSounds(Sounds.GAME_SIREN_3, mustBeAdded);
+			addSounds(Sounds.GAME_MUSIC_3, mustBeAdded);
 		}
 	}
 

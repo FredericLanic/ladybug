@@ -21,7 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v12.json';
+import contract from '../../../ladybug-protocol/src/test/resources/protocol/contract-v13.json';
 import {
   GAME_STATUSES,
   GHOST_COLORS,

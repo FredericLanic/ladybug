@@ -160,7 +160,7 @@ public class AbstratGameModel {
 		newSounds.addNewLife(anyLadybug(Ladybug::isNewLife) && currentGameStatus.isInGame());
 		newSounds.addTeleport(
 		        (anyLadybug(Ladybug::isToBeTeleported) || groupGhosts.hasTeleportedGhosts() && currentGameStatus.isInGame()));
-		newSounds.addSirenSound(anyLadybug(l -> l.getStatus() == LadybugStatus.NORMAL) && currentGameStatus.isInGame(),
+		newSounds.addLevelMusic(anyLadybug(l -> l.getStatus() == LadybugStatus.NORMAL) && currentGameStatus.isInGame(),
 		        maze.getPercentageEatenPoint());
 		newSounds.addLadybugIsDying(deathRule.isDyingSoundStarting(), true);
 		newSounds.addLaybugEatenFruit(anyLadybug(Ladybug::hasEatenAFruit) && currentGameStatus.isInGame());

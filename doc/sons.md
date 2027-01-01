@@ -14,7 +14,7 @@ téléchargement (16/12/2026). Une page se retrouve par
 | `ladybug_death` | 810426 | midge-f | temple-bowl | glissé du haut vers le bas, 1,5 s |
 | `ladybug_intermission` | 615603 | code_box | tacks-interlude | |
 | `game_begin_level` | 456966 | FunWithSound | success-fanfare-trumpets | |
-| `game_siren_0` à `3` | 280206 | SuzyFox | singing-bowl | quatre rythmes |
+| `game_music_0` à `3` | 280206 | SuzyFox | singing-bowl | quatre rythmes |
 | `ghost_eaten` | 789840 | fartcto | whoosh-short | |
 | `ghost_regenerate` | 876169 | Assetsmith | healing-spell-chime | |
 | `ghost_scared` | 840042 | hotpin7 | bubbles | |
@@ -31,7 +31,7 @@ chaque famille :
 |---|---|---|
 | Musiques | -19 dB | début et fin de niveau, vie gagnée, mort, menu |
 | Actions | -21 dB | gomme, fruit, fantôme mangé, survivant, téléportation |
-| Fond | -29 dB | sirènes, régénération |
+| Fond | -29 dB | musiques de niveau, régénération |
 | Discrets | -36 dB | fantômes apeurés, retour des fantômes |
 
 ## Avant d'ajouter un son

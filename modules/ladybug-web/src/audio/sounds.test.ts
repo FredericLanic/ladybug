@@ -108,7 +108,7 @@ describe('sons de la partie', () => {
     audio.context.decodeAudioData.mockImplementation(async (data: unknown) => Object.assign(new String(data), { duration: 1 }));
     const player = createSoundPlayer(audio.newContext, audio.load);
     player.unlock();
-    player.play(['LADYBUG_CHOMP', 'GAME_SIREN_0']);
+    player.play(['LADYBUG_CHOMP', 'GAME_MUSIC_0']);
     player.stop();
     player.play(['GAME_BEGIN_LEVEL']);
     audio.context.currentTime = 2;
@@ -129,7 +129,7 @@ describe('sons de la partie', () => {
 
   it.each(['LADYBUG_IS_DYING', 'GAME_BEGIN_LEVEL', 'LADYBUG_INTERMISSION'] as const)('coupe les autres sons avec %s', async (music) => {
     const { player, sources } = await unlocked();
-    player.play(['GAME_SIREN_0']);
+    player.play(['GAME_MUSIC_0']);
     player.play([music]);
     expect(sources[0].stop).toHaveBeenCalledOnce();
     expect(sources[1].stop).not.toHaveBeenCalled();
@@ -137,7 +137,7 @@ describe('sons de la partie', () => {
 
   it('se tait quand le son est coupé, puis reprend', async () => {
     const { player, sources } = await unlocked();
-    player.play(['GAME_SIREN_0']);
+    player.play(['GAME_MUSIC_0']);
     player.setMuted(true);
     player.play(['LADYBUG_CHOMP']);
     expect(sources[0].stop).toHaveBeenCalledOnce();

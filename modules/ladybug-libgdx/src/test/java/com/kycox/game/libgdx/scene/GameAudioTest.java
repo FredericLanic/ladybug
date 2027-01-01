@@ -33,14 +33,14 @@ import com.kycox.game.constant.sounds.Sounds;
 
 class GameAudioTest {
 	private static final long SOUND_MILLISECONDS = 500;
-	private static final List<Sounds> SIREN = List.of(Sounds.GAME_SIREN_0);
+	private static final List<Sounds> LEVEL_MUSIC = List.of(Sounds.GAME_MUSIC_0);
 
 	private final SoundOutput output = mock(SoundOutput.class);
 	private final GameAudio audio = new GameAudio(sound -> SOUND_MILLISECONDS);
 
 	@BeforeEach
 	void connect() {
-		when(output.play(Sounds.GAME_SIREN_0)).thenReturn(true);
+		when(output.play(Sounds.GAME_MUSIC_0)).thenReturn(true);
 		audio.connect(output, MutePreference.forgetful());
 	}
 
@@ -51,47 +51,47 @@ class GameAudioTest {
 	@Test
 	@DisplayName("un son en cours n'est pas relancé ; fini, il repart")
 	void aPlayingSoundIsNotStartedAgain() {
-		audio.play(SIREN, 0);
-		audio.play(SIREN, millis(SOUND_MILLISECONDS - 1));
-		verify(output, times(1)).play(Sounds.GAME_SIREN_0);
+		audio.play(LEVEL_MUSIC, 0);
+		audio.play(LEVEL_MUSIC, millis(SOUND_MILLISECONDS - 1));
+		verify(output, times(1)).play(Sounds.GAME_MUSIC_0);
 
-		audio.play(SIREN, millis(SOUND_MILLISECONDS));
-		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+		audio.play(LEVEL_MUSIC, millis(SOUND_MILLISECONDS));
+		verify(output, times(2)).play(Sounds.GAME_MUSIC_0);
 	}
 
 	@Test
 	@DisplayName("un son qui n'a pas pu partir est retenté au battement suivant")
 	void aMissedStartIsRetried() {
-		when(output.play(Sounds.GAME_SIREN_0)).thenReturn(false, true);
+		when(output.play(Sounds.GAME_MUSIC_0)).thenReturn(false, true);
 
-		audio.play(SIREN, 0);
-		audio.play(SIREN, millis(1));
+		audio.play(LEVEL_MUSIC, 0);
+		audio.play(LEVEL_MUSIC, millis(1));
 
-		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+		verify(output, times(2)).play(Sounds.GAME_MUSIC_0);
 	}
 
 	@Test
 	@DisplayName("un son coupé peut repartir tout de suite")
 	void aStoppedSoundCanStartAgain() {
-		audio.play(SIREN, 0);
+		audio.play(LEVEL_MUSIC, 0);
 		audio.play(List.of(Sounds.LADYBUG_IS_DYING), millis(1));
-		audio.play(SIREN, millis(2));
+		audio.play(LEVEL_MUSIC, millis(2));
 
-		verify(output).stop(Sounds.GAME_SIREN_0);
-		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+		verify(output).stop(Sounds.GAME_MUSIC_0);
+		verify(output, times(2)).play(Sounds.GAME_MUSIC_0);
 	}
 
 	@Test
 	@DisplayName("muet, tout s'arrête et plus rien ne part ; remis, les sons reviennent")
 	void mutedNothingIsPlayed() {
 		audio.toggleMuted();
-		audio.play(SIREN, 0);
-		verify(output).stop(Sounds.GAME_SIREN_0);
-		verify(output, never()).play(Sounds.GAME_SIREN_0);
+		audio.play(LEVEL_MUSIC, 0);
+		verify(output).stop(Sounds.GAME_MUSIC_0);
+		verify(output, never()).play(Sounds.GAME_MUSIC_0);
 
 		audio.toggleMuted();
-		audio.play(SIREN, millis(1));
-		verify(output).play(Sounds.GAME_SIREN_0);
+		audio.play(LEVEL_MUSIC, millis(1));
+		verify(output).play(Sounds.GAME_MUSIC_0);
 	}
 
 	@Test
