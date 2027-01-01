@@ -161,6 +161,8 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - Le « fantôme OXiane » est le logo OX (un O au-dessus d'un X) : icône redessinée en vectoriel, blanche sur bleu nuit. Droits à régler avant le Play Store.
 - Écran de démarrage aux mêmes couleurs ; le gel d'environ 1,4 s n'est pas remesuré (à faire en A5g).
 
+**A5f (01/01/2027)** : `android.yml` construit l'application sur Linux ; il se déclenche quand changent `android/`, le cœur, presentation, libgdx ou les fichiers Maven, et n'est pas exigé pour fusionner.
+
 ### A6 — répétition
 - Partie complète sur le A06, avec les deux commandes ; projection par câble avec `scrcpy` ; secours : version libGDX PC et vidéo enregistrée la veille.
 - Installation par le public depuis le test interne **si le compte est prêt** ; la démo n'en dépend pas.
