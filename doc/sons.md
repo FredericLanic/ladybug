@@ -1,6 +1,6 @@
 # Provenance des sons
 
-Hors musiques de niveau, tous les sons viennent de [Freesound](https://freesound.org), sous licence
+Hors musiques de niveau et jingle de victoire, tous les sons viennent de [Freesound](https://freesound.org), sous licence
 **CC0** (domaine public), relevée sur la page de chaque son au moment du
 téléchargement (16/12/2026). Une page se retrouve par
 `https://freesound.org/s/<numéro>/`.
@@ -12,7 +12,6 @@ téléchargement (16/12/2026). Une page se retrouve par
 | `ladybug_eatghost` | 151234 | owlstorm | gulp-1 | |
 | `ladybug_extralife` | 878616 | Qvantor | item-get | |
 | `ladybug_death` | 810426 | midge-f | temple-bowl | glissé du haut vers le bas, 1,5 s |
-| `ladybug_intermission` | 615603 | code_box | tacks-interlude | |
 | `game_begin_level` | 456966 | FunWithSound | success-fanfare-trumpets | |
 | `ghost_eaten` | 789840 | fartcto | whoosh-short | |
 | `ghost_regenerate` | 876169 | Assetsmith | healing-spell-chime | |
@@ -37,6 +36,12 @@ Retouche : mono, vitesses 2 et 4 accélérées de 5 % sans changer la hauteur
 (`atempo` de ffmpeg), boucle coupée au début du morceau sur des mesures
 entières, la suite fondue dans le début (12 ms).
 
+## Jingle de victoire
+
+`ladybug_intermission` est « Race Finish Best (Jingle) » de **MintoDog**, sous licence **CC0**, pris
+sur [OpenGameArt](https://opengameart.org/content/racing-game-finish-jingle) (01/01/2027). Retouche :
+mono, silences coupés, puis complété de silence à 5,2 s : la durée règle la pause entre deux niveaux.
+
 ## Format et volume
 
 WAV 16 bits, 44,1 kHz. Le volume est égal à l'oreille (pondération A) dans
@@ -44,9 +49,9 @@ chaque famille :
 
 | Famille | Niveau | Sons |
 |---|---|---|
-| Musiques | -19 dB | début et fin de niveau, vie gagnée, mort, menu |
+| Musiques | -19 dB | début de niveau, vie gagnée, mort, menu |
 | Actions | -21 dB | gomme, fruit, fantôme mangé, survivant, téléportation |
-| Musiques de niveau | -28 dB | les douze boucles |
+| Musiques de niveau | -28 dB | les douze boucles, jingle de victoire |
 | Fond | -29 dB | régénération |
 | Discrets | -36 dB | fantômes apeurés, retour des fantômes |
 
