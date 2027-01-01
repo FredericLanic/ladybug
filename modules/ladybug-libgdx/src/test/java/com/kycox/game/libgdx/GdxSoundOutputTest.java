@@ -19,6 +19,8 @@ package com.kycox.game.libgdx;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -34,6 +36,7 @@ import org.junit.jupiter.api.Test;
 
 import com.badlogic.gdx.Audio;
 import com.badlogic.gdx.Files;
+import com.badlogic.gdx.audio.AudioDevice;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.files.FileHandle;
@@ -41,8 +44,11 @@ import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.kycox.game.constant.sounds.Sounds;
 
 class GdxSoundOutputTest {
-	/** Menu, début et fin de niveau, et les quatre vitesses des trois musiques d'ambiance. */
-	private static final int TUNES = 3 + 4 * 3;
+	/** Menu, début et fin de niveau. */
+	private static final int TUNES = 3;
+	/** Les quatre vitesses des trois musiques d'ambiance, jouées par le flux. */
+	private static final int LOOPS = 4 * 3;
+	private static final int EFFECTS = Sounds.values().length - TUNES - LOOPS;
 
 	private final Audio audio = mock(Audio.class);
 	private final Files files = mock(Files.class);
@@ -54,15 +60,16 @@ class GdxSoundOutputTest {
 		when(files.internal(anyString())).thenReturn(mock(FileHandle.class));
 		when(audio.newSound(any())).thenReturn(effect);
 		when(audio.newMusic(any())).thenReturn(music);
+		when(audio.newAudioDevice(anyInt(), anyBoolean())).thenReturn(mock(AudioDevice.class));
 	}
 
 	@Test
-	@DisplayName("les musiques sont lues au fil de l'eau, le reste gardé en mémoire")
+	@DisplayName("les musiques jouées une fois sont lues au fil de l'eau, les effets gardés en mémoire")
 	void tunesAreStreamedAndEffectsKept() {
 		new GdxSoundOutput(audio, files);
 
 		verify(audio, times(TUNES)).newMusic(any());
-		verify(audio, times(Sounds.values().length - TUNES)).newSound(any());
+		verify(audio, times(EFFECTS)).newSound(any());
 		verify(files).internal("sound/wav/ladybug_chomp.wav");
 	}
 
@@ -81,26 +88,14 @@ class GdxSoundOutputTest {
 	}
 
 	@Test
-	@DisplayName("une musique tourne en boucle depuis l'endroit demandé")
-	void aMusicLoopsFromThePlaceAsked() {
-		var output = new GdxSoundOutput(audio, files);
-		when(music.getPosition()).thenReturn(4f);
-
-		assertThat(output.loop(Sounds.JOYFUL_JUNGLE_1, 2f)).isTrue();
-
-		verify(music).setLooping(true);
-		verify(music).setPosition(2f);
-		assertThat(output.positionSeconds(Sounds.JOYFUL_JUNGLE_1)).isEqualTo(4f);
-	}
-
-	@Test
-	@DisplayName("une musique illisible ne boucle pas")
-	void anUnreadableMusicDoesNotLoop() {
-		when(audio.newMusic(any())).thenThrow(new GdxRuntimeException("unreadable"));
+	@DisplayName("les boucles de niveau passent par le flux, qui reste muet sans fichier lisible")
+	void levelLoopsGoThroughTheStream() {
 		var output = new GdxSoundOutput(audio, files);
 
 		assertThat(output.loop(Sounds.JOYFUL_JUNGLE_1, 0)).isFalse();
 		assertThat(output.positionSeconds(Sounds.JOYFUL_JUNGLE_1)).isZero();
+		verify(audio).newAudioDevice(44_100, true);
+		output.dispose();
 	}
 
 	@Test
@@ -140,7 +135,7 @@ class GdxSoundOutputTest {
 		output.resume();
 
 		verify(music, times(TUNES)).play();
-		verify(effect, times(2 * (Sounds.values().length - TUNES))).resume();
+		verify(effect, times(2 * (EFFECTS))).resume();
 	}
 
 	@Test
@@ -162,6 +157,6 @@ class GdxSoundOutputTest {
 		new GdxSoundOutput(audio, files).dispose();
 
 		verify(music, times(TUNES)).dispose();
-		verify(effect, times(Sounds.values().length - TUNES)).dispose();
+		verify(effect, times(EFFECTS)).dispose();
 	}
 }

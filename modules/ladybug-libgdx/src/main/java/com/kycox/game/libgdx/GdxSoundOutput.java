@@ -39,29 +39,33 @@ import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.libgdx.scene.SoundOutput;
 
 /**
- * Les sons joués par libGDX, tous chargés à la création. Les musiques, longues, sont lues au fil de
- * l'eau ({@link Music}) ; les effets sont gardés en mémoire ({@link Sound}).
+ * Les sons joués par libGDX. Les musiques jouées une fois sont lues au fil de l'eau ({@link Music}),
+ * les boucles de niveau passent par un flux continu ({@link StreamedMusic}), et les effets sont gardés
+ * en mémoire ({@link Sound}).
  */
 final class GdxSoundOutput implements SoundOutput {
 	private static final Logger logger = LoggerFactory.getLogger(GdxSoundOutput.class);
-	private static final Set<Sounds> MUSICS = musics();
+	/** Les musiques jouées une seule fois. */
+	private static final Set<Sounds> TUNES = EnumSet.of(Sounds.MENU_MUSIC, Sounds.GAME_BEGIN_LEVEL,
+	        Sounds.LADYBUG_INTERMISSION);
 	/** Ce que rend {@link Sound#play()} quand le son n'est pas parti. */
 	private static final long NOT_PLAYED = -1;
 
 	private final Map<Sounds, Sound> effects = new EnumMap<>(Sounds.class);
 	private final Map<Sounds, Music> musics = new EnumMap<>(Sounds.class);
 	private final List<Music> pausedMusics = new ArrayList<>();
+	private final StreamedMusic levelMusics;
 
 	GdxSoundOutput(Audio audio, Files files) {
+		var loops = levelLoops();
 		for (var sound : Sounds.values()) {
-			// « internal » : les assets sur Android, le classpath sur PC
-			var file = files.internal("sound/wav/" + sound.getFileName());
-			if (MUSICS.contains(sound)) {
-				load(musics, sound, file, audio::newMusic);
-			} else {
-				load(effects, sound, file, audio::newSound);
+			if (TUNES.contains(sound)) {
+				load(musics, sound, fileOf(files, sound), audio::newMusic);
+			} else if (!loops.contains(sound)) {
+				load(effects, sound, fileOf(files, sound), audio::newSound);
 			}
 		}
+		levelMusics = new StreamedMusic(audio, sound -> fileOf(files, sound).read(), loops);
 	}
 
 	@Override
@@ -82,6 +86,7 @@ final class GdxSoundOutput implements SoundOutput {
 			music.stop();
 			pausedMusics.remove(music);
 		}
+		levelMusics.stop(sound);
 		var effect = effects.get(sound);
 		if (effect != null) {
 			effect.stop();
@@ -90,21 +95,12 @@ final class GdxSoundOutput implements SoundOutput {
 
 	@Override
 	public boolean loop(Sounds sound, float fromSeconds) {
-		var music = musics.get(sound);
-		if (music == null) {
-			return false;
-		}
-		music.setLooping(true);
-		music.play();
-		// la position ne se règle qu'une fois la musique lancée (Android)
-		music.setPosition(fromSeconds);
-		return true;
+		return levelMusics.loop(sound, fromSeconds);
 	}
 
 	@Override
 	public float positionSeconds(Sounds sound) {
-		var music = musics.get(sound);
-		return music == null ? 0 : music.getPosition();
+		return levelMusics.positionSeconds(sound);
 	}
 
 	@Override
@@ -112,6 +108,7 @@ final class GdxSoundOutput implements SoundOutput {
 		musics.values().stream().filter(Music::isPlaying).forEach(pausedMusics::add);
 		pausedMusics.forEach(Music::pause);
 		effects.values().forEach(Sound::pause);
+		levelMusics.pause();
 	}
 
 	@Override
@@ -119,18 +116,23 @@ final class GdxSoundOutput implements SoundOutput {
 		pausedMusics.forEach(Music::play);
 		pausedMusics.clear();
 		effects.values().forEach(Sound::resume);
+		levelMusics.resume();
 	}
 
 	@Override
 	public void dispose() {
 		musics.values().forEach(Music::dispose);
 		effects.values().forEach(Sound::dispose);
+		levelMusics.dispose();
 	}
 
-	private static Set<Sounds> musics() {
-		var musics = EnumSet.of(Sounds.MENU_MUSIC, Sounds.GAME_BEGIN_LEVEL, Sounds.LADYBUG_INTERMISSION);
-		Arrays.stream(LevelMusic.values()).forEach(music -> musics.addAll(music.tiers()));
-		return musics;
+	private static List<Sounds> levelLoops() {
+		return Arrays.stream(LevelMusic.values()).flatMap(music -> music.tiers().stream()).toList();
+	}
+
+	private static FileHandle fileOf(Files files, Sounds sound) {
+		// « internal » : les assets sur Android, le classpath sur PC
+		return files.internal("sound/wav/" + sound.getFileName());
 	}
 
 	/** Un son illisible laisse le jeu muet pour lui seul. */
