@@ -16,8 +16,13 @@
  */
 package com.kycox.game.engine.sound;
 
+import java.io.BufferedInputStream;
 import java.io.DataInputStream;
+import java.io.EOFException;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -31,10 +36,38 @@ import java.nio.charset.StandardCharsets;
 public final class WavReader {
 
 	/** Ce que le fichier annonce avant le son ; les tailles sont en octets. */
-	public record Header(long framesPerSecond, int frameSize, long dataSize) {
+	public record Header(Format format, long dataSize) {
+	}
+
+	/** Le bloc {@code fmt } ; {@code bitsPerSample} vaut 0 quand le fichier ne le dit pas. */
+	public record Format(int encoding, int channels, long framesPerSecond, int frameSize, int bitsPerSample) {
+		private static final int PCM = 1;
+
+		private boolean isMono16BitPcm() {
+			return encoding == PCM && channels == 1 && bitsPerSample == Short.SIZE;
+		}
 	}
 
 	private WavReader() {
+	}
+
+	/**
+	 * @return tous les échantillons d'un son mono en 16 bits non compressé
+	 * @throws IOException si le fichier est illisible, tronqué, ou dans un autre format ou une autre cadence
+	 */
+	public static short[] readSamples(InputStream stream, int framesPerSecond) throws IOException {
+		var in = new DataInputStream(new BufferedInputStream(stream));
+		var header = readHeader(in);
+		if (!header.format().isMono16BitPcm() || header.format().framesPerSecond() != framesPerSecond) {
+			throw new IOException("only " + framesPerSecond + " Hz 16-bit mono PCM is supported: " + header.format());
+		}
+		var bytes = in.readNBytes((int) Math.min(header.dataSize(), Integer.MAX_VALUE));
+		if (bytes.length < header.dataSize()) {
+			throw new EOFException("sound data cut short");
+		}
+		var samples = new short[bytes.length / Short.BYTES];
+		ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(samples);
+		return samples;
 	}
 
 	/**
@@ -46,28 +79,35 @@ public final class WavReader {
 		expectName(in, "RIFF");
 		readNumber(in); // taille du fichier
 		expectName(in, "WAVE");
-		var framesPerSecond = 0L;
-		var frameSize = 0;
+		Format format = null;
 		while (true) {
 			var name = readName(in);
 			var size = readNumber(in);
 			var padding = size % 2; // un bloc occupe toujours un nombre pair d'octets
 			if ("data".equals(name)) {
-				if (framesPerSecond == 0 || frameSize == 0) {
+				if (format == null || format.framesPerSecond() == 0 || format.frameSize() == 0) {
 					throw new IOException("no usable format before the data");
 				}
-				return new Header(framesPerSecond, frameSize, size);
+				return new Header(format, size);
 			}
 			if ("fmt ".equals(name)) {
-				in.skipNBytes(4); // codage et nombre de voies
-				framesPerSecond = readNumber(in);
-				in.skipNBytes(4); // octets par seconde
-				frameSize = Short.toUnsignedInt(Short.reverseBytes(in.readShort()));
-				in.skipNBytes(size - 14 + padding);
+				format = readFormat(in, size);
+				in.skipNBytes(padding);
 			} else {
 				in.skipNBytes(size + padding);
 			}
 		}
+	}
+
+	private static Format readFormat(DataInputStream in, long size) throws IOException {
+		var encoding = readShortNumber(in);
+		var channels = readShortNumber(in);
+		var framesPerSecond = readNumber(in);
+		in.skipNBytes(4); // octets par seconde
+		var frameSize = readShortNumber(in);
+		var bitsPerSample = size >= 16 ? readShortNumber(in) : 0;
+		in.skipNBytes(size - (size >= 16 ? 16 : 14));
+		return new Format(encoding, channels, framesPerSecond, frameSize, bitsPerSample);
 	}
 
 	private static void expectName(DataInputStream in, String expected) throws IOException {
@@ -83,5 +123,9 @@ public final class WavReader {
 	/** Un nombre sur 4 octets, poids faible en premier comme dans tout fichier {@code .wav}. */
 	private static long readNumber(DataInputStream in) throws IOException {
 		return Integer.toUnsignedLong(Integer.reverseBytes(in.readInt()));
+	}
+
+	private static int readShortNumber(DataInputStream in) throws IOException {
+		return Short.toUnsignedInt(Short.reverseBytes(in.readShort()));
 	}
 }

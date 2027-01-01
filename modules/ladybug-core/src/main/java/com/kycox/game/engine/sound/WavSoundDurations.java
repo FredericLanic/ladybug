@@ -78,8 +78,8 @@ public class WavSoundDurations implements SoundDurations {
 
 	private static long milliseconds(WavReader.Header header) {
 		// même calcul (en float) que javax.sound, pour garder les mêmes durées
-		var microseconds = (long) (header.dataSize() / header.frameSize() * 1_000_000L
-		        / (float) header.framesPerSecond());
+		var microseconds = (long) (header.dataSize() / header.format().frameSize() * 1_000_000L
+		        / (float) header.format().framesPerSecond());
 		return microseconds / 1000;
 	}
 }
