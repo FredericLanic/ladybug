@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.sound;
 
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
 import lombok.Getter;
 

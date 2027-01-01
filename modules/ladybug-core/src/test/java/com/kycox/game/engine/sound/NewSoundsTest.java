@@ -28,6 +28,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
 
 /** Les sons demandés pendant un battement : chaque événement demande son son, et lui seul. */

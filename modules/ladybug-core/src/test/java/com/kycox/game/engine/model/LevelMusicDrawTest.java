@@ -24,7 +24,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.kycox.game.engine.sound.LevelMusic;
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.tools.GameRandom;
 
 class LevelMusicDrawTest {

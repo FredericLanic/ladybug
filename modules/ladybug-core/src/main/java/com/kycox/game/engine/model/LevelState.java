@@ -20,7 +20,7 @@ import java.util.Arrays;
 import java.util.Objects;
 
 import com.kycox.game.constant.level.LevelRendering;
-import com.kycox.game.engine.sound.LevelMusic;
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.snapshot.OpeningStep;
 import com.kycox.game.tools.GameRandom;
 import com.kycox.game.tools.maths.DifficultyScale;

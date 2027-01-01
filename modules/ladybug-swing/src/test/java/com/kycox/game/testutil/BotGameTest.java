@@ -26,8 +26,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.kycox.game.constant.game.GameStatus;
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
-import com.kycox.game.engine.sound.LevelMusic;
 
 /**
  * Partie jouée par le bot qui vise (étape 3.5.2e) : les règles du jeu sont

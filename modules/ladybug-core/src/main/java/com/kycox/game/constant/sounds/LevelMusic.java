@@ -14,11 +14,9 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.sound;
+package com.kycox.game.constant.sounds;
 
 import java.util.List;
-
-import com.kycox.game.constant.sounds.Sounds;
 
 /**
  * Les musiques d'ambiance d'un niveau. Chacune existe en quatre vitesses, de la plus calme à la plus

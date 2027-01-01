@@ -40,6 +40,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.maze.Border;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
@@ -59,7 +60,6 @@ import com.kycox.game.engine.model.LevelState;
 import com.kycox.game.engine.model.strategy.GameModelDependencies;
 import com.kycox.game.engine.score.GroupMessages;
 import com.kycox.game.engine.score.Score;
-import com.kycox.game.engine.sound.LevelMusic;
 import com.kycox.game.engine.sound.NewSounds;
 import com.kycox.game.maze.Maze;
 import com.kycox.game.maze.ScreenBlock;
