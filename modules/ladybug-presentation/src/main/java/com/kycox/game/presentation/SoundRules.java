@@ -16,11 +16,9 @@
  */
 package com.kycox.game.presentation;
 
-import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
@@ -32,10 +30,6 @@ import com.kycox.game.constant.sounds.Sounds;
 public final class SoundRules {
 	/** Les musiques qui coupent tous les autres sons. */
 	private static final Set<Sounds> SOLOS = EnumSet.of(Sounds.GAME_BEGIN_LEVEL, Sounds.LADYBUG_INTERMISSION);
-
-	/** Les musiques de niveau, toutes vitesses : longues, elles ne s'arrêtent pas assez tôt d'elles-mêmes. */
-	private static final Set<Sounds> LEVEL_MUSICS = Arrays.stream(LevelMusic.values())
-	        .flatMap(music -> music.tiers().stream()).collect(Collectors.toUnmodifiableSet());
 
 	/**
 	 * Ce qu'un battement demande au lecteur de sons.
@@ -55,7 +49,8 @@ public final class SoundRules {
 	}
 
 	private static Set<Sounds> stoppedBy(List<Sounds> requested) {
-		var stopped = EnumSet.copyOf(LEVEL_MUSICS);
+		// les musiques de niveau, longues, ne s'arrêtent pas assez tôt d'elles-mêmes
+		var stopped = EnumSet.copyOf(LevelMusic.allTiers());
 		stopped.removeAll(requested);
 		if (requested.contains(Sounds.LADYBUG_IS_DYING)) {
 			stopped.addAll(EnumSet.allOf(Sounds.class));
@@ -69,6 +64,6 @@ public final class SoundRules {
 	private static List<Sounds> playedAmong(List<Sounds> requested) {
 		var silencesMusic = requested.stream()
 		        .anyMatch(sound -> sound == Sounds.LADYBUG_IS_DYING || SOLOS.contains(sound));
-		return silencesMusic ? requested.stream().filter(sound -> !LEVEL_MUSICS.contains(sound)).toList() : requested;
+		return silencesMusic ? requested.stream().filter(sound -> !LevelMusic.isLevelMusic(sound)).toList() : requested;
 	}
 }

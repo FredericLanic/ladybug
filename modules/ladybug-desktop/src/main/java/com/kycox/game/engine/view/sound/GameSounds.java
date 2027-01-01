@@ -72,7 +72,7 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 	}
 
 	private void play(Sounds sound) {
-		if (isLevelMusic(sound)) {
+		if (LevelMusic.isLevelMusic(sound)) {
 			levelMusicPlayer.play(sound);
 			return;
 		}
@@ -83,15 +83,11 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 	}
 
 	private void stop(Sounds sound) {
-		if (isLevelMusic(sound)) {
+		if (LevelMusic.isLevelMusic(sound)) {
 			levelMusicPlayer.stop(sound);
 		} else {
 			soundClips.stop(sound);
 		}
-	}
-
-	private static boolean isLevelMusic(Sounds sound) {
-		return LevelMusic.of(sound).isPresent();
 	}
 
 	private void stopAllSounds() {

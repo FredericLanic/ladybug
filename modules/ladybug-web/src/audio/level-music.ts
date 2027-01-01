@@ -36,8 +36,13 @@ interface Loop {
   duration: number;
 }
 
+/** Seules les musiques de niveau finissent par un numéro, celui de leur vitesse. */
+const TIER_NUMBER = /_\d$/;
+
+export const isLevelMusic = (sound: Sound) => TIER_NUMBER.test(sound);
+
 /** Le morceau d'une vitesse : son nom sans le numéro. */
-const trackOf = (music: Sound) => music.replace(/_\d$/, '');
+const trackOf = (music: Sound) => music.replace(TIER_NUMBER, '');
 
 export function createLevelMusicPlayer(): LevelMusicPlayer {
   let loop: Loop | null = null;

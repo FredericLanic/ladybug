@@ -18,6 +18,7 @@ package com.kycox.game.libgdx;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +58,7 @@ final class StreamedMusic {
 	private Thread feeder;
 
 	/** @param files le contenu du fichier {@code .wav} d'une musique */
-	StreamedMusic(Audio audio, Function<Sounds, InputStream> files, List<Sounds> musics) {
+	StreamedMusic(Audio audio, Function<Sounds, InputStream> files, Collection<Sounds> musics) {
 		this.files = files;
 		this.musics = List.copyOf(musics);
 		try {

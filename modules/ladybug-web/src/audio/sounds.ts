@@ -16,7 +16,7 @@
  */
 /** Les sons de la partie, joués avec Web Audio d'après chaque image du serveur. */
 import type { Sound } from '../protocol/messages';
-import { createLevelMusicPlayer } from './level-music';
+import { createLevelMusicPlayer, isLevelMusic } from './level-music';
 
 /** Ce que la page demande au lecteur de sons. */
 export interface Speaker {
@@ -62,11 +62,7 @@ export const SOUND_FILES: Record<Sound, string> = {
 };
 
 /** Les musiques de niveau, toutes vitesses, comme l'énumération Java {@code LevelMusic}. */
-const LEVEL_MUSICS = (Object.keys(SOUND_FILES) as Sound[]).filter((sound) =>
-  /^(JOYFUL_JUNGLE|SKY_BLUE_STREET|PURE_RACEWAY)_/.test(sound),
-);
-
-const isLevelMusic = (sound: Sound) => LEVEL_MUSICS.includes(sound);
+const LEVEL_MUSICS = (Object.keys(SOUND_FILES) as Sound[]).filter(isLevelMusic);
 
 /** Sur un battement de mort ou de jingle, aucune musique de niveau ne part. */
 const SILENCING: Sound[] = ['LADYBUG_IS_DYING', 'GAME_BEGIN_LEVEL', 'LADYBUG_INTERMISSION'];

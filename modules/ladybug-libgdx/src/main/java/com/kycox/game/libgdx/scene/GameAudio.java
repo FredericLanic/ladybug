@@ -70,7 +70,7 @@ public final class GameAudio {
 		var orders = SoundRules.ordersFor(requested);
 		orders.stopped().forEach(this::stop);
 		orders.played().forEach(sound -> {
-			if (isLevelMusic(sound)) {
+			if (LevelMusic.isLevelMusic(sound)) {
 				levelMusic.play(sound);
 			} else {
 				start(sound, nowNanos);
@@ -96,14 +96,10 @@ public final class GameAudio {
 
 	/** Ne coupe que ce qui a été lancé : la règle redemande l'arrêt des musiques à chaque battement. */
 	private void stop(Sounds sound) {
-		if (isLevelMusic(sound)) {
+		if (LevelMusic.isLevelMusic(sound)) {
 			levelMusic.stop(sound);
 		} else if (endNanos.remove(sound) != null) {
 			output.stop(sound);
 		}
-	}
-
-	private static boolean isLevelMusic(Sounds sound) {
-		return LevelMusic.of(sound).isPresent();
 	}
 }

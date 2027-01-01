@@ -18,6 +18,8 @@ package com.kycox.game.constant.sounds;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -28,5 +30,14 @@ class LevelMusicTest {
 	void aTierKnowsItsTrack() {
 		assertThat(LevelMusic.of(Sounds.PURE_RACEWAY_3)).contains(LevelMusic.PURE_RACEWAY);
 		assertThat(LevelMusic.of(Sounds.LADYBUG_CHOMP)).isEmpty();
+	}
+
+	@Test
+	@DisplayName("les musiques de niveau sont les vitesses de tous les morceaux, et elles seules")
+	void everyTierOfEveryTrackIsALevelMusic() {
+		assertThat(LevelMusic.allTiers()).containsExactlyInAnyOrderElementsOf(
+		        Arrays.stream(LevelMusic.values()).flatMap(music -> music.tiers().stream()).toList());
+		assertThat(LevelMusic.isLevelMusic(Sounds.SKY_BLUE_STREET_4)).isTrue();
+		assertThat(LevelMusic.isLevelMusic(Sounds.GAME_BEGIN_LEVEL)).isFalse();
 	}
 }

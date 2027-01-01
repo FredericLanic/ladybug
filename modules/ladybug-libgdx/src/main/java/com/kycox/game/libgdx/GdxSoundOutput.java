@@ -17,7 +17,6 @@
 package com.kycox.game.libgdx;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -57,7 +56,7 @@ final class GdxSoundOutput implements SoundOutput {
 	private final StreamedMusic levelMusics;
 
 	GdxSoundOutput(Audio audio, Files files) {
-		var loops = levelLoops();
+		var loops = LevelMusic.allTiers();
 		for (var sound : Sounds.values()) {
 			if (TUNES.contains(sound)) {
 				load(musics, sound, fileOf(files, sound), audio::newMusic);
@@ -124,10 +123,6 @@ final class GdxSoundOutput implements SoundOutput {
 		musics.values().forEach(Music::dispose);
 		effects.values().forEach(Sound::dispose);
 		levelMusics.dispose();
-	}
-
-	private static List<Sounds> levelLoops() {
-		return Arrays.stream(LevelMusic.values()).flatMap(music -> music.tiers().stream()).toList();
 	}
 
 	private static FileHandle fileOf(Files files, Sounds sound) {

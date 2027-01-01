@@ -19,6 +19,8 @@ package com.kycox.game.constant.sounds;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Les musiques d'ambiance d'un niveau. Chacune existe en quatre vitesses, de la plus calme à la plus
@@ -30,6 +32,9 @@ public enum LevelMusic {
 	        Sounds.SKY_BLUE_STREET_4),
 	PURE_RACEWAY(Sounds.PURE_RACEWAY_1, Sounds.PURE_RACEWAY_2, Sounds.PURE_RACEWAY_3, Sounds.PURE_RACEWAY_4);
 
+	private static final Set<Sounds> ALL_TIERS = Arrays.stream(values()).flatMap(music -> music.tiers.stream())
+	        .collect(Collectors.toUnmodifiableSet());
+
 	private final List<Sounds> tiers;
 
 	LevelMusic(Sounds... tiers) {
@@ -39,6 +44,16 @@ public enum LevelMusic {
 	/** Le morceau dont ce son est l'une des vitesses, s'il en est une. */
 	public static Optional<LevelMusic> of(Sounds sound) {
 		return Arrays.stream(values()).filter(music -> music.tiers.contains(sound)).findFirst();
+	}
+
+	/** Les vitesses de tous les morceaux : ces sons-là tournent en boucle. */
+	public static Set<Sounds> allTiers() {
+		return ALL_TIERS;
+	}
+
+	/** Vrai si ce son est la vitesse d'un morceau, faux pour un effet ou un jingle. */
+	public static boolean isLevelMusic(Sounds sound) {
+		return ALL_TIERS.contains(sound);
 	}
 
 	/** Les quatre vitesses, de la plus calme à la plus rapide. */
