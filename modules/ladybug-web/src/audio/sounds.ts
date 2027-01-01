@@ -16,6 +16,7 @@
  */
 /** Les sons de la partie, joués avec Web Audio d'après chaque image du serveur. */
 import type { Sound } from '../protocol/messages';
+import { createLevelMusicPlayer, isLevelMusic } from './level-music';
 
 /** Ce que la page demande au lecteur de sons. */
 export interface Speaker {
@@ -35,10 +36,18 @@ export interface SoundPlayer extends Speaker {
 export const SOUND_FILES: Record<Sound, string> = {
   COMMON_TELEPORT: 'common_teleport',
   GAME_BEGIN_LEVEL: 'game_begin_level',
-  GAME_SIREN_0: 'game_siren_0',
-  GAME_SIREN_1: 'game_siren_1',
-  GAME_SIREN_2: 'game_siren_2',
-  GAME_SIREN_3: 'game_siren_3',
+  JOYFUL_JUNGLE_1: 'joyful_jungle_1',
+  JOYFUL_JUNGLE_2: 'joyful_jungle_2',
+  JOYFUL_JUNGLE_3: 'joyful_jungle_3',
+  JOYFUL_JUNGLE_4: 'joyful_jungle_4',
+  SKY_BLUE_STREET_1: 'sky_blue_street_1',
+  SKY_BLUE_STREET_2: 'sky_blue_street_2',
+  SKY_BLUE_STREET_3: 'sky_blue_street_3',
+  SKY_BLUE_STREET_4: 'sky_blue_street_4',
+  PURE_RACEWAY_1: 'pure_raceway_1',
+  PURE_RACEWAY_2: 'pure_raceway_2',
+  PURE_RACEWAY_3: 'pure_raceway_3',
+  PURE_RACEWAY_4: 'pure_raceway_4',
   GHOST_EATEN: 'ghost_eaten',
   GHOST_REGENERATE: 'ghost_regenerate',
   GHOST_SCARED: 'ghost_scared',
@@ -51,6 +60,12 @@ export const SOUND_FILES: Record<Sound, string> = {
   LADYBUG_IS_DYING: 'ladybug_death',
   MENU_MUSIC: 'menu_music',
 };
+
+/** Les musiques de niveau, toutes vitesses, comme l'énumération Java {@code LevelMusic}. */
+const LEVEL_MUSICS = (Object.keys(SOUND_FILES) as Sound[]).filter(isLevelMusic);
+
+/** Sur un battement de mort ou de jingle, aucune musique de niveau ne part. */
+const SILENCING: Sound[] = ['LADYBUG_IS_DYING', 'GAME_BEGIN_LEVEL', 'LADYBUG_INTERMISSION'];
 
 // les .wav viennent du module ladybug-core, comme les images
 const FILES = import.meta.glob<string>('../../../ladybug-core/src/main/resources/sound/wav/*.wav', {
@@ -70,7 +85,8 @@ export const SOUND_URLS = Object.fromEntries(
 
 /**
  * Le lecteur : les mêmes règles qu'au bureau. Un son déjà en cours n'est pas relancé, la mort de
- * Ladybug coupe tout, les musiques de début et de fin de niveau coupent les autres sons.
+ * Ladybug coupe tout, les musiques de début et de fin de niveau coupent les autres sons, et une musique
+ * de niveau qui n'est plus demandée se tait.
  *
  * @param newContext crée la sortie audio, au premier geste du joueur seulement
  * @param load lit un fichier son
@@ -87,6 +103,7 @@ export function createSoundPlayer(
   const playing = new Map<Sound, AudioBufferSourceNode>();
   // demandé avant la fin de son chargement : l'heure de la demande, pour partir au bon endroit
   const waiting = new Map<Sound, number>();
+  const levelMusic = createLevelMusicPlayer();
 
   const preload = async (audio: AudioContext, sound: Sound) => {
     try {
@@ -105,9 +122,26 @@ export function createSoundPlayer(
   const stop = (sound: Sound) => {
     playing.get(sound)?.stop();
     playing.delete(sound);
+    waiting.delete(sound);
+  };
+
+  /** Les musiques, lourdes, se chargent après les effets : le jeu a ses petits sons plus vite. */
+  const preloadAll = async (audio: AudioContext) => {
+    const sounds = Object.keys(SOUND_URLS) as Sound[];
+    await Promise.all(sounds.filter((sound) => !isLevelMusic(sound)).map((sound) => preload(audio, sound)));
+    await Promise.all(sounds.filter(isLevelMusic).map((sound) => preload(audio, sound)));
+  };
+
+  /** Une musique pas encore chargée est ignorée : l'image suivante la redemande. */
+  const playLevelMusic = (audio: AudioContext, music: Sound) => {
+    const buffer = buffers.get(music);
+    if (buffer !== undefined) {
+      levelMusic.play(audio, music, buffer);
+    }
   };
 
   const stopAllExcept = (kept?: Sound) => {
+    levelMusic.stop();
     [...playing.keys()].filter((sound) => sound !== kept).forEach(stop);
     [...waiting.keys()].filter((sound) => sound !== kept).forEach((sound) => waiting.delete(sound));
   };
@@ -144,7 +178,7 @@ export function createSoundPlayer(
         try {
           const audio = newContext();
           context = audio;
-          Object.keys(SOUND_URLS).forEach((sound) => void preload(audio, sound as Sound));
+          void preloadAll(audio);
         } catch (error) {
           unavailable = true;
           console.warn('Pas de sortie audio : le jeu reste muet', error);
@@ -176,7 +210,15 @@ export function createSoundPlayer(
       if (sounds.includes('LADYBUG_INTERMISSION')) {
         stopAllExcept('LADYBUG_INTERMISSION');
       }
-      sounds.forEach((sound) => start(audio, sound));
+      LEVEL_MUSICS.filter((music) => !sounds.includes(music)).forEach((music) => levelMusic.stop(music));
+      const musicSilenced = sounds.some((sound) => SILENCING.includes(sound));
+      sounds.forEach((sound) => {
+        if (!isLevelMusic(sound)) {
+          start(audio, sound);
+        } else if (!musicSilenced) {
+          playLevelMusic(audio, sound);
+        }
+      });
     },
 
     stop: () => stopAllExcept(),

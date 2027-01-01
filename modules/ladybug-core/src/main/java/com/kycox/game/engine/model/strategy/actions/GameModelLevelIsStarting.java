@@ -56,6 +56,7 @@ public class GameModelLevelIsStarting extends AbstratGameModel implements IGameM
 		fruits.init();
 		// init litLampMode
 		levelState.drawLitLampMode(currentGameStatus.getNumLevel());
+		levelState.drawLevelMusic();
 		// on continue le level : les Ladybug encore en jeu repartent vivants
 		continueLevel();
 	}

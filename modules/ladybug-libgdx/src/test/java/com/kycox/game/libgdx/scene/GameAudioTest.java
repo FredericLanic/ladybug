@@ -33,14 +33,14 @@ import com.kycox.game.constant.sounds.Sounds;
 
 class GameAudioTest {
 	private static final long SOUND_MILLISECONDS = 500;
-	private static final List<Sounds> SIREN = List.of(Sounds.GAME_SIREN_0);
+	private static final List<Sounds> EFFECT = List.of(Sounds.LADYBUG_CHOMP);
 
 	private final SoundOutput output = mock(SoundOutput.class);
 	private final GameAudio audio = new GameAudio(sound -> SOUND_MILLISECONDS);
 
 	@BeforeEach
 	void connect() {
-		when(output.play(Sounds.GAME_SIREN_0)).thenReturn(true);
+		when(output.play(Sounds.LADYBUG_CHOMP)).thenReturn(true);
 		audio.connect(output, MutePreference.forgetful());
 	}
 
@@ -51,47 +51,62 @@ class GameAudioTest {
 	@Test
 	@DisplayName("un son en cours n'est pas relancé ; fini, il repart")
 	void aPlayingSoundIsNotStartedAgain() {
-		audio.play(SIREN, 0);
-		audio.play(SIREN, millis(SOUND_MILLISECONDS - 1));
-		verify(output, times(1)).play(Sounds.GAME_SIREN_0);
+		audio.play(EFFECT, 0);
+		audio.play(EFFECT, millis(SOUND_MILLISECONDS - 1));
+		verify(output, times(1)).play(Sounds.LADYBUG_CHOMP);
 
-		audio.play(SIREN, millis(SOUND_MILLISECONDS));
-		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+		audio.play(EFFECT, millis(SOUND_MILLISECONDS));
+		verify(output, times(2)).play(Sounds.LADYBUG_CHOMP);
 	}
 
 	@Test
 	@DisplayName("un son qui n'a pas pu partir est retenté au battement suivant")
 	void aMissedStartIsRetried() {
-		when(output.play(Sounds.GAME_SIREN_0)).thenReturn(false, true);
+		when(output.play(Sounds.LADYBUG_CHOMP)).thenReturn(false, true);
 
-		audio.play(SIREN, 0);
-		audio.play(SIREN, millis(1));
+		audio.play(EFFECT, 0);
+		audio.play(EFFECT, millis(1));
 
-		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+		verify(output, times(2)).play(Sounds.LADYBUG_CHOMP);
 	}
 
 	@Test
 	@DisplayName("un son coupé peut repartir tout de suite")
 	void aStoppedSoundCanStartAgain() {
-		audio.play(SIREN, 0);
+		audio.play(EFFECT, 0);
 		audio.play(List.of(Sounds.LADYBUG_IS_DYING), millis(1));
-		audio.play(SIREN, millis(2));
+		audio.play(EFFECT, millis(2));
 
-		verify(output).stop(Sounds.GAME_SIREN_0);
-		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+		verify(output).stop(Sounds.LADYBUG_CHOMP);
+		verify(output, times(2)).play(Sounds.LADYBUG_CHOMP);
+	}
+
+	@Test
+	@DisplayName("la musique du niveau tourne en boucle, puis se coupe une seule fois quand on ne la demande plus")
+	void theLevelMusicLoopsThenStopsOnce() {
+		when(output.loop(Sounds.PURE_RACEWAY_1, 0)).thenReturn(true);
+
+		audio.play(List.of(Sounds.PURE_RACEWAY_1), 0);
+		audio.play(List.of(), millis(1));
+		audio.play(List.of(), millis(2));
+
+		verify(output).loop(Sounds.PURE_RACEWAY_1, 0);
+		verify(output).stop(Sounds.PURE_RACEWAY_1);
+		verify(output, never()).play(Sounds.PURE_RACEWAY_1);
 	}
 
 	@Test
 	@DisplayName("muet, tout s'arrête et plus rien ne part ; remis, les sons reviennent")
 	void mutedNothingIsPlayed() {
+		audio.play(EFFECT, 0);
 		audio.toggleMuted();
-		audio.play(SIREN, 0);
-		verify(output).stop(Sounds.GAME_SIREN_0);
-		verify(output, never()).play(Sounds.GAME_SIREN_0);
+		audio.play(EFFECT, millis(1));
+		verify(output).stop(Sounds.LADYBUG_CHOMP);
+		verify(output, times(1)).play(Sounds.LADYBUG_CHOMP);
 
 		audio.toggleMuted();
-		audio.play(SIREN, millis(1));
-		verify(output).play(Sounds.GAME_SIREN_0);
+		audio.play(EFFECT, millis(2));
+		verify(output, times(2)).play(Sounds.LADYBUG_CHOMP);
 	}
 
 	@Test

@@ -28,12 +28,37 @@ import com.kycox.game.constant.sounds.Sounds;
 class SoundRulesTest {
 
 	@Test
-	@DisplayName("un son ordinaire ne coupe rien")
-	void anOrdinarySoundStopsNothing() {
+	@DisplayName("un son ordinaire ne coupe aucun autre effet")
+	void anOrdinarySoundStopsNoOtherEffect() {
 		var orders = SoundRules.ordersFor(List.of(Sounds.LADYBUG_CHOMP));
 
-		assertThat(orders.stopped()).isEmpty();
+		assertThat(orders.stopped()).doesNotContain(Sounds.GHOST_EATEN, Sounds.GAME_BEGIN_LEVEL);
 		assertThat(orders.played()).containsExactly(Sounds.LADYBUG_CHOMP);
+	}
+
+	@Test
+	@DisplayName("sans demande, toutes les musiques de niveau se taisent")
+	void levelMusicsStopWhenNoLongerRequested() {
+		var stopped = SoundRules.ordersFor(List.of()).stopped();
+
+		assertThat(stopped).hasSize(12).contains(Sounds.JOYFUL_JUNGLE_1, Sounds.PURE_RACEWAY_4);
+	}
+
+	@Test
+	@DisplayName("quand la vitesse change, seule la nouvelle continue")
+	void onlyTheRequestedTierGoesOn() {
+		var orders = SoundRules.ordersFor(List.of(Sounds.JOYFUL_JUNGLE_2));
+
+		assertThat(orders.stopped()).contains(Sounds.JOYFUL_JUNGLE_1).doesNotContain(Sounds.JOYFUL_JUNGLE_2);
+		assertThat(orders.played()).containsExactly(Sounds.JOYFUL_JUNGLE_2);
+	}
+
+	@Test
+	@DisplayName("ni la mort ni les jingles ne laissent partir une musique de niveau")
+	void noLevelMusicOverDeathOrTunes() {
+		for (var sound : List.of(Sounds.LADYBUG_IS_DYING, Sounds.GAME_BEGIN_LEVEL, Sounds.LADYBUG_INTERMISSION)) {
+			assertThat(SoundRules.ordersFor(List.of(sound, Sounds.JOYFUL_JUNGLE_1)).played()).containsExactly(sound);
+		}
 	}
 
 	@Test

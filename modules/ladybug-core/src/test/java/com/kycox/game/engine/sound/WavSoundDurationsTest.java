@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.sound;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -6,12 +22,14 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -119,5 +137,17 @@ class WavSoundDurationsTest {
 		        .putInt(framesPerSecond).putInt(framesPerSecond * frameSize).putShort((short) frameSize)
 		        .putShort((short) 16).array();
 		return block("fmt ", 16, content);
+	}
+
+	@Test
+	@DisplayName("un son rangé seulement dans les assets d'Android est trouvé quand même")
+	void aSoundKeptInTheAssetsIsFound(@TempDir Path directory) throws IOException {
+		var assets = Files.createDirectories(directory.resolve("assets/sound/wav"));
+		Files.createFile(assets.resolve(Sounds.LADYBUG_CHOMP.getFileName()));
+
+		try (var loader = new URLClassLoader(new URL[] { directory.toUri().toURL() }, null)) {
+			assertThat(WavSoundDurations.findIn(loader, Sounds.LADYBUG_CHOMP)).isNotNull();
+			assertThat(WavSoundDurations.findIn(loader, Sounds.GHOST_EATEN)).isNull();
+		}
 	}
 }

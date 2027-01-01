@@ -59,6 +59,10 @@ android {
         // Android ouvre un son directement dans le paquet : il ne doit pas y être compressé
         noCompress 'wav'
     }
+    packaging {
+        // les sons arrivent par les assets : leur exemplaire des jars ne ferait que doubler l'application
+        resources.excludes += 'sound/wav/**'
+    }
 }
 
 dependencies {

@@ -32,6 +32,8 @@ public final class GameRandom {
 
 	private static long seed;
 	private static Random random;
+	/** Un tirage à part pour la musique : il ne décale pas les tirages qui font la partie. */
+	private static Random musicRandom;
 
 	static {
 		reseed(initialSeed(System.getProperty(SEED_PROPERTY)));
@@ -44,6 +46,7 @@ public final class GameRandom {
 	public static synchronized void reseed(long newSeed) {
 		seed = newSeed;
 		random = new Random(newSeed); // NOSONAR (S2245) : hasard du jeu, pas de la sécurité ; doit être rejouable à graine fixe
+		musicRandom = new Random(newSeed); // NOSONAR (S2245) : le choix d'une musique
 		logger.info("Random seed {} (to replay: -D{}={})", newSeed, SEED_PROPERTY, newSeed);
 	}
 
@@ -54,6 +57,11 @@ public final class GameRandom {
 	/** Entier tiré entre 0 (inclus) et {@code bound} (exclu). */
 	public static synchronized int nextInt(int bound) {
 		return random.nextInt(bound);
+	}
+
+	/** Comme {@link #nextInt(int)}, pour le seul choix de la musique. */
+	public static synchronized int nextMusicInt(int bound) {
+		return musicRandom.nextInt(bound);
 	}
 
 	/** Réel tiré entre 0 (inclus) et 1 (exclu). */

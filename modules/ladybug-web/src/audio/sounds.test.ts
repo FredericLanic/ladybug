@@ -30,7 +30,7 @@ function fakeAudio() {
     // le « son décodé » garde l'adresse du fichier, pour le reconnaître
     decodeAudioData: vi.fn(async (data: unknown) => data),
     createBufferSource: () => {
-      const source = { buffer: null as unknown, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+      const source = { buffer: null as unknown, loop: false, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
       sources.push(source);
       return source;
     },
@@ -108,7 +108,7 @@ describe('sons de la partie', () => {
     audio.context.decodeAudioData.mockImplementation(async (data: unknown) => Object.assign(new String(data), { duration: 1 }));
     const player = createSoundPlayer(audio.newContext, audio.load);
     player.unlock();
-    player.play(['LADYBUG_CHOMP', 'GAME_SIREN_0']);
+    player.play(['LADYBUG_CHOMP', 'JOYFUL_JUNGLE_1']);
     player.stop();
     player.play(['GAME_BEGIN_LEVEL']);
     audio.context.currentTime = 2;
@@ -129,15 +129,85 @@ describe('sons de la partie', () => {
 
   it.each(['LADYBUG_IS_DYING', 'GAME_BEGIN_LEVEL', 'LADYBUG_INTERMISSION'] as const)('coupe les autres sons avec %s', async (music) => {
     const { player, sources } = await unlocked();
-    player.play(['GAME_SIREN_0']);
+    player.play(['JOYFUL_JUNGLE_1']);
     player.play([music]);
     expect(sources[0].stop).toHaveBeenCalledOnce();
     expect(sources[1].stop).not.toHaveBeenCalled();
   });
 
+  it('coupe une musique de niveau qui n’est plus demandée, pas les effets', async () => {
+    const { player, sources } = await unlocked();
+    player.play(['JOYFUL_JUNGLE_1', 'LADYBUG_CHOMP']);
+    player.play(['JOYFUL_JUNGLE_2']);
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    expect(sources[1].stop).not.toHaveBeenCalled();
+    expect(sources[2].stop).not.toHaveBeenCalled();
+  });
+
+  it('ne lance pas une musique de niveau sur un battement de mort ou de jingle', async () => {
+    const { player, started } = await unlocked();
+    player.play(['LADYBUG_IS_DYING', 'JOYFUL_JUNGLE_1']);
+    expect(started()).toStrictEqual([SOUND_URLS.LADYBUG_IS_DYING]);
+  });
+
+  it('oublie une musique encore en chargement quand elle n’est plus demandée', async () => {
+    const audio = fakeAudio();
+    const player = createSoundPlayer(audio.newContext, audio.load);
+    player.unlock();
+    player.play(['JOYFUL_JUNGLE_1']);
+    player.play([]);
+    await loaded();
+
+    expect(audio.sources).toHaveLength(0);
+  });
+
+  it('charge les effets avant les musiques, plus lourdes', async () => {
+    const { load } = await unlocked();
+    const urls = load.mock.calls.map(([url]) => url);
+    expect(urls.indexOf(SOUND_URLS.GHOST_EATEN)).toBeLessThan(urls.indexOf(SOUND_URLS.JOYFUL_JUNGLE_1));
+  });
+
+  /** Des sons décodés qui durent dix secondes, sauf la deuxième vitesse, plus courte. */
+  async function unlockedWithDurations() {
+    const audio = fakeAudio();
+    audio.context.decodeAudioData.mockImplementation(async (data: unknown) =>
+      Object.assign(new String(data), { duration: data === SOUND_URLS.JOYFUL_JUNGLE_2 ? 8 : 10 }),
+    );
+    const player = createSoundPlayer(audio.newContext, audio.load);
+    player.unlock();
+    await loaded();
+    return { ...audio, player };
+  }
+
+  it('joue la musique du niveau en boucle, et reprend au même endroit à la vitesse suivante', async () => {
+    const { player, context, sources } = await unlockedWithDurations();
+    player.play(['JOYFUL_JUNGLE_1']);
+    player.play(['JOYFUL_JUNGLE_1']);
+    expect(sources).toHaveLength(1);
+    expect((sources[0] as unknown as { loop: boolean }).loop).toBe(true);
+
+    context.currentTime = 12.5; // un tour et un quart
+    player.play(['JOYFUL_JUNGLE_2']);
+
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    expect(sources[1].start).toHaveBeenCalledWith(0, 2);
+  });
+
+  it('reprend après une pause, mais un autre morceau commence au début', async () => {
+    const { player, context, sources } = await unlockedWithDurations();
+    player.play(['JOYFUL_JUNGLE_1']);
+    context.currentTime = 5;
+    player.play([]);
+    player.play(['JOYFUL_JUNGLE_1']);
+    expect(sources[1].start).toHaveBeenCalledWith(0, 5);
+
+    player.play(['PURE_RACEWAY_1']);
+    expect(sources[2].start).toHaveBeenCalledWith(0, 0);
+  });
+
   it('se tait quand le son est coupé, puis reprend', async () => {
     const { player, sources } = await unlocked();
-    player.play(['GAME_SIREN_0']);
+    player.play(['JOYFUL_JUNGLE_1']);
     player.setMuted(true);
     player.play(['LADYBUG_CHOMP']);
     expect(sources[0].stop).toHaveBeenCalledOnce();

@@ -26,8 +26,13 @@ package com.kycox.game.constant.sounds;
  * {@code javax.sound}.
  */
 public enum Sounds {
-	COMMON_TELEPORT("common_teleport.wav"), GAME_BEGIN_LEVEL("game_begin_level.wav"), GAME_SIREN_0("game_siren_0.wav"),
-	GAME_SIREN_1("game_siren_1.wav"), GAME_SIREN_2("game_siren_2.wav"), GAME_SIREN_3("game_siren_3.wav"),
+	COMMON_TELEPORT("common_teleport.wav"), GAME_BEGIN_LEVEL("game_begin_level.wav"),
+	JOYFUL_JUNGLE_1("joyful_jungle_1.wav"), JOYFUL_JUNGLE_2("joyful_jungle_2.wav"),
+	JOYFUL_JUNGLE_3("joyful_jungle_3.wav"), JOYFUL_JUNGLE_4("joyful_jungle_4.wav"),
+	SKY_BLUE_STREET_1("sky_blue_street_1.wav"), SKY_BLUE_STREET_2("sky_blue_street_2.wav"),
+	SKY_BLUE_STREET_3("sky_blue_street_3.wav"), SKY_BLUE_STREET_4("sky_blue_street_4.wav"),
+	PURE_RACEWAY_1("pure_raceway_1.wav"), PURE_RACEWAY_2("pure_raceway_2.wav"),
+	PURE_RACEWAY_3("pure_raceway_3.wav"), PURE_RACEWAY_4("pure_raceway_4.wav"),
 	GHOST_EATEN("ghost_eaten.wav"), GHOST_REGENERATE("ghost_regenerate.wav"), GHOST_SCARED("ghost_scared.wav"),
 	GHOST_SURVIVOR("ghost_survivor.wav"), LADYBUG_CHOMP("ladybug_chomp.wav"), LADYBUG_EAT_FRUIT("ladybug_eatfruit.wav"),
 	LADYBUG_EAT_GHOST("ladybug_eatghost.wav"), LADYBUG_EXTRA_PAC("ladybug_extralife.wav"),

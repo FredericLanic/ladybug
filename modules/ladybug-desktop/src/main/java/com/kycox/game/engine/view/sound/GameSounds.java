@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.view.sound;
 
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.launcher.GuiComponent;
@@ -28,7 +29,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
 
 import java.util.Arrays;
-import java.util.Objects;
 
 /**
  * Joue sur ce poste les sons demandés par la photo de chaque battement, ou coupe tout si le joueur
@@ -44,8 +44,12 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 	/** Les clips de ce poste (chargement, arrêt). */
 	private final SoundClips soundClips;
 
+	/** La boucle de la musique du niveau. */
+	private final LevelMusicPlayer levelMusicPlayer;
+
 	public GameSounds(LocalPreferences localPreferences, SoundClips soundClips) {
 		this.soundClips = soundClips;
+		this.levelMusicPlayer = new LevelMusicPlayer(soundClips);
 		this.localPreferences = localPreferences;
 	}
 
@@ -63,15 +67,31 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 
 	public void playSounds() {
 		var orders = SoundRules.ordersFor(snapshot.sounds());
-		orders.stopped().forEach(soundClips::stop);
-		orders.played().stream()
-				.map(soundClips::clipOf)
-				.filter(Objects::nonNull) // pas de sortie audio : on reste muet
-				.forEach(ListenSound::play);
+		orders.stopped().forEach(this::stop);
+		orders.played().forEach(this::play);
+	}
+
+	private void play(Sounds sound) {
+		if (LevelMusic.isLevelMusic(sound)) {
+			levelMusicPlayer.play(sound);
+			return;
+		}
+		var clip = soundClips.clipOf(sound);
+		if (clip != null) { // pas de sortie audio : on reste muet
+			ListenSound.play(clip);
+		}
+	}
+
+	private void stop(Sounds sound) {
+		if (LevelMusic.isLevelMusic(sound)) {
+			levelMusicPlayer.stop(sound);
+		} else {
+			soundClips.stop(sound);
+		}
 	}
 
 	private void stopAllSounds() {
-		Arrays.stream(Sounds.values()).forEach(soundClips::stop);
+		Arrays.stream(Sounds.values()).forEach(this::stop);
 	}
 
 	@Override

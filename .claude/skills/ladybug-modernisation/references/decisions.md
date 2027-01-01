@@ -311,3 +311,12 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - 31/12/2026, A5 : sur Android, libGDX ne lit un son que dans les `assets`, jamais dans un jar (les images, elles, passent) : les recopier à la construction (`syncSounds`). `Sound` n'a pas d'`isPlaying` : déduire la fin d'un son de sa durée.
 - 01/01/2027, intro : le dessin par pochoir demande un tampon « stencil », à activer dans la configuration d'Android et dans celle du lanceur PC.
 - 01/01/2027, essais par USB : la mise en veille reverrouille le téléphone, la garder pour la fin ; `adb shell svc power stayon usb` le garde allumé, `stayon false` ensuite.
+
+## Musique d'ambiance (01/01/2027)
+- Trois morceaux (MintoDog, CC0), tirés au hasard à chaque niveau, en quatre vitesses (40, 60 et 80 % des gommes mangées). La musique ne baisse pas quand les fantômes ont peur (Frédéric).
+- Une boucle ne s'arrête jamais d'elle-même : `SoundRules` coupe à chaque battement toute musique de niveau non demandée.
+- **Leçon** : sur Android, `Music` (MediaPlayer) reboucle avec un trou d'environ 0,25 s. Une boucle sans trou se donne en flux continu à un `AudioDevice` (`StreamedMusic`).
+- **Leçon** : dans un fil à part, attraper aussi `IllegalStateException` et `IllegalArgumentException` d'`AudioTrack`, à l'ouverture, à l'écriture et à la fermeture : sinon Android tue l'application.
+- **Limite connue** : `AndroidAudioDevice.writeSamples` (libGDX 1.14.2) boucle sans fin si `AudioTrack.write` rend un code négatif.
+- **Leçon** : les `.wav` étaient deux fois dans l'APK (assets et jar du cœur) : les exclure des jars (`packaging.resources.excludes`).
+- **Leçon** : les golden masters dépendent de la durée des sons ; un nouveau jingle se complète de silence à la durée de l'ancien (victoire : 5,2 s).

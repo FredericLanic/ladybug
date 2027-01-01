@@ -16,6 +16,7 @@
  */
 package com.kycox.game.engine.sound;
 
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
 import lombok.Getter;
 
@@ -71,16 +72,8 @@ public class NewSounds {
 		addSounds(Sounds.GHOST_SCARED, mustBeAdded);
 	}
 
-	public void addSirenSound(boolean mustBeAdded, int percent) {
-		if (percent < 40) {
-			addSounds(Sounds.GAME_SIREN_0, mustBeAdded);
-		} else if (percent < 60) {
-			addSounds(Sounds.GAME_SIREN_1, mustBeAdded);
-		} else if (percent < 80) {
-			addSounds(Sounds.GAME_SIREN_2, mustBeAdded);
-		} else {
-			addSounds(Sounds.GAME_SIREN_3, mustBeAdded);
-		}
+	public void addLevelMusic(boolean mustBeAdded, LevelMusic music, int percentEaten) {
+		addSounds(music.soundFor(percentEaten), mustBeAdded);
 	}
 
 	private void addSounds(Sounds soundsEnum, boolean mustBeAdded) {

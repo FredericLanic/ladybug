@@ -1,3 +1,19 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 package com.kycox.game.engine.view.sound;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,7 +68,7 @@ class SoundClipsTest {
 	@DisplayName("le préchargement compte les sons disponibles")
 	void preloadCountsAvailableSounds() {
 		var clips = new SoundClips(sound -> {
-			if (sound == Sounds.GAME_SIREN_0) {
+			if (sound == Sounds.JOYFUL_JUNGLE_1) {
 				throw new IllegalStateException("indisponible");
 			}
 			return mock(Clip.class);
@@ -66,10 +82,10 @@ class SoundClipsTest {
 	void stopRewindsTheClip() {
 		var clip = mock(Clip.class);
 		var clips = new SoundClips(sound -> clip);
-		clips.clipOf(Sounds.GAME_SIREN_1);
+		clips.clipOf(Sounds.JOYFUL_JUNGLE_2);
 
-		clips.stop(Sounds.GAME_SIREN_1);
-		clips.stop(Sounds.GAME_SIREN_2);
+		clips.stop(Sounds.JOYFUL_JUNGLE_2);
+		clips.stop(Sounds.JOYFUL_JUNGLE_3);
 
 		verify(clip).stop();
 		verify(clip).setFramePosition(0);

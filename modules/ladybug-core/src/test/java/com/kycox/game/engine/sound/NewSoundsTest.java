@@ -28,6 +28,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
 
 /** Les sons demandés pendant un battement : chaque événement demande son son, et lui seul. */
@@ -65,20 +66,20 @@ class NewSoundsTest {
 	}
 
 	@ParameterizedTest(name = "{0} % de gommes mangées : {1}")
-	@CsvSource({ "0, GAME_SIREN_0", "39, GAME_SIREN_0", "40, GAME_SIREN_1", "59, GAME_SIREN_1", "60, GAME_SIREN_2",
-	        "79, GAME_SIREN_2", "80, GAME_SIREN_3", "100, GAME_SIREN_3" })
-	@DisplayName("la sirène monte avec le pourcentage de gommes mangées")
-	void theSirenFollowsTheEatenPercentage(int percent, Sounds expected) {
-		newSounds.addSirenSound(true, percent);
+	@CsvSource({ "0, SKY_BLUE_STREET_1", "39, SKY_BLUE_STREET_1", "40, SKY_BLUE_STREET_2", "59, SKY_BLUE_STREET_2",
+	        "60, SKY_BLUE_STREET_3", "79, SKY_BLUE_STREET_3", "80, SKY_BLUE_STREET_4", "100, SKY_BLUE_STREET_4" })
+	@DisplayName("la musique accélère avec le pourcentage de gommes mangées")
+	void theLevelMusicFollowsTheEatenPercentage(int percent, Sounds expected) {
+		newSounds.addLevelMusic(true, LevelMusic.SKY_BLUE_STREET, percent);
 
 		assertThat(newSounds.getSounds()).containsExactly(expected);
 	}
 
 	@ParameterizedTest
 	@CsvSource({ "0", "40", "60", "80" })
-	@DisplayName("sans demande, pas de sirène")
-	void noSirenWhenNotRequested(int percent) {
-		newSounds.addSirenSound(false, percent);
+	@DisplayName("sans demande, pas de musique de niveau")
+	void noLevelMusicWhenNotRequested(int percent) {
+		newSounds.addLevelMusic(false, LevelMusic.SKY_BLUE_STREET, percent);
 
 		assertThat(newSounds.getSounds()).isEmpty();
 	}

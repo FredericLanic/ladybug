@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.sound.SoundDurations;
 import com.kycox.game.presentation.SoundRules;
@@ -36,15 +37,18 @@ public final class GameAudio {
 	private final Map<Sounds, Long> endNanos = new EnumMap<>(Sounds.class);
 	private SoundOutput output = SoundOutput.silent();
 	private MutePreference mute = MutePreference.forgetful();
+	private LevelMusicLoop levelMusic;
 
 	GameAudio(SoundDurations durations) {
 		this.durations = durations;
+		levelMusic = new LevelMusicLoop(output, durations);
 	}
 
 	/** Branche la sortie audio et le choix « muet » gardé, une fois la plate-forme prête. */
 	public void connect(SoundOutput connected, MutePreference remembered) {
 		output = connected;
 		mute = remembered;
+		levelMusic = new LevelMusicLoop(connected, durations);
 	}
 
 	boolean isMuted() {
@@ -65,7 +69,13 @@ public final class GameAudio {
 		}
 		var orders = SoundRules.ordersFor(requested);
 		orders.stopped().forEach(this::stop);
-		orders.played().forEach(sound -> start(sound, nowNanos));
+		orders.played().forEach(sound -> {
+			if (LevelMusic.isLevelMusic(sound)) {
+				levelMusic.play(sound);
+			} else {
+				start(sound, nowNanos);
+			}
+		});
 	}
 
 	void pause() {
@@ -84,8 +94,12 @@ public final class GameAudio {
 		}
 	}
 
+	/** Ne coupe que ce qui a été lancé : la règle redemande l'arrêt des musiques à chaque battement. */
 	private void stop(Sounds sound) {
-		output.stop(sound);
-		endNanos.remove(sound);
+		if (LevelMusic.isLevelMusic(sound)) {
+			levelMusic.stop(sound);
+		} else if (endNanos.remove(sound) != null) {
+			output.stop(sound);
+		}
 	}
 }
