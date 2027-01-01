@@ -16,12 +16,15 @@
  */
 package com.kycox.game.engine.view.intro;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.Clip;
 
 import org.junit.jupiter.api.DisplayName;
@@ -43,6 +46,20 @@ class ClipIntroMusicTest {
 
 		verify(clip).start();
 		verify(clip, times(1)).close();
+	}
+
+	@Test
+	@DisplayName("Le fichier de l'intro se lit et s'ouvre dans le lecteur")
+	void theFileIsOpenedInTheClip() throws Exception {
+		assertThat(ClipIntroMusic.openClip(() -> clip)).isSameAs(clip);
+
+		verify(clip).open(any(AudioInputStream.class));
+	}
+
+	@Test
+	@DisplayName("Le jeu construit la musique sans ouvrir de son")
+	void nothingIsOpenedBeforePlaying() {
+		assertThatCode(() -> new ClipIntroMusic(preferences).stop()).doesNotThrowAnyException();
 	}
 
 	@Test

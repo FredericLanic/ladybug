@@ -40,7 +40,7 @@ public class ClipIntroMusic implements IntroMusic {
 
 	@Autowired
 	public ClipIntroMusic(LocalPreferences localPreferences) {
-		this(localPreferences, ClipIntroMusic::openClip);
+		this(localPreferences, () -> openClip(AudioSystem::getClip));
 	}
 
 	ClipIntroMusic(LocalPreferences localPreferences, Callable<Clip> opener) {
@@ -69,10 +69,10 @@ public class ClipIntroMusic implements IntroMusic {
 		}
 	}
 
-	private static Clip openClip() throws Exception {
+	static Clip openClip(Callable<Clip> newClip) throws Exception {
 		var url = ClipIntroMusic.class.getClassLoader().getResource(FILE);
 		try (var stream = AudioSystem.getAudioInputStream(url)) {
-			var clip = AudioSystem.getClip();
+			var clip = newClip.call();
 			clip.open(stream);
 			return clip;
 		}
