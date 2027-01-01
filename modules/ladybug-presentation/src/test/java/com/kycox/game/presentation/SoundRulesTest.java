@@ -62,13 +62,6 @@ class SoundRulesTest {
 	}
 
 	@Test
-	@DisplayName("la musique ne se fait discrète que quand les fantômes sont apeurés")
-	void musicIsDuckedOnlyWhileGhostsAreScared() {
-		assertThat(SoundRules.ordersFor(List.of(Sounds.GHOST_SCARED)).musicDucked()).isTrue();
-		assertThat(SoundRules.ordersFor(List.of(Sounds.LADYBUG_CHOMP)).musicDucked()).isFalse();
-	}
-
-	@Test
 	@DisplayName("la mort de Ladybug coupe tous les sons, puis se fait entendre")
 	void dyingStopsEverything() {
 		var orders = SoundRules.ordersFor(List.of(Sounds.LADYBUG_IS_DYING));

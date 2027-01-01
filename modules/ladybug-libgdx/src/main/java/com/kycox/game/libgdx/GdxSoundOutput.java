@@ -108,14 +108,6 @@ final class GdxSoundOutput implements SoundOutput {
 	}
 
 	@Override
-	public void setVolume(Sounds sound, float volume) {
-		var music = musics.get(sound);
-		if (music != null) {
-			music.setVolume(volume);
-		}
-	}
-
-	@Override
 	public void pause() {
 		musics.values().stream().filter(Music::isPlaying).forEach(pausedMusics::add);
 		pausedMusics.forEach(Music::pause);

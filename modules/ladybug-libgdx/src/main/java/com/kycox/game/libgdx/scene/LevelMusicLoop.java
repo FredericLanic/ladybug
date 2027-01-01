@@ -22,9 +22,6 @@ import com.kycox.game.presentation.MusicResume;
 
 /** La musique du niveau, en boucle : une seule vitesse à la fois, qui reprend là où on s'était arrêté. */
 final class LevelMusicLoop {
-	/** Le volume quand la musique doit se faire discrète : 6 dB de moins. */
-	private static final float DUCKED_VOLUME = 0.5f;
-
 	private final SoundOutput output;
 	private final SoundDurations durations;
 	private final MusicResume resume = new MusicResume();
@@ -36,13 +33,10 @@ final class LevelMusicLoop {
 		this.durations = durations;
 	}
 
-	/** Lance la boucle si elle ne tourne pas déjà, et règle son volume. Un départ manqué sera retenté. */
-	void play(Sounds music, boolean ducked) {
+	/** Lance la boucle si elle ne tourne pas déjà. Un départ manqué sera retenté. */
+	void play(Sounds music) {
 		if (music != playing && output.loop(music, (float) (resume.shareFor(music) * seconds(music)))) {
 			playing = music;
-		}
-		if (music == playing) {
-			output.setVolume(music, ducked ? DUCKED_VOLUME : 1);
 		}
 	}
 

@@ -68,12 +68,12 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 	public void playSounds() {
 		var orders = SoundRules.ordersFor(snapshot.sounds());
 		orders.stopped().forEach(this::stop);
-		orders.played().forEach(sound -> play(sound, orders.musicDucked()));
+		orders.played().forEach(this::play);
 	}
 
-	private void play(Sounds sound, boolean musicDucked) {
+	private void play(Sounds sound) {
 		if (isLevelMusic(sound)) {
-			levelMusicPlayer.play(sound, musicDucked);
+			levelMusicPlayer.play(sound);
 			return;
 		}
 		var clip = soundClips.clipOf(sound);

@@ -81,17 +81,15 @@ class GdxSoundOutputTest {
 	}
 
 	@Test
-	@DisplayName("une musique tourne en boucle depuis l'endroit demandé, à son volume")
+	@DisplayName("une musique tourne en boucle depuis l'endroit demandé")
 	void aMusicLoopsFromThePlaceAsked() {
 		var output = new GdxSoundOutput(audio, files);
 		when(music.getPosition()).thenReturn(4f);
 
 		assertThat(output.loop(Sounds.JOYFUL_JUNGLE_1, 2f)).isTrue();
-		output.setVolume(Sounds.JOYFUL_JUNGLE_1, 0.5f);
 
 		verify(music).setLooping(true);
 		verify(music).setPosition(2f);
-		verify(music).setVolume(0.5f);
 		assertThat(output.positionSeconds(Sounds.JOYFUL_JUNGLE_1)).isEqualTo(4f);
 	}
 
@@ -102,7 +100,6 @@ class GdxSoundOutputTest {
 		var output = new GdxSoundOutput(audio, files);
 
 		assertThat(output.loop(Sounds.JOYFUL_JUNGLE_1, 0)).isFalse();
-		output.setVolume(Sounds.JOYFUL_JUNGLE_1, 1);
 		assertThat(output.positionSeconds(Sounds.JOYFUL_JUNGLE_1)).isZero();
 	}
 

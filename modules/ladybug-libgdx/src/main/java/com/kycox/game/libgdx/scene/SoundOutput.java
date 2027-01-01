@@ -37,9 +37,6 @@ public interface SoundOutput {
 	/** @return l'endroit de la boucle en cours, en secondes */
 	float positionSeconds(Sounds music);
 
-	/** @param volume de 0 (muet) à 1 (plein) */
-	void setVolume(Sounds music, float volume);
-
 	/** Suspend tout ce qui joue. */
 	void pause();
 
@@ -71,11 +68,6 @@ public interface SoundOutput {
 			@Override
 			public float positionSeconds(Sounds music) {
 				return 0;
-			}
-
-			@Override
-			public void setVolume(Sounds music, float volume) {
-				// rien ne joue
 			}
 
 			@Override

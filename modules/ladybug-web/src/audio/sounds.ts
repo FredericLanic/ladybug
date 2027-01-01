@@ -137,10 +137,10 @@ export function createSoundPlayer(
   };
 
   /** Une musique pas encore chargée est ignorée : l'image suivante la redemande. */
-  const playLevelMusic = (audio: AudioContext, music: Sound, ducked: boolean) => {
+  const playLevelMusic = (audio: AudioContext, music: Sound) => {
     const buffer = buffers.get(music);
     if (buffer !== undefined) {
-      levelMusic.play(audio, music, buffer, ducked);
+      levelMusic.play(audio, music, buffer);
     }
   };
 
@@ -216,13 +216,11 @@ export function createSoundPlayer(
       }
       LEVEL_MUSICS.filter((music) => !sounds.includes(music)).forEach((music) => levelMusic.stop(music));
       const musicSilenced = sounds.some((sound) => SILENCING.includes(sound));
-      // le son des fantômes apeurés est très discret : la musique lui laisse la place
-      const ducked = sounds.includes('GHOST_SCARED');
       sounds.forEach((sound) => {
         if (!isLevelMusic(sound)) {
           start(audio, sound);
         } else if (!musicSilenced) {
-          playLevelMusic(audio, sound, ducked);
+          playLevelMusic(audio, sound);
         }
       });
     },

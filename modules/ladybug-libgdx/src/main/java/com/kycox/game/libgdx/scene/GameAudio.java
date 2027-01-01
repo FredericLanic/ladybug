@@ -71,7 +71,7 @@ public final class GameAudio {
 		orders.stopped().forEach(this::stop);
 		orders.played().forEach(sound -> {
 			if (isLevelMusic(sound)) {
-				levelMusic.play(sound, orders.musicDucked());
+				levelMusic.play(sound);
 			} else {
 				start(sound, nowNanos);
 			}

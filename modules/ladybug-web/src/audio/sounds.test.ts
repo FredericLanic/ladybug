@@ -22,7 +22,6 @@ import { createSoundPlayer, SOUND_URLS } from './sounds';
 /** Une fausse sortie audio : chaque son démarré est noté. */
 function fakeAudio() {
   const sources: { buffer: unknown; start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; onended?: () => void }[] = [];
-  const volumes: { gain: { value: number } }[] = [];
   const context = {
     state: 'running',
     currentTime: 0,
@@ -35,16 +34,11 @@ function fakeAudio() {
       sources.push(source);
       return source;
     },
-    createGain: () => {
-      const volume = { gain: { value: 1 }, connect: vi.fn() };
-      volumes.push(volume);
-      return volume;
-    },
   };
   const newContext = vi.fn(() => context as unknown as AudioContext);
   const load = vi.fn(async (url: string) => url as unknown as ArrayBuffer);
   const started = () => sources.map((source) => source.buffer);
-  return { context, newContext, load, sources, volumes, started };
+  return { context, newContext, load, sources, started };
 }
 
 /** Laisse finir le chargement des sons. */
@@ -209,15 +203,6 @@ describe('sons de la partie', () => {
 
     player.play(['PURE_RACEWAY_1']);
     expect(sources[2].start).toHaveBeenCalledWith(0, 0);
-  });
-
-  it('baisse la musique pendant que les fantômes sont apeurés', async () => {
-    const { player, volumes } = await unlocked();
-    player.play(['JOYFUL_JUNGLE_1', 'GHOST_SCARED']);
-    expect(volumes[0].gain.value).toBe(0.5);
-
-    player.play(['JOYFUL_JUNGLE_1']);
-    expect(volumes[0].gain.value).toBe(1);
   });
 
   it('se tait quand le son est coupé, puis reprend', async () => {

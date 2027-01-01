@@ -20,12 +20,9 @@
  */
 import type { Sound } from '../protocol/messages';
 
-/** Le volume quand la musique doit se faire discrète : 6 dB de moins. */
-const DUCKED_GAIN = 0.5;
-
 export interface LevelMusicPlayer {
-  /** Lance la boucle si elle ne tourne pas déjà, et règle son volume. */
-  play(audio: AudioContext, music: Sound, buffer: AudioBuffer, ducked: boolean): void;
+  /** Lance la boucle si elle ne tourne pas déjà. */
+  play(audio: AudioContext, music: Sound, buffer: AudioBuffer): void;
   /** Coupe la boucle si c'est elle qui tourne (ou n'importe laquelle, sans argument). */
   stop(music?: Sound): void;
 }
@@ -33,7 +30,6 @@ export interface LevelMusicPlayer {
 interface Loop {
   music: Sound;
   source: AudioBufferSourceNode;
-  volume: GainNode;
   audio: AudioContext;
   /** L'heure de la sortie audio à laquelle la boucle serait partie de son début. */
   origin: number;
@@ -63,20 +59,17 @@ export function createLevelMusicPlayer(): LevelMusicPlayer {
     const source = audio.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    const volume = audio.createGain();
-    source.connect(volume);
-    volume.connect(audio.destination);
+    source.connect(audio.destination);
     source.start(0, offset);
-    return { music, source, volume, audio, origin: audio.currentTime - offset, duration: buffer.duration };
+    return { music, source, audio, origin: audio.currentTime - offset, duration: buffer.duration };
   };
 
   return {
-    play(audio, music, buffer, ducked) {
+    play(audio, music, buffer) {
       if (loop?.music !== music) {
         stop();
         loop = start(audio, music, buffer);
       }
-      loop.volume.gain.value = ducked ? DUCKED_GAIN : 1;
     },
     stop,
   };

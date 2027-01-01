@@ -17,7 +17,6 @@
 package com.kycox.game.engine.view.sound;
 
 import javax.sound.sampled.Clip;
-import javax.sound.sampled.FloatControl;
 
 import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.presentation.MusicResume;
@@ -27,9 +26,6 @@ import com.kycox.game.presentation.MusicResume;
  * de l'une à l'autre, ou après une pause, la mélodie reprend là où elle s'était arrêtée.
  */
 class LevelMusicPlayer {
-	/** La baisse de volume quand la musique doit se faire discrète. */
-	private static final float DUCKED_DECIBELS = -6f;
-
 	private final SoundClips soundClips;
 	/** La vitesse en cours ; {@code null} quand la musique se tait. */
 	private Sounds playing;
@@ -39,13 +35,12 @@ class LevelMusicPlayer {
 		this.soundClips = soundClips;
 	}
 
-	/** Lance la boucle si elle ne tourne pas déjà, et règle son volume. */
-	void play(Sounds music, boolean ducked) {
+	/** Lance la boucle si elle ne tourne pas déjà. */
+	void play(Sounds music) {
 		var clip = soundClips.clipOf(music);
 		if (clip == null) {
 			return; // pas de sortie audio : on reste muet
 		}
-		setVolume(clip, ducked);
 		if (music != playing) {
 			clip.setFramePosition((int) (resume.shareFor(music) * clip.getFrameLength()));
 			clip.loop(Clip.LOOP_CONTINUOUSLY);
@@ -62,12 +57,5 @@ class LevelMusicPlayer {
 		resume.remember(music, (double) (clip.getFramePosition() % clip.getFrameLength()) / clip.getFrameLength());
 		soundClips.stop(music);
 		playing = null;
-	}
-
-	private static void setVolume(Clip clip, boolean ducked) {
-		if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-			var gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-			gain.setValue(ducked ? DUCKED_DECIBELS : 0f);
-		}
 	}
 }
