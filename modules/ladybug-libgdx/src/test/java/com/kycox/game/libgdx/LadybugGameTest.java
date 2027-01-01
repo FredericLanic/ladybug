@@ -55,6 +55,7 @@ import com.kycox.game.libgdx.scene.MutePreference;
 import com.kycox.game.libgdx.scene.SoundOutput;
 import com.kycox.game.libgdx.scene.TouchCommands;
 import com.kycox.game.libgdx.scene.Vibration;
+import com.kycox.game.presentation.intro.IntroMusic;
 import com.kycox.game.tools.GameMainConstants;
 
 /** La boucle d'affichage, avec de faux objets libGDX et une vraie partie. */
@@ -133,7 +134,7 @@ class LadybugGameTest {
 
 	private LadybugGame.Platform platform(Canvas drawnOn, Optional<IntroPainter> intro) {
 		return new LadybugGame.Platform(() -> drawnOn, () -> sounds, MutePreference::forgetful, () -> vibration,
-		        () -> intro);
+		        () -> intro, mute -> mock(IntroMusic.class));
 	}
 
 	private void frames(LadybugGame game, int count) {

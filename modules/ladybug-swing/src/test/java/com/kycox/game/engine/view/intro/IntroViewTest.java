@@ -38,6 +38,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.presentation.intro.IntroMusic;
 import com.kycox.game.presentation.intro.IntroTimeline;
 
 /** La vitre de l'intro : elle joue une fois, se passe d'un geste, et lance la suite. Le temps est tenu par le test. */
@@ -46,7 +47,8 @@ class IntroViewTest {
 
 	private final AtomicLong now = new AtomicLong(STARTED_AT);
 	private final Runnable next = mock(Runnable.class);
-	private final IntroView intro = new IntroView(mock(LadybugView.class), now::get);
+	private final IntroMusic music = mock(IntroMusic.class);
+	private final IntroView intro = new IntroView(mock(LadybugView.class), music, now::get);
 
 	@AfterEach
 	void stopTheTimer() throws Exception {
@@ -67,6 +69,18 @@ class IntroViewTest {
 	private void release(int keyCode) {
 		var event = new KeyEvent(intro, KeyEvent.KEY_RELEASED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED);
 		Arrays.stream(intro.getKeyListeners()).forEach(listener -> listener.keyReleased(event));
+	}
+
+	@Test
+	@DisplayName("La musique accompagne l'intro et s'arrête avec elle")
+	void theMusicFollowsTheIntro() {
+		intro.play(next);
+		verify(music).play();
+
+		now.set(STARTED_AT + IntroTimeline.END);
+		intro.showNextImage();
+
+		verify(music).stop();
 	}
 
 	@Test

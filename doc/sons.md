@@ -47,6 +47,11 @@ mono, silences coupés, puis complété de silence à 5,2 s : la durée règle l
 pris sur [OpenGameArt](https://opengameart.org/content/racing-game-finish-jingle) (01/01/2027). Retouche : les 6
 premières secondes, mono, fondu à la fin. La durée règle la pause avant le niveau.
 
+## Musique de l'intro
+
+`intro_music` est une composition faite pour Ladybug (01/01/2027), calculée par un script, sans
+aucun son d'origine. Mono, -19 dB comme les musiques.
+
 ## Format et volume
 
 WAV 16 bits, 44,1 kHz. Le volume est égal à l'oreille (pondération A) dans
