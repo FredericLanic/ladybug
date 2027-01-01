@@ -132,8 +132,11 @@ describe('dessin', () => {
 
     expect(app().resizes).toBe(1);
     expect(layers()[0].children[0]).toBe(walls);
-    // la largeur du dessin part avec lui : les cases, et la marge de 8 de chaque côté
-    expect(setProperty).toHaveBeenCalledExactlyOnceWith('--maze-points', String(layout.nbrBlocksByLine * 48 + 16));
+    // les mesures partent avec le dessin : la largeur avec la marge de 8 de chaque côté, la hauteur des cases seules
+    expect(setProperty.mock.calls).toStrictEqual([
+      ['--maze-points', String(layout.nbrBlocksByLine * 48 + 16)],
+      ['--maze-height', String(layout.nbrLines * 48)],
+    ]);
 
     const revealed = { ...cell, coordinate: { x: 0, y: 0 }, point: false, megaPoint: false, idRefFruit: -1 };
     draw({ ...frame, revealedCells: [revealed] });
