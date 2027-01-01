@@ -33,6 +33,7 @@ import static org.mockito.Mockito.withSettings;
 
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -127,7 +128,12 @@ class LadybugGameTest {
 	}
 
 	private LadybugGame.Platform platform(Canvas drawnOn) {
-		return new LadybugGame.Platform(() -> drawnOn, () -> sounds, MutePreference::forgetful, () -> vibration);
+		return platform(drawnOn, Optional.empty());
+	}
+
+	private LadybugGame.Platform platform(Canvas drawnOn, Optional<IntroPainter> intro) {
+		return new LadybugGame.Platform(() -> drawnOn, () -> sounds, MutePreference::forgetful, () -> vibration,
+		        () -> intro);
 	}
 
 	private void frames(LadybugGame game, int count) {
@@ -144,6 +150,23 @@ class LadybugGameTest {
 		frames(game, 1);
 		when(Gdx.input.isKeyJustPressed(Keys.ENTER)).thenReturn(false);
 		frames(game, 200);
+	}
+
+	@Test
+	@DisplayName("l'intro passe d'abord : le jeu n'est dessiné qu'après elle")
+	void theIntroComesFirst() {
+		var intro = mock(IntroPainter.class);
+		var session = new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
+		var game = new LadybugGame(session, screenKeeper, platform(canvas, Optional.of(intro)));
+		game.create();
+		game.resize(720, 768);
+
+		frames(game, 1);
+
+		verify(intro).paint(any(), anyInt(), anyInt());
+		verify(canvas, never()).begin(any());
+		game.dispose();
+		verify(intro).dispose();
 	}
 
 	@Test

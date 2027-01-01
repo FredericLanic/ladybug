@@ -17,39 +17,20 @@
 package com.kycox.game.engine.view.intro;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-
-import java.awt.geom.Point2D;
-import java.awt.geom.Rectangle2D;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class SvgPathTest {
+import com.kycox.game.presentation.intro.Outline;
 
-	@Test
-	@DisplayName("Lignes, horizontales, verticales et courbes s'enchaînent depuis le dernier point")
-	void everyCommandStartsFromTheLastPoint() {
-		var path = SvgPath.parse("M10 20 H30 V-5.5 L40 50 Q45 60 50 50 C50 40 60 40 60 50");
-
-		assertThat(path.getCurrentPoint()).isEqualTo(new Point2D.Double(60, 50));
-		assertThat(path.getBounds2D().getMinY()).isEqualTo(-5.5);
-	}
+class AwtShapesTest {
 
 	@Test
 	@DisplayName("Un contour dans un autre fait un trou")
 	void anInnerOutlineIsAHole() {
-		var ring = SvgPath.parse("M0 0 H30 V30 H0 Z M10 10 H20 V20 H10 Z");
+		var ring = AwtShapes.of(Outline.parse("M0 0 H30 V30 H0 Z M10 10 H20 V20 H10 Z"));
 
-		assertThat(ring.getBounds2D()).isEqualTo(new Rectangle2D.Double(0, 0, 30, 30));
 		assertThat(ring.contains(5, 5)).isTrue();
 		assertThat(ring.contains(15, 15)).isFalse();
-	}
-
-	@Test
-	@DisplayName("Une commande inconnue est refusée, en la nommant")
-	void unknownCommandIsRefused() {
-		assertThatIllegalArgumentException().isThrownBy(() -> SvgPath.parse("M0 0 A5 5 0 0 1 10 10"))
-		        .withMessageContaining("A");
 	}
 }

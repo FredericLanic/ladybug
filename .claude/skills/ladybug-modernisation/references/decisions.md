@@ -244,7 +244,7 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 
 ## L'intro C'hoari Kylo sur la page web (Frédéric, 29/12/2026)
 - **Décision** : la même intro qu'au bureau, une fois par onglet ; ni pour un invité (lien de partie), ni si l'appareil évite les animations. **Une amélioration du jeu vaut pour toutes les versions** (bureau, web, bientôt Android) : règle ajoutée à `CLAUDE.md`.
-- **Tracés et durées en double**, en Java et en TypeScript : `desktop.test.ts` lit le code Java et échoue si un seul côté change. Pour Android (libGDX, sans `java.awt`), prévoir une source commune.
+- **Tracés et durées en double**, en Java et en TypeScript : `desktop.test.ts` lit le code Java et échoue si un seul côté change. Pour Android (libGDX, sans `java.awt`), prévoir une source commune. **Fait le 01/01/2027 (#385)** : bureau et Android partagent le calcul de `ladybug-presentation` ; le web garde le sien.
 - **Leçon** : le navigateur n'annonce une manette qu'une fois (`gamepadconnected`) ; un écouteur posé plus tard doit aussi regarder les manettes déjà là.
 - **Leçon** : passer un écran au `click`, pas au `touchend` : sur un téléphone, le clic qui suit irait au bouton placé dessous.
 
@@ -309,3 +309,5 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - Leçon (31/12/2026) : sous Windows, lancer `plan_dashboard.py` avec `PYTHONUTF8=1` (sinon `UnicodeDecodeError` sur les fichiers du plan).
 - 31/12/2026, A4d : sur Android, `pause()` peut précéder `create()` (lancement écran éteint) : préparer dans le constructeur tout ce qu’il utilise. Dessiner des centaines de traits à chaque image coûte trop sur un petit téléphone : les garder dans un `FrameBuffer`, refait au retour (`resume()`).
 - 31/12/2026, A5 : sur Android, libGDX ne lit un son que dans les `assets`, jamais dans un jar (les images, elles, passent) : les recopier à la construction (`syncSounds`). `Sound` n'a pas d'`isPlaying` : déduire la fin d'un son de sa durée.
+- 01/01/2027, intro : le dessin par pochoir demande un tampon « stencil », à activer dans la configuration d'Android et dans celle du lanceur PC.
+- 01/01/2027, essais par USB : la mise en veille reverrouille le téléphone, la garder pour la fin ; `adb shell svc power stayon usb` le garde allumé, `stayon false` ensuite.

@@ -32,6 +32,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.presentation.intro.IntroTimeline;
+import com.kycox.game.presentation.intro.LadybugRun;
 
 /**
  * L'image de l'intro : les couleurs lues à des endroits connus du logo. L'image a la taille de la scène : un pixel par

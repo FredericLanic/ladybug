@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.intro;
+package com.kycox.game.presentation.intro;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -70,7 +70,7 @@ class LadybugRunTest {
 
 		assertThat(press.letter()).isEqualTo(letter);
 		assertThat(press.weight()).isCloseTo(1, within(0.01));
-		assertThat(ladybug.y() + ladybug.radius()).isCloseTo(letter.pressedBy(1).getBounds2D().getMinY(), within(0.1));
+		assertThat(ladybug.y() + ladybug.radius()).isCloseTo(letter.top() + letter.dip(1), within(0.1));
 		assertThat(ladybug.flattening()).isCloseTo(1, within(0.01));
 	}
 
@@ -86,10 +86,10 @@ class LadybugRunTest {
 	@DisplayName("À la fin, bouche fermée, elle est le point du « i »")
 	void sheEndsAsTheDotOfTheI() {
 		var dot = at(STILL_ON_THE_I);
-		var stem = LogoLetter.I.pressedBy(0).getBounds2D();
+		var stem = LogoLetter.I.bounds();
 
-		assertThat(dot.x()).isCloseTo(stem.getCenterX(), within(0.1));
-		assertThat(dot.y() + dot.radius()).isCloseTo(stem.getMinY(), within(0.1));
+		assertThat(dot.x()).isCloseTo(stem.centerX(), within(0.1));
+		assertThat(dot.y() + dot.radius()).isCloseTo(stem.minY(), within(0.1));
 		assertThat(dot.mouthFrame()).isZero();
 		assertThat(dot.flattening()).isZero();
 		assertThat(LongStream.range(0, 240).map(offset -> at(5900 + offset).mouthFrame()).distinct().count())

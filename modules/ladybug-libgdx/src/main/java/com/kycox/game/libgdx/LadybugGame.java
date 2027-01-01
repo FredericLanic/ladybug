@@ -16,6 +16,7 @@
  */
 package com.kycox.game.libgdx;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.ApplicationAdapter;
@@ -47,6 +48,8 @@ public final class LadybugGame extends ApplicationAdapter {
 	private ScenePainter painter;
 	private TopViewport viewport;
 	private boolean screenKeptOn;
+	/** Absente quand la plate-forme n'en a pas. */
+	private IntroPlayer intro;
 
 	/** @param session la partie à jouer dans la fenêtre du PC */
 	public LadybugGame(GameSession session) {
@@ -70,12 +73,12 @@ public final class LadybugGame extends ApplicationAdapter {
 
 	/** Ce que libGDX ne fournit qu'une fois le jeu prêt ; un test apporte de faux objets. */
 	record Platform(Supplier<Canvas> canvas, Supplier<SoundOutput> sounds, Supplier<MutePreference> mute,
-	        Supplier<Vibration> vibration) {
+	        Supplier<Vibration> vibration, Supplier<Optional<IntroPainter>> intro) {
 
 		static Platform gdx() {
 			return new Platform(GdxCanvas::create, () -> new GdxSoundOutput(Gdx.audio, Gdx.files),
 			        () -> new GdxMutePreference(Gdx.app.getPreferences(GdxMutePreference.PREFERENCES_NAME)),
-			        () -> new GdxVibration(Gdx.input));
+			        () -> new GdxVibration(Gdx.input), () -> Optional.of(GdxIntroPainter.create()));
 		}
 	}
 
@@ -90,13 +93,25 @@ public final class LadybugGame extends ApplicationAdapter {
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
 		viewport = new TopViewport(camera);
-		Gdx.input.setInputProcessor(new TouchInput(touch, viewport));
+		intro = platform.intro().get().map(brush -> new IntroPlayer(brush, this::listenToThePlayer)).orElse(null);
+		if (intro == null) {
+			listenToThePlayer();
+		} else {
+			Gdx.input.setInputProcessor(intro);
+		}
 		// sur Android, la touche Retour met en pause avant de quitter
 		Gdx.input.setCatchKey(Keys.BACK, true);
 	}
 
 	@Override
 	public void render() {
+		if (intro != null && intro.isPlaying()) {
+			// le jeu se prépare derrière l'intro, sans rien commencer
+			session.update();
+			intro.play(Gdx.graphics.getDeltaTime(), Gdx.graphics.getBackBufferWidth(),
+			        Gdx.graphics.getBackBufferHeight());
+			return;
+		}
 		readKeys();
 		session.update();
 		keepScreenOnWhilePlaying();
@@ -111,6 +126,10 @@ public final class LadybugGame extends ApplicationAdapter {
 		painter.paint(scene);
 		painter.paintControls(session.touchPad().drawing());
 		canvas.end();
+	}
+
+	private void listenToThePlayer() {
+		Gdx.input.setInputProcessor(new TouchInput(touch, viewport));
 	}
 
 	@Override
@@ -135,6 +154,9 @@ public final class LadybugGame extends ApplicationAdapter {
 	@Override
 	public void dispose() {
 		// fermé sans avoir été prêt, il n'y a encore rien à libérer
+		if (intro != null) {
+			intro.dispose();
+		}
 		if (canvas != null) {
 			canvas.dispose();
 			sounds.dispose();

@@ -14,19 +14,15 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.kycox.game.engine.view.intro;
+package com.kycox.game.presentation.intro;
 
-import com.kycox.game.tools.Position;
+/** Un point du dessin du logo. */
+public record LogoPoint(double x, double y) {
+	double distanceTo(LogoPoint other) {
+		return Math.hypot(other.x - x, other.y - y);
+	}
 
-/**
- * Ladybug à un instant de l'intro, en unités du logo.
- *
- * @param x          abscisse de son centre
- * @param y          ordonnée de son centre
- * @param radius     son rayon
- * @param heading    la direction où elle regarde
- * @param mouthFrame l'image de la bouche, de 0 (fermée) à 3
- * @param flattening de 0 (ronde) à 1 (le plus aplatie), quand elle retombe sur une lettre
- */
-record LadybugPose(double x, double y, double radius, Position heading, int mouthFrame, double flattening) {
+	LogoPoint towards(LogoPoint other, double share) {
+		return new LogoPoint(x + (other.x - x) * share, y + (other.y - y) * share);
+	}
 }

@@ -57,6 +57,9 @@ public final class AndroidLauncher extends AndroidApplication {
 	private static AndroidApplicationConfiguration configuration() {
 		var configuration = new AndroidApplicationConfiguration();
 		configuration.useImmersiveMode = true;
+		// le pochoir et le lissage dont l'intro a besoin
+		configuration.stencil = 8;
+		configuration.numSamples = 4;
 		configuration.useAccelerometer = false;
 		configuration.useCompass = false;
 		// le jeu se place lui-même sous l'encoche, sur toutes les versions d'Android

@@ -26,7 +26,7 @@ import run from './run.ts?raw';
 import timeline from './timeline.ts?raw';
 import trail from './trail.ts?raw';
 
-const DESKTOP = import.meta.glob<string>('../../../ladybug-swing/src/main/java/com/kycox/game/engine/view/intro/*.java', {
+const DESKTOP = import.meta.glob<string>('../../../ladybug-presentation/src/main/java/com/kycox/game/presentation/intro/*.java', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -61,8 +61,8 @@ const colors = (source: string) => Array.from(source.matchAll(/(?:0x|#)([\dA-F]{
 describe('intro du bureau et de la page', () => {
   it.each([
     ['LogoLetter', letters, 11],
-    ['StudioLogo', logo, 3],
-    ['BlueTrail', trail, 5],
+    ['StudioOutlines', logo, 3],
+    ['TrailPlan', trail, 5],
     ['LadybugRun', run, 2],
   ])('ont les mêmes tracés que %s', (name, source, count) => {
     expect(outlines(source)).toHaveLength(count);
@@ -83,7 +83,7 @@ describe('intro du bureau et de la page', () => {
 
   it('ont les mêmes couleurs', () => {
     expect(colors(trail)).toHaveLength(6);
-    expect(colors(trail)).toStrictEqual(colors(desktop('BlueTrail')));
-    expect(colors(logo)).toStrictEqual(colors(desktop('StudioLogo')));
+    expect(colors(trail)).toStrictEqual(colors(desktop('TrailPlan')));
+    expect(colors(logo)).toStrictEqual(colors(desktop('StudioOutlines')));
   });
 });

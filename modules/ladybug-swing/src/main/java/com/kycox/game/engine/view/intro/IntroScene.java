@@ -24,6 +24,9 @@ import java.awt.geom.Ellipse2D;
 
 import com.kycox.game.body.ladybug.LadybugColor;
 import com.kycox.game.engine.view.ladybug.LadybugView;
+import com.kycox.game.presentation.intro.IntroTimeline;
+import com.kycox.game.presentation.intro.LadybugPose;
+import com.kycox.game.presentation.intro.LadybugRun;
 
 /** Dessine l'intro du studio à un instant donné, à la taille de la fenêtre. */
 final class IntroScene {
