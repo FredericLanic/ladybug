@@ -15,7 +15,7 @@ téléchargement (16/12/2026). Une page se retrouve par
 | `game_begin_level` | 456966 | FunWithSound | success-fanfare-trumpets | |
 | `ghost_eaten` | 789840 | fartcto | whoosh-short | |
 | `ghost_regenerate` | 876169 | Assetsmith | healing-spell-chime | |
-| `ghost_scared` | 840042 | hotpin7 | bubbles | |
+| `ghost_scared` | 361143 | SkibkaMusic | Heartbeat FX1 (loop) | aperçu MP3 ; un seul battement (0,47 s), mono, crête à -3 dB |
 | `ghost_survivor` | 452379 | steffcaffrey | small-bell-2 | |
 | `common_teleport` | 742833 | Sadiquecat | woosh-metal-tea-strainer | graves coupés sous 250 Hz |
 | `menu_music` | 223725 | bigcat_smauls | without-a-care-loop | |
@@ -53,7 +53,8 @@ chaque famille :
 | Actions | -21 dB | gomme, fruit, fantôme mangé, survivant, téléportation |
 | Musiques de niveau | -28 dB | les douze boucles, jingle de victoire |
 | Fond | -29 dB | régénération |
-| Discrets | -36 dB | fantômes apeurés, retour des fantômes |
+| Discrets | -36 dB | retour des fantômes |
+| Battement | crête -3 dB | fantômes apeurés (son grave, réglé à la crête) |
 
 ## Avant d'ajouter un son
 
