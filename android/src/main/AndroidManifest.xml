@@ -18,6 +18,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-feature android:glEsVersion="0x00020000" android:required="true" />
+    <!-- la vibration à la perte d'une vie -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- sans le retour prédictif, la touche Retour arrive au jeu, qui se met en pause -->
     <application
