@@ -31,6 +31,7 @@ import com.kycox.game.constant.ghost.GhostStatus;
 import com.kycox.game.constant.level.LevelRendering;
 import com.kycox.game.visibility.VisibilityRule;
 import com.kycox.game.engine.view.fps.FpsRenderer.Sprite;
+import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.snapshot.CellSnapshot;
 import com.kycox.game.snapshot.Viewpoint;
 import com.kycox.game.snapshot.GameSnapshot;
@@ -111,10 +112,10 @@ class FpsSpritesTest {
 		assertThat(sprites).hasSize(2);
 		assertThat(sprites.get(0).x()).isEqualTo(2.5);
 		assertThat(sprites.get(0).y()).isEqualTo(2.5);
-		assertThat(sprites.get(0).color()).isEqualTo(Color.RED);
+		assertThat(sprites.get(0).color()).isEqualTo(GhostPalette.of(GhostColor.RED));
 		assertThat(sprites.get(0).kind()).isEqualTo(FpsRenderer.Kind.GHOST);
 		assertThat(sprites.get(1).color().getBlue()).isGreaterThan(sprites.get(1).color().getRed());
-		assertThat(sprites.get(1).color()).isNotEqualTo(Color.CYAN);
+		assertThat(sprites.get(1).color()).isNotEqualTo(GhostPalette.of(GhostColor.CYAN));
 		assertThat(sprites.get(1).kind()).isEqualTo(FpsRenderer.Kind.SCARED_GHOST);
 	}
 
@@ -170,7 +171,7 @@ class FpsSpritesTest {
 
 		var sprites = FpsSprites.of(snapshot(Mazes.emptyRoom(5), List.of(near, far)), LAMP_AT_ORIGIN);
 
-		assertThat(sprites).extracting(Sprite::color).containsExactly(Color.RED);
+		assertThat(sprites).extracting(Sprite::color).containsExactly(GhostPalette.of(GhostColor.RED));
 	}
 
 	@Test

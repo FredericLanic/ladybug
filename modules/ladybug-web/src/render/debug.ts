@@ -1,4 +1,20 @@
 /**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+/**
  * Le mode debug du bureau (touche Entrée) : distance d'attaque et case visée de chaque fantôme,
  * contour des zones cachées. Aucun dessin ici : on rend les formes.
  */
@@ -7,7 +23,8 @@ import type { Segment } from './doors';
 import { GHOST_BODIES, type Picture } from './scene';
 import { BLOCK_SIZE } from './walls';
 
-const GHOST_TINTS = { CYAN: 0x00ffff, ORANGE: 0xffc800, PINK: 0xffafaf, RED: 0xff0000 } as const;
+/** Les teintes pastel des images des fantômes. */
+const GHOST_TINTS = { CYAN: 0x81d5d2, ORANGE: 0xf1bf77, PINK: 0xe9c3f0, RED: 0xf47176 } as const;
 const DASH = 6;
 /** Le petit fantôme posé sur la case visée fait une demi-case ; son image fait 46 pixels. */
 const MINI_SCALE = BLOCK_SIZE / 2 / 46;

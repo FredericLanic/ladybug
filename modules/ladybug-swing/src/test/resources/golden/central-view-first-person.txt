@@ -414,7 +414,7 @@ copie setRenderingHint
 copie create
 copie translate 100.0 120.0
 copie scale 28.0 28.0
-copie setColor #ffbf0000
+copie setColor #ffb75458
 copie fill forme -1.0 -1.0 2.0 2.0
 copie setColor #ffbfbfbf
 copie fill forme -0.6 -0.4 0.5 0.6
@@ -432,7 +432,7 @@ copie setColor #aa000000
 copie fill forme 128.0 8.0 64.0 64.0
 copie translate 132.0 12.0
 copie scale 0.2 0.2
-copie setColor #ffff0000
+copie setColor #fff47176
 copie fill forme 200.0 104.0 32.0 32.0
 copie setColor #ffffffff
 copie fill forme 104.0 8.0 32.0 32.0
@@ -872,7 +872,7 @@ copie setColor #aa000000
 copie fill forme 128.0 8.0 64.0 64.0
 copie translate 132.0 12.0
 copie scale 0.2 0.2
-copie setColor #ffff0000
+copie setColor #fff47176
 copie fill forme 200.0 104.0 32.0 32.0
 copie setColor #ffffffff
 copie fill forme 104.0 8.0 32.0 32.0
