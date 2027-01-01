@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -59,6 +59,20 @@ public final class MeasuredPath {
 			left -= piece.length();
 		}
 		return pieces.getLast().to();
+	}
+
+	/** Le début du chemin, sur cette longueur, en une ligne brisée. */
+	public List<LogoPoint> beginning(double distance) {
+		var points = new ArrayList<>(List.of(start()));
+		var left = distance;
+		for (var piece : pieces) {
+			if (left <= 0) {
+				break;
+			}
+			points.add(left < piece.length() ? piece.from().towards(piece.to(), left / piece.length()) : piece.to());
+			left -= piece.length();
+		}
+		return points;
 	}
 
 	/** La distance à parcourir pour arriver au plus près de ce point. */

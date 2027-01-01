@@ -32,7 +32,7 @@ final class Poses {
 	/** La pulsation d'une porte : deux fois par seconde. */
 	private static final long PULSE_MS = 500;
 	/** La bouche s'ouvre et se referme. */
-	private static final List<String> MOUTH = List.of("ladybug", "ladybugUp1", "ladybugUp2", "ladybugUp1", "ladybug");
+	static final List<String> MOUTH = List.of("ladybug", "ladybugUp1", "ladybugUp2", "ladybugUp1", "ladybug");
 	/** L'agonie, répartie sur toute la durée du son ; ensuite Ladybug disparaît. */
 	private static final List<String> AGONY = List.of("ladybug", "ladybugUp1", "ladybugUp2", "ladybugUp3",
 	        "ladybugUp4", "ladybugUp5", "ladybugUp6", "ladybugUp7", "ladybugUp8", "ladybugUp9");

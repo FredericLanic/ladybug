@@ -56,6 +56,15 @@ class MeasuredPathTest {
 	}
 
 	@Test
+	@DisplayName("Le début du chemin s'arrête à la longueur demandée")
+	void theBeginningStopsAtTheLength() {
+		assertThat(corner.beginning(0)).containsExactly(new LogoPoint(0, 0));
+		assertThat(corner.beginning(15)).containsExactly(new LogoPoint(0, 0), new LogoPoint(10, 0),
+		        new LogoPoint(10, 5));
+		assertThat(corner.beginning(99)).hasSize(3);
+	}
+
+	@Test
 	@DisplayName("La distance au plus près d'un point voisin")
 	void nearestDistance() {
 		assertThat(corner.distanceNearestTo(new LogoPoint(-1, 0))).isZero();

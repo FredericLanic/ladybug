@@ -58,6 +58,8 @@ public final class DesktopLauncher {
 		configuration.setTitle(TITLE);
 		configuration.setWindowedMode(WINDOW_WIDTH, WINDOW_HEIGHT);
 		configuration.useVsync(true);
+		// le pochoir et le lissage dont l'intro a besoin
+		configuration.setBackBufferConfig(8, 8, 8, 8, 16, 8, 4);
 		configuration.setForegroundFPS(FRAMES_PER_SECOND);
 		return configuration;
 	}
