@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<!-- le logo OX, redessiné d'après images/ghosts/color/oxiane.png ; 108 dp, dont 66 toujours visibles -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.15"
+        android:scaleY="1.15"
+        android:translateX="27.55"
+        android:translateY="25.8">
+        <!-- le O -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M4,17.5a19,14.5 0 1,0 38,0a19,14.5 0 1,0 -38,0z M12,17.5a11,8.5 0 1,0 22,0a11,8.5 0 1,0 -22,0z" />
+        <!-- le X -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M4,26 Q13,32 23,32 Q33,32 42,26 L42,34 L34,36 L42,39 L42,46 L38,46 Q31,40 23,40 Q15,40 8,46 L4,46 L4,39 L12,36 L4,34 z" />
+    </group>
+</vector>

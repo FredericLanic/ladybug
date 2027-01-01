@@ -29,6 +29,7 @@ import com.kycox.game.libgdx.scene.GameSession;
 import com.kycox.game.libgdx.scene.MutePreference;
 import com.kycox.game.libgdx.scene.Scene;
 import com.kycox.game.libgdx.scene.SoundOutput;
+import com.kycox.game.libgdx.scene.Vibration;
 import com.kycox.game.libgdx.scene.TouchCommands;
 
 /** Le jeu vu par libGDX : à chaque image, lire les touches et le doigt, faire battre la partie et la dessiner. */
@@ -68,11 +69,13 @@ public final class LadybugGame extends ApplicationAdapter {
 	}
 
 	/** Ce que libGDX ne fournit qu'une fois le jeu prêt ; un test apporte de faux objets. */
-	record Platform(Supplier<Canvas> canvas, Supplier<SoundOutput> sounds, Supplier<MutePreference> mute) {
+	record Platform(Supplier<Canvas> canvas, Supplier<SoundOutput> sounds, Supplier<MutePreference> mute,
+	        Supplier<Vibration> vibration) {
 
 		static Platform gdx() {
 			return new Platform(GdxCanvas::create, () -> new GdxSoundOutput(Gdx.audio, Gdx.files),
-			        () -> new GdxMutePreference(Gdx.app.getPreferences(GdxMutePreference.PREFERENCES_NAME)));
+			        () -> new GdxMutePreference(Gdx.app.getPreferences(GdxMutePreference.PREFERENCES_NAME)),
+			        () -> new GdxVibration(Gdx.input));
 		}
 	}
 
@@ -82,6 +85,7 @@ public final class LadybugGame extends ApplicationAdapter {
 		painter = new ScenePainter(canvas);
 		sounds = platform.sounds().get();
 		session.audio().connect(sounds, platform.mute().get());
+		session.vibrateWith(platform.vibration().get());
 		var camera = new OrthographicCamera();
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);

@@ -42,6 +42,7 @@ public final class GameSession {
 	private final SceneBuilder sceneBuilder;
 	private final GameAudio audio = new GameAudio(new CachedSoundDurations(new WavSoundDurations()));
 	private final TouchPad touchPad;
+	private final LifeLostBuzz lifeLost = new LifeLostBuzz();
 	/** La première partie attend que le jeu ait préparé les vies : il le fait à ses premiers battements. */
 	private boolean firstGameStarted;
 	/** L'heure du poste au début de la pause en cours ; {@code null} hors pause. */
@@ -121,6 +122,11 @@ public final class GameSession {
 		return audio;
 	}
 
+	/** Branche la vibration, une fois la plate-forme prête. */
+	public void vibrateWith(Vibration vibration) {
+		lifeLost.vibrateWith(vibration);
+	}
+
 	/** La place des commandes au doigt. */
 	public TouchPad touchPad() {
 		return touchPad;
@@ -153,6 +159,7 @@ public final class GameSession {
 		poses.receive(snapshot.ladybugs(), TimeUnit.NANOSECONDS.toMillis(due));
 		// à chaque battement, pas à chaque image : un rattrapage ne doit perdre aucun son
 		audio.play(snapshot.sounds(), gameTime());
+		lifeLost.receive(snapshot.sounds());
 	}
 
 	private void startSolo() {

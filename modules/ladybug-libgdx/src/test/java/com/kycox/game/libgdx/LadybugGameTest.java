@@ -54,6 +54,7 @@ import com.kycox.game.libgdx.scene.GameSession;
 import com.kycox.game.libgdx.scene.MutePreference;
 import com.kycox.game.libgdx.scene.SoundOutput;
 import com.kycox.game.libgdx.scene.TouchCommands;
+import com.kycox.game.libgdx.scene.Vibration;
 import com.kycox.game.tools.GameMainConstants;
 
 /** La boucle d'affichage, avec de faux objets libGDX et une vraie partie. */
@@ -67,6 +68,7 @@ class LadybugGameTest {
 	private final Canvas canvas = mock(Canvas.class);
 	private final ScreenKeeper screenKeeper = mock(ScreenKeeper.class);
 	private SoundOutput sounds = mock(SoundOutput.class);
+	private final Vibration vibration = mock(Vibration.class);
 	private long now;
 
 	@BeforeAll
@@ -126,7 +128,7 @@ class LadybugGameTest {
 	}
 
 	private LadybugGame.Platform platform(Canvas drawnOn) {
-		return new LadybugGame.Platform(() -> drawnOn, () -> sounds, MutePreference::forgetful);
+		return new LadybugGame.Platform(() -> drawnOn, () -> sounds, MutePreference::forgetful, () -> vibration);
 	}
 
 	private void frames(LadybugGame game, int count) {
@@ -169,6 +171,8 @@ class LadybugGameTest {
 
 		verify(screenKeeper, times(1)).keepOn();
 		verify(screenKeeper, times(1)).release();
+		// les trois vies perdues ont chacune fait vibrer
+		verify(vibration, times(3)).buzz();
 	}
 
 	@Test
