@@ -20,6 +20,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,6 +32,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kycox.game.constant.level.LevelRendering;
+import com.kycox.game.constant.sounds.LevelMusic;
 import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.preferences.LocalPreferences;
@@ -82,7 +84,7 @@ class GameSoundsTest {
 		gameSounds.onApplicationEvent(eventWith(Sounds.LADYBUG_IS_DYING));
 
 		for (var sound : Sounds.values()) {
-			verify(soundClips).stop(sound);
+			verify(soundClips, times(LevelMusic.of(sound).isPresent() ? 0 : 1)).stop(sound);
 		}
 	}
 
@@ -91,7 +93,7 @@ class GameSoundsTest {
 	void beginLevelStopsTheOthers() {
 		gameSounds.onApplicationEvent(eventWith(Sounds.GAME_BEGIN_LEVEL));
 
-		verify(soundClips).stop(Sounds.JOYFUL_JUNGLE_1);
+		verify(soundClips).stop(Sounds.GHOST_EATEN);
 		verify(soundClips, never()).stop(Sounds.GAME_BEGIN_LEVEL);
 	}
 
@@ -100,7 +102,7 @@ class GameSoundsTest {
 	void intermissionStopsTheOthers() {
 		gameSounds.onApplicationEvent(eventWith(Sounds.LADYBUG_INTERMISSION));
 
-		verify(soundClips).stop(Sounds.JOYFUL_JUNGLE_1);
+		verify(soundClips).stop(Sounds.GHOST_EATEN);
 		verify(soundClips, never()).stop(Sounds.LADYBUG_INTERMISSION);
 	}
 
@@ -113,6 +115,21 @@ class GameSoundsTest {
 
 		verify(soundClips, never()).clipOf(any());
 		verify(soundClips).stop(Sounds.LADYBUG_CHOMP);
+	}
+
+	@Test
+	@DisplayName("la musique du niveau tourne en boucle, puis se coupe avec le son du poste")
+	void levelMusicLoopsUntilSoundIsOff() {
+		var clip = mock(Clip.class);
+		when(clip.getFrameLength()).thenReturn(1_000);
+		when(soundClips.clipOf(Sounds.PURE_RACEWAY_1)).thenReturn(clip);
+
+		gameSounds.onApplicationEvent(eventWith(Sounds.PURE_RACEWAY_1));
+		preferences.toggleSound();
+		gameSounds.onApplicationEvent(eventWith(Sounds.PURE_RACEWAY_1));
+
+		verify(clip).loop(Clip.LOOP_CONTINUOUSLY);
+		verify(soundClips).stop(Sounds.PURE_RACEWAY_1);
 	}
 
 	@Test

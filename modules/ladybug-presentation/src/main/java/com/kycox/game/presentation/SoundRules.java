@@ -42,8 +42,9 @@ public final class SoundRules {
 	 *
 	 * @param stopped les sons à couper d'abord
 	 * @param played  les sons à jouer ensuite ; un son déjà en cours n'est pas relancé par le lecteur
+	 * @param musicDucked la musique de niveau doit se faire plus discrète
 	 */
-	public record Orders(Set<Sounds> stopped, List<Sounds> played) {
+	public record Orders(Set<Sounds> stopped, List<Sounds> played, boolean musicDucked) {
 	}
 
 	private SoundRules() {
@@ -51,7 +52,8 @@ public final class SoundRules {
 
 	/** @param requested les sons demandés par la photo du battement */
 	public static Orders ordersFor(List<Sounds> requested) {
-		return new Orders(stoppedBy(requested), playedAmong(requested));
+		// le son des fantômes apeurés est très discret : la musique lui laisse la place
+		return new Orders(stoppedBy(requested), playedAmong(requested), requested.contains(Sounds.GHOST_SCARED));
 	}
 
 	private static Set<Sounds> stoppedBy(List<Sounds> requested) {

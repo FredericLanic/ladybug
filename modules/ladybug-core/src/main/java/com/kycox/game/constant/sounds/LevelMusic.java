@@ -16,7 +16,9 @@
  */
 package com.kycox.game.constant.sounds;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Les musiques d'ambiance d'un niveau. Chacune existe en quatre vitesses, de la plus calme à la plus
@@ -32,6 +34,11 @@ public enum LevelMusic {
 
 	LevelMusic(Sounds... tiers) {
 		this.tiers = List.of(tiers);
+	}
+
+	/** Le morceau dont ce son est l'une des vitesses, s'il en est une. */
+	public static Optional<LevelMusic> of(Sounds sound) {
+		return Arrays.stream(values()).filter(music -> music.tiers.contains(sound)).findFirst();
 	}
 
 	/** Les quatre vitesses, de la plus calme à la plus rapide. */
