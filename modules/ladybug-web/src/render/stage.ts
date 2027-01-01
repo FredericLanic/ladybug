@@ -204,8 +204,10 @@ export function createStage(
     if (key !== drawn) {
       drawn = key;
       ready.app.renderer.resize(width + 2 * MARGIN, height + 2 * MARGIN);
-      // la largeur du dessin, en points : le cadre du bandeau en tire l'épaisseur de son trait
+      // les mesures du dessin, en points, pour la page : la largeur donne l'échelle (cadre du bandeau,
+      // textes du milieu), la hauteur des cases la taille de ces textes
       host.parentElement?.style.setProperty('--maze-points', String(width + 2 * MARGIN));
+      host.parentElement?.style.setProperty('--maze-height', String(height));
       walls.removeChildren().forEach((child) => child.destroy({ children: true, context: true }));
       walls.addChild(wallsOf(wallStrokes(shownCells(layout, frame), columns, rows), scene.golden));
     }

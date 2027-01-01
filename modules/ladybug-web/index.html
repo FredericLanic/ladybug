@@ -239,6 +239,11 @@
       #board {
         width: min(736px, 100%, calc(95vh - 70px));
         margin: 0 auto;
+        /*
+         * Un point du dessin, dont stage.ts donne la largeur en points (736 pour 15 cases) : il se
+         * mesure sur le conteneur qui l'emploie, le bandeau ou le labyrinthe.
+         */
+        --u: calc(100cqw / var(--maze-points, 736));
       }
       /* le niveau, le score et les vies, sous le labyrinthe */
       #hud {
@@ -254,12 +259,10 @@
       }
       /*
        * Le cadre reprend le « tube » des murs (render/stage.ts) : mêmes couleurs et mêmes
-       * épaisseurs, à l'échelle du dessin, dont stage.ts donne la largeur en points (736 pour
-       * 15 cases). Comme le mur extérieur, son axe est à 8 points du bord.
+       * épaisseurs, à l'échelle du dessin. Comme le mur extérieur, son axe est à 8 points du bord.
        */
       #hud::before,
       #hud::after {
-        --u: calc(100cqw / var(--maze-points, 736));
         content: '';
         position: absolute;
         pointer-events: none;
@@ -321,12 +324,24 @@
         border-radius: 50%;
         background: #3553a4;
       }
-      /* le décompte se pose au milieu du niveau */
       #stage {
         flex: 1 1 480px;
         min-width: 0;
         position: relative;
       }
+      /*
+       * Les textes du milieu se posent sur le labyrinthe et grandissent avec lui : leur taille est
+       * une part de sa hauteur, comme sur Android (HudTexts).
+       */
+      #game {
+        position: relative;
+        container-type: inline-size;
+      }
+      #countdown,
+      #announcement {
+        --maze-text-height: calc(var(--maze-height, 720) * var(--u));
+      }
+      /* le décompte se pose au milieu du niveau */
       #countdown {
         position: absolute;
         top: 50%;
@@ -335,7 +350,7 @@
         margin: 0;
         /* « Prêt ? » reste sur une ligne */
         white-space: nowrap;
-        font-size: 15vh;
+        font-size: calc(0.1 * var(--maze-text-height));
         font-weight: bold;
         text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
         pointer-events: none;
@@ -350,7 +365,7 @@
         max-width: 100%;
         margin: 0;
         white-space: pre-line;
-        font-size: 6vh;
+        font-size: calc(0.06 * var(--maze-text-height));
         font-weight: bold;
         text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
         pointer-events: none;
@@ -743,7 +758,10 @@
       </aside>
       <div id="stage">
         <div id="board" hidden>
-          <div id="game"></div>
+          <div id="game">
+            <p id="countdown" role="status" hidden></p>
+            <p id="announcement" role="status" hidden></p>
+          </div>
           <div id="hud" hidden>
             <div><span class="label" data-i18n="level">Level</span><strong id="hud-level"></strong></div>
             <div><span class="label" data-i18n="score">Score</span><strong id="hud-score"></strong></div>
@@ -753,8 +771,6 @@
             </div>
           </div>
         </div>
-        <p id="countdown" role="status" hidden></p>
-        <p id="announcement" role="status" hidden></p>
         <p id="lost" role="alert" data-i18n="lost" hidden>Connection lost</p>
         <div id="confirm" role="alertdialog" aria-labelledby="confirm-title" hidden>
           <p id="confirm-title" data-i18n="quitGame">Leave the game?</p>
