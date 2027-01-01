@@ -163,6 +163,8 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 
 **A5f (01/01/2027)** : `android.yml` construit l'application sur Linux ; il se déclenche quand changent `android/`, le cœur, presentation, libgdx ou les fichiers Maven, et n'est pas exigé pour fusionner.
 
+**Icône refaite (01/01/2027)** : le logo OX seul ne convenait pas à Frédéric. L'icône montre Ladybug en bleu entourée des quatre fantômes pastel à bandana (`res/drawable/app_icon.xml`). Avant le Play Store : elle ressemble de près à un jeu d'arcade connu, risque de refus à vérifier, avec les droits sur le logo OX.
+
 ### A6 — répétition
 - Partie complète sur le A06, avec les deux commandes ; projection par câble avec `scrcpy` ; secours : version libGDX PC et vidéo enregistrée la veille.
 - Installation par le public depuis le test interne **si le compte est prêt** ; la démo n'en dépend pas.

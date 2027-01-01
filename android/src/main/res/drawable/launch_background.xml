@@ -19,7 +19,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/night_blue" />
     <item
-        android:drawable="@drawable/ox_logo"
+        android:drawable="@drawable/app_icon"
         android:width="192dp"
         android:height="192dp"
         android:gravity="center" />
