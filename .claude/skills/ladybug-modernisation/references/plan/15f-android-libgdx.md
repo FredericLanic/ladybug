@@ -148,6 +148,14 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - **Clean Code** : `GameSounds` (bureau) et `sounds.ts` comparés d'abord ; la règle commune monte dans presentation si elle est la même.
 - **Clean Architecture** : sons et vibration derrière une interface, le jeu tourne sans eux.
 
+**Découpage d'A5 (31/12/2026)**, en trois PR : A5a (`SoundRules` dans presentation), A5b (sons), A5c (bouton muet) ; A5d (vibration), A5e (icône et démarrage) ; A5f (CI), A5g (essai sur le A06).
+
+**Faits et écarts d'A5a à A5c**
+- Android ne lit pas un son dans un jar : `android/build.gradle` recopie les `.wav` du cœur dans les `assets` (`syncSounds`) ; ils restent aussi dans le jar, où le cœur lit leur durée.
+- `Music` pour les trois musiques (menu, début de niveau, entracte), pas seulement celle du menu.
+- libGDX ne dit pas si un son joue encore : `GameAudio` déduit sa fin de sa durée.
+- Le bouton muet est à côté de celui des commandes ; sur PC, il demande une fenêtre agrandie en hauteur.
+
 ### A6 — répétition
 - Partie complète sur le A06, avec les deux commandes ; projection par câble avec `scrcpy` ; secours : version libGDX PC et vidéo enregistrée la veille.
 - Installation par le public depuis le test interne **si le compte est prêt** ; la démo n'en dépend pas.
