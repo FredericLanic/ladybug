@@ -45,6 +45,7 @@ import com.kycox.game.engine.controller.KeyboardController;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.view.fps.FpsMinimap;
 import com.kycox.game.engine.event.EventGameModel;
+import com.kycox.game.engine.view.ghost.GhostPalette;
 import com.kycox.game.engine.view.ghost.GhostView;
 import com.kycox.game.engine.view.ladybug.LadybugDyingView;
 import com.kycox.game.engine.view.ladybug.LadybugView;
@@ -181,7 +182,7 @@ class CentralViewFirstPersonTest {
 		var image = paint(GameMainConstants.POINT_RIGHT);
 
 		// à droite du disque de Ladybug, là où se trouvait le trait rouge
-		assertThat(new Color(image.getRGB(mapPixelX(2) + 6, mapPixelY(2)))).isNotEqualTo(Color.RED);
+		assertThat(new Color(image.getRGB(mapPixelX(2) + 6, mapPixelY(2)))).isNotEqualTo(GhostPalette.of(GhostColor.RED));
 	}
 
 	@Test
@@ -194,7 +195,7 @@ class CentralViewFirstPersonTest {
 
 		var image = paint(GameMainConstants.POINT_RIGHT, List.of(ghost));
 
-		assertThat(new Color(image.getRGB(mapPixelX(1), mapPixelY(1)))).isEqualTo(Color.RED);
+		assertThat(new Color(image.getRGB(mapPixelX(1), mapPixelY(1)))).isEqualTo(GhostPalette.of(GhostColor.RED));
 	}
 
 	@Test

@@ -2034,7 +2034,7 @@ dessin drawOval -15 -15 80 80
 dessin getStroke
 dessin getComposite
 dessin setComposite
-dessin setColor #ffff0000
+dessin setColor #fff47176
 dessin setStroke
 dessin drawLine 25 25 72 72
 dessin setComposite

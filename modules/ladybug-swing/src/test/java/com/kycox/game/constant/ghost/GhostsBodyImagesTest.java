@@ -20,6 +20,10 @@ import com.kycox.game.engine.view.ghost.GhostsBodyImages;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
+import java.io.IOException;
+import java.util.Locale;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,6 +63,17 @@ class GhostsBodyImagesTest {
 	@DisplayName("Les quatre couleurs de fantôme se dessinent chacune d'une couleur à elle")
 	void paintsAreAllDifferent() {
 		assertThat(java.util.Arrays.stream(GhostColor.values()).map(GhostPalette::of)).doesNotHaveDuplicates();
+	}
+
+	@ParameterizedTest
+	@EnumSource(GhostColor.class)
+	@DisplayName("La couleur de dessin est une teinte de l'image du fantôme")
+	void paintComesFromTheImage(GhostColor color) throws IOException {
+		var path = "/images/ghosts/color/" + color.name().toLowerCase(Locale.ROOT) + ".png";
+		var image = ImageIO.read(getClass().getResource(path));
+		var opaque = image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+
+		assertThat(opaque).contains(GhostPalette.of(color).getRGB());
 	}
 
 	@Test

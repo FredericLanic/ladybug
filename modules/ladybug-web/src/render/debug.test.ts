@@ -45,7 +45,7 @@ describe('mode debug', () => {
     expect(circles).toStrictEqual([{ x: 24, y: 24, radius: 100 }]);
     expect(lines).toStrictEqual([
       {
-        color: 0xff0000,
+        color: 0xf47176,
         dashes: [
           [24, 24, 30, 24],
           [36, 24, 42, 24],

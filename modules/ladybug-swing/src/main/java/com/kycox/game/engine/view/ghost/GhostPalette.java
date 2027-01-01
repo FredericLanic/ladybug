@@ -21,10 +21,15 @@ import com.kycox.game.body.ghost.GhostColor;
 import java.awt.Color;
 
 /**
- * Couleur d'affichage d'un fantôme (textes et traits du mode debug). Avant,
+ * Couleur d'affichage d'un fantôme (mode debug, mini-carte, vue à la première personne). Avant,
  * cette correspondance était écrite en dur dans le panneau de debug.
  */
 public final class GhostPalette {
+	/** Les teintes pastel des images des fantômes. */
+	private static final Color RED = new Color(0xF47176);
+	private static final Color PINK = new Color(0xE9C3F0);
+	private static final Color ORANGE = new Color(0xF1BF77);
+	private static final Color CYAN = new Color(0x81D5D2);
 
 	private GhostPalette() {
 	}
@@ -35,10 +40,10 @@ public final class GhostPalette {
 			return Color.WHITE;
 		}
 		return switch (color) {
-			case RED -> Color.RED;
-			case PINK -> Color.PINK;
-			case ORANGE -> Color.ORANGE;
-			case CYAN -> Color.CYAN;
+			case RED -> RED;
+			case PINK -> PINK;
+			case ORANGE -> ORANGE;
+			case CYAN -> CYAN;
 		};
 	}
 }
