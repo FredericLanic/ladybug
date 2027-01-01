@@ -32,10 +32,7 @@ final class HudTexts {
 	/** La hauteur du bandeau, en pixels. */
 	static final int BANNER_HEIGHT = BLOCK_SIZE;
 	private static final int WHITE = 0xffffff;
-	/**
-	 * La taille des messages, en part de la hauteur du labyrinthe. La page web donne 15 % au départ, jugé trop grand
-	 * sur le téléphone ; les annonces gardent sa part de 6 %.
-	 */
+	/** La taille des messages, en part de la hauteur du labyrinthe : la page web prend les mêmes. */
 	private static final float OPENING_SHARE = 0.10f;
 	private static final float ANNOUNCEMENT_SHARE = 0.06f;
 	/** La part de la largeur qu'un texte ne dépasse pas. */

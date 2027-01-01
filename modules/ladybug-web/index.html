@@ -340,35 +340,27 @@
       #countdown,
       #announcement {
         --maze-text-height: calc(var(--maze-height, 720) * var(--u));
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        margin: 0;
+        font-weight: bold;
+        text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
+        pointer-events: none;
       }
       /* le décompte se pose au milieu du niveau */
       #countdown {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        margin: 0;
         /* « Prêt ? » reste sur une ligne */
         white-space: nowrap;
         font-size: calc(0.1 * var(--maze-text-height));
-        font-weight: bold;
-        text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
-        pointer-events: none;
       }
       /* le texte d'entre deux écrans, au milieu du niveau, une ligne par information */
       #announcement {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
         width: max-content;
         max-width: 100%;
-        margin: 0;
         white-space: pre-line;
         font-size: calc(0.06 * var(--maze-text-height));
-        font-weight: bold;
-        text-shadow: 0 0 0.1em #000, 0 0 0.3em #000;
-        pointer-events: none;
       }
       /* la perte de la liaison s'annonce au milieu du labyrinthe, là où l'on regarde */
       #lost {
