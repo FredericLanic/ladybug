@@ -16,6 +16,6 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 <resources>
-    <!-- le bleu nuit des boutons du jeu, fond de l'icône et de l'écran de démarrage -->
-    <color name="night_blue">#24305C</color>
+    <!-- le bleu nuit, fond de l'icône et de l'écran de démarrage -->
+    <color name="night_blue">#0B1030</color>
 </resources>
