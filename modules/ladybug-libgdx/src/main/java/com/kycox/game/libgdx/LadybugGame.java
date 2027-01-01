@@ -92,17 +92,16 @@ public final class LadybugGame extends ApplicationAdapter {
 		painter = new ScenePainter(canvas);
 		sounds = platform.sounds().get();
 		var mute = platform.mute().get();
-		session.audio().connect(sounds, mute);
 		session.vibrateWith(platform.vibration().get());
 		var camera = new OrthographicCamera();
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
 		viewport = new TopViewport(camera);
 		intro = platform.intro().get()
-		        .map(brush -> new IntroPlayer(brush, platform.introMusic().apply(mute), this::listenToThePlayer))
+		        .map(brush -> new IntroPlayer(brush, platform.introMusic().apply(mute), () -> startTheGame(mute)))
 		        .orElse(null);
 		if (intro == null) {
-			listenToThePlayer();
+			startTheGame(mute);
 		} else {
 			Gdx.input.setInputProcessor(intro);
 		}
@@ -133,6 +132,12 @@ public final class LadybugGame extends ApplicationAdapter {
 		painter.paint(scene);
 		painter.paintControls(session.touchPad().drawing());
 		canvas.end();
+	}
+
+	/** Sans intro, ou à sa fin : la partie, qui bat déjà, se fait entendre et répond au joueur. */
+	private void startTheGame(MutePreference mute) {
+		session.audio().connect(sounds, mute);
+		listenToThePlayer();
 	}
 
 	private void listenToThePlayer() {
