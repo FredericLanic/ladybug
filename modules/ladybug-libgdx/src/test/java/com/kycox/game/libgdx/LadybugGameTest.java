@@ -51,6 +51,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.kycox.game.libgdx.scene.GameSession;
+import com.kycox.game.libgdx.scene.MutePreference;
 import com.kycox.game.libgdx.scene.SoundOutput;
 import com.kycox.game.libgdx.scene.TouchCommands;
 import com.kycox.game.tools.GameMainConstants;
@@ -65,7 +66,7 @@ class LadybugGameTest {
 
 	private final Canvas canvas = mock(Canvas.class);
 	private final ScreenKeeper screenKeeper = mock(ScreenKeeper.class);
-	private final SoundOutput sounds = mock(SoundOutput.class, withSettings().stubOnly());
+	private SoundOutput sounds = mock(SoundOutput.class);
 	private long now;
 
 	@BeforeAll
@@ -98,6 +99,7 @@ class LadybugGameTest {
 		Gdx.graphics = mock(Graphics.class, withSettings().stubOnly());
 		Gdx.gl = mock(GL20.class, withSettings().stubOnly());
 		Gdx.gl20 = (GL20) Gdx.gl;
+		sounds = mock(SoundOutput.class, withSettings().stubOnly());
 		useWindowSize();
 	}
 
@@ -117,10 +119,14 @@ class LadybugGameTest {
 
 	private LadybugGame game(Canvas drawnOn) {
 		var session = new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
-		var game = new LadybugGame(session, screenKeeper, () -> drawnOn, () -> sounds);
+		var game = new LadybugGame(session, screenKeeper, platform(drawnOn));
 		game.create();
 		game.resize(720, 768);
 		return game;
+	}
+
+	private LadybugGame.Platform platform(Canvas drawnOn) {
+		return new LadybugGame.Platform(() -> drawnOn, () -> sounds, MutePreference::forgetful);
 	}
 
 	private void frames(LadybugGame game, int count) {
@@ -142,6 +148,7 @@ class LadybugGameTest {
 		verify(canvas, atLeastOnce()).end();
 		game.dispose();
 		verify(canvas).dispose();
+		verify(sounds).dispose();
 	}
 
 	@Test
@@ -233,7 +240,7 @@ class LadybugGameTest {
 	@DisplayName("lancé écran éteint, le jeu peut être mis en pause puis fermé avant d'être prêt")
 	void pausedAndClosedBeforeBeingReady() {
 		var session = new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
-		var game = new LadybugGame(session, screenKeeper, () -> canvas, () -> sounds);
+		var game = new LadybugGame(session, screenKeeper, platform(canvas));
 
 		assertThatCode(() -> {
 			game.pause();

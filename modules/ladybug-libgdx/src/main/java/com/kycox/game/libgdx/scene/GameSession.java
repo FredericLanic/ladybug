@@ -58,7 +58,7 @@ public final class GameSession {
 	        LongSupplier nanoClock) {
 		this.systemClock = nanoClock;
 		this.sceneBuilder = new SceneBuilder(messages);
-		this.touchPad = new TouchPad(messages);
+		this.touchPad = new TouchPad(messages, audio);
 		this.game = GameAssembly.assemble(new AssemblySettings(saveDirectory, workingDirectory, messages,
 		        (model, snapshot) -> receive(snapshot)));
 		this.loop = new GameLoop(game.model(), this::gameTime);

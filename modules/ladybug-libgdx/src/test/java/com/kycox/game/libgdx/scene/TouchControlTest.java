@@ -89,14 +89,34 @@ class TouchControlTest {
 		assertThat(cross.drawing()).isEqualTo(idle);
 	}
 
+	private static TouchPad newPad() {
+		return new TouchPad(new BundleMessages(Locale.FRANCE), new GameAudio(sound -> 0));
+	}
+
+	@Test
+	@DisplayName("le bouton du son coupe et remet le son, et l'écrit")
+	void theSoundButtonMutes() {
+		var pad = newPad();
+		pad.layout(720, GAME_HEIGHT, PHONE_HEIGHT);
+		var button = pad.drawing().labels().get(1);
+		assertThat(button.text()).isEqualTo("Son : oui");
+
+		assertThat(pad.pressButtonAt(new Point(button.x(), button.y()))).isTrue();
+		assertThat(pad.drawing().labels().get(1).text()).isEqualTo("Son : non");
+
+		assertThat(pad.pressButtonAt(new Point(button.x(), button.y()))).isTrue();
+		assertThat(pad.drawing().labels().get(1).text()).isEqualTo("Son : oui");
+		assertThat(pad.pressButtonAt(new Point(100, 100))).isFalse();
+	}
+
 	@Test
 	@DisplayName("sans place sous le jeu, ni bouton ni croix, mais le glissement marche")
 	void noRoomNoButton() {
-		var pad = new TouchPad(new BundleMessages(Locale.FRANCE));
+		var pad = newPad();
 		pad.layout(720, GAME_HEIGHT, GAME_HEIGHT);
 
 		assertThat(pad.drawing().strokes()).isEmpty();
-		assertThat(pad.toggleAt(new Point(360, 820))).isFalse();
+		assertThat(pad.pressButtonAt(new Point(360, 820))).isFalse();
 		pad.press(new Point(100, 100));
 		assertThat(pad.drag(new Point(200, 100))).contains(POINT_RIGHT);
 	}
@@ -104,20 +124,20 @@ class TouchControlTest {
 	@Test
 	@DisplayName("la croix est la commande de départ ; le bouton passe au glissement, et en revient")
 	void theButtonSwitchesControls() {
-		var pad = new TouchPad(new BundleMessages(Locale.FRANCE));
+		var pad = newPad();
 		pad.layout(720, GAME_HEIGHT, PHONE_HEIGHT);
 		var button = pad.drawing().labels().get(0);
 		assertThat(button.text()).isEqualTo("Commande : croix");
 		assertThat(pad.drawing().strokes()).hasSizeGreaterThan(1);
 
-		assertThat(pad.toggleAt(new Point(button.x(), button.y()))).isTrue();
+		assertThat(pad.pressButtonAt(new Point(button.x(), button.y()))).isTrue();
 		assertThat(pad.drawing().labels().get(0).text()).isEqualTo("Commande : glisser");
-		assertThat(pad.drawing().strokes()).hasSize(1);
+		assertThat(pad.drawing().strokes()).hasSize(2);
 		// le choix du joueur reste quand l'écran est remis en place
 		pad.layout(720, GAME_HEIGHT, PHONE_HEIGHT);
 		assertThat(pad.drawing().labels().get(0).text()).isEqualTo("Commande : glisser");
 
-		assertThat(pad.toggleAt(new Point(button.x(), button.y()))).isTrue();
+		assertThat(pad.pressButtonAt(new Point(button.x(), button.y()))).isTrue();
 		assertThat(pad.drawing().labels().get(0).text()).isEqualTo("Commande : croix");
 	}
 }

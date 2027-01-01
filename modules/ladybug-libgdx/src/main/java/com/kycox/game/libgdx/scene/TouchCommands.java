@@ -39,7 +39,7 @@ public final class TouchCommands {
 	}
 
 	public void press(Point at) {
-		if (pad.toggleAt(at)) {
+		if (pad.pressButtonAt(at)) {
 			return;
 		}
 		if (session.isPaused() || !session.isPlaying()) {

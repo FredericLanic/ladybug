@@ -41,7 +41,7 @@ class GameAudioTest {
 	@BeforeEach
 	void connect() {
 		when(output.play(Sounds.GAME_SIREN_0)).thenReturn(true);
-		audio.connect(output);
+		audio.connect(output, MutePreference.forgetful());
 	}
 
 	private static long millis(long value) {
@@ -79,6 +79,19 @@ class GameAudioTest {
 
 		verify(output).stop(Sounds.GAME_SIREN_0);
 		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+	}
+
+	@Test
+	@DisplayName("muet, tout s'arrête et plus rien ne part ; remis, les sons reviennent")
+	void mutedNothingIsPlayed() {
+		audio.toggleMuted();
+		audio.play(SIREN, 0);
+		verify(output).stop(Sounds.GAME_SIREN_0);
+		verify(output, never()).play(Sounds.GAME_SIREN_0);
+
+		audio.toggleMuted();
+		audio.play(SIREN, millis(1));
+		verify(output).play(Sounds.GAME_SIREN_0);
 	}
 
 	@Test

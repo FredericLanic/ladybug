@@ -17,6 +17,7 @@
 package com.kycox.game.libgdx.scene;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -34,17 +35,34 @@ public final class GameAudio {
 	/** L'heure de fin de chaque son lancé. */
 	private final Map<Sounds, Long> endNanos = new EnumMap<>(Sounds.class);
 	private SoundOutput output = SoundOutput.silent();
+	private MutePreference mute = MutePreference.forgetful();
 
 	GameAudio(SoundDurations durations) {
 		this.durations = durations;
 	}
 
-	/** Branche la sortie audio, une fois la plate-forme prête. */
-	public void connect(SoundOutput connected) {
+	/** Branche la sortie audio et le choix « muet » gardé, une fois la plate-forme prête. */
+	public void connect(SoundOutput connected, MutePreference remembered) {
 		output = connected;
+		mute = remembered;
+	}
+
+	boolean isMuted() {
+		return mute.isMuted();
+	}
+
+	/** Coupe ou remet le son ; coupé, tout ce qui joue s'arrête aussitôt. */
+	void toggleMuted() {
+		mute.toggle();
+		if (mute.isMuted()) {
+			EnumSet.allOf(Sounds.class).forEach(this::stop);
+		}
 	}
 
 	void play(List<Sounds> requested, long nowNanos) {
+		if (mute.isMuted()) {
+			return;
+		}
 		var orders = SoundRules.ordersFor(requested);
 		orders.stopped().forEach(this::stop);
 		orders.played().forEach(sound -> start(sound, nowNanos));

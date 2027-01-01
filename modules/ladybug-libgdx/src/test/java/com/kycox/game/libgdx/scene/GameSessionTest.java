@@ -265,7 +265,7 @@ class GameSessionTest {
 	void theGameIsHeard() {
 		var session = session();
 		var output = mock(SoundOutput.class);
-		session.audio().connect(output);
+		session.audio().connect(output, MutePreference.forgetful());
 		run(session, 200);
 
 		session.pause();

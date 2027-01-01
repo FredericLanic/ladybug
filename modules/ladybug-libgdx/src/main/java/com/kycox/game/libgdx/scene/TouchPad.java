@@ -28,22 +28,21 @@ import com.kycox.game.tools.Position;
  * bouton (provisoire) permet de passer au glissement et d'en revenir ; sinon le glissement seul marche.
  */
 public final class TouchPad {
-	private static final float BUTTON_HALF_WIDTH = 170;
-	private static final float BUTTON_HEIGHT = 64;
 	private static final float MARGIN = 24;
-	private static final float NEEDED_ROOM = BUTTON_HEIGHT + 2 * DirectionCross.RADIUS + 3 * MARGIN;
-	private static final int BUTTON_COLOR = 0x24305c;
-	private static final int TEXT_COLOR = 0xffffff;
+	private static final float NEEDED_ROOM = PadButton.HEIGHT + 2 * DirectionCross.RADIUS + 3 * MARGIN;
 
 	private final LadybugMessagesBundle messages;
+	private final GameAudio audio;
 	private final TouchControl swipe = new SwipeGesture();
 	private boolean swipeChosen;
 	/** Absents tant que l'écran n'a pas de place sous le jeu. */
 	private DirectionCross cross;
-	private Point button;
+	private PadButton controlButton;
+	private PadButton soundButton;
 
-	TouchPad(LadybugMessagesBundle messages) {
+	TouchPad(LadybugMessagesBundle messages, GameAudio audio) {
 		this.messages = messages;
+		this.audio = audio;
 	}
 
 	/**
@@ -54,24 +53,33 @@ public final class TouchPad {
 	public void layout(float width, float gameHeight, float worldHeight) {
 		var free = worldHeight - gameHeight;
 		if (free < NEEDED_ROOM) {
-			button = null;
+			controlButton = null;
+			soundButton = null;
 			cross = null;
 			return;
 		}
-		button = new Point(width / 2, gameHeight + MARGIN + BUTTON_HEIGHT / 2);
-		var top = button.y() + BUTTON_HEIGHT / 2 + MARGIN;
+		var buttonsY = gameHeight + MARGIN + PadButton.HEIGHT / 2;
+		controlButton = new PadButton(new Point(width / 4, buttonsY));
+		soundButton = new PadButton(new Point(width * 3 / 4, buttonsY));
+		var top = buttonsY + PadButton.HEIGHT / 2 + MARGIN;
 		cross = new DirectionCross(new Point(width / 2, (top + worldHeight) / 2));
 	}
 
-	/** Change de commande si le doigt est sur le bouton. */
-	boolean toggleAt(Point at) {
-		if (button == null || Math.abs(at.x() - button.x()) > BUTTON_HALF_WIDTH
-		        || Math.abs(at.y() - button.y()) > BUTTON_HEIGHT / 2) {
+	/** Actionne le bouton sous le doigt ; faux s'il n'y en a pas. */
+	boolean pressButtonAt(Point at) {
+		if (controlButton == null) {
 			return false;
 		}
-		active().release();
-		swipeChosen = !swipeChosen;
-		return true;
+		if (controlButton.contains(at)) {
+			active().release();
+			swipeChosen = !swipeChosen;
+			return true;
+		}
+		if (soundButton.contains(at)) {
+			audio.toggleMuted();
+			return true;
+		}
+		return false;
 	}
 
 	Optional<Position> press(Point at) {
@@ -92,15 +100,13 @@ public final class TouchPad {
 	}
 
 	public ControlsDrawing drawing() {
-		if (button == null) {
+		if (controlButton == null) {
 			return new ControlsDrawing(List.of(), List.of());
 		}
-		var half = BUTTON_HALF_WIDTH - BUTTON_HEIGHT / 2;
-		var background = new Stroke(new Segment(button.x() - half, button.y(), button.x() + half, button.y()),
-		        BUTTON_HEIGHT, BUTTON_COLOR);
-		var name = messages.getMessage(active() == swipe ? "touch.swipe" : "touch.cross");
-		var strokes = new ArrayList<>(List.of(background));
+		var controlName = messages.getMessage(active() == swipe ? "touch.swipe" : "touch.cross");
+		var soundName = messages.getMessage(audio.isMuted() ? "touch.soundOff" : "touch.soundOn");
+		var strokes = new ArrayList<>(List.of(controlButton.background(), soundButton.background()));
 		strokes.addAll(active().drawing());
-		return new ControlsDrawing(strokes, List.of(new Label(name, button.x(), button.y(), TEXT_COLOR)));
+		return new ControlsDrawing(strokes, List.of(controlButton.label(controlName), soundButton.label(soundName)));
 	}
 }
