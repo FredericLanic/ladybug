@@ -1,0 +1,48 @@
+# Construit l'application Android à chaque pull request qui touche à ce qu'elle embarque
+# (étape A5f) : une casse se voit avant la fusion, sans installer sur un téléphone.
+# Aucune clé : l'application n'est ni signée pour publication ni conservée.
+# Vérification facultative : filtrée par dossiers, elle ne doit pas être exigée pour fusionner.
+name: Android
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/android.yml'
+      - '.mvn/**'
+      - 'android/**'
+      - 'pom.xml'
+      - 'modules/ladybug-core/**'
+      - 'modules/ladybug-presentation/**'
+      - 'modules/ladybug-libgdx/**'
+
+# Une PR plus récente sur la même branche annule la construction en cours
+concurrency:
+  group: android-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Android application
+    # le SDK Android est déjà installé sur les machines Linux de GitHub
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '21'
+        cache: maven
+        cache-dependency-path: '**/pom.xml'
+
+    # les jars du jeu, que Gradle lit dans le dépôt Maven local ; les tests tournent dans build.yml
+    - name: Install the game jars
+      run: mvn -B -q install -DskipTests -pl modules/ladybug-libgdx -am
+
+    - name: Build the application
+      run: ./android/gradlew -p android assembleDebug
