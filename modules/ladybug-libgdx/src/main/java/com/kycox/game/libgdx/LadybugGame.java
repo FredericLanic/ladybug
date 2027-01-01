@@ -27,6 +27,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.libgdx.scene.GameSession;
 import com.kycox.game.libgdx.scene.Scene;
+import com.kycox.game.libgdx.scene.SoundOutput;
 import com.kycox.game.libgdx.scene.TouchCommands;
 
 /** Le jeu vu par libGDX : à chaque image, lire les touches et le doigt, faire battre la partie et la dessiner. */
@@ -34,12 +35,14 @@ public final class LadybugGame extends ApplicationAdapter {
 	private final GameSession session;
 	private final ScreenKeeper screenKeeper;
 	private final Supplier<Canvas> canvasFactory;
+	private final Supplier<SoundOutput> soundFactory;
 	private final ArrowKeys arrows = new ArrowKeys();
 	private final WallsCache wallsCache = new WallsCache();
 	/** Prêt dès la construction : Android peut mettre en pause avant {@link #create()}. */
 	private final TouchCommands touch;
 
 	private Canvas canvas;
+	private SoundOutput sounds;
 	private ScenePainter painter;
 	private TopViewport viewport;
 	private boolean screenKeptOn;
@@ -54,13 +57,15 @@ public final class LadybugGame extends ApplicationAdapter {
 	 * @param screenKeeper garde l'écran allumé pendant la partie
 	 */
 	public LadybugGame(GameSession session, ScreenKeeper screenKeeper) {
-		this(session, screenKeeper, GdxCanvas::create);
+		this(session, screenKeeper, GdxCanvas::create, () -> new GdxSoundOutput(Gdx.audio, Gdx.files));
 	}
 
-	LadybugGame(GameSession session, ScreenKeeper screenKeeper, Supplier<Canvas> canvasFactory) {
+	LadybugGame(GameSession session, ScreenKeeper screenKeeper, Supplier<Canvas> canvasFactory,
+	        Supplier<SoundOutput> soundFactory) {
 		this.session = session;
 		this.screenKeeper = screenKeeper;
 		this.canvasFactory = canvasFactory;
+		this.soundFactory = soundFactory;
 		this.touch = new TouchCommands(session);
 	}
 
@@ -68,6 +73,8 @@ public final class LadybugGame extends ApplicationAdapter {
 	public void create() {
 		canvas = canvasFactory.get();
 		painter = new ScenePainter(canvas);
+		sounds = soundFactory.get();
+		session.audio().connect(sounds);
 		var camera = new OrthographicCamera();
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
@@ -119,6 +126,7 @@ public final class LadybugGame extends ApplicationAdapter {
 		// fermé sans avoir été prêt, il n'y a encore rien à libérer
 		if (canvas != null) {
 			canvas.dispose();
+			sounds.dispose();
 		}
 	}
 

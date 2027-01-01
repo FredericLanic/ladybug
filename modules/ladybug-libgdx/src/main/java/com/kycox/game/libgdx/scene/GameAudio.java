@@ -1,0 +1,73 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.kycox.game.libgdx.scene;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import com.kycox.game.constant.sounds.Sounds;
+import com.kycox.game.engine.sound.SoundDurations;
+import com.kycox.game.presentation.SoundRules;
+
+/**
+ * Décide, à chaque battement, quels sons couper et lesquels lancer. La sortie audio ne dit pas si un son
+ * joue encore : sa fin est déduite de sa durée, à l'heure de la partie, arrêtée pendant les pauses.
+ */
+public final class GameAudio {
+	private final SoundDurations durations;
+	/** L'heure de fin de chaque son lancé. */
+	private final Map<Sounds, Long> endNanos = new EnumMap<>(Sounds.class);
+	private SoundOutput output = SoundOutput.silent();
+
+	GameAudio(SoundDurations durations) {
+		this.durations = durations;
+	}
+
+	/** Branche la sortie audio, une fois la plate-forme prête. */
+	public void connect(SoundOutput connected) {
+		output = connected;
+	}
+
+	void play(List<Sounds> requested, long nowNanos) {
+		var orders = SoundRules.ordersFor(requested);
+		orders.stopped().forEach(this::stop);
+		orders.played().forEach(sound -> start(sound, nowNanos));
+	}
+
+	void pause() {
+		output.pause();
+	}
+
+	void resume() {
+		output.resume();
+	}
+
+	/** Lance le son, sauf s'il joue déjà ; un départ manqué sera retenté au battement suivant. */
+	private void start(Sounds sound, long nowNanos) {
+		var end = endNanos.get(sound);
+		if ((end == null || nowNanos - end >= 0) && output.play(sound)) {
+			endNanos.put(sound, nowNanos + TimeUnit.MILLISECONDS.toNanos(durations.of(sound)));
+		}
+	}
+
+	private void stop(Sounds sound) {
+		output.stop(sound);
+		endNanos.remove(sound);
+	}
+}

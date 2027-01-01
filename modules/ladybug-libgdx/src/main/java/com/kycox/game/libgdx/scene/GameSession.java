@@ -25,6 +25,7 @@ import com.kycox.game.assembly.AssemblySettings;
 import com.kycox.game.assembly.GameAssembly;
 import com.kycox.game.engine.message.LadybugMessagesBundle;
 import com.kycox.game.engine.model.GameLoop;
+import com.kycox.game.engine.sound.WavSoundDurations;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.snapshot.GameSnapshot;
 import com.kycox.game.tools.Position;
@@ -39,6 +40,7 @@ public final class GameSession {
 	private final Motion motion = new Motion();
 	private final Poses poses = new Poses();
 	private final SceneBuilder sceneBuilder;
+	private final GameAudio audio = new GameAudio(new CachedSoundDurations(new WavSoundDurations()));
 	private final TouchPad touchPad;
 	/** La première partie attend que le jeu ait préparé les vies : il le fait à ses premiers battements. */
 	private boolean firstGameStarted;
@@ -83,6 +85,7 @@ public final class GameSession {
 	public void pause() {
 		if (isPlaying() && !isPaused()) {
 			pausedSince = systemClock.getAsLong();
+			audio.pause();
 		}
 	}
 
@@ -91,6 +94,7 @@ public final class GameSession {
 		if (isPaused()) {
 			pausedNanos += systemClock.getAsLong() - pausedSince;
 			pausedSince = null;
+			audio.resume();
 		}
 	}
 
@@ -110,6 +114,11 @@ public final class GameSession {
 	/** La direction demandée par cet appareil ; valable jusqu'à la suivante. */
 	public void turn(Position direction, InputSource source) {
 		game.inputs().of(source).ifPresent(input -> input.request(direction, source));
+	}
+
+	/** Les sons de la partie, muets tant qu'aucune sortie audio n'est branchée. */
+	public GameAudio audio() {
+		return audio;
 	}
 
 	/** La place des commandes au doigt. */
@@ -142,6 +151,8 @@ public final class GameSession {
 		var due = loop.lastBeatDueNanos();
 		motion.receive(snapshot, due);
 		poses.receive(snapshot.ladybugs(), TimeUnit.NANOSECONDS.toMillis(due));
+		// à chaque battement, pas à chaque image : un rattrapage ne doit perdre aucun son
+		audio.play(snapshot.sounds(), gameTime());
 	}
 
 	private void startSolo() {

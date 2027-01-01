@@ -24,9 +24,11 @@ def gameVersion = pom.version.text()
 def gdxVersion = pom.properties.'gdx.version'.text()
 
 def nativesDirectory = layout.buildDirectory.dir('natives')
+def assetsDirectory = layout.buildDirectory.dir('assets')
 
 configurations {
     natives
+    coreSounds { transitive = false }
 }
 
 android {
@@ -50,7 +52,12 @@ android {
     sourceSets {
         main {
             jniLibs.srcDir nativesDirectory.get().asFile
+            assets.srcDir assetsDirectory.get().asFile
         }
+    }
+    androidResources {
+        // Android ouvre un son directement dans le paquet : il ne doit pas y être compressé
+        noCompress 'wav'
     }
 }
 
@@ -60,6 +67,7 @@ dependencies {
     // le moteur de journal : le jeu n'apporte que l'interface SLF4J
     runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
+    coreSounds "com.kycox:ladybug-core:$gameVersion"
 }
 
 // les bibliothèques natives de libGDX sortent de leur jar pour entrer dans l'application
@@ -69,3 +77,13 @@ def copyNatives = tasks.register('copyNatives', Copy) {
     into nativesDirectory.map { it.dir('arm64-v8a') }
 }
 tasks.named('preBuild') { dependsOn copyNatives }
+
+// libGDX ne lit pas un son dans un jar sur Android : ceux du cœur sont recopiés dans les assets.
+// « Sync » retire les sons qui n'existent plus.
+def syncSounds = tasks.register('syncSounds', Sync) {
+    from configurations.coreSounds.elements.map { jars -> jars.collect { zipTree(it) } }
+    include 'sound/wav/*.wav'
+    includeEmptyDirs = false
+    into assetsDirectory
+}
+tasks.named('preBuild') { dependsOn syncSounds }

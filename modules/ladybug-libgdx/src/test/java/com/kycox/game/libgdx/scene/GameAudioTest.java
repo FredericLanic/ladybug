@@ -1,0 +1,94 @@
+/**
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.kycox.game.libgdx.scene;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.kycox.game.constant.sounds.Sounds;
+
+class GameAudioTest {
+	private static final long SOUND_MILLISECONDS = 500;
+	private static final List<Sounds> SIREN = List.of(Sounds.GAME_SIREN_0);
+
+	private final SoundOutput output = mock(SoundOutput.class);
+	private final GameAudio audio = new GameAudio(sound -> SOUND_MILLISECONDS);
+
+	@BeforeEach
+	void connect() {
+		when(output.play(Sounds.GAME_SIREN_0)).thenReturn(true);
+		audio.connect(output);
+	}
+
+	private static long millis(long value) {
+		return TimeUnit.MILLISECONDS.toNanos(value);
+	}
+
+	@Test
+	@DisplayName("un son en cours n'est pas relancé ; fini, il repart")
+	void aPlayingSoundIsNotStartedAgain() {
+		audio.play(SIREN, 0);
+		audio.play(SIREN, millis(SOUND_MILLISECONDS - 1));
+		verify(output, times(1)).play(Sounds.GAME_SIREN_0);
+
+		audio.play(SIREN, millis(SOUND_MILLISECONDS));
+		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+	}
+
+	@Test
+	@DisplayName("un son qui n'a pas pu partir est retenté au battement suivant")
+	void aMissedStartIsRetried() {
+		when(output.play(Sounds.GAME_SIREN_0)).thenReturn(false, true);
+
+		audio.play(SIREN, 0);
+		audio.play(SIREN, millis(1));
+
+		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+	}
+
+	@Test
+	@DisplayName("un son coupé peut repartir tout de suite")
+	void aStoppedSoundCanStartAgain() {
+		audio.play(SIREN, 0);
+		audio.play(List.of(Sounds.LADYBUG_IS_DYING), millis(1));
+		audio.play(SIREN, millis(2));
+
+		verify(output).stop(Sounds.GAME_SIREN_0);
+		verify(output, times(2)).play(Sounds.GAME_SIREN_0);
+	}
+
+	@Test
+	@DisplayName("la pause et la reprise passent à la sortie audio")
+	void pauseAndResumeReachTheOutput() {
+		audio.pause();
+		verify(output).pause();
+		verify(output, never()).resume();
+
+		audio.resume();
+		verify(output).resume();
+	}
+}
