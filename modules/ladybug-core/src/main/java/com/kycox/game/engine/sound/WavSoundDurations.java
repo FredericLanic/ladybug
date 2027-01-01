@@ -31,11 +31,21 @@ public class WavSoundDurations implements SoundDurations {
 	private final Function<Sounds, URL> fileFinder;
 
 	public WavSoundDurations() {
-		this(sound -> WavSoundDurations.class.getClassLoader().getResource("sound/wav/" + sound.getFileName()));
+		this(sound -> findIn(WavSoundDurations.class.getClassLoader(), sound));
 	}
 
 	WavSoundDurations(Function<Sounds, URL> fileFinder) {
 		this.fileFinder = fileFinder;
+	}
+
+	/**
+	 * Le fichier d'un son dans les ressources. L'application Android n'en garde qu'un exemplaire, dans
+	 * son dossier {@code assets}, que son chargeur de classes voit aussi sous ce nom.
+	 */
+	static URL findIn(ClassLoader loader, Sounds sound) {
+		var path = "sound/wav/" + sound.getFileName();
+		var url = loader.getResource(path);
+		return url != null ? url : loader.getResource("assets/" + path);
 	}
 
 	/**

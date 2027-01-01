@@ -1,5 +1,7 @@
 package com.kycox.game.engine.sound;
 
+import org.junit.jupiter.api.DisplayName;
+import java.net.URLClassLoader;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -119,5 +121,16 @@ class WavSoundDurationsTest {
 		        .putInt(framesPerSecond).putInt(framesPerSecond * frameSize).putShort((short) frameSize)
 		        .putShort((short) 16).array();
 		return block("fmt ", 16, content);
+	}
+	@Test
+	@DisplayName("un son rangé seulement dans les assets d'Android est trouvé quand même")
+	void aSoundKeptInTheAssetsIsFound(@TempDir Path directory) throws IOException {
+		var assets = Files.createDirectories(directory.resolve("assets/sound/wav"));
+		Files.createFile(assets.resolve(Sounds.LADYBUG_CHOMP.getFileName()));
+
+		try (var loader = new URLClassLoader(new URL[] { directory.toUri().toURL() }, null)) {
+			assertThat(WavSoundDurations.findIn(loader, Sounds.LADYBUG_CHOMP)).isNotNull();
+			assertThat(WavSoundDurations.findIn(loader, Sounds.GHOST_EATEN)).isNull();
+		}
 	}
 }
