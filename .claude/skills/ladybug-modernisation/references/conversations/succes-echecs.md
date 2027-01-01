@@ -92,3 +92,4 @@
 - 29/12/2026 : l'intro livrée au bureau seulement a surpris Frédéric, qui l'attendait aussi sur le web : prévoir toutes les versions dès le plan.
 - 30/12/2026 : une gomme cachée sur le web venait de l’ordre des calques ; le bureau avait le bon ordre. Des builds complets répétés ont ralenti la tâche : préférer les tests ciblés.
 - 31/12/2026 : les jars Maven marchent tels quels sur Android, du premier coup. En revanche, des captures noires (téléphone verrouillé) ont d'abord été attribuées à tort à la capture : vérifier l'état du téléphone avant de conclure.
+- 01/01/2027 : le logo OX seul comme icône et le glissement au doigt n'ont pas plu à l'essai : montrer des aperçus et essayer sur le téléphone avant de figer.

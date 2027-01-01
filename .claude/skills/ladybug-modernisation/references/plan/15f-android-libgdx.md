@@ -39,7 +39,7 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - Contenu : 30 niveaux, pause automatique, reprise au niveau, sons et bouton muet, vibration, français et anglais, intro, crédits, lampe avec un voile plus clair.
 - Tous les modules restent. Swing garde l'histoire du projet.
 - Style de la page web pour la démo ; style plus travaillé avant la publication.
-- Deux commandes au choix : glisser le doigt, ou la croix.
+- Commande : la croix (le glissement, prévu au départ, est supprimé depuis le 01/01/2027).
 
 **Proposé, à confirmer à la relecture**
 - Glisser par défaut ; écran vertical ; reprise au **début** du niveau ; Android 10 (API 29) au minimum.
@@ -168,20 +168,26 @@ Plan rédigé le 30/12/2026 après un essai jetable réussi sur le téléphone d
 - La première partie attend un toucher ou Entrée (`hud.start`).
 - **Changement de plan** : l’intro C’hoari Kylo passe de P1 à A5 (logo au lancement, puis animation comme le web).
 
+**Clôture d'A5g (01/01/2027)**
+- Intro C'hoari Kylo faite (PR #385) : calcul commun au bureau et à Android dans `ladybug-presentation`, sans AWT ; dessin libGDX par pochoir ; un toucher ou une touche la passe.
+- Vérifié par USB sur le A06 : son coupé conservé après fermeture ; retour à l'accueil, veille et touche Retour mettent en pause sans perdre la partie ; un second Retour quitte, et la relance marche ; lancement en mode clair, puis retour au mode sombre sur l'accueil.
+- Démarrage à froid, cinq essais avec `am start -W` : 0,96 à 1,46 s jusqu'au premier affichage. La préparation cachée derrière l'intro n'est pas mesurée à part.
+- Restent : bascule clair/sombre en pleine partie, Android 10 (P4).
+
 **A5f (01/01/2027)** : `android.yml` construit l'application sur Linux ; il se déclenche quand changent `android/`, le cœur, presentation, libgdx ou les fichiers Maven, et n'est pas exigé pour fusionner.
 
 **Icône refaite (01/01/2027)** : le logo OX seul ne convenait pas à Frédéric. L'icône montre Ladybug en bleu entourée des quatre fantômes pastel à bandana (`res/drawable/app_icon.xml`). Avant le Play Store : elle ressemble de près à un jeu d'arcade connu, risque de refus à vérifier, avec les droits sur le logo OX.
 
 ### A6 — répétition
-- Partie complète sur le A06, avec les deux commandes ; projection par câble avec `scrcpy` ; secours : version libGDX PC et vidéo enregistrée la veille.
+- Partie complète sur le A06, à la croix ; projection par câble avec `scrcpy` ; secours : version libGDX PC et vidéo enregistrée la veille.
 - Installation par le public depuis le test interne **si le compte est prêt** ; la démo n'en dépend pas.
 
 **Ordre** : A1 → A2 → A3 → A4 → A5 → A6. A2 ne dépend pas de A1. **Si le temps manque**, on coupe dans A5 (vibration, puis CI), jamais dans les tests.
 
 ## Tranche P : l'application publiée (à détailler après la démo)
-- **P1, menus** : accueil, réglages (commande, son, langue), crédits, intro C'hoari Kylo, textes anglais et français. La logique de `DesktopMenu` monte alors dans presentation. Tracés de l'intro : une source commune à Swing, au web et à libGDX.
+- **P1, menus** : accueil, réglages (son, langue), crédits, textes anglais et français. La logique de `DesktopMenu` monte alors dans presentation.
 - **P2, jeu complet** : lampe avec voile plus clair, messages, vie gagnée, victoire, reprise au niveau après fermeture par Android.
-- **P3, apparence** : style travaillé, images plus grandes (dessins d'origine Gimp), nouvelle police libre de droits, à noter dans `doc/images.md`.
+- **P3, apparence** : style travaillé, images plus grandes (dessins d'origine Gimp), police à revoir (Droid Sans Bold depuis A5g), à noter dans `doc/images.md`.
 - **P4, autres appareils** : Android 10 dans l'émulateur, écrans plus fins et plus courts, tablettes, coupures.
 - **Ensuite** : jeu en ligne, première personne (I27), manette, habillages, scores.
 
