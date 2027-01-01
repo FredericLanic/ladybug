@@ -52,6 +52,9 @@ premières secondes, mono, fondu à la fin. La durée règle la pause avant le n
 `intro_music` est une composition faite pour Ladybug (01/01/2027), calculée par un script, sans
 aucun son d'origine. Mono, -19 dB comme les musiques.
 
+Bureau et Android seulement : le navigateur refuse le son avant un clic ou une touche, donc
+l'intro du web reste muette.
+
 ## Format et volume
 
 WAV 16 bits, 44,1 kHz. Le volume est égal à l'oreille (pondération A) dans
