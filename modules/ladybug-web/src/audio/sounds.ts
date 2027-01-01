@@ -67,12 +67,15 @@ const LEVEL_MUSICS = (Object.keys(SOUND_FILES) as Sound[]).filter(isLevelMusic);
 /** Sur un battement de mort ou de jingle, aucune musique de niveau ne part. */
 const SILENCING: Sound[] = ['LADYBUG_IS_DYING', 'GAME_BEGIN_LEVEL', 'LADYBUG_INTERMISSION'];
 
-// les .wav viennent du module ladybug-core, comme les images
-const FILES = import.meta.glob<string>('../../../ladybug-core/src/main/resources/sound/wav/*.wav', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
+// les .wav viennent du module ladybug-core, comme les images ; sauf la musique de l'intro, muette sur le web
+const FILES = import.meta.glob<string>(
+  ['../../../ladybug-core/src/main/resources/sound/wav/*.wav', '!**/intro_music.wav'],
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  },
+);
 
 const URLS = Object.fromEntries(
   Object.entries(FILES).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -'.wav'.length), url]),

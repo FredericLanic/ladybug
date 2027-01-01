@@ -18,7 +18,9 @@ package com.kycox.game.engine.view.intro;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -26,6 +28,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.Clip;
+import javax.sound.sampled.LineUnavailableException;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -54,6 +57,16 @@ class ClipIntroMusicTest {
 		assertThat(ClipIntroMusic.openClip(() -> clip)).isSameAs(clip);
 
 		verify(clip).open(any(AudioInputStream.class));
+	}
+
+	@Test
+	@DisplayName("Un lecteur qui refuse le fichier est refermé")
+	void aRefusedFileClosesTheClip() throws Exception {
+		doThrow(new LineUnavailableException()).when(clip).open(any(AudioInputStream.class));
+
+		assertThatThrownBy(() -> ClipIntroMusic.openClip(() -> clip)).isInstanceOf(LineUnavailableException.class);
+
+		verify(clip).close();
 	}
 
 	@Test

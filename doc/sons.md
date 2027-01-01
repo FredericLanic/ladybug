@@ -1,6 +1,6 @@
 # Provenance des sons
 
-Hors musiques de niveau, jingle de victoire et jingle de début de niveau, tous les sons viennent de [Freesound](https://freesound.org), sous licence
+Hors musiques de niveau, jingle de victoire, jingle de début de niveau et musique de l'intro, tous les sons viennent de [Freesound](https://freesound.org), sous licence
 **CC0** (domaine public), relevée sur la page de chaque son au moment du
 téléchargement (16/12/2026). Une page se retrouve par
 `https://freesound.org/s/<numéro>/`.

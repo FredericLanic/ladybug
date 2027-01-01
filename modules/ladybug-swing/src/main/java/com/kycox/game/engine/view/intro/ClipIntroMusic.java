@@ -73,7 +73,12 @@ public class ClipIntroMusic implements IntroMusic {
 		var url = ClipIntroMusic.class.getClassLoader().getResource(FILE);
 		try (var stream = AudioSystem.getAudioInputStream(url)) {
 			var clip = newClip.call();
-			clip.open(stream);
+			try {
+				clip.open(stream);
+			} catch (Exception e) {
+				clip.close();
+				throw e;
+			}
 			return clip;
 		}
 	}
