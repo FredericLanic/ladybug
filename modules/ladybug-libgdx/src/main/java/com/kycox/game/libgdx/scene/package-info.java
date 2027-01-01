@@ -16,6 +16,6 @@
  */
 /**
  * Ce qu'il y a à montrer à chaque image, calculé sans libGDX : glissement entre
- * deux battements, poses, calques et partie en cours.
+ * deux battements, poses, calques, sons à lancer et partie en cours.
  */
 package com.kycox.game.libgdx.scene;

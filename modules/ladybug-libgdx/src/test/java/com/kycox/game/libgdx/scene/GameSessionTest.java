@@ -18,6 +18,8 @@ package com.kycox.game.libgdx.scene;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -30,6 +32,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.libgdx.BundleMessages;
 import com.kycox.game.tools.GameMainConstants;
@@ -255,6 +258,22 @@ class GameSessionTest {
 		session.resume();
 
 		assertThat(ladybugOf(session.scene())).isEqualTo(dying);
+	}
+
+	@Test
+	@DisplayName("la partie fait entendre son début de niveau, et la pause suspend le son")
+	void theGameIsHeard() {
+		var session = session();
+		var output = mock(SoundOutput.class);
+		session.audio().connect(output, MutePreference.forgetful());
+		run(session, 200);
+
+		session.pause();
+		session.resume();
+
+		verify(output, atLeastOnce()).play(Sounds.GAME_BEGIN_LEVEL);
+		verify(output).pause();
+		verify(output).resume();
 	}
 
 	private static boolean isWaiting(GameSession session) {

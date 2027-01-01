@@ -308,3 +308,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - Un geste du système pose le doigt puis l'annule : reprendre ou relancer au **lever** du doigt, jamais à sa pose.
 - Leçon (31/12/2026) : sous Windows, lancer `plan_dashboard.py` avec `PYTHONUTF8=1` (sinon `UnicodeDecodeError` sur les fichiers du plan).
 - 31/12/2026, A4d : sur Android, `pause()` peut précéder `create()` (lancement écran éteint) : préparer dans le constructeur tout ce qu’il utilise. Dessiner des centaines de traits à chaque image coûte trop sur un petit téléphone : les garder dans un `FrameBuffer`, refait au retour (`resume()`).
+- 31/12/2026, A5 : sur Android, libGDX ne lit un son que dans les `assets`, jamais dans un jar (les images, elles, passent) : les recopier à la construction (`syncSounds`). `Sound` n'a pas d'`isPlaying` : déduire la fin d'un son de sa durée.

@@ -20,6 +20,7 @@ import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.engine.event.EventGameModel;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.preferences.LocalPreferences;
+import com.kycox.game.presentation.SoundRules;
 import com.kycox.game.snapshot.GameSnapshot;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
@@ -61,18 +62,9 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 	}
 
 	public void playSounds() {
-		if (snapshot.hasSound(Sounds.LADYBUG_IS_DYING)) {
-			stopAllSounds();
-		}
-		// Les musiques de début de niveau et d'entracte doivent être entendues seules.
-		if (snapshot.hasSound(Sounds.GAME_BEGIN_LEVEL)) {
-			stopAllSoundsExcept(Sounds.GAME_BEGIN_LEVEL);
-		}
-		if (snapshot.hasSound(Sounds.LADYBUG_INTERMISSION)) {
-			stopAllSoundsExcept(Sounds.LADYBUG_INTERMISSION);
-		}
-
-		Arrays.stream(Sounds.values()).filter(snapshot::hasSound)
+		var orders = SoundRules.ordersFor(snapshot.sounds());
+		orders.stopped().forEach(soundClips::stop);
+		orders.played().stream()
 				.map(soundClips::clipOf)
 				.filter(Objects::nonNull) // pas de sortie audio : on reste muet
 				.forEach(ListenSound::play);
@@ -80,12 +72,6 @@ public class GameSounds implements ApplicationListener<EventGameModel> {
 
 	private void stopAllSounds() {
 		Arrays.stream(Sounds.values()).forEach(soundClips::stop);
-	}
-
-	private void stopAllSoundsExcept(Sounds exceptSound) {
-		Arrays.stream(Sounds.values())
-				.filter(sound -> !sound.equals(exceptSound))
-				.forEach(soundClips::stop);
 	}
 
 	@Override

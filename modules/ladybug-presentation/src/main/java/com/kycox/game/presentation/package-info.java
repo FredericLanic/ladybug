@@ -17,7 +17,7 @@
 /**
  * La logique d'affichage commune à toutes les interfaces, sans dessin : contour des murs
  * ({@code MazeOutline}), traits à tracer ({@code WallStrokes}), rayons et caméra de la vue à la
- * première personne ({@code RayCaster}, {@code FpsCamera}), et ce qu'on peut montrer des zones
+ * première personne ({@code RayCaster}, {@code FpsCamera}), règles d'écoute ({@code SoundRules}), et ce qu'on peut montrer des zones
  * cachées ({@code HiddenZoneView}).
  *
  * <p>Ne connaît que le cœur du jeu : ni Spring, ni bibliothèque de dessin.</p>

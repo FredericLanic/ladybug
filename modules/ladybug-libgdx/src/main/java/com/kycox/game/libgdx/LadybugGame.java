@@ -26,20 +26,23 @@ import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.libgdx.scene.GameSession;
+import com.kycox.game.libgdx.scene.MutePreference;
 import com.kycox.game.libgdx.scene.Scene;
+import com.kycox.game.libgdx.scene.SoundOutput;
 import com.kycox.game.libgdx.scene.TouchCommands;
 
 /** Le jeu vu par libGDX : à chaque image, lire les touches et le doigt, faire battre la partie et la dessiner. */
 public final class LadybugGame extends ApplicationAdapter {
 	private final GameSession session;
 	private final ScreenKeeper screenKeeper;
-	private final Supplier<Canvas> canvasFactory;
+	private final Platform platform;
 	private final ArrowKeys arrows = new ArrowKeys();
 	private final WallsCache wallsCache = new WallsCache();
 	/** Prêt dès la construction : Android peut mettre en pause avant {@link #create()}. */
 	private final TouchCommands touch;
 
 	private Canvas canvas;
+	private SoundOutput sounds;
 	private ScenePainter painter;
 	private TopViewport viewport;
 	private boolean screenKeptOn;
@@ -54,20 +57,31 @@ public final class LadybugGame extends ApplicationAdapter {
 	 * @param screenKeeper garde l'écran allumé pendant la partie
 	 */
 	public LadybugGame(GameSession session, ScreenKeeper screenKeeper) {
-		this(session, screenKeeper, GdxCanvas::create);
+		this(session, screenKeeper, Platform.gdx());
 	}
 
-	LadybugGame(GameSession session, ScreenKeeper screenKeeper, Supplier<Canvas> canvasFactory) {
+	LadybugGame(GameSession session, ScreenKeeper screenKeeper, Platform platform) {
 		this.session = session;
 		this.screenKeeper = screenKeeper;
-		this.canvasFactory = canvasFactory;
+		this.platform = platform;
 		this.touch = new TouchCommands(session);
+	}
+
+	/** Ce que libGDX ne fournit qu'une fois le jeu prêt ; un test apporte de faux objets. */
+	record Platform(Supplier<Canvas> canvas, Supplier<SoundOutput> sounds, Supplier<MutePreference> mute) {
+
+		static Platform gdx() {
+			return new Platform(GdxCanvas::create, () -> new GdxSoundOutput(Gdx.audio, Gdx.files),
+			        () -> new GdxMutePreference(Gdx.app.getPreferences(GdxMutePreference.PREFERENCES_NAME)));
+		}
 	}
 
 	@Override
 	public void create() {
-		canvas = canvasFactory.get();
+		canvas = platform.canvas().get();
 		painter = new ScenePainter(canvas);
+		sounds = platform.sounds().get();
+		session.audio().connect(sounds, platform.mute().get());
 		var camera = new OrthographicCamera();
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
@@ -119,6 +133,7 @@ public final class LadybugGame extends ApplicationAdapter {
 		// fermé sans avoir été prêt, il n'y a encore rien à libérer
 		if (canvas != null) {
 			canvas.dispose();
+			sounds.dispose();
 		}
 	}
 
