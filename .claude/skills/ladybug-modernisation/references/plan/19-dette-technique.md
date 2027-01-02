@@ -6,8 +6,8 @@ Une PR par étape, un commit par sous-étape, diff montré avant. Clean Code, Cl
 | Étape | Contenu | État |
 |---|---|---|
 | A | Petits ménages : un seul `moveOneStep()`, `FIXME` de `MainFrame`, `FONT_PATH` | faite (PR 390) |
-| B | Messages WebSocket : tests par message, `switch` exhaustif, `ClientRequests` et `ConnectedClient`, fin du booléen de réglages | en cours |
-| C | Règles d'écoute communes : `sound-rules.json` lu par `SoundRulesTest` et `sounds.test.ts` | à faire |
+| B | Messages WebSocket : tests par message, `switch` exhaustif, `ClientRequests` et `ConnectedClient`, fin du booléen de réglages | faite (PR 391) |
+| C | Règles d'écoute communes : `sound-rules.json` lu par `SoundRulesTest` et `sounds.test.ts` | faite |
 | D | Page web : découper `startPage` (vies, salle, affichage, actions, manette) ; filet `page.test.ts` | à faire |
 | E | `LocalGameControls` à part de `ControlTarget` (5 méthodes vides en ligne) ; `NetworkController` et `WaitingRoom` vers `server.controller`, règle ArchUnit mise à jour sans l'assouplir | à faire |
 | F | Hasard par partie : `GameRandom` en objet injecté, golden masters identiques ; conception délicate (Opus) | à faire |
