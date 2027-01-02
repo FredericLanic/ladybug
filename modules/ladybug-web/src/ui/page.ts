@@ -22,6 +22,7 @@ import {
   disconnected,
   isOrganizer,
   isOver,
+  isLaunched,
   isPlaying,
   isReady,
   isWaiting,
@@ -37,11 +38,12 @@ import { noPad, type PadPlug } from '../input/gamepad';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
 import { immediatePacer, isPaced, type PacerFactory } from '../net/playout';
-import type { GhostLives, LobbyState, MoveDirection, ServerMessage, TeamMember } from '../protocol/messages';
-import { colorFolder, type ImageName } from '../render/images';
+import type { LobbyState, MoveDirection, ServerMessage } from '../protocol/messages';
+import type { ImageName } from '../render/images';
 import type { Screen } from '../render/stage';
 import { announcement, openingText } from './announcement';
 import { describeDebug } from './debug-panel';
+import { type HudElements, showHud } from './hud';
 import { startMenu, type MenuElements } from './menu';
 import { padControls, type PadPhase } from './pad-controls';
 import { createPadNavigation, type PadControl } from './pad-navigation';
@@ -58,14 +60,12 @@ type CopyButton = Pick<HTMLButtonElement, 'addEventListener'> & { classList: Pic
 /** Le temps pendant lequel l'icône de copie reste une coche. */
 const COPIED_MS = 1500;
 
-/** Au-delà, les vies s'écrivent : leur nombre, puis un seul rond. */
-const SHOWN_LIVES = 5;
 /** Le plus grand nombre de Ladybug dans une partie. */
 const MAX_LADYBUGS = 4;
 /** Le nombre de joueurs d'une session neuve ; l'organisateur le change dans la salle. */
 const NEW_SESSION_PLAYERS = 2;
 
-export interface PageElements {
+export interface PageElements extends HudElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
   menu: MenuElements;
@@ -92,14 +92,6 @@ export interface PageElements {
   change: Pick<HTMLButtonElement, 'hidden' | 'addEventListener'>;
   /** « Connexion perdue », au milieu du niveau. */
   lost: Pick<HTMLElement, 'hidden'>;
-  /** Le bandeau de la partie, sous le labyrinthe. */
-  hud: Pick<HTMLElement, 'hidden'>;
-  hudLevel: Pick<HTMLElement, 'textContent'>;
-  hudScore: Pick<HTMLElement, 'textContent'>;
-  /** Le nombre de vies, écrit quand il y en a trop pour les montrer une à une. */
-  livesCount: Pick<HTMLElement, 'textContent'>;
-  lives: Pick<HTMLElement, 'replaceChildren' | 'ariaLabel'>;
-  newLife(): Node;
   /** Les étapes du départ (niveau, « Prêt ? », 3, 2, 1), au milieu du niveau. */
   countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
   /** Le texte d'entre deux écrans, au milieu du niveau lui aussi. */
@@ -178,43 +170,6 @@ export function startPage(
     drawnColors = Object.keys(session.ghostColors).join();
   };
 
-  // l'image de chaque fantôme, suivie de son nombre de vies
-  const ghostEntries = (ghostLives: GhostLives[]) =>
-    ghostLives.flatMap((life) => [
-      elements.newPortrait(portraitOf(life.name, { [life.name]: life.color })),
-      String(life.leftLifes),
-    ]);
-
-  // seuls les Ladybug dont les vies comptent : un seul, un rond par vie ; à plusieurs, chacun
-  // son image et son nombre ; puis les fantômes des joueurs
-  const showLives = (members: TeamMember[], ghostLives: GhostLives[]) => {
-    const team = members.filter((member) => member.countsLives);
-    const ghostLabels = ghostLives.map((life) => `${life.name} : ${t('lifeCount', life.leftLifes)}`);
-    if (team.length > 1) {
-      elements.livesCount.textContent = '';
-      elements.lives.ariaLabel = [
-        ...team.map((member) => `${member.name} : ${t('lifeCount', member.leftLifes)}`),
-        ...ghostLabels,
-      ].join(', ');
-      elements.lives.replaceChildren(
-        ...team.flatMap((member) => [
-          elements.newPortrait([`${colorFolder(member.color)}/ladybug-right`]),
-          String(member.leftLifes),
-        ]),
-        ...ghostEntries(ghostLives),
-      );
-      return;
-    }
-    const lifes = team[0]?.leftLifes ?? 0;
-    const many = lifes > SHOWN_LIVES;
-    elements.livesCount.textContent = many ? String(lifes) : '';
-    elements.lives.ariaLabel = [t('lifeCount', lifes), ...ghostLabels].join(', ');
-    elements.lives.replaceChildren(
-      ...Array.from({ length: many ? 1 : lifes }, () => elements.newLife()),
-      ...ghostEntries(ghostLives),
-    );
-  };
-
   // au départ, les étapes ; ensuite, le texte d'entre deux écrans. La perte de la liaison passe avant
   const showCentredTexts = () => {
     const step = openingText(session.opening, session.numLevel);
@@ -230,14 +185,10 @@ export function startPage(
     const waiting = isWaiting(session);
     const organizer = isOrganizer(session);
     elements.info.textContent = describeSession(session);
-    // de la première image après la présentation jusqu'au retour à celle-ci
-    const launched = session.status !== null && session.status !== 'PROGRAM_PRESENTATION';
+    const launched = isLaunched(session);
     elements.notice.textContent = session.notice === '' ? '' : t(session.notice);
     elements.lost.hidden = !session.lost;
-    elements.hud.hidden = !launched;
-    elements.hudLevel.textContent = String(session.numLevel);
-    elements.hudScore.textContent = String(session.score);
-    showLives(session.team, session.ghostLives);
+    showHud(elements, session);
     const pending = session.requested !== null;
     const multiplayer = menu.render({
       connected: session.connected,

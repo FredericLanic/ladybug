@@ -139,6 +139,11 @@ export function isPlaying(session: Session): boolean {
   return session.connected && session.status === 'IN_GAME';
 }
 
+/** De la première image après la présentation jusqu'au retour à celle-ci. */
+export function isLaunched(session: Session): boolean {
+  return session.status !== null && session.status !== 'PROGRAM_PRESENTATION';
+}
+
 /** La partie solo est finie : le serveur est revenu à l'écran de présentation. */
 export function isOver(session: Session): boolean {
   return session.place === 'solo' && session.played && isWaiting(session);
