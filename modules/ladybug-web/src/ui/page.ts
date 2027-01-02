@@ -20,7 +20,6 @@ import type { Speaker } from '../audio/sounds';
 import {
   describeSession,
   disconnected,
-  isOrganizer,
   isOver,
   isLaunched,
   isPlaying,
@@ -37,9 +36,10 @@ import { connect, type SocketLike } from '../net/connection';
 import { immediatePacer, isPaced, type PacerFactory } from '../net/playout';
 import type { MoveDirection, ServerMessage } from '../protocol/messages';
 import type { Screen } from '../render/stage';
-import { announcement, openingText } from './announcement';
+import { type CentredTextElements, showCentredTexts } from './centred-texts';
 import { describeDebug } from './debug-panel';
 import { type HudElements, showHud } from './hud';
+import { createInvite, type InviteElements } from './invite';
 import { startMenu, type MenuElements } from './menu';
 import { padControls, type PadPhase } from './pad-controls';
 import { createPadNavigation, type PadControl } from './pad-navigation';
@@ -48,15 +48,10 @@ import { createRoom, type RoomElements } from './room';
 /** L'adresse de la page : elle donne le lien d'invitation et la session à rejoindre. */
 export type Address = Pick<Location, 'origin' | 'search'>;
 
-type CopyButton = Pick<HTMLButtonElement, 'addEventListener'> & { classList: Pick<DOMTokenList, 'add' | 'remove'> };
-
-/** Le temps pendant lequel l'icône de copie reste une coche. */
-const COPIED_MS = 1500;
-
 /** Le nombre de joueurs d'une session neuve ; l'organisateur le change dans la salle. */
 const NEW_SESSION_PLAYERS = 2;
 
-export interface PageElements extends HudElements, RoomElements {
+export interface PageElements extends CentredTextElements, HudElements, InviteElements, RoomElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
   menu: MenuElements;
@@ -66,20 +61,8 @@ export interface PageElements extends HudElements, RoomElements {
   joinForm: Pick<HTMLFormElement, 'addEventListener'>;
   code: Pick<HTMLInputElement, 'value'>;
   join: Pick<HTMLButtonElement, 'disabled'>;
-  /** Dans une session : le code et le lien à donner aux invités. */
-  invite: Pick<HTMLElement, 'hidden'>;
-  sessionCode: Pick<HTMLElement, 'textContent'>;
-  link: Pick<HTMLElement, 'textContent'>;
-  copyCode: CopyButton;
-  copyLink: CopyButton;
-  /** Met un texte dans le presse-papiers ; faux s'il n'a pas pu. */
-  copy(text: string): Promise<boolean>;
   /** « Connexion perdue », au milieu du niveau. */
   lost: Pick<HTMLElement, 'hidden'>;
-  /** Les étapes du départ (niveau, « Prêt ? », 3, 2, 1), au milieu du niveau. */
-  countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  /** Le texte d'entre deux écrans, au milieu du niveau lui aussi. */
-  announcement: Pick<HTMLElement, 'textContent' | 'hidden'>;
   /** La question posée par Échap ou ⧉ pendant la partie, et ses deux réponses. */
   confirm: Pick<HTMLElement, 'hidden'>;
   confirmYes: Pick<HTMLButtonElement, 'addEventListener' | 'focus'>;
@@ -111,19 +94,8 @@ export function startPage(
   let debug = false;
   // la partie est demandée : un second clic serait refusé par le serveur
   let asked = false;
-  // au départ, les étapes ; ensuite, le texte d'entre deux écrans. La perte de la liaison passe avant
-  const showCentredTexts = () => {
-    const step = openingText(session.opening, session.numLevel);
-    elements.countdown.hidden = step === '' || session.lost;
-    elements.countdown.textContent = step;
-    const lines = announcement(session.status, session.numLevel, session.score);
-    elements.announcement.hidden = lines.length === 0 || step !== '' || session.lost;
-    elements.announcement.textContent = lines.join('\n');
-  };
-
   const show = (next: Session) => {
     session = next;
-    const organizer = isOrganizer(session);
     elements.info.textContent = describeSession(session);
     const launched = isLaunched(session);
     elements.notice.textContent = session.notice === '' ? '' : t(session.notice);
@@ -137,16 +109,12 @@ export function startPage(
       pending,
       over: isOver(session),
     });
-    const inSession = session.place === 'session';
     elements.lobbyForm.hidden = !multiplayer || session.place !== 'shared' || !session.connected;
     elements.create.disabled = pending;
     elements.join.disabled = pending;
-    // le code ne sert qu'à inviter : seul l'organisateur le voit, avant de lancer la partie
-    elements.invite.hidden = !multiplayer || !inSession || !organizer || launched || session.code === '';
-    elements.sessionCode.textContent = session.code;
-    elements.link.textContent = `${address.origin}/?session=${session.code}`;
+    invite.show(session, multiplayer);
     room.show(session, { multiplayer, asked });
-    showCentredTexts();
+    showCentredTexts(elements, session);
     // pas de labyrinthe en présentation : il arrive avec la première image de la partie
     elements.board.hidden = !launched;
     // la partie finie, la question n'a plus d'objet
@@ -220,6 +188,7 @@ export function startPage(
   });
 
   const room = createRoom(elements, send);
+  const invite = createInvite(elements, address.origin, () => show({ ...session, notice: 'COPY_FAILED' }));
 
   const leave = () => {
     // les images encore en attente sont celles de la partie quittée
@@ -254,19 +223,6 @@ export function startPage(
     },
     leave: () => leave(),
   });
-
-  const copies = (button: CopyButton, shown: Pick<HTMLElement, 'textContent'>) => {
-    button.addEventListener('click', async () => {
-      if (await elements.copy(shown.textContent ?? '')) {
-        button.classList.add('done');
-        setTimeout(() => button.classList.remove('done'), COPIED_MS);
-      } else {
-        show({ ...session, notice: 'COPY_FAILED' });
-      }
-    });
-  };
-  copies(elements.copyCode, elements.sessionCode);
-  copies(elements.copyLink, elements.link);
 
   elements.create.addEventListener('click', () => {
     send({ type: 'createSession', expectedPlayers: NEW_SESSION_PLAYERS, settings: menu.settings() });
