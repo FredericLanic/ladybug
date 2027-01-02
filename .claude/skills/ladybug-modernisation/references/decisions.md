@@ -325,3 +325,4 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Leçon** : `-pl modules/ladybug-desktop -am` ne teste pas `ladybug-swing` ; le nommer dans la liste des modules.
 - **Leçon** : le décompte du départ d'une partie dure 5 s, indépendamment du son `game_begin_level` : garder ce son à 5 s au plus.
 - **Leçon** : sur PC, lancer `plan_dashboard.py` et `metrics.py` avec `py -X utf8` (sinon erreur d'encodage).
+- **Leçon, couverture des lignes modifiées** (02/01/2027, PR 390) : `couverture-branche` mesure la classe entière, Sonar mesure aussi les seules lignes neuves. Un simple renommage dans une méthode sans test fait refuser la PR : avant de pousser, vérifier que chaque ligne modifiée est exécutée par un test.

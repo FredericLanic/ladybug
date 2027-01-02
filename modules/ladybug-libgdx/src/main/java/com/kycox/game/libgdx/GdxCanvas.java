@@ -69,7 +69,7 @@ final class GdxCanvas implements Canvas {
 	}
 
 	/** Les images réduites de la police évitent le crénelage des petits textes. */
-	private static BitmapFont loadFont() {
+	static BitmapFont loadFont() {
 		var texture = new Texture(Gdx.files.classpath(FONT_PATH + ".png"), true);
 		texture.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 		var font = new BitmapFont(Gdx.files.classpath(FONT_PATH + ".fnt"), new TextureRegion(texture), true);
