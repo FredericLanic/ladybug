@@ -365,4 +365,27 @@ class GameWebSocketHandlerTest {
 
 		assertThat(sent()).contains(new ServerMessage.Rejected(RejectionReason.SETTINGS_REFUSED));
 	}
+
+	@Test
+	void theNumberOfLadybugsIsPassedToTheRoomWhichMayRefuseIt() throws Exception {
+		doAnswer(invocation -> {
+			invocation.<Runnable>getArgument(2).run();
+			return null;
+		}).when(room).setLadybugCount(any(), anyInt(), any());
+		hello();
+
+		receive(new ClientMessage.SetLadybugCount(9));
+
+		verify(room).setLadybugCount(eq("joueur-1"), eq(9), any());
+		assertThat(sent()).contains(new ServerMessage.Rejected(RejectionReason.LADYBUG_COUNT_REFUSED));
+	}
+
+	@Test
+	void theSettingsOfASessionAreNotThoseOfASoloGame() throws Exception {
+		hello();
+
+		receive(new ClientMessage.ChangeSettings(new GameSettings(true, 3)));
+
+		verify(room).settings(eq("joueur-1"), eq(true), eq(3), eq(false), any());
+	}
 }
