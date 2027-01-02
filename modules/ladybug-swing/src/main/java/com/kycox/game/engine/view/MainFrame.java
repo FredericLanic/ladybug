@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -28,7 +28,6 @@ import java.awt.*;
 
 /**
  * Frame principale du jeu.
- * FIXME : peut-être utiliser une autre techno que swing
  */
 @GuiComponent
 public class MainFrame extends JFrame implements MainGraphicStructure {
