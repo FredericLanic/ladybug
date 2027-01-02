@@ -45,7 +45,7 @@ class ServerArchitectureTest {
 
 	@ArchTest
 	static final ArchRule onlyControllersWritePlayerInputs = noClasses().that()
-	        .resideOutsideOfPackages("com.kycox.game.engine.controller..", "com.kycox.game.input..").should()
+	        .resideOutsideOfPackages("com.kycox.game.server.controller..", "com.kycox.game.input..").should()
 	        .callMethodWhere(describe("PlayerInput.request(…)",
 	                (JavaMethodCall call) -> call.getTargetOwner().isEquivalentTo(PlayerInput.class)
 	                        && call.getName().equals("request")))

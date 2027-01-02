@@ -18,8 +18,8 @@ package com.kycox.game.server;
 
 import org.springframework.context.ConfigurableApplicationContext;
 
-import com.kycox.game.engine.controller.NetworkController;
-import com.kycox.game.engine.controller.WaitingRoom;
+import com.kycox.game.server.controller.NetworkController;
+import com.kycox.game.server.controller.WaitingRoom;
 import com.kycox.game.engine.model.GameLoop;
 
 /** Une partie du serveur : son contexte Spring, et ce que le réseau y appelle. */

@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ladybug.Ladybug;
 import com.kycox.game.constant.game.GameStatus;
-import com.kycox.game.engine.controller.NetworkController;
+import com.kycox.game.server.controller.NetworkController;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;

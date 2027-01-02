@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.kycox.game.engine.controller.WaitingRoom;
+import com.kycox.game.server.controller.WaitingRoom;
 import com.kycox.game.protocol.ClientMessage;
 import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.Protocol;

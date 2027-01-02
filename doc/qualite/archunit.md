@@ -30,7 +30,7 @@ Les quatre règles de Ladybug :
 |---|---|
 | Le cœur du jeu (`engine.model`, `maze`, `body`, `input`, `snapshot`…) n'utilise ni AWT ni Swing | Étape 4.1 : le jeu tourne sans écran, dans les tests comme demain sur un serveur |
 | Les vues ne dépendent pas du modèle vivant (sauf `EventGameModel` et trois énumérations partagées) | Étape 4.6 : une vue dessine le `GameSnapshot`, rien d'autre |
-| Seuls `engine.controller` et `input` appellent `PlayerInput.request(…)` | Étape 5 : un ordre de joueur vient d'un clavier ou d'une manette (demain du réseau) |
+| Seuls les contrôleurs (`engine.controller` sur le bureau, `server.controller` sur le serveur) et `input` appellent `PlayerInput.request(…)` | Étape 5 : un ordre de joueur vient d'un clavier, d'une manette ou du réseau |
 | Aucune **nouvelle** boucle entre les grands packages | Un package qui dépend d'un autre qui dépend de lui ne se comprend pas seul |
 
 Quand une règle est enfreinte, le message dit qui, où et pourquoi :

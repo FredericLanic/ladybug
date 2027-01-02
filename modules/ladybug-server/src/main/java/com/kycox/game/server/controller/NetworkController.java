@@ -1,4 +1,4 @@
-package com.kycox.game.engine.controller;
+package com.kycox.game.server.controller;
 
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;

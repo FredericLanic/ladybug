@@ -1,4 +1,4 @@
-package com.kycox.game.engine.controller;
+package com.kycox.game.server.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

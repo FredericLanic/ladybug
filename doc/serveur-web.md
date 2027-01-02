@@ -80,7 +80,8 @@ Au démarrage, le serveur ne contient que le web. Chaque **partie** a son propre
 | `GameFactory` | fabrique une partie |
 | `GameSession` | une partie et ses objets |
 | `GameConfiguration` | les objets du serveur propres à une partie |
-| `NetworkController` | transforme une demande en ordre pour le jeu |
+| `controller.NetworkController` | transforme une demande en ordre pour le jeu |
+| `controller.WaitingRoom` | la salle d'attente : places, réglages et départ de la partie |
 | `ScheduledGameLoop` | réveille le jeu à intervalle régulier |
 | `GameBroadcaster` | à chaque battement, prépare les messages |
 | `MessageFactory` | traduit la photo de la partie en message |
