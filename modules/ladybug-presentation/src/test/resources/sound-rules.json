@@ -1,0 +1,100 @@
+[
+  {
+    "name": "un effet ordinaire n’en coupe pas un autre",
+    "before": ["GHOST_EATEN"],
+    "requested": ["LADYBUG_CHOMP"],
+    "stopped": [],
+    "heard": ["GHOST_EATEN", "LADYBUG_CHOMP"]
+  },
+  {
+    "name": "un effet ordinaire ne coupe pas la musique de début de niveau",
+    "before": ["GAME_BEGIN_LEVEL"],
+    "requested": ["LADYBUG_CHOMP"],
+    "stopped": [],
+    "heard": ["GAME_BEGIN_LEVEL", "LADYBUG_CHOMP"]
+  },
+  {
+    "name": "une musique de niveau qui n’est plus demandée se tait",
+    "before": ["JOYFUL_JUNGLE_1", "LADYBUG_CHOMP"],
+    "requested": [],
+    "stopped": ["JOYFUL_JUNGLE_1"],
+    "heard": ["LADYBUG_CHOMP"]
+  },
+  {
+    "name": "quand la vitesse change, seule la nouvelle continue",
+    "before": ["SKY_BLUE_STREET_1"],
+    "requested": ["SKY_BLUE_STREET_2"],
+    "stopped": ["SKY_BLUE_STREET_1"],
+    "heard": ["SKY_BLUE_STREET_2"]
+  },
+  {
+    "name": "une musique de niveau redemandée continue",
+    "before": ["PURE_RACEWAY_3"],
+    "requested": ["PURE_RACEWAY_3"],
+    "stopped": [],
+    "heard": ["PURE_RACEWAY_3"]
+  },
+  {
+    "name": "la mort coupe la musique et l’effet",
+    "before": ["JOYFUL_JUNGLE_1", "LADYBUG_CHOMP"],
+    "requested": ["LADYBUG_IS_DYING"],
+    "stopped": ["JOYFUL_JUNGLE_1", "LADYBUG_CHOMP"],
+    "heard": ["LADYBUG_IS_DYING"]
+  },
+  {
+    "name": "la musique de début de niveau coupe la musique et l’effet",
+    "before": ["SKY_BLUE_STREET_1", "LADYBUG_CHOMP"],
+    "requested": ["GAME_BEGIN_LEVEL"],
+    "stopped": ["SKY_BLUE_STREET_1", "LADYBUG_CHOMP"],
+    "heard": ["GAME_BEGIN_LEVEL"]
+  },
+  {
+    "name": "la musique de fin de niveau coupe la musique et l’effet",
+    "before": ["PURE_RACEWAY_1", "GHOST_EATEN"],
+    "requested": ["LADYBUG_INTERMISSION"],
+    "stopped": ["PURE_RACEWAY_1", "GHOST_EATEN"],
+    "heard": ["LADYBUG_INTERMISSION"]
+  },
+  {
+    "name": "aucune musique de niveau ne part sur un battement de mort",
+    "before": ["JOYFUL_JUNGLE_1"],
+    "requested": ["LADYBUG_IS_DYING", "JOYFUL_JUNGLE_1"],
+    "stopped": ["JOYFUL_JUNGLE_1"],
+    "heard": ["LADYBUG_IS_DYING"]
+  },
+  {
+    "name": "aucune musique de niveau ne part avec la musique de début de niveau",
+    "before": ["SKY_BLUE_STREET_4"],
+    "requested": ["GAME_BEGIN_LEVEL", "SKY_BLUE_STREET_4"],
+    "stopped": ["SKY_BLUE_STREET_4"],
+    "heard": ["GAME_BEGIN_LEVEL"]
+  },
+  {
+    "name": "aucune musique de niveau ne part avec la musique de fin de niveau",
+    "before": ["PURE_RACEWAY_4"],
+    "requested": ["LADYBUG_INTERMISSION", "PURE_RACEWAY_4"],
+    "stopped": ["PURE_RACEWAY_4"],
+    "heard": ["LADYBUG_INTERMISSION"]
+  },
+  {
+    "name": "la mort redemandée repart du début",
+    "before": ["LADYBUG_IS_DYING"],
+    "requested": ["LADYBUG_IS_DYING"],
+    "stopped": ["LADYBUG_IS_DYING"],
+    "heard": ["LADYBUG_IS_DYING"]
+  },
+  {
+    "name": "la musique de début de niveau redemandée continue",
+    "before": ["GAME_BEGIN_LEVEL"],
+    "requested": ["GAME_BEGIN_LEVEL"],
+    "stopped": [],
+    "heard": ["GAME_BEGIN_LEVEL"]
+  },
+  {
+    "name": "la musique de fin de niveau redemandée continue",
+    "before": ["LADYBUG_INTERMISSION"],
+    "requested": ["LADYBUG_INTERMISSION"],
+    "stopped": [],
+    "heard": ["LADYBUG_INTERMISSION"]
+  }
+]

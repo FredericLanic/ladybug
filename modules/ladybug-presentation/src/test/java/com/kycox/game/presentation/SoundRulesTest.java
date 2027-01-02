@@ -18,22 +18,72 @@ package com.kycox.game.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kycox.game.constant.sounds.Sounds;
 
 class SoundRulesTest {
 
-	@Test
-	@DisplayName("un son ordinaire ne coupe aucun autre effet")
-	void anOrdinarySoundStopsNoOtherEffect() {
-		var orders = SoundRules.ordersFor(List.of(Sounds.LADYBUG_CHOMP));
+	/** Les scénarios joués aussi par le web, dans {@code sounds.test.ts} : les règles restent les mêmes. */
+	private static final String SCENARIOS = "/sound-rules.json";
 
-		assertThat(orders.stopped()).doesNotContain(Sounds.GHOST_EATEN, Sounds.GAME_BEGIN_LEVEL);
-		assertThat(orders.played()).containsExactly(Sounds.LADYBUG_CHOMP);
+	/**
+	 * Deux battements de suite.
+	 *
+	 * @param before    les sons du premier battement
+	 * @param requested les sons du second
+	 * @param stopped   les sons du premier coupés par le second
+	 * @param heard     les sons qu'on entend après le second
+	 */
+	private record Scenario(String name, List<Sounds> before, List<Sounds> requested, List<Sounds> stopped,
+	        List<Sounds> heard) {
+		@Override
+		public String toString() {
+			return name;
+		}
+	}
+
+	static List<Scenario> scenarios() throws IOException {
+		try (var json = SoundRulesTest.class.getResourceAsStream(SCENARIOS)) {
+			return new ObjectMapper().readValue(json, new TypeReference<>() {
+			});
+		}
+	}
+
+	@ParameterizedTest
+	@MethodSource("scenarios")
+	@DisplayName("les règles d'écoute communes au bureau et au web")
+	void sharedScenario(Scenario scenario) {
+		var result = twoBeats(scenario.before(), scenario.requested());
+
+		assertThat(result.stopped()).containsExactlyInAnyOrderElementsOf(scenario.stopped());
+		assertThat(result.heard()).containsExactlyInAnyOrderElementsOf(scenario.heard());
+	}
+
+	private record TwoBeats(Set<Sounds> stopped, Set<Sounds> heard) {
+	}
+
+	/** Comme un lecteur de sons : joue deux battements, sans relancer un son déjà en cours. */
+	private static TwoBeats twoBeats(List<Sounds> before, List<Sounds> requested) {
+		var playing = SoundRules.ordersFor(before).played();
+		var orders = SoundRules.ordersFor(requested);
+
+		var stopped = new LinkedHashSet<>(playing);
+		stopped.retainAll(orders.stopped());
+		var heard = new LinkedHashSet<>(playing);
+		heard.removeAll(stopped);
+		heard.addAll(orders.played());
+		return new TwoBeats(stopped, heard);
 	}
 
 	@Test
@@ -42,23 +92,6 @@ class SoundRulesTest {
 		var stopped = SoundRules.ordersFor(List.of()).stopped();
 
 		assertThat(stopped).hasSize(12).contains(Sounds.JOYFUL_JUNGLE_1, Sounds.PURE_RACEWAY_4);
-	}
-
-	@Test
-	@DisplayName("quand la vitesse change, seule la nouvelle continue")
-	void onlyTheRequestedTierGoesOn() {
-		var orders = SoundRules.ordersFor(List.of(Sounds.JOYFUL_JUNGLE_2));
-
-		assertThat(orders.stopped()).contains(Sounds.JOYFUL_JUNGLE_1).doesNotContain(Sounds.JOYFUL_JUNGLE_2);
-		assertThat(orders.played()).containsExactly(Sounds.JOYFUL_JUNGLE_2);
-	}
-
-	@Test
-	@DisplayName("ni la mort ni les jingles ne laissent partir une musique de niveau")
-	void noLevelMusicOverDeathOrTunes() {
-		for (var sound : List.of(Sounds.LADYBUG_IS_DYING, Sounds.GAME_BEGIN_LEVEL, Sounds.LADYBUG_INTERMISSION)) {
-			assertThat(SoundRules.ordersFor(List.of(sound, Sounds.JOYFUL_JUNGLE_1)).played()).containsExactly(sound);
-		}
 	}
 
 	@Test
