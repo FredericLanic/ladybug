@@ -75,3 +75,4 @@
 - 29 et 30/12/2026 : menus du bureau et du web alignés (PR #362 à #365) ; bureau en ligne : manette, réveil du serveur, code d’accès, son, gomme sur téléportation au web (PR #366).
 - 31/12/2026 : C'hoari Ladybug sur le téléphone : projet `android/` (PR #374), puis commandes au doigt et pause (PR #375) ; reste A4d, A5 et A4 bis.
 - 01/01/2027 : A5 terminée, finitions de la démo Android (PR #379 à #385) : sons, muet, vibration, icône, CI, textes, croix seule, intro C'hoari Kylo.
+- 01 et 02/01/2027 : musique d'ambiance en jeu à la place de la sirène (PR #387), puis nouveaux sons sur toutes les versions : battement pendant la peur, menu et départ de niveau composés pour le jeu, musique d'intro hors web (PR #388).

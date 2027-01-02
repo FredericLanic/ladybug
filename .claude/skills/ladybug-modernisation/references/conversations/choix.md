@@ -62,3 +62,4 @@ Chaque ligne : le choix, puis le pourquoi. Dates au format JJ/MM/AAAA (2026).
 - 29/12/2026 (Frédéric) : intro inspirée de Micro Machines 2 et de la lampe de Pixar, moins de parcours mais autant de bleu, vitesse normale ; une amélioration vaut pour le bureau et le web, et bientôt Android.
 - 30/12/2026 (Frédéric) : le code d’accès peut se donner dans la commande du bureau, sans jamais aller dans le dépôt.
 - 31/12/2026 (Frédéric) : le projet Android avant les commandes au doigt ; glisser et croix au choix ; les quatre styles de murs et l'habillage OXiane voulus dans le jeu Android, droits à voir plus tard.
+- 02/01/2027 (Frédéric) : menu et départ composés « dans le même style que la musique du jeu » ; l'intro du web reste muette, sans écran « Cliquez pour commencer ».
