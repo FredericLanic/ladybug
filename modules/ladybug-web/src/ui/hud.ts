@@ -69,12 +69,12 @@ function showTeamLives(elements: HudElements, team: TeamMember[], ghosts: GhostL
 }
 
 /** Un seul Ladybug : un rond par vie. */
-function showSingleLives(elements: HudElements, lifes: number, ghosts: GhostLives[]): void {
-  const many = lifes > SHOWN_LIVES;
-  elements.livesCount.textContent = many ? String(lifes) : '';
-  elements.lives.ariaLabel = [t('lifeCount', lifes), ...ghostLabels(ghosts)].join(', ');
+function showSingleLives(elements: HudElements, count: number, ghosts: GhostLives[]): void {
+  const many = count > SHOWN_LIVES;
+  elements.livesCount.textContent = many ? String(count) : '';
+  elements.lives.ariaLabel = [t('lifeCount', count), ...ghostLabels(ghosts)].join(', ');
   elements.lives.replaceChildren(
-    ...Array.from({ length: many ? 1 : lifes }, () => elements.newLife()),
+    ...Array.from({ length: many ? 1 : count }, () => elements.newLife()),
     ...ghostEntries(elements, ghosts),
   );
 }

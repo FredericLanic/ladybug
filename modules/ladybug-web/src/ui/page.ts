@@ -20,8 +20,8 @@ import type { Speaker } from '../audio/sounds';
 import {
   describeSession,
   disconnected,
-  isOver,
   isLaunched,
+  isOver,
   isPlaying,
   myCharacter,
   NEW_SESSION,
@@ -66,6 +66,8 @@ export interface PageElements
   lost: Pick<HTMLElement, 'hidden'>;
   /** Le labyrinthe et son bandeau. */
   board: Pick<HTMLElement, 'hidden'>;
+  /** « Lancer la partie » : la salle le règle, la page l'écoute. */
+  start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
 }
 
@@ -86,6 +88,7 @@ export function startPage(
   let debug = false;
   // la partie est demandée : un second clic serait refusé par le serveur
   let asked = false;
+
   const show = (next: Session) => {
     session = next;
     elements.info.textContent = describeSession(session);

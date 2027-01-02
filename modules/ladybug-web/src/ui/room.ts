@@ -46,7 +46,7 @@ export interface RoomElements {
   ladybugCount: Choice;
   character: Choice & Pick<HTMLSelectElement, 'hidden'>;
   ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
-  start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
+  start: Pick<HTMLButtonElement, 'disabled' | 'hidden'>;
   newOption(value: string, label: string): HTMLOptionElement;
   newPortrait(layers: ImageName[]): Node;
   newLine(...parts: (Node | string)[]): Node;
