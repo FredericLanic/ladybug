@@ -36,6 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.kycox.game.engine.view.ladybug.LadybugView;
 import com.kycox.game.launcher.GuiComponent;
+import com.kycox.game.presentation.intro.IntroMusic;
 import com.kycox.game.presentation.intro.IntroTimeline;
 
 /**
@@ -54,6 +55,7 @@ public class IntroView extends JComponent {
 	private final transient IntroScene scene;
 	/** L'horloge, en millisecondes. */
 	private final transient LongSupplier clock;
+	private final transient IntroMusic music;
 	private final Timer timer = new Timer(MILLIS_BETWEEN_IMAGES, event -> showNextImage());
 	private transient Runnable whenOver = () -> {
 	};
@@ -61,12 +63,13 @@ public class IntroView extends JComponent {
 	private long time;
 
 	@Autowired
-	public IntroView(LadybugView ladybug) {
-		this(ladybug, () -> System.nanoTime() / 1_000_000);
+	public IntroView(LadybugView ladybug, IntroMusic music) {
+		this(ladybug, music, () -> System.nanoTime() / 1_000_000);
 	}
 
 	/** @param clock l'horloge, en millisecondes ; passée en paramètre pour que les tests la fixent */
-	IntroView(LadybugView ladybug, LongSupplier clock) {
+	IntroView(LadybugView ladybug, IntroMusic music, LongSupplier clock) {
+		this.music = music;
 		this.scene = new IntroScene(ladybug);
 		this.clock = clock;
 		setFocusable(true);
@@ -89,6 +92,7 @@ public class IntroView extends JComponent {
 		requestFocusInWindow();
 		startedAt = clock.getAsLong();
 		timer.start();
+		music.play();
 	}
 
 	/** Une image de plus, ou la fin. */
@@ -127,6 +131,7 @@ public class IntroView extends JComponent {
 			return;
 		}
 		timer.stop();
+		music.stop();
 		setVisible(false);
 		giveTheKeyboardBack();
 		whenOver.run();

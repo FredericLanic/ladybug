@@ -1,6 +1,6 @@
 # Provenance des sons
 
-Hors musiques de niveau et jingle de victoire, tous les sons viennent de [Freesound](https://freesound.org), sous licence
+Hors musiques de niveau, jingle de victoire, musiques du menu, de début de niveau et de l'intro, tous les sons viennent de [Freesound](https://freesound.org), sous licence
 **CC0** (domaine public), relevée sur la page de chaque son au moment du
 téléchargement (16/12/2026). Une page se retrouve par
 `https://freesound.org/s/<numéro>/`.
@@ -12,13 +12,11 @@ téléchargement (16/12/2026). Une page se retrouve par
 | `ladybug_eatghost` | 151234 | owlstorm | gulp-1 | |
 | `ladybug_extralife` | 878616 | Qvantor | item-get | |
 | `ladybug_death` | 810426 | midge-f | temple-bowl | glissé du haut vers le bas, 1,5 s |
-| `game_begin_level` | 456966 | FunWithSound | success-fanfare-trumpets | |
 | `ghost_eaten` | 789840 | fartcto | whoosh-short | |
 | `ghost_regenerate` | 876169 | Assetsmith | healing-spell-chime | |
-| `ghost_scared` | 840042 | hotpin7 | bubbles | |
+| `ghost_scared` | 361143 | SkibkaMusic | Heartbeat FX1 (loop) | aperçu MP3 ; un seul battement (0,47 s), mono, crête à -3 dB |
 | `ghost_survivor` | 452379 | steffcaffrey | small-bell-2 | |
 | `common_teleport` | 742833 | Sadiquecat | woosh-metal-tea-strainer | graves coupés sous 250 Hz |
-| `menu_music` | 223725 | bigcat_smauls | without-a-care-loop | |
 
 ## Musiques de niveau
 
@@ -42,6 +40,20 @@ entières, la suite fondue dans le début (12 ms).
 sur [OpenGameArt](https://opengameart.org/content/racing-game-finish-jingle) (01/01/2027). Retouche :
 mono, silences coupés, puis complété de silence à 5,2 s : la durée règle la pause entre deux niveaux.
 
+## Menu et début de niveau
+
+`menu_music` et `game_begin_level` sont des compositions faites pour Ladybug (02/01/2027), calculées par un
+script, sans aucun son d'origine, dans l'esprit des musiques de niveau : 140 battements par minute, basse et
+batterie. Mono, -19 dB. Le début de niveau dure 5 s, comme le décompte du départ d'une partie.
+
+## Musique de l'intro
+
+`intro_music` est une composition faite pour Ladybug (01/01/2027), calculée par un script, sans
+aucun son d'origine. Mono, -19 dB comme les musiques.
+
+Bureau et Android seulement : le navigateur refuse le son avant un clic ou une touche, donc
+l'intro du web reste muette.
+
 ## Format et volume
 
 WAV 16 bits, 44,1 kHz. Le volume est égal à l'oreille (pondération A) dans
@@ -53,7 +65,8 @@ chaque famille :
 | Actions | -21 dB | gomme, fruit, fantôme mangé, survivant, téléportation |
 | Musiques de niveau | -28 dB | les douze boucles, jingle de victoire |
 | Fond | -29 dB | régénération |
-| Discrets | -36 dB | fantômes apeurés, retour des fantômes |
+| Discrets | -36 dB | retour des fantômes |
+| Battement | crête -3 dB | fantômes apeurés (son grave, réglé à la crête) |
 
 ## Avant d'ajouter un son
 

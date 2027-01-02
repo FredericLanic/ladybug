@@ -50,12 +50,15 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.GdxNativesLoader;
+import com.kycox.game.constant.sounds.Sounds;
 import com.kycox.game.libgdx.scene.GameSession;
 import com.kycox.game.libgdx.scene.MutePreference;
 import com.kycox.game.libgdx.scene.SoundOutput;
 import com.kycox.game.libgdx.scene.TouchCommands;
 import com.kycox.game.libgdx.scene.Vibration;
+import com.kycox.game.presentation.intro.IntroMusic;
 import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.GameRandom;
 
 /** La boucle d'affichage, avec de faux objets libGDX et une vraie partie. */
 class LadybugGameTest {
@@ -64,11 +67,14 @@ class LadybugGameTest {
 
 	/** Plus qu'il n'en faut pour perdre toutes les vies sans toucher aux flèches. */
 	private static final int MOST_FRAMES_OF_A_LOST_GAME = 40_000;
+	/** Assez de battements pour que la présentation tire sa musique. */
+	private static final int MANY_BEATS = 3_000;
 
 	private final Canvas canvas = mock(Canvas.class);
 	private final ScreenKeeper screenKeeper = mock(ScreenKeeper.class);
 	private SoundOutput sounds = mock(SoundOutput.class);
 	private final Vibration vibration = mock(Vibration.class);
+	private final IntroMusic introMusic = mock(IntroMusic.class);
 	private long now;
 
 	@BeforeAll
@@ -133,7 +139,7 @@ class LadybugGameTest {
 
 	private LadybugGame.Platform platform(Canvas drawnOn, Optional<IntroPainter> intro) {
 		return new LadybugGame.Platform(() -> drawnOn, () -> sounds, MutePreference::forgetful, () -> vibration,
-		        () -> intro);
+		        () -> intro, mute -> introMusic);
 	}
 
 	private void frames(LadybugGame game, int count) {
@@ -167,6 +173,44 @@ class LadybugGameTest {
 		verify(canvas, never()).begin(any());
 		game.dispose();
 		verify(intro).dispose();
+	}
+
+	@Test
+	@DisplayName("pendant l'intro, aucun son du jeu ne part : la musique du menu attend la fin")
+	void theGameStaysSilentBehindTheIntro() {
+		var previousSeed = GameRandom.getSeed();
+		GameRandom.reseed(1);
+		try {
+			var game = gameWithIntro();
+
+			frames(game, MANY_BEATS);
+			verifyNoInteractions(sounds);
+
+			when(Gdx.graphics.getDeltaTime()).thenReturn(1f);
+			frames(game, MANY_BEATS);
+			verify(sounds, atLeastOnce()).play(Sounds.MENU_MUSIC);
+		} finally {
+			GameRandom.reseed(previousSeed);
+		}
+	}
+
+	@Test
+	@DisplayName("mise en arrière-plan pendant l'intro, sa musique se tait")
+	void pausingDuringTheIntroStopsItsMusic() {
+		var game = gameWithIntro();
+		frames(game, 1);
+
+		game.pause();
+
+		verify(introMusic).stop();
+	}
+
+	private LadybugGame gameWithIntro() {
+		var session = new GameSession(directory, directory, new BundleMessages(Locale.FRANCE), () -> now);
+		var game = new LadybugGame(session, screenKeeper, platform(canvas, Optional.of(mock(IntroPainter.class))));
+		game.create();
+		game.resize(720, 768);
+		return game;
 	}
 
 	@Test

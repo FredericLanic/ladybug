@@ -17,6 +17,7 @@
 package com.kycox.game.libgdx;
 
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.ApplicationAdapter;
@@ -30,8 +31,9 @@ import com.kycox.game.libgdx.scene.GameSession;
 import com.kycox.game.libgdx.scene.MutePreference;
 import com.kycox.game.libgdx.scene.Scene;
 import com.kycox.game.libgdx.scene.SoundOutput;
-import com.kycox.game.libgdx.scene.Vibration;
 import com.kycox.game.libgdx.scene.TouchCommands;
+import com.kycox.game.libgdx.scene.Vibration;
+import com.kycox.game.presentation.intro.IntroMusic;
 
 /** Le jeu vu par libGDX : à chaque image, lire les touches et le doigt, faire battre la partie et la dessiner. */
 public final class LadybugGame extends ApplicationAdapter {
@@ -73,12 +75,14 @@ public final class LadybugGame extends ApplicationAdapter {
 
 	/** Ce que libGDX ne fournit qu'une fois le jeu prêt ; un test apporte de faux objets. */
 	record Platform(Supplier<Canvas> canvas, Supplier<SoundOutput> sounds, Supplier<MutePreference> mute,
-	        Supplier<Vibration> vibration, Supplier<Optional<IntroPainter>> intro) {
+	        Supplier<Vibration> vibration, Supplier<Optional<IntroPainter>> intro,
+	        Function<MutePreference, IntroMusic> introMusic) {
 
 		static Platform gdx() {
 			return new Platform(GdxCanvas::create, () -> new GdxSoundOutput(Gdx.audio, Gdx.files),
 			        () -> new GdxMutePreference(Gdx.app.getPreferences(GdxMutePreference.PREFERENCES_NAME)),
-			        () -> new GdxVibration(Gdx.input), () -> Optional.of(GdxIntroPainter.create()));
+			        () -> new GdxVibration(Gdx.input), () -> Optional.of(GdxIntroPainter.create()),
+			        mute -> new GdxIntroMusic(Gdx.audio, Gdx.files, mute));
 		}
 	}
 
@@ -87,15 +91,17 @@ public final class LadybugGame extends ApplicationAdapter {
 		canvas = platform.canvas().get();
 		painter = new ScenePainter(canvas);
 		sounds = platform.sounds().get();
-		session.audio().connect(sounds, platform.mute().get());
+		var mute = platform.mute().get();
 		session.vibrateWith(platform.vibration().get());
 		var camera = new OrthographicCamera();
 		// l'axe vertical vers le bas, comme le jeu
 		camera.setToOrtho(true);
 		viewport = new TopViewport(camera);
-		intro = platform.intro().get().map(brush -> new IntroPlayer(brush, this::listenToThePlayer)).orElse(null);
+		intro = platform.intro().get()
+		        .map(brush -> new IntroPlayer(brush, platform.introMusic().apply(mute), () -> startTheGame(mute)))
+		        .orElse(null);
 		if (intro == null) {
-			listenToThePlayer();
+			startTheGame(mute);
 		} else {
 			Gdx.input.setInputProcessor(intro);
 		}
@@ -128,6 +134,12 @@ public final class LadybugGame extends ApplicationAdapter {
 		canvas.end();
 	}
 
+	/** Sans intro, ou à sa fin : la partie, qui bat déjà, se fait entendre et répond au joueur. */
+	private void startTheGame(MutePreference mute) {
+		session.audio().connect(sounds, mute);
+		listenToThePlayer();
+	}
+
 	private void listenToThePlayer() {
 		Gdx.input.setInputProcessor(new TouchInput(touch, viewport));
 	}
@@ -143,6 +155,9 @@ public final class LadybugGame extends ApplicationAdapter {
 	public void pause() {
 		session.pause();
 		touch.cancel();
+		if (intro != null) {
+			intro.silence();
+		}
 	}
 
 	/** Retour au premier plan : l'image des murs a pu être effacée. */

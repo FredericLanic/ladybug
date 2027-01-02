@@ -19,6 +19,7 @@ package com.kycox.game.libgdx;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.utils.Disposable;
 import com.kycox.game.libgdx.scene.IntroFrames;
+import com.kycox.game.presentation.intro.IntroMusic;
 
 /**
  * L'intro du studio, jouée une fois au lancement. Un toucher ou une touche la passe, au relâchement : le même
@@ -30,12 +31,15 @@ final class IntroPlayer extends InputAdapter implements Disposable {
 
 	private final IntroPainter painter;
 	private final Runnable whenOver;
+	private final IntroMusic music;
+	private boolean started;
 	private float seconds;
 	private boolean pressed;
 	private boolean over;
 
-	IntroPlayer(IntroPainter painter, Runnable whenOver) {
+	IntroPlayer(IntroPainter painter, IntroMusic music, Runnable whenOver) {
 		this.painter = painter;
+		this.music = music;
 		this.whenOver = whenOver;
 	}
 
@@ -50,8 +54,22 @@ final class IntroPlayer extends InputAdapter implements Disposable {
 			finish();
 			return;
 		}
+		startTheMusic();
 		painter.paint(IntroFrames.at(millis), width, height);
 		seconds += Math.min(deltaSeconds, LONGEST_STEP_SECONDS);
+	}
+
+	/** La musique part avec la première image, pour rester calée sur elle. */
+	private void startTheMusic() {
+		if (!started) {
+			started = true;
+			music.play();
+		}
+	}
+
+	/** L'application passe au second plan : la musique se tait, elle ne reprendra pas. */
+	void silence() {
+		music.stop();
 	}
 
 	@Override
@@ -96,6 +114,7 @@ final class IntroPlayer extends InputAdapter implements Disposable {
 	public void dispose() {
 		if (!over) {
 			over = true;
+			music.stop();
 			painter.dispose();
 		}
 	}

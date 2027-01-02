@@ -27,10 +27,13 @@ import static org.mockito.Mockito.verify;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.kycox.game.presentation.intro.IntroMusic;
+
 class IntroPlayerTest {
 	private final IntroPainter painter = mock(IntroPainter.class);
 	private final Runnable next = mock(Runnable.class);
-	private final IntroPlayer intro = new IntroPlayer(painter, next);
+	private final IntroMusic music = mock(IntroMusic.class);
+	private final IntroPlayer intro = new IntroPlayer(painter, music, next);
 
 	@Test
 	@DisplayName("La suite attend la fin de l'intro, puis elle est lancée une seule fois")
@@ -47,6 +50,8 @@ class IntroPlayerTest {
 		assertThat(intro.isPlaying()).isFalse();
 		verify(next, times(1)).run();
 		verify(painter, times(1)).dispose();
+		verify(music, times(1)).play();
+		verify(music).stop();
 	}
 
 	@Test

@@ -320,3 +320,6 @@ Lues seulement quand on touche au sujet concerné. Le *pourquoi* détaillé est 
 - **Limite connue** : `AndroidAudioDevice.writeSamples` (libGDX 1.14.2) boucle sans fin si `AudioTrack.write` rend un code négatif.
 - **Leçon** : les `.wav` étaient deux fois dans l'APK (assets et jar du cœur) : les exclure des jars (`packaging.resources.excludes`).
 - **Leçon** : les golden masters dépendent de la durée des sons ; un nouveau jingle se complète de silence à la durée de l'ancien (victoire : 5,2 s).
+- **Leçon** : le navigateur refuse tout son avant un clic ou une touche ; l'intro du web reste muette (choix de Frédéric, 02/01/2027).
+- **Leçon** : sur libGDX, la partie bat derrière l'intro ; ne brancher le son du jeu qu'à la fin, sinon la musique du menu se superpose.
+- **Leçon** : `-pl modules/ladybug-desktop -am` ne teste pas `ladybug-swing` ; le nommer dans la liste des modules.
