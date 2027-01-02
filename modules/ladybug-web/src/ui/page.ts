@@ -24,9 +24,6 @@ import {
   isOver,
   isLaunched,
   isPlaying,
-  isReady,
-  isWaiting,
-  listOthers,
   myCharacter,
   NEW_SESSION,
   receive,
@@ -38,8 +35,7 @@ import { noPad, type PadPlug } from '../input/gamepad';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
 import { immediatePacer, isPaced, type PacerFactory } from '../net/playout';
-import type { LobbyState, MoveDirection, ServerMessage } from '../protocol/messages';
-import type { ImageName } from '../render/images';
+import type { MoveDirection, ServerMessage } from '../protocol/messages';
 import type { Screen } from '../render/stage';
 import { announcement, openingText } from './announcement';
 import { describeDebug } from './debug-panel';
@@ -47,10 +43,7 @@ import { type HudElements, showHud } from './hud';
 import { startMenu, type MenuElements } from './menu';
 import { padControls, type PadPhase } from './pad-controls';
 import { createPadNavigation, type PadControl } from './pad-navigation';
-import { portraitOf } from './portrait';
-
-/** Ce que la page attend d'une liste déroulante. */
-type Choice = Pick<HTMLSelectElement, 'value' | 'disabled' | 'replaceChildren' | 'addEventListener'>;
+import { createRoom, type RoomElements } from './room';
 
 /** L'adresse de la page : elle donne le lien d'invitation et la session à rejoindre. */
 export type Address = Pick<Location, 'origin' | 'search'>;
@@ -60,16 +53,13 @@ type CopyButton = Pick<HTMLButtonElement, 'addEventListener'> & { classList: Pic
 /** Le temps pendant lequel l'icône de copie reste une coche. */
 const COPIED_MS = 1500;
 
-/** Le plus grand nombre de Ladybug dans une partie. */
-const MAX_LADYBUGS = 4;
 /** Le nombre de joueurs d'une session neuve ; l'organisateur le change dans la salle. */
 const NEW_SESSION_PLAYERS = 2;
 
-export interface PageElements extends HudElements {
+export interface PageElements extends HudElements, RoomElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
   menu: MenuElements;
-  room: Pick<HTMLElement, 'hidden'>;
   /** Dans la partie commune : créer une session ou en rejoindre une. */
   lobbyForm: Pick<HTMLElement, 'hidden'>;
   create: Pick<HTMLButtonElement, 'disabled' | 'addEventListener'>;
@@ -84,12 +74,6 @@ export interface PageElements extends HudElements {
   copyLink: CopyButton;
   /** Met un texte dans le presse-papiers ; faux s'il n'a pas pu. */
   copy(text: string): Promise<boolean>;
-  /** La ligne de ce navigateur, affichée une fois le nombre de joueurs choisi. */
-  me: Pick<HTMLElement, 'hidden'>;
-  /** Le personnage confirmé, écrit à la place de la liste. */
-  chosen: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  confirmed: Pick<HTMLElement, 'hidden'>;
-  change: Pick<HTMLButtonElement, 'hidden' | 'addEventListener'>;
   /** « Connexion perdue », au milieu du niveau. */
   lost: Pick<HTMLElement, 'hidden'>;
   /** Les étapes du départ (niveau, « Prêt ? », 3, 2, 1), au milieu du niveau. */
@@ -102,27 +86,12 @@ export interface PageElements extends HudElements {
   confirmNo: Pick<HTMLButtonElement, 'addEventListener'>;
   /** Le labyrinthe et son bandeau. */
   board: Pick<HTMLElement, 'hidden'>;
-  players: Pick<HTMLElement, 'replaceChildren'>;
-  /** L'image de mon personnage. */
-  portrait: Pick<HTMLElement, 'replaceChildren'>;
-  /** Le nombre de joueurs et son libellé, réservés à l'organisateur. */
-  sizeField: Pick<HTMLElement, 'hidden'>;
-  size: Choice;
-  /** Le nombre de Ladybug, réservé à l'organisateur. */
-  ladybugField: Pick<HTMLElement, 'hidden'>;
-  ladybugCount: Choice;
-  character: Choice & Pick<HTMLSelectElement, 'hidden'>;
-  ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
-  start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
   /** Les boutons et les listes que la manette peut atteindre à cet instant. */
   reachable(): PadControl[];
   /** Les commandes de la manette, montrées tant que ⧉ est tenu. */
   padHelp: Pick<HTMLElement, 'hidden'>;
   mute: Pick<HTMLButtonElement, 'click'>;
-  newOption(value: string, label: string): HTMLOptionElement;
-  newPortrait(layers: ImageName[]): Node;
-  newLine(...parts: (Node | string)[]): Node;
 }
 
 /** Branche la page : les messages du serveur la mettent à jour, ses boutons envoient les demandes. */
@@ -142,34 +111,6 @@ export function startPage(
   let debug = false;
   // la partie est demandée : un second clic serait refusé par le serveur
   let asked = false;
-  // les images ne sont refaites que si un fantôme de plus est connu
-  let drawnColors = '';
-
-  /** Les choix d'un nombre, de 1 à ce maximum. */
-  const countOptions = (max: number) =>
-    Array.from({ length: max }, (_, index) => elements.newOption(String(index + 1), String(index + 1)));
-
-  // les listes ne sont pas refaites à chaque image : 25 fois par seconde, le choix serait perdu
-  const listRoom = (room: LobbyState) => {
-    elements.size.replaceChildren(elements.newOption('0', t('choose')), ...countOptions(room.maxPlayers));
-    elements.size.value = String(room.expectedPlayers);
-    elements.ladybugCount.replaceChildren(...countOptions(MAX_LADYBUGS));
-    elements.ladybugCount.value = String(room.ladybugs.length);
-    elements.character.replaceChildren(
-      ...room.characters.map((name) => elements.newOption(name, name)),
-      elements.newOption('', t('watch')),
-    );
-    elements.character.value = myCharacter(session);
-    const portrait = (character: string) => elements.newPortrait(portraitOf(character, session.ghostColors, room.ladybugs));
-    elements.portrait.replaceChildren(portrait(myCharacter(session)));
-    elements.players.replaceChildren(
-      ...listOthers(session).map(({ character, text }) =>
-        character === null ? elements.newLine(text) : elements.newLine(portrait(character), text),
-      ),
-    );
-    drawnColors = Object.keys(session.ghostColors).join();
-  };
-
   // au départ, les étapes ; ensuite, le texte d'entre deux écrans. La perte de la liaison passe avant
   const showCentredTexts = () => {
     const step = openingText(session.opening, session.numLevel);
@@ -182,7 +123,6 @@ export function startPage(
 
   const show = (next: Session) => {
     session = next;
-    const waiting = isWaiting(session);
     const organizer = isOrganizer(session);
     elements.info.textContent = describeSession(session);
     const launched = isLaunched(session);
@@ -205,24 +145,7 @@ export function startPage(
     elements.invite.hidden = !multiplayer || !inSession || !organizer || launched || session.code === '';
     elements.sessionCode.textContent = session.code;
     elements.link.textContent = `${address.origin}/?session=${session.code}`;
-    elements.room.hidden = !multiplayer || !inSession || !waiting;
-    elements.sizeField.hidden = !organizer;
-    elements.start.hidden = !organizer;
-    elements.size.disabled = !waiting || !organizer;
-    elements.ladybugField.hidden = !organizer;
-    elements.ladybugCount.disabled = !waiting || !organizer;
-    const ready = isReady(session);
-    elements.me.hidden = (session.lobby?.expectedPlayers ?? 0) === 0;
-    elements.character.disabled = !waiting;
-    elements.character.hidden = ready;
-    elements.chosen.hidden = !ready;
-    elements.chosen.textContent = myCharacter(session);
-    elements.ready.disabled = !waiting || !myCharacter(session);
-    elements.ready.hidden = ready;
-    elements.confirmed.hidden = !ready;
-    elements.change.hidden = !ready;
-    const count = session.lobby?.countdown ?? 0;
-    const counting = count > 0;
+    room.show(session, { multiplayer, asked });
     showCentredTexts();
     // pas de labyrinthe en présentation : il arrive avec la première image de la partie
     elements.board.hidden = !launched;
@@ -230,7 +153,6 @@ export function startPage(
     if (elements.board.hidden) {
       elements.confirm.hidden = true;
     }
-    elements.start.disabled = asked || counting || !waiting || !organizer || !session.lobby?.canStart;
   };
 
   const joinSession = (typed: string) => {
@@ -253,9 +175,9 @@ export function startPage(
       joinSession(code);
     }
     // après un refus, les listes reprennent ce que dit le serveur
-    const newColors = message.type === 'frame' && Object.keys(session.ghostColors).join() !== drawnColors;
-    if ((message.type === 'lobby' || message.type === 'rejected' || newColors) && session.lobby !== null) {
-      listRoom(session.lobby);
+    const newColors = message.type === 'frame' && room.hasNewColors(session);
+    if (message.type === 'lobby' || message.type === 'rejected' || newColors) {
+      room.list(session);
     }
     if (message.type === 'layout' || message.type === 'frame') {
       screen.draw(message, at);
@@ -296,6 +218,8 @@ export function startPage(
       show(disconnected(session));
     },
   });
+
+  const room = createRoom(elements, send);
 
   const leave = () => {
     // les images encore en attente sont celles de la partie quittée
@@ -354,21 +278,6 @@ export function startPage(
     joinSession(elements.code.value);
   });
 
-  elements.size.addEventListener('change', () => {
-    send({ type: 'expectPlayers', count: Number(elements.size.value) });
-  });
-  elements.ladybugCount.addEventListener('change', () => {
-    send({ type: 'ladybugCount', count: Number(elements.ladybugCount.value) });
-  });
-  elements.character.addEventListener('change', () => {
-    send({ type: 'chooseCharacter', character: elements.character.value || null });
-  });
-  elements.ready.addEventListener('click', () => {
-    send({ type: 'ready', ready: true });
-  });
-  elements.change.addEventListener('click', () => {
-    send({ type: 'ready', ready: false });
-  });
   const start = () => {
     send({ type: 'start' });
     asked = true;
@@ -439,9 +348,7 @@ export function startPage(
   // une autre langue : la page se réécrit, listes comprises
   onLanguageChange(() => {
     show(session);
-    if (session.lobby !== null) {
-      listRoom(session.lobby);
-    }
+    room.list(session);
   });
 
   show(session);
