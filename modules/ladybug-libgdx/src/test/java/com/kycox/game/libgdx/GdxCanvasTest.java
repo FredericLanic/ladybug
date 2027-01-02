@@ -19,6 +19,7 @@ package com.kycox.game.libgdx;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -179,8 +180,8 @@ class GdxCanvasTest {
 		verify(shapes).end();
 		verify(batch).begin();
 		verify(batch).setColor(1, 1, 1, 0.3f);
-		verify(batch).draw(any(TextureRegion.class), org.mockito.ArgumentMatchers.eq(77f),
-		        org.mockito.ArgumentMatchers.eq(77f));
+		verify(batch).draw(any(TextureRegion.class), eq(77f),
+		        eq(77f));
 	}
 
 	@Test
