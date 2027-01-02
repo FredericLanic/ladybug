@@ -101,13 +101,11 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 			dismiss(client, RejectionReason.UNREADABLE_MESSAGE);
 			return;
 		}
-		if (received instanceof ClientMessage.Hello hello) {
-			greet(client, hello);
-		} else if (client.name == null) {
+		if (!(received instanceof ClientMessage.Hello) && client.name == null) {
 			dismiss(client, RejectionReason.HELLO_EXPECTED);
-		} else {
-			obey(client, received);
+			return;
 		}
+		obey(client, received);
 	}
 
 	@Override
@@ -194,32 +192,31 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
 		        () -> refuse(client, RejectionReason.SETTINGS_REFUSED));
 	}
 
+	/** Sans {@code default} : un message ajouté au protocole et oublié ici ne compile pas. */
 	private void obey(Client client, ClientMessage message) {
-		var room = client.game.room();
-		if (message instanceof ClientMessage.Move move) {
-			client.game.controller().move(client.name, move.direction());
-		} else if (message instanceof ClientMessage.ChooseCharacter choice) {
-			room.choose(client.name, choice.character(), () -> refuse(client, RejectionReason.CHARACTER_UNAVAILABLE));
-		} else if (message instanceof ClientMessage.ExpectPlayers expected) {
-			room.expect(client.name, expected.count(), () -> refuse(client, RejectionReason.PLAYER_COUNT_REFUSED));
-		} else if (message instanceof ClientMessage.SetLadybugCount count) {
-			room.setLadybugCount(client.name, count.count(), () -> refuse(client, RejectionReason.LADYBUG_COUNT_REFUSED));
-		} else if (message instanceof ClientMessage.Start) {
-			room.start(client.name, () -> refuse(client, RejectionReason.START_IMPOSSIBLE));
-		} else if (message instanceof ClientMessage.Ready confirmation) {
-			room.ready(client.name, confirmation.ready(), () -> refuse(client, RejectionReason.CONFIRMATION_REFUSED));
-		} else if (message instanceof ClientMessage.PlaySolo solo) {
-			playSolo(client, solo.settings());
-		} else if (message instanceof ClientMessage.CreateSession request) {
-			createSession(client, request);
-		} else if (message instanceof ClientMessage.JoinSession request) {
-			games.joinFrom(client.game, request.code()).ifPresentOrElse(game -> move(client, game),
-			        () -> unknownCode(client));
-		} else if (message instanceof ClientMessage.Leave) {
-			move(client, games.sharedFrom(client.game));
-		} else if (message instanceof ClientMessage.ChangeSettings change) {
-			changeSettings(client, change.settings(), false);
+		switch (message) {
+		case ClientMessage.Hello hello -> greet(client, hello);
+		case ClientMessage.Move move -> client.game.controller().move(client.name, move.direction());
+		case ClientMessage.ChooseCharacter choice -> client.game.room().choose(client.name, choice.character(),
+		        () -> refuse(client, RejectionReason.CHARACTER_UNAVAILABLE));
+		case ClientMessage.ExpectPlayers expected -> client.game.room().expect(client.name, expected.count(),
+		        () -> refuse(client, RejectionReason.PLAYER_COUNT_REFUSED));
+		case ClientMessage.SetLadybugCount count -> client.game.room().setLadybugCount(client.name, count.count(),
+		        () -> refuse(client, RejectionReason.LADYBUG_COUNT_REFUSED));
+		case ClientMessage.Start start -> client.game.room().start(client.name,
+		        () -> refuse(client, RejectionReason.START_IMPOSSIBLE));
+		case ClientMessage.Ready confirmation -> client.game.room().ready(client.name, confirmation.ready(),
+		        () -> refuse(client, RejectionReason.CONFIRMATION_REFUSED));
+		case ClientMessage.PlaySolo solo -> playSolo(client, solo.settings());
+		case ClientMessage.CreateSession request -> createSession(client, request);
+		case ClientMessage.JoinSession request -> joinSession(client, request.code());
+		case ClientMessage.Leave leave -> move(client, games.sharedFrom(client.game));
+		case ClientMessage.ChangeSettings change -> changeSettings(client, change.settings(), false);
 		}
+	}
+
+	private void joinSession(Client client, String code) {
+		games.joinFrom(client.game, code).ifPresentOrElse(game -> move(client, game), () -> unknownCode(client));
 	}
 
 	/** Une demande refusée : le joueur reste connecté. */
