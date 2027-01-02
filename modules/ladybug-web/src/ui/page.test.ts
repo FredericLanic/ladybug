@@ -15,7 +15,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { setLanguage } from '../i18n/language';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { OpeningStep, ServerMessage } from '../protocol/messages';
 import type { KeyTarget } from '../input/keyboard';
@@ -109,6 +109,17 @@ function setUp(search = '', pace: PacerFactory = immediatePacer) {
     socket.send.mockClear();
   };
   return { ...form, enter, portrait, socket, keys, pad, reachable, padHelp, mute, info, notice, menu, room, me, chosen, confirmed, change, countdown, announcement, players, sizeField, size, ladybugField, ladybugCount, character, ready, start, debug, screen, speaker, receive, welcome, sent };
+}
+
+/** La liste déroulante des personnages, telle que la manette la parcourt. */
+function asPadList(list: { emit(type: string): void }, values: string[]) {
+  return Object.assign(list, {
+    options: values.map((value) => ({ value })),
+    classList: { add: vi.fn(), remove: vi.fn() },
+    focus: vi.fn(),
+    click: vi.fn(),
+    dispatchEvent: (event: Event) => list.emit(event.type),
+  });
 }
 
 setLanguage('fr');
@@ -229,14 +240,7 @@ describe('page', () => {
         ],
       }),
     );
-    const list = Object.assign(character, {
-      options: [{ value: 'Ladybug' }, { value: 'Krok' }, { value: '' }],
-      classList: { add: vi.fn(), remove: vi.fn() },
-      focus: vi.fn(),
-      click: vi.fn(),
-      dispatchEvent: (event: Event) => character.emit(event.type),
-    });
-    reachable.mockReturnValue([list]);
+    reachable.mockReturnValue([asPadList(character, ['Ladybug', 'Krok', ''])]);
 
     pad.press('RIGHT');
     expect(sent()).toStrictEqual([]);
@@ -876,5 +880,43 @@ describe('page', () => {
 
     expect(lost.hidden).toBe(false);
     expect(start.disabled).toBe(true);
+  });
+
+  it('ne pose plus la question de quitter une fois la liaison perdue', () => {
+    const { confirm, socket, keys, pad, enter, receive, sent } = setUp();
+    enter();
+    receive(sampleFrame('IN_GAME'));
+    socket.emit('close');
+
+    keys.emit('keydown', { key: 'Escape' });
+    pad.press('VIEW');
+
+    expect(confirm.hidden).toBe(true);
+    expect(sent()).toStrictEqual([]);
+  });
+
+  it('laisse choisir un personnage à la manette avant d’avoir reçu la salle', () => {
+    const { pad, reachable, character, enter, sent } = setUp();
+    enter();
+    reachable.mockReturnValue([asPadList(character, ['Ladybug', 'Krok'])]);
+    // le premier appui ne fait que sélectionner la liste
+    pad.press('RIGHT');
+
+    pad.hold({ axes: [1, 0, 0, 0] });
+
+    expect(sent()).toStrictEqual([{ type: 'chooseCharacter', character: 'Ladybug' }]);
+  });
+
+  it('réécrit les listes de la salle dans la nouvelle langue', () => {
+    const { size, character, enter, receive } = setUp();
+    enter();
+    receive(sampleFrame('PROGRAM_PRESENTATION'));
+    receive(sampleLobby());
+
+    onTestFinished(() => setLanguage('fr'));
+    setLanguage('en');
+
+    expect(size.replaceChildren.mock.lastCall?.[0]).toBe('0:Choose…');
+    expect(character.replaceChildren.mock.lastCall?.at(-1)).toBe(':Watch');
   });
 });
