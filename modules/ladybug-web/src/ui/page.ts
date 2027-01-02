@@ -41,8 +41,8 @@ import { describeDebug } from './debug-panel';
 import { type HudElements, showHud } from './hud';
 import { createInvite, type InviteElements } from './invite';
 import { startMenu, type MenuElements } from './menu';
-import { padControls, type PadPhase } from './pad-controls';
-import { createPadNavigation, type PadControl } from './pad-navigation';
+import { type PadElements, plugPagePad } from './page-pad';
+import { createQuitQuestion, type QuitQuestionElements } from './quit-question';
 import { createRoom, type RoomElements } from './room';
 
 /** L'adresse de la page : elle donne le lien d'invitation et la session à rejoindre. */
@@ -51,7 +51,8 @@ export type Address = Pick<Location, 'origin' | 'search'>;
 /** Le nombre de joueurs d'une session neuve ; l'organisateur le change dans la salle. */
 const NEW_SESSION_PLAYERS = 2;
 
-export interface PageElements extends CentredTextElements, HudElements, InviteElements, RoomElements {
+export interface PageElements
+  extends CentredTextElements, HudElements, InviteElements, PadElements, QuitQuestionElements, RoomElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
   menu: MenuElements;
@@ -63,18 +64,9 @@ export interface PageElements extends CentredTextElements, HudElements, InviteEl
   join: Pick<HTMLButtonElement, 'disabled'>;
   /** « Connexion perdue », au milieu du niveau. */
   lost: Pick<HTMLElement, 'hidden'>;
-  /** La question posée par Échap ou ⧉ pendant la partie, et ses deux réponses. */
-  confirm: Pick<HTMLElement, 'hidden'>;
-  confirmYes: Pick<HTMLButtonElement, 'addEventListener' | 'focus'>;
-  confirmNo: Pick<HTMLButtonElement, 'addEventListener'>;
   /** Le labyrinthe et son bandeau. */
   board: Pick<HTMLElement, 'hidden'>;
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  /** Les boutons et les listes que la manette peut atteindre à cet instant. */
-  reachable(): PadControl[];
-  /** Les commandes de la manette, montrées tant que ⧉ est tenu. */
-  padHelp: Pick<HTMLElement, 'hidden'>;
-  mute: Pick<HTMLButtonElement, 'click'>;
 }
 
 /** Branche la page : les messages du serveur la mettent à jour, ses boutons envoient les demandes. */
@@ -119,7 +111,7 @@ export function startPage(
     elements.board.hidden = !launched;
     // la partie finie, la question n'a plus d'objet
     if (elements.board.hidden) {
-      elements.confirm.hidden = true;
+      question.dismiss();
     }
   };
 
@@ -199,22 +191,14 @@ export function startPage(
 
   // la partie commune n'est qu'une vitrine derrière le menu
   const inOwnGame = () => !elements.board.hidden && session.place !== 'shared';
-  const askToQuit = () => {
-    if (inOwnGame() && session.connected) {
-      elements.confirm.hidden = false;
-      elements.confirmYes.focus();
-    }
-  };
-  const keepPlaying = () => {
-    elements.confirm.hidden = true;
-  };
-  const confirmQuit = () => {
-    elements.confirm.hidden = true;
-    leave();
-    menu.close();
-  };
-  elements.confirmYes.addEventListener('click', confirmQuit);
-  elements.confirmNo.addEventListener('click', keepPlaying);
+  const question = createQuitQuestion(
+    elements,
+    () => inOwnGame() && session.connected,
+    () => {
+      leave();
+      menu.close();
+    },
+  );
 
   const menu = startMenu(elements.menu, () => show(session), {
     playSolo: () => {
@@ -253,53 +237,24 @@ export function startPage(
     },
     // Échap retire la question, la pose en partie, ou referme la rubrique du menu
     () => {
-      if (!elements.confirm.hidden) {
-        keepPlaying();
+      if (question.isOpen()) {
+        question.dismiss();
       } else if (inOwnGame()) {
-        askToQuit();
+        question.ask();
       } else {
         menu.back();
       }
     },
   );
 
-  const isTaken = (character: string) =>
-    session.lobby?.players.some((player) => player.character === character && player.name !== session.playerName) ?? false;
-  const navigation = createPadNavigation(
-    () => elements.reachable(),
-    (control, value) => control !== (elements.character as unknown) || !isTaken(value),
-  );
-  const padPhase = (): PadPhase => {
-    if (!elements.confirm.hidden) {
-      return 'question';
-    }
-    return inOwnGame() ? 'game' : 'menu';
-  };
-  const rumble = plugPad(
-    padControls({
-      phase: padPhase,
-      move: (direction) => {
-        if (isPlaying(session)) {
-          move(direction);
-        }
-      },
-      askToQuit,
-      confirmQuit,
-      keepPlaying,
-      navigate: (direction) => navigation.go(direction),
-      activate: () => navigation.activate(),
-      goBack: () => menu.back(),
-      start: () => {
-        if (!elements.room.hidden && !elements.start.disabled) {
-          start();
-        }
-      },
-      toggleSound: () => elements.mute.click(),
-      showHelp: (shown) => {
-        elements.padHelp.hidden = !shown;
-      },
-    }),
-  );
+  const rumble = plugPagePad(elements, plugPad, {
+    session: () => session,
+    inOwnGame,
+    question,
+    move,
+    goBack: () => menu.back(),
+    start,
+  });
 
   // une autre langue : la page se réécrit, listes comprises
   onLanguageChange(() => {
