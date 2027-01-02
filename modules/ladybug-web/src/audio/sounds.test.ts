@@ -16,7 +16,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SOUNDS } from '../protocol/messages';
+// les mêmes scénarios que SoundRulesTest côté Java : les règles d'écoute restent les mêmes
+import scenarios from '../../../ladybug-presentation/src/test/resources/sound-rules.json';
+import { SOUNDS, type Sound } from '../protocol/messages';
 import { createSoundPlayer, SOUND_URLS } from './sounds';
 
 /** Une fausse sortie audio : chaque son démarré est noté. */
@@ -51,6 +53,28 @@ async function unlocked() {
   await loaded();
   return { ...audio, player };
 }
+
+/** Joue deux battements : les sons du premier coupés par le second, et ceux qu'on entend ensuite. */
+async function twoBeats(before: Sound[], requested: Sound[]) {
+  const { player, sources } = await unlocked();
+  const soundOf = (source: { buffer: unknown }) => SOUNDS.find((sound) => SOUND_URLS[sound] === source.buffer);
+  player.play(before);
+  const playing = [...sources];
+  player.play(requested);
+  const isStopped = (source: (typeof sources)[number]) => source.stop.mock.calls.length > 0;
+  return {
+    stopped: playing.filter(isStopped).map(soundOf).sort(),
+    heard: sources.filter((source) => !isStopped(source)).map(soundOf).sort(),
+  };
+}
+
+describe('règles d’écoute communes au bureau et au web', () => {
+  it.each(scenarios)('$name', async ({ before, requested, stopped, heard }) => {
+    const result = await twoBeats(before as Sound[], requested as Sound[]);
+
+    expect(result).toStrictEqual({ stopped: [...stopped].sort(), heard: [...heard].sort() });
+  });
+});
 
 describe('sons de la partie', () => {
   afterEach(() => {
@@ -125,29 +149,6 @@ describe('sons de la partie', () => {
     sources[0].onended?.();
     player.play(['LADYBUG_CHOMP']);
     expect(sources).toHaveLength(2);
-  });
-
-  it.each(['LADYBUG_IS_DYING', 'GAME_BEGIN_LEVEL', 'LADYBUG_INTERMISSION'] as const)('coupe les autres sons avec %s', async (music) => {
-    const { player, sources } = await unlocked();
-    player.play(['JOYFUL_JUNGLE_1']);
-    player.play([music]);
-    expect(sources[0].stop).toHaveBeenCalledOnce();
-    expect(sources[1].stop).not.toHaveBeenCalled();
-  });
-
-  it('coupe une musique de niveau qui n’est plus demandée, pas les effets', async () => {
-    const { player, sources } = await unlocked();
-    player.play(['JOYFUL_JUNGLE_1', 'LADYBUG_CHOMP']);
-    player.play(['JOYFUL_JUNGLE_2']);
-    expect(sources[0].stop).toHaveBeenCalledOnce();
-    expect(sources[1].stop).not.toHaveBeenCalled();
-    expect(sources[2].stop).not.toHaveBeenCalled();
-  });
-
-  it('ne lance pas une musique de niveau sur un battement de mort ou de jingle', async () => {
-    const { player, started } = await unlocked();
-    player.play(['LADYBUG_IS_DYING', 'JOYFUL_JUNGLE_1']);
-    expect(started()).toStrictEqual([SOUND_URLS.LADYBUG_IS_DYING]);
   });
 
   it('oublie une musique encore en chargement quand elle n’est plus demandée', async () => {
