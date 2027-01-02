@@ -153,11 +153,6 @@ public class Ghost extends UserBody {
 		return DIRECTIONS_IN_ORDER.stream().filter(d -> !d.equals(reverse) && canMove(d, block)).toList();
 	}
 
-	/** Avance d'un pas, à sa vitesse, dans sa direction. */
-	private void moveOneStep() {
-		setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
-	}
-
 	private boolean hasTouchedLadybug(Ladybug ladybug) {
 		return isTooNearOfLadybug(ladybug) && isAllowedToDoActions() && ladybug.isAllowedToDoActions();
 	}

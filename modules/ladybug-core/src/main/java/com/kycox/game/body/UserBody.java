@@ -1,5 +1,5 @@
 /**
-  Copyright (C) 2021  Frédéric Lanic frederic.lanic@outlook.fr
+  Copyright (C) 2026  Frédéric Lanic frederic.lanic@outlook.fr
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -16,15 +16,16 @@
  */
 package com.kycox.game.body;
 
-import com.kycox.game.tools.Position;
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.maze.ScreenBlock;
-import com.kycox.game.maze.Maze;
-import com.kycox.game.tools.Utils;
-import com.kycox.game.input.PlayerInput;
+import java.util.List;
+
 import lombok.Getter;
 
-import java.util.List;
+import com.kycox.game.input.PlayerInput;
+import com.kycox.game.maze.Maze;
+import com.kycox.game.maze.ScreenBlock;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
+import com.kycox.game.tools.Utils;
 
 
 public abstract class UserBody extends Body {
@@ -40,6 +41,7 @@ public abstract class UserBody extends Body {
 		return playerInput.requested();
 	}
 
+	/** Vrai si aucun mur de cette case ne barre la direction. */
 	protected boolean canMove(Position direction, ScreenBlock screenBlock) {
 		return ((!direction.equals(GameMainConstants.POINT_LEFT) || !screenBlock.isBorderLeft())
 		        && (!direction.equals(GameMainConstants.POINT_RIGHT) || !screenBlock.isBorderRight())
@@ -47,6 +49,7 @@ public abstract class UserBody extends Body {
 		        && (!direction.equals(GameMainConstants.POINT_DOWN) || !screenBlock.isBorderDown()));
 	}
 
+	/** Comme {@link #move(ScreenBlock, Position)}, avec la dernière direction demandée par le joueur. */
 	protected void move(ScreenBlock screenBlock) {
 		move(screenBlock, userRequest());
 	}
@@ -66,6 +69,11 @@ public abstract class UserBody extends Body {
 				setDirection(GameMainConstants.POINT_ZERO);
 			}
 		}
+	}
+
+	/** Avance d'un pas, à sa vitesse, dans sa direction. */
+	protected void moveOneStep() {
+		setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
 	}
 
 	/**
@@ -95,7 +103,7 @@ public abstract class UserBody extends Body {
 				}
 				setDirection(exit);
 			}
-			setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+			moveOneStep();
 		}
 	}
 

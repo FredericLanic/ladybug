@@ -18,6 +18,8 @@ package com.kycox.game.libgdx;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -32,7 +34,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Graphics;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -126,6 +132,26 @@ class GdxCanvasTest {
 	@AfterEach
 	void forgetIt() {
 		Gdx.gl = null;
+		Gdx.app = null;
+		Gdx.graphics = null;
+		Gdx.gl20 = null;
+		Gdx.files = null;
+	}
+
+	@Test
+	@DisplayName("la police du jeu se charge avec ses images, et les libère avec elle")
+	void theFontOfTheGameIsLoaded() {
+		Gdx.app = mock(Application.class);
+		Gdx.graphics = mock(Graphics.class);
+		Gdx.gl20 = Gdx.gl;
+		Gdx.files = mock(Files.class);
+		when(Gdx.files.classpath(anyString()))
+		        .thenAnswer(call -> new FileHandle("src/main/resources/" + call.getArgument(0)));
+
+		var loaded = GdxCanvas.loadFont();
+
+		assertThat(loaded.getData().hasGlyph('A')).isTrue();
+		assertThat(loaded.ownsTexture()).isTrue();
 	}
 
 	@Test
@@ -154,8 +180,8 @@ class GdxCanvasTest {
 		verify(shapes).end();
 		verify(batch).begin();
 		verify(batch).setColor(1, 1, 1, 0.3f);
-		verify(batch).draw(any(TextureRegion.class), org.mockito.ArgumentMatchers.eq(77f),
-		        org.mockito.ArgumentMatchers.eq(77f));
+		verify(batch).draw(any(TextureRegion.class), eq(77f),
+		        eq(77f));
 	}
 
 	@Test

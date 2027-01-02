@@ -16,19 +16,19 @@
  */
 package com.kycox.game.body.ladybug;
 
-
-import com.kycox.game.maze.ScreenBlock;
 import java.util.Set;
-import com.kycox.game.tools.Position;
-import com.kycox.game.body.action.ladybug.LadybugActions;
-import com.kycox.game.body.UserBody;
-import com.kycox.game.tools.GameMainConstants;
-import com.kycox.game.constant.ladybug.LadybugStatus;
-import com.kycox.game.maze.Maze;
 
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+
+import com.kycox.game.body.UserBody;
+import com.kycox.game.body.action.ladybug.LadybugActions;
+import com.kycox.game.constant.ladybug.LadybugStatus;
+import com.kycox.game.maze.Maze;
+import com.kycox.game.maze.ScreenBlock;
+import com.kycox.game.tools.GameMainConstants;
+import com.kycox.game.tools.Position;
 
 @Getter
 public final class Ladybug extends UserBody {
@@ -161,7 +161,7 @@ public final class Ladybug extends UserBody {
 			}
 			move(currentScreenBlock);
 		}
-		setPosition(getPosition().translate(getDirection().x() * getSpeed(), getDirection().y() * getSpeed()));
+		moveOneStep();
 	}
 
 	public LadybugActions setActions(Maze maze) {
