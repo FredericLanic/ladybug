@@ -29,6 +29,7 @@ import com.kycox.game.preferences.LocalPreferences;
 import com.kycox.game.properties.GameProperties;
 
 import java.awt.event.KeyEvent;
+import java.util.Optional;
 
 import javax.swing.JPanel;
 
@@ -41,6 +42,7 @@ class KeyboardControllerCommonKeysTest {
 	private static final JPanel SOURCE = new JPanel();
 
 	private final ControlTarget target = mock(ControlTarget.class);
+	private final LocalGameControls localGame = mock(LocalGameControls.class);
 	private final GameMessaging messaging = mock(GameMessaging.class);
 	private final PlayerInputs inputs = mock(PlayerInputs.class);
 	private final LocalPreferences preferences = new LocalPreferences();
@@ -49,6 +51,7 @@ class KeyboardControllerCommonKeysTest {
 
 	private void pressDuring(ControlPhase phase, int keyCode) {
 		when(target.phase()).thenReturn(phase);
+		when(target.localGame()).thenReturn(Optional.of(localGame));
 		keyboard.keyPressed(new KeyEvent(SOURCE, KeyEvent.KEY_PRESSED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED));
 	}
 
@@ -75,13 +78,13 @@ class KeyboardControllerCommonKeysTest {
 
 		pressDuring(ControlPhase.GAME, KeyEvent.VK_UP);
 
-		verify(target).resumeGame();
+		verify(localGame).resumeGame();
 	}
 
 	@Test
 	void movingDoesNotResumeTheGameWhenNoCharacterWaits() {
 		pressDuring(ControlPhase.GAME, KeyEvent.VK_UP);
 
-		verify(target, never()).resumeGame();
+		verify(localGame, never()).resumeGame();
 	}
 }

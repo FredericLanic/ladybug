@@ -22,9 +22,11 @@ import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.tools.Position;
 
+import java.util.Optional;
+
 /** Les ordres du poste vont au jeu qui tourne sur ce même poste. */
 @GuiComponent
-public class LocalControlTarget implements ControlTarget {
+public class LocalControlTarget implements ControlTarget, LocalGameControls {
 	private final GameModelForController model;
 	/** Les ordres de déplacement vont directement au joueur concerné (5.1). */
 	private final PlayerInputs playerInputs;
@@ -99,5 +101,10 @@ public class LocalControlTarget implements ControlTarget {
 	@Override
 	public void toggleLitLamp() {
 		model.changeLitLampMode();
+	}
+
+	@Override
+	public Optional<LocalGameControls> localGame() {
+		return Optional.of(this);
 	}
 }

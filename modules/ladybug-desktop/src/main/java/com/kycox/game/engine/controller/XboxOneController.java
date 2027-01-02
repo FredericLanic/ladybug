@@ -188,7 +188,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 			target.askToQuitGame();
 		}
 		if (anyPad(XboxRequest::isStart)) {
-			target.togglePause();
+			target.localGame().ifPresent(LocalGameControls::togglePause);
 		}
 	}
 
@@ -221,7 +221,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 		playerInputs.characterOf(device).filter(character -> !playerInputs.hasOtherDevice(character, device))
 		        .ifPresent(character -> {
 			playerInputs.waitFor(character, device, System.currentTimeMillis());
-			target.pauseGame();
+			target.localGame().ifPresent(LocalGameControls::pauseGame);
 			gameMessaging.addPadLost(padIndex + 1, character);
 		});
 	}
@@ -230,7 +230,7 @@ public class XboxOneController implements ApplicationListener<EventGameModel>, P
 	private void resumeIfPadActs(int padIndex) {
 		var pad = pads.get(padIndex);
 		if (pad.isConnected() && hasActivity(pad) && playerInputs.resume(PAD_DEVICES.get(padIndex))) {
-			target.resumeGame();
+			target.localGame().ifPresent(LocalGameControls::resumeGame);
 		}
 	}
 

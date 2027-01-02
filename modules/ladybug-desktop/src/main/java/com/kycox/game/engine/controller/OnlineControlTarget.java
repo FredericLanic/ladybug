@@ -19,6 +19,8 @@ package com.kycox.game.engine.controller;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.tools.Position;
 
+import java.util.Optional;
+
 /**
  * Les ordres du poste quand il est dans une session du serveur : dans la salle, en sortir quitte la
  * session ; pendant la partie, les déplacements partent au serveur et Échap pose la question
@@ -66,32 +68,12 @@ public class OnlineControlTarget implements ControlTarget {
 	}
 
 	@Override
-	public void togglePause() {
-		// le serveur ne connaît pas la pause : la partie est commune
-	}
-
-	@Override
-	public void pauseGame() {
-		// le serveur ne connaît pas la pause : la partie est commune
-	}
-
-	@Override
-	public void resumeGame() {
-		// le serveur ne connaît pas la pause : la partie est commune
-	}
-
-	@Override
 	public void move(InputSource device, Position direction) {
 		mode.onlineGame().ifPresent(game -> game.move(device, direction));
 	}
 
 	@Override
-	public void toggleGhostCamouflage() {
-		// le camouflage est réglé par le serveur
-	}
-
-	@Override
-	public void toggleLitLamp() {
-		// la lampe est réglée par le serveur
+	public Optional<LocalGameControls> localGame() {
+		return Optional.empty();
 	}
 }

@@ -76,20 +76,27 @@ class LocalControlTargetTest {
 		target.askToQuitGame();
 		target.quitGame();
 		target.continueGame();
-		target.togglePause();
-		target.pauseGame();
-		target.resumeGame();
 		target.leaveRoom();
-		target.toggleGhostCamouflage();
-		target.toggleLitLamp();
 
 		verify(model).askForceEndGame();
 		verify(model).forceStopGame();
 		verify(model).setInGame();
+		verify(model).leaveLobby();
+	}
+
+	@Test
+	void theOrdersOfTheLocalGameGoToTheGame() {
+		var localGame = target.localGame().orElseThrow();
+
+		localGame.togglePause();
+		localGame.pauseGame();
+		localGame.resumeGame();
+		localGame.toggleGhostCamouflage();
+		localGame.toggleLitLamp();
+
 		verify(model).setGameInPause();
 		verify(model).pauseGame();
 		verify(model).resumeGame();
-		verify(model).leaveLobby();
 		verify(model).manageGhostCamouflage();
 		verify(model).changeLitLampMode();
 	}
