@@ -78,6 +78,12 @@
 			<artifactId>mockito-junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- lecture des scénarios d'écoute partagés avec le web (version gérée par Spring Boot) -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<!-- moteur de journal pour les tests seulement -->
 		<dependency>
 			<groupId>ch.qos.logback</groupId>
