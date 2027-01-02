@@ -172,3 +172,4 @@ Un fichier par jour (`AAAA-MM-JJ.md`). Cherchez avec `grep -rn "mot" journal/` p
 - 30/12/2026 — PC : menu du bureau (#362 à #365), essai du bureau sur Render (#366), clôture complète
 - 31/12/2026 — PC : Android, le jeu sur l’A06 puis au doigt avec pause (#374, #375), A4d reportée, clôture complète
 - 01/01/2027 — PC : finitions Android A5 (#379 à #385) : sons, vibration, icône, intro ; clôture d'A5g
+- 02/01/2027 — PC : nouvelles musiques toutes versions (#388), musique d'ambiance (#387), clôture complète
