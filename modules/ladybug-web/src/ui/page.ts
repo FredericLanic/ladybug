@@ -20,12 +20,9 @@ import type { Speaker } from '../audio/sounds';
 import {
   describeSession,
   disconnected,
-  isOrganizer,
+  isLaunched,
   isOver,
   isPlaying,
-  isReady,
-  isWaiting,
-  listOthers,
   myCharacter,
   NEW_SESSION,
   receive,
@@ -37,100 +34,41 @@ import { noPad, type PadPlug } from '../input/gamepad';
 import { listenKeyboard, type KeyTarget } from '../input/keyboard';
 import { connect, type SocketLike } from '../net/connection';
 import { immediatePacer, isPaced, type PacerFactory } from '../net/playout';
-import type { GhostLives, LobbyState, MoveDirection, ServerMessage, TeamMember } from '../protocol/messages';
-import { colorFolder, type ImageName } from '../render/images';
+import type { MoveDirection, ServerMessage } from '../protocol/messages';
 import type { Screen } from '../render/stage';
-import { announcement, openingText } from './announcement';
+import { type CentredTextElements, showCentredTexts } from './centred-texts';
 import { describeDebug } from './debug-panel';
+import { type HudElements, showHud } from './hud';
+import { createInvite, type InviteElements } from './invite';
 import { startMenu, type MenuElements } from './menu';
-import { padControls, type PadPhase } from './pad-controls';
-import { createPadNavigation, type PadControl } from './pad-navigation';
-import { portraitOf } from './portrait';
-
-/** Ce que la page attend d'une liste déroulante. */
-type Choice = Pick<HTMLSelectElement, 'value' | 'disabled' | 'replaceChildren' | 'addEventListener'>;
+import { type PadElements, plugPagePad } from './page-pad';
+import { createQuitQuestion, type QuitQuestionElements } from './quit-question';
+import { createRoom, type RoomElements } from './room';
 
 /** L'adresse de la page : elle donne le lien d'invitation et la session à rejoindre. */
 export type Address = Pick<Location, 'origin' | 'search'>;
 
-type CopyButton = Pick<HTMLButtonElement, 'addEventListener'> & { classList: Pick<DOMTokenList, 'add' | 'remove'> };
-
-/** Le temps pendant lequel l'icône de copie reste une coche. */
-const COPIED_MS = 1500;
-
-/** Au-delà, les vies s'écrivent : leur nombre, puis un seul rond. */
-const SHOWN_LIVES = 5;
-/** Le plus grand nombre de Ladybug dans une partie. */
-const MAX_LADYBUGS = 4;
 /** Le nombre de joueurs d'une session neuve ; l'organisateur le change dans la salle. */
 const NEW_SESSION_PLAYERS = 2;
 
-export interface PageElements {
+export interface PageElements
+  extends CentredTextElements, HudElements, InviteElements, PadElements, QuitQuestionElements, RoomElements {
   info: Pick<HTMLElement, 'textContent'>;
   notice: Pick<HTMLElement, 'textContent'>;
   menu: MenuElements;
-  room: Pick<HTMLElement, 'hidden'>;
   /** Dans la partie commune : créer une session ou en rejoindre une. */
   lobbyForm: Pick<HTMLElement, 'hidden'>;
   create: Pick<HTMLButtonElement, 'disabled' | 'addEventListener'>;
   joinForm: Pick<HTMLFormElement, 'addEventListener'>;
   code: Pick<HTMLInputElement, 'value'>;
   join: Pick<HTMLButtonElement, 'disabled'>;
-  /** Dans une session : le code et le lien à donner aux invités. */
-  invite: Pick<HTMLElement, 'hidden'>;
-  sessionCode: Pick<HTMLElement, 'textContent'>;
-  link: Pick<HTMLElement, 'textContent'>;
-  copyCode: CopyButton;
-  copyLink: CopyButton;
-  /** Met un texte dans le presse-papiers ; faux s'il n'a pas pu. */
-  copy(text: string): Promise<boolean>;
-  /** La ligne de ce navigateur, affichée une fois le nombre de joueurs choisi. */
-  me: Pick<HTMLElement, 'hidden'>;
-  /** Le personnage confirmé, écrit à la place de la liste. */
-  chosen: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  confirmed: Pick<HTMLElement, 'hidden'>;
-  change: Pick<HTMLButtonElement, 'hidden' | 'addEventListener'>;
   /** « Connexion perdue », au milieu du niveau. */
   lost: Pick<HTMLElement, 'hidden'>;
-  /** Le bandeau de la partie, sous le labyrinthe. */
-  hud: Pick<HTMLElement, 'hidden'>;
-  hudLevel: Pick<HTMLElement, 'textContent'>;
-  hudScore: Pick<HTMLElement, 'textContent'>;
-  /** Le nombre de vies, écrit quand il y en a trop pour les montrer une à une. */
-  livesCount: Pick<HTMLElement, 'textContent'>;
-  lives: Pick<HTMLElement, 'replaceChildren' | 'ariaLabel'>;
-  newLife(): Node;
-  /** Les étapes du départ (niveau, « Prêt ? », 3, 2, 1), au milieu du niveau. */
-  countdown: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  /** Le texte d'entre deux écrans, au milieu du niveau lui aussi. */
-  announcement: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  /** La question posée par Échap ou ⧉ pendant la partie, et ses deux réponses. */
-  confirm: Pick<HTMLElement, 'hidden'>;
-  confirmYes: Pick<HTMLButtonElement, 'addEventListener' | 'focus'>;
-  confirmNo: Pick<HTMLButtonElement, 'addEventListener'>;
   /** Le labyrinthe et son bandeau. */
   board: Pick<HTMLElement, 'hidden'>;
-  players: Pick<HTMLElement, 'replaceChildren'>;
-  /** L'image de mon personnage. */
-  portrait: Pick<HTMLElement, 'replaceChildren'>;
-  /** Le nombre de joueurs et son libellé, réservés à l'organisateur. */
-  sizeField: Pick<HTMLElement, 'hidden'>;
-  size: Choice;
-  /** Le nombre de Ladybug, réservé à l'organisateur. */
-  ladybugField: Pick<HTMLElement, 'hidden'>;
-  ladybugCount: Choice;
-  character: Choice & Pick<HTMLSelectElement, 'hidden'>;
-  ready: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
+  /** « Lancer la partie » : la salle le règle, la page l'écoute. */
   start: Pick<HTMLButtonElement, 'disabled' | 'hidden' | 'addEventListener'>;
   debug: Pick<HTMLElement, 'textContent' | 'hidden'>;
-  /** Les boutons et les listes que la manette peut atteindre à cet instant. */
-  reachable(): PadControl[];
-  /** Les commandes de la manette, montrées tant que ⧉ est tenu. */
-  padHelp: Pick<HTMLElement, 'hidden'>;
-  mute: Pick<HTMLButtonElement, 'click'>;
-  newOption(value: string, label: string): HTMLOptionElement;
-  newPortrait(layers: ImageName[]): Node;
-  newLine(...parts: (Node | string)[]): Node;
 }
 
 /** Branche la page : les messages du serveur la mettent à jour, ses boutons envoient les demandes. */
@@ -150,94 +88,14 @@ export function startPage(
   let debug = false;
   // la partie est demandée : un second clic serait refusé par le serveur
   let asked = false;
-  // les images ne sont refaites que si un fantôme de plus est connu
-  let drawnColors = '';
-
-  /** Les choix d'un nombre, de 1 à ce maximum. */
-  const countOptions = (max: number) =>
-    Array.from({ length: max }, (_, index) => elements.newOption(String(index + 1), String(index + 1)));
-
-  // les listes ne sont pas refaites à chaque image : 25 fois par seconde, le choix serait perdu
-  const listRoom = (room: LobbyState) => {
-    elements.size.replaceChildren(elements.newOption('0', t('choose')), ...countOptions(room.maxPlayers));
-    elements.size.value = String(room.expectedPlayers);
-    elements.ladybugCount.replaceChildren(...countOptions(MAX_LADYBUGS));
-    elements.ladybugCount.value = String(room.ladybugs.length);
-    elements.character.replaceChildren(
-      ...room.characters.map((name) => elements.newOption(name, name)),
-      elements.newOption('', t('watch')),
-    );
-    elements.character.value = myCharacter(session);
-    const portrait = (character: string) => elements.newPortrait(portraitOf(character, session.ghostColors, room.ladybugs));
-    elements.portrait.replaceChildren(portrait(myCharacter(session)));
-    elements.players.replaceChildren(
-      ...listOthers(session).map(({ character, text }) =>
-        character === null ? elements.newLine(text) : elements.newLine(portrait(character), text),
-      ),
-    );
-    drawnColors = Object.keys(session.ghostColors).join();
-  };
-
-  // l'image de chaque fantôme, suivie de son nombre de vies
-  const ghostEntries = (ghostLives: GhostLives[]) =>
-    ghostLives.flatMap((life) => [
-      elements.newPortrait(portraitOf(life.name, { [life.name]: life.color })),
-      String(life.leftLifes),
-    ]);
-
-  // seuls les Ladybug dont les vies comptent : un seul, un rond par vie ; à plusieurs, chacun
-  // son image et son nombre ; puis les fantômes des joueurs
-  const showLives = (members: TeamMember[], ghostLives: GhostLives[]) => {
-    const team = members.filter((member) => member.countsLives);
-    const ghostLabels = ghostLives.map((life) => `${life.name} : ${t('lifeCount', life.leftLifes)}`);
-    if (team.length > 1) {
-      elements.livesCount.textContent = '';
-      elements.lives.ariaLabel = [
-        ...team.map((member) => `${member.name} : ${t('lifeCount', member.leftLifes)}`),
-        ...ghostLabels,
-      ].join(', ');
-      elements.lives.replaceChildren(
-        ...team.flatMap((member) => [
-          elements.newPortrait([`${colorFolder(member.color)}/ladybug-right`]),
-          String(member.leftLifes),
-        ]),
-        ...ghostEntries(ghostLives),
-      );
-      return;
-    }
-    const lifes = team[0]?.leftLifes ?? 0;
-    const many = lifes > SHOWN_LIVES;
-    elements.livesCount.textContent = many ? String(lifes) : '';
-    elements.lives.ariaLabel = [t('lifeCount', lifes), ...ghostLabels].join(', ');
-    elements.lives.replaceChildren(
-      ...Array.from({ length: many ? 1 : lifes }, () => elements.newLife()),
-      ...ghostEntries(ghostLives),
-    );
-  };
-
-  // au départ, les étapes ; ensuite, le texte d'entre deux écrans. La perte de la liaison passe avant
-  const showCentredTexts = () => {
-    const step = openingText(session.opening, session.numLevel);
-    elements.countdown.hidden = step === '' || session.lost;
-    elements.countdown.textContent = step;
-    const lines = announcement(session.status, session.numLevel, session.score);
-    elements.announcement.hidden = lines.length === 0 || step !== '' || session.lost;
-    elements.announcement.textContent = lines.join('\n');
-  };
 
   const show = (next: Session) => {
     session = next;
-    const waiting = isWaiting(session);
-    const organizer = isOrganizer(session);
     elements.info.textContent = describeSession(session);
-    // de la première image après la présentation jusqu'au retour à celle-ci
-    const launched = session.status !== null && session.status !== 'PROGRAM_PRESENTATION';
+    const launched = isLaunched(session);
     elements.notice.textContent = session.notice === '' ? '' : t(session.notice);
     elements.lost.hidden = !session.lost;
-    elements.hud.hidden = !launched;
-    elements.hudLevel.textContent = String(session.numLevel);
-    elements.hudScore.textContent = String(session.score);
-    showLives(session.team, session.ghostLives);
+    showHud(elements, session);
     const pending = session.requested !== null;
     const multiplayer = menu.render({
       connected: session.connected,
@@ -246,40 +104,18 @@ export function startPage(
       pending,
       over: isOver(session),
     });
-    const inSession = session.place === 'session';
     elements.lobbyForm.hidden = !multiplayer || session.place !== 'shared' || !session.connected;
     elements.create.disabled = pending;
     elements.join.disabled = pending;
-    // le code ne sert qu'à inviter : seul l'organisateur le voit, avant de lancer la partie
-    elements.invite.hidden = !multiplayer || !inSession || !organizer || launched || session.code === '';
-    elements.sessionCode.textContent = session.code;
-    elements.link.textContent = `${address.origin}/?session=${session.code}`;
-    elements.room.hidden = !multiplayer || !inSession || !waiting;
-    elements.sizeField.hidden = !organizer;
-    elements.start.hidden = !organizer;
-    elements.size.disabled = !waiting || !organizer;
-    elements.ladybugField.hidden = !organizer;
-    elements.ladybugCount.disabled = !waiting || !organizer;
-    const ready = isReady(session);
-    elements.me.hidden = (session.lobby?.expectedPlayers ?? 0) === 0;
-    elements.character.disabled = !waiting;
-    elements.character.hidden = ready;
-    elements.chosen.hidden = !ready;
-    elements.chosen.textContent = myCharacter(session);
-    elements.ready.disabled = !waiting || !myCharacter(session);
-    elements.ready.hidden = ready;
-    elements.confirmed.hidden = !ready;
-    elements.change.hidden = !ready;
-    const count = session.lobby?.countdown ?? 0;
-    const counting = count > 0;
-    showCentredTexts();
+    invite.show(session, multiplayer);
+    room.show(session, { multiplayer, asked });
+    showCentredTexts(elements, session);
     // pas de labyrinthe en présentation : il arrive avec la première image de la partie
     elements.board.hidden = !launched;
     // la partie finie, la question n'a plus d'objet
     if (elements.board.hidden) {
-      elements.confirm.hidden = true;
+      question.dismiss();
     }
-    elements.start.disabled = asked || counting || !waiting || !organizer || !session.lobby?.canStart;
   };
 
   const joinSession = (typed: string) => {
@@ -302,9 +138,9 @@ export function startPage(
       joinSession(code);
     }
     // après un refus, les listes reprennent ce que dit le serveur
-    const newColors = message.type === 'frame' && Object.keys(session.ghostColors).join() !== drawnColors;
-    if ((message.type === 'lobby' || message.type === 'rejected' || newColors) && session.lobby !== null) {
-      listRoom(session.lobby);
+    const newColors = message.type === 'frame' && room.hasNewColors(session);
+    if (message.type === 'lobby' || message.type === 'rejected' || newColors) {
+      room.list(session);
     }
     if (message.type === 'layout' || message.type === 'frame') {
       screen.draw(message, at);
@@ -346,6 +182,9 @@ export function startPage(
     },
   });
 
+  const room = createRoom(elements, send);
+  const invite = createInvite(elements, address.origin, () => show({ ...session, notice: 'COPY_FAILED' }));
+
   const leave = () => {
     // les images encore en attente sont celles de la partie quittée
     pacer.clear();
@@ -355,22 +194,14 @@ export function startPage(
 
   // la partie commune n'est qu'une vitrine derrière le menu
   const inOwnGame = () => !elements.board.hidden && session.place !== 'shared';
-  const askToQuit = () => {
-    if (inOwnGame() && session.connected) {
-      elements.confirm.hidden = false;
-      elements.confirmYes.focus();
-    }
-  };
-  const keepPlaying = () => {
-    elements.confirm.hidden = true;
-  };
-  const confirmQuit = () => {
-    elements.confirm.hidden = true;
-    leave();
-    menu.close();
-  };
-  elements.confirmYes.addEventListener('click', confirmQuit);
-  elements.confirmNo.addEventListener('click', keepPlaying);
+  const question = createQuitQuestion(
+    elements,
+    () => inOwnGame() && session.connected,
+    () => {
+      leave();
+      menu.close();
+    },
+  );
 
   const menu = startMenu(elements.menu, () => show(session), {
     playSolo: () => {
@@ -379,19 +210,6 @@ export function startPage(
     },
     leave: () => leave(),
   });
-
-  const copies = (button: CopyButton, shown: Pick<HTMLElement, 'textContent'>) => {
-    button.addEventListener('click', async () => {
-      if (await elements.copy(shown.textContent ?? '')) {
-        button.classList.add('done');
-        setTimeout(() => button.classList.remove('done'), COPIED_MS);
-      } else {
-        show({ ...session, notice: 'COPY_FAILED' });
-      }
-    });
-  };
-  copies(elements.copyCode, elements.sessionCode);
-  copies(elements.copyLink, elements.link);
 
   elements.create.addEventListener('click', () => {
     send({ type: 'createSession', expectedPlayers: NEW_SESSION_PLAYERS, settings: menu.settings() });
@@ -403,21 +221,6 @@ export function startPage(
     joinSession(elements.code.value);
   });
 
-  elements.size.addEventListener('change', () => {
-    send({ type: 'expectPlayers', count: Number(elements.size.value) });
-  });
-  elements.ladybugCount.addEventListener('change', () => {
-    send({ type: 'ladybugCount', count: Number(elements.ladybugCount.value) });
-  });
-  elements.character.addEventListener('change', () => {
-    send({ type: 'chooseCharacter', character: elements.character.value || null });
-  });
-  elements.ready.addEventListener('click', () => {
-    send({ type: 'ready', ready: true });
-  });
-  elements.change.addEventListener('click', () => {
-    send({ type: 'ready', ready: false });
-  });
   const start = () => {
     send({ type: 'start' });
     asked = true;
@@ -437,60 +240,29 @@ export function startPage(
     },
     // Échap retire la question, la pose en partie, ou referme la rubrique du menu
     () => {
-      if (!elements.confirm.hidden) {
-        keepPlaying();
+      if (question.isOpen()) {
+        question.dismiss();
       } else if (inOwnGame()) {
-        askToQuit();
+        question.ask();
       } else {
         menu.back();
       }
     },
   );
 
-  const isTaken = (character: string) =>
-    session.lobby?.players.some((player) => player.character === character && player.name !== session.playerName) ?? false;
-  const navigation = createPadNavigation(
-    () => elements.reachable(),
-    (control, value) => control !== (elements.character as unknown) || !isTaken(value),
-  );
-  const padPhase = (): PadPhase => {
-    if (!elements.confirm.hidden) {
-      return 'question';
-    }
-    return inOwnGame() ? 'game' : 'menu';
-  };
-  const rumble = plugPad(
-    padControls({
-      phase: padPhase,
-      move: (direction) => {
-        if (isPlaying(session)) {
-          move(direction);
-        }
-      },
-      askToQuit,
-      confirmQuit,
-      keepPlaying,
-      navigate: (direction) => navigation.go(direction),
-      activate: () => navigation.activate(),
-      goBack: () => menu.back(),
-      start: () => {
-        if (!elements.room.hidden && !elements.start.disabled) {
-          start();
-        }
-      },
-      toggleSound: () => elements.mute.click(),
-      showHelp: (shown) => {
-        elements.padHelp.hidden = !shown;
-      },
-    }),
-  );
+  const rumble = plugPagePad(elements, plugPad, {
+    session: () => session,
+    inOwnGame,
+    question,
+    move,
+    goBack: () => menu.back(),
+    start,
+  });
 
   // une autre langue : la page se réécrit, listes comprises
   onLanguageChange(() => {
     show(session);
-    if (session.lobby !== null) {
-      listRoom(session.lobby);
-    }
+    room.list(session);
   });
 
   show(session);

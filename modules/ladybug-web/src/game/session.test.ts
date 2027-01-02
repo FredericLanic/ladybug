@@ -25,6 +25,7 @@ import {
   disconnected,
   isOrganizer,
   isOver,
+  isLaunched,
   isPlaying,
   isWaiting,
   listOthers,
@@ -95,6 +96,12 @@ describe('état de la partie', () => {
     expect(isWaiting(playing)).toBe(false);
     expect(describeSession(playing)).toBe('');
     expect(describeSession(receive(welcomed, sampleFrame('LEVEL_END')))).toBe('');
+  });
+
+  it('dit la partie lancée de la première image jusqu’au retour à la présentation', () => {
+    expect(isLaunched(welcomed)).toBe(false);
+    expect(isLaunched(receive(welcomed, sampleFrame('LEVEL_STARTING')))).toBe(true);
+    expect(isLaunched(receive(welcomed, sampleFrame('PROGRAM_PRESENTATION')))).toBe(false);
   });
 
   it('retient un refus, que la salle efface, et la perte de la liaison', () => {
