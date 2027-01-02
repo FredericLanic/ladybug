@@ -19,11 +19,13 @@ package com.kycox.game.engine.controller;
 import com.kycox.game.input.InputSource;
 import com.kycox.game.tools.Position;
 
+import java.util.Optional;
+
 /**
  * Ce que le clavier et les manettes savent demander au jeu : où en est-on, et les
  * ordres qui changent l'écran ou la partie. Les contrôleurs ne connaissent que cette
- * porte ; derrière elle se trouve le jeu du poste ({@link LocalControlTarget}) et,
- * plus tard, une partie distante.
+ * porte ; derrière elle se trouve le jeu du poste ({@link LocalControlTarget}) ou
+ * une partie en ligne ({@link OnlineControlTarget}).
  *
  * <p>Aucun type d'écran (Swing, libGDX) ici : l'interface est partagée par tous les bureaux.
  */
@@ -40,24 +42,12 @@ public interface ControlTarget {
 	/** Répond « non » à la question : la partie continue. */
 	void continueGame();
 
-	/** Met la partie en pause, ou la reprend. */
-	void togglePause();
-
-	/** Met la partie en pause (sans basculer) : une manette a été perdue. */
-	void pauseGame();
-
-	/** Reprend la partie après une manette perdue : un appareil a pris le personnage. */
-	void resumeGame();
-
 	/** Quitte la salle : retour au menu. */
 	void leaveRoom();
 
 	/** Demande au personnage que pilote cet appareil de prendre cette direction ; sans effet si l'appareil n'en pilote aucun. */
 	void move(InputSource device, Position direction);
 
-	/** Passe les fantômes en camouflage, ou les en sort. */
-	void toggleGhostCamouflage();
-
-	/** Allume ou éteint la lampe. */
-	void toggleLitLamp();
+	/** @return les ordres propres au jeu du poste ; vide en ligne, où le serveur en décide */
+	Optional<LocalGameControls> localGame();
 }

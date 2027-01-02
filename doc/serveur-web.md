@@ -28,7 +28,7 @@ Navigateur                                Serveur (un seul jar)
 Après `mvn clean verify` :
 
 ```
-java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
+java -jar modules/ladybug-server/target/ladybug-server-0.11.0-SNAPSHOT.jar
 ```
 
 - La page est sur http://localhost:8080, depuis ce poste seulement.
@@ -44,7 +44,7 @@ java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar
 Sur le poste qui fait serveur, lancer après `mvn clean verify` :
 
 ```
-java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar --server.address=0.0.0.0
+java -jar modules/ladybug-server/target/ladybug-server-0.11.0-SNAPSHOT.jar --server.address=0.0.0.0
 ```
 
 **PC (Windows)** : le pare-feu peut bloquer le port, par exemple quand le Wi-Fi est classé « Privé » et que la règle de Java ne vaut que pour « Public ». Dans un PowerShell **administrateur**, une seule fois :
@@ -80,7 +80,8 @@ Au démarrage, le serveur ne contient que le web. Chaque **partie** a son propre
 | `GameFactory` | fabrique une partie |
 | `GameSession` | une partie et ses objets |
 | `GameConfiguration` | les objets du serveur propres à une partie |
-| `NetworkController` | transforme une demande en ordre pour le jeu |
+| `controller.NetworkController` | transforme une demande en ordre pour le jeu |
+| `controller.WaitingRoom` | la salle d'attente : places, réglages et départ de la partie |
 | `ScheduledGameLoop` | réveille le jeu à intervalle régulier |
 | `GameBroadcaster` | à chaque battement, prépare les messages |
 | `MessageFactory` | traduit la photo de la partie en message |
@@ -243,7 +244,7 @@ Elle augmente dès qu'un message change de forme. Une page restée sur l'ancienn
 Le cookie du code est `Secure` : il ne passe pas en `http://192.168…`. Sur un **Wi-Fi privé** (WPA2 ou WPA3, aucun port ouvert sur la box), on peut le laisser passer en clair :
 
 ```powershell
-java -jar modules/ladybug-server/target/ladybug-server-0.10.0-SNAPSHOT.jar --server.address=0.0.0.0 --ladybug.access.code=<10 caractères ou plus> --ladybug.access.secureCookie=false
+java -jar modules/ladybug-server/target/ladybug-server-0.11.0-SNAPSHOT.jar --server.address=0.0.0.0 --ladybug.access.code=<10 caractères ou plus> --ladybug.access.secureCookie=false
 ```
 
 - Les autres ouvrent `http://<adresse du poste>:8080`, saisissent le code, et restent connectés 30 jours.

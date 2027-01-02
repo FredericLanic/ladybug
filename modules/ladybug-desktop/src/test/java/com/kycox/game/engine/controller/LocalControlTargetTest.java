@@ -23,9 +23,9 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import com.kycox.game.engine.model.GameModelForController;
-import com.kycox.game.input.PlayerInput;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
+import com.kycox.game.input.PlayerInput;
 import com.kycox.game.tools.GameMainConstants;
 import java.util.Optional;
 
@@ -72,24 +72,31 @@ class LocalControlTargetTest {
 	}
 
 	@Test
-	void everyOrderGoesToTheGame() {
+	void theCommonOrdersGoToTheGame() {
 		target.askToQuitGame();
 		target.quitGame();
 		target.continueGame();
-		target.togglePause();
-		target.pauseGame();
-		target.resumeGame();
 		target.leaveRoom();
-		target.toggleGhostCamouflage();
-		target.toggleLitLamp();
 
 		verify(model).askForceEndGame();
 		verify(model).forceStopGame();
 		verify(model).setInGame();
+		verify(model).leaveLobby();
+	}
+
+	@Test
+	void theOrdersOfTheLocalGameGoToTheGame() {
+		var localGame = target.localGame().orElseThrow();
+
+		localGame.togglePause();
+		localGame.pauseGame();
+		localGame.resumeGame();
+		localGame.toggleGhostCamouflage();
+		localGame.toggleLitLamp();
+
 		verify(model).setGameInPause();
 		verify(model).pauseGame();
 		verify(model).resumeGame();
-		verify(model).leaveLobby();
 		verify(model).manageGhostCamouflage();
 		verify(model).changeLitLampMode();
 	}

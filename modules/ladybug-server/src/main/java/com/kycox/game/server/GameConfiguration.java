@@ -24,16 +24,16 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
-import com.kycox.game.snapshot.OpeningStep;
 import com.kycox.game.body.GhostsGroup;
 import com.kycox.game.body.LadybugsGroup;
 import com.kycox.game.body.ghost.Ghost;
-import com.kycox.game.engine.controller.NetworkController;
-import com.kycox.game.engine.controller.WaitingRoom;
 import com.kycox.game.engine.model.ConnectedPlayers;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.engine.model.GameModel;
 import com.kycox.game.protocol.MessageCodec;
+import com.kycox.game.server.controller.NetworkController;
+import com.kycox.game.server.controller.WaitingRoom;
+import com.kycox.game.snapshot.OpeningStep;
 
 /**
  * Les objets propres à une partie du serveur, en plus de ceux du jeu.

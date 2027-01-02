@@ -84,12 +84,14 @@ class OnlineControlTargetTest {
 		target.askToQuitGame();
 		target.continueGame();
 		target.move(InputSource.KEYBOARD_ZQSD, GameMainConstants.POINT_UP);
-		target.togglePause();
-		target.pauseGame();
-		target.resumeGame();
-		target.toggleGhostCamouflage();
-		target.toggleLitLamp();
 
 		assertThat(mode.onlineRoom()).isEmpty();
+	}
+
+	@Test
+	void theOrdersOfTheLocalGameDoNotExistOnline() {
+		mode.enterOnlineRoom(session);
+
+		assertThat(target.localGame()).isEmpty();
 	}
 }

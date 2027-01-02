@@ -20,6 +20,8 @@ import com.kycox.game.input.InputSource;
 import com.kycox.game.launcher.GuiComponent;
 import com.kycox.game.tools.Position;
 
+import java.util.Optional;
+
 import org.springframework.context.annotation.Primary;
 
 /** La porte des ordres que voient le clavier et les manettes : elle les envoie au jeu du poste ou à la session en ligne. */
@@ -61,21 +63,6 @@ public class ModeControlTarget implements ControlTarget {
 	}
 
 	@Override
-	public void togglePause() {
-		current().togglePause();
-	}
-
-	@Override
-	public void pauseGame() {
-		current().pauseGame();
-	}
-
-	@Override
-	public void resumeGame() {
-		current().resumeGame();
-	}
-
-	@Override
 	public void leaveRoom() {
 		current().leaveRoom();
 	}
@@ -86,12 +73,7 @@ public class ModeControlTarget implements ControlTarget {
 	}
 
 	@Override
-	public void toggleGhostCamouflage() {
-		current().toggleGhostCamouflage();
-	}
-
-	@Override
-	public void toggleLitLamp() {
-		current().toggleLitLamp();
+	public Optional<LocalGameControls> localGame() {
+		return current().localGame();
 	}
 }

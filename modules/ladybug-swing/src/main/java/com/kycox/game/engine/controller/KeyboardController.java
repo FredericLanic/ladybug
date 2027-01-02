@@ -120,7 +120,7 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 			case KeyEvent.VK_F3 -> gameProperties.changeLadybugSkin();
 			case KeyEvent.VK_F4 -> gameProperties.changeGhostHeadBand();
 			case KeyEvent.VK_F5 -> gameProperties.changeGhostHat();
-			case KeyEvent.VK_F7 -> target.toggleGhostCamouflage();
+			case KeyEvent.VK_F7 -> target.localGame().ifPresent(LocalGameControls::toggleGhostCamouflage);
 		}
 	}
 
@@ -130,11 +130,11 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 		switch (keyCode) {
 			// Partie en pause
 			// P en plus de Pause : la touche Pause n'existe pas sur un clavier Mac (C33)
-			case KeyEvent.VK_PAUSE, KeyEvent.VK_P -> target.togglePause();
+			case KeyEvent.VK_PAUSE, KeyEvent.VK_P -> target.localGame().ifPresent(LocalGameControls::togglePause);
 			// Arret de la partie
 			case KeyEvent.VK_ESCAPE -> target.askToQuitGame();
 			// Mode lampe allumée
-			case KeyEvent.VK_F6 -> target.toggleLitLamp();
+			case KeyEvent.VK_F6 -> target.localGame().ifPresent(LocalGameControls::toggleLitLamp);
 			// Prototype FPS : vue à la première personne
 			case KeyEvent.VK_F8 -> localPreferences.toggleFpsView();
 		}
@@ -165,7 +165,7 @@ public class KeyboardController extends KeyAdapter implements ApplicationListene
 	/** Un déplacement, envoyé au personnage que pilote ce groupe de touches (s'il en pilote un). */
 	private void move(InputSource keys, Position direction) {
 		if (playerInputs.resume(keys)) {
-			target.resumeGame(); // C57 : un appareil libre prend le personnage qui attend
+			target.localGame().ifPresent(LocalGameControls::resumeGame); // C57 : un appareil libre prend le personnage qui attend
 		}
 		// en vue FPS, les flèches deviennent relatives au regard ; les autres groupes de touches restent absolus
 		var requested = keys == InputSource.KEYBOARD_ARROWS && arrowsFollowTheGaze()

@@ -62,8 +62,8 @@ class ModeControlTargetTest {
 
 	@Test
 	void atTheLocalGamePausingGoesToTheModel() {
-		target.togglePause();
-		target.pauseGame();
+		target.localGame().orElseThrow().togglePause();
+		target.localGame().orElseThrow().pauseGame();
 
 		verify(model).setGameInPause();
 		verify(model).pauseGame();
@@ -71,7 +71,7 @@ class ModeControlTargetTest {
 
 	@Test
 	void atTheLocalGameResumingGoesToTheModel() {
-		target.resumeGame();
+		target.localGame().orElseThrow().resumeGame();
 
 		verify(model).resumeGame();
 	}
@@ -85,14 +85,14 @@ class ModeControlTargetTest {
 
 	@Test
 	void atTheLocalGameTheGhostCamouflageGoesToTheModel() {
-		target.toggleGhostCamouflage();
+		target.localGame().orElseThrow().toggleGhostCamouflage();
 
 		verify(model).manageGhostCamouflage();
 	}
 
 	@Test
 	void atTheLocalGameTheLampGoesToTheModel() {
-		target.toggleLitLamp();
+		target.localGame().orElseThrow().toggleLitLamp();
 
 		verify(model).changeLitLampMode();
 	}
@@ -120,13 +120,9 @@ class ModeControlTargetTest {
 
 		target.askToQuitGame();
 		target.continueGame();
-		target.togglePause();
-		target.pauseGame();
-		target.resumeGame();
-		target.toggleGhostCamouflage();
-		target.toggleLitLamp();
 
 		verifyNoInteractions(model);
+		assertThat(target.localGame()).isEmpty();
 		assertThat(mode.onlineRoom()).isPresent();
 	}
 
