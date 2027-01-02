@@ -67,7 +67,7 @@ final class ClientRequests {
 		case ClientMessage.CreateSession request -> createSession(client, request);
 		case ClientMessage.JoinSession request -> joinSession(client, request.code());
 		case ClientMessage.Leave leave -> move(client, games.sharedFrom(client.game()));
-		case ClientMessage.ChangeSettings change -> changeSettings(client, change.settings(), false);
+		case ClientMessage.ChangeSettings change -> changeSessionSettings(client, change.settings());
 		}
 	}
 
@@ -130,7 +130,7 @@ final class ClientRequests {
 		games.openFrom(client.game()).ifPresentOrElse(game -> {
 			move(client, game);
 			var room = game.room();
-			changeSettings(client, settings, true);
+			changeSoloSettings(client, settings);
 			room.setLadybugCount(client.name(), 1, client.refusal(RejectionReason.LADYBUG_COUNT_REFUSED));
 			room.expect(client.name(), 1, client.refusal(RejectionReason.PLAYER_COUNT_REFUSED));
 			room.ready(client.name(), true, client.refusal(RejectionReason.CONFIRMATION_REFUSED));
@@ -142,7 +142,7 @@ final class ClientRequests {
 	private void createSession(ConnectedClient client, ClientMessage.CreateSession request) {
 		games.openFrom(client.game()).ifPresentOrElse(game -> {
 			move(client, game);
-			changeSettings(client, request.settings(), false);
+			changeSessionSettings(client, request.settings());
 			game.room().expect(client.name(), request.expectedPlayers(),
 			        client.refusal(RejectionReason.PLAYER_COUNT_REFUSED));
 			var created = new ServerMessage.SessionCreated(games.codeOf(game));
@@ -155,8 +155,13 @@ final class ClientRequests {
 		games.joinFrom(client.game(), code).ifPresentOrElse(game -> move(client, game), () -> unknownCode(client));
 	}
 
-	private void changeSettings(ConnectedClient client, GameSettings settings, boolean solo) {
-		room(client).settings(client.name(), settings.litLamp(), settings.startLevel(), solo,
+	private void changeSoloSettings(ConnectedClient client, GameSettings settings) {
+		room(client).settings(client.name(), settings.litLamp(), settings.startLevel(), true,
+		        client.refusal(RejectionReason.SETTINGS_REFUSED));
+	}
+
+	private void changeSessionSettings(ConnectedClient client, GameSettings settings) {
+		room(client).settings(client.name(), settings.litLamp(), settings.startLevel(), false,
 		        client.refusal(RejectionReason.SETTINGS_REFUSED));
 	}
 
