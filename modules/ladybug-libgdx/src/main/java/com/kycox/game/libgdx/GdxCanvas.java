@@ -39,7 +39,7 @@ final class GdxCanvas implements Canvas {
 	/** Assez pour les traits fins des murs ; les traits larges en demandent davantage. */
 	private static final int FEWEST_ROUND_END_SIDES = 8;
 	/** La police dessinée par {@code doc/police/GeneratePolice.java}, et le cadratin auquel elle l'est. */
-	private static final String FONT = "fonts/ladybug-bold";
+	private static final String FONT_PATH = "fonts/ladybug-bold";
 	private static final float FONT_EM = 112;
 	/** Le décalage de l'ombre noire, en part du cadratin. */
 	private static final float SHADOW_SHARE = 0.05f;
@@ -70,9 +70,9 @@ final class GdxCanvas implements Canvas {
 
 	/** Les images réduites de la police évitent le crénelage des petits textes. */
 	private static BitmapFont loadFont() {
-		var texture = new Texture(Gdx.files.classpath(FONT + ".png"), true);
+		var texture = new Texture(Gdx.files.classpath(FONT_PATH + ".png"), true);
 		texture.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
-		var font = new BitmapFont(Gdx.files.classpath(FONT + ".fnt"), new TextureRegion(texture), true);
+		var font = new BitmapFont(Gdx.files.classpath(FONT_PATH + ".fnt"), new TextureRegion(texture), true);
 		font.setOwnsTexture(true);
 		font.setUseIntegerPositions(false);
 		return font;
