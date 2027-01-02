@@ -21,12 +21,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.kycox.game.server.controller.WaitingRoom;
 import com.kycox.game.protocol.ClientMessage;
 import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.Protocol;
 import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.ServerMessage;
+import com.kycox.game.server.controller.WaitingRoom;
 
 /**
  * Ce que demandent les navigateurs : le bonjour, les ordres de jeu, la salle et le passage d'une partie à

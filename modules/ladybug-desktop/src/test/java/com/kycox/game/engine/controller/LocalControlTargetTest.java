@@ -23,9 +23,9 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import com.kycox.game.engine.model.GameModelForController;
-import com.kycox.game.input.PlayerInput;
 import com.kycox.game.engine.model.PlayerInputs;
 import com.kycox.game.input.InputSource;
+import com.kycox.game.input.PlayerInput;
 import com.kycox.game.tools.GameMainConstants;
 import java.util.Optional;
 
@@ -72,7 +72,7 @@ class LocalControlTargetTest {
 	}
 
 	@Test
-	void everyOrderGoesToTheGame() {
+	void theCommonOrdersGoToTheGame() {
 		target.askToQuitGame();
 		target.quitGame();
 		target.continueGame();

@@ -24,8 +24,8 @@ import java.util.Optional;
 /**
  * Ce que le clavier et les manettes savent demander au jeu : où en est-on, et les
  * ordres qui changent l'écran ou la partie. Les contrôleurs ne connaissent que cette
- * porte ; derrière elle se trouve le jeu du poste ({@link LocalControlTarget}) et,
- * plus tard, une partie distante.
+ * porte ; derrière elle se trouve le jeu du poste ({@link LocalControlTarget}) ou
+ * une partie en ligne ({@link OnlineControlTarget}).
  *
  * <p>Aucun type d'écran (Swing, libGDX) ici : l'interface est partagée par tous les bureaux.
  */

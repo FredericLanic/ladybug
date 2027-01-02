@@ -40,16 +40,16 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
-import com.kycox.game.server.controller.NetworkController;
-import com.kycox.game.server.controller.WaitingRoom;
 import com.kycox.game.engine.model.GameLoop;
 import com.kycox.game.protocol.ClientMessage;
-import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.GameSettings;
 import com.kycox.game.protocol.MessageCodec;
 import com.kycox.game.protocol.MoveDirection;
 import com.kycox.game.protocol.Protocol;
+import com.kycox.game.protocol.RejectionReason;
 import com.kycox.game.protocol.ServerMessage;
+import com.kycox.game.server.controller.NetworkController;
+import com.kycox.game.server.controller.WaitingRoom;
 
 /** Les messages reçus d'un navigateur et les cas de refus (étape W3). */
 class GameWebSocketHandlerTest {
